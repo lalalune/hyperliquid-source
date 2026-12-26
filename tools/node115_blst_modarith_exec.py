@@ -874,12 +874,12 @@ def generate(out):
     ctl = controls(image)
     detected = sum(1 for c in ctl if c[2])
     head = 'function\tentry_va\tfde_end\tbytes\tmodel\tcases\tmismatches\tmin_steps\tmax_steps\tinstructions_executed\tbytes_executed\tbody_sha256\n'
-    (out / 'functions.tsv').write_text(head + '\n'.join(rows) + '\n')
-    (out / 'sample-cases.tsv').write_text('function\tcase\tsteps\tresult\n' + '\n'.join(samples) + '\n')
-    (out / 'executed-instructions.tsv').write_text('function\tva\tlength\tdecoded\n' + '\n'.join(listing) + '\n')
-    (out / 'negative-controls.tsv').write_text('kind\tcontrol\tdetected\n' + '\n'.join('%s\t%s\t%d' % (k, d, int(x)) for k, d, x in ctl) + '\n')
+    (out / 'functions.tsv').write_text(head + '\n'.join(rows) + '\n', encoding="utf-8", newline="\n")
+    (out / 'sample-cases.tsv').write_text('function\tcase\tsteps\tresult\n' + '\n'.join(samples) + '\n', encoding="utf-8", newline="\n")
+    (out / 'executed-instructions.tsv').write_text('function\tva\tlength\tdecoded\n' + '\n'.join(listing) + '\n', encoding="utf-8", newline="\n")
+    (out / 'negative-controls.tsv').write_text('kind\tcontrol\tdetected\n' + '\n'.join('%s\t%s\t%d' % (k, d, int(x)) for k, d, x in ctl) + '\n', encoding="utf-8", newline="\n")
     (out / 'measure.json').write_text(json.dumps({'cases': total, 'negative_controls': len(ctl), 'negative_detected': detected,
-                                                  'functions': len(SPECS), 'seed': SEED}, indent=1, sort_keys=True) + '\n')
+                                                  'functions': len(SPECS), 'seed': SEED}, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     return total, len(ctl), detected
 
 
