@@ -526,8 +526,13 @@ def build_db_options(immutable, mutable):
             # wal_compression, lowest_used_cache_tier): the full
             # byte value, not a 0/1 coercion.
             output[name] = int(value) & 0xFF
-        elif kind in ("i32", "u32", "u64"):
-            output[name] = int(value)
+        elif kind == "i32":
+            wrapped = int(value) & 0xFFFFFFFF
+            output[name] = wrapped - (1 << 32) if wrapped >> 31 else wrapped
+        elif kind == "u32":
+            output[name] = int(value) & 0xFFFFFFFF
+        elif kind == "u64":
+            output[name] = int(value) & 0xFFFFFFFFFFFFFFFF
 
     registry = {tid: t.use_count for tid, t in targets.items()}
     image = render_bytes(output, targets, heap_next)
@@ -560,12 +565,12 @@ def render_bytes(output, targets, heap_next=None):
         if kind == "bool" or kind == "u8":
             img[out_off] = value & 0xFF
         elif kind == "i32":
-            img[out_off:out_off + 4] = int(value).to_bytes(
-                4, "little", signed=True)
+            img[out_off:out_off + 4] = (int(value) & 0xFFFFFFFF).to_bytes(
+                4, "little")
         elif kind == "u32":
-            img[out_off:out_off + 4] = int(value).to_bytes(4, "little")
+            img[out_off:out_off + 4] = (int(value) & 0xFFFFFFFF).to_bytes(4, "little")
         elif kind == "u64":
-            img[out_off:out_off + 8] = int(value).to_bytes(8, "little")
+            img[out_off:out_off + 8] = (int(value) & 0xFFFFFFFFFFFFFFFF).to_bytes(8, "little")
         elif kind == "ptr":
             img[out_off:out_off + 8] = int(value or 0).to_bytes(
                 8, "little")
