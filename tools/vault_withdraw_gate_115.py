@@ -473,6 +473,17 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0x38:
+            three = window[pos]
+            pos += 1
+            if three in (0xF0, 0xF1) and repne and not rep:
+                reg, rm = modrm()
+                if three == 0xF0 and opsize:
+                    raise EvidenceError("crc32 byte form with 66 at %#x" % va)
+                if three == 0xF0 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                    raise EvidenceError("high byte register at %#x" % va)
+                return finish("crc32", ("r", reg), rm, 8 if wide else 4, cc=1 if three == 0xF0 else width)
+            raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
@@ -919,6 +930,14 @@ class Machine:
                 self.regs[RDX] = (self.regs[RDX] & ~MASK[2]) | (MASK[2] if self.regs[RAX] & SIGN[2] else 0)
             else:
                 self.put(("r", RDX), width, MASK[width] if self.regs[RAX] & SIGN[width] else 0)
+        elif op == "crc32":
+            crc = self.get(row.a, 4)
+            source = self.get(row.b, row.cc)
+            for index in range(row.cc):
+                crc ^= source >> (8 * index) & 0xFF
+                for _ in range(8):
+                    crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
+            self.put(row.a, width, crc)
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
