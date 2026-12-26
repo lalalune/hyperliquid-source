@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-two-await-drop-2ac07c0",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 44828608,
+      "end": 44828847,
+      "label": "Two-stage operation drop under state 4 of the stream reader (0x2ac07c0)",
+      "source_kind": "Rust 1.95.0 nested async drop glue with eight PLT32 bindings applied",
+      "boundary_basis": "Whole FDE, matching STT_FUNC, CIE, CFA and LSDA, direct caller at 0x2aa1c67",
+      "target_body_sha256": "282c6815a80fbc8d4bba6ff24122b6bf1d273ea66e236fad5be427e054ff1f8e",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-two-await-drop/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 239,
+        "body_sha256": "282c6815a80fbc8d4bba6ff24122b6bf1d273ea66e236fad5be427e054ff1f8e"
+      },
+      "evidence": "research/work-items/RE-012-i3927-two-await-drop/records.json"
+    }
+  ]
+}
