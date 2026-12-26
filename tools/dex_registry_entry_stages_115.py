@@ -277,7 +277,9 @@ def decode(image, va):
         kw.update(mn='xorps', size=16, a=('x', reg))
     elif two and op == 0x0fc3:
         # MOVNTI (0F C3 /r) is a non-temporal store of r32 (REX.W: r64)
-        # to memory only; a 66 or F3 prefix and mod=3 are #UD, and no
+        # to memory only; a 66/F2/F3 prefix and mod=3 are #UD (F2 is
+        # not in the prefix loop, so it decodes as an unsupported
+        # opcode), and no
         # flags are affected, so it steps exactly like the mov store.
         if p66 or rep:
             raise Reject('66/f3 prefix on movnti at 0x%x' % va)

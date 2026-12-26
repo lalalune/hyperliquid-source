@@ -90,8 +90,9 @@ class MovntiDexRegistryTest(unittest.TestCase):
     def test_invalid_forms_stay_refused(self):
         for m in MODULES:
             with self.subTest(m=m.__name__):
-                # 66 / F3 prefixes and a register destination are #UD.
-                for hx in ('660fc301', 'f30fc301', '0fc3c1'):
+                # 66 / F2 / F3 prefixes and a register destination
+                # are #UD.
+                for hx in ('660fc301', 'f20fc301', 'f30fc301', '0fc3c1'):
                     with self.assertRaises(m.Reject):
                         m.decode(_Image(bytes.fromhex(hx)), ENTRY)
 
