@@ -92,7 +92,8 @@ class PipeTests(unittest.TestCase):
     def test_timeout_must_be_a_finite_exact_number(self):
         # Deadline-bound reads: bool aliased 1, str crashed raw, and
         # NaN/infinity spell no deadline (infinity waits forever).
-        for bad in (True, '5', None, math.nan, math.inf, -math.inf):
+        for bad in (True, '5', None, math.nan, math.inf, -math.inf,
+                    10 ** 400, -10 ** 400):
             reader = JsonLineReader(
                 io.BytesIO(b'{"id":1,"result":7}\n'))
             with self.assertRaisesRegex(
@@ -101,6 +102,24 @@ class PipeTests(unittest.TestCase):
             reader.join()
         reader = JsonLineReader(io.BytesIO(b'{"id":1,"result":7}\n'))
         self.assertEqual(reader.receive(1, 5), 7)
+        reader.join()
+
+    def test_huge_finite_timeout_waits_in_bounded_chunks(self):
+        # 1e308 is finite and spells a deadline, but queue.get
+        # overflows on a wait that large; receive must chunk the
+        # wait instead of crashing raw while no frame has arrived.
+        reader = JsonLineReader(io.BytesIO(b'{"id":1,"result":7}\n'))
+        waits = []
+        real_get = reader.lines.get
+
+        def recording_get(timeout=None):
+            waits.append(timeout)
+            return real_get(timeout=timeout)
+
+        reader.lines.get = recording_get
+        self.assertEqual(reader.receive(1, 1e308), 7)
+        self.assertTrue(waits)
+        self.assertTrue(all(wait <= 3600.0 for wait in waits))
         reader.join()
 
     def test_server_error_is_not_a_success(self):

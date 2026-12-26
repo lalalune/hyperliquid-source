@@ -109,7 +109,17 @@ class JsonLineReader:
         # (infinity waits forever). Refuse statically, without
         # formatting the rejected value; a negative finite timeout
         # keeps the existing already-expired deadline behaviour.
-        if type(timeout) not in (int, float) or not math.isfinite(timeout):
+        # An int past float range (10**400) is finite, but spells no
+        # deadline either: math.isfinite itself overflowed on it, so
+        # the guard crashed raw instead of refusing.
+        if type(timeout) not in (int, float):
+            raise ValueError('timeout must be a finite exact number')
+        try:
+            timeout = float(timeout)
+        except OverflowError:
+            raise ValueError(
+                'timeout must be a finite exact number') from None
+        if not math.isfinite(timeout):
             raise ValueError('timeout must be a finite exact number')
         deadline = time.monotonic() + timeout
         while True:
@@ -117,7 +127,13 @@ class JsonLineReader:
             if remaining <= 0:
                 break
             try:
-                line = self.lines.get(timeout=remaining)
+                # Wait in bounded chunks: queue.get itself overflows
+                # on a remaining past platform time_t (1e12 already
+                # does), so a huge finite timeout crashed raw while
+                # waiting instead of reaching its deadline. The loop
+                # recomputes remaining, so chunking changes nothing
+                # else.
+                line = self.lines.get(timeout=min(remaining, 3600.0))
             except queue.Empty:
                 break
             if line is None:
