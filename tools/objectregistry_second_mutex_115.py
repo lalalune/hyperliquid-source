@@ -136,13 +136,13 @@ class Memory:
         _require_fields(self, "fields", "ops")
         _exact_int(addr, "address")
         _exact_int(off, "offset")
-        self.fields[addr + off] = value
+        self.fields[(addr + off) & 0xFFFFFFFFFFFFFFFF] = value
 
     def get(self, addr, off, default=None):
         _require_fields(self, "fields", "ops")
         _exact_int(addr, "address")
         _exact_int(off, "offset")
-        return self.fields.get(addr + off, default)
+        return self.fields.get((addr + off) & 0xFFFFFFFFFFFFFFFF, default)
 
 
 class Mutex:
@@ -177,6 +177,7 @@ class Mutex:
         self.mem.put(self.registry_addr, self.offset, 0)
         self.state = "zeroed"
         self.holder = None
+        self.lock_count = 0
 
     def lock(self, owner):
         _exact_str(owner, "lock owner")
