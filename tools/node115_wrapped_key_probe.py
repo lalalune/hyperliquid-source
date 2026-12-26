@@ -5,6 +5,13 @@ The decoder is deliberately a rejecting subset, not a general x86 disassembler.
 The equations below model values, never execute captured code or advance a PC.
 New code is independently authored under the repository MIT license.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import bisect
 import hashlib
@@ -304,7 +311,7 @@ def source_record(data, secs, caller_rows):
     site, slot, string = 0x2eedfa1, 0x6461510, 0x4402cd
     instruction = next(r for r in caller_rows if r['va'] == site)
     demand(instruction['op'] == 'lea' and instruction['args'][0] == 'rdx', 'source LEA changed')
-    raw = bytes.fromhex(instruction['bytes'])
+    raw = strict_fromhex(instruction['bytes'])
     demand(len(raw) == 7 and raw[:3] == bytes.fromhex('488d15') and
            site + len(raw) + struct.unpack_from('<i', raw, 3)[0] == slot, 'source LEA target changed')
     rel = selected_section(secs, '.rela.dyn')
