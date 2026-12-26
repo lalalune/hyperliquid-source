@@ -361,6 +361,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xFA, 0xFB):
+        # CLI/STI (Intel SDM Vol. 2): clear/set IF.
+        return finish("cli" if byte == 0xFA else "sti")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1045,6 +1048,10 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "cli":
+            self.if_ = False
+        elif op == "sti":
+            self.if_ = True
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
