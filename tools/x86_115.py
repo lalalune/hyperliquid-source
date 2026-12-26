@@ -615,7 +615,8 @@ def decode(read, va):
                   (0x67, True): "packuswb", (0x63, True): "packsswb", (0x6B, True): "packssdw", (0x61, True): "punpcklwd",
                   (0x68, True): "punpckhbw", (0x69, True): "punpckhwd", (0x6A, True): "punpckhdq",
                   (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd",
-                  (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq"}
+                  (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq",
+                  (0xDA, True): "pminub", (0xDE, True): "pmaxub", (0xEA, True): "pminsw", (0xEE, True): "pmaxsw"}
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1648,6 +1649,18 @@ class Machine:
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) + ((right >> shift) & MASK[size])) & MASK[size]) << shift
                                      for shift in range(0, 128, 8 * size))
+        elif op in ("pminub", "pmaxub", "pminsw", "pmaxsw"):
+            size = 1 if op in ("pminub", "pmaxub") else 2
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = 0
+            for shift in range(0, 128, 8 * size):
+                one, two = (left >> shift) & MASK[size], (right >> shift) & MASK[size]
+                if size == 2:
+                    one = one - (1 << 16) if one & 0x8000 else one
+                    two = two - (1 << 16) if two & 0x8000 else two
+                pick = min(one, two) if op in ("pminub", "pminsw") else max(one, two)
+                value |= (pick & MASK[size]) << shift
+            self.xmm[row.a[1]] = value
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
