@@ -466,7 +466,7 @@ def show_op(o):
 
 
 def show(ins):
-    return f"{ins.op} {','.join(show_op(o) for o in ins.ops)}".strip()
+    return f"{ins.op} {','.join(show_op(o) for o in ins.ops)}".strip(" \t\r\n")
 
 
 def f2b(x):
