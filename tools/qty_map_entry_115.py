@@ -551,6 +551,20 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0x10: "pblendvb", 0x14: "blendvps", 0x15: "blendvpd"}.get(three)
+            if name is not None:
+                pos += 1
+                reg, rm = modrm(True)
+                return finish(name, ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            if three == 0x44:
+                pos += 1
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("pclmulqdq", ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1525,6 +1539,32 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pblendvb", "blendvps", "blendvpd", "pclmulqdq"):
+            # SSE4.1 variable blends (66 0F 38 10/14/15) take the
+            # source lane where the matching xmm0 sign bit is set
+            # (byte, dword and qword lanes respectively); pclmulqdq
+            # (66 0F 3A 44 imm8) carry-less multiplies the quadword
+            # of the destination selected by imm8 bit 0 by the
+            # quadword of the source selected by imm8 bit 4.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op == "pclmulqdq":
+                a = (left_vec >> (64 if row.target & 1 else 0)) & MASK[8]
+                b = (right_vec >> (64 if row.target & 0x10 else 0)) & MASK[8]
+                result = 0
+                for i in range(64):
+                    if (a >> i) & 1:
+                        result ^= b << i
+                self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            else:
+                lane_bits = {"pblendvb": 8, "blendvps": 32, "blendvpd": 64}[op]
+                mask_vec = self.xmm[0]
+                result = 0
+                for i in range(128 // lane_bits):
+                    lane_mask = (1 << lane_bits) - 1
+                    src = right_vec if (mask_vec >> (lane_bits * i + lane_bits - 1)) & 1 else left_vec
+                    result |= ((src >> (lane_bits * i)) & lane_mask) << (lane_bits * i)
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
