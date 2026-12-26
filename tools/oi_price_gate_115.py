@@ -11,6 +11,22 @@ field offset is flipped to show the run can tell. No objdump or readelf output i
 Standard library only.
 """
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -1412,14 +1428,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
+            bound = strict_float(1 << (8 * row.width - 1))
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
-            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+            self.set_low(row.a[1], to_bits(strict_float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
@@ -1711,11 +1727,11 @@ class Spec:
             self.events.append(("record", 1, self.w.get("check_location", LOC_ROW)))
         if fits and (product <= high if bug == "limit_inclusive" else product < high):
             return None
-        shown = float(product) / 1000000.0 if fits else 0.0
+        shown = strict_float(product) / 1000000.0 if fits else 0.0
         if bug == "shown_unscaled":
-            shown = float(product) if fits else 0.0
+            shown = strict_float(product) if fits else 0.0
         if bug == "shown_unfit_product":
-            shown = float(product) / 1000000.0
+            shown = strict_float(product) / 1000000.0
         wire = asset if bug == "wire_plain" else wire_asset(asset) if bug != "wire_edge" else (asset if asset < 10000 else asset + 100000 if asset <= 99899998 else MASK[4])
         return self.text(TEXT_ASSET, (wire, kind, to_bits(shown)))
 
@@ -1776,12 +1792,12 @@ class Spec:
             self.clear()
             return
         cap = signed(w["cap"])
-        scaled = (0.125 if bug == "scale_eighth" else 0.1) * float(whole)
+        scaled = (0.125 if bug == "scale_eighth" else 0.1) * strict_float(whole)
         if cap < 0 and bug != "negative_cap_ok":
             raise Panicked(("unwrap", LOC_HOST_UNWRAP))
         over = saturating_int(scaled) >= cap if bug == "cap_inclusive" else saturating_int(scaled) > cap
         if over:
-            self.push(self.text(TEXT_TOTAL, (to_bits(float(whole) / 1000000.0), to_bits(float(cap) / 1000000.0))))
+            self.push(self.text(TEXT_TOTAL, (to_bits(strict_float(whole) / 1000000.0), to_bits(strict_float(cap) / 1000000.0))))
             if bug != "no_clear_after_text":
                 self.clear()
 
