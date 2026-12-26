@@ -365,6 +365,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x38 and window[pos + 1] in (0x04,):
+        two = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish({0x04: "pmaddubsw"}[two], ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1066,6 +1071,17 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "pmaddubsw":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for s in range(0, 128, 16):
+                total = 0
+                for t in (s, s + 8):
+                    a = (left >> t) & 0xFF
+                    b = (right >> t) & 0xFF
+                    total += a * (b - 256 if b & 0x80 else b)
+                lanes.append(max(-0x8000, min(0x7FFF, total)) & 0xFFFF)
+            self.xmm[row.a[1]] = sum(v << s for s, v in zip(range(0, 128, 16), lanes))
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
