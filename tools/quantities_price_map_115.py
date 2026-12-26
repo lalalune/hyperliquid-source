@@ -440,7 +440,7 @@ def decode(read, va):
             return finish("shufpd", ("x", reg), rm, 16, target=value)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
-            value = immediate(1) & 0xFF
+            value = immediate(1) & 7  # only imm8[2:0] is the predicate
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
@@ -589,7 +589,7 @@ def decode(read, va):
             return finish("cvtps2pd", ("x", reg), rm, 8)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
-            if immediate(1) != 0:
+            if immediate(1) & 7 != 0:  # only imm8[2:0] is the predicate
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
         if two == 0x2C and repne:
@@ -614,10 +614,10 @@ def decode(read, va):
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x70 and (opsize or repne or rep):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+            return finish("pshufd" if opsize else "pshuflw" if repne else "pshufhw", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1339,7 +1339,10 @@ class Machine:
                 result = left if left < right else right
             else:
                 result = left if left > right else right
-            self.set_low(row.a[1], to_bits(result))
+            bits = to_bits(result)
+            if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                bits |= 1 << 51  # an SNaN second operand returns as a QNaN
+            self.set_low(row.a[1], bits)
         elif op in ("addss", "subss", "mulss", "divss", "minss", "maxss"):
             # Scalar single precision: only the low dword of the
             # destination changes; bits 127:32 are preserved.
@@ -1521,6 +1524,12 @@ class Machine:
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
             low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
             self.xmm[row.a[1]] = source >> 64 << 64 | low
+        elif op == "pshufhw":
+            # F3 0F 70: shuffle the high four words, copy the low qword.
+            source = self.vector(row.b)
+            words = [(source >> (16 * (index + 4))) & 0xFFFF for index in range(4)]
+            high = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = source & MASK[8] | high << 64
         elif op == "pshufd":
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
