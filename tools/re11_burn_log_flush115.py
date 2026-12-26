@@ -24,6 +24,52 @@ with one pure-Python reconstruction.  Allocator, free, vector-grow, memcmp and t
 that record their arguments.  Negative controls show that wrong reconstructions, inverted conditional
 branches in the code bytes and out-of-range inputs are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -516,7 +562,7 @@ def run_case(m, c, E, F, entry):
         got["ret"] = None
         got["regs_ok"] = [m.regs[k] for k in (3, 12, 13, 14, 15, 5)] == SAVED and m.regs[4] == STACK_TOP - 0x100
     except Boundary as b:
-        got["ret"] = ("panic", int(b.kind[3:], 16), b.regs[7] & M64, b.regs[6] & M64)
+        got["ret"] = ("panic", strict_int(b.kind[3:], 16), b.regs[7] & M64, b.regs[6] & M64)
         got["regs_ok"] = True
     host = bytes(region(m, HOST_AT))
     got["host"] = host
@@ -941,7 +987,7 @@ def generate(out):
             s["loggrow"] += sum(1 for t in got["trace"] if t[0] == "loggrow")
             s["growvec"] += sum(1 for t in got["trace"] if t[0] == "growvec")
             s["bigsort"] += sum(1 for t in got["trace"] if t[0] == "bigsort")
-            idx = int(c["id"].split("-")[1])
+            idx = strict_int(c["id"].split("-")[1])
             if idx % 2 == 0:
                 fh.write(tsv_line((c["id"], c["kind"], describe(c), o, digest(c, got))))
             if len(pools[fn]) < 400:
@@ -959,7 +1005,7 @@ def generate(out):
     with open(out / "controls.tsv", "w") as fh:
         fh.write(tsv_line(("class", "control", "detected", "first_case")))
         for row in ctl:
-            fh.write(tsv_line((row[0], row[1], int(row[2]), row[3])))
+            fh.write(tsv_line((row[0], row[1], strict_int(row[2]), row[3])))
     detected = sum(1 for r in ctl if r[2])
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad, "per_body": stats,
                "pad_sensitivity": {"stack_fill_reruns": pad_checked, "reruns_with_different_pad_bytes": pad_diff,
