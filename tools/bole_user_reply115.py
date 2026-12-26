@@ -1490,9 +1490,18 @@ def table_rows(image):
 def dynamic_symbol(image, index):
     _require_fields('struct')
     table, names = image.named[".dynsym"], image.named[".dynstr"]
+    if table["type"] != 11 or names["type"] != 3:
+        raise EvidenceError("dynamic symbol sections are not SHT_DYNSYM/SHT_STRTAB")
+    if index < 0 or (index + 1) * 24 > table["size"]:
+        raise EvidenceError("dynamic symbol index outside section")
     name = struct.unpack_from("<I", image.blob, table["offset"] + 24 * index)[0]
+    if name >= names["size"]:
+        raise EvidenceError("dynamic symbol name outside string table")
     start = names["offset"] + name
-    return bytes(image.blob[start:image.blob.index(b"\0", start)]).decode()
+    end = image.blob.find(b"\0", start, names["offset"] + names["size"])
+    if end < 0:
+        raise EvidenceError("unterminated dynamic symbol name")
+    return bytes(image.blob[start:end]).decode()
 
 
 def slot_rows(image):
