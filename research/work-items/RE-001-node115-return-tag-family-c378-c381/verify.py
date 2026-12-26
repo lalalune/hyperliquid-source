@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
 import hashlib,json
 from pathlib import Path
+
+EXPECTED_EXCERPTS_OBJDUMP_EXACT = ['4d4da7b: e8 10 48 b4 ff    call 4892290', '4d4da80: 48 89 d8           mov %rbx,%rax', '4d4da88: c3                 ret', '4d4daeb: e8 a0 47 b4 ff    call 4892290', '4d4daf0: 48 89 d8           mov %rbx,%rax', '4d4daf8: c3                 ret', '4d4db5f: e8 2c 47 b4 ff    call 4892290', '4d4db6b: 48 89 d8           mov %rbx,%rax', '4d4db73: c3                 ret', '4d4dbdb: e8 b0 46 b4 ff    call 4892290', '4d4dbe0: 48 89 d8           mov %rbx,%rax', '4d4dbe8: c3                 ret']
+
+def excerpts_objdump_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_EXCERPTS_OBJDUMP_EXACT else 'excerpts.objdump.txt'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if excerpts_objdump_exact_mismatch(open(_exact_dir / 'excerpts.objdump.txt').read().splitlines()):
+    raise AssertionError('excerpts.objdump.txt exact mismatch')
+
 ROOT=Path(__file__).resolve().parents[3]
 TARGET=ROOT/"artifacts/node/115/hl-node"
 SHA="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
