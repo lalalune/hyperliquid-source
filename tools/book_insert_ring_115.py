@@ -276,6 +276,21 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        # MULX (VEX.NDD.LZ.F2.0F38.W0/W1 F6 /r): unsigned RDX * r/m
+        # into the VEX.vvvv (low) and ModRM.reg (high) registers,
+        # flags untouched, unlike MUL. Only this VEX form decodes;
+        # other maps/prefixes/L=1 stay undecodable. The low
+        # destination rides in target (no third operand slot).
+        vex2, vex3, opcode = window[pos], window[pos + 1], window[pos + 2]
+        if vex2 & 31 != 2 or vex3 & 3 != 3 or vex3 & 4 or opcode != 0xF6:
+            raise EvidenceError("undecodable opcode 0xc4 at %#x" % va)
+        pos += 3
+        rex = (((vex3 & 0x80) >> 4) | ((~vex2 & 0x80) >> 5)
+               | ((~vex2 & 0x40) >> 5) | ((~vex2 & 0x20) >> 5))
+        reg, rm = modrm()
+        return finish("mulx", ("r", reg), rm, 8 if vex3 & 0x80 else 4,
+                      target=(~vex3 >> 3) & 15)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if byte == 0x6A:
@@ -984,6 +999,14 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+        elif op == "mulx":
+            # MULX: full unsigned product of RDX and the source;
+            # low half to VEX.vvvv, high half to ModRM.reg, and no
+            # flag is written (MUL would set CF/OF). Read both
+            # inputs before writing either destination.
+            product = (self.regs[RDX] & MASK[width]) * self.get(row.b, width)
+            self.put(("r", row.target), width, product)
+            self.put(row.a, width, product >> (8 * width))
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
