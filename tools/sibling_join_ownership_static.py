@@ -647,6 +647,8 @@ def lea_census(data):
     targets = {b for b, _, _ in ENTRIES}
     out = {}
     for m in _LEA.finditer(tb):
+        if m.end() + 4 > len(tb):
+            continue
         va = base + m.start()
         disp = struct.unpack_from('<i', tb, m.end())[0]
         tgt = va + (m.end() - m.start()) + 4 + disp
@@ -674,6 +676,8 @@ def _e8_census(data, targets):
     inv = {v: k for k, v in targets.items()}
     out = {k: [] for k in targets}
     for m in re.finditer(rb'\xe8', tb):
+        if m.start() + 5 > len(tb):
+            continue
         va = base + m.start()
         disp = struct.unpack_from('<i', tb, m.start() + 1)[0]
         tgt = va + 5 + disp
@@ -721,6 +725,8 @@ def _slot_sites(data, slot):
     starts = _starts(data)
     out = []
     for m in re.finditer(rb'\xff[\x15\x25]', tb):
+        if m.end() + 4 > len(tb):
+            continue
         va = base + m.start()
         disp = struct.unpack_from('<i', tb, m.end())[0]
         if va + 6 + disp == slot:
