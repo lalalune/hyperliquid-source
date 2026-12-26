@@ -89,16 +89,22 @@ pub struct Plan<P> {
 
 impl Settings {
     fn check(self, operation: BorrowLendOperation, liquidity: u64) -> Result<(), DispatchError> {
-        if !self.enabled
-            || (self.block_borrow_and_withdraw && matches!(operation, Borrow | Withdraw))
-        {
-            return Err(BorrowLend(10));
+        use l1_shared::state_guards::{BoleAccess, BoleOperation};
+
+        let operation = match operation {
+            Borrow => BoleOperation::Borrow,
+            Supply => BoleOperation::Supply,
+            Repay => BoleOperation::Repay,
+            Withdraw => BoleOperation::Withdraw,
+        };
+        BoleAccess {
+            block_borrow: self.block_borrow,
+            require_supply_liquidity: self.require_supply_liquidity,
+            enabled: self.enabled,
+            block_borrow_and_withdraw: self.block_borrow_and_withdraw,
         }
-        match operation {
-            Borrow if self.block_borrow => Err(BorrowLend(5)),
-            Supply if self.require_supply_liquidity && liquidity == 0 => Err(BorrowLend(6)),
-            _ => Ok(()),
-        }
+        .check(operation, || Some(liquidity))
+        .map_err(BorrowLend)
     }
 }
 

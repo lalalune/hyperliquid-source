@@ -67,3 +67,51 @@ pub const fn classify_bole_user_lookup(
         },
     }
 }
+
+/// The four entries of the BOLE operation tables at 0x7d36f8 and 0x927af8.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BoleOperation {
+    Borrow,
+    Supply,
+    Repay,
+    Withdraw,
+}
+
+/// Exchange bytes 0x7ba through 0x7bd, in address order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BoleAccess {
+    pub block_borrow: bool,
+    pub require_supply_liquidity: bool,
+    pub enabled: bool,
+    pub block_borrow_and_withdraw: bool,
+}
+
+impl BoleAccess {
+    /// Entry to the simulation at 0x55defd0. A false result returns zero
+    /// at 0x55e12e6 before attempting any reserve change.
+    pub const fn can_simulate(self, operation: BoleOperation) -> bool {
+        self.enabled
+            && !(self.block_borrow_and_withdraw
+                && matches!(operation, BoleOperation::Borrow | BoleOperation::Withdraw))
+    }
+
+    /// Full access check at 0x451d1c0. Success has tag 13 in the node.
+    /// Only a gated supply reads the reserve word at +0x48.
+    pub fn check(
+        self,
+        operation: BoleOperation,
+        liquidity: impl FnOnce() -> Option<u64>,
+    ) -> Result<(), u8> {
+        if !self.can_simulate(operation) {
+            return Err(10);
+        }
+        match operation {
+            BoleOperation::Borrow if self.block_borrow => Err(5),
+            BoleOperation::Supply if self.require_supply_liquidity => match liquidity() {
+                None | Some(0) => Err(6),
+                Some(_) => Ok(()),
+            },
+            _ => Ok(()),
+        }
+    }
+}
