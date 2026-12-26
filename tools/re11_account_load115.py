@@ -1222,7 +1222,7 @@ def generate(out, per_variant=6000, probe=800):
     consts, decoded, calls = static_evidence(image)
     machines = new_machines(image)
     classes, steps_total, n, bad = {}, 0, 0, 0
-    with open(out / "cases.tsv", "w") as fh:
+    with open(out / "cases.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("variant\tcase\tkind\tinput\tclass\tcallee_events\tresult\tsteps\tmatch\n")
         every = (c for src in (all_cases(image, per_variant), prep_cases(image)) for c in src)
         for c, want, got, ok in run_stream(image, machines=machines, cases=every):
