@@ -637,7 +637,7 @@ def decode(read, va):
         if 0x80 <= two <= 0x8F:
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
-        if 0x90 <= two <= 0x9F:
+        if 0x90 <= two <= 0x9F and not rep and not repne:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
         if two == 0xAF:
