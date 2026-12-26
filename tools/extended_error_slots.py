@@ -483,7 +483,7 @@ def generate() -> dict:
     records = analyze(data)
     PACKET.mkdir(parents=True, exist_ok=True)
     (PACKET / "records.json").write_text(
-        json.dumps(records, indent=1, sort_keys=True) + "\n")
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + "\n")
     for name, (start, size) in export_bodies(records).items():
         (PACKET / name).write_bytes(objdump(start, size))
     (PACKET / "MANIFEST.sha256").write_text(manifest(PACKET))
