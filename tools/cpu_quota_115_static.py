@@ -28,6 +28,68 @@ PRIMARY = ("initializer", "once_adapter", "logical_getter")
 BODY_SHA = {'initializer': '5ff2cd4a0bd20ef0f61cb4b121ee2a615aed6ba69cc453df9a265fecf462a542', 'once_adapter': 'bc2395e15c31b9263eb33e7e963124562e3642aed0347cfe7402eddec57be203', 'logical_getter': 'b3003bed1f9219847b3e5a01145691ce8772966d5a4d7173897be1ea58024ea8', 'ceil_context': 'b30c110bcf2fffcb0eb2dd79b997445de60b6a22c6f081837d2e553668ab7257'}
 ANCHORS = {'quota_v1_v2_dispatch': (96112953, '4c39fd0f84dcf0ffff4901def6442407017439488d0dcc5cd9fa488dbc24f000000041b8070000004c89ee4c89f2e8140f0000488b9c24f00000004c39fb0f85f000000041b701e95e040000488d1524a08afab9100000004c89ef4c89f6e8640d000041b7014883f8010f858b0100004989d4488d15735cd9fab9110000004c89ef4c89f6e83d0d00004883f8010f85160400004885d274ab'), 'binary64_conversion_and_division': (96113106, '66490f6eccf30f7e1531808afa660f62ca660f281d856f8afa660f5ccb660f28c1660f15c1f20f58c166480f6eca660f62ca660f5ccb660f28d1660f15d1f20f58d1f20f5ec2ff153ae69300'), 'saturating_cast': (96113182, 'f2480f2cc04889c148c1f93f660f28c8f20f5c0d2a018bfaf2480f2cd14821ca4809c24531ff660f57c9660f2ec1b800000000480f43c2660f2e05fbfa8afa48c7c3ffffffff480f46d8e976030000'), 'publication_guard': (96114166, '4885db0f94c04108c70f8519ecffff'), 'affinity_arguments': (96114181, '660f57c0660f29842460010000660f29842450010000660f29842440010000660f29842430010000660f29842420010000660f29842410010000660f29842400010000660f298424f00000004531f6488d9424f0000000be8000000031ffff157f299400'), 'affinity_fallback': (96114281, '85c0741abf54000000ff15782994004883f802b901000000480f4dc8eb59'), 'affinity_bit_loop': (96114311, '31c0eb0f41ffc64883c002483d0004000074434889c148c1e906488b94ccf000000089c183e13e480fa3ca73094183feff741641ffc689c180e13e48d3eaf6c20274c44183feff75bb488d3d31369100ff15435e93004489f1'), 'minimum_and_publication': (96114400, '4839d9480f42d948871d1a689500e92bebffff'), 'once_adapter': (96115360, '50488b07488904244889e7e8a0e6ffff58c3'), 'getter_once_and_cache': (96116160, '534881ec900000008b05e241950085c07515488b052f6195004885c074464881c4900000005bc3c644240f01488d44240f4889442410488d3db3419500488d0dc42e91004c8d05152f9100488d54241031f6ff15d85b9300488b05e96095004885c075ba'), 'getter_fallback': (96116260, '0f57c00f298424800000000f294424700f294424600f294424500f294424400f294424300f294424200f2944241031db488d542410be8000000031ffff158221940085c07424bf54000000ff157b2194004889c14883f802b801000000480f4dc14881c4900000005bc331c0eb1a66666666662e0f1f8400000000004883c002483d0004000074344889c148c1e906488b54cc1089c183e13e480fa3ca730783fbff7423ffc389c180e13e48d3eaf6c20274c983fbff740fffc3ebc089d84881c4900000005bc3488d3d162e9100ff1528569300'), 'ceil_complete': (104794336, '66480f7ec04889c148c1e93481e1ff07000081f932040000774381f9fe030000763c81c101fcffff48baffffffffffff0f0048d3ea4885c2742389c931f64885c0480f48d648be000000000000f0ff48d3fe4801c24821d666480f6ec6c34885c0780b74f8f20f1005638906fac3f20f1005028b06fac3')}
 
+def _exact_json_value(value, path="$"):
+    """Return value as an exact JSON value or refuse it.
+
+    Evidence packets must not silently rewrite what the analysis
+    produced: json.dumps by default emits the invalid JSON tokens
+    NaN/Infinity, coerces non-string dict keys to strings (so 1 and
+    True collide and one entry silently overwrites the other), and
+    passes lone-surrogate escapes through to the packet file.  Only
+    exact JSON values are accepted here; anything else is refused
+    before any packet text is produced.
+    """
+    kind = type(value)
+    if value is None or kind is bool or kind is int:
+        return value
+    if kind is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError(
+                "exact JSON packet refuses non-finite float at %s: %r"
+                % (path, value))
+        return value
+    if kind is str:
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            raise ValueError(
+                "exact JSON packet refuses lone surrogate at %s" % path)
+        return value
+    if kind is list or kind is tuple:
+        return [_exact_json_value(item, "%s[%d]" % (path, index))
+                for index, item in enumerate(value)]
+    if kind is dict:
+        exact = {}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError(
+                    "exact JSON packet refuses non-string key at %s: %r "
+                    "(json.dumps would coerce it and colliding keys "
+                    "would silently overwrite each other)" % (path, key))
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in key):
+                raise ValueError(
+                    "exact JSON packet refuses lone-surrogate key at %s"
+                    % path)
+            exact[key] = _exact_json_value(item, "%s.%s" % (path, key))
+        return exact
+    raise ValueError(
+        "exact JSON packet refuses %s at %s: %r (it has no exact JSON "
+        "form and must not be stringified into the packet)"
+        % (kind.__name__, path, value))
+
+
+def _exact_json_text(value, **kwargs):
+    """json.dumps for evidence packets, with exactness enforced first.
+
+    Well-formed packets render byte-for-byte as json.dumps rendered
+    them; fabricated values are refused with ValueError instead of
+    being written as invalid or lossy JSON.  A default= stringifier
+    is dropped: after exact validation it could only mask a value
+    that should have been refused.
+    """
+    kwargs.pop("default", None)
+    kwargs["allow_nan"] = False
+    return json.dumps(_exact_json_value(value), **kwargs)
+
+
 def require(condition, message):
     if type(condition) is not bool:
         raise ValueError('require condition must be exact bool')
@@ -346,8 +408,8 @@ def export(binary, output):
                     'lock_prefix_presentation_only': True})
     for name, value in exports.items():
         (output / name).write_bytes(value)
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    (output / 'native-commands.json').write_text(json.dumps(commands, indent=2) + '\n')
+    (output / 'records.json').write_text(_exact_json_text(report, indent=2) + '\n')
+    (output / 'native-commands.json').write_text(_exact_json_text(commands, indent=2) + '\n')
     return report
 
 def main():
