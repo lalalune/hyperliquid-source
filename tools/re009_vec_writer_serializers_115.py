@@ -1051,8 +1051,8 @@ def generate(out):
             par += f",cap={vec.get('cap', 0):#x},vlen={vec.get('len', 0):#x},fail={p.get('fail_after')}" if vec else ""
             lines.append(f"{p['fn']}-{p['i']}\t{p['fn']}\t{par}\t{outcome(want, p['fn'])}\t{len(want['log'])}\t"
                          f"{hashlib.sha256(rec).hexdigest()[:16]}\t{'yes' if ok else 'NO'}")
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    (out / "cases.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     ins = ["function\taddress\tbytes\texecuted"]
     cov = {}
     for n, (lo, hi) in sorted(extents.items()):
@@ -1062,29 +1062,29 @@ def generate(out):
             cov[n][0] += run
             cov[n][1] += 1
             ins.append(f"{n}\t{va:#x}\t{f['bytes'].hex()}\t{run}")
-    (out / "instructions.tsv").write_text("\n".join(ins) + "\n")
+    (out / "instructions.tsv").write_text("\n".join(ins) + "\n", encoding="utf-8", newline="\n")
     targets = {a: n for n, (a, _) in extents.items()}
     calls = ["target\tfunction\tsite\tcaller_fde_start"]
     for target, site, owner in caller_scan(img, targets):
         calls.append(f"{target:#x}\t{targets[target]}\t{site:#x}\t{owner:#x}" if owner is not None
                      else f"{target:#x}\t{targets[target]}\t{site:#x}\t-")
-    (out / "callers.tsv").write_text("\n".join(calls) + "\n")
+    (out / "callers.tsv").write_text("\n".join(calls) + "\n", encoding="utf-8", newline="\n")
     ctl = []
     for fn, mut in MODEL_MUTANTS:
         _, b, _ = evaluate(img, tables, mut=frozenset([mut]), stop_on_first=True, cases=cases_for(fn, 900))
         ctl.append(("model", f"{fn}:{mut}", int(b > 0)))
     ctl += byte_controls(img, tables, extents)
     ctl += input_controls(img)
-    (out / "negative-controls.tsv").write_text("kind\tcontrol\tdetected\n" + "".join("\t".join(map(str, r)) + "\n" for r in ctl))
+    (out / "negative-controls.tsv").write_text("kind\tcontrol\tdetected\n" + "".join("\t".join(map(str, r)) + "\n" for r in ctl), encoding="utf-8", newline="\n")
     consts = static_evidence(img, tables, extents)
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     det = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad, "chain_sha256": chain.hexdigest(),
                "executed_instructions": {k: v for k, v in sorted(cov.items())},
                "outcome_classes": len(classes), "negative_controls": {"total": len(ctl), "detected": det}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": total, "negative_controls": len(ctl),
-                                                  "negative_detected": det}, indent=2, sort_keys=True) + "\n")
+                                                  "negative_detected": det}, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
