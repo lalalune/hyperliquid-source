@@ -441,20 +441,20 @@ def decode(read, va):
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
-            if reg & 7 not in (4, 6):
+            if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             if rm[0] != "x":
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("psrad" if reg & 7 == 4 else "pslld", rm, ("i", value), 16)
+            return finish({2: "psrld", 4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
-            if reg & 7 != 2:
+            if reg & 7 not in (2, 3, 6, 7):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             if rm[0] != "x":
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("psrlq", rm, ("i", value), 16)
+            return finish({2: "psrlq", 3: "psrldq", 6: "psllq", 7: "pslldq"}[reg & 7], rm, ("i", value), 16)
         if two == 0xAB:
             reg, rm = modrm()
             return finish("btsr", rm, ("r", reg), width)
@@ -1458,6 +1458,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("psrld", "psllq", "pslldq", "psrldq"):
+            # SSE2 imm8 shifts psrld (66 0F 72 /2), psllq
+            # (66 0F 73 /6), pslldq (66 0F 73 /7) and psrldq
+            # (66 0F 73 /3): lane shifts by the imm8 count,
+            # byte shifts for the dq forms; an oversized
+            # count zeroes the result.
+            count = row.b[1] if row.b[0] == "i" else \
+                min(self.vector(row.b) & MASK[8], 128)
+            value = self.xmm[row.a[1]]
+            if op == "pslldq":
+                self.xmm[row.a[1]] = 0 if count >= 16 else \
+                    (value << (8 * count)) & ((1 << 128) - 1)
+            elif op == "psrldq":
+                self.xmm[row.a[1]] = 0 if count >= 16 else value >> (8 * count)
+            else:
+                size = 32 if op == "psrld" else 64
+                mask = (1 << size) - 1
+                lanes = []
+                for i in range(128 // size):
+                    lane = (value >> (size * i)) & mask
+                    if count >= size:
+                        lane = 0
+                    elif op == "psrld":
+                        lane >>= count
+                    else:
+                        lane = (lane << count) & mask
+                    lanes.append(lane)
+                self.xmm[row.a[1]] = sum(
+                    lane << (size * i) for i, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
