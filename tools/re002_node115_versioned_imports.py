@@ -81,7 +81,7 @@ def main():
     args = parser.parse_args()
     result = observe(Path(elf.target_path()).read_bytes())
     if args.check:
-        elf.need(result == json.loads(PACKET.read_text()), "packet differs from authenticated target")
+        elf.need(result == json.loads(PACKET.read_text(encoding="utf-8")), "packet differs from authenticated target")
         print("packet matches authenticated target: %d selected imports" % len(result["derived"]["imports"]))
     else:
         print(json.dumps(result, indent=2, sort_keys=True))
