@@ -5,6 +5,52 @@ The closed x86 length/transfer reader below adapts the MIT-licensed repository
 history tools/config_chain_bucket94.py (blob b23d5808399c7b055601ca7525ddda9ae8bbf7f0).
 It recognizes only the encodings exercised here and is not an x86 emulator.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import collections
 import csv
@@ -1123,7 +1169,7 @@ def generate(im, out):
             '26-byte field bucket changed')
     require(next(row for row in dispatches if row[0] == 'field-tag' and row[1] == 12)[7] == hex(0x157f3c4),
             'selected field arm changed')
-    require([int(row[7], 16) for row in dispatches if row[0] == 'chain-key'] ==
+    require([strict_int(row[7], 16) for row in dispatches if row[0] == 'chain-key'] ==
             [0x14bcc70, 0x14bcd16, 0x14bcd04, 0x14bcd0d, 0x14bccf2],
             'chain key dispatch changed')
     write_tsv(out / 'dispatch.tsv', ['table', 'index', 'nominal_input', 'base_va',
@@ -1170,7 +1216,7 @@ def generate(im, out):
     write_tsv(out / 'tree-cases.tsv', ['shape', 'chain_key', 'depth', 'value_length', 'outcome'], tree_cases)
     releases = []
     for old in (0, 1, 2, (1 << 63) - 1, 1 << 63, (1 << 63) + 1, (1 << 64) - 1):
-        releases.append([hex(old), hex((old * 2) & ((1 << 64) - 1)), int(replacement_release(old))])
+        releases.append([hex(old), hex((old * 2) & ((1 << 64) - 1)), strict_int(replacement_release(old))])
     write_tsv(out / 'replacement-cases.tsv', ['old_first_word', 'doubled_mod_2_64',
                                                'reaches_free_on_normal_return'], releases)
     updates = []
@@ -1205,9 +1251,9 @@ def generate(im, out):
     for label, tag, opt, values, ok in testcases:
         result = route_model(tag, opt, values, allocation_ok=ok, constants=constants)
         scenario_rows.append([label, tag, opt, json.dumps(values, sort_keys=True, separators=(',', ':')),
-                              int(ok), '' if result['key'] is None else result['key'], result['outcome'],
+                              strict_int(ok), '' if result['key'] is None else result['key'], result['outcome'],
                               hx(result['first_word']), result['pointer'] if result['pointer'] is not None else '',
-                              '' if result['flag'] is None else result['flag'], int(result['release'])])
+                              '' if result['flag'] is None else result['flag'], strict_int(result['release'])])
     write_tsv(out / 'lookup-cases.tsv', ['case', 'name_byte', 'option_tag', 'synthetic_key_lengths',
               'allocation_returns', 'selected_key', 'outcome', 'first_word', 'pointer_model',
               'caller_flag', 'free_on_normal_return'], scenario_rows)
@@ -1216,7 +1262,7 @@ def generate(im, out):
         for second in (False, True):
             for read_ok in (False, True):
                 for tag in (0, 1, 2):
-                    loaders.append([int(first), int(second), int(read_ok), tag,
+                    loaders.append([strict_int(first), strict_int(second), strict_int(read_ok), tag,
                                     loader_model(first, second, read_ok, tag)])
     write_tsv(out / 'loader-cases.tsv', ['first_predicate', 'second_predicate', 'read_success',
                                         'abstract_parser_tag', 'initializer_outcome_model'], loaders)
@@ -1227,8 +1273,8 @@ def generate(im, out):
         for returned in values:
             model = handoff_model(current, returned)
             handoffs.append([hex(current), hex(returned), model['route'],
-                             int(model['release_returned']), int(model['replace_current']),
-                             int(model['write_forwarded'])])
+                             strict_int(model['release_returned']), strict_int(model['replace_current']),
+                             strict_int(model['write_forwarded'])])
     write_tsv(out / 'handoff-cases.tsv', ['current_word', 'returned_word', 'route',
               'release_returned', 'replace_current', 'write_forwarded_on_normal_return'], handoffs)
 
@@ -1237,7 +1283,7 @@ def generate(im, out):
         for flag in (0, 1, 255):
             for fail_a, fail_b, zero in ((False, False, False), (True, False, False),
                                          (False, True, False), (False, False, True)):
-                consumers.append([hex(tag), flag, int(fail_a), int(fail_b), int(zero),
+                consumers.append([hex(tag), flag, strict_int(fail_a), strict_int(fail_b), strict_int(zero),
                                   consumer_model(tag, flag, fail_a, fail_b, zero)])
     write_tsv(out / 'consumer-cases.tsv', ['tag_word', 'flag_byte', 'first_range_reject',
               'second_range_reject', 'helper_returns_zero', 'outcome_model'], consumers)
