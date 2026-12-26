@@ -153,6 +153,10 @@ jobs:
               queue="$queue
             tools/artifacts.py"
             fi
+            if git diff --name-only HEAD^1 HEAD -- provenance/imports.json provenance/sources.json | grep -q .; then
+              queue="$queue
+            tools/verify_imports.py"
+            fi
             if git diff --name-only HEAD^1 HEAD -- 'research/questions/*.json' | grep -q .; then
               queue="$queue
             tools/question_registry.py"
