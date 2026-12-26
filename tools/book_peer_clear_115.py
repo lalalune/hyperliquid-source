@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """Reconstruct node 115 reciprocal peer clearing and associated order lookup."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 # Portions of the test-world builder adapt tools/book_peer_links_115.py,
 # Copyright (c) 2026 Hyperliquid Source contributors, under the MIT License.
 # See LICENSE at the repository root for permission and warranty terms.
@@ -973,7 +1019,7 @@ class Machine:
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -1100,7 +1146,7 @@ class Machine:
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1370,7 +1416,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -1632,7 +1678,7 @@ class Machine:
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
@@ -2435,7 +2481,7 @@ def pick_world_input(world, rng, number, operation):
             world.builder.put(chosen.body + PEER_TAG, 8, 1)
             world.builder.put(chosen.body + PEER_ID, 8, peer)
             if is_user:
-                occurrence = int(first not in world.oid_map)
+                occurrence = strict_int(first not in world.oid_map)
                 response = (0, (len(world.users), len(world.users) + 1, MASK[8])[(number // 20) % 3])
                 world.ring_overrides[(world.book + USERS_CAP, key, occurrence)] = response
                 world.fault = "second-user-oob"
@@ -2746,7 +2792,7 @@ def run_cases(image, count, sample_writer=None, witness_writer=None, test_contro
                                         row["seed"], row["key"], row["order_id"],
                                         row["users_mode"], row["orders_mode"],
                                         row["probe"], row["fault"], row["calls"], row["writes"],
-                                        int(row["panic"]), row["steps"],
+                                        strict_int(row["panic"]), row["steps"],
                                         "-" if row["first_tag"] is None else hex(row["first_tag"]),
                                         "-" if row["first_peer"] is None else hex(row["first_peer"]),
                                         proof["expected_tag"], proof["actual_tag"],
@@ -2993,7 +3039,7 @@ def instruction_rows(decoded, coverage):
                    ins.width, "-" if ins.cc is None else ins.cc,
                    repr(ins.a), repr(ins.b),
                    "-" if ins.target is None else hex(ins.target),
-                   int(ins.va in hit["instructions"]), arms)
+                   strict_int(ins.va in hit["instructions"]), arms)
 
 
 def scope_rows(image, decoded):
@@ -3019,7 +3065,7 @@ def outcome_rows(tally):
     def order(row):
         return tuple(str(value) for value in row[0])
     for fields, count in sorted(tally.items(), key=order):
-        yield (*("-" if value is None else int(value) if type(value) is bool else value
+        yield (*("-" if value is None else strict_int(value) if type(value) is bool else value
                  for value in fields), count)
 
 
@@ -3027,11 +3073,11 @@ def control_rows(controls, checks):
     for item in controls:
         yield (item["kind"], hex(BODIES[item["body"]]["entry"]),
                "-" if item["va"] == 0 else hex(item["va"]),
-               item["detail"], int(item["detected"]),
+               item["detail"], strict_int(item["detected"]),
                "-" if item["witness"] is None else item["witness"],
                item["attempted"], item["traps"])
     for label, detected in checks:
-        yield ("integrity", "-", "-", label, int(detected), "-", 1, 0)
+        yield ("integrity", "-", "-", label, strict_int(detected), "-", 1, 0)
 
 
 def generate(image, folder, cases_per_body=CASES_PER_BODY):
