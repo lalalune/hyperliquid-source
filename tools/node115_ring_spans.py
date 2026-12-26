@@ -206,12 +206,12 @@ def collect(m):
 
 def emit(out, record):
     out.mkdir(parents=True, exist_ok=True)
-    (out/'records.json').write_text(json.dumps(record,indent=2,sort_keys=True)+'\n',encoding='utf-8')
+    (out/'records.json').write_text(json.dumps(record,indent=2,sort_keys=True)+'\n',encoding='utf-8', newline="\n")
     for name in ('README.md','verify.py'):
         src=PACKET/name
         if src.resolve() != (out/name).resolve(): shutil.copyfile(src,out/name)
     names=('README.md','records.json','verify.py')
-    (out/'MANIFEST.sha256').write_text(''.join(sha((out/n).read_bytes())+'  '+n+'\n' for n in names),encoding='utf-8')
+    (out/'MANIFEST.sha256').write_text(''.join(sha((out/n).read_bytes())+'  '+n+'\n' for n in names),encoding='utf-8', newline="\n")
 
 
 def main():
