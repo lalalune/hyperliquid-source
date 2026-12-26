@@ -378,6 +378,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F):
+        two = window[pos]
+        pos += 1
+        reg, rm = modrm(True)
+        return finish({0x58: "addps", 0x59: "mulps", 0x5C: "subps", 0x5D: "minps", 0x5E: "divps", 0x5F: "maxps"}[two], ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1106,6 +1111,27 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("addps", "mulps", "subps", "minps", "divps", "maxps"):
+            import struct as _st
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            out = 0
+            for i in range(4):
+                a = _st.unpack("<f", _st.pack("<I", (left >> (32 * i)) & 0xFFFFFFFF))[0]
+                b = _st.unpack("<f", _st.pack("<I", (right >> (32 * i)) & 0xFFFFFFFF))[0]
+                if op == "addps":
+                    r = a + b
+                elif op == "mulps":
+                    r = a * b
+                elif op == "subps":
+                    r = a - b
+                elif op == "divps":
+                    r = fdiv(a, b)
+                elif op == "minps":
+                    r = a if a < b else b
+                else:
+                    r = a if a > b else b
+                out |= _st.unpack("<I", _st.pack("<f", r))[0] << (32 * i)
+            self.xmm[row.a[1]] = out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
