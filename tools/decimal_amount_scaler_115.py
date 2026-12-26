@@ -44,7 +44,7 @@ KINDS = ("mul", "round", "sub", "cmp", "fract")
 
 
 class Machine(cpu.Machine):
-    """Shared evaluator plus pand, pshufd, movd, andps/orps and the helper taps."""
+    """Shared evaluator plus pand, pshufd, movd, andps/orps, pcmpeqb/w/d and the helper taps."""
 
     def two_byte(self, insn, key, bits, rexr, here):
         if len(key) == 2 and key[1] in (0x54, 0x56):
@@ -104,6 +104,36 @@ class Machine(cpu.Machine):
                 imm = self.image.data[insn.off + insn.size - 1]
                 words = struct.unpack("<4I", src)
                 self.xmm[reg] = struct.pack("<4I", *[words[(imm >> (2 * i)) & 3] for i in range(4)])
+            return
+        if len(key) == 2 and key[1] in (0x74, 0x75, 0x76) and insn.wide16:
+            # pcmpeqb/w/d (66 0f 74/75/76): each byte/word/dword lane is
+            # all-ones when the destination and source lanes are equal,
+            # else zero; no flags are touched.  The plain 0f forms are
+            # the 64-bit MMX forms and F2/F3 is #UD, so both fall through
+            # to the shared refusal.
+            if insn.rep:
+                raise cpu.ToolError(f"prefixed pcmpeq at {here:#x} is not modelled")
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                # The m128 form faults on a misaligned operand, like the
+                # other legacy-SSE forms in this evaluator.
+                if at % 16:
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if src is None or self.xmm[reg] is None:
+                # An unknown operand makes the destination unknown, as
+                # the shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
+            lane = 1 << (key[1] - 0x74)
+            self.xmm[reg] = b"".join(
+                b"\xff" * lane if self.xmm[reg][i:i + lane] == src[i:i + lane] else bytes(lane)
+                for i in range(0, 16, lane))
             return
         super().two_byte(insn, key, bits, rexr, here)
 
