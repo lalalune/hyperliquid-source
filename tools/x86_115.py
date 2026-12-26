@@ -713,7 +713,12 @@ def decode(read, va):
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
         if 0x90 <= two <= 0x9F:
-            _, rm = modrm()
+            reg, rm = modrm()
+            if reg & 7:
+                # SETcc is 0F 90-9F /0: the ModRM reg field is an
+                # opcode extension, not a register; /1-/7 are not
+                # SETcc (REX.R does not change that).
+                raise EvidenceError("unsupported setcc form at %#x" % va)
             return finish("set", rm, w=1, cc=two & 15)
         if two == 0xAF:
             reg, rm = modrm()
