@@ -448,6 +448,12 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and window[pos] == 0x2A and opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntdqa register operand at %#x" % va)
+            return finish("movx", ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
