@@ -49,6 +49,13 @@ itself is the header), where the other three callers pass
 record +0x18.  Static evidence only; no captured code is
 executed.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import bisect
 import hashlib
@@ -106,7 +113,7 @@ BOUNDARIES = {
 
 
 def _h(hexstr):
-    return bytes.fromhex(hexstr)
+    return strict_fromhex(hexstr)
 
 
 HELPER_A_PINS = {
