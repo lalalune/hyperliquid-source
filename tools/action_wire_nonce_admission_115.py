@@ -291,6 +291,11 @@ def decode(read, va):
         reg, rm = modrm()
         return finish("movsxd", ("r", reg), rm, width)
     if 0x70 <= byte <= 0x7F:
+        if opsize and not wide:
+            # 66h makes this a 16-bit branch: the target RIP is
+            # truncated to 16 bits, which this subset does not model
+            # (as in bole_index_writer_115); REX.W overrides 66h.
+            raise EvidenceError("66h jcc rel8 at %#x" % va)
         rel = immediate(1)
         return finish("jcc", cc=byte & 15, target=va + pos + rel)
     if byte in (0x80, 0x81, 0x83):
@@ -362,6 +367,9 @@ def decode(read, va):
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
+        if opsize and not wide:
+            # 66 c3 is retw: it pops a 2-byte return address, not 8.
+            raise EvidenceError("66h ret at %#x" % va)
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
@@ -373,12 +381,18 @@ def decode(read, va):
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
     if byte == 0xE8:
+        if opsize and not wide:
+            raise EvidenceError("66h call rel32 at %#x" % va)
         rel = immediate(4)
         return finish("call", target=va + pos + rel)
     if byte == 0xE9:
+        if opsize and not wide:
+            raise EvidenceError("66h jmp rel32 at %#x" % va)
         rel = immediate(4)
         return finish("jmp", target=va + pos + rel)
     if byte == 0xEB:
+        if opsize and not wide:
+            raise EvidenceError("66h jmp rel8 at %#x" % va)
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
     if byte in (0xF6, 0xF7):
@@ -397,6 +411,8 @@ def decode(read, va):
         w = 1 if byte == 0xFE else width
         if kind in (0, 1):
             return finish("inc" if kind == 0 else "dec", rm, w=w)
+        if byte == 0xFF and kind in (2, 4) and opsize and not wide:
+            raise EvidenceError("66h indirect branch at %#x" % va)
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         if byte == 0xFF and kind == 4:
@@ -655,6 +671,8 @@ def decode(read, va):
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
         if 0x80 <= two <= 0x8F:
+            if opsize and not wide:
+                raise EvidenceError("66h jcc rel32 at %#x" % va)
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
         if 0x90 <= two <= 0x9F:
