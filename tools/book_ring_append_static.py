@@ -12,6 +12,13 @@ result in the level's +0x20/+0x28 slots.  This tool authenticates the
 whole capture, pins those facts in bytes, and regenerates the packet.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import struct
@@ -255,7 +262,7 @@ def element0_origin(body, base):
         ('store_element0', 0x232, '4c893c01'),
     )
     for name, offset, encoded in sites:
-        require(body[offset:offset + len(encoded) // 2] == bytes.fromhex(encoded),
+        require(body[offset:offset + len(encoded) // 2] == strict_fromhex(encoded),
                 f'Element0 source flow changed at {hx(base + offset)} ({name})')
     source_offset = struct.unpack_from('<I', body, 0x045)[0]
     saved_offset = body[0x0F4]
@@ -270,7 +277,7 @@ def element0_origin(body, base):
 
 def owner_trace(body, base, spec):
     for offset, expected in EXACT_SITES:
-        want = bytes.fromhex(expected)
+        want = strict_fromhex(expected)
         require(body[offset:offset + len(want)] == want,
                 f'Pinned instruction changed at {hx(base + offset)}')
     require(body[0x24:0x26] == b'\x0f\x88', 'Entry guard branch opcode changed')
