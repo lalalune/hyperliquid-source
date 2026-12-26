@@ -18,7 +18,7 @@ class TestRiskI3916ClearinghouseLogicWave1(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
         self.assertTrue(MANIFEST_PATH.is_file(), "MANIFEST.sha256 missing")
         rows = verify_packets.parse_manifest(MANIFEST_PATH)
-        self.assertEqual(len(rows), 6)
+        self.assertEqual({rel for _, rel in rows}, {'README.md', 'bodies.bin', 'main.rs', 'records.json', 'stubs.rs', 'verify.py'})
         for want, rel in rows:
             target = PACKET_DIR / rel
             self.assertTrue(target.is_file(), f"Missing manifest file: {rel}")
