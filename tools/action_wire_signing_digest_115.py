@@ -422,6 +422,14 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0x8F:
+        # POP r/m16/64 (8F /0), the mirror of PUSH r/m64 (FF /6)
+        # above: 66h without REX.W pops a two-byte slot, otherwise
+        # eight bytes, mirroring POP r64.
+        reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("pop group reg field at %#x" % va)
+        return finish("popm", rm, w=2 if opsize and not wide else 8)
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
@@ -1005,6 +1013,13 @@ class Machine:
             return target
         elif op == "pushm":
             self.push(self.get(row.a, 8))
+        elif op == "popm":
+            # Pop first, then store: an rsp-based destination
+            # address is computed after rsp is incremented, and
+            # POP rsp itself keeps the popped value.
+            value = self.memory.read(self.regs[RSP], width)
+            self.regs[RSP] += width
+            self.put(row.a, width, value)
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
         elif op == "btsr":
