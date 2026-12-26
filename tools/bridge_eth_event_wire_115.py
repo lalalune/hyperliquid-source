@@ -188,15 +188,17 @@ SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    pos, rex, opsize, rep, repne, mandatory = 0, 0, False, False, False, 0
     while True:
         byte = window[pos]
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
             rep = True
+            mandatory = 0xF3
         elif byte == 0xF2:
             repne = True
+            mandatory = 0xF2
         elif byte != 0x2E:
             break
         pos += 1
@@ -438,9 +440,10 @@ def decode(read, va):
             # the scalar upper-lane preservation differ.
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            if rep:
+            # Last mandatory prefix wins: F3 F2 is CMPSD, F2 F3 CMPSS.
+            if mandatory == 0xF3:
                 return finish("cmpss", ("x", reg), rm, 4, target=value)
-            if repne:
+            if mandatory == 0xF2:
                 return finish("cmpsd", ("x", reg), rm, 8, target=value)
             return finish("cmpps", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:

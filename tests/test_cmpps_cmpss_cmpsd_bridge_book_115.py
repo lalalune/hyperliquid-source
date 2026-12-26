@@ -71,6 +71,11 @@ class CmppsCmpssCmpsdTests(unittest.TestCase):
                     (bytes.fromhex("f20fc2c102"), "cmpsd", 8, 5)):
                 row = decode(mod, code)
                 self.assertEqual((row.op, row.width, row.size), (op, width, size))
+            # Last mandatory prefix wins when both F2 and F3 appear.
+            row = decode(mod, bytes.fromhex("f3f20fc2c100"))
+            self.assertEqual((row.op, row.width, row.size), ("cmpsd", 8, 6))
+            row = decode(mod, bytes.fromhex("f2f30fc2c100"))
+            self.assertEqual((row.op, row.width, row.size), ("cmpss", 4, 6))
             # Sibling packed-double form keeps decoding as before.
             row = decode(mod, bytes.fromhex("660fc2c105"))
             self.assertEqual((row.op, row.width, row.target), ("cmppd", 16, 5))
