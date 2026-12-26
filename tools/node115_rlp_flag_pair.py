@@ -54,7 +54,7 @@ def gnu_rows(text):
                 raise ValueError("Malformed GNU byte row")
             raw=bytes.fromhex(parts[1])
             if not raw: raise ValueError("Empty GNU instruction")
-            rows.append((int(parts[0].strip()[:-1],16),raw.hex()))
+            rows.append((int(parts[0].strip(" \t\r\n")[:-1],16),raw.hex()))
     return rows
 
 def relocations(data):
