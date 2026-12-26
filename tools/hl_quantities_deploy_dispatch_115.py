@@ -440,6 +440,14 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two == 0xC2 and not opsize and not repne:
+            # CMPPS (0F C2 ib) / CMPSS (F3 0F C2 ib): the single-
+            # precision siblings of CMPPD above; imm8[2:0] is the
+            # compare predicate, the upper imm8 bits are ignored.
+            reg, rm = modrm(True)
+            value = immediate(1) & 7
+            return finish("cmpss" if rep else "cmpps", ("x", reg), rm,
+                          4 if rep else 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1552,6 +1560,31 @@ class Machine:
                 if (one <= two) if row.target == 2 else not one < two:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op in ("cmpps", "cmpss"):
+            # All eight predicates: EQ/LT/LE/UNORD/NEQ/NLT/NLE/ORD.
+            # Python float comparison already gives the x86 result
+            # for a NaN operand (ordered predicates false, their
+            # negations and UNORD true); -0.0 compares equal to 0.0.
+            def compare(one_bits, two_bits):
+                one = struct.unpack("<f", struct.pack("<I", one_bits))[0]
+                two = struct.unpack("<f", struct.pack("<I", two_bits))[0]
+                return (one == two, one < two, one <= two,
+                        one != one or two != two, one != two,
+                        not one < two, not one <= two,
+                        one == one and two == two)[row.target]
+            if op == "cmpss":
+                src = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                       else self.memory.read(self.address(row.b), 4))
+                mask = MASK[4] if compare(self.xmm[row.a[1]] & MASK[4],
+                                          src) else 0
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | mask
+            else:
+                left, right = self.xmm[row.a[1]], self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    MASK[4] << shift
+                    for shift in (0, 32, 64, 96)
+                    if compare((left >> shift) & MASK[4],
+                               (right >> shift) & MASK[4]))
         elif op in ("sqrtsd", "sqrtss", "sqrtpd", "sqrtps"):
             # Square roots: scalar forms change only the low lane and
             # preserve the rest of the destination; packed forms work
