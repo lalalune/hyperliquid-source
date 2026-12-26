@@ -343,13 +343,19 @@ def rela_map(data, secs):
     for _name, (typ, _a, offset, size, _l, entsize) in secs.items():
         if typ != 4:  # SHT_RELA
             continue
+        if entsize != 24 or size % entsize or offset < 0 or offset + size > len(data):
+            raise ValueError('truncated relocation section')
         for j in range(size // entsize):
             r_offset, r_info, r_addend = struct.unpack_from(
-                '<QqQ', data, offset + j * entsize)
+                '<QQq', data, offset + j * entsize)
             r_type = r_info & 0xffffffff
             if r_type == 8:  # R_X86_64_RELATIVE
+                if r_offset in rel:
+                    raise ValueError(f'duplicate relative relocation at {r_offset:#x}')
                 rel[r_offset] = r_addend
             elif r_type == 6:  # R_X86_64_GLOB_DAT
+                if r_offset in glob:
+                    raise ValueError(f'duplicate GLOB_DAT relocation at {r_offset:#x}')
                 glob[r_offset] = r_info >> 32
     return rel, glob
 
