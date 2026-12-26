@@ -580,11 +580,16 @@ class Machine:
                     self.xmm[ins.reg] = self.xmm[ins.rm[1]]
             elif op == 'movups_store':
                 if ins.rm[0] != 'mem':
-                    raise Reject('register movups store at 0x%x' % pc)
-                addr = self.ea(ins.rm)
-                if ins.ext == 'aligned' and addr % 16:
-                    raise Reject('misaligned movaps at 0x%x' % pc)
-                self.store(addr, self.xmm[ins.reg], 16)
+                    # 0f 11 / 0f 29 with mod=3 is the register form
+                    # MOVUPS/MOVAPS xmm, xmm: the r/m field names the
+                    # destination xmm and the reg field the source,
+                    # a plain 128-bit copy with no alignment fault.
+                    self.xmm[ins.rm[1]] = self.xmm[ins.reg]
+                else:
+                    addr = self.ea(ins.rm)
+                    if ins.ext == 'aligned' and addr % 16:
+                        raise Reject('misaligned movaps at 0x%x' % pc)
+                    self.store(addr, self.xmm[ins.reg], 16)
             elif op in ('inc', 'dec'):
                 # INC/DEC preserve CF; ZF from the result, OF only
                 # on the signed boundary (0x7f..+1 / 0x80..-1), so a
