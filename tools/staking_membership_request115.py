@@ -537,6 +537,13 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0x20: "pmovsxbw", 0x21: "pmovsxbd", 0x22: "pmovsxbq", 0x23: "pmovsxwd", 0x24: "pmovsxwq", 0x25: "pmovsxdq", 0x30: "pmovzxbw", 0x31: "pmovzxbd", 0x32: "pmovzxbq", 0x33: "pmovzxwd", 0x34: "pmovzxwq", 0x35: "pmovzxdq", 0x2a: "movntdqa", 0x37: "pcmpgtq"}.get(three)
+            if name is not None:
+                pos += 1
+                reg, rm = modrm(True)
+                return finish(name, ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1458,6 +1465,38 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmovsxbw", "pmovsxbd", "pmovsxbq", "pmovsxwd", "pmovsxwq", "pmovsxdq", "pmovzxbw", "pmovzxbd", "pmovzxbq", "pmovzxwd", "pmovzxwq", "pmovzxdq", "movntdqa", "pcmpgtq"):
+            # SSE4.1 widening moves (66 0F 38 20-25/30-35), movntdqa
+            # (66 0F 38 2A) and pcmpgtq (66 0F 38 37): pmovsx sign
+            # extends and pmovzx zero extends the low source lanes
+            # (bw 8x8->16, bd 4x8->32, bq 2x8->64, wd 4x16->32,
+            # wq 2x16->64, dq 2x32->64); movntdqa loads the full
+            # 128-bit source; pcmpgtq sets each qword lane to all
+            # ones when the signed destination lane exceeds source.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op == "movntdqa":
+                self.xmm[row.a[1]] = right_vec
+            elif op == "pcmpgtq":
+                result = 0
+                for i in range(2):
+                    a = (left_vec >> (64 * i)) & MASK[8]
+                    b = (right_vec >> (64 * i)) & MASK[8]
+                    a -= 1 << 64 if a >> 63 else 0
+                    b -= 1 << 64 if b >> 63 else 0
+                    if a > b:
+                        result |= MASK[8] << (64 * i)
+                self.xmm[row.a[1]] = result
+            else:
+                src_bits, dst_bits = {"bw": (8, 16), "bd": (8, 32), "bq": (8, 64),
+                                       "wd": (16, 32), "wq": (16, 64), "dq": (32, 64)}[op[-2:]]
+                result = 0
+                for i in range(128 // dst_bits):
+                    lane = (right_vec >> (src_bits * i)) & ((1 << src_bits) - 1)
+                    if op[4] == "s" and lane >> (src_bits - 1):
+                        lane -= 1 << src_bits
+                    result |= (lane & ((1 << dst_bits) - 1)) << (dst_bits * i)
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
