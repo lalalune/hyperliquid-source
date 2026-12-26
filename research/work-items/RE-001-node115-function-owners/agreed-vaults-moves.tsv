@@ -1,0 +1,26 @@
+start_va	window_id	old_component	old_dependency	new_component	new_dependency	old_label	bytes	rule	strength	evidence
+0x22a79f0	node115-alt-action-deserialize-22a79f0	action-wire	vendored-crates	vaults			242	R1	strong	uses the names of VaultSpotMode: D U
+0x27690d0	node115-fp-i3913-fees-rmp-w1-27690d0	vaults		action-wire			426	R1	strong	writer of the record {childVaultAddresses, assets}; the serializer of an action is its only caller and the third instance 0x46d80d0 is registered under action-wire
+0x2861210	node115-i3912-direct-de-w2-2861210	action-wire		vaults			341	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (
+0x2861370	node115-i3912-direct-de-w2-2861370	action-wire		vaults			245	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (
+0x28656c0	node115-fp-serde4-action-wire-28656c0	action-wire		vaults			187	R1	strong	uses the names of VaultSpotMode: D U
+0x2865780	node115-fp-serde4-action-wire-2865780	action-wire		vaults			64	R1	strong	uses the names of VaultSpotMode: D U
+0x28bb280	node115-alt-action-serialize-28bb280	action-wire		vaults			217	R1	strong	writes the two variants D, U of VaultSpotMode
+0x28bb360	node115-alt-action-serialize-28bb360	action-wire		vaults			217	R1	strong	writes the two variants D, U of VaultSpotMode
+0x28bb440	node115-alt-action-serialize-28bb440	action-wire		vaults			322	R1	strong	writes the two variants D, U of VaultSpotMode
+0x4440270	node115-i3912-direct-de-w2-4440270	action-wire		vaults			341	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (
+0x4440530	node115-i3912-direct-de-w2-4440530	action-wire		vaults			245	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (
+0x4446840	node115-fp-serde4-action-wire-4446840	action-wire		vaults			187	R1	strong	uses the names of VaultSpotMode: D U
+0x4446900	node115-fp-serde4-action-wire-4446900	action-wire		vaults			64	R1	strong	uses the names of VaultSpotMode: D U
+0x44a7c10	node115-alt-action-serialize-44a7c10	action-wire		vaults			322	R1	strong	writes the two variants D, U of VaultSpotMode
+0x44a7d60	node115-alt-action-serialize-44a7d60	action-wire		vaults			217	R1	strong	writes the two variants D, U of VaultSpotMode
+0x4515ea0	node115-dcopy-4515ea0	action-wire	vendored-crates	vaults		same compiled body as node115-alt-action-deserialize-22a79f0 (0x22a79f0), but 1 of 4 callee/data referents differ: +0xbb 0x17b4db0->0x2f34960. Concrete type not established	242	R1	strong	uses the names of VaultSpotMode: D U
+0x4d43240	node115-alt-action-deserialize-4d43240	action-wire	vendored-crates	vaults			242	R1	strong	uses the names of VaultSpotMode: D U
+0x4d60f00	node115-i3912-direct-de-w2-4d60f00	action-wire		vaults			341	R1	strong	visit_enum of VaultSpotMode: it calls the EnumDeserializer or any_inner instance that holds the variant names D and U; every function that holds both is reached from the readers of Vault and VoteGlobalVaultModification (
+0x4d63350	node115-fp-serde4-action-wire-4d63350	action-wire		vaults			187	R1	strong	uses the names of VaultSpotMode: D U
+0x4d63410	node115-fp-serde4-action-wire-4d63410	action-wire		vaults			64	R1	strong	uses the names of VaultSpotMode: D U
+0x4d7fdb0	node115-alt-action-serialize-4d7fdb0	action-wire		vaults			322	R1	strong	writes the two variants D, U of VaultSpotMode
+0x4d7ff00	node115-alt-action-serialize-4d7ff00	action-wire		vaults			217	R1	strong	writes the two variants D, U of VaultSpotMode
+0x4d7ffe0	node115-alt-action-serialize-4d7ffe0	action-wire		vaults			217	R1	strong	writes the two variants D, U of VaultSpotMode
+0x53cde80	node115-fp-i3913-fees-rmp-w1-53cde80	vaults		action-wire			426	R1	strong	writer of the record {childVaultAddresses, assets}; the serializer of an action is its only caller and the third instance 0x46d80d0 is registered under action-wire
+0x5597a60	node115-i3925-wd-5597a60	vaults		bridge			1498	R1	probable	withdraw3 on Exchange: no text of it names a vault; same size and mnemonics as its other compiled instances 0x2c3edb0 and 0x559e320, which are registered under bridge, and all three call the Bridge2 function 0x44d83f0

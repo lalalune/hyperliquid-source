@@ -50,6 +50,10 @@ ROOT = HERE.parents[2]
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 R_X86_64_RELATIVE = 8
+sys.path.append(str(HERE.parent / "RE-001-node115-function-owners"))
+from moved import TABLE, restore  # noqa: E402
+
+LATER = TABLE.with_name("agreed-vaults-moves.tsv")  # 25 owner moves made after this audit; it keeps the owners of its day
 FINAL_CALLEE_VA = 0x4E386D0
 
 
@@ -131,7 +135,7 @@ def load_all_code_windows(root: Path) -> list:
         p = root / (sh if sh.startswith("research/") else f"research/{sh}")
         if p.exists():
             ws.extend(json.loads(p.read_text(encoding="utf-8")).get("windows", []))
-    return ws
+    return restore(ws, LATER)
 
 
 def read_window_source(root: Path, w: dict, cache: dict) -> bytes:
