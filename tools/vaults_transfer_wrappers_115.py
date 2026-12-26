@@ -364,6 +364,13 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF):
+        # String ops (Intel SDM Vol. 2): one element per step, RSI/RDI
+        # advance by the element size, backwards when DF is set.
+        return finish({0xA4: "movs", 0xA5: "movs", 0xA6: "cmps", 0xA7: "cmps",
+                       0xAA: "stos", 0xAB: "stos", 0xAC: "lods", 0xAD: "lods",
+                       0xAE: "scas", 0xAF: "scas"}[byte],
+                      w=1 if byte & 1 == 0 else width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1048,6 +1055,28 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("movs", "stos", "lods", "cmps", "scas"):
+            delta = -width if self.df else width
+            if op == "movs":
+                self.memory.write(self.regs[RDI], width,
+                                  self.memory.read(self.regs[RSI], width))
+                self.regs[RSI] = (self.regs[RSI] + delta) & MASK[8]
+                self.regs[RDI] = (self.regs[RDI] + delta) & MASK[8]
+            elif op == "stos":
+                self.memory.write(self.regs[RDI], width, self.regs[RAX] & MASK[width])
+                self.regs[RDI] = (self.regs[RDI] + delta) & MASK[8]
+            elif op == "lods":
+                self.put(("r", RAX), width, self.memory.read(self.regs[RSI], width))
+                self.regs[RSI] = (self.regs[RSI] + delta) & MASK[8]
+            elif op == "cmps":
+                self.add_sub(self.memory.read(self.regs[RSI], width),
+                             self.memory.read(self.regs[RDI], width), 0, width, True)
+                self.regs[RSI] = (self.regs[RSI] + delta) & MASK[8]
+                self.regs[RDI] = (self.regs[RDI] + delta) & MASK[8]
+            else:
+                self.add_sub(self.regs[RAX] & MASK[width],
+                             self.memory.read(self.regs[RDI], width), 0, width, True)
+                self.regs[RDI] = (self.regs[RDI] + delta) & MASK[8]
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
