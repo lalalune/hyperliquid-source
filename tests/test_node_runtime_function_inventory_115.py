@@ -20,6 +20,8 @@ class NodeRuntimeFunctionInventory115Test(unittest.TestCase):
         total = json.loads((PKT / "summary.json").read_text())["total_function_windows"]
         row = json.loads((ROOT / "research/progress.json").read_text())["components"]["node-runtime"]
         self.assertEqual(row["total_function_windows"], total["functions"])
+        self.assertEqual(row["raw_equal_bodies"], total["raw_equal"])
+        self.assertEqual(row["normalized_only_bodies"], total["normalized_only"])
         self.assertFalse(row["gates"]["identity"])
 
     @unittest.skipUnless(TARGET.is_file() and TARGET.stat().st_size > 1 << 20, "node #115 binary not present")

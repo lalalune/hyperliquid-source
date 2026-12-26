@@ -34,17 +34,29 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 837 | 617,801 | 834 (195 raw-equal), 610,104 B |
-| B own-location | 24 | 167,808 | 0 |
+| A registered | 848 | 664,808 | 845 (845 raw-equal), 657,111 B |
+| B own-location | 15 | 140,287 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
-| B own-location-upward | 6 | 33,589 | 0 |
-| C private callee | 7 | 12,604 | 0 |
+| B own-location-upward | 4 | 24,761 | 0 |
+| C private callee | 1 | 1,710 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **889** | **1,060,312** | **834** |
+| **Counted** | **883** | **1,060,076** | **845** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 2 | 41,567 | not counted |
 
-`total_function_windows` for node-runtime is 889: 195 raw-equal, 639 equal only outside relocation
+The rerun on `d6bea739e5` (2026-12-26) adds two registered starts, `0x48d0280` and
+`0x5a5ae00`. Eight starts leave the count. Four are registered to action-wire, three
+carry foundation dependency tags, and `0x548ce30` is registered to ABCI. The call
+from `0x5a6bfb0` remains. A registered function can no longer enter as a private callee.
+
+The restore and loader startup pair `0x2ae41e0` and `0x2cde430` stay in B. Three
+registered functions have different rebuilt extents. The 34 B rows and the one
+private callee have no code window. See [the replay](refresh.log) for the current
+rule counts and the binary and owner checks.
+
+## Earlier inventories
+
+The preceding count was 889: 195 raw-equal, 639 equal only outside relocation
 fields, 0 differing and 55 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
 the previous count was 889. New counted rows: `0x4fbcb40`, `0x4fbe360`, `0x5b8daf0`. No longer counted: `0x4fc6ad0`, `0x4fc92c0`, `0x57e77f0`,
 because they are now registered to another component or as a dependency, or are no longer reached only from counted rows.
@@ -87,7 +99,7 @@ library row 0x581a2d0, the alloc open row 0x5ba2240 and the C row 0x50ee2b0 left
 exact-copy windows left it: the hourly copy job now takes a copy's owner from its own callers, so
 `node115-xcopy-2437740` is info-api and `node115-xcopy-51b4620` is bridge.
 
-## Checks that do not use the rules
+## Earlier checks that do not use the rules
 
 [verify.py](verify.py) checks the table against the binary only (not the registry, so later registrations do not
 change its verdict): every row is a complete FDE, every B row fits its Location rule, every C row has no Location
@@ -137,14 +149,14 @@ strings, `0x5a451c0` `abci_latency_sampler.rs`, `0x5a5aca0` `gossip_config.rs`),
 and seven are called from `0x2a51460`, `0x4fc08b0` and `0x4fbcb40`, whose owner is not settled. Inference: the
 stand-in labels (`S417`, `OptVec40OrBTree`) hide an L1Map type; whose type it is was not checked.
 
-All commands and outputs are in [offline.log](offline.log).
+The earlier review is recorded in [offline.log](offline.log).
 
 ## Limits
 
 - Not searched: node-runtime code inlined completely into another component's function, and node-runtime
   functions without a Location that are called from outside the set (shared helpers). Both would raise the count.
 - C admits generic instantiations over other components' types when only node-runtime calls them and they carry
-  no Location. The owners table gives 12 C rows (9,120 B) a `callers-first-party` lead to another component and
-  17 (12,832 B) an inventory lead elsewhere; 6 (3,054 B) have no owner there.
-- A, and therefore the total, follows the registry at the commit in offline.log. Rerun `inventory.py --write`
-  after owner moves.
+  no Location. The one current C row, `0x2a9ae10`, has a node-runtime lead in the owner table
+  because its only caller is `0x2ae1690`. This inference is provisional.
+- The registered set follows the registry at the revision in [refresh.log](refresh.log).
+  Rerun `inventory.py --write` after owner moves.
