@@ -114,6 +114,8 @@ def relocations(data: bytes) -> dict:
     sec = next(s for s in sections(data) if s["name"] == ".rela.dyn")
     out = {}
     raw = data[sec["offset"]:sec["offset"] + sec["size"]]
+    if sec["size"] % 24 or len(raw) != sec["size"]:
+        raise ValueError(".rela.dyn section is truncated")
     for i in range(0, len(raw), 24):
         off, info, addend = struct.unpack_from("<QQq", raw, i)
         out[off] = {"type": info & 0xFFFFFFFF, "addend": addend}
