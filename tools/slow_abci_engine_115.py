@@ -153,18 +153,41 @@ def slot_calls(data, slot):
 def glob_dat_symbol(data, slot):
     from elf_index import sections
     secs = sections(data)
+    found = []
     for sec in secs:
         if sec['type'] != 4:
             continue
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 6:
-                index = info >> 32
-                dynsym = next(s for s in secs if s['name'] == '.dynsym')
-                dynstr = next(s for s in secs if s['name'] == '.dynstr')
-                name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
-                start = dynstr['offset'] + name_off
-                return data[start:data.index(b'\0', start)].decode()
-    return None
+                found.append(info >> 32)
+    if not found:
+        return None
+    if len(found) != 1:
+        raise ValueError(f'duplicate GLOB_DAT relocation at {slot:#x}')
+    dynsyms = [s for s in secs if s['name'] == '.dynsym' and s['type'] != 8]
+    dynstrs = [s for s in secs if s['name'] == '.dynstr' and s['type'] != 8]
+    if len(dynsyms) != 1 or len(dynstrs) != 1:
+        raise ValueError('dynamic symbol sections changed')
+    dynsym, dynstr = dynsyms[0], dynstrs[0]
+    index = found[0]
+    if index >= dynsym['size'] // 24:
+        raise ValueError('dynamic symbol index is outside .dynsym')
+    entry = dynsym['offset'] + 24 * index
+    if entry < 0 or entry + 4 > len(data):
+        raise ValueError('dynamic symbol entry is truncated')
+    name_off = struct.unpack_from('<I', data, entry)[0]
+    if name_off >= dynstr['size']:
+        raise ValueError('dynamic symbol name is outside .dynstr')
+    start = dynstr['offset'] + name_off
+    end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+    if end < 0:
+        raise ValueError('dynamic symbol name is not terminated in .dynstr')
+    try:
+        return data[start:end].decode()
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not text') from None
 
 
 def location(data, va):
