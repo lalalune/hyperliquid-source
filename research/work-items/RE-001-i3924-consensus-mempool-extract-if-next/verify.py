@@ -520,7 +520,25 @@ def pick(built, c):
     return next(iter(hits.values()))
 
 
+EXPECTED_OFFLINE_EXACT = ['$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)', '$ cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-001-i3924-consensus-mempool-extract-if-next/harness/Cargo.toml', '$ HLM_TARGET=<scratch> python3 -B research/work-items/RE-001-i3924-consensus-mempool-extract-if-next/verify.py --rebuild --controls   (clean target dir)', 'rebuilt 1 bodies equal to bodies.bin', '0x239ad30 658 bytes 646 raw equal 3 fields 0 lsda', 'verified 1 functions 658 bytes', 'controls rejected: 5 not applicable: 4', 'exit=0', '$ negative control: copy of harness/ without the up crate (Cargo.toml dependency line and the up::add line of main.rs removed), same command line as verify.py', '$ cargo +1.95.0 rustc --release --offline --manifest-path <scratch>/negh/Cargo.toml --target-dir <scratch>/nosg -- -Csave-temps -Csymbol-mangling-version=v0 -Clinker=true', '$ python3 research/work-items/RE-001-i3924-consensus-mempool-extract-if-next/control.py <scratch>/nosg', 'ExtractIf::next body 657 bytes (node FDE 658)', 'grow_one call relocation R_X86_64_PLT32', '$ python3 research/work-items/RE-001-i3924-consensus-mempool-extract-if-next/control.py <scratch>/RE-001-i3924-consensus-mempool-extract-if-next/main   (the packet build, harness/ with up)', 'ExtractIf::next body 658 bytes (node FDE 658)', 'grow_one call relocation R_X86_64_GOTPCREL']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+EXPECTED_CASES_EXACT = {'builds': {'main': {'manifest': 'harness/Cargo.toml'}}, 'bindings': {}, 'cases': [{'address': '0x239ad30', 'build': 'main', 'symbol': 'ExtractIf.*4next', 'component': 'consensus', 'dependency': 'rust-alloc', 'label': 'alloc btree_map::ExtractIf::next for the consensus mempool BTreeMap<[u8;32], Entry 0x178 B> retain [stand-in type arguments]', 'bindings': {'^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x5962b60', '^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutAhj20_NtCs[0-9A-Za-z]+_18mempool_extract_if5EntryNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3v_14ExtractIfInnerB1J_B1P_NtNtNtCs[0-9A-Za-z]+_4core3ops5range9RangeFullE4nextNCINvMsi_B3v_INtB3v_8BTreeMapB1J_B1P_E6retainNCNvB1R_5prune0E0NtNtB9_5alloc6GlobalE0B5Y_EB1R_(\\.llvm\\.\\d+)?$': '0x1d61d30', '^memcpy(\\.llvm\\.\\d+)?$': 'memcpy'}}]}
+
+def cases_exact_mismatch(value):
+    return None if value == EXPECTED_CASES_EXACT else 'cases.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+    if cases_exact_mismatch(__import__('json').loads((_packet / 'cases.json').read_text())):
+        raise SystemExit('cases.json exact mismatch')
+
 def main():
+    _exact_packet_check()
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
