@@ -969,7 +969,7 @@ def emit(out, tables):
     summary = {'binary_sha256': SHA256, 'coordinate_system': 'linked ELF virtual address',
                'counts': {name: len(rows) for name, (_, rows) in sorted(tables.items())},
                'coverage': 'selected static evidence only; FDE ranges are not a function census'}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
 
 
 def main(argv=None):
