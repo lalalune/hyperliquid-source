@@ -446,6 +446,11 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
+        if two == 0x50 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskps memory operand at %#x" % va)
+            return finish("movmskps", ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -1624,6 +1629,13 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "movmskps":
+            # MOVMSKPS packs the sign bits of the four single-precision
+            # lanes (bits 31/63/95/127) into the low nibble of the
+            # destination; the 4-byte put zeroes its upper half.
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(int(bool(value >> shift & 1)) << lane
+                                   for lane, shift in enumerate((31, 63, 95, 127))))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
