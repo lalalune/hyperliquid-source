@@ -531,6 +531,13 @@ def decode(read, va):
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+            if opsize and (rep or repne) and two in (0x28, 0x29):
+                # MOVAPD is defined only with the 66h mandatory prefix;
+                # an F2/F3 prefix (either order) makes it #UD.
+                raise EvidenceError("66h+F2/F3 movapd form at %#x" % va)
+            if opsize and repne and not rep and two in (0x6F, 0x7F):
+                # MOVDQA/MOVDQA store likewise; 66h+F3h is MOVDQU.
+                raise EvidenceError("66h+F2 movdqa form at %#x" % va)
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
@@ -622,7 +629,7 @@ def decode(read, va):
         if two in (0xC0, 0xC1):
             reg, rm = modrm()
             return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
-        if two == 0xD6 and opsize:
+        if two == 0xD6 and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
         if two == 0x16 and not opsize:
