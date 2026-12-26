@@ -19,6 +19,52 @@ binary-wide census starts from a raw byte scan of .text (a superset
 of every instruction-boundary reference) and validates each candidate
 against the decoded rows of its containing FDE.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import re
@@ -108,7 +154,7 @@ def _decode(data, secs, start, end):
         match = _LINE_RE.match(line)
         if not match:
             continue
-        addr = int(match.group(1), 16)
+        addr = strict_int(match.group(1), 16)
         raw = re.sub(r'\s', '', match.group(2))
         text = (match.group(3) or '').strip().split('#')[0].rstrip()
         if not text and last is not None \
@@ -223,7 +269,7 @@ def _last_writer(rows, reg, before, window=16):
         if match.group(1) == 'lea':
             found = re.match(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
             if found:
-                out.update(form='lea_rsp', disp=int(found.group(1), 16))
+                out.update(form='lea_rsp', disp=strict_int(found.group(1), 16))
             else:
                 out.update(form='lea_other', src=src)
             return out
@@ -233,10 +279,10 @@ def _last_writer(rows, reg, before, window=16):
             return dict(out, form='reg', reg=src[1:])
         found = re.match(r'^(-?0x[0-9a-f]+)\(%rsp\)$', src)
         if found:
-            return dict(out, form='load_rsp', disp=int(found.group(1), 16))
+            return dict(out, form='load_rsp', disp=strict_int(found.group(1), 16))
         found = re.match(r'^\$(-?0x[0-9a-f]+|\d+)$', src)
         if found:
-            return dict(out, form='imm', value=int(found.group(1), 0))
+            return dict(out, form='imm', value=strict_int(found.group(1), 0))
         return dict(out, form='other', src=src)
     return None
 
@@ -352,8 +398,8 @@ def _fde_index(data):
             continue
         match = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
         if match:
-            index[int(match.group(1), 16)] = (
-                int(match.group(2), 16), line)
+            index[strict_int(match.group(1), 16)] = (
+                strict_int(match.group(2), 16), line)
     return index
 
 
@@ -439,7 +485,7 @@ FROZEN = {'gate_rows': {'70580112': ['4157', 'push   %r15'], '70580114': ['4156'
 
 
 def _pins(mapping):
-    return {int(a): tuple(v) for a, v in mapping.items()}
+    return {strict_int(a): tuple(v) for a, v in mapping.items()}
 
 
 def _flag_of(binding):
