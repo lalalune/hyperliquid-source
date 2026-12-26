@@ -12,6 +12,7 @@ EXTENTS = [(0x230AEA0, 0x230AEC6)]
 
 class TestOpensslSslErrorDrop115(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'build.sh', 'Cargo.lock', 'Cargo.toml', 'controls.py', 'match.json', 'match.py', 'offline.log', 'README.md', 'rebuilt.bin', 'src/main.rs'})
         res = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET,
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
@@ -22,7 +23,10 @@ class TestOpensslSslErrorDrop115(unittest.TestCase):
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertEqual(res.stdout.count("unmasked equal True"), 1)
-        self.assertIn(res.stdout, (PACKET / "offline.log").read_text())
+        log_lines = (PACKET / "offline.log").read_text().splitlines()
+        out_lines = res.stdout.splitlines()
+        self.assertTrue(out_lines)
+        self.assertTrue(any(log_lines[i:i + len(out_lines)] == out_lines for i in range(len(log_lines) - len(out_lines) + 1)))
 
     def test_log_records_object_and_controls(self) -> None:
         log = (PACKET / "offline.log").read_text()
