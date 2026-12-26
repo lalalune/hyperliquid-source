@@ -444,14 +444,19 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
-        if two == 0x72 and opsize:
+        if two in (0x72, 0x73) and opsize:
+            # Immediate packed shifts: 0F72 /2 psrld, /4 psrad, /6 pslld;
+            # 0F73 /2 psrlq, /3 psrldq, /6 psllq, /7 pslldq. The 66 prefix
+            # is mandatory, so the no-prefix MMX forms stay undecodable.
+            ops = {0x72: {2: "psrld", 4: "psrad", 6: "pslld"},
+                   0x73: {2: "psrlq", 3: "psrldq", 6: "psllq", 7: "pslldq"}}[two]
             reg, rm = modrm(True)
-            if reg & 7 != 2:
+            if reg & 7 not in ops:
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             if rm[0] != "x":
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("psrld", rm, ("i", value), 16)
+            return finish(ops[reg & 7], rm, ("i", value), 16)
         if two == 0x17 and not rep and not repne:
             reg, rm = modrm(True)
             if rm[0] == "x":
@@ -1618,10 +1623,34 @@ class Machine:
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
-        elif op == "psrld":
-            value = self.xmm[row.a[1]]
-            self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
-                                     for shift in (0, 32, 64, 96))
+        elif op in ("psrld", "psrad", "pslld", "psrlq", "psllq",
+                    "psrldq", "pslldq"):
+            value, count = self.xmm[row.a[1]], row.b[1]
+            if op in ("psrldq", "pslldq"):
+                # Whole-register byte shift; counts over 15 zero it.
+                if count > 15:
+                    self.xmm[row.a[1]] = 0
+                elif op == "psrldq":
+                    self.xmm[row.a[1]] = value >> (8 * count)
+                else:
+                    self.xmm[row.a[1]] = (value << (8 * count)) & ((1 << 128) - 1)
+            else:
+                size = 4 if op.endswith("d") else 8
+                bits, lanes = 8 * size, 0
+                for shift in range(0, 128, bits):
+                    lane = (value >> shift) & MASK[size]
+                    if op == "psrad":
+                        if lane & SIGN[size]:
+                            lane -= 1 << bits
+                        lane = (lane >> count) & MASK[size]
+                    elif count >= bits:
+                        lane = 0
+                    elif op.startswith("psll"):
+                        lane = (lane << count) & MASK[size]
+                    else:
+                        lane >>= count
+                    lanes |= lane << shift
+                self.xmm[row.a[1]] = lanes
         elif op == "punpcklqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op == "cmppd":
