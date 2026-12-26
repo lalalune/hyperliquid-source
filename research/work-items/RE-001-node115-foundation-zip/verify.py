@@ -79,7 +79,25 @@ def inputs(folder):
     return objects
 
 
+EXPECTED_LAYOUTS_RS_EXACT = ['//! Structural layouts inferred from #115 length checks and nested cleanup tables.', '#![allow(dead_code)]', 'use std::hint::black_box;', '#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', 'include!("../../../src/node115-base/src/zip_equal.rs");', 'enum Detail {', '    A([u8; 40]),', '    B,', '    C,', '    D,', '    E(String),', '}', 'enum Row {', '    A(Vec<Detail>),', '    B(Vec<Option<String>>),', '    C([u8; 56]),', '    D(Vec<u64>),', '    E(Option<String>),', '    F(Option<String>),', '    G,', '    H,', '    I,', '    J,', '    K,', '    L,', '    M(Vec<String>),', '    N,', '    O,', '}', 'type Outcome = Result<Row, String>;', 'type Left = ([u8; 32], u64);', 'type Right = Vec<Outcome>;', 'const _: () = assert!(size_of::<Detail>() == 48 && size_of::<Outcome>() == 64);', '#[inline(never)]', 'pub fn retain() {', '    black_box(zip_equal::<Left, Right> as fn(_, _) -> _);', '    black_box(', '        Vec::<(Left, Right)>::from_iter::<', '            std::iter::Zip<std::vec::IntoIter<Left>, std::vec::IntoIter<Right>>,', '        > as fn(_) -> _,', '    );', '    black_box(std::mem::drop::<Vec<Right>> as fn(_));', '    black_box(std::mem::drop::<Right> as fn(_));', '    black_box(std::mem::drop::<Outcome> as fn(_));', '}']
+
+def layouts_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LAYOUTS_RS_EXACT else 'layouts.rs'
+
+EXPECTED_VALIDATION_TXT_EXACT = ['join-c', '0x26a1e90 1 CGU zip_equal 196/218 raw', '0x4e44ef0 4 CGU zip_equal 199/224 raw', '0x26a8ab0 1 CGU drop_in_place 191/203 raw', '0x4e4df10 4 CGU drop_in_place 79/94 raw', '0x5b4e6c0 4 CGU Vec::drop 119/126 raw', '0x230f410 1 CGU drop_in_place 362/381 raw', '0x5b232a0 4 CGU drop_in_place 394/410 raw', '0x5b1a1c0 2 CGU drop_in_place 242/253 raw', 'Checked 38 context mutations, 8 opcodes, 36 operand redirects.', '7 new, 1 rechecked, 1909 bytes total.', 'join-d', '0x26a1e90 1 CGU zip_equal 196/218 raw', '0x4e44ef0 4 CGU zip_equal 199/224 raw', '0x26a8ab0 1 CGU drop_in_place 191/203 raw', '0x4e4df10 4 CGU drop_in_place 79/94 raw', '0x5b4e6c0 4 CGU Vec::drop 119/126 raw', '0x230f410 1 CGU drop_in_place 362/381 raw', '0x5b232a0 4 CGU drop_in_place 394/410 raw', '0x5b1a1c0 2 CGU drop_in_place 242/253 raw', 'Checked 38 context mutations, 8 opcodes, 36 operand redirects.', '7 new, 1 rechecked, 1909 bytes total.', '     Running tests/zip_equal.rs (work/foundation-wave20-integrated/test-liner/debug/deps/zip_equal-d58b4e21dc87ae18)', '', 'running 2 tests', 'test pairs_by_position_preserving_nested_allocations ... ok', 'test unequal_lengths_panic_and_release_right_then_left_in_full ... ok', '', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def verify(image, objects):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if layouts_rs_exact_mismatch(open(_exact_dir / 'layouts.rs').read().splitlines()):
+        raise AssertionError('layouts.rs exact mismatch')
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     context(image)
     rows, code, tables = {}, bytearray(), {}
     names = {}
