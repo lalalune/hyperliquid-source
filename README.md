@@ -167,7 +167,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |
 | DEX registry | 622 functions; 117 known functions not compared | Main DEX only; HIP-3 actions don't run |
-| Remaining L1 state helpers | 562 functions, 49 byte-equal | Chain, decimal, nonce and agent helpers |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | 854 first-party comparison windows, [eight owned functions still without comparisons](research/work-items/RE-001-i3914-bole-access-115/offline.log) | Chain, decimal, nonce and agent helpers, [borrow/lend access checks](research/work-items/RE-001-i3914-bole-access-115/) |
 | Info API | 50% of known code | About 20 `/info` request types from local state |
 | EVM JSON-RPC | 154 functions; the core handler bodies aren't compared | Current-height code, storage, nonce and digest reads |
 | Global configuration | All 45 functions, 38 byte-equal; all four gates passed | Constants and data tables |
