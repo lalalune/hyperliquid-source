@@ -531,7 +531,7 @@ def run(out_dir):
     per_class = {}
     total = 0
     steps = 0
-    sample = open(out / 'wrapper-samples.tsv', 'w')
+    sample = open(out / 'wrapper-samples.tsv', 'w', encoding="utf-8", newline="\n")
     sample.write('wrapper\tcase\tdecimal\tinputs\ttag\tvalue\tsteps\n')
     lines = ['wrapper\tentry\tkind\tcases\tok\tpanic\terr\tzero_value\tmax_steps']
     classes = {}
@@ -603,11 +603,11 @@ def run(out_dir):
         detected += bad
         ctl_lines.append('range:%s\t-\t%d' % (label, bad))
     sample.close()
-    (out / 'wrapper-cases.tsv').write_text('\n'.join(lines) + '\n')
-    (out / 'controls.tsv').write_text('\n'.join(ctl_lines) + '\n')
+    (out / 'wrapper-cases.tsv').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
+    (out / 'controls.tsv').write_text('\n'.join(ctl_lines) + '\n', encoding="utf-8", newline="\n")
     (out / 'measure.json').write_text(json.dumps(
         {'cases': total, 'negative_controls': controls, 'negative_detected': detected,
-         'machine_steps': steps}, indent=1, sort_keys=True) + '\n')
+         'machine_steps': steps}, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     return total, controls, detected
 
 
