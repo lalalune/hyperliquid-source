@@ -956,25 +956,25 @@ def main(argv=None):
                 i, 0x86 + i, HANDLERS[i],
                 shape_of(i),
                 i in (0, 2, 3, 4, 12, 14))
-            for i in range(92)))
+            for i in range(92)), encoding="utf-8", newline="\n")
     (out / 'coverage.tsv').write_text(
-        'instruction_va\tcases_reaching\n' + ''.join('%#x\t%d\n' % (a, visited[a]) for a in sorted(visited)))
+        'instruction_va\tcases_reaching\n' + ''.join('%#x\t%d\n' % (a, visited[a]) for a in sorted(visited)), encoding="utf-8", newline="\n")
     lines = ['case\ttag\tflag\tstart\tend\tpointers\tagree\tcalls\n']
     for n, tag, flag, nows, ptrs, ok, tr in sample:
         lines.append('%d\t%#x\t%d\t%s\t%s\t%s\t%d\t%s\n' % (
             n, tag, flag, nows[0], nows[1], ','.join('%#x' % p for p in ptrs), ok,
             ';'.join('%s' % (t[0] if t[0] != 'handler' else 'handler@%#x' % t[1]) for t in tr)))
-    (out / 'cases-sample.tsv').write_text(''.join(lines))
-    (out / 'controls.tsv').write_text('kind\tname\tdetected\n' + ''.join('%s\t%s\t%d\n' % (k, n, d) for k, n, d in controls))
+    (out / 'cases-sample.tsv').write_text(''.join(lines), encoding="utf-8", newline="\n")
+    (out / 'controls.tsv').write_text('kind\tname\tdetected\n' + ''.join('%s\t%s\t%d\n' % (k, n, d) for k, n, d in controls), encoding="utf-8", newline="\n")
     (out / 'summary.json').write_text(json.dumps({
         'router_start': hex(ROUTER), 'router_end': hex(ROUTER_END), 'join': hex(JOIN), 'table': hex(TABLE),
         'binary_sha256': DIGEST, 'arms': 92, 'instructions_reached': len(visited),
         'plus8_argument_arms': 92 - len(NO_EXTRA) - len(TAG_POINTER), 'tag_pointer_arms': len(TAG_POINTER), 'no_argument_arms': len(NO_EXTRA) - len(ARG_LOADS), 'loaded_argument_arms': len(ARG_LOADS), 'flag_gated_indices': [0, 2, 3, 4, 12, 14],
         'sentinel': REAL['sentinel'], 'flag_argument': REAL['flag_arg'], 'cases': cases,
-    }, indent=1, sort_keys=True) + '\n')
+    }, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     (out / 'measure.json').write_text(json.dumps({
         'cases': cases, 'negative_controls': len(controls), 'negative_detected': detected,
-    }, indent=1, sort_keys=True) + '\n')
+    }, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     print('cases', cases, 'controls', len(controls), 'detected', detected)
 
 
