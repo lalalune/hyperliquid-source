@@ -4,6 +4,13 @@
 Static byte contracts only: no native execution, source type recovery or claims
 about the behavior of subsequent callees.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import json
 from pathlib import Path
@@ -113,7 +120,7 @@ def checked_window(data, text, extent, address, expected):
         expected.encode('utf-8')
     except UnicodeEncodeError:
         raise ValueError('checked_window expected must be UTF-8 text') from None
-    raw = bytes.fromhex(expected)
+    raw = strict_fromhex(expected)
     start, end = extent
     if not start <= address < address + len(raw) <= end:
         raise ValueError('Window outside caller FDE')
@@ -139,9 +146,9 @@ def collect(data):
             raise ValueError(f'Caller FDE mismatch at {site:#x}')
         call = checked_window(data, text, extent, site, spec['call'])
         test = checked_window(data, text, extent, site + 5, spec['test'])
-        if leaf.direct_target(site, bytes.fromhex(call['bytes'])) != leaf.START:
+        if leaf.direct_target(site, strict_fromhex(call['bytes'])) != leaf.START:
             raise ValueError('Wrong leaf destination')
-        branch = jne_target(site + 5, bytes.fromhex(test['bytes']))
+        branch = jne_target(site + 5, strict_fromhex(test['bytes']))
         if branch != spec['success']:
             raise ValueError('Wrong tag branch destination')
         windows = [checked_window(data, text, extent, va, raw) for va, raw in spec['windows']]
@@ -149,14 +156,14 @@ def collect(data):
         if 'error_jump' in spec:
             va, raw, destination = spec['error_jump']
             error_jump = checked_window(data, text, extent, va, raw)
-            if leaf.direct_target(va, bytes.fromhex(raw)) != destination:
+            if leaf.direct_target(va, strict_fromhex(raw)) != destination:
                 raise ValueError('Wrong error-transfer destination')
             error_jump['target'] = destination
         continuation = None
         if spec['next_call']:
             va, raw, destination = spec['next_call']
             continuation = checked_window(data, text, extent, va, raw)
-            if leaf.direct_target(va, bytes.fromhex(raw)) != destination:
+            if leaf.direct_target(va, strict_fromhex(raw)) != destination:
                 raise ValueError('Wrong continuation destination')
             continuation['target'] = destination
         rows.append({
