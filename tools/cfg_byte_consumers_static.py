@@ -254,12 +254,19 @@ def width_of(text, mem_span):
         return 1
     if mnem.startswith(('movzwl', 'movswl')):
         return 2
-    rest = text[:mem_span[0]] + text[mem_span[1]:]
-    regs = re.findall(r'%([a-z0-9]+)', rest)
-    widths = [reg_width(r) for r in regs]
-    widths = [w for w in widths if w]
-    if widths:
-        return widths[0]
+    # Zero/sign-extending loads read the narrow source width:
+    # movzbq/movsbq read 1 byte and movzwq/movswq 2, movslq 4,
+    # however wide the destination register/suffix is. Only the
+    # *l spellings were special-cased, so the *q forms reported
+    # width 8 and covering() claimed they covered 8 bytes.
+    if mnem.startswith(('movzb', 'movsb')):
+        return 1
+    if mnem.startswith(('movzw', 'movsw')):
+        return 2
+    if mnem.startswith('movslq'):
+        return 4
+    # The AT&T size suffix is authoritative over operand
+    # registers for the remaining forms.
     if mnem.endswith('b'):
         return 1
     if mnem.endswith('w'):
@@ -268,6 +275,12 @@ def width_of(text, mem_span):
         return 4
     if mnem.endswith('q'):
         return 8
+    rest = text[:mem_span[0]] + text[mem_span[1]:]
+    regs = re.findall(r'%([a-z0-9]+)', rest)
+    widths = [reg_width(r) for r in regs]
+    widths = [w for w in widths if w]
+    if widths:
+        return widths[0]
     return None
 
 
