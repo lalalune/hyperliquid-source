@@ -537,6 +537,13 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
+        if two == 0x2B and not rep and not repne:
+            # MOVNTPS (0F 2B) / MOVNTPD (66 0F 2B): non-temporal
+            # 128-bit store, memory destination only (#UD register).
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntps/movntpd register operand at %#x" % va)
+            return finish("movntpd" if opsize else "movntps", rm, ("x", reg), 16)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
@@ -1151,6 +1158,13 @@ class Machine:
                 self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
             else:
                 raise Halt("unmodelled vector move")
+        elif op in ("movntps", "movntpd"):
+            # Non-temporal 128-bit store; address must be 16-byte
+            # aligned (#GP otherwise), flags untouched.
+            address = self.address(row.a)
+            if address % 16:
+                raise Halt("unaligned %s at %#x" % (op, row.va))
+            self.memory.write(address, 16, self.xmm[row.b[1]])
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "int3":
