@@ -14,6 +14,7 @@ EXTENTS = [(0x41D5D90, 0x41D60CC)]
 
 class StorageCheckedBlockTests(unittest.TestCase):
     def test_manifest_and_windows(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'harness/block.rs', 'harness/check.rs', 'harness/jem_shim.rs', 'harness/main.rs', 'harness/types.rs', 'offline.log', 'records.json', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
