@@ -99,7 +99,7 @@ def _decode(data, secs, start, end):
         match = _LINE_RE.match(line)
         if match:
             rows[int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
-                                             match.group(3).strip())
+                                             match.group(3).strip(" \t\r\n"))
     return rows
 
 
@@ -380,7 +380,7 @@ def analyze(data):
             pos_slot = f"{base + RECORD_LAYOUT['position']:#x}(%rsp)"
             if not (pos_text.startswith('mov') and pos_slot in pos_text):
                 raise AssertionError(f'site {site:#x} position load differs')
-            current = pos_text.split(',')[-1].strip().lstrip('%')
+            current = pos_text.split(',')[-1].strip(" \t\r\n").lstrip('%')
             stride = 1
             for scale_addr in cons['scale']:
                 factor, current = _scale_factor(rows[scale_addr][1], current)
@@ -389,7 +389,7 @@ def analyze(data):
             node_slot = f"{base + RECORD_LAYOUT['node']:#x}(%rsp)"
             if add_text.startswith('add'):
                 if node_slot not in add_text or \
-                        add_text.split(',')[-1].strip() != f'%{current}':
+                        add_text.split(',')[-1].strip(" \t\r\n") != f'%{current}':
                     raise AssertionError(f'site {site:#x} node add differs')
             else:
                 match = re.match(r'lea\s+\(%(\w+),%(\w+),(\d+)\),%(\w+)$', add_text)
