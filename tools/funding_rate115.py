@@ -519,6 +519,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x14 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("unpcklpd", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1450,6 +1453,10 @@ class Machine:
             self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
         elif op == "unpckhpd":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 | (self.vector(row.b) >> 64) << 64
+        elif op == "unpcklpd":
+            # UNPCKLPD interleaves the low doublewords: destination low
+            # qword stays, source low qword moves to the high half.
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op == "punpckldq":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             self.xmm[row.a[1]] = (left & MASK[4]) | (right & MASK[4]) << 32 | ((left >> 32) & MASK[4]) << 64 | ((right >> 32) & MASK[4]) << 96

@@ -363,6 +363,9 @@ def decode_one(code, i, va):
         if b2 == 0x14 and not p66:
             reg, rm = modrm(128, True)
             return done('unpcklps', (('x', reg | rr << 3), rm), 128)
+        if b2 == 0x14 and p66 and not rep:
+            reg, rm = modrm(128, True)
+            return done('unpcklpd', (('x', reg | rr << 3), rm), 128)
         if b2 == 0x62 and p66:
             reg, rm = modrm(128, True)
             return done('punpckldq', (('x', reg | rr << 3), rm), 128)
@@ -729,6 +732,12 @@ class Machine:
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[1], s[1]]
+        elif op == 'unpcklpd':
+            # UNPCKLPD interleaves the low doublewords: destination low
+            # qword stays, source low qword moves to the high half.
+            d = self.xmm[ops[0][1]]
+            s = self.xrd128(ops[1])
+            self.xmm[ops[0][1]] = [d[0], s[0]]
         elif op in ('addsd', 'subsd', 'divsd', 'mulsd'):
             a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
             if op == 'divsd':
