@@ -446,6 +446,12 @@ class Machine:
             if getattr(self, "pf", None) is None:
                 fail(f"parity flag read without a defining instruction at {va:#x}")
             return self.pf if code == 10 else not self.pf
+        if code in (12, 13, 14, 15):
+            if self.of is None:
+                fail(f"overflow flag read without a defining instruction at {va:#x}")
+            less = self.sf != self.of
+            return {12: less, 13: not less, 14: less or self.zf,
+                    15: not (less or self.zf)}[code]
         table = {2: lambda: self.cf, 3: lambda: not self.cf, 4: lambda: self.zf, 5: lambda: not self.zf,
                  6: lambda: self.cf or self.zf, 7: lambda: not (self.cf or self.zf), 8: lambda: self.sf,
                  9: lambda: not self.sf}

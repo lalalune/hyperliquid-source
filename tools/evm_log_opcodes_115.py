@@ -504,6 +504,12 @@ class Machine:
             if getattr(self, "pf", None) is None:
                 fail(f"parity flag read without a defining instruction at {va:#x}")
             return self.pf if code == 10 else not self.pf
+        if code in (12, 13, 14, 15):
+            if getattr(self, "of", None) is None:
+                fail(f"overflow flag read without a defining instruction at {va:#x}")
+            less = self.sf != self.of
+            return {12: less, 13: not less, 14: less or self.zf,
+                    15: not (less or self.zf)}[code]
         fail(f"unsupported condition {code} at {va:#x}")
 
     def push(self, value, size=8):
