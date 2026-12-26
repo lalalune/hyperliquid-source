@@ -12,6 +12,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ITEMS = Path("research/work-items")
 sys.path[:0] = ["tools", str(ITEMS/"RE-009-node115-abci-checkpoint-execution")]
+from packet_files import compiler_shard  # noqa: E402
 from verify import Target, compare, operands, require, sha
 import unwind_compare_115 as uw
 
@@ -338,6 +339,9 @@ def main():
     ]:
         if args.write:
             path.write_bytes(content)
+        if path == SHARD:
+            require(compiler_shard(path, HERE.name) == json.loads(content), str(path))
+            continue
         expected = path.read_bytes()
         require(stable(expected) == stable(content) if path.name == "census.json" else expected == content,
                 str(path))

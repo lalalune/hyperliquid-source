@@ -27,14 +27,7 @@ base = marks.base
 need, sha, ROOT = base.need, base.sha, base.ROOT
 
 sys.path.insert(0, str(ROOT / "tools"))
-from packet_files import packet_row  # noqa: E402
-
-
-def compiler_shard(path, packet):
-    """Recover the original rows, checking each intervening placement against #115."""
-    live = json.loads(path.read_text())
-    return {**live, "windows": [packet_row(w, packet) for w in live["windows"]]}
-
+from packet_files import compiler_shard  # noqa: E402
 
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/fp-abci-3923-dec24-vote-step.json"

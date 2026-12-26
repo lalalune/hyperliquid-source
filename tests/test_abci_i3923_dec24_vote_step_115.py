@@ -33,7 +33,7 @@ class VoteStep115(unittest.TestCase):
                        {"source": {**row["source"], "body_sha256": "0" * 64}},
                        {"prior_candidate": None}):
             path = Mock()
-            path.read_text.return_value = json.dumps({**live, "windows": [{**row, **change}]})
+            path.read_bytes.return_value = json.dumps({**live, "windows": [{**row, **change}]}).encode()
             with self.subTest(change=change), self.assertRaises(ValueError):
                 proof.compiler_shard(path, PACKET.name)
 

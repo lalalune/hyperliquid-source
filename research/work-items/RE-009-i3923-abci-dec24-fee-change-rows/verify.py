@@ -14,6 +14,7 @@ import os
 import re
 import struct
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -25,6 +26,9 @@ _spec.loader.exec_module(marks)
 base = marks.base
 need, sha, ROOT = base.need, base.sha, base.ROOT
 
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import compiler_shard  # noqa: E402
+
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/fp-abci-3923-dec24-fee-change-rows.json"
 START, SIZE = 0x5B359E0, 1430
@@ -33,7 +37,7 @@ LABEL = ("rayon 1.10.0 bridge_producer_consumer::helper over IndexMap entries (0
 # symbol pattern, start in #115, text its registered label must hold
 DROP = r"^_RINvNt\w+drop_in_place"
 FUNCTIONS = [
-    (r"^_RNvCs\w+_15fee_change_rows7changes$", 0x54C2AF0, "fee updates of a user"),
+    (r"^_RNvCs\w+_15fee_change_rows7changes$", 0x54C2AF0, "Fee updates of a user"),
     (r"^_RINvNtCs\w+rayon_core8registry9in_worker\w+15fee_change_rows5Value", 0x59EF310, "in_worker"),
     (r"^_RNvYNCNKNv.*WORKER_THREAD_STATE", 0x5BBD780, "FnOnce9call_once"),
     (r"^_RNvNt\w+rayon_core8registry15global_registry$", 0x5BBC210, "global_registry"),
@@ -239,7 +243,7 @@ def main():
         compare(node, windows, first)
     raw, doc, shard = assemble(node, windows, body)
     need(raw == (HERE / "bodies.bin").read_bytes() and doc == json.loads((HERE / "records.json").read_text()), "records")
-    need(shard == json.loads(SHARD.read_text()), "shard")
+    need(shard == compiler_shard(SHARD, HERE.name), "shard")
     for r in doc["records"]:
         print("%#x..%#x %d/%d raw, %d/%d outside %d relocations" % (
             r["start"], r["end"], r["raw_equal_bytes"], SIZE, r["equal_non_relocation_bytes"],

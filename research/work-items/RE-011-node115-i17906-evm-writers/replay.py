@@ -27,7 +27,13 @@ def verify():
     idx = read(ROOT / INDEX)
     assert idx["targets"]["node115"]["sha256"] == TARGET
     evidence = {str(p / f) for p in READERS + WRITERS for f in ("bodies.bin", "census.json")}
-    wanted = [w for w in read(ROOT / SHARD)["windows"] if w["evidence"] in evidence]
+    # Restore the census inputs before constructing the isolated registry.
+    sys.path.insert(0, str(ROOT / "tools"))
+    from packet_files import as_registered
+    rows = read(ROOT / SHARD)["windows"]
+    for packet in READERS + WRITERS:
+        rows = as_registered(rows, packet.name)
+    wanted = [w for w in rows if w["evidence"] in evidence]
     original = [w for w in wanted if w["start"] in {0x275dbc0, 0x518d280, 0x434af20}]
     assert len(wanted) == 9 and len(original) == 3
     # Recreate the old writer IDs, preserving every byte and evidence reference.

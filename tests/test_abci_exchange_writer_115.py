@@ -38,7 +38,7 @@ class ExchangeWriter115(unittest.TestCase):
         self.assertEqual(calls, (PACKET / "calls.tsv").read_bytes())
         self.assertEqual(fields, (PACKET / "fields.tsv").read_bytes())
         self.assertEqual(self.built.data, (PACKET / "writer.bin").read_bytes())
-        self.assertEqual(json.loads((ROOT / verify.SHARD).read_text()),
+        self.assertEqual(verify.compiler_shard(ROOT / verify.SHARD, PACKET.name),
                          verify.shard(verify.sha(self.built.data)))
         result = record["comparison"]
         self.assertEqual((record["instructions"], record["branches"], record["calls"],

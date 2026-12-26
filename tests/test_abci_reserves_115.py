@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-009-node115-abci-reserves"
 sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import compiler_shard  # noqa: E402
 from byte_progress import compare
 from elf_index import sections
 
@@ -34,7 +35,7 @@ class BolePoolReserves(unittest.TestCase):
         return self.image[pos:pos + size]
 
     def test_windows_and_unwind(self):
-        shard = json.loads((ROOT / "research/byte-windows/abci-reserves.json").read_text())
+        shard = compiler_shard(ROOT / "research/byte-windows/abci-reserves.json", PACKET.name)
         self.assertEqual([w["start"] for w in shard["windows"]], [0x2bbec80, 0x5a0a380])
         self.assertEqual(len(self.src), 797)
         for i, (w, row) in enumerate(zip(shard["windows"], self.rows, strict=True)):
