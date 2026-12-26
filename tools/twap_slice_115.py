@@ -517,9 +517,21 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
-        if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+        if two in (0x6F, 0x7F):
+            # 66 0F6F/0F7F is MOVDQA and F3 0F6F/0F7F is MOVDQU, both
+            # 128-bit XMM moves.  The unprefixed form is the MMX
+            # MOVQ mm, mm/m64 (or m64, mm) move and F2 is not a valid
+            # mandatory prefix here, so neither may run as a 16-byte
+            # XMM move in this subset.
+            if repne or not (opsize or rep):
+                raise EvidenceError("MMX movq form at %#x" % va)
             reg, rm = modrm(True)
-            if two in (0x10, 0x28, 0x6F):
+            if two == 0x6F:
+                return finish("movx", ("x", reg), rm, 16)
+            return finish("movx", rm, ("x", reg), 16)
+        if two in (0x10, 0x11, 0x28, 0x29):
+            reg, rm = modrm(True)
+            if two in (0x10, 0x28):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
         if two == 0xC2 and opsize and not rep and not repne:
