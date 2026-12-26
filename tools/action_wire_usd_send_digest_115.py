@@ -2,6 +2,13 @@
 """Static #115 evidence and synthetic EIP-712 vector for one UsdSend path."""
 from __future__ import annotations
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -150,7 +157,7 @@ def word_uint(value: int) -> bytes:
 
 def word_address(value: str) -> bytes:
     _exact(value, str, "address")
-    raw = bytes.fromhex(value.removeprefix("0x"))
+    raw = strict_fromhex(value.removeprefix("0x"))
     if len(raw) != 20:
         raise ValueError("address must contain exactly 20 bytes")
     return bytes(12) + raw
@@ -210,7 +217,7 @@ def make_vector(values: dict | None = None) -> dict:
     ]
     action_preimage = b"".join(action_parts)
     action_hash = keccak256(action_preimage)
-    salt = bytes.fromhex(domain["salt"].removeprefix("0x"))
+    salt = strict_fromhex(domain["salt"].removeprefix("0x"))
     if len(salt) != 32:
         raise ValueError("domain salt must contain exactly 32 bytes")
     domain_typehash = keccak256(TYPE_DOMAIN.encode())
@@ -319,7 +326,7 @@ def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
     negative = {
         "changed_amount_digest": make_vector({**vector["values"], "amount": "1.26"})["final"]["digest"],
         "changed_chain_id_digest": make_vector({**vector["values"], "domain": {**vector["values"]["domain"], "chainId": 1338}})["final"]["digest"],
-        "changed_prefix_digest": hex0(keccak256(bytes.fromhex("1900") + bytes.fromhex(vector["domain"]["separator"][2:]) + bytes.fromhex(vector["action"]["struct_hash"][2:]))),
+        "changed_prefix_digest": hex0(keccak256(bytes.fromhex("1900") + strict_fromhex(vector["domain"]["separator"][2:]) + strict_fromhex(vector["action"]["struct_hash"][2:]))),
     }
     if len(set([vector["final"]["digest"], *negative.values()])) != 4:
         raise ValueError("synthetic mutation controls did not produce distinct digests")
