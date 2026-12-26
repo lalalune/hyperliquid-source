@@ -363,6 +363,40 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if (byte == 0x62 and not opsize and not rep and not repne and not rex
+            and window[pos] & 0x1F in (0x12, 0x13)
+            and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08
+            and ((window[pos] & 0x1F == 0x12 and window[pos + 3] in (0x42, 0x43))
+                 or (window[pos] & 0x1F == 0x13 and window[pos + 3] in (0x26, 0x27)))
+            and (window[pos + 3] & 1 or window[pos + 1] >> 3 & 15 == 15)):
+        # AVX512F/VL exponent/mantissa extraction, 128-bit
+        # (EVEX.128.66.0F38 42/43 /r vgetexp packed/scalar,
+        # EVEX.128.66.0F3A 26/27 /r ib vgetmant packed/
+        # scalar; W=1 double, W=0 single).  Scalar SRC1 is
+        # in EVEX.vvvv (carried in cc, as for the VEX
+        # forms); packed forms require EVEX.vvvv=1111b.
+        # vgetmant imm8 is carried in target.  Only the
+        # unmasked 128-bit form is modelled: L'L=00, b=0,
+        # aaa=0 (no writemask), z=0, and R'/V' set so the
+        # destination and SRC1 stay in xmm0-15; anything
+        # else falls through to EvidenceError.
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        wide = bool(window[pos + 1] & 0x80)
+        scalar = bool(window[pos + 3] & 1)
+        mant = window[pos] & 0x1F == 0x13
+        base = "vgetmant" if mant else "vgetexp"
+        if scalar:
+            op = base + ("sd" if wide else "ss")
+        else:
+            op = base + ("pd" if wide else "ps")
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 4
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF if mant else None
+        return finish(op, ("x", reg), rm, 16 if not scalar else 8 if wide else 4,
+                      cc=vex_v, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1418,6 +1452,85 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vgetexppd", "vgetexpps", "vgetexpsd", "vgetexpss", "vgetmantpd", "vgetmantps", "vgetmantsd", "vgetmantss"):
+            # AVX512F/VL exponent/mantissa extraction,
+            # 128-bit (EVEX.128.66.0F38 42/43 vgetexp,
+            # EVEX.128.66.0F3A 26/27 vgetmant, packed and
+            # scalar, W=1 double / W=0 single).  Packed
+            # forms apply per lane to the r/m operand;
+            # scalar forms compute the low element from
+            # the r/m operand and merge the remaining bits
+            # from SRC1 (EVEX.vvvv, row.cc).  vgetexp
+            # returns the unbiased exponent as a float
+            # (zero -> -inf, inf -> +inf, NaN quieted with
+            # payload kept, denormals normalised).
+            # vgetmant returns the normalised mantissa:
+            # imm8[1:0] selects the interval ([1,2),
+            # [0.5,2) by exponent parity, [0.5,1),
+            # [0.75,1.5)), imm8[3:2] the sign control
+            # (source sign, zero, negative-QNaN if the
+            # source is negative with source sign kept
+            # otherwise, negative-QNaN if negative else
+            # zero sign); zero/inf give 1.0 under the same
+            # sign control (-0 is not negative), NaN is
+            # quieted with payload kept.
+            def extract(bits, is64):
+                fbits = 52 if is64 else 23
+                ebits = 11 if is64 else 8
+                bias = (1 << (ebits - 1)) - 1
+                sign = bits >> (fbits + ebits) & 1
+                efield = bits >> fbits & ((1 << ebits) - 1)
+                frac = bits & ((1 << fbits) - 1)
+                if efield == (1 << ebits) - 1 and frac:
+                    return bits | (1 << (fbits - 1))
+                if op.startswith("vgetexp"):
+                    if efield == (1 << ebits) - 1:
+                        return ((1 << ebits) - 1) << fbits
+                    if efield == 0 and frac == 0:
+                        return (1 << (fbits + ebits)) | (((1 << ebits) - 1) << fbits)
+                    if efield:
+                        exponent = efield - bias
+                    else:
+                        exponent = frac.bit_length() - bias - fbits
+                    if is64:
+                        return struct.unpack("<Q", struct.pack(
+                            "<d", float(exponent)))[0]
+                    return struct.unpack("<I", struct.pack(
+                        "<f", float(exponent)))[0]
+                control = (row.target >> 2) & 3
+                negative = sign and (efield or frac)
+                if control >= 2 and negative:
+                    return ((1 << (fbits + ebits))
+                            | (((1 << ebits) - 1) << fbits)
+                            | (1 << (fbits - 1)))
+                out_sign = sign if control in (0, 2) else 0
+                if efield == (1 << ebits) - 1 or (efield == 0 and frac == 0):
+                    return (out_sign << (fbits + ebits)) | (bias << fbits)
+                if efield:
+                    exponent = efield - bias
+                    norm_frac = frac
+                else:
+                    exponent = frac.bit_length() - bias - fbits
+                    norm_frac = (frac << (fbits + 1 - frac.bit_length())) & ((1 << fbits) - 1)
+                interval = row.target & 3
+                halve = (interval == 2
+                         or (interval == 1 and exponent & 1)
+                         or (interval == 3 and norm_frac >> (fbits - 1)))
+                return ((out_sign << (fbits + ebits))
+                        | ((bias - bool(halve)) << fbits) | norm_frac)
+            is64 = op.endswith(("pd", "sd"))
+            lane = 64 if is64 else 32
+            source = self.vector(row.b)
+            if op.endswith(("pd", "ps")):
+                value = 0
+                for index in range(128 // lane):
+                    element = (source >> (index * lane)) & ((1 << lane) - 1)
+                    value |= extract(element, is64) << (index * lane)
+                self.xmm[row.a[1]] = value
+            else:
+                low = extract(source & ((1 << lane) - 1), is64)
+                keep = self.xmm[row.cc] & ~((1 << lane) - 1)
+                self.xmm[row.a[1]] = keep | low
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
