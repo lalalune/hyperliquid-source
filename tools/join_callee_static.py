@@ -138,7 +138,7 @@ def _decode(data, secs, start, end):
         match = _LINE_RE.match(line)
         if match:
             rows[int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
-                                             match.group(3).strip())
+                                             match.group(3).strip(" \t\r\n"))
     return rows
 
 
