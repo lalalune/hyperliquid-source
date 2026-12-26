@@ -474,7 +474,9 @@ def decode(read, va):
             # siblings of the MOVAPS/MOVAPD stores (0F 29 / 66 0F 29)
             # modelled as movx below.  Memory destination only
             # (register form is #UD); F2/F3 forms stay undecodable.
-            # Like movx, no alignment fault is modelled.
+            # The destination must be 16-byte aligned (#GP
+            # otherwise); the step path raises Halt on an
+            # unaligned address.
             reg, rm = modrm(True)
             if rm[0] == "x":
                 raise EvidenceError("movntps/movntpd register operand at %#x" % va)
@@ -1039,7 +1041,11 @@ class Machine:
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":
-                self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
+                addr = self.address(row.a)
+                if op in ("movntps", "movntpd") and addr & 15:
+                    raise Halt("unaligned %s destination %#x at %#x"
+                               % (op, addr, row.va))
+                self.memory.write(addr, 16, self.xmm[row.b[1]])
             else:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":

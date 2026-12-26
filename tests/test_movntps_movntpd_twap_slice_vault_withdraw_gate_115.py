@@ -19,11 +19,11 @@ def decode(mod, code):
     return mod.decode(lambda va, n: blob[va - VA:va - VA + n], VA)
 
 
-def run(mod, code, xmm1=VALUE, xmm9=0):
+def run(mod, code, xmm1=VALUE, xmm9=0, offset=0):
     row = decode(mod, code)
     emu = mod.Machine(types.SimpleNamespace(blob=b""))
     emu.xmm[1], emu.xmm[9] = xmm1, xmm9
-    emu.regs[0] = mod.HEAP_BASE
+    emu.regs[0] = mod.HEAP_BASE + offset
     emu.cf = emu.zf = emu.sf = emu.of = emu.pf = True
     emu.step(row)
     return emu, row
@@ -69,6 +69,18 @@ class MovntpsMovntpdTests(unittest.TestCase):
                     emu.memory.read(mod.HEAP_BASE + 16, 16), VALUE)
                 self.assertEqual(
                     emu.memory.read(mod.HEAP_BASE, 1), 0)
+
+    def test_unaligned_destination_faults(self):
+        # MOVNTPS/MOVNTPD require a 16-byte aligned destination
+        # (#GP otherwise); an unaligned store must halt
+        # instead of silently storing.
+        for mod in MODULES:
+            for code in ("0f2b08", "660f2b08"):
+                for offset in (1, 8):
+                    with self.subTest(module=mod.__name__, code=code,
+                                      offset=offset):
+                        with self.assertRaises(mod.Halt):
+                            run(mod, bytes.fromhex(code), offset=offset)
 
     def test_invalid_forms_rejected_and_siblings_ok(self):
         for mod in MODULES:
