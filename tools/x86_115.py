@@ -627,6 +627,13 @@ def decode(read, va):
             if immediate(1) != 0:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
+        if two == 0xF7 and opsize and not rep and not repne:
+            # MASKMOVDQU xmm1, xmm2: both operands are registers; the
+            # destination address is DS:RDI, not a ModRM operand.
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("maskmovdqu memory operand at %#x" % va)
+            return finish("maskmovdqu", ("x", reg), rm, 16)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, 8)
@@ -1783,6 +1790,12 @@ class Machine:
                 if (one <= two) if row.target == 2 else not one < two:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op == "maskmovdqu":
+            data = self.xmm[row.a[1]].to_bytes(16, "little")
+            mask = self.xmm[row.b[1]].to_bytes(16, "little")
+            for index in range(16):
+                if mask[index] & 0x80:
+                    self.memory.write(self.regs[RDI] + index, 1, data[index])
         elif op == "cmpeqsd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             self.set_low(row.a[1], MASK[8] if left == right else 0)
