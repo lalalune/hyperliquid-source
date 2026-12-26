@@ -59,6 +59,13 @@ neither the native execution nor the oracle is an input to the
 generator.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -306,7 +313,7 @@ def verify():
     cases = generate_cases()
     mismatches = 0
     for case in cases:
-        data = bytes.fromhex(case["input_hex"])
+        data = strict_fromhex(case["input_hex"])
         seed = int(case["seed_hex"], 16)
         got = xxh3_len_129to240(data, seed)
         ref = ref_len_129to240(data, seed)
@@ -343,7 +350,7 @@ def main():
         cases = generate_cases()
         mismatches = 0
         for case in cases:
-            data = bytes.fromhex(case["input_hex"])
+            data = strict_fromhex(case["input_hex"])
             seed = int(case["seed_hex"], 16)
             ref = ref_len_129to240(data, seed)
             if ("%016x" % ref[0]) != case["expected_low_hex"] \
