@@ -13,6 +13,22 @@ the body is edited. No objdump or readelf output is parsed and the binary is nev
 """
 
 
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
+
 import argparse
 import bisect
 import collections
@@ -1361,14 +1377,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
+            bound = strict_float(1 << (8 * row.width - 1))
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
-            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+            self.set_low(row.a[1], to_bits(strict_float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
@@ -1714,7 +1730,7 @@ def spec_premium(case, k, flags=frozenset()):
     oracle_int = case.oracle
     if "oracle_signed" in flags and oracle_int >> 63:
         oracle_int -= 1 << 64
-    oracle = float(oracle_int) / scale
+    oracle = strict_float(oracle_int) / scale
     none = ("ret", OUT_SENTINEL[0], 0, OUT_SENTINEL[2])
     if oracle == 0.0:
         if case.once_word or "once_always" in flags:
@@ -1751,7 +1767,7 @@ def spec_premium(case, k, flags=frozenset()):
         if "none_clears_all_words" in flags:
             return ("ret", 0, 0, 0), log
         return none, log
-    first_f, second_f = float(first) / scale, float(second) / scale
+    first_f, second_f = strict_float(first) / scale, strict_float(second) / scale
     binance = bool(case.flag) != ("flag_inverted" in flags)
     if binance:
         up = first_f - oracle
