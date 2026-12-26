@@ -334,6 +334,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x38 and 0x20 <= window[pos + 1] <= 0x25:
+        two = window[pos + 1]; pos += 2
+        reg, rm = modrm(True)
+        return finish({0x20: "pmovsxbw", 0x21: "pmovsxbd", 0x22: "pmovsxbq",
+                       0x23: "pmovsxwd", 0x24: "pmovsxwq", 0x25: "pmovsxdq"}[two],
+                      ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +845,20 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op in ("pmovsxbw", "pmovsxbd", "pmovsxbq",
+                    "pmovsxwd", "pmovsxwq", "pmovsxdq"):
+
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            _sb, _db = {"pmovsxbw": (8, 16), "pmovsxbd": (8, 32),
+                        "pmovsxbq": (8, 64), "pmovsxwd": (16, 32),
+                        "pmovsxwq": (16, 64), "pmovsxdq": (32, 64)}[op]
+            _out = 0
+            for _i in range(128 // _db):
+                _v = (source >> (_sb * _i)) & ((1 << _sb) - 1)
+                if _v >> (_sb - 1):
+                    _v -= 1 << _sb
+                _out |= (_v & ((1 << _db) - 1)) << (_db * _i)
+            self.xmm[row.a[1]] = _out
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
