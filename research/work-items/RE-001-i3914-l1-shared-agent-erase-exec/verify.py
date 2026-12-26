@@ -712,7 +712,18 @@ def tsv_line(i, case, got):
                       pend(got["pending"])])
 
 
+EXPECTED_OFFLINE_EXACT = ["functions 25, instructions executed 2098/3715; not executed: ['0x1681dc0', '0x3ddc8b0', '0x3ddcee0', '0x3ddd970', '0x43bbe90', '0x63efe40']", '  0x15ed960..0x15edb81   545 B   48/ 140', '  0x16290d0..0x16292fc   556 B  114/ 145', '  0x162a9a0..0x162ab02   354 B   49/  87', '  0x1681dc0..0x1681dd9    25 B    0/   6', '  0x34bdda0..0x34be763  2499 B  266/ 538', '  0x370cdc0..0x370cedd   285 B   61/  68', '  0x3900d60..0x3900ee5   389 B   79/ 106', '  0x392ffe0..0x3930331   849 B  134/ 209', '  0x3be79a0..0x3be7e79  1241 B  240/ 263', '  0x3ddc8b0..0x3ddc928   120 B    0/  42', '  0x3ddcee0..0x3ddcffe   286 B    0/  79', '  0x3ddd030..0x3ddd0d2   162 B   36/  44', '  0x3ddd970..0x3ddd9e8   120 B    0/  42', '  0x3ec6620..0x3ec6a1a  1018 B  196/ 246', '  0x3eca790..0x3ecac0b  1147 B  202/ 271', '  0x3ede850..0x3edeff1  1953 B  179/ 455', '  0x3ee2470..0x3ee2c11  1953 B  158/ 455', '  0x3ee6c20..0x3ee6d4c   300 B   62/  76', '  0x43bbe90..0x43bbef4   100 B    0/  27', '  0x43bd550..0x43bd639   233 B   54/  74', '  0x43bd700..0x43bd780   128 B   33/  42', '  0x43bd880..0x43bd90a   138 B   39/  44', '  0x45927a0..0x4592977   471 B   57/ 141', '  0x4717440..0x47175ab   363 B   91/  91', '  0x63efe40..0x63efeb1   113 B    0/  24', 'slots executed: 0x64df870->0x1681dc0, 0x64e0aa0->0x16290d0, 0x64e0f70->0x15ed960, 0x64e0f78->0x162a9a0, 0x64e1890->0x63efe40, 0x64e62e0->0x3ede850, 0x64e63a8->0x43bbe90, 0x64e63c8->0x43bbe90, 0x64e63d0->0x3ee2470', 'cases 620, all equal to the model; coverage {"deadline_crosses_midnight": 77, "deadline_from_leap_second": 62, "deadline_max_fallback": 13, "hit_empty_name": 57, "hit_owner_left_empty": 77, "hit_row_expired": 69, "hit_with_duplicate_name": 40, "hits": 226, "miss_owner_created": 235, "misses": 394, "named_table_grew": 136, "old_set_nodes_freed": 118, "pending_added": 95, "pending_replaced": 131, "pending_table_grew": 101}', 'alternative readings refuted (cases): {"all_matches": 40, "deadline_is_now": 223, "empty_owner_dropped": 77, "last_match": 40, "no_entry_on_miss": 235, "pending_extended": 104, "pending_untouched": 226, "status_swapped": 620, "swap_remove": 76}', 'mutants killed: 6/6', 'vectors src/node115-agent-erase-state/tests/erase_vectors.tsv sha256 f6a48a5ad1655938e368f77d91a023d24a4ed3357d5b6fc36cf78579b09644ac', 'OK']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
 def main():
+    _exact_packet_check()
     write = "--write" in sys.argv
     image = load_image()
     global REACH
