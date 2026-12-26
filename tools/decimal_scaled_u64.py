@@ -579,13 +579,19 @@ class Machine:
             reg = (key & 7) | ((rex & 1) << 3)
             size = 2 if insn.wide16 and not rex & 8 else 8
             sp = self.get(RSP, 64) - size
-            self.set_reg(RSP, sp)
+            # Spill before decrementing RSP: PUSH RSP pushes the
+            # original RSP, not the decremented value.
             self.spill(sp, reg, size)
+            self.set_reg(RSP, sp)
             return
         if 0x58 <= key <= 0x5f:
             reg = (key & 7) | ((rex & 1) << 3)
             size = 2 if insn.wide16 and not rex & 8 else 8
             sp = self.get(RSP, 64)
+            # Increment RSP before writing the destination: POP RSP
+            # keeps the popped value (POP SP keeps the incremented
+            # upper bits), instead of old RSP + size overwriting it.
+            self.set_reg(RSP, sp + size)
             if size == 2:
                 value = self.load(sp, 2)
                 if value is None:
@@ -595,7 +601,6 @@ class Machine:
                     self.known[reg] |= 0xFFFF
             else:
                 self.reload(reg, sp, 8)
-            self.set_reg(RSP, sp + size)
             return
         if key in (0x89, 0x8b, 0x88, 0x8a):
             width = bits if key in (0x89, 0x8b) else 8
