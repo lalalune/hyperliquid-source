@@ -520,7 +520,24 @@ impl Book {
             return Ok(());
         }
         // Drop stale unlinked IDs before querying `signed_position` (`0x5b7f350` / `0x5904ab0`).
-        queue.retain(|&(oid, _)| self.oid_to_slot.contains_key(&oid));
+        // Unlinking keeps the ID queued, so a reused OID can name another
+        // owner's order (or a non-reduce-only one) by the time this runs:
+        // only this user's resting reduce-only orders belong in the pass.
+        queue.retain(|&(oid, _)| {
+            self.get_order(oid)
+                .is_some_and(|order| order.user == user && order.reduce_only)
+        });
+        // A cancelled order's queued ID also survives its own OID being
+        // re-rested, which would count the same order twice below. Keep
+        // only the newest entry per OID, with its current cap.
+        let mut seen = BTreeSet::new();
+        let mut deduped = VecDeque::new();
+        while let Some(entry) = queue.pop_back() {
+            if seen.insert(entry.0) {
+                deduped.push_front(entry);
+            }
+        }
+        queue = deduped;
         if queue.is_empty() {
             return Ok(());
         }
@@ -1130,7 +1147,12 @@ impl Book {
         if req.reduce_only && self.kind == BookKind::Perp {
             // 0x23ee035..0x23ee1a8, 0x23eec37. At append the cap is the
             // remainder, even when the original request was larger.
-            self.reduce_only_orders.entry(req.user).or_default().push_back((req.oid, Some(remaining)));
+            // A stale queued ID for this OID (kept across its cancel) must
+            // not shadow the new rest: replace it so the queue holds the
+            // order once, at its new FIFO position with the new cap.
+            let queue = self.reduce_only_orders.entry(req.user).or_default();
+            queue.retain(|&(queued_oid, _)| queued_oid != req.oid);
+            queue.push_back((req.oid, Some(remaining)));
         }
         self.user_slots.entry(req.user).or_default().insert(index);
         self.owners.insert(req.user);
