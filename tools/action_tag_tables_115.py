@@ -523,11 +523,16 @@ class Emu:
                     raise Fault('high-byte register not modelled')
                 self.put(loc, 1, self.zf)
                 return fin(i)
-            if op2 == 0xB6:
+            if op2 in (0xB6, 0xB7):
+                # MOVZX r, r/m8 (0F B6) or r/m16 (0F B7): the source
+                # is zero-extended to the operand size (66h keeps the
+                # upper bits, 32-bit zero-extends, REX.W fills 64);
+                # flags are untouched.  Only the byte form can name
+                # a high-byte register without a REX.
                 reg, loc, i = self.ea(d, i, rex)
-                if not rex and loc[0] == 'r' and loc[1] in (4, 5, 6, 7):
+                if op2 == 0xB6 and not rex and loc[0] == 'r' and loc[1] in (4, 5, 6, 7):
                     raise Fault('high-byte register not modelled')
-                self.put(('r', reg), opsz, self.get(loc, 1))
+                self.put(('r', reg), opsz, self.get(loc, 1 if op2 == 0xB6 else 2))
                 return fin(i)
         raise Fault('unsupported opcode at %#x' % start)
 

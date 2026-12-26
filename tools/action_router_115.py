@@ -432,11 +432,16 @@ class Emu:
         elif b == 0x0f:
             b2 = self.u8(p)
             p += 1
-            if b2 == 0xb6:
+            if b2 in (0xb6, 0xb7):
+                # MOVZX r32/r64, r/m8 (0F B6) or r/m16 (0F B7): the
+                # source is zero-extended to the destination width
+                # (32-bit without REX.W, 64-bit with it); flags are
+                # untouched.  Only the byte form can name a high-byte
+                # register without a REX.
                 p, reg, op = self.modrm(p, rex)
-                if not rex and op[0] == 'r' and op[1] in (4, 5, 6, 7):
+                if b2 == 0xb6 and not rex and op[0] == 'r' and op[1] in (4, 5, 6, 7):
                     raise EmuError('high-byte register not modelled')
-                self.put(('r', reg), self.get(op, 1), 4)
+                self.put(('r', reg), self.get(op, 1 if b2 == 0xb6 else 2), W)
             elif 0x40 <= b2 <= 0x4f:
                 # CMOVcc r, r/m: copy at operand size only when the
                 # condition holds.  A false condition leaves the
