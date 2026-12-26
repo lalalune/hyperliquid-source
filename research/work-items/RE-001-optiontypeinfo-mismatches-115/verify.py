@@ -104,7 +104,25 @@ def insn_at(text, addr):
     return None
 
 
+EXPECTED_RELOCATIONS_EXACT = ['# Relocation entries (readelf -r work/hl-node-115.bin) for the slots this', '# work item pins.', '#', '# db_host_id (re-shipped from #4146): the DBOptions default ctor loads the', '# pointer from GOT slot 0x64fee88 and the relocation resolves it to the', '# .rodata string "__hostname__" at 0x4342d1.', '0000064fee88  000000000008 R_X86_64_RELATIVE                    4342d1', '#', '# The wal_filter teardown temp (block 27, UNATTRIBUTED -- see README):', '# its std::function manager slot reads GOT 0x64edbc0 (resolves to', '# 0x609f250) and GOT 0x64edc70 (resolves to 0x609fc80). These slots are', '# live in the temp, but the string-to-temp link is not proven, so no', '# wal_filter claim is made from them.', '0000064edbc0  000000000008 R_X86_64_RELATIVE                    609f250', '0000064edc70  000000000008 R_X86_64_RELATIVE                    609fc80', '#', '# The atomicity selector the record destructor (0x5d3f950) and the pair', '# constructor consult: GOT slot 0x64ed290 is the', '# __libc_single_threaded GLOB_DAT (single-threaded fast path).', '0000064ed290  00f800000006 R_X86_64_GLOB_DAT 0000000000000000 __libc_single_threaded@GLIBC_2.32 + 0', '#', '# No relocation backs the 92 map-entry name strings: each is a plain', '# .rodata string referenced by the lea in its entry block of the static', '# initializer (see entries.tsv for the block of each name).']
+
+def relocations_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_EXACT else 'relocations.txt'
+
+EXPECTED_RECORD_DTOR_5D3F950_OBJDUMP_EXACT = ['', 'work/hl-node-115.bin:     file format elf64-x86-64', '', '', 'Disassembly of section .text:', '', '0000000005d3f950 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8ae0>:', ' 5d3f950:\tf3 0f 1e fa          \tendbr64', ' 5d3f954:\t53                   \tpush   %rbx', ' 5d3f955:\t48 8b 87 98 00 00 00 \tmov    0x98(%rdi),%rax', ' 5d3f95c:\t48 89 fb             \tmov    %rdi,%rbx', ' 5d3f95f:\t48 85 c0             \ttest   %rax,%rax', ' 5d3f962:\t74 11                \tje     5d3f975 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8abb>', ' 5d3f964:\t48 8d bf 88 00 00 00 \tlea    0x88(%rdi),%rdi', ' 5d3f96b:\tba 03 00 00 00       \tmov    $0x3,%edx', ' 5d3f970:\t48 89 fe             \tmov    %rdi,%rsi', ' 5d3f973:\tff d0                \tcall   *%rax', ' 5d3f975:\t48 8b 43 78          \tmov    0x78(%rbx),%rax', ' 5d3f979:\t48 85 c0             \ttest   %rax,%rax', ' 5d3f97c:\t74 0e                \tje     5d3f98c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8aa4>', ' 5d3f97e:\t48 8d 7b 68          \tlea    0x68(%rbx),%rdi', ' 5d3f982:\tba 03 00 00 00       \tmov    $0x3,%edx', ' 5d3f987:\t48 89 fe             \tmov    %rdi,%rsi', ' 5d3f98a:\tff d0                \tcall   *%rax', ' 5d3f98c:\t48 8b 43 58          \tmov    0x58(%rbx),%rax', ' 5d3f990:\t48 85 c0             \ttest   %rax,%rax', ' 5d3f993:\t74 0e                \tje     5d3f9a3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8a8d>', ' 5d3f995:\t48 8d 7b 48          \tlea    0x48(%rbx),%rdi', ' 5d3f999:\tba 03 00 00 00       \tmov    $0x3,%edx', ' 5d3f99e:\t48 89 fe             \tmov    %rdi,%rsi', ' 5d3f9a1:\tff d0                \tcall   *%rax', ' 5d3f9a3:\t48 8b 43 38          \tmov    0x38(%rbx),%rax', ' 5d3f9a7:\t48 85 c0             \ttest   %rax,%rax', ' 5d3f9aa:\t74 0e                \tje     5d3f9ba <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8a76>', ' 5d3f9ac:\t48 8d 7b 28          \tlea    0x28(%rbx),%rdi', ' 5d3f9b0:\tba 03 00 00 00       \tmov    $0x3,%edx', ' 5d3f9b5:\t48 89 fe             \tmov    %rdi,%rsi', ' 5d3f9b8:\tff d0                \tcall   *%rax', ' 5d3f9ba:\t48 8b 43 18          \tmov    0x18(%rbx),%rax', ' 5d3f9be:\t48 85 c0             \ttest   %rax,%rax', ' 5d3f9c1:\t74 0e                \tje     5d3f9d1 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x8a5f>', ' 5d3f9c3:\t48 8d 7b 08          \tlea    0x8(%rbx),%rdi', ' 5d3f9c7:\tba 03 00 00 00       \tmov    $0x3,%edx', ' 5d3f9cc:\t48 89 fe             \tmov    %rdi,%rsi', ' 5d3f9cf:\tff d0                \tcall   *%rax', ' 5d3f9d1:\t5b                   \tpop    %rbx', ' 5d3f9d2:\tc3                   \tret']
+
+def record_dtor_5d3f950_objdump_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RECORD_DTOR_5D3F950_OBJDUMP_EXACT else 'record-dtor-5d3f950.objdump.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
+    if record_dtor_5d3f950_objdump_exact_mismatch(open(_exact_dir / 'record-dtor-5d3f950.objdump.txt').read().splitlines()):
+        raise AssertionError('record-dtor-5d3f950.objdump.txt exact mismatch')
     print("== 1. artifact digest ==")
     prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
     entry = next((f for f in prov["files"]
