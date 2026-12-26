@@ -37,6 +37,13 @@ class RorCountMaskTests(unittest.TestCase):
         m = self.make(from_f64)
         with self.assertRaises(Exception):
             m.shift(1, 1, -63, 64)
+        # A non-byte count spelling (unknown None, float, bool, str)
+        # refuses with the domain error, not a raw TypeError.
+        for count in (None, 3.0, True, "3"):
+            m = self.make(from_f64)
+            with self.assertRaises(Exception) as ctx:
+                m.shift(1, 1, count, 64)
+            self.assertNotIsInstance(ctx.exception, TypeError)
 
     def test_exchange_freeze_masks_selected_count(self):
         # The selected immediates spelled 67/68 rotate by 3/4.
@@ -56,6 +63,12 @@ class RorCountMaskTests(unittest.TestCase):
         # A masked count outside the selected domain still refuses,
         # as does a negative count spelling.
         for count in (65, 66, -61):
+            m = self.make(exchange)
+            with self.assertRaises(ValueError):
+                m.shift(1, 0x0123_4567_89AB_CDEF, count, 64)
+        # A non-byte count spelling (unknown None, float, bool, str)
+        # refuses with ValueError, not a raw TypeError.
+        for count in (None, 3.0, True, "3"):
             m = self.make(exchange)
             with self.assertRaises(ValueError):
                 m.shift(1, 0x0123_4567_89AB_CDEF, count, 64)

@@ -43,7 +43,7 @@ class Machine(cpu.Machine):
     def shift(self, kind, value, count, bits):
         if kind != 1:
             return super().shift(kind, value, count, bits)
-        if bits != 64 or count is None or not 0 <= count <= 0xFF:
+        if bits != 64 or type(count) is not int or not 0 <= count <= 0xFF:
             raise cpu.ToolError("ror outside the modelled 64-bit immediate domain")
         # The count operand is a byte (imm8 or CL) and the processor
         # masks it to 6 bits for a 64-bit operand, as the shared
