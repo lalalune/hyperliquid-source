@@ -641,6 +641,12 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three in (0x1C, 0x1D, 0x1E) and opsize and not rep and not repne:
+                # PABSB/PABSW/PABSD (66 0F38 1C/1D/1E): packed absolute
+                # value of the signed byte/word/dword lanes.
+                reg, rm = modrm(True)
+                return finish({0x1C: "pabsb", 0x1D: "pabsw",
+                               0x1E: "pabsd"}[three], ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and repne and not rep:
                 # CRC32 (F2 0F38 F0/F1): the destination is always
                 # r32, or r64 with REX.W; cc carries the source width
@@ -1478,6 +1484,16 @@ class Machine:
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
             lanes = (b"\xff" if (a - 256 if a & 0x80 else a) > (b - 256 if b & 0x80 else b) else b"\x00" for a, b in zip(left, right))
             self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
+        elif op in ("pabsb", "pabsw", "pabsd"):
+            size = {"pabsb": 1, "pabsw": 2, "pabsd": 4}[op]
+            bits, sign = 8 * size, 1 << (8 * size - 1)
+            source, lanes = self.vector(row.b), 0
+            for shift in range(0, 128, bits):
+                lane = (source >> shift) & ((1 << bits) - 1)
+                if lane & sign:
+                    lane = (-lane) & ((1 << bits) - 1)
+                lanes |= lane << shift
+            self.xmm[row.a[1]] = lanes
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
