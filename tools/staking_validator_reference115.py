@@ -105,13 +105,21 @@ class Image:
     def relocations(self):
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
         rela = self.named[".rela.dyn"]
+        if rela["type"] != 4 or rela["size"] % 24:
+            raise ValueError("invalid .rela.dyn section")
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
             slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            relative_map = {}
+            for slot, kind, addend, _ in self.relocations():
+                if kind == 8:
+                    if slot in relative_map:
+                        raise ValueError(f"duplicate relocation offset {slot:#x}")
+                    relative_map[slot] = addend
+            self.relative_map = relative_map
         return self.relative_map
 
     def location(self, slot, relative):
