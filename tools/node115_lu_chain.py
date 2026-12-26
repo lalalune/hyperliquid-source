@@ -414,6 +414,9 @@ def _strict_tuples(lines):
     for line in lines:
         _text(line, "objdump line")
         if _is_header(line):
+            if line and (out or expect is not None):
+                raise ValueError(
+                    "objdump header after instructions: %r" % line)
             continue
         cont = _CONT_RE.match(line)
         if cont:
