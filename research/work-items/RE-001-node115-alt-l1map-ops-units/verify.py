@@ -520,7 +520,25 @@ def pick(built, c):
     return next(iter(hits.values()))
 
 
+EXPECTED_CASES_EXACT = {'auto_readme': {'title': 'RE-001 #11390 #3929: functions of node #115 from the alt-l1map-ops harness at other codegen-unit counts', 'issues': '#11390, #3929'}, 'source_kind': 'Rust 1.95.0 rebuild of a committed harness at another codegen-unit count', 'builds': {'l1map_copies_bytes20_u64-u3': {'manifest': '../RE-001-node115-alt-l1map-ops/Cargo.toml', 'package': 'l1map-ops-probe', 'target': 'l1map_copies_bytes20_u64', 'cargo': ['--bin', 'l1map_copies_bytes20_u64'], 'units': 3}}, 'bindings': {'^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$': '0x1681da0'}, 'cases': [{'address': '0x4fe3110', 'build': 'l1map_copies_bytes20_u64-u3', 'symbol': '^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTTINtNtCs[0-9A-Za-z]+_24l1map_copies_bytes20_u647layouts5BytesKj14_EyEINtB27_5WordsKj9_EEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4m_4TakepEB3u_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B5b_B58_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6z_9EnumeratepEB3u_4fold9enumerateB22_uNCINvNvB3u_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4x_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB5d_12control_flow11ControlFlowB58_EEB29_(\\.llvm\\.\\d+)?$', 'component': 'foundation', 'label': '<core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::iter::Iter<((l1map_copies_bytes20_u6 [stand-in type arguments]', 'dependency': 'rust-core'}]}
+
+def cases_exact_mismatch(value):
+    return None if value == EXPECTED_CASES_EXACT else 'cases.json'
+
+EXPECTED_OFFLINE_EXACT = ['$ python3 -B research/work-items/RE-001-node115-alt-l1map-ops-units/verify.py --rebuild --controls', 'rebuilt 1 bodies equal to bodies.bin', '0x4fe3110 371 bytes 363 raw equal 2 fields 0 lsda', 'verified 1 functions 371 bytes', 'controls rejected: 5 not applicable: 4', 'cargo 1.95.0 (f2d3ce0bd 2026-03-21)']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if cases_exact_mismatch(__import__('json').loads((_packet / 'cases.json').read_text())):
+        raise SystemExit('cases.json exact mismatch')
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
 def main():
+    _exact_packet_check()
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
