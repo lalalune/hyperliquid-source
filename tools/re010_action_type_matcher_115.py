@@ -75,8 +75,12 @@ class Image:
         self.by_name = {s['name']: s for s in self.secs}
         self.relative, self.symbolic = {}, {}
         rd = self.by_name['.rela.dyn']
+        if rd['type'] != 4 or rd['size'] % 24:
+            raise ValueError('invalid .rela.dyn section')
         for i in range(rd['size'] // 24):
             off, info, add = struct.unpack_from('<QQq', data, rd['offset'] + i * 24)
+            if off in self.relative or off in self.symbolic:
+                raise ValueError(f'duplicate relocation offset {off:#x}')
             if info & 0xffffffff == 8:
                 self.relative[off] = add
             else:
