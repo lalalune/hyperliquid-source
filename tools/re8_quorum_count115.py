@@ -343,6 +343,38 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 0x03 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x08, 0x09, 0x0A, 0x0B):
+        # AVX512F/DQ/VL 128-bit EVEX round-to-scale forms
+        # (EVEX.128.66.0F3A 08/09/0A/0B /r ib: vrndscaleps
+        # W=0, vrndscalepd W=1, vrndscaless W=0, vrndscalesd
+        # W=1; imm8 in target).  Only the unmasked 128-bit
+        # form is modelled: P2 must be exactly 0x08 (z=0,
+        # L'L=00, b=0, V'=1 so SRC1 stays below xmm16,
+        # aaa=000 no masking); masked, wider, broadcast or
+        # xmm16+ forms fall through to EvidenceError, as do
+        # a wrong map (mm), prefix (pp), reserved bits or
+        # opcode.  P0 carries the inverted R/X/B bits and
+        # R' (bit 4, inverted): R'=0 would put the
+        # destination at xmm16+, which this emulator does
+        # not model, so reject it.  The packed forms have
+        # no SRC1, so EVEX.vvvv must be the reserved 1111.
+        if not window[pos] & 0x10:
+            raise EvidenceError("EVEX xmm16+ destination at %#x" % va)
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        opcode = window[pos + 3]
+        if bool(window[pos + 1] & 0x80) != (opcode & 1 == 1):
+            raise EvidenceError("EVEX W mismatch at %#x" % va)
+        if opcode in (0x08, 0x09) and vex_v != 0:
+            raise EvidenceError("EVEX reserved vvvv at %#x" % va)
+        op = {0x08: "vrndscaleps", 0x09: "vrndscalepd",
+              0x0A: "vrndscaless", 0x0B: "vrndscalesd"}[opcode]
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 4
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), rm, 16, cc=vex_v,
+                      target=immediate(1) & 0xFF)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1481,6 +1513,70 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vrndscaleps", "vrndscalepd", "vrndscaless", "vrndscalesd"):
+            # AVX512F/DQ/VL 128-bit EVEX round-to-scale
+            # (EVEX.128.66.0F3A 08/09/0A/0B /r ib), unmasked
+            # form only.  imm8[7:4] is the number of fraction
+            # bits kept, imm8[1:0] the rounding mode (0
+            # nearest even, 1 down, 2 up, 3 truncate) and
+            # imm8[2] selects the MXCSR rounding mode, taken
+            # as the default nearest-even like the other FP
+            # ops modelled here; imm8[3] (SAE) does not change
+            # the value.  Each element is rounded exactly to
+            # a multiple of 2^-fraction; NaNs are quieted,
+            # infinities and the sign of a zero result are
+            # preserved.  The scalar forms compute only the
+            # low element, copy the upper bits from SRC1
+            # (EVEX.vvvv, row.cc) and read only m32/m64 from
+            # a memory source.
+            def lane(bits, double):
+                mant = 52 if double else 23
+                bias = 1023 if double else 127
+                sign = bits >> (63 if double else 31)
+                expf = (bits >> mant) & (0x7FF if double else 0xFF)
+                frac = bits & ((1 << mant) - 1)
+                if expf == (0x7FF if double else 0xFF):
+                    return bits | (1 << (mant - 1)) if frac else bits
+                if expf:
+                    sig, exp = (1 << mant) | frac, expf - bias - mant
+                else:
+                    sig, exp = frac, 1 - bias - mant
+                shift = exp + (row.target >> 4)
+                if shift >= 0:
+                    return bits
+                divisor = 1 << -shift
+                quot, rem = divmod(sig, divisor)
+                mode = 0 if row.target & 4 else row.target & 3
+                if rem and (mode == 1 and sign or mode == 2
+                            and not sign or mode == 0 and (
+                                2 * rem > divisor or 2 * rem == divisor
+                                and quot & 1)):
+                    quot += 1
+                if not quot:
+                    return sign << (63 if double else 31)
+                value = quot / float(1 << (row.target >> 4))
+                if sign:
+                    value = -value
+                if double:
+                    return struct.unpack(
+                        "<Q", struct.pack("<d", value))[0]
+                return struct.unpack("<I", struct.pack("<f", value))[0]
+            double = op in ("vrndscalepd", "vrndscalesd")
+            size = 8 if double else 4
+            if op in ("vrndscaleps", "vrndscalepd"):
+                src = self.vector(row.b)
+                value = 0
+                for index in range(16 // size):
+                    value |= lane((src >> (8 * size * index))
+                                  & MASK[size], double) << (8 * size * index)
+                self.xmm[row.a[1]] = value
+            else:
+                if row.b[0] != "x":
+                    srcbits = self.memory.read(self.address(row.b), size)
+                else:
+                    srcbits = self.xmm[row.b[1]] & MASK[size]
+                self.xmm[row.a[1]] = (
+                    self.xmm[row.cc] & ~MASK[size]) | lane(srcbits, double)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
