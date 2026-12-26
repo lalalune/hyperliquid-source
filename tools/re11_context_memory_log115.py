@@ -18,6 +18,13 @@ external programs; the binary is never executed; imports, allocators and out-of-
 stubs named in each part) and compares every case with a pure-Python reconstruction.  Negative controls show
 that wrong reconstructions, corrupted code bytes and out-of-range inputs are detected.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -1526,7 +1533,7 @@ def rd_static_evidence(image):
                             "calls": len(calls), "spec_gate": f"{RD_GATES[op]:#x}" if op in RD_GATES else None}
     checks = {}
     for va, hx, what in RD_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
@@ -2307,7 +2314,7 @@ def mr_static_evidence(image):
             if image.relative.get(table + 8 * op) != MR_BODIES[op]:
                 fail(f"opcode table {table:#x} slot {op:#x} does not name {mr_name(op)}")
     for va, want, _ in MR_CHECKED:
-        got = mr_hexs(image.code(va, len(bytes.fromhex(want.replace(" ", "")))))
+        got = mr_hexs(image.code(va, len(strict_fromhex(want.replace(" ", "")))))
         if got != want:
             fail(f"pinned bytes differ at {va:#x}: {got}")
     if image.word(MR_EXPAND_GOT) != MR_EXPAND:
@@ -3127,7 +3134,7 @@ def lg_static_evidence(image):
                             "landing_pad_start": f"{pad:#x}", "call_roles": roles}
     checks = {}
     for va, hx, what in LG_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
