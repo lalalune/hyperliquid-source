@@ -583,6 +583,18 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            if three == 0x21:
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("insertps", ("x", reg), rm, 16, target=value)
+            if three == 0x17:
+                reg, rm = modrm()
+                value = immediate(1) & 0xFF
+                return finish("extractps", rm, ("x", reg), 4, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1548,6 +1560,27 @@ class Machine:
                 if hit:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op == "insertps":
+            # imm8[7:6] picks the source 32-bit lane (a memory source
+            # supplies lane 0), imm8[5:4] the destination lane, and
+            # imm8[3:0] then zeroes the lanes it marks. Flags untouched.
+            if row.b[0] == "x":
+                lane = self.xmm[row.b[1]] >> (32 * (row.target >> 6)) & MASK[4]
+            else:
+                lane = self.memory.read(self.address(row.b), 4)
+            value = self.xmm[row.a[1]]
+            shift = 32 * ((row.target >> 4) & 3)
+            value = value & ~(MASK[4] << shift) | lane << shift
+            for index in range(4):
+                if row.target >> index & 1:
+                    value &= ~(MASK[4] << (32 * index))
+            self.xmm[row.a[1]] = value
+        elif op == "extractps":
+            # imm8[1:0] picks the 32-bit lane stored to the r/m32
+            # destination; a register destination is zero-extended.
+            # Flags are untouched.
+            self.put(row.a, 4,
+                     self.xmm[row.b[1]] >> (32 * (row.target & 3)) & MASK[4])
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
