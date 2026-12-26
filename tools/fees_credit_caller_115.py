@@ -368,6 +368,54 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x96:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmaddsub132ps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xa6:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmaddsub213ps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xb6:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmaddsub231ps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x96:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmaddsub132pd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xa6:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmaddsub213pd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xb6:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmaddsub231pd", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1500,62 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfmaddsub132ps", "vfmaddsub213ps", "vfmaddsub231ps", "vfmaddsub132pd", "vfmaddsub213pd", "vfmaddsub231pd"):
+            # FMA3 packed multiply alternating add/subtract
+            # (VEX.128.66.0F38 96/A6/B6, W0 ps, W1 pd): the
+            # destination is also a source. Form 132 computes
+            # DEST*SRC3 -/+ SRC2, form 213 SRC2*DEST -/+ SRC3
+            # and form 231 SRC2*SRC3 -/+ DEST, where SRC2 is
+            # the vvvv register and SRC3 the xmm/memory operand.
+            # Even lanes subtract the addend, odd lanes add it.
+            # The fused product-plus-addend is evaluated with
+            # host double arithmetic, like the other floating
+            # point operations modelled here (for ps the exact
+            # product of two singles fits in a double, so the
+            # single rounding to float matches the fused form
+            # outside extreme exponent gaps).
+            def single(bits):
+                return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+            def bits32(value):
+                try:
+                    return struct.unpack("<I", struct.pack("<f", value))[0]
+                except OverflowError:
+                    return 0xFF800000 if value < 0 else 0x7F800000
+            dest = self.xmm[row.a[1]]
+            src2 = self.xmm[row.cc]
+            src3 = self.vector(row.b)
+            form = op[9:12]
+            if op.endswith("ps"):
+                lanes = []
+                for i in range(4):
+                    d = single(dest >> (32 * i))
+                    s2 = single(src2 >> (32 * i))
+                    s3 = single(src3 >> (32 * i))
+                    if form == "132":
+                        prod, add = d * s3, s2
+                    elif form == "213":
+                        prod, add = s2 * d, s3
+                    else:
+                        prod, add = s2 * s3, d
+                    lanes.append(bits32(prod - add if i % 2 == 0
+                                        else prod + add))
+                self.xmm[row.a[1]] = sum(lane << (32 * i)
+                                         for i, lane in enumerate(lanes))
+            else:
+                lanes = []
+                for i in range(2):
+                    d = to_float((dest >> (64 * i)) & MASK[8])
+                    s2 = to_float((src2 >> (64 * i)) & MASK[8])
+                    s3 = to_float((src3 >> (64 * i)) & MASK[8])
+                    if form == "132":
+                        prod, add = d * s3, s2
+                    elif form == "213":
+                        prod, add = s2 * d, s3
+                    else:
+                        prod, add = s2 * s3, d
+                    lanes.append(to_bits(prod - add if i % 2 == 0
+                                         else prod + add))
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
