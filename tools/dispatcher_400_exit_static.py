@@ -1338,12 +1338,12 @@ def generate(binary, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     (output / "records.json").write_text(
-        json.dumps(records, indent=2) + "\n", encoding="utf-8")
-    (output / "frames.txt").write_text(frames_text, encoding="utf-8")
+        json.dumps(records, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (output / "frames.txt").write_text(frames_text, encoding="utf-8", newline="\n")
     (output / "targets.objdump.txt").write_text(
-        targets_text, encoding="utf-8")
+        targets_text, encoding="utf-8", newline="\n")
     (output / "dispatcher.objdump.txt").write_text(
-        dispatcher_text, encoding="utf-8")
+        dispatcher_text, encoding="utf-8", newline="\n")
     return records
 
 
