@@ -184,7 +184,18 @@ def check(node, doc, bodies):
     return out
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['   Compiling p v0.0.0 ($ROOT/research/work-items/RE-001-node115-l1map-projected-records/harness)', '    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s', '     Running unittests src/lib.rs (work/five-1225/foundation-owned-2/target/debug/deps/p-294c6cf04cdea096)', '', 'running 3 tests', 'test tests::more_than_64_rows_become_a_tree ... ok', 'test tests::only_rows_with_the_tag_are_kept_in_key_order ... ok', 'test tests::the_last_of_equal_keys_wins ... ok', '', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '   Doc-tests p', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', 'two builds in new target folders give the saved bodies.bin and census.json', '0x2cfb930 from-iter: 344 bytes, raw-equal 306, outside fields 304/304, 10 operands, exception table 28 bytes equal, 304 bit flips rejected', '  +0x03f -> 0x2384360 callee 2156/1356 bytes, different', '  +0x067 -> 0x231a160 callee 862/862 bytes, equal outside fields', '  +0x0ac -> 0x23ba050 callee 3704/388 bytes, different', '  +0x0e6 -> 0x24d6320 callee 443/393 bytes, different', '  +0x115 -> 0x26cf0b0 callee 404/404 bytes, equal outside fields', '  +0x125 -> 0x64e7fd8 GOT slot, RELATIVE 0x4f3bce0 callee 242/260 bytes, different', '  +0x137 -> 0x2dde170 external callee, not compared', '  +0x13f -> 0x63f0a50 external callee, not compared', '  +0x14c -> 0x2de2da0 external callee, not compared', '  +0x154 -> 0x63f0a50 external callee, not compared']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         one, two = ({b: build(b) for b in PLAN['builds']} for _ in range(2))
