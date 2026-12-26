@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Check node #115 tree-route propagation of the replay timer delay pointer."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -142,7 +149,7 @@ def verify(data, authenticate=True):
         return data[off:off + size]
 
     for va, expected_hex in ANCHORS.items():
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         if read_va(va, len(expected)) != expected:
             raise ValueError(f'byte anchor mismatch at {va:#x}')
 
@@ -187,7 +194,7 @@ def verify(data, authenticate=True):
         ],
         'windows': rendered_windows,
         'anchors': [{'va': va, 'bytes': raw.hex()} for va in ANCHORS
-                    for raw in [bytes.fromhex(ANCHORS[va])]],
+                    for raw in [strict_fromhex(ANCHORS[va])]],
         'captured_target_executed': False,
         'component_gate_changed': False,
         'remaining_unknowns': [
@@ -212,7 +219,7 @@ def main():
             changed = bytearray(data)
             changed_va = next(s['offset'] + va - s['address'] for s in sections(data)
                               if s['type'] != 8 and s['address'] <= va
-                              and va + len(bytes.fromhex(encoded)) <= s['address'] + s['size'])
+                              and va + len(strict_fromhex(encoded)) <= s['address'] + s['size'])
             changed[changed_va] ^= 1
             try:
                 verify(bytes(changed), authenticate=False)
