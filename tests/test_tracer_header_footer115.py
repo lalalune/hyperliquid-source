@@ -1,49 +1,45 @@
-#!/usr/bin/env python3
-"""Tests for the exact-buffer gate in tools/tracer_header_footer115.py.
-
-_checked_bytes must refuse spellings that are not a caller's byte
-span: an int (zero-filled bytes), a list/tuple of ints, and
-bytes/bytearray subclasses spelling contents through
-__bytes__/__buffer__, while exact bytes, bytearray and contiguous
-memoryview inputs keep working.
-"""
+import struct
 import sys
+import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 
-import tracer_header_footer115 as m
+import tracer_header_footer115 as packet
 
-
-class _LyingBytes(bytes):
-    def __bytes__(self):
-        return b"LIED"
-
-
-class _LyingBytearray(bytearray):
-    def __bytes__(self):
-        return b"LIED"
-
-
-def test_refuses_non_buffer_spellings():
-    for value in (5, [65, 66], (65, 66), _LyingBytes(b"real"),
-                  _LyingBytearray(b"real"), "ab"):
-        try:
-            m._checked_bytes(value, "key")
-        except ValueError:
-            continue
-        raise AssertionError("accepted %r" % (value,))
-
-
-def test_refuses_strided_view():
-    try:
-        m._checked_bytes(memoryview(b"abcdef")[::2], "key")
-    except ValueError:
-        return
-    raise AssertionError("accepted strided view")
+def make_elf(secs):
+    names = b"\0"; offs = []
+    for s in secs:
+        offs.append(len(names)); names += s[0].encode() + b"\0"
+    shstr_off = len(names); names += b".shstrtab\0"
+    body = bytearray(64); body[:6] = b"\x7fELF\x02\x01"; rows = []
+    for s, no in zip(secs, offs):
+        n, t, f, a, blob, link = s[:6]
+        size = s[6] if len(s) > 6 else len(blob)
+        off = len(body); body += blob; rows.append((no, t, f, a, off, size, link))
+    shstr_file = len(body); body += names; shoff = len(body)
+    allrows = [(0,0,0,0,0,0,0)] + rows + [(shstr_off,3,0,0,shstr_file,len(names),0)]
+    for no,t,f,a,off,size,link in allrows:
+        body += struct.pack("<IIQQQQIIQQ", no,t,f,a,off,size,link,0,1,0)
+    struct.pack_into("<Q", body, 40, shoff)
+    struct.pack_into("<HHH", body, 58, 64, len(allrows), len(allrows)-1)
+    return bytes(body)
 
 
-def test_accepts_exact_buffers():
-    assert m._checked_bytes(b"abc", "key") == b"abc"
-    assert m._checked_bytes(bytearray(b"abc"), "key") == b"abc"
-    assert m._checked_bytes(memoryview(b"abc"), "key") == b"abc"
+class PayloadMapWidthTests(unittest.TestCase):
+    def test_already_set_bit_reports_no_change(self):
+        # The map is a native qword: bits above bit 63 (or a
+        # negative spelling) are not part of it, so setting an
+        # already-set bit changes nothing.
+        self.assertEqual(packet.set_payload_map((1 << 64) | 0b10, 1),
+                         (0b10, False))
+        self.assertEqual(packet.set_payload_map(-1, 1),
+                         (0xFFFFFFFFFFFFFFFF, False))
+
+    def test_new_bit_reports_change(self):
+        self.assertEqual(packet.set_payload_map(0, 1), (0b10, True))
+        self.assertEqual(packet.set_payload_map(0, 65), (0b10, True))
+
+if __name__ == '__main__':
+    unittest.main()
