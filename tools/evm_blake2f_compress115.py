@@ -363,6 +363,21 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x04 and window[pos + 1] & 0x78 == 0x78 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x13:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtph2ps", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 0x78 == 0x78 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x1D:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vcvtps2ph", rm, ("x", reg), 16, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1418,6 +1433,101 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtph2ps", "vcvtps2ph"):
+            # F16C half precision conversion, 128-bit
+            # (VEX.66.0F38 13 vcvtph2ps: four halfs in
+            # the low 64 bits of the source to four
+            # singles; VEX.66.0F3A 1D vcvtps2ph imm8:
+            # four singles to four halfs in the low 64
+            # bits of the destination, upper bits zero
+            # for a register destination). vcvtps2ph
+            # imm8[1:0] selects rounding (0 nearest even,
+            # 1 toward -inf, 2 toward +inf, 3 truncate);
+            # imm8[2]=1 uses MXCSR.RC, modelled here as
+            # nearest even, this emulator's default.
+            def half_to_float(half):
+                sign = (half & 0x8000) << 16
+                exp = (half >> 10) & 0x1F
+                frac = half & 0x3FF
+                if exp == 0x1F:
+                    if frac:
+                        return sign | 0x7FC00000 | (frac << 13)
+                    return sign | 0x7F800000
+                if exp == 0:
+                    if not frac:
+                        return sign
+                    exp = -14
+                    while not frac & 0x400:
+                        frac <<= 1
+                        exp -= 1
+                    return sign | ((exp + 127) << 23) | ((frac & 0x3FF) << 13)
+                return sign | ((exp + 112) << 23) | (frac << 13)
+
+            def float_to_half(bits, mode):
+                sign = (bits >> 16) & 0x8000
+                exp = (bits >> 23) & 0xFF
+                frac = bits & 0x7FFFFF
+                if exp == 0xFF:
+                    if frac:
+                        return sign | 0x7E00 | (frac >> 13)
+                    return sign | 0x7C00
+                if exp == 0 and not frac:
+                    return sign
+                # Overflow result depends on rounding mode.
+                if exp - 127 > 15:
+                    if mode == 3 or (mode == 1 and not sign) or (mode == 2 and sign):
+                        return sign | 0x7BFF
+                    return sign | 0x7C00
+                if exp == 0:
+                    # Float subnormal: far below the smallest
+                    # half subnormal, only directed rounding
+                    # away from zero in its direction moves.
+                    if (mode == 1 and sign) or (mode == 2 and not sign):
+                        return sign | 1
+                    return sign
+                mant = frac | 0x800000
+                if exp - 127 >= -14:
+                    kept = ((exp - 127 + 15) << 10) | (frac >> 13)
+                    rem = frac & 0x1FFF
+                    half_rem = 0x1000
+                else:
+                    shift = 126 - exp
+                    kept = mant >> shift
+                    rem = mant & ((1 << shift) - 1)
+                    half_rem = 1 << (shift - 1)
+                if mode == 0:
+                    inc = rem > half_rem or (rem == half_rem and kept & 1)
+                elif mode == 1:
+                    inc = bool(sign and rem)
+                elif mode == 2:
+                    inc = bool(not sign and rem)
+                else:
+                    inc = False
+                if inc:
+                    kept += 1
+                    if kept > 0x7BFF:
+                        # Rounded past the largest finite half.
+                        if mode == 3 or (mode == 1 and not sign) or (mode == 2 and sign):
+                            return sign | 0x7BFF
+                        return sign | 0x7C00
+                return sign | kept
+
+            if op == "vcvtph2ps":
+                src = self.low(row.b)
+                result = 0
+                for lane in range(4):
+                    result |= half_to_float((src >> (16 * lane)) & 0xFFFF) << (32 * lane)
+                self.xmm[row.a[1]] = result
+            else:
+                mode = 0 if row.target & 4 else row.target & 3
+                src = self.xmm[row.b[1]]
+                result = 0
+                for lane in range(4):
+                    result |= float_to_half((src >> (32 * lane)) & 0xFFFFFFFF, mode) << (16 * lane)
+                if row.a[0] == "x":
+                    self.xmm[row.a[1]] = result
+                else:
+                    self.memory.write(self.address(row.a), 8, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
