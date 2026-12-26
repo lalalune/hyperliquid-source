@@ -353,6 +353,8 @@ def visitor_call_census(data, recs):
         raise Reject('expected one .text')
     text = secs[0]
     tb = data[text['offset']:text['offset'] + text['size']]
+    if len(tb) != text['size']:
+        raise ValueError('.text section is truncated')
     t0 = text['address']
     starts = [r['start'] for r in recs]
     byo = {r['start']: r for r in recs}
