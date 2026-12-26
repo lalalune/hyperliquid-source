@@ -83,6 +83,22 @@ class HaddAddsubTests(unittest.TestCase):
             _, m = run(module, "f20fd0c1", src)
             self.assertEqual(m.xmm[0], f32(-15.0, 34.0, -60.0, 136.0),
                              module.__name__)
+            # Lane overflow saturates to signed infinity instead of
+            # raising OverflowError from struct.pack("<f", ...).
+            big = {0: f32(3.4e38, 3.4e38, -3.4e38, -3.4e38),
+                   1: f32(0.0, 0.0, 0.0, 0.0)}
+            _, m = run(module, "f20f7cc1", big)
+            self.assertEqual(m.xmm[0] & 0xFFFFFFFF, 0x7F800000,
+                             module.__name__)
+            self.assertEqual((m.xmm[0] >> 32) & 0xFFFFFFFF, 0xFF800000,
+                             module.__name__)
+            _, m = run(module, "f20fd0c1",
+                       {0: f32(3.4e38, 3.4e38, 0.0, 0.0),
+                        1: f32(-3.4e38, 3.4e38, 0.0, 0.0)})
+            self.assertEqual(m.xmm[0] & 0xFFFFFFFF, 0x7F800000,
+                             module.__name__)
+            self.assertEqual((m.xmm[0] >> 32) & 0xFFFFFFFF, 0x7F800000,
+                             module.__name__)
 
 
 if __name__ == "__main__":

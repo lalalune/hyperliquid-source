@@ -1508,8 +1508,16 @@ class Machine:
                     lanes = [a[0] - a[1], a[2] - a[3], b[0] - b[1], b[2] - b[3]]
                 else:
                     lanes = [a[0] - b[0], a[1] + b[1], a[2] - b[2], a[3] + b[3]]
+                def pack32(lane):
+                    # Lane overflow saturates to signed infinity;
+                    # struct.pack("<f", ...) would OverflowError.
+                    if lane > 3.4028235e38:
+                        return 0x7F800000
+                    if lane < -3.4028235e38:
+                        return 0xFF800000
+                    return struct.unpack("<I", struct.pack("<f", lane))[0]
                 self.xmm[row.a[1]] = sum(
-                    struct.unpack("<I", struct.pack("<f", lane))[0] << (32 * at)
+                    pack32(lane) << (32 * at)
                     for at, lane in enumerate(lanes))
         elif op == "unpcklpd":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
