@@ -59,8 +59,13 @@ class Image:
         raise EvidenceError("address outside file-backed sections: %#x" % va)
 
     def code(self, start, end):
-        base = self.offset(start)
-        return bytes(self.blob[base:base + (end - start)])
+        if type(end) is not int or end < start:
+            raise EvidenceError("code range is empty or reversed")
+        for s in self.mapped:
+            if s["address"] <= start and end <= s["address"] + s["size"]:
+                base = start - s["address"] + s["offset"]
+                return bytes(self.blob[base:base + (end - start)])
+        raise EvidenceError("code range crosses a section end")
 
     def u64(self, va):
         if type(va) is not int:
