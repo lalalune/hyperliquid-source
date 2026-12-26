@@ -371,6 +371,13 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 1 and window[pos + 2] in (0x50, 0x51, 0x52, 0x53):
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        name = {0x50: "vpdpbusd", 0x51: "vpdpbusds", 0x52: "vpdpwssd", 0x53: "vpdpwssds"}[window[pos + 2]]
+        pos += 3
+        reg, rm = modrm(True)
+        return finish(name, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1432,6 +1439,49 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpdpbusd", "vpdpbusds", "vpdpwssd", "vpdpwssds"):
+            # AVX-VNNI dot products (VEX.128.66.0F38 50-53,
+            # W=0, L=0): dest (row.a) is also the accumulator,
+            # src1 is the VEX.vvvv register (row.cc) and src2
+            # the xmm/memory operand (row.b).  vpdpbusd adds,
+            # per dword lane, the sum of four products of an
+            # unsigned byte from src1 with a signed byte from
+            # src2; vpdpwssd adds the sum of two products of
+            # signed words from src1 and src2.  The s forms
+            # (vpdpbusds/vpdpwssds) saturate the dword result
+            # to the signed 32-bit range, the plain forms wrap.
+            dest = self.xmm[row.a[1]]
+            src1 = self.xmm[row.cc]
+            src2 = self.vector(row.b)
+            result = 0
+            for lane in range(4):
+                acc = (dest >> (32 * lane)) & MASK[4]
+                if acc & SIGN[4]:
+                    acc -= 1 << 32
+                dot = 0
+                if op.startswith("vpdpb"):
+                    for k in range(4):
+                        at = 32 * lane + 8 * k
+                        ub = (src1 >> at) & MASK[1]
+                        sb = (src2 >> at) & MASK[1]
+                        if sb & SIGN[1]:
+                            sb -= 1 << 8
+                        dot += ub * sb
+                else:
+                    for k in range(2):
+                        at = 32 * lane + 16 * k
+                        wa = (src1 >> at) & MASK[2]
+                        wb = (src2 >> at) & MASK[2]
+                        if wa & SIGN[2]:
+                            wa -= 1 << 16
+                        if wb & SIGN[2]:
+                            wb -= 1 << 16
+                        dot += wa * wb
+                total = acc + dot
+                if op.endswith("s"):
+                    total = max(-(1 << 31), min((1 << 31) - 1, total))
+                result |= (total & MASK[4]) << (32 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
