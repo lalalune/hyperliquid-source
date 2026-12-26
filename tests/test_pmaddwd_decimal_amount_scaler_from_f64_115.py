@@ -84,6 +84,17 @@ class PmaddwdTests(unittest.TestCase):
                 run(module, m)
                 self.assertEqual(m.xmm[0], SELF)
 
+    def test_int16_min_self_product_lane_wraps(self):
+        # (-32768)*(-32768) + (-32768)*(-32768) = 2**31, one past the
+        # signed dword maximum; hardware wraps the lane to 0x80000000
+        # instead of faulting.
+        for module in MODULES:
+            with self.subTest(module=module.__name__):
+                m = machine(module, modrm=0xC0)  # reg=0, rm=0
+                m.xmm[0] = struct.pack("<8h", *([-0x8000] * 8))
+                run(module, m)
+                self.assertEqual(m.xmm[0], struct.pack("<4I", *([0x80000000] * 4)))
+
     def test_unknown_operand_makes_destination_unknown(self):
         for module in MODULES:
             with self.subTest(module=module.__name__):

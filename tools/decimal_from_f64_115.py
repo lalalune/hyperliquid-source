@@ -110,7 +110,8 @@ class Machine(cpu.Machine):
             # pmaddwd xmm, xmm/m128 (66 0f f5): each dword lane is the
             # sum of the two signed 16-bit products in that lane
             # (dest[2i]*src[2i] + dest[2i+1]*src[2i+1]); the sum of two
-            # such products always fits a signed dword, and no flags
+            # such products wraps modulo 2**32 (the (-32768, -32768)
+            # self-product lane sums to exactly 2**31), and no flags
             # are touched.  Plain 0f f5 is the 64-bit MMX form and
             # F2/F3 is #UD, so both fall through to the shared refusal.
             # The m128 form faults on a misaligned operand, like the
@@ -133,9 +134,9 @@ class Machine(cpu.Machine):
             dest = struct.unpack("<8h", self.xmm[reg])
             other = struct.unpack("<8h", src)
             self.xmm[reg] = struct.pack(
-                "<4i",
-                *(dest[i] * other[i] + dest[i + 1] * other[i + 1]
-                  for i in (0, 2, 4, 6)),
+                "<4I",
+                *((dest[i] * other[i] + dest[i + 1] * other[i + 1])
+                  & 0xFFFFFFFF for i in (0, 2, 4, 6)),
             )
             return
         super().two_byte(insn, key, bits, rexr, here)
