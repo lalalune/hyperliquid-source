@@ -551,6 +551,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xfc, 0xfd, 0xfe, 0xf8, 0xf9, 0xfa, 0xec, 0xed, 0xe8, 0xe9, 0xdc, 0xdd, 0xd8, 0xd9) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xfc: "paddb", 0xfd: "paddw", 0xfe: "paddd", 0xf8: "psubb", 0xf9: "psubw", 0xfa: "psubd", 0xec: "paddsb", 0xed: "paddsw", 0xe8: "psubsb", 0xe9: "psubsw", 0xdc: "paddusb", 0xdd: "paddusw", 0xd8: "psubusb", 0xd9: "psubusw"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1440,6 +1443,38 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("paddb", "paddw", "paddd", "psubb", "psubw", "psubd", "paddsb", "paddsw", "psubsb", "psubsw", "paddusb", "paddusw", "psubusb", "psubusw"):
+            # SSE2 packed integer add/subtract (all 66 0F): wrapping
+            # paddb FC/paddw FD/paddd FE/psubb F8/psubw F9/psubd FA,
+            # signed saturating paddsb EC/paddsw ED/psubsb E8/psubsw E9,
+            # unsigned saturating paddusb DC/paddusw DD/psubusb D8/
+            # psubusw D9.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            size = 1 if op.endswith("b") else 2 if op.endswith("w") else 4
+            signed_sat = op in ("paddsb", "paddsw", "psubsb", "psubsw")
+            unsigned_sat = op in ("paddusb", "paddusw",
+                                  "psubusb", "psubusw")
+            result = 0
+            for i in range(16 // size):
+                lv = (left_vec >> (8 * size * i)) & MASK[size]
+                rv = (right_vec >> (8 * size * i)) & MASK[size]
+                if signed_sat:
+                    bits = 8 * size
+                    if lv & SIGN[size]:
+                        lv -= 1 << bits
+                    if rv & SIGN[size]:
+                        rv -= 1 << bits
+                    value = lv + rv if op.startswith("padd") else lv - rv
+                    value = max(-(1 << (bits - 1)),
+                                min((1 << (bits - 1)) - 1, value))
+                elif unsigned_sat:
+                    value = lv + rv if op.startswith("padd") else lv - rv
+                    value = max(0, min(MASK[size], value))
+                else:
+                    value = lv + rv if op.startswith("padd") else lv - rv
+                result |= (value & MASK[size]) << (8 * size * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
