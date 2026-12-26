@@ -559,6 +559,13 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x2A and opsize and not rep and not repne:
+                # SSE4.1 MOVNTDQA (66 0F 38 2A): a non-temporal m128 load;
+                # the register form is not an encoding
+                reg, rm = modrm(True)
+                if rm[0] != "m":
+                    raise EvidenceError("movntdqa register operand at %#x" % va)
+                return finish("movntdqa", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1798,9 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "movntdqa":
+            # the non-temporal hint changes nothing in the loaded bytes
+            self.xmm[row.a[1]] = self.vector(row.b)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
