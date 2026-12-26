@@ -156,7 +156,18 @@ def compare(t, target, frame, directory):
     return body, json.dumps(doc, indent=2).encode()+b'\n'
 
 
+EXPECTED_PLAN_EXACT = {'prefix': 'node115-foundation-shell-complete-'}
+
+def plan_exact_mismatch(value):
+    return None if value == EXPECTED_PLAN_EXACT else 'plan.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if plan_exact_mismatch(_exact_json.load(open(_exact_dir / 'plan.json'))):
+        raise AssertionError('plan.json exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument('dirs', nargs=2, type=Path)
     parser.add_argument('--write', action='store_true')
