@@ -61,7 +61,12 @@ class ShufpsShufpdTests(unittest.TestCase):
             # F2/F3 are not valid prefixes for 0F C6; the 0F 70
             # shuffle sibling keeps its own mnemonic.
             for bad in ("f20fc6ca1b", "f30fc6ca1b",
-                        "66f20fc6ca01", "66f30fc6ca01"):
+                        "66f20fc6ca01", "66f30fc6ca01",
+                        # Mirror orders: this decoder family treats
+                        # F2/F3 as winning over 66 in either order
+                        # (boolean prefix model shared with x86_115),
+                        # so 66-last forms refuse too.
+                        "f2660fc6ca01", "f3660fc6ca01"):
                 with self.assertRaises(module.EvidenceError,
                                        msg=(module.__name__, bad)):
                     decode(module, bad)
