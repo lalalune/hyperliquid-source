@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Regenerate one static, authenticated node #115 function-bind packet."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -61,7 +68,7 @@ def decode(body):
     pos = 0
     rows, targets = [], []
     for spec in SEQUENCE:
-        raw = bytes.fromhex(spec)
+        raw = strict_fromhex(spec)
         va = START + pos
         if len(raw) == 1 and raw[0] in BRANCH:
             if len(body) < pos + 2 or body[pos] != raw[0]:
@@ -128,7 +135,7 @@ def census(data):
         length, delta, rel, extent = struct.unpack('<IIiI', header)
         if fde+8+rel != start or start+extent != end_va or not start <= site < end_va:
             raise ValueError('caller FDE changed')
-        before, after = bytes.fromhex(before_hex), bytes.fromhex(after_hex)
+        before, after = strict_fromhex(before_hex), strict_fromhex(after_hex)
         offset = site-0x1000
         if bytes(data[offset-len(before):offset]) != before or bytes(data[offset+5:offset+5+len(after)]) != after:
             raise ValueError('caller context instruction changed')
@@ -212,7 +219,7 @@ def readme(r):
 
 ## Evidence and interpretation
 
-All addresses are original ELF virtual addresses, half-open. The window `0x{w['start']:x}..0x{w['end']:x}` is {w['size']} bytes, file offset `0x{w['file_offset']:x}`, SHA-256 `{w['sha256']}`. Its FDE at VA/file offset `0x{f['fde_address']:x}` references CIE `0x{f['cie_address']:x}` (`zR`, no LSDA). FDE and CIE bytes are in records.json. The following {len(bytes.fromhex(w['padding_hex']))} bytes are INT3 padding; this and the terminating return support the FDE extent, but unwind information alone is not a proof of universal function boundaries.
+All addresses are original ELF virtual addresses, half-open. The window `0x{w['start']:x}..0x{w['end']:x}` is {w['size']} bytes, file offset `0x{w['file_offset']:x}`, SHA-256 `{w['sha256']}`. Its FDE at VA/file offset `0x{f['fde_address']:x}` references CIE `0x{f['cie_address']:x}` (`zR`, no LSDA). FDE and CIE bytes are in records.json. The following {len(strict_fromhex(w['padding_hex']))} bytes are INT3 padding; this and the terminating return support the FDE extent, but unwind information alone is not a proof of universal function boundaries.
 
 The {len(rows)} instructions below cover every body byte. SETL uses signed flags from the first comparison; SETB and JAE use unsigned flags for the remaining fields. The first two JNEs consume the flags of CMP because SETcc does not modify flags. For X below `2^64-5000`, subtracting sign-extended -5000 wraps to X+5000 and sets borrow; at or above that boundary, the ADD/CMOVAE pair selects the sum if no carry, otherwise `UINT64_MAX`. The final unsigned comparison includes equality. No call or indirect transfer occurs inside the body: callee count {len(r['callees'])}.
 
