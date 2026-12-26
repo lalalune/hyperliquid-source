@@ -14,6 +14,7 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import random
 import struct
 import sys
@@ -47,6 +48,56 @@ class Machine(cpu.Machine):
     """Shared evaluator plus pand, pshufd, movd, andps/orps and the helper taps."""
 
     def two_byte(self, insn, key, bits, rexr, here):
+        if len(key) == 2 and key[1] == 0x51:
+            # sqrtps (0f 51) / sqrtpd (66 0f 51) packed and sqrtss
+            # (f3 0f 51) / sqrtsd (f2 0f 51) scalar: IEEE square root per
+            # lane, correctly rounded; the scalar forms keep the upper
+            # lanes of the destination.  A NaN source is quieted in
+            # place, a negative nonzero source (including -inf) yields
+            # the indefinite QNaN, and sqrt(-0) is -0.
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            scalar = insn.rep in (0xf2, 0xf3)
+            double = insn.rep == 0xf2 or (not scalar and insn.wide16)
+            width = 8 if double else 4
+            count = 1 if scalar else 16 // width
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if not scalar and at % 16:
+                    # The packed m128 form faults on a misaligned
+                    # operand, like the other legacy-SSE forms here.
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                chunks = [self.load(at + width * i, width) for i in range(count)]
+                src = None if None in chunks else b"".join(
+                    c.to_bytes(width, "little") for c in chunks)
+            if src is None or (scalar and self.xmm[reg] is None):
+                # An unknown operand makes the destination unknown, as
+                # the shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
+            fmt = "<d" if double else "<f"
+            lanes = []
+            for i in range(count):
+                raw = src[width * i:width * (i + 1)]
+                bits = int.from_bytes(raw, "little")
+                sign = bits >> (8 * width - 1)
+                exp = (bits >> (52 if double else 23)) & (0x7ff if double else 0xff)
+                frac = bits & ((1 << (52 if double else 23)) - 1)
+                if exp == (0x7ff if double else 0xff) and frac:
+                    out = bits | (1 << (51 if double else 22))  # quiet the NaN
+                elif sign and (exp or frac):
+                    out = 0xfff8000000000000 if double else 0xffc00000
+                elif not (exp or frac) or exp == (0x7ff if double else 0xff):
+                    out = bits  # sqrt(+-0) = +-0, sqrt(+inf) = +inf
+                else:
+                    value = struct.unpack(fmt, raw)[0]
+                    out = int.from_bytes(struct.pack(fmt, math.sqrt(value)), "little")
+                lanes.append(out.to_bytes(width, "little"))
+            done = b"".join(lanes)
+            self.xmm[reg] = done + self.xmm[reg][len(done):] if scalar else done
+            return
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
             # prefix only selects the lane width, the operation is bitwise
