@@ -483,19 +483,19 @@ def generate() -> dict:
     records = analyze(data)
     PACKET.mkdir(parents=True, exist_ok=True)
     (PACKET / "records.json").write_text(
-        json.dumps(records, indent=1, sort_keys=True) + "\n")
+        json.dumps(records, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     for name, (start, size) in export_bodies(records).items():
         (PACKET / name).write_bytes(objdump(start, size))
-    (PACKET / "MANIFEST.sha256").write_text(manifest(PACKET))
+    (PACKET / "MANIFEST.sha256").write_text(manifest(PACKET), encoding="utf-8", newline="\n")
     return records
 
 
 def check() -> None:
     data = TARGET.read_bytes()
     records = analyze(data)
-    retained = json.loads((PACKET / "records.json").read_text())
+    retained = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     require(records == retained, "records regeneration mismatch")
-    require((PACKET / "MANIFEST.sha256").read_text() == manifest(PACKET),
+    require((PACKET / "MANIFEST.sha256").read_text(encoding="utf-8") == manifest(PACKET),
             "manifest mismatch")
     print("check ok")
 
