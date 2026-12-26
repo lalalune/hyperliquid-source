@@ -63,3 +63,40 @@ fn failed_unlink_leaves_slab_level_and_caller_total_unchanged() {
     assert_eq!(total, Sz(50));
     assert_eq!(level.order_count, 1);
 }
+
+#[test]
+fn unlink_with_the_wrong_level_is_rejected_without_mutation() {
+    // Two levels, one order each. Unlinking the first order through the
+    // second level must fail atomically instead of rewriting the second
+    // level's head/tail and totals for an order it never held.
+    let mut slab = OrderSlab::default();
+    let mut level_a = Level::default();
+    let mut level_b = Level::default();
+    let mut total = Sz::ZERO;
+    let mut sink = RecordingOverflowSink::default();
+    let s0 = slab
+        .insert_and_link(make_record(1, 100, 50), &mut level_a, None, &mut total, &mut sink)
+        .unwrap();
+    let s1 = slab
+        .insert_and_link(make_record(2, 101, 30), &mut level_b, None, &mut total, &mut sink)
+        .unwrap();
+    let (a_before, b_before) = (level_a.clone(), level_b.clone());
+
+    assert_eq!(
+        slab.unlink(s0, Some(&mut level_b), &mut total, &mut sink),
+        Err(SlabError::MissingNeighbour(s0))
+    );
+    assert_eq!(slab.len(), 2);
+    assert!(slab.get(s0).is_some() && slab.get(s1).is_some());
+    assert_eq!(total, Sz(80));
+    assert_eq!(level_a, a_before);
+    assert_eq!(level_b, b_before);
+
+    // The correct level still unlinks it.
+    let res = slab
+        .unlink(s0, Some(&mut level_a), &mut total, &mut sink)
+        .unwrap();
+    assert!(res.is_some_and(|r| r.level_emptied));
+    assert_eq!(slab.len(), 1);
+    assert_eq!(total, Sz(30));
+}
