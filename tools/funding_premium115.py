@@ -335,6 +335,38 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x2c:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] == "x":
+            raise EvidenceError("vmaskmovps register operand at %#x" % va)
+        return finish("vmaskmovps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x2e:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] == "x":
+            raise EvidenceError("vmaskmovps register operand at %#x" % va)
+        return finish("vmaskmovps", rm, ("x", reg), 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x2d:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] == "x":
+            raise EvidenceError("vmaskmovpd register operand at %#x" % va)
+        return finish("vmaskmovpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x2f:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] == "x":
+            raise EvidenceError("vmaskmovpd register operand at %#x" % va)
+        return finish("vmaskmovpd", rm, ("x", reg), 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1458,6 +1490,33 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vmaskmovps", "vmaskmovpd"):
+            # AVX masked move (Intel SDM): vmaskmovps/vmaskmovpd
+            # load (VEX.128.66.0F38.W0 2C/2D) and store (2E/2F).
+            # The vvvv register is the mask: a lane whose sign bit
+            # is set is loaded from / stored to memory, a lane
+            # whose sign bit is clear loads as zero / is left
+            # unchanged in memory, and masked-off lanes are not
+            # accessed at all. The memory operand is required.
+            size = 4 if op == "vmaskmovps" else 8
+            mask = self.xmm[row.cc]
+            if row.a[0] == "x":
+                addr = self.address(row.b)
+                result = 0
+                for lane in range(16 // size):
+                    shift = 8 * size * lane
+                    if mask >> (shift + 8 * size - 1) & 1:
+                        result |= (self.memory.read(addr + size * lane, size)
+                                   << shift)
+                self.xmm[row.a[1]] = result
+            else:
+                addr = self.address(row.a)
+                src = self.xmm[row.b[1]]
+                for lane in range(16 // size):
+                    shift = 8 * size * lane
+                    if mask >> (shift + 8 * size - 1) & 1:
+                        self.memory.write(addr + size * lane, size,
+                                          src >> shift & MASK[size])
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
