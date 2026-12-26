@@ -511,6 +511,16 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xDB, 0xDF, 0xEB) and opsize and not rep and not repne:
+            # SSE2 packed logical ops (66 0F DB/DF/EB), the integer
+            # counterparts of andps/andnps/orps and of pxor
+            # (66 0F EF, decoded above as xorps): pand/pandn/por
+            # over the full 128 bits, pandn complementing the
+            # destination first.  Bare forms are MMX, F2/F3 forms
+            # are not these instructions.
+            reg, rm = modrm(True)
+            return finish({0xDB: "pand", 0xDF: "pandn",
+                           0xEB: "por"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1489,6 +1499,13 @@ class Machine:
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
+            self.xmm[row.a[1]] |= self.vector(row.b)
+        elif op == "pand":
+            self.xmm[row.a[1]] &= self.vector(row.b)
+        elif op == "pandn":
+            self.xmm[row.a[1]] = (~self.xmm[row.a[1]]
+                                  & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "por":
             self.xmm[row.a[1]] |= self.vector(row.b)
         elif op == "subpd":
             right = self.vector(row.b)
