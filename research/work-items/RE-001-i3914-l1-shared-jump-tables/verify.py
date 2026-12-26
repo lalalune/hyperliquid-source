@@ -135,7 +135,18 @@ def controls(target, rows):
     return rejected
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 research/work-items/RE-001-i3914-l1-shared-jump-tables/verify.py', '0x46f3fc0 ChainExt::chain_config: 1 table, 4 arms, equal=True', '0x1553730 NodeRole Display::fmt: 1 table, 4 arms, equal=True', '0x1543ce0 NodeRole visit_str: 1 table, 22 arms, equal=True', '0x57c3c90 NodeRole visit_str: 1 table, 22 arms, equal=True', "jump-table operands checked by research/work-items/RE-008-alt-global-votes/census.json: {'0x1b3e730': 4, '0x30d1c60': 4, '0x4975380': 4, '0x27409a0': 1, '0x41fc6d0': 1, '0x4d62170': 1}", 'controls rejected 4/4', '', '$ python3 -m unittest -v tests.test_l1_shared_jump_tables_115', 'test_rebuilt_tables_are_equal (tests.test_l1_shared_jump_tables_115.L1SharedJumpTables115.test_rebuilt_tables_are_equal) ... ok', 'test_swapped_arms_are_rejected (tests.test_l1_shared_jump_tables_115.L1SharedJumpTables115.test_swapped_arms_are_rejected) ... ok', 'test_target_tables_match_records (tests.test_l1_shared_jump_tables_115.L1SharedJumpTables115.test_target_tables_match_records) ... ok', '', '----------------------------------------------------------------------', 'Ran 3 tests in 10.802s', '', 'OK']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
