@@ -162,6 +162,29 @@ def sse_arith(op, left_bits, right_bits):
     return INDEFINITE if result != result else to_bits(result)
 
 
+QUIET_BIT_SINGLE = 1 << 22
+INDEFINITE_SINGLE = 0xFFC00000
+
+
+def to_float_single(bits):
+    return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+
+
+def sse_arith_single(op, left_bits, right_bits):
+    """Scalar single add/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
+    for bits in (left_bits, right_bits):
+        if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+            return bits | QUIET_BIT_SINGLE
+    left, right = to_float_single(left_bits), to_float_single(right_bits)
+    result = left + right if op == "add" else fdiv(left, right)
+    if result != result:
+        return INDEFINITE_SINGLE
+    try:
+        return struct.unpack("<I", struct.pack("<f", result))[0]
+    except OverflowError:
+        return 0xFF800000 if result < 0 else 0x7F800000
+
+
 def to_float(bits):
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
@@ -636,6 +659,12 @@ def decode(read, va):
         if two == 0x2A and rep and not (opsize or repne):
             reg, rm = modrm()
             return finish("cvtsi2ss", ("x", reg), rm, 8)
+        if two in (0x58, 0x5E) and rep and not repne and not opsize:
+            reg, rm = modrm(True)
+            return finish({0x58: "addss", 0x5E: "divss"}[two], ("x", reg), rm, 4)
+        if two == 0x5A and rep and not repne and not opsize:
+            reg, rm = modrm(True)
+            return finish("cvtss2sd", ("x", reg), rm, 4)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -1788,6 +1817,15 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("addss", "divss"):
+            left = self.xmm[row.a[1]] & MASK[4]
+            right = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                     else self.memory.read(self.address(row.b), 4))
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | sse_arith_single(op[:3], left, right)
+        elif op == "cvtss2sd":
+            source = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                      else self.memory.read(self.address(row.b), 4))
+            self.set_low(row.a[1], to_bits(to_float_single(source)))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
