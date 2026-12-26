@@ -80,6 +80,13 @@ then it reads the same packet's result fat pointer at +0x20 /
 std/src/thread/lifecycle.rs (247:14 and 251:14, cells 0x6400550
 and 0x6400568, immediately after the vtable table).
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -429,7 +436,7 @@ def bodies(data, fdes):
 def run_pins(data, role):
     start = BODIES[role]
     for rel, want, _ in PINS.get(role, []):
-        got = read(data, start + rel, len(bytes.fromhex(want)))
+        got = read(data, start + rel, len(strict_fromhex(want)))
         require(got.hex() == want,
                 f'{role} pin at {start + rel:#x} changed')
 
