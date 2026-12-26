@@ -579,13 +579,25 @@ def decode(read, va):
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
-        if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
-            # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
-            # in this single-threaded model. Other group-15 forms
-            # (fxsave, ldmxcsr, clflush, ...) stay undecodable.
-            fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
-            pos += 1
-            return finish(fence)
+        if two == 0xAE and not (rep or repne):
+            if not opsize and window[pos] in (0xE8, 0xF0, 0xF8):
+                # LFENCE/MFENCE/SFENCE: ordering only, no interpreter
+                # state in this single-threaded model.
+                fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
+                pos += 1
+                return finish(fence)
+            if window[pos] >> 6 != 3:
+                # CLFLUSH (0F AE /7), CLFLUSHOPT (66 0F AE /7) and
+                # CLWB (66 0F AE /6) are memory-only cache hints: the
+                # line is written back / invalidated, but no register,
+                # flag or memory contents change in this model. Other
+                # group-15 forms (fxsave, ldmxcsr, ...) stay undecodable.
+                reg, rm = modrm()
+                name = {(False, 7): "clflush", (True, 7): "clflushopt",
+                        (True, 6): "clwb"}.get((opsize, reg & 7))
+                if name is None:
+                    raise EvidenceError("unsupported group 15 opcode at %#x" % va)
+                return finish(name, rm, w=1)
         if two == 0x13:
             reg, rm = modrm(True)
             if rm[0] == "x":
@@ -1393,7 +1405,8 @@ class Machine:
                     if row.target == 2 and self.zf:
                         break
         elif op in ("nop", "lfence", "mfence", "sfence",
-                    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
+                    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2",
+                    "clflush", "clflushopt", "clwb"):
             pass
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
