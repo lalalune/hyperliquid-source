@@ -451,6 +451,8 @@ class Machine:
         return res
 
     def flags_adc(self, a, b, size):
+        if self.cf is None:
+            fail("carry flag read without a defining instruction")
         res = a + b + (1 if self.cf else 0)
         self.cf = res >> size != 0
         res &= (1 << size) - 1
@@ -461,6 +463,8 @@ class Machine:
         return res
 
     def flags_sbb(self, a, b, size):
+        if self.cf is None:
+            fail("carry flag read without a defining instruction")
         cin = 1 if self.cf else 0
         self.cf = a < b + cin
         res = (a - b - cin) & ((1 << size) - 1)
@@ -480,6 +484,13 @@ class Machine:
         return res
 
     def cond(self, code, va):
+        for name in {0: ("of",), 1: ("of",), 2: ("cf",), 3: ("cf",), 4: ("zf",), 5: ("zf",),
+                     6: ("cf", "zf"), 7: ("cf", "zf"), 8: ("sf",), 9: ("sf",),
+                     10: ("pf",), 11: ("pf",),
+                     12: ("sf", "of"), 13: ("sf", "of"),
+                     14: ("zf", "sf", "of"), 15: ("zf", "sf", "of")}.get(code, ()):
+            if getattr(self, name, None) is None:
+                fail(f"{name} flag read without a defining instruction at {va:#x}")
         if code in (0, 1):
             if getattr(self, "of", None) is None:
                 fail(f"overflow flag read without a defining mul at {va:#x}")
@@ -710,6 +721,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF; mul defines OF as CF
+                self.zf = self.sf = self.pf = None  # undefined for mul
             elif kind == 6:  # unsigned divide of rdx:rax (or edx:eax) by the operand
                 if size not in (32, 64):
                     fail("unsupported div width")
@@ -722,6 +734,7 @@ class Machine:
                     fail(f"divide overflow at {va:#x}")
                 self.set_reg(0, size, q, f)
                 self.set_reg(2, size, r, f)
+                self.cf = self.of = self.zf = self.sf = self.pf = None  # all undefined for div
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
@@ -807,6 +820,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.zf = self.sf = self.pf = None  # undefined for imul, not stale
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
