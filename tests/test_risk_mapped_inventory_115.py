@@ -22,7 +22,7 @@ class RiskMappedInventory115Test(unittest.TestCase):
             self.assertTrue(path.is_file(), f"missing {rel}")
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, rel)
             checked += 1
-        self.assertGreaterEqual(checked, 6)
+        self.assertEqual({line.split(None, 1)[1].strip() for line in mf.read_text().splitlines() if line.strip()}, {'README.md', 'excluded_caller_inliners.tsv', 'inventory.tsv', 'offline.log', 'records.json', 'verify.py'})
 
     def test_verify_self_test_and_union_coverage(self) -> None:
         proc = subprocess.run(
