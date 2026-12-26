@@ -7,6 +7,13 @@ programs. All addresses are linked ELF virtual addresses before load bias.
 
 from __future__ import annotations
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -245,7 +252,7 @@ class Image:
 
 
 def fixed(image, va, expected):
-    expected = bytes.fromhex(expected) if isinstance(expected, str) else expected
+    expected = strict_fromhex(expected) if isinstance(expected, str) else expected
     actual = image.read(va, len(expected))
     if actual != expected:
         raise ValueError(f"instruction/data predicate mismatch at {va:#x}")
@@ -253,7 +260,7 @@ def fixed(image, va, expected):
 
 
 def branch(image, site, opcode, expected_target=None):
-    op = bytes.fromhex(opcode)
+    op = strict_fromhex(opcode)
     if op[0] in (0xE8, 0xE9) and len(op) == 1:
         width = 4
     elif len(op) == 1 and (op[0] in range(0x70, 0x80) or op == b"\xeb"):
@@ -274,7 +281,7 @@ def branch(image, site, opcode, expected_target=None):
 
 
 def rip(image, site, prefix):
-    op = bytes.fromhex(prefix)
+    op = strict_fromhex(prefix)
     raw = image.read(site, len(op) + 4)
     if raw[:len(op)] != op:
         raise ValueError(f"RIP-relative opcode mismatch at {site:#x}")
@@ -509,7 +516,7 @@ def collect_bridge(image, reloc_rows):
     covered = set()
     for load_va, load_op, store_va, store_op, length in specs:
         load, source = rip(image, load_va, load_op)
-        prefix = bytes.fromhex(store_op)
+        prefix = strict_fromhex(store_op)
         store = image.read(store_va, len(prefix) + 4)
         if not store.startswith(prefix):
             raise ValueError("unexpected bridge store opcode")
