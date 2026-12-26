@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Recover a bounded #115 read-32 leaf using strict instruction encodings."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -44,7 +51,7 @@ def decode(body):
     """Reject any unrecognized byte, operand, immediate, branch or extent."""
     rows, pc = [], START
     for encoded, operation in OPS:
-        expected = bytes.fromhex(encoded)
+        expected = strict_fromhex(encoded)
         offset = pc - START
         actual = body[offset:offset + len(expected)]
         if actual != expected:
@@ -108,7 +115,7 @@ def scan_callers(data, text_offset):
     if [r['site'] for r in out] != EXPECTED_CALLERS or any(r['kind'] != 'call' for r in out):
         raise ValueError('Direct-branch census changed')
     for row in out:
-        validate_caller(row['site'], bytes.fromhex(row['bytes']))
+        validate_caller(row['site'], strict_fromhex(row['bytes']))
     return out
 
 
