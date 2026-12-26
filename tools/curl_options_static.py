@@ -26,6 +26,27 @@ LITERALS=MappingProxyType({0x43fecd:b'\x13 --connect-timeout \xc0\0',0x440ecb:b'
           0x4345ba:b'\x09curl -fsS\xc0\x01 \xc0\0'})
 
 
+def _is_fde_row(line, start, end):
+    """True only for a whole readelf FDE row for exactly start..end.
+
+    Searching for the pc= range as a substring also matches a row
+    whose end address merely starts with the wanted end (an extra
+    trailing hex digit makes it a different, larger frame) and any
+    non-FDE line carrying that text, so a wrong frame could satisfy
+    the native-FDE count check and be recorded in frames.txt.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return False
+    if parts[5] != "pc=%016x..%016x" % (start, end):
+        return False
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(field and all(c in hexdigits for c in field)
+               for field in parts[:3] + [parts[4][4:]])
+
+
 def _data(data):
     # The captured image is exact bytes, or the exact bytearray the
     # mutation tests hand analyze/read: a list of ints or a bytes
@@ -140,7 +161,7 @@ def generate(binary,output):
         native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
         for row in spec['owners']:
             a,b=int(row['start'],16),int(row['end'],16)
-            chosen=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            chosen=[l for l in native.splitlines() if _is_fde_row(l, a, b)]
             if len(chosen)!=1:
                 raise ValueError('native curl FDE disagreement')
             lines.extend(chosen)
