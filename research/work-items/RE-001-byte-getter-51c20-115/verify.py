@@ -58,6 +58,19 @@ SPOT_BYTES = {
 LINE_RE = re.compile(r"^\s*([0-9a-f]+):\t([0-9a-f ]+?)(?:\t(.*))?$")
 
 
+
+EXPECTED_FRAMES = ['00349544 0000000000000010 00349548 FDE cie=00000000 pc=0000000005d51c20..0000000005d51c64', '007398dc 000000000000003c 000096b0 FDE cie=00730230 pc=0000000005de3340..0000000005de404e', '00739940 0000000000000044 00009714 FDE cie=00730230 pc=0000000005de44c0..0000000005de7ed0', '0073e8bc 0000000000000040 0000e690 FDE cie=00730230 pc=0000000005e666a0..0000000005e68ceb']
+
+
+def frames_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES else 'frames.txt'
+
+EXPECTED_RECORDS = {'artifact': 'artifacts/node/115/hl-node', 'artifact_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'branches': [{'condition': 'flag byte at (rdi) is not exactly 1', 'reads': ['flag byte'], 'result': 'vector rule: first vector byte when begin != end, else the default byte at +0x153; the selector at +0x100 is never read'}, {'condition': 'flag byte is 1 and the signed selector at +0x100 is >= 0', 'reads': ['flag byte', 'selector dword'], 'result': 'literal byte 0; the vector and the default byte are never read'}, {'condition': 'flag byte is 1 and the signed selector at +0x100 is negative', 'reads': ['flag byte', 'selector dword', 'vector begin/end'], 'result': 'vector rule: first vector byte when begin != end, else the default byte at +0x153'}], 'census': {'direct_call_count': 3, 'internal_calls': 0, 'internal_indirect_calls': 0, 'internal_indirect_tail_jumps': 0, 'internal_tail_jumps': 0, 'relative_addends': 0, 'stored_qwords': 0, 'tail_jump_count': 0}, 'consumers': [{'caller_fde': '0x5de3340..0x5de404e', 'note': 'argument registers are set earlier in the caller; only the site and FDE range are claimed', 'site': '0x5de3490'}, {'caller_fde': '0x5de44c0..0x5de7ed0', 'note': 'argument registers are set earlier in the caller; only the site and FDE range are claimed', 'site': '0x5de553e'}, {'caller_fde': '0x5e666a0..0x5e68ceb', 'note': 'rdi is the caller field at base +0x5a8 (lea 0x5a8(%rbx), %rdi) and rsi is a caller stack temporary (lea -0x10f0(%rbp), %rax; mov %rax, %rsi); caller semantics beyond the site and FDE range are not claimed', 'site': '0x5e674a2'}], 'neighbour_note': 'the bytes after the FDE range (0x5d51c64..0x5d51c70) are int3 padding, not a landing-pad block; the next FDE (0x5d51c70..0x5d51d05) is a separate routine, not part of this one', 'never_read_or_written': ['any object offset other than +0x100, +0x153, +0x1c8, +0x1d0', 'vector bytes past the first byte', 'any size field (the routine compares begin against end pointers only, never a length)', 'the flag holder beyond its first byte', 'the routine writes nothing and makes no calls, so it has no landing-pad block'], 'node': 115, 'reads': [{'offset': '0x00', 'role': 'flag byte at the rdi pointer; only the value 1 takes the selector path, every other value takes the vector rule', 'width': 1}, {'offset': '0x100', 'role': 'signed 32-bit selector; read only when the flag byte is exactly 1; >= 0 returns literal 0', 'width': 4}, {'offset': '0x153', 'role': 'default byte; returned only when the vector is empty (begin == end)', 'width': 1}, {'offset': '0x1c8', 'role': 'vector begin pointer; its first byte is returned when begin != end', 'width': 8}, {'offset': '0x1d0', 'role': 'vector end pointer; compared against begin only', 'width': 8}], 'routine': {'address': '0x5d51c20', 'arguments': ['rdi: flag-holder pointer (first byte only)', 'rsi: object pointer'], 'fde': '0x5d51c20..0x5d51c64', 'internal_calls': 0, 'internal_indirect_calls': 0, 'internal_indirect_tail_jumps': 0, 'internal_tail_jumps': 0, 'return': 'one byte in al (zero-extended to eax on the return paths that load a byte; literal 0 on the selector path)', 'size_bytes': 68, 'tail_jumps': 0}, 'task': 'RE-001', 'writes': []}
+
+
+def records_mismatch(records):
+    return None if records == EXPECTED_RECORDS else 'records.json'
+
 def fail(message):
     raise AssertionError(message)
 
@@ -147,6 +160,8 @@ def check_spots():
 
 
 def check_frames():
+    if frames_mismatch((PACKET / "frames.txt").read_text().splitlines()):
+        fail("frames.txt mismatch")
     text = subprocess.run(
         ["readelf", "--debug-dump=frames", str(BINARY)],
         capture_output=True, text=True, check=True).stdout
@@ -247,6 +262,8 @@ def check_census():
 
 def check_records():
     records = json.loads((PACKET / "records.json").read_text())
+    if records_mismatch(records):
+        fail("records.json mismatch")
     if records["task"] != "RE-001":
         fail("records task mismatch")
     if records["artifact_sha256"] != DIGEST:
