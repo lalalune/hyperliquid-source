@@ -377,6 +377,35 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x9C == 0x90 and window[pos] & 3 == 2 and window[pos + 1] & 7 == 6 and window[pos + 2] == 0x08 and window[pos + 3] in (0x26, 0x27) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # VPTESTNM EVEX forms, 128-bit (EVEX.128.F2.
+        # 0F38: 26 W0 vptestnmb, 26 W1 vptestnmw,
+        # 27 W0 vptestnmd, 27 W1 vptestnmq, /r).
+        # Destination is a k mask register in
+        # ModRM.reg (R and R' must be set, so k0-7),
+        # EVEX.vvvv is the first vector source
+        # (carried in cc, V' set so xmm0-15), r/m is
+        # the second source; per-element mask bit is
+        # NOT (src1 AND src2) element nonzero.  Only
+        # the unmasked 128-bit form is modelled:
+        # L'L=00, b=0, aaa=0, z=0 and pp=F2, with X
+        # set for a register r/m so the source stays
+        # in xmm0-15; anything else falls through to
+        # EvidenceError.  Memory source uses EVEX
+        # compressed disp8 scaled by 16, below.
+        op = {(0x26, 0): "vptestnmb", (0x26, 1): "vptestnmw",
+              (0x27, 0): "vptestnmd",
+              (0x27, 1): "vptestnmq"}[(window[pos + 3],
+                                       window[pos + 1] >> 7)]
+        src1 = (~window[pos + 1] >> 3) & 0xF
+        rex = ((2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        return finish(op, ("k", reg), rm, 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1481,14 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vptestnmb", "vptestnmw", "vptestnmd", "vptestnmq"):
+            # VPTESTNM writes its per-element NOT-AND
+            # result to a k mask register, and
+            # this emulator has no k-mask state at
+            # all, so execution halts instead of
+            # silently pretending success (and never
+            # as a no-op that drops the result).
+            raise Halt("%s at %#x" % (op, row.va))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
