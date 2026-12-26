@@ -170,6 +170,40 @@ def to_bits(value):
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+def to_float32(bits):
+    return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+
+
+def to_bits32(value):
+    try:
+        return struct.unpack("<I", struct.pack("<f", value))[0]
+    except OverflowError:
+        return 0x7F800000 | (0x80000000 if value < 0 else 0)
+
+
+def sse_arith32(op, left_bits, right_bits):
+    """Scalar single add/div on raw bits, with the single-precision NaN quieting and overflow rules."""
+    for bits in (left_bits, right_bits):
+        if (bits >> 23) & 0xFF == 0xFF and bits & 0x7FFFFF:
+            return bits | (1 << 22)
+    left, right = to_float32(left_bits), to_float32(right_bits)
+    if op == "add":
+        result = left + right
+    else:
+        result = fdiv(left, right)
+    return 0x7FC00000 if result != result else to_bits32(result)
+
+
+def cvtss2sd_bits(bits):
+    """F3 0F 5A: widen a single to a double exactly; a single NaN stays a (quieted) NaN."""
+    if (bits >> 23) & 0xFF == 0xFF:
+        if bits & 0x7FFFFF:
+            # quiet the NaN, keep its sign and shift the payload into the double mantissa
+            return (bits & 0x80000000) << 32 | 0x7FF8000000000000 | (bits & 0x7FFFFF) << 29
+        return (bits & 0x80000000) << 32 | 0x7FF << 52
+    return to_bits(to_float32(bits))
+
+
 class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
@@ -619,6 +653,12 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two in (0x58, 0x5E) and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish({0x58: "addss", 0x5E: "divss"}[two], ("x", reg), rm, 4)
+        if two == 0x5A and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("cvtss2sd", ("x", reg), rm, 4)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1601,6 +1641,15 @@ class Machine:
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
+        elif op in ("addss", "divss"):
+            left_bits = self.xmm[row.a[1]] & MASK[4]
+            right_bits = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                          else self.memory.read(self.address(row.b), 4))
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | sse_arith32(op[:3], left_bits, right_bits)
+        elif op == "cvtss2sd":
+            bits = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                    else self.memory.read(self.address(row.b), 4))
+            self.set_low(row.a[1], cvtss2sd_bits(bits))
         elif op == "orpd":
             self.xmm[row.a[1]] |= self.vector(row.b)
         elif op == "subpd":
