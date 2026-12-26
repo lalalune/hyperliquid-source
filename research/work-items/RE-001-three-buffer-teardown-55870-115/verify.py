@@ -61,7 +61,28 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_FRAMES_EXACT = ['00349a80 000000000000001c 00349a84 FDE cie=00000000 pc=0000000005d55870..0000000005d558e2', '00734188 0000000000000020 00003f5c FDE cie=00730230 pc=0000000005d69926..0000000005d699fe', '00734780 0000000000000020 00004554 FDE cie=00730230 pc=0000000005d72e50..0000000005d72ecf', '00735d58 0000000000000020 00005b2c FDE cie=00730230 pc=0000000005d9518e..0000000005d954aa', '00736938 0000000000000020 0000670c FDE cie=00730230 pc=0000000005da8658..0000000005da886d', '0073924c 000000000000004c 00009020 FDE cie=00730230 pc=0000000005dd9340..0000000005dd9b67', '007399e4 0000000000000020 000097b8 FDE cie=00730230 pc=0000000005de7ed0..0000000005de7f04', '00739da4 0000000000000040 00009b78 FDE cie=00730230 pc=0000000005decc70..0000000005dedffa', '00739de8 0000000000000020 00009bbc FDE cie=00730230 pc=0000000005deca70..0000000005decc65', '0073e900 0000000000000024 0000e6d4 FDE cie=00730230 pc=0000000005e6634e..0000000005e6669c', '0073f614 0000000000000020 0000f3e8 FDE cie=00730230 pc=0000000005e82b24..0000000005e82cb4', '0073fe58 0000000000000020 0000fc2c FDE cie=00730230 pc=0000000005e8a7ae..0000000005e8a882', '0074a7bc 0000000000000020 0001a590 FDE cie=00730230 pc=0000000005f94e1e..0000000005f94e93', '0074a824 0000000000000020 0001a5f8 FDE cie=00730230 pc=0000000005f9521e..0000000005f95276', '0074a848 000000000000004c 0001a61c FDE cie=00730230 pc=0000000005f95b80..0000000005f98c8d', '0074a898 0000000000000020 0001a66c FDE cie=00730230 pc=0000000005f957aa..0000000005f95b7e', '0074a8fc 0000000000000020 0001a6d0 FDE cie=00730230 pc=0000000005f98c8e..0000000005f98dcb', '0074acf4 0000000000000020 0001aac8 FDE cie=00730230 pc=0000000005f9fb36..0000000005f9fba4', '0074b29c 0000000000000020 0001b070 FDE cie=00730230 pc=0000000005fa4ede..0000000005fa4f80', '0075ce80 0000000000000050 0002cc54 FDE cie=00730230 pc=0000000006086e00..000000000608818d', '00761d48 0000000000000038 00031b1c FDE cie=00730230 pc=00000000060e8ab0..00000000060eb83d']
+
+def frames_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_EXACT else 'frames.txt'
+
+EXPECTED_RECORDS_EXACT = {'artifact': 'artifacts/node/115/hl-node', 'artifact_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'callers': {'direct_call_sites': 25, 'distinct_caller_fdes': 20, 'multi_call_callers': [{'caller_fde': '0x5f9521e..0x5f95276', 'sites': 3}, {'caller_fde': '0x6086e00..0x608818d', 'sites': 3}, {'caller_fde': '0x5f98c8e..0x5f98dcb', 'sites': 2}], 'reachability': 'reached only by code, never by data', 'stored_references': 'none: 0 RELATIVE relocations for 0x5d55870, 0 stored qwords', 'tail_jump_sites': 0}, 'observations': ['The routine writes nothing back to the object: no field is cleared and no size is reset.', 'An empty but non-null buffer (end == begin) still reaches the sized delete, with size 0.', 'The three buffers are freed in the fixed order A, B, C regardless of their addresses or sizes.', "The +0x48 release is a tail jump, so the helper's return is the routine's return; the three buffer frees are direct calls.", 'The release helper 0x5d350c0 is pinned by call shape only here; its internal release contract (64-bit count at +0x08, destroy at zero) is established in the RE-001 derived-destructor packet for the same helper address.'], 'phases': [{'begin_field': '+0x1e0', 'buffer': 'A', 'end_field': '+0x1f0', 'order': 1, 'rule': 'if begin is null, skip; otherwise sized delete (begin, end - begin) via _ZdlPvm@plt'}, {'begin_field': '+0x1c8', 'buffer': 'B', 'end_field': '+0x1d8', 'order': 2, 'rule': 'if begin is null, skip; otherwise sized delete (begin, end - begin) via _ZdlPvm@plt'}, {'begin_field': '+0xc0', 'buffer': 'C', 'end_field': '+0xd0', 'order': 3, 'rule': 'if begin is null, skip; otherwise sized delete (begin, end - begin) via _ZdlPvm@plt'}, {'field': '+0x48', 'order': 4, 'rule': 'if the pointer is null, return; otherwise tail-jump to the shared release helper 0x5d350c0 with the pointer'}], 'routine': {'address': '0x5d55870', 'arguments': ['rdi: object pointer'], 'fde': '0x5d55870..0x5d558e2', 'frame': 'pushes rbx only; no stack canary, no landing pads', 'returns': 'nothing', 'size_bytes': 114}, 'target': 'node #115', 'task': 'RE-001', 'unknowns': ['What the three buffers contain; only their begin/end pairs are pinned, not their element types.', 'The class name owning the +0x48 / +0xc0 / +0x1c8 / +0x1e0 layout.', 'Why three callers (0x5f9521e, 0x6086e00, 0x5f98c8e) invoke the routine more than once; their bodies beyond the call sites are not pinned.']}
+
+def records_exact_mismatch(records):
+    return None if records == EXPECTED_RECORDS_EXACT else 'records.json'
+
+EXPECTED_RELOCATIONS_EXACT = []
+
+def relocations_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_EXACT else 'relocations.txt'
+
 def main():
+    if frames_exact_mismatch((PACKET / 'frames.txt').read_text().splitlines()):
+        fail('frames.txt exact mismatch')
+    if records_exact_mismatch(json.loads((PACKET / 'records.json').read_text())):
+        fail('records.json exact mismatch')
+    if relocations_exact_mismatch((PACKET / 'relocations.txt').read_text().splitlines()):
+        fail('relocations.txt exact mismatch')
     data = BIN.read_bytes()
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
