@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Bind chain-name serializer caller FDEs to two 16-byte key literals."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -105,7 +112,7 @@ def extract(data):
                     'load_and_store_site': hits[0][0],
                     'load_store_opcode_bytes': hits[0][1],
                 }
-                raw = bytes.fromhex(row['literals'][name]['bytes'])
+                raw = strict_fromhex(row['literals'][name]['bytes'])
                 if raw != name.encode('ascii'):
                     raise ValueError(f'{name}: target bytes are not the expected 16 ASCII bytes')
             chain_key_load = row['literals']['hyperliquidChain']['load_and_store_site']
