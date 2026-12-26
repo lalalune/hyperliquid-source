@@ -609,6 +609,13 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("pshufd" if opsize else "pshuflw", ("x", reg), rm, 16, target=value)
+        if two == 0x70 and rep and not opsize and not repne:
+            # pshufhw (F3 0F 70 ib): shuffle the high four words
+            # of the source; sibling pshuflw (F2) / pshufd (66)
+            # above, bare 0F 70 stays undecodable.
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pshufhw", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1554,6 +1561,14 @@ class Machine:
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
             self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
+        elif op == "pshufhw":
+            # High four words shuffled by imm8 selectors, low
+            # qword copied from the source unchanged; EFLAGS
+            # untouched.
+            source = self.vector(row.b)
+            words = [(source >> (64 + 16 * index)) & 0xFFFF for index in range(4)]
+            high = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = (source & MASK[8]) | high << 64
         elif op in ("pcmpeqb", "pcmpeqd"):
             size = 1 if op == "pcmpeqb" else 4
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
