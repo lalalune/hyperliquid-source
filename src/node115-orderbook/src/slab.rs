@@ -318,6 +318,13 @@ impl OrderSlab {
         caller_total: &mut Sz,
         sink: &mut impl OverflowSink,
     ) -> Option<Sz> {
+        // The slot must be linked into this level: reducing through a
+        // different level would shrink the order while rewriting that
+        // level's (and the caller's) totals and leaving its own level's
+        // aggregate stale. Reject before mutating anything.
+        if self.get(slot).is_none() || !self.level_slots(level).contains(&slot) {
+            return None;
+        }
         let rec = self.get_mut(slot)?;
         let previous = rec.sz;
         let remaining = previous.sat_sub(fill_sz, sink);
