@@ -190,7 +190,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 6: "sal", 7: "sar"}
 
 
 def decode(read, va):
@@ -1049,6 +1049,18 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "sal":
+            # SAL is the /6 encoding of SHL (Intel SDM Vol. 2).
+            count = self.get(row.b, 1) & (63 if width == 8 else 31)
+            value = self.get(row.a, width)
+            result = value << count
+            if count:
+                bits = 8 * width
+                self.set_logic(result, width)
+                self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                if count == 1:
+                    self.of = bool(result & SIGN[width]) != self.cf
+            self.put(row.a, width, result)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
