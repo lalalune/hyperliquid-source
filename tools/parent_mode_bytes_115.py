@@ -69,13 +69,27 @@ def dynsym_name(data, slot):
     rela = [s for s in secs if s['type'] == 4]
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    if dynsym['offset'] < 0 or dynstr['offset'] < 0 or \
+            dynsym['offset'] + dynsym['size'] > len(data) or \
+            dynstr['offset'] + dynstr['size'] > len(data):
+        raise ValueError('.dynsym/.dynstr section is truncated')
     for sec in rela:
+        if sec['size'] % 24 or sec['offset'] < 0 or \
+                sec['offset'] + sec['size'] > len(data):
+            raise ValueError('relocation section is truncated')
         for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 6:
                 idx = info >> 32
+                if (idx + 1) * 24 > dynsym['size']:
+                    raise ValueError(f'dynsym index {idx} out of range')
                 name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * idx)[0]
-                end = data.index(b'\0', dynstr['offset'] + name_off)
-                return data[dynstr['offset'] + name_off:end].decode()
+                if name_off >= dynstr['size']:
+                    raise ValueError(f'dynsym name offset {name_off} outside string table')
+                start = dynstr['offset'] + name_off
+                end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+                if end < 0:
+                    raise ValueError('unterminated dynsym name in string table')
+                return data[start:end].decode()
     raise ValueError(f'no GLOB_DAT at {slot:#x}')
 
 
