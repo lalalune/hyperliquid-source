@@ -457,6 +457,15 @@ def decode(read, va):
             if rm[0] == "x":
                 raise EvidenceError("movhps register operand at %#x" % va)
             return finish("movhpsout", rm, ("x", reg), 8)
+        if two in (0x12, 0x16) and not opsize and not rep and not repne:
+            # Bare 0F 12 / 0F 16: register form is MOVHLPS/MOVLHPS,
+            # memory form loads the low/high quadword (MOVLPS/MOVHPS).
+            # 66/F2/F3 forms are MOVLPD/MOVHPD/MOVDDUP/MOVSLDUP/
+            # MOVSHDUP and stay undecodable here.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                return finish("movhlps" if two == 0x12 else "movlhps", ("x", reg), rm, 16)
+            return finish("movlps" if two == 0x12 else "movhps", ("x", reg), rm, 8)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -1618,6 +1627,17 @@ class Machine:
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
+        elif op in ("movhlps", "movlhps", "movlps", "movhps"):
+            # Quadword moves: the untouched half of the destination
+            # (and the source register) is preserved exactly.
+            if op == "movhlps":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[8]) | (self.xmm[row.b[1]] >> 64)
+            elif op == "movlhps":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | ((self.xmm[row.b[1]] & MASK[8]) << 64)
+            elif op == "movlps":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[8]) | self.memory.read(self.address(row.b), 8)
+            else:
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.memory.read(self.address(row.b), 8) << 64)
         elif op == "psrld":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
