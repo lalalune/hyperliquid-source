@@ -557,18 +557,18 @@ def generate(out):
             first[key] = got["calls"]
 
     n, bad, classes, m = evaluate(image, all_cases(), keep=keep)
-    (out / "cases.tsv").write_text("\n".join(case_lines) + "\n")
+    (out / "cases.tsv").write_text("\n".join(case_lines) + "\n", encoding="utf-8", newline="\n")
     (out / "outcome-classes.tsv").write_text(
-        "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+        "outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     flow = ["trace_shape\trax\tstep\tevent"]
     for key in sorted(first, key=lambda k: (k[1] is None, k[1] or 0, k[0])):
         for k, row in enumerate(first[key]):
             flow.append(f"{'>'.join(key[0])}\t{key[1]}\t{k}\t{row}")
-    (out / "flow.tsv").write_text("\n".join(flow) + "\n")
+    (out / "flow.tsv").write_text("\n".join(flow) + "\n", encoding="utf-8", newline="\n")
     (out / "calls.tsv").write_text(
         "site\tkind\tslot\ttarget\trole\tslot_users\n"
         + "".join("\t".join(str(r[k]) for k in ("site", "kind", "slot", "target", "role", "slot_users")) + "\n"
-                  for r in call_rows))
+                  for r in call_rows), encoding="utf-8", newline="\n")
     lines = ["address\tbytes\texecuted"]
     hit = [0, 0]
     for va, f in decoded:
@@ -578,17 +578,17 @@ def generate(out):
         lines.append(f"{va:#x}\t{f['bytes'].hex()}\t{run}")
         hit[0] += run
         hit[1] += 1
-    (out / "instructions.tsv").write_text("\n".join(lines) + "\n")
-    (out / "constants.json").write_text(json.dumps(ev, indent=2, sort_keys=True) + "\n")
+    (out / "instructions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(ev, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     ctl = controls(image, [c for _, c in zip(range(300), all_cases())])
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
     summary = {"binary_sha256": SHA256, "cases": n, "mismatches": bad, "instructions_executed": hit[0],
                "instructions_total": hit[1], "outcome_classes": len(classes),
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps(
-        {"cases": n, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}, sort_keys=True) + "\n")
+        {"cases": n, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
