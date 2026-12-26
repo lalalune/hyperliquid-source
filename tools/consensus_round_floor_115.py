@@ -366,6 +366,15 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0x60, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x74, 0x75, 0x76):
+        two = window[pos]; pos += 1
+        reg, rm = modrm(True)
+        return finish({0x60: "punpcklbwmm", 0x61: "punpcklwdmm", 0x62: "punpckldqmm",
+                       0x63: "packsswbmm", 0x64: "pcmpgtbmm", 0x65: "pcmpgtwmm",
+                       0x66: "pcmpgtdmm", 0x67: "packuswbmm", 0x68: "punpckhbwmm",
+                       0x69: "punpckhwdmm", 0x6A: "punpckhdqmm", 0x6B: "packssdwmm",
+                       0x74: "pcmpeqbmm", 0x75: "pcmpeqwmm", 0x76: "pcmpeqdmm"}[two],
+                      ("x", reg), rm, 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1033,6 +1042,51 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op.endswith("mm") and op[:-2] in ("punpcklbw", "punpcklwd",
+                "punpckldq", "packsswb", "pcmpgtb", "pcmpgtw", "pcmpgtd",
+                "packuswb", "punpckhbw", "punpckhwd", "punpckhdq",
+                "packssdw", "pcmpeqb", "pcmpeqw", "pcmpeqd"):
+
+            source = self.xmm[row.b[1]] & 0xFFFFFFFFFFFFFFFF if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+            _name = op[:-2]
+            _dst = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            def _lanes(_v, _bits):
+                return [(_v >> (_bits * _i)) & ((1 << _bits) - 1)
+                        for _i in range(64 // _bits)]
+            def _signed(_v, _bits):
+                return _v - (1 << _bits) if _v >> (_bits - 1) else _v
+            if _name.startswith("punpck"):
+                _bits = {"bw": 8, "wd": 16, "dq": 32}[_name[-2:]]
+                _half = 32 // _bits
+                _off = _half if _name[6] == "h" else 0
+                _a, _b = _lanes(_dst, _bits), _lanes(source, _bits)
+                _out = 0
+                for _i in range(_half):
+                    _out |= _a[_off + _i] << (2 * _bits * _i)
+                    _out |= _b[_off + _i] << (2 * _bits * _i + _bits)
+                self.xmm[row.a[1]] = _out
+            elif _name.startswith("pack"):
+                _sb, _db = (16, 8) if _name.endswith("wb") else (32, 16)
+                _vals = [_signed(_v, _sb) for _v in _lanes(_dst, _sb)] + \
+                        [_signed(_v, _sb) for _v in _lanes(source, _sb)]
+                _out = 0
+                for _i, _v in enumerate(_vals):
+                    if _name == "packuswb":
+                        _v = min(max(_v, 0), (1 << _db) - 1)
+                    else:
+                        _v = min(max(_v, -(1 << (_db - 1))), (1 << (_db - 1)) - 1)
+                    _out |= (_v & ((1 << _db) - 1)) << (_db * _i)
+                self.xmm[row.a[1]] = _out
+            else:
+                _bits = {"b": 8, "w": 16, "d": 32}[_name[-1]]
+                _out = 0
+                for _i, (_x, _y) in enumerate(zip(_lanes(_dst, _bits),
+                                                  _lanes(source, _bits))):
+                    _r = _x == _y if "eq" in _name else \
+                        _signed(_x, _bits) > _signed(_y, _bits)
+                    if _r:
+                        _out |= ((1 << _bits) - 1) << (_bits * _i)
+                self.xmm[row.a[1]] = _out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
