@@ -876,18 +876,18 @@ def write_static(ctx, out):
         F = ctx.F[fl]
         bodies += [(fl, ROLE[fl]), (col, f"collect {fam}"), (F["closure"], f"account lookup closure {fam}"),
                    (srt, f"insertion sort {fam}"), (F["grow"], f"record vec grow {fam}")]
-    with open(out / "functions.tsv", "w") as fh:
+    with open(out / "functions.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(tsv_line(("address", "fde_end", "size", "sha256_of_code", "role")))
         for a, role in sorted(bodies):
             e = ctx.ends[a]
             fh.write(tsv_line((f"{a:#x}", f"{e:#x}", e - a, hashlib.sha256(image.code(a, e - a)).hexdigest(), role)))
-    with open(out / "callsites.tsv", "w") as fh:
+    with open(out / "callsites.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(tsv_line(("body", "site", "kind", "target_or_slot", "word_in_slot")))
         for a, _ in sorted(bodies):
             for site, kind, t in call_sites(ctx.rows[a]):
                 word = f"{image.word(t):#x}" if kind == "got" else "-"
                 fh.write(tsv_line((f"{a:#x}", f"{site:#x}", kind, f"{t:#x}", word)))
-    with open(out / "constants.tsv", "w") as fh:
+    with open(out / "constants.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(tsv_line(("body", "field", "address_or_slot", "value")))
         for fn in BURN + TRANSFER:
             E = ctx.E[fn]
@@ -919,7 +919,7 @@ def generate(out):
     stats = {}
     total = bad = 0
     pad_checked = pad_diff = 0
-    with open(out / "cases.tsv", "w") as fh:
+    with open(out / "cases.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(tsv_line(("case", "kind", "inputs", "outcome", "digest")))
         for c in all_cases():
             fn = c["fn"]
@@ -956,7 +956,7 @@ def generate(out):
                 if got["log"] != g2["log"]:
                     pad_diff += 1
     ctl, uncounted = run_controls(ctx, pools, ctx.rows)
-    with open(out / "controls.tsv", "w") as fh:
+    with open(out / "controls.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(tsv_line(("class", "control", "detected", "first_case")))
         for row in ctl:
             fh.write(tsv_line((row[0], row[1], int(row[2]), row[3])))
@@ -966,10 +966,10 @@ def generate(out):
                                    "masked_bytes": "entry +0x4c..+0x50 (stale stack word)"},
                "controls": {"counted": len(ctl), "detected": detected, "byte_mutants_not_detected": len(uncounted),
                             "byte_mutants_not_detected_sites": uncounted}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": total + pad_checked, "negative_controls": len(ctl),
                                                   "negative_detected": detected, "mismatches": bad},
-                                                 indent=1, sort_keys=True) + "\n")
+                                                 indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
