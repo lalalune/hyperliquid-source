@@ -554,6 +554,23 @@ def decode(read, va):
         if two in (0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x5F and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("maxps", ("x", reg), rm, 16)
+        if two == 0x5D and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("minps", ("x", reg), rm, 16)
+        if two == 0x5D and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("minpd", ("x", reg), rm, 16)
+        if two == 0xC2 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("cmpps", ("x", reg), rm, 16, target=value)
+        if two == 0xC2 and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("cmpsd", ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1445,6 +1462,43 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("maxps", "minps", "minpd", "cmpps", "cmpsd"):
+            # Packed max/min and compares: maxps (0F 5F), minps
+            # (0F 5D), minpd (66 0F 5D), cmpps (0F C2 imm8), cmppd
+            # (66 0F C2 imm8) and cmpsd (F2 0F C2 imm8, low qword
+            # only, upper half of the destination preserved). For
+            # max/min the source lane wins on equality (including
+            # -0/+0) and on unordered (NaN) inputs, matching the
+            # hardware MAXPS/MINPS pseudocode. Compare predicates
+            # are imm8[2:0]: eq/lt/le/unord/neq/nlt/nle/ord.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op in ("maxps", "minps", "cmpps"):
+                size, fmt, lanes = 4, "<f", 4
+            else:
+                size, fmt, lanes = 8, "<d", 2
+            if op == "cmpsd":
+                lanes = 1
+            result = left if op == "cmpsd" else 0
+            for lane in range(lanes):
+                a_bits = left >> (8 * size * lane) & MASK[size]
+                b_bits = right >> (8 * size * lane) & MASK[size]
+                a = struct.unpack(fmt, struct.pack(
+                    "<I" if size == 4 else "<Q", a_bits))[0]
+                b = struct.unpack(fmt, struct.pack(
+                    "<I" if size == 4 else "<Q", b_bits))[0]
+                if op.startswith("max"):
+                    pick = a_bits if a > b else b_bits
+                elif op.startswith("min"):
+                    pick = a_bits if a < b else b_bits
+                else:
+                    unordered = a != a or b != b
+                    outcome = (a == b, a < b, a <= b, unordered,
+                               a != b, not a < b, not a <= b,
+                               not unordered)[row.target & 7]
+                    pick = MASK[size] if outcome else 0
+                result = (result & ~(MASK[size] << (8 * size * lane))
+                          | pick << (8 * size * lane))
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
