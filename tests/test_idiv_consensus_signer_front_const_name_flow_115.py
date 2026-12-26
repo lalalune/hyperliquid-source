@@ -90,6 +90,21 @@ class IdivTests(unittest.TestCase):
                 with self.assertRaises(tool.Halt):
                     run(tool, bytes.fromhex("f6f9"), rax=0xFF80, rcx=0xFF)
 
+    def test_high_byte_divisor_refused_without_rex(self):
+        # F6 /7 with mod=3 and rm=4..7 names AH/CH/DH/BH without a
+        # REX prefix; finish() refuses high-byte operands for every
+        # non-mov op, so byte idiv never reads the low byte of
+        # RSP/RBP/RSI/RDI as the divisor.  With a bare REX the same
+        # encoding names SPL and decodes.
+        for tool in TOOLS:
+            with self.subTest(tool=tool.__name__):
+                for rm in (0xFC, 0xFD, 0xFE, 0xFF):
+                    with self.assertRaises(tool.EvidenceError):
+                        decode(tool, bytes((0xF6, rm)))
+                insn = decode(tool, bytes.fromhex("40f6fc"))
+                self.assertEqual(insn.op, "idiv")
+                self.assertEqual(insn.a, ("r", 4))
+
 
 if __name__ == "__main__":
     unittest.main()
