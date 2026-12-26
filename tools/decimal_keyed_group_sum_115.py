@@ -64,14 +64,18 @@ def parse_decimal_u64(text):
     """
     # The binary parses a byte view (ptr, len): read any exact
     # bytes-like input at byte width (a memoryview over wider
-    # elements spells its bytes, not its element values), and
+    # elements reinterprets its storage as digit bytes -- the
+    # sibling models of this same parser callee at 0x61d0df0,
+    # decimal_index_group_count_115 and
+    # decimal_index_group_ratio_115, already refuse it), and
     # refuse a non-bytes-like spelling instead of iterating it
     # element-wise into a misleading no-digit result. Exact types
     # only: a bytes/bytearray subclass can substitute different
     # digits through __bytes__, so the parsed key would not be
     # the key its stored bytes spell.
     if type(text) not in (bytes, bytearray, memoryview) or (
-            type(text) is memoryview and (text.ndim != 1
+            type(text) is memoryview and (text.itemsize != 1
+                                          or text.ndim != 1
                                           or not text.c_contiguous)):
         # bytes() flattens a multi-dimensional view into digit
         # text the caller never supplied as one byte view.
