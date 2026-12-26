@@ -544,6 +544,15 @@ def decode(read, va):
         if two == 0x1E and rep and window[pos] == 0xFA:
             pos += 1
             return finish("nop")                                      # endbr64
+        if two == 0x0D and not (opsize or rep or repne):
+            # PREFETCH (/0) and PREFETCHW (/1) m8: cache hints only,
+            # like the 0F 18 forms; the address is never dereferenced.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("prefetch register operand at %#x" % va)
+            if reg & 7 not in (0, 1):
+                raise EvidenceError("unsupported prefetch hint at %#x" % va)
+            return finish("prefetch" if reg & 7 == 0 else "prefetchw")
         if two == 0x18 and not (opsize or rep or repne):
             # PREFETCHNTA/T0/T1/T2 m8: a cache hint only. The address is
             # never dereferenced and a bad one faults nothing, so the
@@ -1393,7 +1402,8 @@ class Machine:
                     if row.target == 2 and self.zf:
                         break
         elif op in ("nop", "lfence", "mfence", "sfence",
-                    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
+                    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2",
+                    "prefetch", "prefetchw"):
             pass
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
