@@ -9,6 +9,52 @@ checks that deliberately wrong rule lists, damaged instruction bytes and bad add
     python3 tools/risk_position_update115.py --out <dir>
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import json
 import bisect
@@ -919,7 +965,7 @@ class Machine:
         elif op == "pop":
             self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -1066,7 +1112,7 @@ class Machine:
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1334,7 +1380,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -1596,7 +1642,7 @@ class Machine:
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
@@ -1693,7 +1739,7 @@ def f64_to_i64(value):
         return INT_MAX
     if value <= -9223372036854775808.0:
         return INT_MIN
-    return int(value)
+    return strict_int(value)
 
 
 class Rules:
