@@ -419,10 +419,15 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x50 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskps memory operand at %#x" % va)
+            return finish("movmskps", ("r", reg), rm, 4)
+        if two == 0x70 and (opsize or rep or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+            return finish("pshufd" if opsize else "pshufhw" if rep else "pshuflw", ("x", reg), rm, 16, target=value)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -550,6 +555,12 @@ def decode(read, va):
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
+        if two == 0xC5 and opsize:
+            reg, rm = modrm(True)
+            value = immediate(1) & 7
+            if rm[0] != "x":
+                raise EvidenceError("pextrw memory operand at %#x" % va)
+            return finish("pextrw", ("r", reg), rm, 4, target=value)
         if two in (0x2E, 0x2F) and not rep and not repne:
             reg, rm = modrm(True)
             if opsize:
@@ -1507,6 +1518,16 @@ class Machine:
         elif op == "pmovmskb":
             value = self.vector(row.b)
             self.regs[row.a[1]] = sum(((value >> (8 * i + 7)) & 1) << i for i in range(16))
+        elif op == "movmskps":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(((value >> (32 * index + 31)) & 1) << index for index in range(4)))
+        elif op == "pextrw":
+            self.put(row.a, 4, (self.xmm[row.b[1]] >> (16 * (row.target & 7))) & 0xFFFF)
+        elif op == "pshufhw":
+            source = self.vector(row.b)
+            words = [(source >> (16 * (index + 4))) & 0xFFFF for index in range(4)]
+            high = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = high << 64 | source & MASK[8]
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
