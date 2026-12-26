@@ -38,6 +38,52 @@ offset is resolved through the section table (``.rodata`` identity,
 ``.text`` delta ``0x1000``, ``.data.rel.ro`` delta ``0x2000``).
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import re
@@ -1990,7 +2036,7 @@ def _decode(data, secs, start, end):
         match = _LINE_RE.match(line)
         if not match:
             continue
-        addr = int(match.group(1), 16)
+        addr = strict_int(match.group(1), 16)
         raw = re.sub(r'\s', '', match.group(2))
         text = (match.group(3) or '').strip().split('#')[0].rstrip()
         if not text and last is not None \
@@ -2180,9 +2226,9 @@ def _stores(rows):
         match = _MEMFULL_RE.match(ops[-1])
         if not match:
             continue
-        disp = int(match.group(1), 16) if match.group(1) else 0
+        disp = strict_int(match.group(1), 16) if match.group(1) else 0
         if match.group(1) and match.group(1).startswith('-'):
-            disp = -int(match.group(1)[1:], 16)
+            disp = -strict_int(match.group(1)[1:], 16)
         base = _REG64.get(match.group(2), match.group(2))
         out.append((addr, disp, base,
                     _store_width(mnem, base_mnem, ops[0]), text))
@@ -2231,11 +2277,11 @@ def _binding_before(rows, reg, before, window=10):
         lea = _MEMFULL_RE.match(src)
         if mnem == 'lea' and lea and _REG64.get(lea.group(2)) == 'rsp' \
                 and not lea.group(3):
-            disp = int(lea.group(1), 16) if lea.group(1) else 0
+            disp = strict_int(lea.group(1), 16) if lea.group(1) else 0
             found[dst_reg] = ('stack', disp)
         elif mnem == 'lea' and lea and not lea.group(3):
             base = _REG64.get(lea.group(2))
-            disp = int(lea.group(1), 16) if lea.group(1) else 0
+            disp = strict_int(lea.group(1), 16) if lea.group(1) else 0
             found[dst_reg] = ('lea', base, disp)
         elif src.startswith('%'):
             src_reg = _REG64.get(src[1:])
@@ -2246,7 +2292,7 @@ def _binding_before(rows, reg, before, window=10):
             else:
                 found[dst_reg] = ('reg', src_reg)
         elif src.startswith('$'):
-            found[dst_reg] = ('imm', int(src[1:], 16))
+            found[dst_reg] = ('imm', strict_int(src[1:], 16))
         else:
             found.pop(dst_reg, None)
     return found.get(reg)
@@ -2462,7 +2508,7 @@ def analyze(data):
         for a in sorted(rows):
             m = re.search(r'sub\s+\$(0x[0-9a-f]+),%rsp', rows[a][1])
             if m:
-                frame = int(m.group(1), 16)
+                frame = strict_int(m.group(1), 16)
                 break
         tail = _rsp_stores_in(rows, spec['tail_lo'], frame)
         argbuf = _rsp_stores_in(rows, spec['argbuf_lo'],
@@ -2495,39 +2541,39 @@ def analyze(data):
     bwc_rec = []
     for site_rec in EXPECTED['b_wrapper_sites']:
         caller = site_rec['caller']
-        site = int(site_rec['site'], 16)
+        site = strict_int(site_rec['site'], 16)
         if _call_target(caller, site) != BODIES[site_rec['wrapper']]['range'][0]:
             raise AssertionError(f'B-wrapper site {_hx(site)} target drift')
         rows = decoded[caller]
-        lea_row = rows[int(site_rec['lea_r8_row'], 16)][1]
+        lea_row = rows[strict_int(site_rec['lea_r8_row'], 16)][1]
         m = re.match(r'lea\s+(0x[0-9a-f]+)\(%rsp\),%r8', lea_row)
-        if not m or int(m.group(1), 16) != int(site_rec['record_disp'], 16):
+        if not m or strict_int(m.group(1), 16) != strict_int(site_rec['record_disp'], 16):
             raise AssertionError(f'lea r8 binding drift at {_hx(site)}')
         for kind in ('tag_store', 'byte_store'):
-            addr = int(site_rec[kind], 16)
-            want_disp = int(site_rec['record_disp'], 16) \
+            addr = strict_int(site_rec[kind], 16)
+            want_disp = strict_int(site_rec['record_disp'], 16) \
                 + (8 if kind == 'byte_store' else 0)
             hit = [(a, d) for (a, d, b, _w, _t) in _stores(rows)
                    if a == addr and b == 'rsp' and d == want_disp]
             if not hit:
                 raise AssertionError(f'{kind} drift at {_hx(site)}')
-        tail = _memcpy_args(rows, int(site_rec['tail_memcpy_call'], 16))
+        tail = _memcpy_args(rows, strict_int(site_rec['tail_memcpy_call'], 16))
         if list(tail) != site_rec['tail_memcpy']:
             raise AssertionError(f'tail memcpy drift at {_hx(site)}')
         if site_rec['shape'] == 'Y':
-            park = _memcpy_args(rows, int(site_rec['park_memcpy_call'], 16))
+            park = _memcpy_args(rows, strict_int(site_rec['park_memcpy_call'], 16))
             if list(park) != site_rec['park_memcpy']:
                 raise AssertionError(f'park memcpy drift at {_hx(site)}')
-            prod = int(site_rec['producer_call'], 16)
+            prod = strict_int(site_rec['producer_call'], 16)
             if _fmt_bind(_binding_before(rows, 'rdi', prod)) \
-                    != int(site_rec['record_disp'], 16):
+                    != strict_int(site_rec['record_disp'], 16):
                 raise AssertionError(f'producer binding drift at {_hx(site)}')
         bwc_rec.append(site_rec)
 
     gc_rec = []
     for site_rec in EXPECTED['giant_caller_sites']:
         caller = site_rec['caller']
-        site = int(site_rec['site'], 16)
+        site = strict_int(site_rec['site'], 16)
         if _call_target(caller, site) != BODIES[site_rec['giant']]['range'][0]:
             raise AssertionError(f'giant caller site {_hx(site)} target drift')
         gc_rec.append(site_rec)
@@ -2617,8 +2663,8 @@ def _frames(data):
         if ' FDE ' not in line:
             continue
         match = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
-        if match and (int(match.group(1), 16),
-                      int(match.group(2), 16)) in retained:
+        if match and (strict_int(match.group(1), 16),
+                      strict_int(match.group(2), 16)) in retained:
             lines.append(line)
     if len(lines) != len(retained):
         raise AssertionError(
