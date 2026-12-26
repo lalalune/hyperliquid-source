@@ -2563,7 +2563,7 @@ def generate(out):
                                        hashlib.sha256(got[2]).hexdigest()[:16]))
     write_lines(out / "cases-sample.tsv", sample_rows)
     if mismatches == 0:
-        (out / "mismatches.tsv").unlink()
+        (out / "mismatches.tsv").unlink(missing_ok=True)
     else:
         raise PacketError("%d model mismatches; see mismatches.tsv" % mismatches)
 
