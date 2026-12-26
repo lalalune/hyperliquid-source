@@ -167,8 +167,13 @@ def exhibit_bytes(lines, start):
 def section_headers(data):
     if type(data) is not bytes:
         raise ValueError('section_headers requires exact bytes data')
+    if len(data) < 0x40:
+        raise ValueError('ELF header is truncated')
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3A)
+    if e_shentsize < 40 or e_shoff < 0 or e_shstrndx >= e_shnum or \
+            e_shoff + e_shnum * e_shentsize > len(data):
+        raise ValueError('section header table is truncated')
     sections = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
@@ -179,6 +184,8 @@ def section_headers(data):
     _, _, _, _, shstr_off, shstr_size = struct.unpack_from(
         "<IIQQQQ", data, str_off)
     shstr = data[shstr_off:shstr_off + shstr_size]
+    if shstr_off < 0 or len(shstr) != shstr_size:
+        raise ValueError('section name string table is truncated')
 
     def name_of(idx):
         end = shstr.index(b"\x00", idx)
@@ -195,6 +202,8 @@ def census(data):
     e9 = {t: [] for t in EXPECTED_CENSUS}
     lea = {t: [] for t in EXPECTED_CENSUS}
     blob = data[text_off:text_off + text_size]
+    if text_off < 0 or len(blob) != text_size:
+        raise ValueError('.text section is truncated')
     va = text_addr
     end = text_addr + text_size
     i = 0
@@ -224,6 +233,8 @@ def census(data):
             i += 1
     # .rela.dyn RELATIVE addends (type 8 on x86-64).
     _, _, rela_off, rela_size = secs[".rela.dyn"]
+    if rela_size % 24 or rela_off < 0 or rela_off + rela_size > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     got = []
     for j in range(0, rela_size, 24):
         r_offset, r_info, r_addend = struct.unpack_from(
