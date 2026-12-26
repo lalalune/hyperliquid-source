@@ -383,6 +383,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] == 0x38 and window[pos + 1] in (0x00, 0x01, 0x08, 0x1C):
+        two = window[pos + 1]; pos += 2
+        reg, rm = modrm(True)
+        return finish({0x00: "pshufbmmx", 0x01: "phaddwmmx", 0x08: "psignbmmx", 0x1C: "pabsbmmx"}[two], ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1055,6 +1059,37 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("pshufbmmx", "phaddwmmx", "psignbmmx", "pabsbmmx"):
+
+            source = self.xmm[row.b[1]] & 0xFFFFFFFFFFFFFFFF if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+            _dst = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            def _s(v, bits):
+                return v - (1 << bits) if v >> (bits - 1) else v
+            if op == "pshufbmmx":
+                _out = 0
+                for _i in range(8):
+                    _sel = (source >> (8 * _i)) & 0xFF
+                    _byte = 0 if _sel & 0x80 else (_dst >> (8 * (_sel & 7))) & 0xFF
+                    _out |= _byte << (8 * _i)
+            elif op == "phaddwmmx":
+                _out = 0
+                for _i in range(2):
+                    _a = _s((_dst >> (16 * (2 * _i))) & 0xFFFF, 16) + _s((_dst >> (16 * (2 * _i + 1))) & 0xFFFF, 16)
+                    _b = _s((source >> (16 * (2 * _i))) & 0xFFFF, 16) + _s((source >> (16 * (2 * _i + 1))) & 0xFFFF, 16)
+                    _out |= ((_a & 0xFFFF) << (16 * _i)) | ((_b & 0xFFFF) << (16 * (_i + 2)))
+            elif op == "psignbmmx":
+                _out = 0
+                for _i in range(8):
+                    _sgn = _s((source >> (8 * _i)) & 0xFF, 8)
+                    _v = _s((_dst >> (8 * _i)) & 0xFF, 8)
+                    _r = 0 if _sgn == 0 else _v if _sgn > 0 else -_v
+                    _out |= (_r & 0xFF) << (8 * _i)
+            else:
+                _out = 0
+                for _i in range(8):
+                    _v = _s((source >> (8 * _i)) & 0xFF, 8)
+                    _out |= (abs(_v) & 0xFF) << (8 * _i)
+            self.xmm[row.a[1]] = _out
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
