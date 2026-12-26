@@ -38,7 +38,7 @@ class SysrootPeerRelocations115Tests(unittest.TestCase):
         self.assertEqual(digest(self.placed), self.report["placed_sha256"])
         self.assertEqual(digest(self.rejected), self.report["rejected_sha256"])
         entries = parse_manifest(PACKET / "MANIFEST.sha256")
-        self.assertGreaterEqual(len(entries), 6)
+        self.assertEqual({rel for _, rel in entries}, {'README.md', 'comparison.json', 'offline.log', 'placed.bin', 'rebuild.py', 'rejected.bin'})
         for expected, rel in entries:
             self.assertEqual(digest((PACKET / rel).read_bytes()), expected, rel)
 
