@@ -157,7 +157,7 @@ def main():
     rendered = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(rendered, encoding='utf-8')
+        args.out.write_text(rendered, encoding='utf-8', newline="\n")
     else:
         print(rendered, end='')
 
