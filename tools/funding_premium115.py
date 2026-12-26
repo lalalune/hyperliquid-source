@@ -435,9 +435,9 @@ def decode(read, va):
             value = immediate(1) & 0xFF
             return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
                           rm, ("i", value), width)
-        if two in (0xA3, 0xB3, 0xBB):
+        if two in (0xA3, 0xAB, 0xB3, 0xBB):
             reg, rm = modrm()
-            return finish({0xA3: "bt", 0xB3: "btr", 0xBB: "btc"}[two],
+            return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr", 0xBB: "btc"}[two],
                           rm, ("r", reg), width)
         if two == 0x1F:
             modrm()
