@@ -3,6 +3,13 @@
 
 Static decoding only. No captured instructions or system-call models are executed.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import bisect
 import hashlib
@@ -277,7 +284,7 @@ def extract(image):
         bodies.append(row)
         exceptions[name] = exception_sites(image, f, {i.address for i in ins})
     for name, (va, expected) in ANCHORS.items():
-        require(image.read(va, len(bytes.fromhex(expected))).hex() == expected,
+        require(image.read(va, len(strict_fromhex(expected))).hex() == expected,
                 'semantic anchor changed: '+name)
     relative = {0x64e6c30: 0x5c99970, 0x6440b60: 0x292e230,
                 0x6440b68: 0x292c5c0, 0x6440b70: 0x292c5c0,
@@ -363,7 +370,7 @@ def native_bytes(text, start, end):
     for line in text.splitlines():
         m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
         if m and start <= int(m[1], 16) < end:
-            raw = bytes.fromhex(m[2])
+            raw = strict_fromhex(m[2])
             rows.append((int(m[1], 16), raw))
     cursor = start
     for va, raw in rows:
@@ -416,7 +423,7 @@ def export(binary, output):
                 (output / f'{name}.{label}.stderr').write_bytes(stderr)
                 require(process.returncode == 0, f'{label} export failed: {stderr.decode(errors="replace")}')
                 rows = native_bytes(stdout.decode(), start, end)
-                expected = [(int(i['va'], 16), bytes.fromhex(i['bytes'])) for i in report['instructions'][name]]
+                expected = [(int(i['va'], 16), strict_fromhex(i['bytes'])) for i in report['instructions'][name]]
                 require(rows == expected, f'{label} {name} instruction boundaries/bytes disagree')
                 exports[f'{name}.{label}.txt'] = stdout
                 commands.append({'provider': label, 'name': name,
