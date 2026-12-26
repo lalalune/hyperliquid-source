@@ -775,7 +775,7 @@ def write_rows(path, header, rows):
                     item.encode('utf-8')
                 except UnicodeEncodeError:
                     raise ValueError('write rows requires exact path, header and rows')
-    with open(path, "w", newline="\n") as handle:
+    with open(path, "w", newline="\n", encoding="utf-8") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
             handle.write("\t".join(str(item) for item in row) + "\n")
@@ -838,7 +838,7 @@ def generate(out, case_count=24000):
     write_rows(out / "bodies.tsv", ("body", "start", "end", "bytes", "instructions", "reached", "slot_calls"),
                [(NAMES[t], "%#x" % sizes[t][0], "%#x" % sizes[t][1], sizes[t][1] - sizes[t][0], len(tables[t]), reached[t],
                  " ".join("%#x:%#x" % pair for pair in sites(image, t, *sizes[t]))) for t in TARGETS])
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return measure
 
 
