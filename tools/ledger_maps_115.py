@@ -325,10 +325,10 @@ def decode_one(code, i, va):
             reg, rm = modrm(32)
             x = ('x', reg | rr << 3)
             return done('movd', (x, rm) if b2 == 0x6e else (rm, x), 32)
-        if b2 in (0x60, 0x66, 0x74, 0x76, 0xd5, 0xdb, 0xfb) and mand == 0x66:
+        if b2 in (0x60, 0x66, 0x74, 0x76, 0xd5, 0xdb, 0xdf, 0xfb) and mand == 0x66:
             reg, rm = modrm(128, True)
             names = {0x60: 'punpcklbw', 0x66: 'pcmpgtd', 0x74: 'pcmpeqb', 0x76: 'pcmpeqd',
-                     0xd5: 'pmullw', 0xdb: 'pand', 0xfb: 'psubq'}
+                     0xd5: 'pmullw', 0xdb: 'pand', 0xdf: 'pandn', 0xfb: 'psubq'}
             return done(names[b2], (('x', reg | rr << 3), rm), 128)
         if b2 == 0x70 and mand in (0x66, 0xf2):
             reg, rm = modrm(128, True)
@@ -771,7 +771,7 @@ class Machine:
                 self.xmm[ops[0][1]] = [self.rd(ops[1]) & 0xffffffff, 0]
             else:
                 self.wr(ops[0], self.xmm[ops[1][1]][0] & 0xffffffff)
-        elif op in ('pcmpeqb', 'pcmpeqd', 'pcmpgtd', 'pand', 'pmullw', 'psubq', 'punpcklbw', 'pshufd', 'pshuflw', 'pmovmskb'):
+        elif op in ('pcmpeqb', 'pcmpeqd', 'pcmpgtd', 'pand', 'pandn', 'pmullw', 'psubq', 'punpcklbw', 'pshufd', 'pshuflw', 'pmovmskb'):
             d = self.xb(ops[1]) if op == 'pmovmskb' else self.xb(ops[0])
             s = self.xb(ops[1])
             if op == 'pcmpeqb':
@@ -787,6 +787,10 @@ class Machine:
                               else bytes(4)) for i in range(0, 16, 4))
             elif op == 'pand':
                 r = bytes(x & y for x, y in zip(d, s))
+            elif op == 'pandn':
+                # Packed AND-NOT: destination = ~destination & source
+                # over the full 128 bits; no flags are affected.
+                r = bytes((~x & 0xff) & y for x, y in zip(d, s))
             elif op == 'pmullw':
                 # Packed word multiply-low: low 16 bits of each signed
                 # 16x16 product (same low bits unsigned); no flags.
