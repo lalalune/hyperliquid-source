@@ -565,9 +565,14 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
-        if two == 0x2C and repne:
+        if two in (0x2C, 0x2D) and repne and not rep and not opsize:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, width)
+            return finish("cvttsd2si" if two == 0x2C else "cvtsd2si",
+                          ("r", reg), rm, width)
+        if two in (0x2C, 0x2D) and rep and not repne and not opsize:
+            reg, rm = modrm(True)
+            return finish("cvttss2si" if two == 0x2C else "cvtss2si",
+                          ("r", reg), rm, width)
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, width)
@@ -1371,13 +1376,38 @@ class Machine:
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right
-        elif op == "cvttsd2si":
-            value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
-            if value != value or not -bound <= value < bound:
-                self.put(row.a, row.width, 1 << (8 * row.width - 1))
+        elif op in ("cvttsd2si", "cvtsd2si", "cvttss2si", "cvtss2si"):
+            # Scalar float-to-signed-int (F2/F3 0F 2C truncating,
+            # F2/F3 0F 2D rounding): MXCSR is not modelled -- the
+            # rounding mode is fixed at the default nearest-even
+            # and the precision/invalid-operation exceptions (and
+            # their masks) raise nothing here. The source is
+            # the low double/single lane or m64/m32, the result
+            # a 32-bit (zero-extended) or REX.W 64-bit integer,
+            # and NaN, infinity or an out-of-range result gives
+            # the integer indefinite value.
+            if op.endswith("sd2si"):
+                value = to_float(self.low(row.b))
+            elif row.b[0] == "x":
+                value = struct.unpack(
+                    "<f", struct.pack(
+                        "<I", self.xmm[row.b[1]] & MASK[4]))[0]
             else:
-                self.put(row.a, row.width, int(value))
+                value = struct.unpack(
+                    "<f", struct.pack(
+                        "<I", self.memory.read(
+                            self.address(row.b), 4)))[0]
+            bound = 1 << (8 * row.width - 1)
+            if value != value or value in (float("inf"), float("-inf")):
+                result = None
+            elif op.startswith("cvtt"):
+                result = int(value)
+            else:
+                result = round(value)
+            if result is None or not -bound <= result < bound:
+                self.put(row.a, row.width, bound)
+            else:
+                self.put(row.a, row.width, result)
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
