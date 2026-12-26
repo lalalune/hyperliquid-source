@@ -371,6 +371,76 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0x58:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vaddpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0x5c:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vsubpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0x59:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vmulpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 0 and window[pos + 1] == 0x5e:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vdivps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0x5e:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vdivpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 0 and window[pos + 1] == 0x51 and window[pos] >> 3 & 15 == 15:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vsqrtps", ("x", reg), rm, 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 0 and window[pos + 1] == 0x5f:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vmaxps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 0 and window[pos + 1] == 0x5d:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vminps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0x54:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vandpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0x56:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vorpd", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1432,6 +1502,62 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vaddpd", "vsubpd", "vmulpd", "vdivps", "vdivpd", "vsqrtps", "vmaxps", "vminps", "vandpd", "vorpd"):
+            # AVX 128-bit VEX packed FP (C5, L=0): vaddpd/vsubpd/
+            # vmulpd/vdivpd operate per double-precision lane,
+            # vdivps/vmaxps/vminps per single-precision lane,
+            # vsqrtps takes the square root of each single-
+            # precision lane of the r/m source (vvvv unused), and
+            # vandpd/vorpd combine the vvvv and r/m sources
+            # bitwise (Intel SDM).
+            right = self.xmm[row.b[1]] if row.b[0] == "x"                 else self.memory.read(self.address(row.b), 16)
+            if op in ("vandpd", "vorpd"):
+                left = self.xmm[row.cc]
+                value = left & right if op == "vandpd" else left | right
+            elif op == "vsqrtps":
+                value = 0
+                for lane in range(4):
+                    a = struct.unpack(
+                        "<f", struct.pack(
+                            "<I", right >> (32 * lane) & MASK[4]))[0]
+                    result = math.sqrt(a) if a >= 0 else float("nan")
+                    bits = struct.unpack(
+                        "<I", struct.pack("<f", result))[0]
+                    value |= bits << (32 * lane)
+            else:
+                left = self.xmm[row.cc]
+                double = op.endswith("pd")
+                lanes = 2 if double else 4
+                fmt = "<d" if double else "<f"
+                ifmt = "<Q" if double else "<I"
+                size = 64 if double else 32
+                value = 0
+                for lane in range(lanes):
+                    a = struct.unpack(fmt, struct.pack(
+                        ifmt, left >> (size * lane) & MASK[size // 8]))[0]
+                    b = struct.unpack(fmt, struct.pack(
+                        ifmt, right >> (size * lane) & MASK[size // 8]))[0]
+                    if op.startswith("vadd"):
+                        result = a + b
+                    elif op.startswith("vsub"):
+                        result = a - b
+                    elif op.startswith("vmul"):
+                        result = a * b
+                    elif op.startswith("vdiv"):
+                        if b != 0:
+                            result = a / b
+                        elif a == 0 or a != a:
+                            result = float("nan")
+                        else:
+                            result = math.copysign(
+                                float("inf"), a) * math.copysign(1.0, b)
+                    elif op == "vmaxps":
+                        result = b if a < b else a
+                    else:  # vminps
+                        result = b if a > b else a
+                    bits = struct.unpack(ifmt, struct.pack(fmt, result))[0]
+                    value |= bits << (size * lane)
+            self.xmm[row.a[1]] = value & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
