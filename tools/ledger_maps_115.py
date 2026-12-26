@@ -467,6 +467,14 @@ def decode_one(code, i, va):
         return done('shl' if reg == 4 else 'shr', (rm, ('r', 1, 8)))
     if b == 0xc3:
         return done('ret', ())
+    if b == 0xc8:
+        # ENTER imm16, imm8: push RBP, copy the enclosing display
+        # (level is imm8 & 31), RBP := frame, RSP := frame - imm16.
+        # The 16-bit form (66 without REX.W) pushes/moves only BP/SP.
+        size = imm(2)[1] & 0xffff
+        level = imm(1)[1] & 0x1f
+        return done('enter', (('i', size), ('i', level)),
+                    16 if (p66 and not w) else 64)
     if b == 0xc6:
         reg, rm = modrm(8)
         if reg:
@@ -891,6 +899,28 @@ class Machine:
                 self.wr(('r', 0, 32), signed(self.regs[0] & 0xffff, 16) & 0xffffffff)
             elif op == 'cdqe':
                 self.wr(('r', 0, 64), signed(self.regs[0] & 0xffffffff, 32) & U64)
+            elif op == 'enter':
+                nbytes = ins.width // 8
+                mask = (1 << ins.width) - 1
+
+                def push(val):
+                    self.regs[4] = (self.regs[4] & ~mask
+                                    | (self.regs[4] - nbytes) & mask)
+                    self.store(self.regs[4], nbytes, val & mask)
+
+                push(self.regs[5])
+                frame = self.regs[4]
+                if ops[1][1]:
+                    for _ in range(1, ops[1][1]):
+                        self.regs[5] = (self.regs[5] & ~mask
+                                        | (self.regs[5] - nbytes) & mask)
+                        push(self.load(self.regs[5], nbytes))
+                    push(frame)
+                self.regs[5] = self.regs[5] & ~mask | frame & mask
+                # RSP drops by imm16 from below the display pushes,
+                # not from the frame pointer (hardware-verified).
+                self.regs[4] = (self.regs[4] & ~mask
+                                | (self.regs[4] - ops[0][1]) & mask)
             elif op == 'ret':
                 self.regs[4] += 8
                 return
