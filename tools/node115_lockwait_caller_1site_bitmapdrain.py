@@ -368,6 +368,8 @@ def sections(node):
         raise ValueError("sections requires exact bytes data")
     e_shoff = struct.unpack_from("<Q", node, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", node, 0x3A)
+    if e_shentsize < 64 or not 0 <= e_shstrndx < e_shnum:
+        raise ValueError('truncated section header table')
     secs = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
@@ -385,7 +387,13 @@ def sections(node):
             raise ValueError("unterminated section name in .shstrtab")
         return node[strtab_off + n:end].decode()
 
-    return {secname(s[0]): s for s in secs}
+    out = {}
+    for s in secs:
+        name = secname(s[0])
+        if name in out:
+            raise ValueError(f'duplicate section {name}')
+        out[name] = s
+    return out
 
 
 def dst_reg(line):
