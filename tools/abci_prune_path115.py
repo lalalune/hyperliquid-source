@@ -468,7 +468,9 @@ def selected_relocations(data, secs, specs=None):
     wanted = {slot: (label, typ, symbol, addend) for label, slot, typ, symbol, addend in specs}
     require(len(wanted) == len(specs), 'duplicate selected relocation specification')
     sec = named_section(secs, '.rela.dyn')
-    require(sec['size'] % 24 == 0, 'invalid RELA section size')
+    require(sec['size'] % 24 == 0 and sec['offset'] >= 0
+            and sec['offset'] + sec['size'] <= len(data),
+            'invalid RELA section size: truncated')
     found = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, off)
@@ -502,6 +504,10 @@ def dynamic_symbol(data, secs, index):
         strings = secs[_sh_link]
     else:
         strings = named_section(secs, '.dynstr')
+    require(sym['offset'] >= 0 and sym['offset'] + sym['size'] <= len(data)
+            and strings['offset'] >= 0
+            and strings['offset'] + strings['size'] <= len(data),
+            'truncated dynamic symbol/string section')
     require(sym['size'] % 24 == 0 and 0 <= index < sym['size'] // 24,
             'invalid dynamic symbol index')
     off = sym['offset'] + index * 24
