@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Produce an offline byte-bound certificate for the #115 20-byte record comparator."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -50,7 +57,7 @@ CALLER_INSTRUCTIONS = [
 def decode_caller_context(data):
     rows, pos, start = [], 0, 0x4e09505
     for encoded, instruction in CALLER_INSTRUCTIONS:
-        expected = bytes.fromhex(encoded)
+        expected = strict_fromhex(encoded)
         actual = bytes(data[pos:pos + len(expected)])
         demand(actual == expected, 'caller context instruction changed at %#x' % (start + pos))
         row = {'va': hex(start + pos), 'bytes': actual.hex(), 'instruction': instruction}
@@ -79,7 +86,7 @@ def decode_body(body):
     rows = []
     pos = 0
     for encoded, text in INSTRUCTIONS:
-        expected = bytes.fromhex(encoded)
+        expected = strict_fromhex(encoded)
         actual = bytes(body[pos:pos + len(expected)])
         demand(actual == expected, 'instruction encoding changed at %#x' % (START + pos))
         va = START + pos
@@ -199,7 +206,7 @@ def readme(r):
 
 ## Evidence and interpretation
 
-ELF virtual-address window `{w['start']}..{w['end']}` is {w['size']} bytes at file offset `{w['file_offset']}`, body SHA-256 `{w['sha256']}`. Its actual FDE at `{w['fde']}` references CIE `{w['cie']}` (`zR`, PC-relative signed 4-byte encoding), with no LSDA. The {len(bytes.fromhex(w['padding_bytes']))} bytes from `{w['padding_start']}` to `{w['padding_end']}` are `cc` padding; they are outside the FDE. FDE and terminating control flow support this local extent; FDE alone does not prove a source-level boundary. The full {len(r['instructions'])}-instruction byte walk, branch destinations and original FDE bytes are in `records.json`.
+ELF virtual-address window `{w['start']}..{w['end']}` is {w['size']} bytes at file offset `{w['file_offset']}`, body SHA-256 `{w['sha256']}`. Its actual FDE at `{w['fde']}` references CIE `{w['cie']}` (`zR`, PC-relative signed 4-byte encoding), with no LSDA. The {len(strict_fromhex(w['padding_bytes']))} bytes from `{w['padding_start']}` to `{w['padding_end']}` are `cc` padding; they are outside the FDE. FDE and terminating control flow support this local extent; FDE alone does not prove a source-level boundary. The full {len(r['instructions'])}-instruction byte walk, branch destinations and original FDE bytes are in `records.json`.
 
 RDI and RSI address the records; RDX is the count. The zero test branches to `mov al,1; ret`. For each nonempty record, two unaligned 16-byte loads and `pcmpeqb` compare offsets 0..15. The two `movd` instructions load offsets 16..19 and zero their upper 12 SIMD bytes; a second `pcmpeqb` therefore produces equal upper lanes and compares the final four in its low lanes. AND combines those lanes with the first comparison, and `pmovmskb` equals `0xffff` iff all 20 bytes match. The register decrement and carry track remaining records; a mismatch returns immediately, while matching records advance both pointers by 20. The final matched record returns one. This is a static all-input argument, not a captured execution or an assertion about the rest of RAX.
 
