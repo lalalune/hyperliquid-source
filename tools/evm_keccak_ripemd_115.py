@@ -380,6 +380,23 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and pos == 1 and not opsize and not rep and not repne and window[1] & 0x1F == 2 and window[2] & 0x84 == 0 and window[2] & 3 in (2, 3) and window[3] == 0xDA:
+        # 128-bit VEX SM4 vsm4key4/vsm4rnds4
+        # (VEX.128.F3/F2.0F38.W0 DA /r): mm=0F38 is the
+        # low five bits of the second VEX byte, W=0 and
+        # L=0 (128-bit; the 256-bit ymm form is not
+        # modelled) are bits 7 and 2 of the third, and
+        # pp selects the operation (F3 key expansion,
+        # F2 encryption rounds).  VEX.vvvv (SRC1) is
+        # carried in cc as for the other VEX forms.
+        vex_v = (~(window[2] >> 3)) & 15
+        op = "vsm4key4" if window[2] & 3 == 2 else "vsm4rnds4"
+        rex = ((4 if not window[1] & 0x80 else 0)
+               | (2 if not window[1] & 0x40 else 0)
+               | (1 if not window[1] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1455,6 +1472,57 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vsm4key4", "vsm4rnds4"):
+            # SM4 four-round forms (VEX.128.F2/F3.0F38.W0
+            # DA): SRC1 (VEX.vvvv, row.cc) holds the four
+            # state/key words P0..P3 in its dword lanes
+            # and SRC2 (r/m, row.b) the four round keys
+            # (vsm4rnds4) or CK constants (vsm4key4).
+            # Each new word is C[i] = W[i] ^ T(W[i+1] ^
+            # W[i+2] ^ W[i+3] ^ SRC2.dword[i]) over the
+            # word queue W = P + C, where T applies the
+            # SM4 S-box to each byte and then the linear
+            # layer: rotations 2/10/18/24 for encryption
+            # rounds, 13/23 for key expansion.
+            sbox = bytes.fromhex(
+                "d690e9fe" "cce13db7" "16b614c2" "28fb2c05"
+                "2b679a76" "2abe04c3" "aa441326" "49860699"
+                "9c4250f4" "91ef987a" "33540b43" "edcfac62"
+                "e4b31ca9" "c908e895" "80df94fa" "758f3fa6"
+                "4707a7fc" "f37317ba" "83593c19" "e6854fa8"
+                "686b81b2" "7164da8b" "f8eb0f4b" "70569d35"
+                "1e240e5e" "6358d1a2" "25227c3b" "01217887"
+                "d4004657" "9fd32752" "4c3602e7" "a0c4c89e"
+                "eabf8ad2" "40c738b5" "a3f7f2ce" "f96115a1"
+                "e0ae5da4" "9b341a55" "ad933230" "f58cb1e3"
+                "1df6e22e" "8266ca60" "c02923ab" "0d534e6f"
+                "d5db3745" "defd8e2f" "03ff6a72" "6d6c5b51"
+                "8d1baf92" "bbddbc7f" "11d95c41" "1f105ad8"
+                "0ac13188" "a5cd7bbd" "2d74d012" "b8e5b4b0"
+                "8969974a" "0c96777e" "65b9f109" "c56ec684"
+                "18f07dec" "3adc4d20" "79ee5f3e" "d7cb3948")
+            words = [(self.xmm[row.cc] >> (32 * i))
+                     & 0xFFFFFFFF for i in range(4)]
+            src2 = self.vector(row.b)
+            keys = [(src2 >> (32 * i)) & 0xFFFFFFFF
+                    for i in range(4)]
+            rots = ((13, 23) if op == "vsm4key4"
+                    else (2, 10, 18, 24))
+            for i in range(4):
+                mixed = (words[i + 1] ^ words[i + 2]
+                         ^ words[i + 3] ^ keys[i])
+                sub = int.from_bytes(
+                    bytes(sbox[b] for b in
+                          mixed.to_bytes(4, "little")),
+                    "little")
+                linear = sub
+                for rot in rots:
+                    linear ^= (((sub << rot)
+                                | (sub >> (32 - rot)))
+                               & 0xFFFFFFFF)
+                words.append(words[i] ^ linear)
+            self.xmm[row.a[1]] = sum(
+                words[4 + i] << (32 * i) for i in range(4))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
