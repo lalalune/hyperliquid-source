@@ -603,6 +603,9 @@ def rela_entries(data):
     for section in sections(data):
         if section['name'] != '.rela.dyn':
             continue
+        if section['size'] % 24 or section['offset'] < 0 \
+                or section['offset'] + section['size'] > len(data):
+            raise ValueError('.rela.dyn section is truncated')
         for i in range(section['offset'],
                        section['offset'] + section['size'], 24):
             off, info, addend = struct.unpack_from('<QQq', data, i)
