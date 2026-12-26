@@ -378,6 +378,34 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and pos == 1 and not opsize and not rep and not repne and window[1] & 0x0F == 2 and window[1] & 0x10 and window[2] & 7 == 5 and window[3] == 8 and window[4] in (0x75, 0x7D) and not (window[5] >> 6 == 3 and not window[1] & 0x40):
+        # 128-bit EVEX two-source permutes vpermi2b/w and
+        # vpermt2b/w (EVEX.66.0F38 75/7D /r, W selects
+        # byte/word lanes), unmasked form only: mm=0F38
+        # and the reserved P0 bits are checked by the low
+        # nibble test, pp=66 by P1 low bits (bit 2 is the
+        # fixed 1), and P2 == 8 requires z=0, L'L=00
+        # (128-bit), b=0, V'=1 and aaa=0 (no writemask);
+        # R'=1 and, for a register r/m, X=1 keep every
+        # vector register within xmm0-xmm15, which is all
+        # this emulator models.  EVEX.vvvv is carried in
+        # cc as for the other VEX forms.  A memory operand
+        # uses the EVEX compressed disp8 scaled by 16 (the
+        # full 128-bit vector size), applied below.
+        vex_v = (~(window[2] >> 3)) & 15
+        op = {(0x75, 0): "vpermi2b", (0x75, 1): "vpermi2w",
+              (0x7D, 0): "vpermt2b",
+              (0x7D, 1): "vpermt2w"}[(window[4],
+                                       window[2] >> 7)]
+        rex = ((4 if not window[1] & 0x80 else 0)
+               | (2 if not window[1] & 0x40 else 0)
+               | (1 if not window[1] & 0x20 else 0))
+        mod = window[5] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        return finish(op, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1460,6 +1488,39 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpermi2b", "vpermi2w", "vpermt2b", "vpermt2w"):
+            # 128-bit EVEX two-source permute (66.0F38
+            # 75/7D): each destination lane is selected
+            # from the table formed by the old destination
+            # (low half) concatenated with the second
+            # source (high half), by the low bits of the
+            # matching index lane (5 bits for byte lanes,
+            # 4 for word lanes; higher index bits are
+            # ignored).  vpermi2b/w take the index vector
+            # from EVEX.vvvv (row.cc) and the table second
+            # half from r/m (row.b); vpermt2b/w take the
+            # table second half from EVEX.vvvv and the
+            # index vector from r/m.
+            dest_vec = self.xmm[row.a[1]]
+            if op.startswith("vpermi2"):
+                index_vec = self.xmm[row.cc]
+                second = self.vector(row.b)
+            else:
+                second = self.xmm[row.cc]
+                index_vec = self.vector(row.b)
+            size = 1 if op.endswith("b") else 2
+            lanes = 16 // size
+            bits = 8 * size
+            lane_mask = (1 << bits) - 1
+            value = 0
+            for lane in range(lanes):
+                pick = ((index_vec >> (bits * lane))
+                        & lane_mask) & (2 * lanes - 1)
+                table = dest_vec if pick < lanes else second
+                chosen = ((table >> (bits * (pick % lanes)))
+                          & lane_mask)
+                value |= chosen << (bits * lane)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
