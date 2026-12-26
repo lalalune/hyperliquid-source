@@ -964,6 +964,13 @@ class Machine:
             if operand[0] != "m":
                 fail(f"xmm register move at {here:#x}")
             at = self.address(operand)
+            if two in (0x28, 0x29) and at is not None and not at.a and at.v % 16:
+                # MOVAPS/MOVAPD (0f 28 load / 0f 29 store, 66h forms
+                # included) fault #GP on a memory operand that is
+                # not 16-byte aligned; MOVUPS/MOVUPD (0f 10 / 0f 11)
+                # stay unaligned-tolerant. Affine addresses keep
+                # their interval handling.
+                fail(f"movaps/movapd unaligned {at.v:#x} at {here:#x}")
             if two in (0x10, 0x28, 0x6f):
                 self.xmm[reg] = [self.mem.get(at.v + i) for i in range(16)]
             else:
