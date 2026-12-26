@@ -360,6 +360,15 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                   size=2 if opsize16 and not w else 8)
+    elif not two and op == 0x8f:
+        # POP r/m (8F /0): the memory/register sibling of POP r64
+        # (58+rd); 66h moves a 2-byte slot, REX.W overrides 66h to 8,
+        # and /1-/7 are #UD.
+        reg, rm, sub = modrm()
+        if sub != 0:
+            raise Reject('unsupported 8f form at 0x%x' % va)
+        kw.update(op='pop_rm', rm=rm,
+                  size=2 if opsize16 and not w else 8)
     elif not two and op == 0xc3:
         if opsize16 and not w:
             # 66h RET pops a 16-bit return address (REX.W overrides
@@ -623,6 +632,14 @@ class Machine:
                 value = self.load(self.regs[4], size)
                 self.regs[4] += size
                 self.put(('reg', ins.reg), value, size)
+            elif op == 'pop_rm':
+                # POP r/m: RSP is incremented before the destination
+                # address is formed, so POP [RSP] writes at the
+                # post-increment RSP; POP RSP ends with the popped
+                # value.  Flags are untouched.
+                value = self.load(self.regs[4], size)
+                self.regs[4] += size
+                self.put(ins.rm, value, size)
             elif op == 'ud2':
                 raise Reject('reached ud2 at 0x%x' % pc)
             elif op == 'call_mem':
