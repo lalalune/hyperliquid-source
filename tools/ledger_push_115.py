@@ -362,9 +362,15 @@ def decode_one(code, i, va):
         if b2 == 0x2c and mand == 0xf2:
             reg, rm = modrm(64, True)
             return done('cvttsd2si', (gpr(reg | rr << 3, 64 if w else 32), rm), 64 if w else 32)
-        if b2 == 0x2e and mand == 0x66:
-            reg, rm = modrm(64, True)
-            return done('ucomisd', (('x', reg | rr << 3), rm), 64)
+        if b2 in (0x2e, 0x2f) and mand in (0, 0x66):
+            # Scalar compare: 66 0F 2E UCOMISD / 66 0F 2F COMISD
+            # (64-bit operands) and the bare 0F 2E UCOMISS / 0F 2F
+            # COMISS (32-bit operands).  F2/F3 forms are #UD and
+            # fall through to the unlisted-opcode error below.
+            bits = 64 if mand == 0x66 else 32
+            reg, rm = modrm(bits, True)
+            name = ('ucomis' if b2 == 0x2e else 'comis') + ('d' if bits == 64 else 's')
+            return done(name, (('x', reg | rr << 3), rm), bits)
         if b2 == 0x57 and mand in (0, 0x66):
             reg, rm = modrm(128, True)
             return done('xorpd' if mand == 0x66 else 'xorps', (('x', reg | rr << 3), rm), 128)
@@ -773,8 +779,18 @@ class Machine:
             keep = a > b if op == 'maxsd' else a < b
             if not keep:
                 self.xmm[ops[0][1]][0] = f2b(b)
-        elif op == 'ucomisd':
-            a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
+        elif op in ('ucomisd', 'comisd', 'ucomiss', 'comiss'):
+            # ZF/PF/CF report greater/equal/less/unordered exactly as
+            # UCOMISD already did; COMIS* differs only in signalling
+            # on a QNaN, which this evaluator does not model.  The
+            # single forms read only the low dword of each operand
+            # (an m32 source, no alignment requirement).
+            if op.endswith('d'):
+                a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
+            else:
+                src = self.xmm[ops[1][1]][0] & 0xffffffff if ops[1][0] == 'x' else self.load(self.ea(ops[1]), 4)
+                a = struct.unpack('<f', struct.pack('<I', self.xmm[ops[0][1]][0] & 0xffffffff))[0]
+                b = struct.unpack('<f', struct.pack('<I', src))[0]
             un = math.isnan(a) or math.isnan(b)
             self.zf = un or a == b
             self.pf = un
