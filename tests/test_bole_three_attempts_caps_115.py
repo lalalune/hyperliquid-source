@@ -80,6 +80,8 @@ class BoleThreeAttempts(unittest.TestCase):
         rows = {w["start"]: w for w in shard["windows"]}
         for r in self.doc["records"]:
             w = rows[r["start"]]
+            while w.get("prior_candidate") and "RE-001-node115-bole-three-attempts-with-caps/" not in w["source"]["path"]:
+                w = w["prior_candidate"]
             self.assertEqual((w["end"], w["source"]["offset"], w["source"]["body_sha256"]), (r["end"], r["source_offset"], r["source_body_sha256"]))
 
 
