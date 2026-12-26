@@ -89,7 +89,19 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLERS_TSV_SHA256 = '6df423ec973685ebee39ce446e0f9fdd34528a8f4425f68abc6ad271c76ffc5e'
+
+def callers_tsv_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_CALLERS_TSV_SHA256 else 'callers.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if callers_tsv_exact_mismatch(open(_exact_dir / 'callers.tsv', 'rb').read()):
+        raise AssertionError('callers.tsv exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
