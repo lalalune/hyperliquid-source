@@ -281,12 +281,31 @@ impl PriorityLevelQueue {
             return Ok((slot, None));
         };
         let key = PriorityKey { oid, priority };
-        let insert_before = self
+        // The splice target must be the live order the index (or cursor)
+        // names: a stale entry whose slot was freed and reused would
+        // splice this order before an unrelated order, and a vacant
+        // cursor would silently tail-append it behind the orders it
+        // should precede. Reject before mutating slab, level, index,
+        // ring, or totals (the `0x5911890` splice only ever names a
+        // live level slot).
+        let insert_before = match self
             .priority_orders
             .range((Bound::Excluded(key), Bound::Unbounded))
             .next()
-            .map(|(_, &slot)| slot)
-            .or(self.level.cursor);
+        {
+            Some((indexed_key, &slot)) => {
+                if slab.get(slot).map(|record| record.oid) != Some(indexed_key.oid) {
+                    return Err(SlabError::MissingNeighbour(slot));
+                }
+                Some(slot)
+            }
+            None => match self.level.cursor {
+                Some(slot) if slab.get(slot).is_none() => {
+                    return Err(SlabError::MissingNeighbour(slot));
+                }
+                cursor => cursor,
+            },
+        };
         let insert_before_oid = insert_before.and_then(|s| slab.get(s).map(|r| r.oid));
         let slot = slab.insert_and_link(order, &mut self.level, insert_before, book_total, sink)?;
         self.priority_orders.insert(key, slot);
