@@ -29,6 +29,52 @@ Negative controls (wrong reconstructions, corrupted code bytes, corrupted binary
 must all be detected.  `--out DIR` regenerates every evidence file; case listings are sampled (every
 10th row) and the full listings are pinned by SHA-256 in summary.json (`--full` writes them whole).
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import concurrent.futures
 import hashlib
@@ -1128,7 +1174,7 @@ def sl_model(c, mut=frozenset()):
     if entry is None:
         return done(miss if "miss_ok" not in mut else SL_R_OK)
     cold = c["params"][SL_P_COLD]
-    skip = int(c["gas"] < cold if "skip_le" not in mut else c["gas"] <= cold) if berlin else 0
+    skip = strict_int(c["gas"] < cold if "skip_le" not in mut else c["gas"] <= cold) if berlin else 0
     ev.append(("load", SL_LOAD_OF[c["entry"]], entry, c["word390"], c["addr"].hex(),
                c["stack"][-1].to_bytes(32, "little").hex(), skip))
     tag = c["tag"]
@@ -1508,12 +1554,12 @@ def sl_controls(image, cases):
     rows = []
     for name in SL_MODEL_MUTANTS:
         _, bad, _ = sl_evaluate(image, mut=frozenset([name]), stop_on_first=True, cases=cases)
-        rows.append(("model", name, int(bad > 0)))
+        rows.append(("model", name, strict_int(bad > 0)))
     for va, byte, what in SL_BYTE_MUTANTS:
         if image.code(va, 1)[0] == byte:
             fail(f"byte mutant at {va:#x} does not change the byte")
         _, bad, _ = sl_evaluate(image, override={va: byte}, stop_on_first=True, cases=cases)
-        rows.append(("code", f"{va:#x}={byte:#04x} {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x}={byte:#04x} {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -1571,7 +1617,7 @@ def sl_generate(out):
     for i, c, want, got, ok in rows:
         oc = sl_outcome(c, got)
         inp = (f"entry={c['entry']:#x},spec={c['spec']},n={c['n']},gas={c['gas']:#x},cold={c['params'][SL_P_COLD]:#x},"
-               f"buckets={c['buckets']},items={c['items']},present={int(c['addr'] in c['entries'])},"
+               f"buckets={c['buckets']},items={c['items']},present={strict_int(c['addr'] in c['entries'])},"
                f"decoys={len(c['decoys'])},tombs={len(c['tombs'])},addr={c['addr'].hex()},tag={c['tag']},"
                f"rdx_high={c['rdx_high']:#x},key={sl_wtag(c['stack'][-1] if c['stack'] else None)},value={sl_wtag(c['value'])}")
         ev = got.get("events", [])
@@ -1598,7 +1644,7 @@ def sl_generate(out):
             run = va in m.seen
             hit += run
             total += 1
-            lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
+            lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{strict_int(run)}")
         covered[f"{start:#x}"] = [hit, total]
     (out / "sl-decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
     ctl = sl_controls(image, cases)
@@ -1738,9 +1784,9 @@ def ar_load_account(c, s, copy, addr, load_code, mut):
     cost, rem = c["cold"], s["gas"]
     skip = rem <= cost if "skip_when_equal" in mut else rem < cost
     if copy == 0:
-        s["calls"].append(("state", AR_STATE_GOT[0], addr.hex(), int(skip), 0))
+        s["calls"].append(("state", AR_STATE_GOT[0], addr.hex(), strict_int(skip), 0))
     else:
-        s["calls"].append(("state-direct", AR_STATE_DIRECT, addr.hex(), int(skip), load_code))
+        s["calls"].append(("state-direct", AR_STATE_DIRECT, addr.hex(), strict_int(skip), load_code))
     if c["db"] == "err":
         return None
     cold = c["db"] == "cold"
@@ -1769,7 +1815,7 @@ def ar_model(c, mut=frozenset()):
         else:
             put(out, AR_O_TAG, 8, 0)
             put(out, AR_O_PTR, 8, AR_ACCT_AT + AR_A_BAL)
-            out[AR_O_COLD], out[AR_O_EMPTY] = int(r[1]), int(r[2])
+            out[AR_O_COLD], out[AR_O_EMPTY] = strict_int(r[1]), strict_int(r[2])
         s["out"] = bytes(out)
         return s
     gate = {AR_EXTCODEHASH: AR_HASH_GATE - ("hash_gate_minus_one" in mut), AR_SELFBALANCE: AR_SELF_GATE}.get(op)
@@ -2984,12 +3030,12 @@ def tw_controls(image, cases):
     rows = []
     for name in TW_MODEL_MUTANTS:
         _, bad, _ = tw_evaluate(image, mut=frozenset([name]), stop_on_first=True, cases=cases)
-        rows.append(("model", name, int(bad > 0)))
+        rows.append(("model", name, strict_int(bad > 0)))
     for va, byte, what in TW_BYTE_MUTANTS:
         if image.code(va, 1)[0] == byte:
             fail(f"byte mutant at {va:#x} does not change the byte")
         _, bad, _ = tw_evaluate(image, override={va: byte}, stop_on_first=True, cases=cases)
-        rows.append(("code", f"{va:#x}={byte:#04x} {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x}={byte:#04x} {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -3050,7 +3096,7 @@ def tw_generate(out):
         oc = tw_outcome(c, want, got) if want is not None else "error"
         inner = c["maps"].get(c["addr"])
         inp = (f"buckets={c['buckets']},outer_items={c['outer_items']},addrs={len(c['order'])},"
-               f"present={int(inner is not None)},inner_buckets={inner['buckets'] if inner else '-'},"
+               f"present={strict_int(inner is not None)},inner_buckets={inner['buckets'] if inner else '-'},"
                f"inner_items={inner['items'] if inner else '-'},inner_growth={inner['growth'] if inner else '-'},"
                f"tombs={len(c['tombs'])}/{len(inner['tombs']) if inner else '-'},jcap={c['jcap']},jlen={c['jlen']},"
                f"addr={c['addr'].hex()},key={tw_wtag(c['key'])},value={tw_wtag(c['value'])}")
@@ -3069,7 +3115,7 @@ def tw_generate(out):
         for va, f in insns:
             if f is None:
                 continue
-            r = int(va in m.seen)
+            r = strict_int(va in m.seen)
             hit += r
             total += 1
             if run_state is None or r != run_state:
