@@ -412,7 +412,7 @@ class Machine(eng.Machine):
         else:
             self.wr(('r', 0, size), q)
             self.wr(('r', 2, size), rem)
-        self.cf = self.of = self.zf = self.sf = None
+        self.cf = self.of = self.zf = self.sf = self.pf = None
 
     def _signed_cc(self, cc):
         sf, of, zf = self.flag('sf'), self.flag('of'), self.flag('zf')
@@ -445,7 +445,7 @@ class Machine(eng.Machine):
             self.wr(('r', 0, size), full)
             self.wr(('r', 2, size), full >> bits)
         self.cf = self.of = not (-(1 << (bits - 1)) <= full < (1 << (bits - 1)))
-        self.zf = self.sf = None
+        self.zf = self.sf = self.pf = None
 
     def i_ret(self, ops):
         self.pc = self.load(self.regs[4], 8)
