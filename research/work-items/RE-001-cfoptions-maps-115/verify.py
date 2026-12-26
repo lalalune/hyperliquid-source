@@ -77,6 +77,13 @@ INSN = re.compile(r"^\s*([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$")
 failures = []
 
 
+EXPECTED_FRAMES_EXACT = ['# FDE ranges for every function excerpted in this packet, from', '# readelf --debug-dump=frames-interp work/hl-node-115.bin', "# (135,313 FDEs in the binary; only the packet's functions are listed)", '', 'FDE pc=0x6089b50..0x6091e5c', 'FDE pc=0x6093030..0x6093039', 'FDE pc=0x60842a0..0x608442e', 'FDE pc=0x6083a90..0x6083c83', 'FDE pc=0x5e32c70..0x5e332bf', 'FDE pc=0x607f1b0..0x607f37a', 'FDE pc=0x607ea10..0x607eb17', 'FDE pc=0x6083570..0x6083a89', 'FDE pc=0x6083c90..0x6083d74', 'FDE pc=0x6083d80..0x6084299', 'FDE pc=0x607dd50..0x607ddab', 'FDE pc=0x607e560..0x607e6e9', 'FDE pc=0x60833b0..0x6083484', 'FDE pc=0x6083490..0x6083564', 'FDE pc=0x6086e00..0x608818d', 'FDE pc=0x60c4550..0x60c46b8', 'FDE pc=0x60c1d50..0x60c26d5', 'FDE pc=0x5d400f0..0x5d40477', 'FDE pc=0x5d405b0..0x5d40f32', 'FDE pc=0x5d3f950..0x5d3f9d3', 'FDE pc=0x5e32b10..0x5e32c65', 'FDE pc=0x5e332c0..0x5e3354f', 'FDE pc=0x5d3f820..0x5d3f94d', 'FDE pc=0x60bedc0..0x60bf5bc', 'FDE pc=0x60ba0b0..0x60ba441', 'FDE pc=0x6099ce0..0x6099e34']
+
+
+def frames_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_EXACT else 'frames.txt'
+
+
 def check(ok, label):
     print(("  ok  " if ok else " FAIL ") + label)
     if not ok:
@@ -116,6 +123,7 @@ def text_file_offset():
 
 
 def main():
+    check(frames_exact_mismatch((HERE / 'frames.txt').read_text().splitlines()) is None, 'frames.txt exact')
     print("== 1. artifact digest ==")
     prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
     entry = next((f for f in prov["files"]
