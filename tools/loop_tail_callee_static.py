@@ -427,7 +427,7 @@ def disasm_rows(data, start, end):
         m = pat.match(line)
         if m:
             rows.append((int(m.group(1), 16),
-                         m.group(3).strip()))
+                         m.group(3).strip(" \t\r\n")))
     return rows
 
 
@@ -630,7 +630,7 @@ def verify_callers(data):
             check(site in by_va,
                   f'call site {site:#x} not an instruction')
             idx = by_va[site]
-            ins = rows[idx][1].split('#')[0].strip()
+            ins = rows[idx][1].split('#')[0].strip(" \t\r\n")
             check(ins.startswith('call')
                   and '5cdf300' in ins,
                   f'site {site:#x} is not a getter call')
@@ -640,7 +640,7 @@ def verify_callers(data):
             check(bool(xor_rows),
                   f'no rsi zeroing before {site:#x}')
             rdi_rows = [va for va, txt in window
-                        if txt.split('#')[0].strip()
+                        if txt.split('#')[0].strip(" \t\r\n")
                         .endswith(',%rdi')]
             check(bool(rdi_rows),
                   f'no rdi setup before {site:#x}')
@@ -658,7 +658,7 @@ def body_structure(data, start, end):
     rets, backward, locks, stores = [], set(), [], []
     slot_calls, direct_calls = {}, []
     for va, txt in rows:
-        ins = txt.split('#')[0].strip()
+        ins = txt.split('#')[0].strip(" \t\r\n")
         if not ins:
             continue
         mnem = ins.split(None, 1)[0]
@@ -678,8 +678,8 @@ def body_structure(data, start, end):
             else:
                 direct_calls.append(va)
         if mnem in STORE_MNEMS:
-            operands = ins[len(mnem):].strip()
-            dst = operands.rsplit(',', 1)[-1].strip()
+            operands = ins[len(mnem):].strip(" \t\r\n")
+            dst = operands.rsplit(',', 1)[-1].strip(" \t\r\n")
             if '(' in dst:
                 stores.append(va)
     return {
