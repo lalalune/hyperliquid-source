@@ -22,6 +22,23 @@ def require(ok, message):
         raise ValueError(message)
 
 
+PIN_KEYS = {"0x451210", "0x450170", "0x458dc8", "0x458d50", "0x459010",
+            "0x366fa53", "0x366fa60", "0x366fb4d"}
+CALL_KEYS = {"0x366f920", "0x366f966", "0x366fb47", "0x366fbca",
+             "0x366f93f", "0x366f9cf", "0x366fa0c", "0x366fae6",
+             "0x366fb10", "0x366fb18"}
+
+
+def records_mismatch(records):
+    """Pin/call key sets that are not exactly as recorded, else None.
+    Only present entries used to be checked, so deleting a pin or one
+    of the ten calls still verified."""
+    if set(records["pins"]) != PIN_KEYS or set(records["calls"]) != CALL_KEYS:
+        return (sorted(set(records["pins"]) ^ PIN_KEYS),
+                sorted(set(records["calls"]) ^ CALL_KEYS))
+    return None
+
+
 def view(data, va, size):
     s = next(s for s in sections(data) if s['address'] <= va and va + size <= s['address'] + s['size'] and s['name'] != '.bss')
     return data[s['offset'] + va - s['address']:s['offset'] + va - s['address'] + size]
@@ -97,6 +114,8 @@ def main():
     extents = {x['start']: x['end'] for x in eh_frame_records(data)[1]}
     require(extents[r['start']] == r['end'], 'FDE extent')
     require(hashlib.sha256(view(data, r['start'], r['end'] - r['start'])).hexdigest() == r['body_sha256'], 'body digest')
+    bad = records_mismatch(r)
+    require(bad is None, 'records pin/call set mismatch: %s' % (bad,))
     bindings(data, r)
     print('Node #115', r['target_sha256'], '740-byte FDE and all ten call destinations verified', flush=True)
     for label, field in [('branch', '0x366fa60'), ('infinity', '0x459010')]:
