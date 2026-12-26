@@ -269,6 +269,11 @@ class Cpu:
             reg, rm, _ = modrm()
             require(rm[0] == 'm', 'lea needs memory form')
             return done('lea', ('r', reg), rm, osz)
+        if b in (0x98, 0x99):
+            # CBW/CWDE/CDQE (98h) sign-extend the accumulator from
+            # half width; CWD/CDQ/CQO (99h) sign-fill rdx from it.
+            # osz follows 66h/REX.W (REX.W wins), flags unchanged.
+            return done('cbw' if b == 0x98 else 'cwd', osz)
         if b == 0x90:
             return done('nop')
         if 0xb8 <= b <= 0xbf:
@@ -391,7 +396,18 @@ class Cpu:
         self.executed.add(ip)
         self.ip = nxt = (ip + length) & M64
         r = self.regs
-        if name == 'nop':
+        if name == 'cbw':
+            size = ops[0]
+            src = size // 2
+            val = self.get(('r', 0), src)
+            if val >> (src - 1):
+                val -= 1 << src
+            self.put(('r', 0), size, val)
+        elif name == 'cwd':
+            size = ops[0]
+            sign = self.get(('r', 0), size) >> (size - 1)
+            self.put(('r', 2), size, -1 if sign else 0)
+        elif name == 'nop':
             pass
         elif name == 'mov':
             self.put(ops[0], ops[2], self.get(ops[1], ops[2]))
