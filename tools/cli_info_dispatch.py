@@ -600,7 +600,7 @@ def main():
     compare(recorded, expected)
     corruption_controls(expected)
 
-    print(json.dumps({'derived': derived, 'packet': str(EVIDENCE.relative_to(ROOT))}, indent=2, sort_keys=True))
+    print(json.dumps({'derived': derived, 'packet': str(EVIDENCE.relative_to(ROOT))}, indent=2, sort_keys=True, allow_nan=False))
     print('OK: node #115 CLI literal info -> reference 0x%x -> FDE [0x%x, 0x%x)' % (REFERENCE_VA, fde_start, fde_end))
     return 0
 
