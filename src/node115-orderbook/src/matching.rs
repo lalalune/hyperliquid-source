@@ -459,6 +459,11 @@ impl Book {
         lots: Sz,
         sink: &mut impl OverflowSink,
     ) -> Option<Sz> {
+        // A zero-lot fill settles nothing: report the resting size
+        // without moving the last-trade price to this order's level.
+        if lots.is_zero() {
+            return self.get_order(oid).map(|order| order.sz);
+        }
         let px = self.get_order(oid)?.limit_px;
         let new = self.reduce_resting_size(oid, lots, sink)?;
         self.last_trade_px = Some(px);
