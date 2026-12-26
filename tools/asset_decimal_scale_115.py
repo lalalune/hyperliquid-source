@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import bole_rate115 as base  # noqa: E402
 from bole_rate115 import (EvidenceError, Halt, Panicked, MASK, RAX, RCX, RDX, RSI, RDI, R8, R9,  # noqa: E402
-                          HEAP_BASE, MARK_BASE, decode_range, edits_for, load_image, SHA256)
+                          HEAP_BASE, MARK_BASE, edits_for, load_image, SHA256)
 
 POW = 0x3C4B280
 FLOOR = 0x434F580
@@ -155,10 +155,161 @@ VARIANTS = {
 
 # ---- evaluator wiring -----------------------------------------------------------------------------------------------------------------
 
+# ---- MINPS (0F 5D) extension -------------------------------------------------
+# The shared bole_rate115 decoder models MINSS/MINSD (F3/F2 0F 5D) but
+# not the packed-single MINPS form, so a body containing it raised
+# "undecodable opcode 0xf".  Only the unprefixed form is added here;
+# 66/F2/F3-prefixed bytes are left to the shared decoder (MINSD/MINSS
+# decode there, MINPD fails closed there).
+
+_DECODE_MINPS = base.decode
+
+
+def _decode_minps(read, va):
+    window = bytes(read(va, 16))
+    pos = 0
+    while window[pos] == 0x2E:  # branch hint, as in the shared decoder
+        pos += 1
+    rex = 0
+    if 0x40 <= window[pos] <= 0x4F:
+        rex = window[pos]
+        pos += 1
+    if window[pos] != 0x0F or window[pos + 1] != 0x5D:
+        return None
+    pos += 2
+    modrm = window[pos]
+    pos += 1
+    mod, reg, rm = modrm >> 6, ((modrm >> 3) & 7) | ((rex & 4) << 1), modrm & 7
+    if mod == 3:
+        src = ("x", rm | ((rex & 1) << 3))
+    else:
+        base_reg = index = None
+        scale = 1
+        rip = False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | ((rex & 2) << 2)
+            if (sib >> 3) & 7 == 4 and not rex & 2:
+                index = None
+            base_reg = (sib & 7) | ((rex & 1) << 3)
+            if sib & 7 == 5 and mod == 0:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return base.Insn(va, pos, "minps", ("x", reg),
+                                  ("m", None, index, scale, disp, False), 16)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base_reg = rm | ((rex & 1) << 3)
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0]
+            pos += 1
+        elif mod == 2 or rip:
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        if rip:
+            disp = va + pos + disp
+        src = ("m", base_reg, index, scale, disp, False)
+    return base.Insn(va, pos, "minps", ("x", reg), src, 16)
+
+
+def decode_with_minps(read, va):
+    row = _decode_minps(read, va)
+    return row if row is not None else _DECODE_MINPS(read, va)
+
+
+# No global mutation of the shared module: this module exposes its own
+# decode/decode_range, and Machine.run below decodes through them, so
+# other users of base never see minps without the step arm.
+decode = decode_with_minps
+
+
+def decode_range(image, start, end):
+    """decode_range through decode_with_minps (shared one uses base.decode)."""
+    base_off = image.offset(start)
+    code = image.blob[base_off:base_off + (end - start) + 16]
+
+    def read(va, count):
+        return code[va - start:va - start + count]
+
+    rows, va = [], start
+    while va < end:
+        row = decode_with_minps(read, va)
+        row.data = bytes(read(va, row.size))
+        rows.append(row)
+        va = row.next
+    if va != end:
+        raise EvidenceError("decoder overran FDE end at %#x" % end)
+    return rows
+
+
+class Machine(base.Machine):
+    """Shared evaluator plus MINPS."""
+
+    def run(self, entry, args):
+        # Same loop as base.Machine.run, but decoding through
+        # decode_with_minps instead of the shared global decode.
+        self.regs = [base.POISON] * 16
+        for reg in base.CALLEE_SAVED:
+            self.regs[reg] = 0x1111111111111100 + reg
+        for reg, value in args.items():
+            self.regs[reg] = value
+        self.regs[base.RSP] = base.STACK_TOP - 0x100
+        self.push(base.RETURN_SENTINEL)
+        saved = {reg: self.regs[reg] for reg in base.CALLEE_SAVED}
+        top = self.regs[base.RSP]
+        pc, limit, cache = entry, self.step_limit, self.cache
+        while pc != base.RETURN_SENTINEL:
+            limit -= 1
+            if limit < 0:
+                raise Halt("step limit")
+            row = cache.get(pc)
+            if row is None:
+                row = decode_with_minps(self.read_code, pc)
+                cache[pc] = row
+            self.seen.add(pc)
+            self.steps += 1
+            pc = self.step(row)
+        if self.regs[base.RSP] != top + 8:
+            raise Halt("unbalanced stack")
+        for reg, value in saved.items():
+            if self.regs[reg] != value:
+                raise Halt("callee-saved register changed")
+        return self.regs[RAX]
+
+    def step(self, row):
+        if row.op == "minps":
+            # Four packed-single lanes; an m128 source must be
+            # 16-byte aligned or the real instruction faults (#GP).
+            # A lane keeps the destination only when it is strictly
+            # below the source, so NaN and equal (incl. signed zero)
+            # lanes take the source, as on hardware.  EFLAGS and the
+            # source register are untouched.
+            if row.b[0] == "m" and self.address(row.b) % 16:
+                raise Halt("unaligned minps memory operand at %#x" % row.va)
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            result = 0
+            for shift in (0, 32, 64, 96):
+                dst_bits = (left >> shift) & 0xFFFFFFFF
+                src_bits = (right >> shift) & 0xFFFFFFFF
+                dst = struct.unpack("<f", struct.pack("<I", dst_bits))[0]
+                src = struct.unpack("<f", struct.pack("<I", src_bits))[0]
+                chosen = dst_bits if dst < src else src_bits
+                if chosen == src_bits and src != src:
+                    chosen |= 0x400000  # quiet an SNaN source lane (SDM)
+                result |= chosen << shift
+            self.xmm[row.a[1]] = result
+            return row.next
+        return super().step(row)
+
+
 class Harness:
     def __init__(self, image, patches=None):
         self.image = image
-        machine = base.Machine(image, patches)
+        machine = Machine(image, patches)
         self.machine = machine
         statics = machine.memory.statics
         for slot, hook in ((SLOT_DIV, self.on_div), (SLOT_PANIC, self.on_panic), (SLOT_PANIC3, self.on_panic3)):
