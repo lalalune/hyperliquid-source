@@ -558,6 +558,18 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x52 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("rsqrtps", ("x", reg), rm, 16)
+        if two == 0x52 and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("rsqrtss", ("x", reg), rm, 16)
+        if two == 0x53 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("rcpps", ("x", reg), rm, 16)
+        if two == 0x53 and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("rcpss", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1453,6 +1465,28 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("rsqrtps", "rsqrtss", "rcpps", "rcpss"):
+            # SSE rsqrtps/rsqrtss (0F 52, F3 0F 52) and
+            # rcpps/rcpss (0F 53, F3 0F 53): reciprocal
+            # square root / reciprocal of each float lane,
+            # modelled deterministically as the exact value
+            # rounded to float32. The scalar forms replace
+            # only the low lane and keep the upper lanes.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            count = 1 if op.endswith("ss") else 4
+            lanes = [(left >> (32 * i)) & MASK[4] for i in range(4)]
+            for i in range(count):
+                value = struct.unpack("<f", struct.pack(
+                    "<I", (right >> (32 * i)) & MASK[4]))[0]
+                if op.startswith("rsqrt"):
+                    result = 1.0 / value ** 0.5 if value > 0 else (
+                        float("inf") if value == 0 else float("nan"))
+                else:
+                    result = 1.0 / value if value != 0 else float("inf")
+                lanes[i] = struct.unpack(
+                    "<I", struct.pack("<f", result))[0]
+            self.xmm[row.a[1]] = sum(
+                lane << (32 * i) for i, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
