@@ -184,7 +184,7 @@ class Machine(B.Machine):
             nxt = pc + ins.length
             op, size = ins.op, ins.size
             m = (1 << (8 * size)) - 1
-            if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
+            if op in ('add', 'adc', 'sbb', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
                 if ins.ext == 'imm':
                     a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
@@ -192,14 +192,17 @@ class Machine(B.Machine):
                 else:
                     a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 top = 1 << (8 * size - 1)
-                if op == 'add':
-                    r = a + b
+                if op in ('add', 'adc'):
+                    # ADC adds the incoming CF as well as the operands.
+                    r = a + b + (1 if op == 'adc' and self.cf else 0)
                     self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
                     self.put(dst, r, size)
-                elif op in ('sub', 'cmp'):
-                    r = (a - b) & m
-                    self.setflags(r, size, a < b, bool((a ^ b) & (a ^ r) & top))
-                    if op == 'sub':
+                elif op in ('sub', 'cmp', 'sbb'):
+                    # SBB subtracts the incoming CF (borrow) too.
+                    borrow = 1 if op == 'sbb' and self.cf else 0
+                    r = (a - b - borrow) & m
+                    self.setflags(r, size, a < b + borrow, bool((a ^ b) & (a ^ r) & top))
+                    if op != 'cmp':
                         self.put(dst, r, size)
                 elif op == 'test':
                     self.setflags(a & b, size)
