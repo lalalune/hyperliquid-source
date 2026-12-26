@@ -225,7 +225,25 @@ def pick(funcs, rec):
     raise ValueError("rebuilt objects lack " + rec["symbol"])
 
 
+EXPECTED_OFFLINE_EXACT = ['$ rustc +1.95.0 -V', 'rustc 1.95.0 (59807616e 2026-04-14)', '$ python3 -B research/work-items/RE-001-i3922-fees-referral-pretty-ser/verify.py --rebuild --self-test --target-dir $TMPDIR/pk2', '    Finished `release` profile [optimized] target(s) in 30.55s', '    Finished `release` profile [optimized] target(s) in 26.38s', 'PASS (REBUILD): rebuilt objects equal committed bodies, fields, symbols and LSDA rows', 'PASS: 2/2 windows relocation-qualified, 1165 B, 1033 B raw-equal, 33 relocation fields, 27 symbols to 27 destinations one-to-one, LSDA call sites equal, 0 non-reloc diffs', 'PASS (SELF-TEST): 5/5 negative controls rejected: byte_flip_non_reloc, truncated_body, missing_relocation, swapped_symbol, lsda_row', '', '$ negative results: each target against the other build (tools: capstone mnemonic ratio, length)', 'codegen-units=2', '0x2745bb0 607', '    1.000 607 SAMELEN nonreloc_diffs=0 raw=543 <app::Required as serde_core::ser::Serialize>::serialize 17h1bb0581315abf6f7E', '0x2745e10 558', '    0.815 698  <app::Referrals as serde_core::ser::Serialize>::serialize 17hc06ef7b7ddd5aa3fE', 'codegen-units=3', '0x2745bb0 607', '    0.596 524  <app::Required as serde_core::ser::Serialize>::serialize 17h632b52db487f8083E', '0x2745e10 558', '    1.000 558 SAMELEN nonreloc_diffs=0 raw=490 <app::Referrals as serde_core::ser::Serialize>::serialize 17h23e592f7a85b3a0bE', '', '$ callers in #115 (direct e8/e9 scan of .text)', '0x24a5b60 10 25dd715(25dd560) 25dd77e(25dd560) 260cabe(260ca70) 2739614(2739570) 273967a(2739570) 27396e0(2739570) 273b2aa(273b200) 273b313(273b200) 273b37f(273b200) 2745c56(2745bb0)', '0x259f500 1 2745ecf(2745e10)', '0x2745bb0 1 273ad7c(273ab80)', '0x2745e10 1 273aeca(273ab80)', '', '$ call targets of 0x259f500 (referralStates entry) in #115', ' 259f514:\tcall   26077c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3740c70>', ' 259f680:\tcall   231e050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2a3e0>', ' 259f69f:\tcall   2739570 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x360eec0>', ' 259f6db:\tcall   231e050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2a3e0>', ' 259f6ff:\tcall   231e050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2a3e0>', ' 259f7c0:\tcall   231e050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2a3e0>', ' 259f81a:\tcall   231e050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2a3e0>', ' 259f851:\tcall   231e050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2a3e0>', ' 259f872:\tcall   231e050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2a3e0>', ' 259f896:\tcall   231e050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2a3e0>', '', '$ owners.tsv rows (RE-001-node115-function-owners)', '0x2739570\t0x2739834\t708\t1\tlead\tcomponent:fees\tregistered-claim\tcomponent of the window; its label names no type or path that agrees\tfees\tfees', '0x273ab80\t0x273b1f6\t1654\t0\tlead\tcomponent:fees\tinventory\tonly this inventory lists it\t\tfees', '0x2745bb0\t0x2745e0f\t607\t0\tlead\tcrate:serde_json\tlibrary-location\tLocations of crate:serde_json\t\t', '0x2745e10\t0x274603e\t558\t0\tlead\tcrate:serde_json\tlibrary-location\tLocations of crate:serde_json\t\t', '', '$ field-name strings in #115', "0x4592a8 8 b'required'", "0x459e80 4 b'code'", "0x5f69c1 10 b'nReferrals'", "0x5f69cb 14 b'referralStates'"]
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+EXPECTED_TARGETS_EXACT = [[41180080, 41180687, 2, 'fees pretty JSON serializer of a struct with one field required: Amount'], [41180688, 41181246, 3, 'fees pretty JSON serializer of a struct with fields code, nReferrals, referralStates']]
+
+def targets_exact_mismatch(value):
+    return None if value == EXPECTED_TARGETS_EXACT else 'targets.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+    if targets_exact_mismatch(__import__('json').loads((_packet / 'targets.json').read_text())):
+        raise SystemExit('targets.json exact mismatch')
+
 def main():
+    _exact_packet_check()
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--write", action="store_true")
