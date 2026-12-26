@@ -158,6 +158,12 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
             # documented field name, and the walk still reports
             # success.
             _check_store_key(element, "zeroed_0xa88")
+            # The zero mark itself must also survive the callback:
+            # prepare deleting it or overwriting it with False/1
+            # otherwise leaves the element unzeroed (or aliased)
+            # while the walk counts it and reports success.
+            if element.get("zeroed_0xa88") is not True:
+                raise ValueError("zeroed_0xa88 store did not survive prepare")
             # The counter is a dword store: re-validate it
             # after the callback, so a callback mutating it
             # to a bool/float refuses instead of aliasing 1.

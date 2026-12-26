@@ -81,6 +81,13 @@ def element_visit_reset(obj, visit):
     cursor = begin
     while cursor != end:
         visit(cursor)
+        # The 0x00 zero store above must survive each visit: a
+        # callback overwriting it (999, or False aliasing 0)
+        # otherwise leaves field 0 nonzero/unzeroed while the
+        # reset reports success. Refuse before visiting more.
+        _check_exact_offsets(obj)
+        if type(obj[0x00]) is not int or obj[0x00] != 0:
+            raise ValueError("field 0x00 zero store did not survive visit")
         visited.append(cursor)
         cursor = (cursor + STEP) & MASK64
     # The visit callback can respell a field under a hash-equal
