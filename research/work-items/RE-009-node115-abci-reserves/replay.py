@@ -12,6 +12,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ITEMS = Path("research/work-items")
 sys.path[:0] = ["tools", str(ITEMS/"RE-009-node115-abci-checkpoint-execution")]
+from packet_files import compiler_shard  # noqa: E402
 from verify import Target, compare, operands, require, sha
 import unwind_compare_115 as uw
 
@@ -290,8 +291,11 @@ def shard(records):
 
 
 def stable(data):
+    # A single serde_core v0 crate disambiguator varies across build roots.
+    # Keep its name, trait path and all other crates exact. Repeated uses
+    # must agree, including both collect_seq references.
     symbols = {}
-    return re.sub(rb"\.llvm\.[0-9]+|anon\.[0-9a-f]{32}",
+    return re.sub(rb"\.llvm\.[0-9]+|anon\.[0-9a-f]{32}|Cs[0-9A-Za-z]+(?=_10serde_core3ser)",
                   lambda m:symbols.setdefault(m[0], f"@{len(symbols)}".encode()), data)
 
 
@@ -338,6 +342,9 @@ def main():
     ]:
         if args.write:
             path.write_bytes(content)
+        if path == SHARD:
+            require(compiler_shard(path, HERE.name) == json.loads(content), str(path))
+            continue
         expected = path.read_bytes()
         require(stable(expected) == stable(content) if path.name == "census.json" else expected == content,
                 str(path))

@@ -1,5 +1,6 @@
 """Static controls for the RE-009 #3923 BolePool.r writers."""
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import struct
@@ -9,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-009-node115-abci-reserves"
 sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import compiler_shard  # noqa: E402
 from byte_progress import compare
 from elf_index import sections
 
@@ -28,13 +30,29 @@ class BolePoolReserves(unittest.TestCase):
         cls.src = (PACKET / "bodies.bin").read_bytes()
         cls.rows = cls.doc["records"]
 
+    def test_symbol_disambiguator_must_change_consistently(self):
+        spec = importlib.util.spec_from_file_location("reserves_replay", PACKET / "replay.py")
+        replay = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(replay)
+        original = (PACKET / "census.json").read_bytes()
+        old = b"Cs2VRNxYhrUzj_10serde_core3ser"
+        new = b"CsjgepZkwcsTl_10serde_core3ser"
+        self.assertEqual(original.count(old), 4)
+        expected = replay.stable(original)
+        self.assertEqual(replay.stable(original.replace(old, new)), expected)
+        for changed in (original.replace(old, new, 1),
+                        original.replace(b"serde_core", b"serde_fake"),
+                        original.replace(b"collect_seq", b"collect_map"),
+                        original.replace(b"14FallibleWriter", b"14DifferentWrite")):
+            self.assertNotEqual(replay.stable(changed), expected)
+
     def read(self, addr, size):
         sec, = [s for s in self.sections if 0 <= addr - s["address"] <= s["size"] - size]
         pos = sec["offset"] + addr - sec["address"]
         return self.image[pos:pos + size]
 
     def test_windows_and_unwind(self):
-        shard = json.loads((ROOT / "research/byte-windows/abci-reserves.json").read_text())
+        shard = compiler_shard(ROOT / "research/byte-windows/abci-reserves.json", PACKET.name)
         self.assertEqual([w["start"] for w in shard["windows"]], [0x2bbec80, 0x5a0a380])
         self.assertEqual(len(self.src), 797)
         for i, (w, row) in enumerate(zip(shard["windows"], self.rows, strict=True)):

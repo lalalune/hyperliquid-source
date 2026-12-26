@@ -12,6 +12,6 @@ RUSTFLAGS='-Coverflow-checks=yes -Csymbol-mangling-version=v0' cargo +1.95.0 bui
     -p chrono -p rmp -p rmp-serde -p serde --target-dir "$work/rowlib"
 RUSTFLAGS='-Csave-temps -Csymbol-mangling-version=v0' cargo +1.95.0 build -j1 \
     --locked --offline --release --manifest-path \
-    research/work-items/RE-010-node115-l1-shared-hash-byte-matches/harness/Cargo.toml \
+    research/work-items/RE-002-node115-trading-state-encoders/harness/Cargo.toml \
     -p tikv-jemallocator --target-dir "$work/jem"
 python3 -B "$p/replay.py" "$work" "$@"
