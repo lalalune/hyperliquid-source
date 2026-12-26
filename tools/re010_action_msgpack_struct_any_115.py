@@ -389,10 +389,10 @@ def decode(img, va):
             ins.w = 8 if op2 == 0xb6 else 16
             if op2 == 0xb6:
                 low8(rm)
-        elif op2 in (0x10, 0x28) and not rep and opsz is None:
+        elif op2 in (0x10, 0x28) and not rep:  # 66h: movupd / movapd load
             reg, rm = modrm()  # movups load / movaps load (movaps faults unaligned)
             ins.op, ins.a, ins.b = ('xload_a' if op2 == 0x28 else 'xload'), reg, rm
-        elif op2 in (0x11, 0x29) and not rep and opsz is None:
+        elif op2 in (0x11, 0x29) and not rep:  # 66h: movupd / movapd store
             reg, rm = modrm()  # movups / movaps store
             ins.op, ins.a, ins.b = ('xstore_a' if op2 == 0x29 else 'xstore'), rm, reg
         elif 0xc8 <= op2 <= 0xcf and not W:
