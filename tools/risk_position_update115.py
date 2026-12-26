@@ -601,6 +601,15 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
+        if two == 0xF7 and opsize and not rep and not repne:
+            # MASKMOVDQU xmm1, xmm2: masked byte store of xmm1 to the
+            # implicit DS:RDI address, selected by xmm2 mask MSBs. A
+            # memory mask operand is not a valid encoding (bare 0F F7
+            # is the unmodelled MMX MASKMOVQ and stays refused).
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("maskmovdqu memory operand at %#x" % va)
+            return finish("maskmovdqu", ("x", reg), rm, 16)
         if two == 0xBC and not repne:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
@@ -1464,6 +1473,12 @@ class Machine:
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
+        elif op == "maskmovdqu":
+            data = self.xmm[row.a[1]].to_bytes(16, "little")
+            mask = self.xmm[row.b[1]].to_bytes(16, "little")
+            for index in range(16):
+                if mask[index] & 0x80:
+                    self.memory.write(self.regs[RDI] + index, 1, data[index])
         elif op == "tzcnt":
             source = self.get(row.b, row.width)
             count = (source & -source).bit_length() - 1 if source else row.width * 8
