@@ -591,7 +591,7 @@ class Machine:
                 v = self.get(ins.b, size)
                 r = (v & -v).bit_length() - 1 if v else 8 * size
                 self.flags(r, size, v == 0, None)
-                self.pf = None
+                self.sf = self.pf = None  # SF/PF undefined after tzcnt
                 self.put(ins.a, r, size)
             elif mn.startswith('set'):
                 self.put(ins.a, int(self.cond(CC.index(mn[3:]))), 1)
