@@ -299,13 +299,14 @@ def _hash_bytes(data, seed):
         i += 8
     tail = n - i
     if tail:
-        k = 0
-        for j in range(tail):
-            k ^= data[i + j] << (8 * j)
-        k = (k * m) & mask
-        k ^= k >> r
-        k = (k * m) & mask
-        h ^= k
+        # MurmurHash64A tail: the remaining bytes fold into h
+        # little-endian and h is multiplied once; the tail word
+        # itself is not run through the block k-mix. This matches
+        # the sibling models (registry_create_115.hash_bytes,
+        # verified against system libstdc++, stats_write_side_115,
+        # range_tombstone_cache_115).
+        h ^= int.from_bytes(data[i:], "little")
+        h = (h * m) & mask
     h ^= h >> r
     h = (h * m) & mask
     h ^= h >> r
