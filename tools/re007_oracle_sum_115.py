@@ -370,6 +370,35 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x9C == 0x90 and window[pos] & 3 == 3 and window[pos + 1] & 0x7F == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] in (0x66, 0x67) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # VFPCLASS EVEX forms, 128-bit/scalar
+        # (EVEX.128.66.0F3A.W0 66 vfpclassps, W1 66
+        # vfpclasspd, EVEX.LIG.66.0F3A.W0 67
+        # vfpclassss, W1 67 vfpclasssd, imm8).  The
+        # destination is a k mask register in
+        # ModRM.reg (R and R' must be set, so k0-7),
+        # r/m is the FP source and imm8 selects the
+        # classes tested.  Only the unmasked form is
+        # modelled: L'L=00, b=0, aaa=0, z=0, V' set,
+        # vvvv=1111 and pp=66, with X set for a
+        # register r/m so the source stays in
+        # xmm0-15; anything else (ymm/zmm widths,
+        # broadcast, writemask) falls through to
+        # EvidenceError.  A memory source uses the
+        # EVEX compressed disp8 scaled by the memory
+        # size (16 packed, 4 ss, 8 sd), applied below.
+        wide = window[pos + 1] & 0x80
+        op = ("vfpclasspd" if wide else "vfpclassps") if window[pos + 3] == 0x66 else ("vfpclasssd" if wide else "vfpclassss")
+        scale = 16 if window[pos + 3] == 0x66 else 8 if wide else 4
+        rex = ((2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * scale,) + rm[5:]
+        return finish(op, ("k", reg), rm, scale,
+                      target=immediate(1) & 0xFF)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1429,6 +1458,14 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfpclassps", "vfpclasspd", "vfpclassss", "vfpclasssd"):
+            # VFPCLASS writes its per-element class
+            # test result to a k mask register, and
+            # this emulator has no k-mask state at
+            # all, so execution halts instead of
+            # silently pretending success (and never
+            # as a no-op that drops the result).
+            raise Halt("%s at %#x" % (op, row.va))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
