@@ -177,6 +177,18 @@ class RecordVector:
         # Capacity is the vector-triple qword, re-read exactly so a
         # mutated bool/float spelling refuses before anything appends.
         self.capacity = _exact(self.capacity, "capacity")
+        # Capacity is (end-of-storage - begin) / 48 over an
+        # allocation of at most MAX_SIZE records, and end never
+        # passes end-of-storage, so it cannot exceed MAX_SIZE or
+        # sit below the current size. A mutated capacity past
+        # MAX_SIZE took the fast path on a buffer the growth
+        # rule can never publish, and one below size silently
+        # grew past an end already beyond end-of-storage; the
+        # sibling qword vector model (qword_insert_grow_115)
+        # refuses both spellings. Refuse before anything moves.
+        if self.capacity > MAX_SIZE or self.capacity < len(self.items):
+            raise ValueError(
+                "capacity outside [size, MAX_SIZE] for record vector")
         value = Record(key, a, b)
         if len(self.items) < self.capacity:
             self.items.append(value)
