@@ -31,7 +31,7 @@ def sha(raw):
 
 
 def build(rustc, output):
-    version = subprocess.check_output([str(rustc), '-Vv'], text=True)
+    version = subprocess.check_output([str(rustc), '-Vv'], text=True, encoding="utf-8")
     need(version.startswith('rustc 1.94.1 ('), 'pinned compiler required')
     need(not output.exists(), 'output must be new')
     output.mkdir(parents=True)
@@ -51,7 +51,7 @@ def build(rustc, output):
 
     def run(argv, **kw):
         argv = list(map(str, argv)); commands.append(argv)
-        return subprocess.run(argv, capture_output=True, text=True, **kw)
+        return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", **kw)
 
     def compile_library(source, folder, opt):
         folder.mkdir()
