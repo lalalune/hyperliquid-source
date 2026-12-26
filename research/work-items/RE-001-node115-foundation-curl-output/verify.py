@@ -62,7 +62,25 @@ def callers(im,md,refs):
     return list(hits.values())
 
 
+EXPECTED_DRIVER_RS_EXACT = ['use std::hint::black_box;', '#[global_allocator]', 'static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', 'fn main() {', '    black_box(backend::output as *const ());', '}']
+
+def driver_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_DRIVER_RS_EXACT else 'driver.rs'
+
+EXPECTED_BACKEND_RS_EXACT = ['use bound::Temp;', 'use node115_base::curl::Prepared;', '#[inline(never)]', 'pub fn output(prepared: Prepared<Temp>, name: &str) -> anyhow::Result<String> {', '    prepared.output_with(name, bound::read)', '}']
+
+def backend_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BACKEND_RS_EXACT else 'backend.rs'
+
+
 def verify(im,directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if driver_rs_exact_mismatch(open(_exact_dir / 'driver.rs').read().splitlines()):
+        raise AssertionError('driver.rs exact mismatch')
+    if backend_rs_exact_mismatch(open(_exact_dir / 'backend.rs').read().splitlines()):
+        raise AssertionError('backend.rs exact mismatch')
     index,symbols = curl['owned']['release']['inputs'](directory)
     refs = im.relative()
     imports = retry['liner']['imports'](im)
