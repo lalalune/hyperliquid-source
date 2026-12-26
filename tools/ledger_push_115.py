@@ -342,6 +342,16 @@ def decode_one(code, i, va):
             if rm[0] != 'x':
                 raise EvidenceError(f'{va:#x}: pmovmskb memory source')
             return done('pmovmskb', (gpr(reg | rr << 3, 32), rm), 128)
+        if b2 == 0xc4 and mand == 0x66:
+            # PINSRW xmm, r32/m16, imm8: insert the source low word at
+            # lane imm8 & 7; a memory source is 16-bit (unaligned ok),
+            # a register source is read as r32 and masked to 16 bits.
+            reg, rm = modrm(32)
+            if rm[0] == 'm':
+                rm = rm[:6] + (16,)
+            v = imm(1)
+            return done('pinsrw', (('x', reg | rr << 3), rm,
+                                   ('i', v[1] & 7)), 128)
         if b2 == 0xbc and mand == 0xf3:
             reg, rm = modrm(width)
             return done('tzcnt', (gpr(reg | rr << 3, width), rm))
@@ -786,6 +796,12 @@ class Machine:
             bits = 64 if ins.width == 64 else 32
             big = math.isnan(x) or math.isinf(x) or not -(2.0 ** (bits - 1)) <= x < 2.0 ** (bits - 1)
             self.wr(ops[0], 1 << (bits - 1) if big else int(x) & ((1 << bits) - 1))
+        elif op == 'pinsrw':
+            d = bytearray(self.xb(ops[0]))
+            lane = ops[2][1]
+            d[2 * lane:2 * lane + 2] = (self.rd(ops[1]) & 0xffff).to_bytes(2, 'little')
+            self.xmm[ops[0][1]] = [int.from_bytes(d[:8], 'little'),
+                                   int.from_bytes(d[8:], 'little')]
         elif op == 'movd':
             if ops[0][0] == 'x':
                 self.xmm[ops[0][1]] = [self.rd(ops[1]) & 0xffffffff, 0]
