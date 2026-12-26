@@ -19,7 +19,7 @@ class TestNode115StakingGovernanceAndRequirements(unittest.TestCase):
     def test_manifest_and_summary(self) -> None:
         manifest = PKT / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        self.assertEqual(len(lines), 3)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines if line.strip()}, {'README.md', 'records.json', 'verify.py'})
         for ln in lines:
             expected_sha, rel = ln.split("  ", 1)
             actual = hashlib.sha256((PKT / rel).read_bytes()).hexdigest()
