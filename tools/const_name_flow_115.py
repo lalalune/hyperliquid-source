@@ -2674,7 +2674,7 @@ def write_outputs(folder, files):
     folder = pathlib.Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (folder / name).write_text(text)
+        (folder / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 ROWS_EVERY = dict(plain=5, serde=10, trim=36, missing=3, endcheck=4, quoted=4, static=3)
