@@ -556,7 +556,7 @@ def gate_census(data):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = int(m.group(1), 16), m.group(2).strip(" \t\r\n")
         mm = re.search(r'0x([0-9a-f]+)\(%rbx\)', ins)
         if not mm:
             continue
@@ -599,7 +599,7 @@ def norm_stream(data, role):
         m = re.match(r'^\s*[0-9a-f]+:\t(.*)$', ln)
         if not m:
             continue
-        ins = m.group(1).split('#')[0].strip()
+        ins = m.group(1).split('#')[0].strip(" \t\r\n")
         ins = re.sub(r'0x[0-9a-f]+', 'X', ins)
         ins = re.sub(r'\b[0-9a-f]{5,}\b', 'X', ins)
         ins = re.sub(r'\s+', ' ', ins)
