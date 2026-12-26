@@ -26,6 +26,46 @@ KEYS={0x64b6818:b'node_metadata',0x649dbf8:b'node_artifact_2'}
 BINDINGS={0x64df720:0x167fa70,0x64df6e8:0x141e3a0,0x64df4a0:0x635de30,0x64df9f0:0x5c87d50,0x64e0918:0x64f06c0}
 
 
+def _exact_packet_path(value, name="output"):
+    """Return value as an exact packet directory Path or refuse it.
+
+    generate() used to take its packet directory on trust: the
+    Path(...) coercion shape accepts any os.PathLike (whose
+    __fspath__ can point anywhere), a tab/newline-bearing string and
+    a '..' escape string, and the direct-mkdir shape honours a Path
+    subclass with a redirected mkdir and writes into tab-bearing or
+    '..' paths -- the evidence packet lands at a fabricated location
+    as if it were the packet directory.  Only a concrete pathlib
+    Path with clean parts is accepted here, returned unchanged so
+    well-formed packets are written byte-for-byte as before;
+    anything else is refused with ValueError before any read, mkdir
+    or write.
+    """
+    kind = type(value)
+    if kind.__module__ != "pathlib" or kind.__name__ not in (
+            "PosixPath", "WindowsPath"):
+        raise ValueError(
+            "exact packet path refuses %s %s: %r (generate requires a "
+            "concrete pathlib Path, not a string, bytes, bool/int or "
+            "a PathLike/Path subclass that can redirect the packet)"
+            % (name, kind.__name__, value))
+    parts = value.parts
+    if not parts:
+        raise ValueError(
+            "exact packet path refuses empty %s: %r" % (name, value))
+    for part in parts:
+        if part == "..":
+            raise ValueError(
+                "exact packet path refuses '..' escape in %s: %r"
+                % (name, value))
+        for ch in part:
+            code = ord(ch)
+            if code < 0x20 or code == 0x7F or 0xD800 <= code <= 0xDFFF:
+                raise ValueError(
+                    "exact packet path refuses control/surrogate "
+                    "character U+%04X in %s: %r" % (code, name, value))
+    return value
+
 def read(data,va,n):
     # A bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
@@ -167,6 +207,7 @@ def _refuse_output_alias(binary, output, names):
 
 
 def generate(binary,output):
+    output = _exact_packet_path(output, 'output')
     _refuse_output_alias(binary, output, ('frames.txt', 'records.json'))
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
