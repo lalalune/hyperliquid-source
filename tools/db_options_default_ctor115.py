@@ -807,7 +807,7 @@ def write_cases():
             ["defaults", "host_id", "throw", "bindings"]):
         rng = random.Random(115000 + gi)
         all_rows.extend(_gen_group(rng, group, 600))
-    with open(CASES, "w") as fh:
+    with open(CASES, "w", encoding="utf-8") as fh:
         fh.write("group\tcase_id\tinputs_json\texpected_json\n")
         for group, case_id, inputs, expected in all_rows:
             fh.write("%s\t%s\t%s\t%s\n" % (
