@@ -1,0 +1,9 @@
+$ python3 verify.py --build DIR --write --controls   (cargo output omitted)
+both edits: 3 of 3 targets accepted by literals; key edit alone: 0 of 3
+build equals records.json and bodies.bin
+{"recorded_operands": 87, "checked_operands": 9, "by_literals": 3, "functions": 3, "bytes": 4329, "raw_equal": 3965}
+0x2541380 1443 bytes, 32 fields, 11 called symbols, 1 identified by a body
+0x461d2a0 1443 bytes, 32 fields, 11 called symbols, 1 identified by a body
+0x5028680 1443 bytes, 32 fields, 11 called symbols, 1 identified by a body
+controls rejected: 9 of 9 (callee swapped for _RNvNtCsgEmfK2I1SDS_4core9panicking16pan...)
+exit 0
