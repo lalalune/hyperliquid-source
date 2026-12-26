@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Reproduce selected node 115 raw-transaction forwarding observations from ELF bytes."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -626,7 +633,7 @@ def tsv(path, headings, rows):
 
 
 def within_pinned(site, length):
-    return any(start <= site and site + length <= start + len(bytes.fromhex(raw))
+    return any(start <= site and site + length <= start + len(strict_fromhex(raw))
                for _, start, raw in PINNED_WINDOWS)
 
 
@@ -680,7 +687,7 @@ def generate(data, out):
     extents = selected_extents(image)
     window_rows = []
     for name, va, encoded in PINNED_WINDOWS:
-        expected = bytes.fromhex(encoded)
+        expected = strict_fromhex(encoded)
         verify_pin(image, va, expected)
         fde = owner_for(extents, va, len(expected))
         _, offset = image.resolve(va, len(expected), 4)
