@@ -395,6 +395,13 @@ def decode_one(code, i, va):
         if b2 in (0xb6, 0xb7):
             reg, rm = modrm(8 if b2 == 0xb6 else 16)
             return done('movzx', (gpr(reg | rr << 3, width), rm))
+        if b2 in (0xc0, 0xc1):
+            # XADD r/m, r (0F C0 byte / 0F C1 word-dword-qword): the
+            # destination gets the sum, the source register gets the
+            # old destination value, flags as for ADD.
+            bits = 8 if b2 == 0xc0 else width
+            reg, rm = modrm(bits)
+            return done('xadd', (rm, gpr(reg | rr << 3, bits)), bits)
         if 0xc8 <= b2 <= 0xcf:
             # BSWAP r32/r64 (0F C8+rd, REX.B extends rd): reverse the
             # operand bytes; the 32-bit form zero-extends. 66h without
@@ -899,6 +906,15 @@ class Machine:
             elif op == 'bswap':
                 a = self.rd(ops[0])
                 self.wr(ops[0], int.from_bytes(a.to_bytes(ins.width // 8, 'little'), 'big'))
+            elif op == 'xadd':
+                a, b = self.rd(ops[0]), self.rd(ops[1])
+                mask = (1 << ins.width) - 1
+                res = (a + b) & mask
+                self.cf = a + b > mask
+                self.of = bool((~(a ^ b) & (a ^ res)) >> (ins.width - 1) & 1)
+                self.nz(res, ins.width)
+                self.wr(ops[1], a)
+                self.wr(ops[0], res)
             elif op == 'xchg':
                 a, b = self.rd(ops[0]), self.rd(ops[1])
                 self.wr(ops[0], b)
