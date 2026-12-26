@@ -582,6 +582,18 @@ def decode(read, va):
             if opsize:
                 return finish("cvtpd2ps", ("x", reg), rm, 16)
             return finish("cvtps2pd", ("x", reg), rm, 8)
+        if two == 0xE6 and (opsize, rep, repne).count(True) == 1:
+            # SSE2 packed double <-> packed int32 conversions:
+            # 66 0F E6 CVTTPD2DQ (truncate), F2 0F E6 CVTPD2DQ
+            # (round to nearest even, the MXCSR default this model
+            # assumes throughout) read xmm/m128 and zero bits
+            # 127:64; F3 0F E6 CVTDQ2PD reads the low two int32
+            # lanes (xmm low half or m64). Bare 0F E6 is invalid.
+            reg, rm = modrm(True)
+            if rep:
+                return finish("cvtdq2pd", ("x", reg), rm, 8)
+            return finish("cvttpd2dq" if opsize else "cvtpd2dq",
+                          ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1624,7 +1636,8 @@ class Machine:
             else:
                 src = self.vector(row.b)
                 self.xmm[row.a[1]] = sum(sqrt_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane) for lane in range(4))
-        elif op in ("cvtss2sd", "cvtsd2ss", "cvtpd2ps", "cvtps2pd"):
+        elif op in ("cvtss2sd", "cvtsd2ss", "cvtpd2ps", "cvtps2pd",
+                    "cvttpd2dq", "cvtpd2dq", "cvtdq2pd"):
             # Precision conversions: scalar forms change only the low
             # lane and preserve the rest of the destination; cvtpd2ps
             # zeroes bits 127:64. NaN payloads are carried across and
@@ -1648,9 +1661,36 @@ class Machine:
             elif op == "cvtpd2ps":
                 src = self.vector(row.b)
                 self.xmm[row.a[1]] = narrow(src & MASK[8]) | narrow(src >> 64) << 32
-            else:
+            elif op == "cvtps2pd":
                 src = self.low(row.b)
                 self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
+            elif op == "cvtdq2pd":
+                src = self.low(row.b)
+                lanes = []
+                for shift in (0, 32):
+                    lane = (src >> shift) & MASK[4]
+                    if lane & 0x80000000:
+                        lane -= 1 << 32
+                    lanes.append(to_bits(float(lane)))
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+            else:
+                # cvttpd2dq truncates, cvtpd2dq rounds to nearest
+                # even; NaN, infinities and out-of-range lanes give
+                # the integer indefinite value 0x80000000 and bits
+                # 127:64 of the destination are zeroed (SDM).
+                src = self.vector(row.b)
+                lanes = []
+                for shift in (0, 64):
+                    value = to_float((src >> shift) & MASK[8])
+                    if value != value or value in (math.inf, -math.inf):
+                        lanes.append(0x80000000)
+                        continue
+                    whole = (math.trunc(value) if op == "cvttpd2dq"
+                             else round(value))
+                    lanes.append(whole & MASK[4]
+                                 if -0x80000000 <= whole <= 0x7FFFFFFF
+                                 else 0x80000000)
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 32
         elif op == "cmpeqsd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             self.set_low(row.a[1], MASK[8] if left == right else 0)
