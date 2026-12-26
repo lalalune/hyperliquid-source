@@ -17,6 +17,18 @@ sys.path.insert(0, "tools")
 from byte_progress import compare
 from elf_index import sections
 
+EXPECTED_OFFLINE_LOG_EXACT = ['node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 95 600 48', 'start bytes swap_offsets cgu1_raw cgu2_raw cgu1_outside cgu2_outside field_offsets', '0x246e590 849 67,270,500 807 825 807 825 51,694,785,828,835,841', '0x246fde0 845 67,270,500 803 821 803 821 51,690,781,824,831,837', '0x2470760 849 67,270,500 808 826 807 825 51,694,785,828,835,841', '0x2470e10 849 67,270,500 807 825 807 825 51,694,785,828,835,841', '0x2471a30 849 67,270,500 807 825 807 825 51,694,785,828,835,841', '0x24726c0 845 67,270,500 803 821 803 821 51,690,781,824,831,837', '0x2473980 829 67,270,484 787 805 787 805 51,674,765,808,815,821', '0x2474870 845 67,270,500 803 821 803 821 51,690,781,824,831,837', '0x2474d20 845 67,270,500 803 821 803 821 51,690,781,824,831,837', '0x2476790 845 67,270,500 803 821 803 821 51,690,781,824,831,837', '0x2477960 845 67,270,500 803 821 803 821 51,690,781,824,831,837', 'CGU 1 f6dafbdf6d22ab386b3d416f58f7e527f88b6cbbf5f72fb9b571773b2416517e bytes raw outside equal_outside fields 9295 8834 9031 8833 264', 'CGU 2 45de4b72704597da0a52afa08c9b77743b54ad645803e337a026bee090618182 bytes raw outside equal_outside fields 9295 9032 9031 9031 264', 'Controls: 11 previous mismatches, 11 changed opcodes, 66 changed field bytes']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 extract = runpy.run_path(str(here.parents[1] / "build.py"))["obj_functions"]
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
