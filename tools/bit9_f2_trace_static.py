@@ -133,7 +133,7 @@ def sections(data):
     names_typ = raw[names_index][1]
     names_off = raw[names_index][4]
     names_size = raw[names_index][5]
-    if names_typ == 8 or names_off + names_size > len(data):
+    if names_typ != 3 or names_off + names_size > len(data):
         raise ValueError("Invalid ELF section name table")
     names_end = names_off + names_size
     result = []
@@ -153,6 +153,8 @@ def sections(data):
 
 def va_to_offset(secs, va, length=1):
     """File offset of a VA through its section (never a fixed delta)."""
+    if length < 0:
+        raise ValueError("negative VA range length")
     for sec in secs:
         if sec["type"] == 8 or sec["size"] == 0:
             continue
@@ -934,6 +936,8 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
     Returns {"call": [sites], "jmp": [sites]} with hex strings.
     """
     text_sec = next(s for s in secs if s["name"] == ".text")
+    if text_sec["type"] != 1:
+        raise ValueError(".text section is not SHT_PROGBITS")
     blob = data[text_sec["offset"]:text_sec["offset"] + text_sec["size"]]
     base = text_sec["address"]
     raw = {"call": [], "jmp": []}
