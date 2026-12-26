@@ -370,32 +370,27 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x0F and pos < len(window) and window[pos] in (0x78, 0x79) and not rep and opsize != repne:
-        # SSE4a EXTRQ/INSERTQ (AMD APM vol. 4): EXTRQ is 66 0F 78 /0 ib ib
-        # (length, index; dest in r/m) or 66 0F 79 /r (length/index in
-        # SRC bits 5:0/13:8); INSERTQ is F2 0F 78 /r ib ib or F2 0F 79 /r
-        # (length/index in SRC bits 69:64/77:72).  Register operands only;
-        # cc carries the immediate length (-1 for the register form) and
-        # target the immediate index.  No-prefix 0F 78/79 (VMREAD/VMWRITE)
-        # stay undecodable.
-        two = window[pos]
+    if (byte == 0x0F and window[pos] in (0x78, 0x79)
+            and ((opsize and not rep and not repne)
+                 or (repne and not opsize and not rep))):
+        # AMD SSE4a EXTRQ (66 0F 78 /0 ib ib, 66 0F 79 /r) and
+        # INSERTQ (F2 0F 78 /r ib ib, F2 0F 79 /r).  Register
+        # operands only; immediates are length then index.
+        imm_form = window[pos] == 0x78
         pos += 1
         reg, rm = modrm(True)
         if rm[0] != "x":
             raise EvidenceError("extrq/insertq memory operand at %#x" % va)
-        if opsize:
-            if two == 0x78:
-                if reg & 7:
-                    raise EvidenceError("extrq /0 form at %#x" % va)
-                length = immediate(1) & 0xFF
-                return finish("extrq", rm, None, 16, cc=length,
-                              target=immediate(1) & 0xFF)
-            return finish("extrq", ("x", reg), rm, 16, cc=-1)
-        if two == 0x78:
-            length = immediate(1) & 0xFF
-            return finish("insertq", ("x", reg), rm, 16, cc=length,
-                          target=immediate(1) & 0xFF)
-        return finish("insertq", ("x", reg), rm, 16, cc=-1)
+        if imm_form:
+            cc = window[pos] | (window[pos + 1] << 8)
+            pos += 2
+            if opsize:
+                if reg:
+                    raise EvidenceError("extrq reserved reg field at %#x" % va)
+                return finish("extrq", rm, None, 8, cc=cc)
+            return finish("insertq", ("x", reg), rm, 8, cc=cc)
+        return finish("extrq" if opsize else "insertq",
+                      ("x", reg), rm, 8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1481,38 +1476,33 @@ class Machine:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
         elif op in ("extrq", "insertq"):
-            # SSE4a bit-field extract/insert on the low quadword
-            # (AMD APM vol. 4).  Only the low six bits of length
-            # and index are used; a length of 0 means 64.  EXTRQ
-            # zero-extends the extracted field; INSERTQ replaces
-            # the destination field with the low length bits of
-            # SRC, leaving other low-quadword bits unchanged.
-            # The high quadword is undefined in the APM; it is
-            # zeroed here, matching Zen behaviour.
-            dest = self.xmm[row.a[1]] & MASK[8]
-            if op == "extrq":
-                if row.cc is not None and row.cc >= 0:
-                    length, index = row.cc, row.target
-                else:
-                    spec = self.xmm[row.b[1]]
-                    length, index = spec & 0x3F, (spec >> 8) & 0x3F
-                length = (length & 0x3F) or 64
-                index &= 0x3F
-                ones = MASK[8] if length == 64 else (1 << length) - 1
-                self.xmm[row.a[1]] = (dest >> index) & ones
+            # AMD SSE4a bit-field extract/insert on the low
+            # quadword.  Length and index use only their low
+            # 6 bits; a length of 0 means 64.  Immediate forms
+            # carry them in row.cc (length low byte, index
+            # high byte); register EXTRQ reads them from the
+            # source low quadword, register INSERTQ from the
+            # destination low quadword before it is modified.
+            dest = self.xmm[row.a[1]]
+            if row.cc is not None:
+                length, index = row.cc & 0xFF, row.cc >> 8
+            elif op == "extrq":
+                control = self.xmm[row.b[1]] & MASK[8]
+                length, index = control & 0xFF, (control >> 8) & 0xFF
             else:
-                source = self.xmm[row.b[1]]
-                if row.cc is not None and row.cc >= 0:
-                    length, index = row.cc, row.target
-                else:
-                    length = (source >> 64) & 0x3F
-                    index = (source >> 72) & 0x3F
-                length = (length & 0x3F) or 64
-                index &= 0x3F
-                ones = MASK[8] if length == 64 else (1 << length) - 1
-                mask = (ones << index) & MASK[8]
-                self.xmm[row.a[1]] = ((dest & ~mask)
-                                      | (((source & MASK[8]) & ones) << index) & mask)
+                length, index = dest & 0xFF, (dest >> 8) & 0xFF
+            length &= 63
+            if length == 0:
+                length = 64
+            index &= 63
+            field = MASK[8] if length == 64 else (1 << length) - 1
+            if op == "extrq":
+                self.xmm[row.a[1]] = ((dest & MASK[8]) >> index) & field
+            else:
+                src = self.xmm[row.b[1]] & MASK[8]
+                low = ((dest & MASK[8] & ~(field << index))
+                       | ((src & field) << index)) & MASK[8]
+                self.xmm[row.a[1]] = (dest & ~MASK[8]) | low
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
