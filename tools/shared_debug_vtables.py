@@ -830,7 +830,7 @@ def generate() -> dict:
     packet = PACKET
     packet.mkdir(parents=True, exist_ok=True)
     (packet / "records.json").write_text(
-        json.dumps(records, indent=2, sort_keys=True) + "\n")
+        json.dumps(records, indent=2, sort_keys=True, allow_nan=False) + "\n")
     (packet / "frames.txt").write_text(frames(records))
     for role, (start, size) in sorted(
             export_bodies(data, records).items()):
