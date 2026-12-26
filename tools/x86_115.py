@@ -559,6 +559,13 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0xF6 and bool(rep) != bool(opsize) and not repne:
+                # ADOX (F3 0F 38 F6, CF chain) / ADCX (66 0F 38 F6, OF
+                # chain): 32-bit, or 64-bit with REX.W; the 66 is the
+                # mandatory ADCX prefix, never a 16-bit operand size.
+                reg, rm = modrm()
+                return finish("adox" if rep else "adcx", ("r", reg), rm,
+                              8 if wide else 4)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1027,6 +1034,15 @@ class Machine:
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
+        elif op in ("adox", "adcx"):
+            # Only the chain flag is read and written; every other flag
+            # (including the other chain's) is preserved.
+            flag = "cf" if op == "adox" else "of"
+            self.require_flags((flag,))
+            total = self.get(row.a, width) + self.get(row.b, width) + int(getattr(self, flag))
+            self.put(row.a, width, total)
+            setattr(self, flag, total > MASK[width])
+            self.unsupported_flags.discard(flag)
         elif op in ("and", "or", "xor", "test"):
             left, right = self.get(row.a, width), self.get(row.b, width)
             result = left & right if op in ("and", "test") else left | right if op == "or" else left ^ right
