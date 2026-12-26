@@ -1,4 +1,50 @@
 """Node115 newline request/state protocol; only newly compiled own code is interpreted."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 from pathlib import Path
 import copy,gzip,hashlib,importlib.util,itertools,json,struct,subprocess,sys
 import evm_amount_scale as engine
@@ -99,7 +145,7 @@ def short_projection(image,data,initial,actions):
   pos=data.find(bytes([scan]),start);end=pos+1 if pos>=0 else len(data)
   if state!=skip:
    if call(1,literal,length):return [failure,state,len(events),*events]
-  state=int(data[end-1]==owned)
+  state=strict_int(data[end-1]==owned)
   if call(0,start,end-start):return [failure,state,len(events),*events]
   start=end
  return [0,state,len(events),*events]
@@ -116,10 +162,10 @@ def native_record(data):
   old=native.partition(image,(NATIVE_PACKET/'observed'/(name+'.gnu.txt')).read_text(encoding='utf8'),start,end)
   require([(i.address,bytes(i.bytes)) for i in ins]==[(a,b) for a,b,_ in old],'Fresh Capstone/retained GNU raw partition differs')
   record=retained['ranges'][name];require(hashlib.sha256(body).hexdigest()==record['bodySha256'],'Retained native body differs')
-  require(fs[0]['fde']==image.named['.eh_frame'][3]+int(record['fde']['sectionOffset'],16),'Actual FDE/retained coordinates differ')
-  require(fs[0]['cie']==image.named['.eh_frame'][3]+int(record['fde']['cie']['sectionOffset'],16),'Actual CIE/retained coordinates differ')
+  require(fs[0]['fde']==image.named['.eh_frame'][3]+strict_int(record['fde']['sectionOffset'], 16),'Actual FDE/retained coordinates differ')
+  require(fs[0]['cie']==image.named['.eh_frame'][3]+strict_int(record['fde']['cie']['sectionOffset'], 16),'Actual CIE/retained coordinates differ')
   for which in ('fde','cie'):
-   f=record['fde'] if which=='fde' else record['fde']['cie'];off=int(f['fileOffset'],16);raw=bytes.fromhex(f['raw']);require(data[off:off+len(raw)]==raw,'Retained raw frame/CIE differs')
+   f=record['fde'] if which=='fde' else record['fde']['cie'];off=strict_int(f['fileOffset'], 16);raw=bytes.fromhex(f['raw']);require(data[off:off+len(raw)]==raw,'Retained raw frame/CIE differs')
   if name=='adapter115':require(native.bind(image,old)==record['bindings'],'Retained complete native operand binding differs')
   owners.append(dict(role=name,start=hex(start),end=hex(end),bytes=len(body),instructions=len(ins),sha256=hashlib.sha256(body).hexdigest(),frames=record['fde'],export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins]))
  return dict(target_sha256=SHA256,owners=owners,bindings=retained['ranges']['adapter115']['bindings'],retained_reference_source_base=retained['sourceBase'],scope='630B helper request/state protocol under immutable nonaliasing input, protected storage and normally returning preserving callbacks;390B parent context only. No original Rust type/ABI, physical callback identity/vtable, rendered output, arbitrary aliases, unwind/concurrency or whole-node closure. Empty safe API still requires a valid flag reference, stricter than original empty B mapping requirement.')
@@ -130,7 +176,7 @@ def reference(data,initial,actions,alignment):
  for call,flag in zip(calls,flags):
   if call=='indent':result.append([1,0x20202020,4,flag])
   else:
-   _,start,end=call.split(':');result.append([0,int(start),int(end)-int(start),flag])
+   _,start,end=call.split(':');result.append([0,strict_int(start),strict_int(end)-strict_int(start),flag])
  return result
 
 def corpus():
@@ -151,7 +197,7 @@ def corpus():
   data=bytearray(b'a'*case['length'])
   for i in case['lf']:data[i]=10
   for i in case.get('high',[]):data[i]=0x80 if i%2 else 0xff
-  index=max([case['fail_at'] if case['fail_at'] is not None else -1,*map(int,case.get('mutations',{}))]);actions=[(int(i==case['fail_at']),int(str(i) in case.get('mutations',{})),case.get('mutations',{}).get(str(i),0)) for i in range(index+1)]
+  index=max([case['fail_at'] if case['fail_at'] is not None else -1,*map(int,case.get('mutations',{}))]);actions=[(strict_int(i==case['fail_at']),strict_int(str(i) in case.get('mutations',{})),case.get('mutations',{}).get(str(i),0)) for i in range(index+1)]
   for alignment in vectors['alignments']:
    trace=oracle.abstract_trace(bytes(data),case['initial'],case['fail_at'],alignment,case.get('mutations',{}));require(trace[:3]==(case['calls'],case['final'],case['return']),'Existing frozen trace changed')
    if 'entry_flags' in case:require(trace[3]==case['entry_flags'],'Existing frozen entry flags changed')
