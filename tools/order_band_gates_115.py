@@ -432,6 +432,16 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
+        if two == 0xE7 and opsize and not rep and not repne:
+            # MOVNTDQ m128, xmm: non-temporal 128-bit store, the
+            # streaming sibling of the MOVDQA store (66 0F 7F) modelled
+            # as movx below.  Memory destination only (register form
+            # is #UD); bare 0F E7 is MOVNTQ and F2/F3 forms stay
+            # undecodable.  Like movx, no alignment fault is modelled.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntdq register operand at %#x" % va)
+            return finish("movntdq", rm, ("x", reg), 16)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
@@ -952,7 +962,7 @@ class Machine:
                     else:
                         self.of = False
             self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
-        elif op == "movx":
+        elif op in ("movx", "movntdq"):
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":
