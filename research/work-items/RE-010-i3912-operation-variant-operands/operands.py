@@ -203,6 +203,8 @@ def collect(folder):
 def check(show=print):
     image, doc, body = engine.Image(), load(), registered()
     need(doc["target_sha256"] == engine.SHA256, "another target")
+    wanted = (HERE / "windows.txt").read_text().split()
+    need(len(wanted) == 139 and set(doc["windows"]) == set(wanted), "captured windows are not the 139 of windows.txt")
     for a, row in doc["windows"].items():
         need(body[int(a, 16)] == row[3], a + ": captured from another body than the registered one")
     lines, count = judged(image, doc)
