@@ -372,6 +372,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0x9C, 0x9D):
+        # PUSHF/POPF (Intel SDM Vol. 2): push/pop RFLAGS, 16-bit with 66.
+        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1056,6 +1059,22 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "pushf":
+            flags = (int(self.cf) | 1 << 1 | int(self.pf) << 2
+                     | int(getattr(self, "af", False)) << 4 | int(self.zf) << 6
+                     | int(self.sf) << 7 | int(getattr(self, "if_", True)) << 9
+                     | int(getattr(self, "df", False)) << 10 | int(self.of) << 11)
+            self.push(flags, width)
+        elif op == "popf":
+            flags = self.pop(width)
+            self.cf = bool(flags & 1)
+            self.pf = bool(flags & 4)
+            self.af = bool(flags & 0x10)
+            self.zf = bool(flags & 0x40)
+            self.sf = bool(flags & 0x80)
+            self.if_ = bool(flags & 0x200)
+            self.df = bool(flags & 0x400)
+            self.of = bool(flags & 0x800)
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
