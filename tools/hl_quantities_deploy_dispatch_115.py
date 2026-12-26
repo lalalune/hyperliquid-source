@@ -383,6 +383,26 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] in (0x00, 0x01) and not opsize and not rep and not repne:
+        two = window[pos]
+        kind = (window[pos + 1] >> 3) & 7
+        if two == 0x00 and kind > 5:
+            raise EvidenceError("unsupported group 6 opcode at %#x" % va)
+        pos += 1
+        reg, rm = modrm()
+        if two == 0x01:
+            name = ("sgdt", "sidt", "lgdt", "lidt", "smsw", "lmsw",
+                    "invlpg", "invlpg")[kind]
+            if kind == 6:
+                raise EvidenceError("unsupported group 7 opcode at %#x" % va)
+        else:
+            name = ("sldt", "str", "lldt", "ltr", "verr", "verw")[kind]
+        return finish(name, rm, None, width)
+    if byte == 0x0F and window[pos] in (0x02, 0x03) and not opsize and not rep and not repne:
+        two = window[pos]
+        pos += 1
+        reg, rm = modrm()
+        return finish("lar" if two == 0x02 else "lsl", ("r", reg), rm, width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1068,6 +1088,9 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("sgdt", "sidt", "lgdt", "lidt", "smsw", "lmsw", "invlpg",
+                    "sldt", "str", "lldt", "ltr", "verr", "verw", "lar", "lsl"):
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
