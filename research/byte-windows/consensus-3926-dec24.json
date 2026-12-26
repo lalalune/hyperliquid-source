@@ -1163,55 +1163,93 @@
       "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
       "component": "consensus",
       "end": 81787257,
-      "evidence": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/records.json",
+      "evidence": "research/work-items/RE-001-i3929-late-windows-relocations-final/comparison.json",
       "id": "node115-c3926-execution-publisher-snapshot-4dfe6d0",
       "label": "Execution state publisher with its snapshot inlined (0x4dfe6d0)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
       "source": {
-        "body_sha256": "cdcce50c129a3037b9b29f058d2132c73b77bdaf9e0fad848250b47ae775a642",
-        "encoding": "hex",
+        "path": "research/work-items/RE-001-i3929-late-windows-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 34859,
         "length": 4777,
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/rebuilt.hex"
+        "body_sha256": "a1f1c9176b1b7ce655cb6b60027056894dfa0ffd68114b619273450c19132ec7"
       },
       "source_kind": "first-party clean-room rebuild",
       "start": 81782480,
       "target": "node115",
-      "target_body_sha256": "a1f1c9176b1b7ce655cb6b60027056894dfa0ffd68114b619273450c19132ec7"
+      "target_body_sha256": "a1f1c9176b1b7ce655cb6b60027056894dfa0ffd68114b619273450c19132ec7",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 81787257,
+        "evidence": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/records.json",
+        "id": "node115-c3926-execution-publisher-snapshot-4dfe6d0",
+        "label": "Execution state publisher with its snapshot inlined (0x4dfe6d0)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "cdcce50c129a3037b9b29f058d2132c73b77bdaf9e0fad848250b47ae775a642",
+          "encoding": "hex",
+          "length": 4777,
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-execution-publisher-snapshot/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 81782480,
+        "target": "node115",
+        "target_body_sha256": "a1f1c9176b1b7ce655cb6b60027056894dfa0ffd68114b619273450c19132ec7"
+      }
     },
     {
       "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
       "component": "consensus",
       "end": 45067806,
-      "evidence": "research/work-items/RE-008-node115-c3926-accept-loop/records.json",
+      "evidence": "research/work-items/RE-001-i3929-late-windows-relocations-final/comparison.json",
       "id": "node115-c3926-accept-loop-2afa140",
       "label": "Consensus server accept loop (0x2afa140)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-accept-loop/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
       "source": {
-        "body_sha256": "b4ad2d7a04083c77d0bfeade8828ecb4182007cb5f178c3e33e366474f95c225",
-        "encoding": "hex",
+        "path": "research/work-items/RE-001-i3929-late-windows-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 15558,
         "length": 3294,
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-accept-loop/rebuilt.hex"
+        "body_sha256": "99352c3d52f948cabd423d931d466256d7919e3f9d6d55950c83b0a3b5863b90"
       },
       "source_kind": "first-party clean-room rebuild",
       "start": 45064512,
       "target": "node115",
-      "target_body_sha256": "99352c3d52f948cabd423d931d466256d7919e3f9d6d55950c83b0a3b5863b90"
+      "target_body_sha256": "99352c3d52f948cabd423d931d466256d7919e3f9d6d55950c83b0a3b5863b90",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "consensus",
+        "end": 45067806,
+        "evidence": "research/work-items/RE-008-node115-c3926-accept-loop/records.json",
+        "id": "node115-c3926-accept-loop-2afa140",
+        "label": "Consensus server accept loop (0x2afa140)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-accept-loop/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "b4ad2d7a04083c77d0bfeade8828ecb4182007cb5f178c3e33e366474f95c225",
+          "encoding": "hex",
+          "length": 3294,
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-accept-loop/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 45064512,
+        "target": "node115",
+        "target_body_sha256": "99352c3d52f948cabd423d931d466256d7919e3f9d6d55950c83b0a3b5863b90"
+      }
     }
   ]
 }
