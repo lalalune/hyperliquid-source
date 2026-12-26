@@ -542,6 +542,12 @@ class Machine:
         return res
 
     def cond(self, code, va):
+        # A flag an earlier form left undefined is poisoned to None;
+        # reading it must fail, not fall back to a stale boolean.
+        for flag, codes in (("cf", (2, 3, 6, 7)), ("zf", (4, 5, 6, 7, 14, 15)),
+                            ("sf", (8, 9, 12, 13, 14, 15)), ("pf", (10, 11))):
+            if code in codes and getattr(self, flag, None) is None:
+                fail(f"condition reads undefined {flag.upper()} at {va:#x}")
         if code in (0, 1):
             if getattr(self, "of", None) is None:
                 fail(f"overflow flag read without a defining mul at {va:#x}")
@@ -819,6 +825,9 @@ class Machine:
             idx = (f["imm"] if op == 0x0FBA else self.reg(f["reg"], size, f)) % size
             a = self.get(f["rm"], size, f, va)
             self.cf = bool(a >> idx & 1)
+            # BT/BTS/BTR/BTC define only CF; OF/SF/ZF/PF are undefined,
+            # so poison them instead of leaving stale values readable.
+            self.of = self.sf = self.zf = self.pf = None
             if kind == 5:
                 self.put(f["rm"], size, a | (1 << idx), f, va)
             elif kind == 6:
