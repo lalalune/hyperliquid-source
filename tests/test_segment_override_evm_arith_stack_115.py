@@ -56,7 +56,7 @@ class SegmentOverrideTest(unittest.TestCase):
                 for hx in ("3e660febc1", "26660febc1", "36660febc1", "663e0febc1"):
                     self.assertEqual(r[hx], ["OK", "0xfeb", "5", hx, "-", "-"])
                 for hx in ("268b00", "3e8b00"):
-                    self.assertEqual(r[hx], ["OK", "0x8b", "3", hx])
+                    self.assertEqual(r[hx], ["OK", "0x8b", "3", hx, "-", "-"])
                 # The mandatory-prefix guard still fires behind an override.
                 self.assertEqual(r["3ef20febc1"][0], "ERR")
                 self.assertEqual(r["f20febc1"][0], "ERR")
