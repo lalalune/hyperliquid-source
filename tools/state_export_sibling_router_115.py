@@ -727,7 +727,7 @@ def run_all(out_dir=None, probe_step=11):
     per = {}
     controls = []
     chain = {b: hashlib.sha256() for b in "ABC"}
-    rows = open(out_dir / "cases.tsv", "w") if out_dir else None
+    rows = open(out_dir / "cases.tsv", "w", encoding="utf-8", newline="\n") if out_dir else None
     if rows:
         rows.write("body\tindex\tpath_hex\tname_hex\tctag\ttag\tscenario\tparent_rc\twrite_rc\tret\tcalls\tdigest\n")
     for body in "ABC":
@@ -776,14 +776,14 @@ def main(argv):
     image, total, bad, per, controls, rows, chain = run_all(out)
     rows.close()
     detected = [c for c in controls if c[2]]
-    with open(out / "controls.tsv", "w") as f:
+    with open(out / "controls.tsv", "w", encoding="utf-8", newline="\n") as f:
         f.write("body\tcontrol\tdetected\n")
         for body, name, det in controls:
             f.write("%s\t%s\t%d\n" % (body, name, int(det)))
     names = [{"index": i, "address": hex(a), "length": n,
               "bytes_hex": bytes(image.data[image.file_offset(a):image.file_offset(a) + n]).hex()}
              for i, (a, n) in enumerate(UNIT_NAMES)]
-    (out / "unit_names.json").write_text(json.dumps(names, indent=1) + "\n")
+    (out / "unit_names.json").write_text(json.dumps(names, indent=1) + "\n", encoding="utf-8", newline="\n")
     cover = {}
     for body in "ABC":
         t = BODIES[body]
@@ -796,9 +796,9 @@ def main(argv):
     summary = {"binary_sha256": SHA, "coverage": cover, "cases": total, "case_digest_chain_sha256": chain, "listed_cases": "every second case index is listed in cases.tsv", "mismatches": bad, "per_body": per,
                "controls_attempted": len(controls), "controls_detected": len(detected),
                "controls_undetected": [c[:2] for c in controls if not c[2]]}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": total, "negative_controls": len(controls),
-                                                  "negative_detected": len(detected)}, indent=1) + "\n")
+                                                  "negative_detected": len(detected)}, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(summary))
     return 0 if bad == 0 else 1
 
