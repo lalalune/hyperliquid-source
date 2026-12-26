@@ -22,10 +22,10 @@ def verify(data=None):
     data = TARGET.read_bytes() if data is None else data
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node #115 digest mismatch')
-    record = json.loads((PACKET / 'records.json').read_text())
+    record = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
     if record['target_sha256'] != SHA:
         raise ValueError('Record target changed')
-    body = bytes.fromhex((PACKET / 'body.hex').read_text())
+    body = bytes.fromhex((PACKET / 'body.hex').read_text(encoding="utf-8"))
     if len(body) != 69 or hashlib.sha256(body).hexdigest() != record['body_sha256']:
         raise ValueError('Body reference changed')
     _, fdes = eh_frame_records(data)
@@ -61,7 +61,7 @@ def build(output):
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
     rustc = subprocess.check_output(['rustup', 'which', '--toolchain', '1.95.0', 'rustc'], text=True).strip()
-    original = (SOURCE / 'lib.rs').read_text()
+    original = (SOURCE / 'lib.rs').read_text(encoding="utf-8")
     variants = [('original', original),
                 ('full-width-one', original.replace('tag as u32 == 1', 'tag == 1')),
                 ('wrapping-subtraction', original.replace('left.saturating_sub(right)', 'left.wrapping_sub(right)'))]
@@ -74,13 +74,13 @@ def build(output):
         source = source.replace('../../research/work-items/RE-001-node115-tagged-count/vectors.tsv',
                                 str(PACKET / 'vectors.tsv'))
         path = output / f'{name}.rs'
-        path.write_text(source)
+        path.write_text(source, encoding="utf-8", newline="\n")
         for opt in (('0', '3') if name == 'original' else ('3',)):
             executable = output / f'{name}-o{opt}'
             subprocess.run([rustc, '--edition=2021', '--test', '-D', 'warnings', '-C',
                             f'opt-level={opt}', str(path), '-o', str(executable)], check=True)
             result = subprocess.run([str(executable)], capture_output=True, text=True)
-            (output / f'{name}-o{opt}.log').write_text(result.stdout + result.stderr)
+            (output / f'{name}-o{opt}.log').write_text(result.stdout + result.stderr, encoding="utf-8", newline="\n")
             if name == 'original':
                 if result.returncode:
                     raise ValueError('Compiled Rust differs from frozen instruction-derived vectors')
@@ -94,7 +94,7 @@ def build(output):
               'rust_source_sha256': hashlib.sha256((SOURCE / 'lib.rs').read_bytes()).hexdigest(),
               'compiler': subprocess.check_output([rustc, '-vV'], text=True),
               'runs': runs, 'compiled_controls': controls, 'captured_node_executed': False}
-    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8", newline="\n")
     return report
 
 
