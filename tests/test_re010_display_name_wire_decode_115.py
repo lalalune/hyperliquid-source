@@ -41,6 +41,7 @@ class DisplayNameWireDecodeTests(unittest.TestCase):
             self.assertEqual(names, sorted(p.name for p in b.iterdir()))
             for name in names:
                 self.assertEqual((a / name).read_bytes(), (b / name).read_bytes())
+            self.assertEqual({line.split('  ', 1)[1] for line in (a / 'MANIFEST.sha256').read_text().splitlines() if line.strip()}, {p.name for p in a.iterdir() if p.is_file()} - {'MANIFEST.sha256'})
             for line in (a / 'MANIFEST.sha256').read_text().splitlines():
                 digest, name = line.split('  ', 1)
                 self.assertEqual(hashlib.sha256((a / name).read_bytes()).hexdigest(), digest)
