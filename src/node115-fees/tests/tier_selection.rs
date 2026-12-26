@@ -87,6 +87,36 @@ fn accounts_double_spot_then_add_perps_and_sub_accounts() {
 }
 
 #[test]
+fn vip_selection_scans_from_the_end_even_for_unsorted_stored_rows() {
+    // Exercise the selector, independently of admission of a new schedule.
+    let rows = [
+        VipRow {
+            ntl_cutoff: 200_000,
+            staking_keep_frac_for_referrer: 0.9,
+            ..vip()[0]
+        },
+        VipRow {
+            ntl_cutoff: 100_000,
+            rates: [0.0003, 0.00006, 0.0005, 0.0002],
+            staking_keep_frac_for_referrer: 0.5,
+        },
+    ];
+    let mut sink = RecordingOverflowSink::default();
+    let state = select_state(
+        &tables(&rows, &[], &[]),
+        (8, 7),
+        0,
+        0.0,
+        &FeeState::default_for(BASE),
+        &mut sink,
+    )
+    .unwrap();
+    assert_eq!(state.rates, rows[1].rates);
+    assert_eq!(state.factor, 0.5);
+    assert!(sink.events.is_empty());
+}
+
+#[test]
 fn vip_floor_division_reaches_the_taker_and_maker_debits() {
     let vip = vip();
     let t = tables(&vip, &[], &[]);

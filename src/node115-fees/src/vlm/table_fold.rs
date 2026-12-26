@@ -34,6 +34,40 @@ impl<const N: usize> VolumeMap<'_, N> {
     }
 }
 
+impl VolumeMap<'_, 48> {
+    /// Resolve DEX +0x3c0 for the HIP-3 table branch of 0x44896f0.
+    /// Empty and single-row tables bypass the index. For larger tables
+    /// 0x3ed2910 compares the full asset at row +0x28 after a tag hit.
+    ///
+    /// # Panics
+    /// Truncated storage, invalid masks, out-of-bounds candidates or a
+    /// probe cycle without an empty marker indicate a corrupt snapshot.
+    pub fn fill_scale(&self, asset: u64) -> crate::credit::FillScaleSource {
+        let rows = &self.rows[..word(self.header, 16)];
+        let matches = |i: usize| rows[i][40..] == asset.to_le_bytes();
+        let index = match rows.len() {
+            0 => None,
+            1 => matches(0).then_some(0),
+            _ => {
+                let count = word(self.header, 32).checked_add(1).unwrap();
+                let (slots, controls) = self.index_storage.split_at(count.checked_mul(8).unwrap());
+                let hash = VolumeHash::from_table(self.header).asset(asset);
+                super::probe_index(
+                    hash,
+                    controls,
+                    count,
+                    |i| word(slots, slots.len() - (i + 1) * 8),
+                    matches,
+                )
+            }
+        };
+        crate::credit::FillScaleSource::Hip3Table(index.map(|i| {
+            let row = &rows[i];
+            (f64::from_le_bytes(row[..8].try_into().unwrap()), row[8])
+        }))
+    }
+}
+
 /// Seeded single-user fold at 0x561dba0. Perp maps are in DEX order
 /// (+0x60 within each 0x510 record), followed by spot at state +0x3f0.
 /// Invalid lengths, masks and out-of-range candidates panic.

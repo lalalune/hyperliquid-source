@@ -62,6 +62,28 @@ fn fee_credit_distribution_matches_node115_worked_examples() {
 }
 
 #[test]
+fn secondary_share_above_one_is_checked_again_after_truncation() {
+    // 0x3c1ae50 accepts 1.005. Only the truncated payout must fit the balance.
+    for (total, recipient) in [(100, addr(3)), (1_000, addr(2))] {
+        let mut ledger = FeeLedger::default();
+        let mut sink = RecordingOverflowSink::default();
+        let row = SecondarySplitRow {
+            numerator: 100_500,
+            recipient: addr(3),
+        };
+        let record = FeeDistributionRecord {
+            secondary: Some((vec![row], total, addr(2))),
+            ..Default::default()
+        };
+        ledger.distribute(addr(0), 5, &record, &mut sink);
+        assert!(sink.events.is_empty());
+        assert_eq!(ledger.secondary_credits, [((recipient, 5), total)].into());
+        assert_eq!(ledger.primary_cells.len(), 2);
+        assert_eq!(ledger.primary_cells[&(recipient, 5)].credit, total);
+    }
+}
+
+#[test]
 fn fee_credit_borrow_hooks_and_zero_semantics_match_node115() {
     // Worked example 2: gross=0, rebate=1, protocol=1 -> two separate borrow hooks.
     let mut ledger = FeeLedger::default();

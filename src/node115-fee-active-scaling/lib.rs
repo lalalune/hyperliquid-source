@@ -1320,7 +1320,8 @@ impl VolumeTable<'_> {
         Err(TableStop::Layout)
     }
 
-    // 0x3ee1d10 takes the in-place arm at equality. Deleted marks
+    // 0x3ee1cce adds the pending insertion before 0x3ee1d10 compares
+    // items + 1 with half the capacity. Equality stays in place. Deleted marks
     // now mean pending work. An exchange leaves the source pending.
     fn reserve_one(&mut self) -> Result<(), TableStop> {
         let n = self.buckets.len();
