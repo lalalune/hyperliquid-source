@@ -14,7 +14,25 @@ def binding_check(im):
    c.require(a not in seen,'duplicate binding');seen[a]=(i,t)
  for a,t in c.BINDINGS.items():c.require(seen.get(a)==(8,t),'changed binding: '+hex(a))
 
+EXPECTED_QUALIFICATION_EXACT = {'captured_code_executed_or_emulated': False, 'exported_bytes': 2361, 'exported_instructions': 453, 'full_fdes': 1, 'identity_controls_rejected': 2, 'import_writer_mutations_rejected': ['bcmp'], 'instruction_corruptions_rejected': ['admission_and_tls', 'initialization', 'scan_setup', 'candidate_key'], 'relocation_addend_corruptions_rejected': ['0x64e0510', '0x64e09a8'], 'retained_records_equal': True, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'}
+
+def qualification_exact_mismatch(value):
+    return None if value == EXPECTED_QUALIFICATION_EXACT else 'qualification.json'
+
+EXPECTED_TOOLS_EXACT = {'capstone': '5.0.7', 'llvm-objdump': 'LLVM version 23.1.4', 'objdump': 'GNU objdump (GNU Binutils) 2.45', 'python': '3.14.5', 'readelf': 'GNU readelf (GNU Binutils) 2.45'}
+
+def tools_exact_mismatch(value):
+    return None if value == EXPECTED_TOOLS_EXACT else 'tools.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if qualification_exact_mismatch(__import__('json').loads((_packet / 'qualification.json').read_text())):
+        raise SystemExit('qualification.json exact mismatch')
+    if tools_exact_mismatch(__import__('json').loads((_packet / 'tools.json').read_text())):
+        raise SystemExit('tools.json exact mismatch')
+
 def verify():
+ _exact_packet_check()
  raw=c.TARGET.read_bytes();im=c.Image(raw);record,exports=c.collect(raw,True)
  for name,text in exports.items():c.require(text==(c.PACKET/name).read_text(),'native export differs '+name)
  c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
