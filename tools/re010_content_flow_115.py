@@ -36,6 +36,52 @@ This tool:
 4. proves that wrong reconstructions, corrupted images and out-of-range inputs are
    rejected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -882,23 +928,23 @@ class Machine:
     def setf(self, w, res, a=None, b=None, kind='logic'):
         m = (1 << w) - 1
         r = res & m
-        self.flags['z'] = int(r == 0)
+        self.flags['z'] = strict_int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
-        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
+        self.flags['p'] = strict_int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
-            self.flags['c'] = int(a < b)
-            self.flags['o'] = int(sx(a, w) - sx(b, w) != sx(r, w))
+            self.flags['c'] = strict_int(a < b)
+            self.flags['o'] = strict_int(sx(a, w) - sx(b, w) != sx(r, w))
         elif kind == 'add':
-            self.flags['c'] = int(a + b > m)
-            self.flags['o'] = int(sx(a, w) + sx(b, w) != sx(r, w))
+            self.flags['c'] = strict_int(a + b > m)
+            self.flags['o'] = strict_int(sx(a, w) + sx(b, w) != sx(r, w))
         return r
 
     def cond(self, cc):
         f = self.flags
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
-             int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
+             strict_int(f['s'] != f['o']), strict_int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
             raise Fault('parity flag not modelled')
         return bool(v) ^ bool(cc & 1)
@@ -1047,7 +1093,7 @@ def err_fields(tag, **extra):
     if type(tag) is not int:
         raise ValueError('err_fields requires exact int tag')
     f = {0: (8, 1), 8: (1, tag)}
-    f.update({int(k[1:], 16): v for k, v in extra.items()})
+    f.update({strict_int(k[1:], 16): v for k, v in extra.items()})
     return f
 
 
@@ -1601,7 +1647,7 @@ def generate(out_dir, data=None, rows_every=None):
             fn = fns[caller]
             site = fn.site_of(fn.start + off)
             tsv['call_graph'].append('%d\t%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s' % (
-                si, caller, hx(off), role, callee, hx(tgt), int(site is not None),
+                si, caller, hx(off), role, callee, hx(tgt), strict_int(site is not None),
                 hx(site[0] - fn.start) if site and site[0] else '-', site[1] if site else '-'))
     every = rows_every or 8
     for si, fns in enumerate(sets):
@@ -1629,7 +1675,7 @@ def generate(out_dir, data=None, rows_every=None):
             if i.op == 'j':
                 e = ('T' if (i.va, True) in edges else '') + ('N' if (i.va, False) in edges else '')
             tsv['coverage'].append('%s\t%s\t%s\t%d\t%d\t%s' % (kind, hx(i.va - fn.start), i.op, i.size,
-                                                               int(i.va in hit), e or '-'))
+                                                               strict_int(i.va in hit), e or '-'))
     # negative controls: wrong models, corrupted images, out-of-range inputs
     allc = list(cases(0))
     sample = [c for j, c in enumerate(allc) if j % 4 == 0] + allc[-2:]   # + the two clamp-overflow cases
@@ -1655,7 +1701,7 @@ def generate(out_dir, data=None, rows_every=None):
     for name, ok in range_controls(img, sets, prim, eofs_of[0]):
         controls.append(('range', name, ok))
     for kind, name, ok in controls:
-        tsv['mutants'].append('%s\t%s\t%d' % (kind, name, int(ok)))
+        tsv['mutants'].append('%s\t%s\t%d' % (kind, name, strict_int(ok)))
     for name, rows in tsv.items():
         (out / f'{name}.tsv').write_text('\n'.join(rows) + '\n')
     cov = {kind: (sum(1 for i in fn.insns if i.va in hit), len(fn.insns))
