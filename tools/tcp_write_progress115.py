@@ -233,10 +233,10 @@ def verify(rustc,output):
         rows=list(Cs(CS_ARCH_X86,CS_MODE_64).disasm(raw,va));require(sum(i.size for i in rows)==len(raw),'Incomplete original export')
         raw_frames={kind:dict(va=hex(f[kind]),bytes_hex=image.read(f[kind],int.from_bytes(image.read(f[kind],4),'little')+4).hex()) for kind in ('fde','cie')}
         owners.append(dict(frames=raw_frames,start=hex(va),end=hex(f['end']),fde=hex(f['fde']),cie=hex(f['cie']),bytes=len(raw),instructions=len(rows),sha256=hashlib.sha256(raw).hexdigest()))
-        (output/(hex(va)+'.capstone.txt')).write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in rows)+'\n',encoding='utf8')
+        (output/(hex(va)+'.capstone.txt')).write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in rows)+'\n',encoding='utf8', newline="\n")
     result=dict(target_sha256=SHA256,native=record,owners=owners,cases=count,mismatches=0,source_sha256={name:hashlib.sha256((CRATE/name).read_bytes()).hexdigest() for name in ['Cargo.toml','Cargo.lock','src/lib.rs']},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),flags=flags,own_body_sha256=hashlib.sha256(body).hexdigest(),own_body_bytes=len(body),own_instruction_count=len(ins),repeated_objects_equal=True,compiled_source_controls=controls,native_operand_controls=counterexamples,captured_binary_executed=False,target_code_identity_measured=False,limits='Conditional single raw-helper transition and separate wrapping charge only. Unknown helper readiness/retry/CAS, scheduling, cancellation, error transformation, alias preservation, full future ABI and network delivery. Synthetic probe layout is not native ABI. Shared owner is contextual, not whole-function implementation credit.')
-    (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
-    (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins)+'\n',encoding='utf8')
+    (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8', newline="\n")
+    (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in ins)+'\n',encoding='utf8', newline="\n")
     return result
 
 if __name__=='__main__':
