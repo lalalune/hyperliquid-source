@@ -91,7 +91,10 @@ def fixed(data, va, expect):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    secs = [s for s in sections(data) if s['name'] == '.text']
+    if len(secs) != 1:
+        raise ValueError('expected exactly one .text section')
+    sec = secs[0]
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
