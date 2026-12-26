@@ -377,6 +377,78 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 0 and window[pos + 1] == 0x5a:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvtps2pd", ("x", reg), rm, 8)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0x5a:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtps2pd", ("x", reg), rm, 8)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0x5a:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvtpd2ps", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x5a:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtpd2ps", ("x", reg), rm, 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0x5b:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvtps2dq", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x5b:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtps2dq", ("x", reg), rm, 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 2 and window[pos + 1] == 0x5b:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvttps2dq", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 2 and window[pos + 2] == 0x5b:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvttps2dq", ("x", reg), rm, 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 3 and window[pos + 1] == 0xe6:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvtpd2dq", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 3 and window[pos + 2] == 0xe6:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtpd2dq", ("x", reg), rm, 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xe6:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcvttpd2dq", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xe6:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvttpd2dq", ("x", reg), rm, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1524,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtps2pd", "vcvtpd2ps", "vcvtps2dq", "vcvttps2dq", "vcvtpd2dq", "vcvttpd2dq"):
+            # AVX 128-bit packed conversions (VEX.128 0F 5A/5B/E6):
+            # vcvtps2pd widens the low two singles to doubles,
+            # vcvtpd2ps narrows two doubles to singles in the low
+            # half (upper zeroed), vcvtps2dq/vcvttps2dq convert four
+            # singles to signed dwords and vcvtpd2dq/vcvttpd2dq two
+            # doubles to signed dwords in the low half (upper
+            # zeroed); the non-tt forms round to nearest even, the
+            # tt forms truncate, and NaN/infinity/out-of-range give
+            # the indefinite integer 0x80000000 (Intel SDM). NaN
+            # payloads are carried across precision changes and
+            # signalling NaNs quieted, as in the legacy forms.
+            def widen(bits):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return ((bits >> 31) << 63) | (0x7FF << 52) | ((bits & ((1 << 23) - 1)) << 29) | (1 << 51)
+                return to_bits(struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0])
+            def narrow(bits):
+                if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                    return ((bits >> 63) << 31) | (0xFF << 23) | ((bits >> 29) & ((1 << 23) - 1)) | (1 << 22)
+                try:
+                    return struct.unpack("<I", struct.pack("<f", to_float(bits)))[0]
+                except OverflowError:
+                    return 0xFF800000 if bits >> 63 else 0x7F800000
+            def to_int(value, trunc):
+                if value != value or value in (float("inf"), float("-inf")):
+                    return 0x80000000
+                result = int(value) if trunc else round(value)
+                if result > 0x7FFFFFFF or result < -0x80000000:
+                    return 0x80000000
+                return result & MASK[4]
+            if op == "vcvtps2pd":
+                src = self.low(row.b)
+                self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
+            elif op == "vcvtpd2ps":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = narrow(src & MASK[8]) | narrow(src >> 64) << 32
+            elif op in ("vcvtps2dq", "vcvttps2dq"):
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    to_int(struct.unpack("<f", struct.pack("<I", (src >> (32 * i)) & MASK[4]))[0],
+                           op == "vcvttps2dq") << (32 * i) for i in range(4))
+            else:  # vcvtpd2dq / vcvttpd2dq
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = (to_int(to_float(src & MASK[8]), op == "vcvttpd2dq")
+                                      | to_int(to_float(src >> 64), op == "vcvttpd2dq") << 32)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
