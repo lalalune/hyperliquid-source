@@ -150,6 +150,8 @@ def decode(code, base, va):
         return v
 
     def done(op, **kw):
+        if lock and not (op in ("add","adc","and","or","sbb","sub","xor","inc","dec","neg","not","xchg","xadd","cmpxchg","cmpxchg8b","bts","btr","btc") and kw.get('a') and kw['a'][0]=='m'):
+            raise EvidenceError('lock prefix on a non-lockable instruction at %#x' % va)
         row = Insn(va, pos, op, lock=lock, **kw)
         row.raw = bytes(window[:pos])
         return row
