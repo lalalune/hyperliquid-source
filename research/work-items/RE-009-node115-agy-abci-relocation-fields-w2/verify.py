@@ -1,4 +1,4 @@
-"""RE-009 node #115: audited relocation-field placement wave-2 for 47 first-party abci windows.
+"""RE-009 node #115: audited relocation-field placement wave-2 for 22 first-party abci windows.
 
 Pure Python stdlib (no pyelftools, capstone, or numpy). Parses artifacts/node/115/hl-node
 as static data only; never executes the binary.
