@@ -337,6 +337,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x38 and window[pos + 1] == 0x2B:
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("packusdw", ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -914,6 +918,17 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "packusdw":
+
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            _lanes = []
+            for _v in (self.xmm[row.a[1]], source):
+                for _i in range(4):
+                    _x = (_v >> (32 * _i)) & 0xFFFFFFFF
+                    if _x >> 31:
+                        _x -= 1 << 32
+                    _lanes.append(min(0xFFFF, max(0, _x)))
+            self.xmm[row.a[1]] = sum(_x << (16 * _i) for _i, _x in enumerate(_lanes))
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
