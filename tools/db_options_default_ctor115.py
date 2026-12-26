@@ -1031,7 +1031,7 @@ def _reparse_image(data, secs):
         m = re.search(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t(.*)$", line)
         if not m:
             continue
-        insn = m.group(1).strip()
+        insn = m.group(1).strip(" \t\r\n")
         mm = re.match(r"movdqa\s+(-?0x[0-9a-f]+)\(%rip\),%xmm1", insn)
         if mm:
             addr = int(mm.group(1), 16)
