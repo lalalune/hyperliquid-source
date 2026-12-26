@@ -17,6 +17,18 @@ if not __debug__:
 sys.path.insert(0, "tools")
 from fde_extents import parse_cie
 
+EXPECTED_DECISIONS_EXACT = ['start_va\tend_va\tbytes\trole\tprior_rule\tcomponent\tdependency\tproposed_component\twindow_id', '0x2011090\t0x2012283\t4595\tdecoder\tregistered-symbol\tfoundation\tvendored-crates\taction-wire\tnode115-deps-wave-content-2011090', '0x20baff0\t0x20bbd61\t3441\tdecoder\tregistered-symbol\tfoundation\tvendored-crates\taction-wire\tnode115-deps-wave-content-20baff0', '0x288a550\t0x288a652\t258\tvisit_bytes\tregistered-claim\tbridge\t-\taction-wire\tnode115-fp-serde3-bridge-288a550', '0x288a660\t0x288a770\t272\tvisit_bytes\tregistered-claim\tbridge\t-\taction-wire\tnode115-fp-serde2-bridge-288a660', '0x292dd50\t0x292dd69\t25\texpecting\ttype-unsettled\tbridge\t-\taction-wire\tnode115-fp-w3-exp-166-struct-voteethdepositaction-292dd50', '0x39efd10\t0x39f0f03\t4595\tdecoder\tregistered-symbol\tfoundation\tvendored-crates\taction-wire\tnode115-deps-wave-content-39efd10', '0x3a85fe0\t0x3a86d51\t3441\tdecoder\tregistered-symbol\tfoundation\tvendored-crates\taction-wire\tnode115-deps-wave-content-3a85fe0', '0x4692c80\t0x4692c99\t25\texpecting\ttype-unsettled\tbridge\t-\taction-wire\tnode115-fp-w3-exp-166-struct-voteethdepositaction-4692c80', '0x46953d0\t0x46954d2\t258\tvisit_bytes\tregistered-claim\tbridge\t-\taction-wire\tnode115-fp-serde3-bridge-46953d0', '0x46954e0\t0x46955f0\t272\tvisit_bytes\tregistered-claim\tbridge\t-\taction-wire\tnode115-fp-serde2-bridge-46954e0', '0x572ce20\t0x572e013\t4595\tdecoder\tregistered-symbol\tfoundation\tvendored-crates\taction-wire\tnode115-deps-wave-content-572ce20', '0x58d9a00\t0x58d9b10\t272\tvisit_bytes\tregistered-claim\tbridge\t-\taction-wire\tnode115-fp-serde2-bridge-58d9a00', '0x5942670\t0x5942689\t25\texpecting\ttype-unsettled\tbridge\t-\taction-wire\tnode115-fp-w3-exp-166-struct-voteethdepositaction-5942670']
+
+def decisions_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_DECISIONS_EXACT else 'decisions.tsv'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if decisions_exact_mismatch(open(_exact_dir / 'decisions.tsv').read().splitlines()):
+    raise AssertionError('decisions.tsv exact mismatch')
+
+
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 with open("artifacts/node/115/hl-node", "rb") as f:
     elf = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
