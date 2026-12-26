@@ -370,35 +370,69 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and 0x30 <= window[pos + 3] <= 0x35 and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
-        # AVX512F/BW truncating down-convert, 128-bit source
-        # (EVEX.128.66.0F38 30 vpmovwb, 31 vpmovdb,
-        # 32 vpmovqb, 33 vpmovdw, 34 vpmovqw, 35 vpmovqd;
-        # W=0, EVEX.vvvv=1111): the ModRM reg field is the
-        # xmm source (row.b) and the r/m operand is the
-        # destination (row.a), an xmm register or a memory
-        # store of 8/4/2/8/4/8 bytes respectively.  Only
-        # the unmasked form is modelled: L'L=00, b=0,
-        # aaa=0 (no writemask), z=0, and R'/V' set (with X
-        # set for a register r/m) so every vector register
-        # stays in xmm0-15; anything else falls through to
-        # EvidenceError.  A memory destination uses the
-        # EVEX compressed disp8 scaled by the stored size,
-        # applied below.
-        op = ("vpmovwb", "vpmovdb", "vpmovqb", "vpmovdw",
-              "vpmovqw", "vpmovqd")[window[pos + 3] - 0x30]
-        rex = ((4 if not window[pos] & 0x80 else 0)
-               | (2 if not window[pos] & 0x40 else 0)
-               | (1 if not window[pos] & 0x20 else 0))
-        mod = window[pos + 4] >> 6
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and 0x30 <= window[pos + 3] <= 0x35:
+        # AVX512F/VL truncating down-convert, 128-bit
+        # unmasked (EVEX.128.F3.0F38.W0 30 vpmovwb,
+        # 31 vpmovdb, 32 vpmovqb, 33 vpmovdw,
+        # 34 vpmovqw, 35 vpmovqd): source xmm in ModRM
+        # reg (EVEX.R/R'), dest in r/m (xmm or memory
+        # of 8/4/2/8/4/8 bytes respectively).  Only
+        # aaa=0, z=0, b=0, L'L=00 (P2 exactly 0x08),
+        # vvvv=1111 and W=0 (P1 exactly 0x7E) accepted;
+        # registers above xmm15 raise EvidenceError.
+        # Disp8 scaled by dest size.
+        op = {0x30: "vpmovwb", 0x31: "vpmovdb",
+              0x32: "vpmovqb", 0x33: "vpmovdw",
+              0x34: "vpmovqw", 0x35: "vpmovqd"}[window[pos + 3]]
+        disp_scale = {0x30: 8, 0x31: 4, 0x32: 2,
+                      0x33: 8, 0x34: 4, 0x35: 8}[window[pos + 3]]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
         pos += 4
-        reg, rm = modrm(True)
-        if mod == 1 and rm[0] == "m":
-            scale = {"vpmovwb": 8, "vpmovdb": 4, "vpmovqb": 2,
-                     "vpmovdw": 8, "vpmovqw": 4,
-                     "vpmovqd": 8}[op]
-            rm = rm[:4] + (rm[4] * scale,) + rm[5:]
-        return finish(op, rm, ("x", reg), 16)
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        src = reg | evex_r | evex_rr
+        if src > 15:
+            raise EvidenceError("vpmov trunc register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpmov trunc register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, operand, ("x", src), disp_scale)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1484,33 +1518,27 @@ class Machine:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
         elif op in ("vpmovwb", "vpmovdb", "vpmovqb", "vpmovdw", "vpmovqw", "vpmovqd"):
-            # AVX512F/BW truncating down-convert, 128-bit
-            # source (EVEX.128.66.0F38 30-35): each source
-            # element in the xmm register row.b is truncated
-            # to its low byte/word/dword (vpmovwb 8 words to
-            # 8 bytes, vpmovdb 4 dwords to 4 bytes, vpmovqb
-            # 2 qwords to 2 bytes, vpmovdw 4 dwords to
-            # 4 words, vpmovqw 2 qwords to 2 words, vpmovqd
-            # 2 qwords to 2 dwords), packed in order.  A
-            # register destination row.a receives the packed
-            # result zero-extended to 128 bits; a memory
-            # destination stores only the packed bytes.
+            # AVX512F/VL truncating down-convert,
+            # 128-bit unmasked (EVEX.128.F3.0F38.W0
+            # 30-35): each source element truncated to
+            # its low bits; dest xmm upper bits zeroed,
+            # memory dest written at dest size only
+            # (wb/dw/qd 8, db/qw 4, qb 2 bytes).
+            # Native-verified vectors in the test.
             src_bytes, dst_bytes, count = {
                 "vpmovwb": (2, 1, 8), "vpmovdb": (4, 1, 4),
                 "vpmovqb": (8, 1, 2), "vpmovdw": (4, 2, 4),
-                "vpmovqw": (8, 2, 2),
-                "vpmovqd": (8, 4, 2)}[op]
+                "vpmovqw": (8, 2, 2), "vpmovqd": (8, 4, 2)}[op]
             source = self.xmm[row.b[1]]
-            mask = (1 << (dst_bytes * 8)) - 1
-            value = 0
+            result = 0
             for lane in range(count):
-                value |= ((source >> (lane * src_bytes * 8))
-                          & mask) << (lane * dst_bytes * 8)
+                elem = (source >> (8 * src_bytes * lane)) & ((1 << (8 * dst_bytes)) - 1)
+                result |= elem << (8 * dst_bytes * lane)
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = value
+                self.xmm[row.a[1]] = result
             else:
                 self.memory.write(self.address(row.a),
-                                  dst_bytes * count, value)
+                                  dst_bytes * count, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
