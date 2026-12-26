@@ -10,16 +10,37 @@ pub trait OrderRelations {
     fn find_order_mut(&mut self, user: &UserAddress, oid: u64) -> Option<&mut OrderRecord>;
 }
 
-/// Mutual peer link matching `#115` `0x58e4300` / `0x58e48e0`:
-/// - Finds `first_oid` for `user`; if present sets `peer_oid = Some(second_oid)`.
-/// - Regardless of whether `first_oid` was found, finds `second_oid` for `user`;
-///   if present sets `peer_oid = Some(first_oid)`.
+/// Mutual peer link for `#115` `0x58e4300` / `0x58e48e0`, made atomic:
+/// both orders must already exist for `user` and be distinct, otherwise
+/// nothing changes. Writing a one-way pointer at an absent OID would let
+/// an unrelated order later reusing that OID be treated as this order's
+/// peer, and relinking must clear a previous peer's backlink or the old
+/// peer would still act on an order now paired with someone else. This
+/// mirrors the atomic `TriggerBook::link_oco_peers` contract.
 pub fn link_peers(
     store: &mut impl OrderRelations,
     user: &UserAddress,
     first_oid: u64,
     second_oid: u64,
 ) {
+    if first_oid == second_oid {
+        return;
+    }
+    let Some(first_old_peer) = store.find_order_mut(user, first_oid).map(|o| o.peer_oid) else {
+        return;
+    };
+    let Some(second_old_peer) = store.find_order_mut(user, second_oid).map(|o| o.peer_oid) else {
+        return;
+    };
+    for old_peer in [first_old_peer, second_old_peer].into_iter().flatten() {
+        if old_peer != first_oid
+            && old_peer != second_oid
+            && let Some(old) = store.find_order_mut(user, old_peer)
+            && matches!(old.peer_oid, Some(peer) if peer == first_oid || peer == second_oid)
+        {
+            old.peer_oid = None;
+        }
+    }
     if let Some(first) = store.find_order_mut(user, first_oid) {
         first.peer_oid = Some(second_oid);
     }
