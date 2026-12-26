@@ -79,7 +79,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,897 of 5,913 | 9,233 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **98%** | 388 of 389 | 500 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,515 of 6,555 | 4,948 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,515 of 6,554 | 4,940 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 854 of 862 | 1,570 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 272 of 276 | 429 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,031 of 1,048 | 1,201 KB |
@@ -104,8 +104,13 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 
 ### Foundation on Linux node #115
 
-[Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**. The
-[BugAlertAck JSON reader](research/work-items/RE-001-i3906-bug-alert-reader/)
+[Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**.
+The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
+has 5,247 functions. After placement, 5,234 match #115 and 13 still lack
+comparisons (54,889 bytes). This list includes dependency functions and
+differs from the first-party registry total above.
+
+The [BugAlertAck JSON reader](research/work-items/RE-001-i3906-bug-alert-reader/)
 matches all 2,643 code bytes after placement. Its compiler source paths
 still differ. The [relocation comparison](research/work-items/RE-001-i3906-listed-relocations/)
 accounts for all 24,861 bytes in four first-party and 17 dependency functions
@@ -114,7 +119,9 @@ add 24,753 placed code bytes and six jump tables with 274 checked entries.
 
 The [diagnostic probe](research/work-items/RE-001-i3906-foundation-diagnostics/)
 adds 125 disjoint data windows. Of [101 unwind comparisons](research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/),
-99 match exactly and two differ in padding. [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
+99 match exactly and two differ in padding. Across the full list, 459
+unwind records still lack a verdict and 308 referenced data addresses
+lack a registered comparison. [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
 pending full function ownership, code, data, callee and unwind comparisons
 and independent review.
 
