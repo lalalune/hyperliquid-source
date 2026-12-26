@@ -173,5 +173,36 @@ class MemoryGuard(unittest.TestCase):
                 mem.w64(m.ARENA_BASE, value)
 
 
+class ShlFlagTests(unittest.TestCase):
+    def run_code(self, code):
+        insns = m.decode_body(code, m.BODY_START, m.BODY_START + len(code))
+        fx = m.Fixture([], b'', 0)
+        return m.run_body(insns, fx, {})['out']
+
+    def test_shl_count_is_masked(self):
+        # mov ecx, 1; shl rcx, 65 (count masks to 1); mov [rdi], rcx; ret
+        code = bytes.fromhex('b901000000' '48c1e141' '48890f' 'c3')
+        out = self.run_code(code)
+        self.assertEqual(int.from_bytes(out[:8], 'little'), 2)
+
+    def test_shl_count1_of_taken(self):
+        # mov ecx, 0x40000000; shl ecx, 1 (OF = 1); jo +7;
+        # mov ecx, 0; jmp +5; mov ecx, 1; mov [rdi], rcx; ret
+        code = bytes.fromhex('b900000040' 'c1e101' '0f8007000000'
+                             'b900000000' 'eb05' 'b901000000' '48890f' 'c3')
+        out = self.run_code(code)
+        self.assertEqual(int.from_bytes(out[:8], 'little'), 1)
+
+    def test_shl_masked_zero_preserves_cf(self):
+        # mov ecx, 0x80000000; shl rcx, 1 (CF = 0 for 64-bit, result
+        # 0x100000000); shl rcx, 64 (masked 0, CF preserved = 0);
+        # jb +7; mov ecx, 1; jmp +5; mov ecx, 0; mov [rdi], rcx; ret
+        code = bytes.fromhex('b900000080' '48c1e101' '48c1e140'
+                             '0f8207000000' 'b901000000' 'eb05'
+                             'b900000000' '48890f' 'c3')
+        out = self.run_code(code)
+        self.assertEqual(int.from_bytes(out[:8], 'little'), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
