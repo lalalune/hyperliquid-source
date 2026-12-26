@@ -224,7 +224,7 @@ def fde_extents(data):
                               check=True, capture_output=True,
                               text=True).stdout
     finally:
-        Path(name).unlink()
+        Path(name).unlink(missing_ok=True)
     extents = set()
     for line in text.splitlines():
         if 'pc=' not in line:
@@ -265,7 +265,7 @@ def frame_lines(data):
                               check=True, capture_output=True,
                               text=True).stdout
     finally:
-        Path(name).unlink()
+        Path(name).unlink(missing_ok=True)
     wanted = []
     for start, end in OWNERS.values():
         needle = f'pc={start:016x}..{end:016x}'
@@ -295,7 +295,7 @@ def disasm_rows(data, start, end):
              '--stop-address', hex(end), name],
             check=True, capture_output=True, text=True).stdout
     finally:
-        Path(name).unlink()
+        Path(name).unlink(missing_ok=True)
     rows = []
     pat = re.compile(r'^\s+([0-9a-f]+):\t((?:[0-9a-f]{2} )+)'
                      r'\s*\t(.*)$')
@@ -482,7 +482,7 @@ def fde_ranges(data):
                               check=True, capture_output=True,
                               text=True).stdout
     finally:
-        Path(name).unlink()
+        Path(name).unlink(missing_ok=True)
     ranges = sorted(
         (int(a, 16), int(b, 16)) for a, b in re.findall(
             r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', text))
