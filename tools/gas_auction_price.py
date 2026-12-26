@@ -343,6 +343,12 @@ def decode(read, va):
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
+    if byte == 0x68:
+        # PUSH imm16/imm32 (Intel SDM Vol. 2): the immediate is
+        # sign-extended to the operand size -- a 2-byte slot with
+        # 66h and no REX.W, otherwise a 64-bit slot in 64-bit mode.
+        value = immediate(2 if opsize and not wide else 4)
+        return finish("pushi", ("i", value), w=2 if opsize and not wide else 8)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -904,7 +910,7 @@ class Machine:
         elif op == "pushm":
             self.push(self.get(row.a, 8))
         elif op == "pushi":
-            self.push(row.a[1] & MASK[8])
+            self.push(row.a[1] & MASK[row.width], row.width)
         elif op in ("bt", "btsr", "btr", "btc"):
             # Bit-test family: a register destination or an immediate
             # index masks the index to the operand width, but a memory
