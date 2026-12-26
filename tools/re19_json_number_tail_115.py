@@ -373,6 +373,19 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] in (0xB4, 0xB5):
+        # AVX-IFMA packed 52-bit multiply-add (VEX.128.66.0F38
+        # B4 vpmadd52luq, B5 vpmadd52huq, W=1 mandatory):
+        # SRC1 in VEX.vvvv (carried in cc, as for the other
+        # VEX forms); the destination is also the accumulator.
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        op = {0xB4: "vpmadd52luq", 0xB5: "vpmadd52huq"}[window[pos + 2]]
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1458,6 +1471,30 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmadd52luq", "vpmadd52huq"):
+            # AVX-IFMA packed 52-bit multiply-add, 128-bit
+            # (VEX.128.66.0F38 B4 vpmadd52luq, B5
+            # vpmadd52huq, W=1): per qword lane the
+            # destination accumulates the low 52 bits (luq)
+            # or bits 103:52 (huq) of the unsigned 52x52
+            # product of SRC1 (VEX.vvvv, row.cc) and the
+            # r/m operand; only the low 52 bits of each
+            # source lane take part.  The qword sum wraps
+            # modulo 2**64.
+            acc = self.xmm[row.a[1]]
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            mask52 = (1 << 52) - 1
+            value = 0
+            for lane in range(2):
+                shift = 64 * lane
+                product = ((first >> shift & mask52)
+                           * (second >> shift & mask52))
+                part = (product & mask52 if op == "vpmadd52luq"
+                        else product >> 52 & mask52)
+                total = (acc >> shift & MASK[8]) + part
+                value |= (total & MASK[8]) << shift
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
