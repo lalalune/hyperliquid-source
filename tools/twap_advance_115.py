@@ -593,6 +593,16 @@ def decode(read, va):
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
+        if two == 0xC5 and opsize and not rep and not repne:
+            # PEXTRW r32, xmm, imm8: the word index is imm8[2:0]; the
+            # source is register-only (mod=11), a memory source is #UD.
+            # Bare 0F C5 is the MMX form and stays undecodable, as do
+            # F2/F3-prefixed forms; REX.W is ignored (dest stays r32).
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("pextrw memory operand at %#x" % va)
+            value = immediate(1) & 7
+            return finish("pextrw", ("r", reg), rm, 4, target=value)
         if two in (0x2E, 0x2F) and not rep and not repne:
             reg, rm = modrm(True)
             if opsize:
@@ -1578,6 +1588,8 @@ class Machine:
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op == "pextrw":
+            self.put(row.a, 4, (self.xmm[row.b[1]] >> (16 * (row.target & 7))) & 0xFFFF)
         elif op == "punpcklqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op == "cmppd":
