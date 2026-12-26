@@ -143,7 +143,25 @@ def context(im):
     return dict(sites=SITES,data={hex(a):blob.hex() for a,blob in DATA.items()},slots=SLOTS)
 
 
+EXPECTED_VALIDATION_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'build a', 'Rejected 14 body mutations, 181 redirected fields, 39 slot changes, 12 site changes and 18 data changes.', "Foundation {'bytes': 283, 'raw_equal_bytes': 227, 'relocation_bytes': 60, 'non_relocation_bytes': 223, 'equal_non_relocation_bytes': 223, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}", "Dependencies {'bytes': 2550, 'raw_equal_bytes': 2280, 'relocation_bytes': 280, 'non_relocation_bytes': 2270, 'equal_non_relocation_bytes': 2270, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}", 'Rechecked 9', 'Unmatched 0x15d5b00 469 430', 'Unmatched 0x15d5cb0 953 955', 'build b', 'Rejected 14 body mutations, 181 redirected fields, 39 slot changes, 12 site changes and 18 data changes.', "Foundation {'bytes': 283, 'raw_equal_bytes': 227, 'relocation_bytes': 60, 'non_relocation_bytes': 223, 'equal_non_relocation_bytes': 223, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}", "Dependencies {'bytes': 2550, 'raw_equal_bytes': 2280, 'relocation_bytes': 280, 'non_relocation_bytes': 2270, 'equal_non_relocation_bytes': 2270, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}", 'Rechecked 9', 'Unmatched 0x15d5b00 469 430', 'Unmatched 0x15d5cb0 953 955', 'test production::tests::client_runs_without_polling_and_checks_repeat_only_when_ready ... ok', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.00s']
+
+def validation_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
+EXPECTED_DRIVER_EXACT = ['#![allow(dead_code)]', '#[path = "../../../src/node115-base/src/scheduled.rs"]', 'mod scheduled;', 'mod production {', '    include!(concat!(env!("PRODUCTION_DIR"), "/production.rs"));', '    pub fn cancel(task: crate::scheduled::Task, f: fn()) {', '        f();', '        drop(task)', '    }', '}', '#[inline(never)]', 'pub fn first(arg: u8) {', '    std::hint::black_box(arg);', '}', '#[inline(never)]', 'pub fn run() {', '    std::hint::black_box(());', '}', '#[inline(always)]', 'fn launch(name: &str, flag: bool, task: scheduled::Task) {', '    static INIT: std::sync::Once = std::sync::Once::new();', '    scheduled::launch(&INIT, name, flag, task, tokio::time::sleep, handoff)', '}', '#[inline(never)]', 'fn handoff(name: &str, trace: bool, task: scheduled::Task) {', '    drop(std::hint::black_box((name, trace, task)));', '}', 'pub fn start(arg: u8) {', '    production::start(arg, first, run, tokio::time::sleep, launch)', '}', 'pub fn more(name: &str) {', '    production::named(name, production::periodic(run, tokio::time::sleep), launch);', '}', 'pub fn roots() {', '    std::hint::black_box(production::cancel as *const ());', '    std::hint::black_box(more as *const ());', '    std::hint::black_box(start as *const ());', '}']
+
+def driver_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_DRIVER_EXACT else 'driver.rs'
+
+
 def verify(im,index,exports):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
+    if driver_exact_mismatch(open(_exact_dir / 'driver.rs').read().splitlines()):
+        raise AssertionError('driver.rs exact mismatch')
     roots,builds = select(im,index)
     records,rechecked,raw = [],[],bytearray()
     for a,(_,method,dep) in METHODS.items():
