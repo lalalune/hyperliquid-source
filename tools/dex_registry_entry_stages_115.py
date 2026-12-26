@@ -213,9 +213,15 @@ def decode(image, va):
         if sub not in (3, 4):
             raise Reject('unsupported f7 form at 0x%x' % va)
         kw.update(mn={3: 'neg', 4: 'mul'}[sub], a=rm)
-    elif not two and op == 0xff:
+    elif not two and op in (0xfe, 0xff):
+        # FE /0,/1 are INC/DEC r/m8, the byte siblings of FF /0,/1;
+        # operand size is fixed at one byte (66h/REX.W do not widen
+        # it), and a bare REX selects spl/bpl/sil/dil over ah..bh.
         _, rm, sub = modrm()
-        if sub in (0, 1):
+        if op == 0xfe and sub in (0, 1):
+            byte_reg_ok(rm)
+            kw.update(mn=('inc', 'dec')[sub], a=rm, size=1)
+        elif op == 0xff and sub in (0, 1):
             kw.update(mn=('inc', 'dec')[sub], a=rm)
         elif sub == 2 and rm[0] == 'm':
             kw.update(mn='call_mem', a=rm)

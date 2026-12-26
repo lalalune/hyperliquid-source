@@ -301,12 +301,19 @@ def decode(image, va):
         rel = sx(imm(4), 32)
         kw.update(op='call' if op == 0xe8 else 'jmp')
         kw['target'] = va + i + rel
-    elif not two and op == 0xff:
+    elif not two and op in (0xfe, 0xff):
+        # FE /0,/1 are INC/DEC r/m8, the byte siblings of FF /0,/1;
+        # operand size is fixed at one byte (66h/REX.W do not widen
+        # it), and a bare REX selects spl/bpl/sil/dil over ah..bh.
         reg, rm, sub = modrm()
-        if sub == 0:
+        if op == 0xfe and sub in (0, 1):
+            if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+                raise Reject('legacy high-byte register at 0x%x' % va)
+            kw.update(op='inc' if sub == 0 else 'dec', rm=rm, size=1)
+        elif op == 0xff and sub == 0:
             kw.update(op='inc', rm=rm)
         else:
-            raise Reject('unsupported ff form at 0x%x' % va)
+            raise Reject('unsupported fe/ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
         kw.update(op='push', size=2 if (opsize16 and not w) else 8, reg=(op - 0x50) | (rex_b << 3))
     elif not two and 0x58 <= op <= 0x5f:
@@ -481,8 +488,9 @@ class Machine:
                 if ins.rm[0] != 'mem':
                     raise Reject('register movups store at 0x%x' % pc)
                 self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
-            elif op == 'inc':
-                r = (self.get(ins.rm, size) + 1) & m
+            elif op in ('inc', 'dec'):
+                # INC/DEC update ZF but preserve CF.
+                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja'):
