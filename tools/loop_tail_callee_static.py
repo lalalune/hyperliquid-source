@@ -326,7 +326,7 @@ def fde_extents(data):
     try:
         text = subprocess.run(['readelf', '-wf', name],
                               check=True, capture_output=True,
-                              text=True).stdout
+                              text=True, encoding="utf-8").stdout
     finally:
         Path(name).unlink()
     extents = set()
@@ -383,7 +383,7 @@ def frame_lines(data):
     try:
         text = subprocess.run(['readelf', '-wf', name],
                               check=True, capture_output=True,
-                              text=True).stdout
+                              text=True, encoding="utf-8").stdout
     finally:
         Path(name).unlink()
     wanted = []
@@ -404,7 +404,7 @@ def exports(data, role):
          '--no-show-raw-insn',
          '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, encoding="utf-8").stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
 
@@ -417,7 +417,7 @@ def disasm_rows(data, start, end):
         text = subprocess.run(
             ['objdump', '-d', '--start-address', hex(start),
              '--stop-address', hex(end), name],
-            check=True, capture_output=True, text=True).stdout
+            check=True, capture_output=True, text=True, encoding="utf-8").stdout
     finally:
         Path(name).unlink()
     rows = []
