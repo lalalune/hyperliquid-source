@@ -545,6 +545,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xea, 0xee, 0xda, 0xde, 0xf5, 0xf4, 0xd4, 0xfb) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xea: "pminsw", 0xee: "pmaxsw", 0xda: "pminub", 0xde: "pmaxub", 0xf5: "pmaddwd", 0xf4: "pmuludq", 0xd4: "paddq", 0xfb: "psubq"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1548,6 +1551,54 @@ class Machine:
                 self.xmm[row.a[1]] = sum(
                     lane << (8 * dst_size * index)
                     for index, lane in enumerate(lanes))
+        elif op in ("pminsw", "pmaxsw", "pminub", "pmaxub", "pmaddwd", "pmuludq", "paddq", "psubq"):
+            # SSE2 min/max, multiply-add and qword forms (all 66 0F):
+            # pminsw EA, pmaxsw EE, pminub DA, pmaxub DE, pmaddwd F5,
+            # pmuludq F4, paddq D4 and psubq FB.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            def lanes_of(vec, size):
+                return [(vec >> (8 * size * i)) & MASK[size]
+                        for i in range(16 // size)]
+            def signed_of(value, size):
+                bits = 8 * size
+                return value - (1 << bits) if value & SIGN[size] else value
+            if op in ("paddq", "psubq"):
+                result = 0
+                for i, (lv, rv) in enumerate(zip(lanes_of(left_vec, 8),
+                                                 lanes_of(right_vec, 8))):
+                    value = lv + rv if op == "paddq" else lv - rv
+                    result |= (value & MASK[8]) << (64 * i)
+                self.xmm[row.a[1]] = result
+            elif op == "pmuludq":
+                result = 0
+                for i in range(2):
+                    lv = (left_vec >> (64 * i)) & MASK[4]
+                    rv = (right_vec >> (64 * i)) & MASK[4]
+                    result |= (lv * rv & MASK[8]) << (64 * i)
+                self.xmm[row.a[1]] = result
+            elif op == "pmaddwd":
+                left_words = [signed_of(v, 2) for v in lanes_of(left_vec, 2)]
+                right_words = [signed_of(v, 2) for v in lanes_of(right_vec, 2)]
+                result = 0
+                for i in range(4):
+                    value = (left_words[2 * i] * right_words[2 * i]
+                             + left_words[2 * i + 1] * right_words[2 * i + 1])
+                    result |= (value & MASK[4]) << (32 * i)
+                self.xmm[row.a[1]] = result
+            else:
+                size = 2 if op in ("pminsw", "pmaxsw") else 1
+                result = 0
+                for i, (lv, rv) in enumerate(zip(lanes_of(left_vec, size),
+                                                 lanes_of(right_vec, size))):
+                    if size == 2:
+                        pick = (min if op == "pminsw" else max)(
+                            signed_of(lv, 2), signed_of(rv, 2))
+                        value = pick & MASK[2]
+                    else:
+                        value = (min if op == "pminub" else max)(lv, rv)
+                    result |= value << (8 * size * i)
+                self.xmm[row.a[1]] = result
         elif op in ("andpd", "andps"):
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op in ("andnpd", "andnps"):
