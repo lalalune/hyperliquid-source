@@ -380,6 +380,75 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x56, 0x57) and (window[pos + 3] == 0x57 or window[pos + 1] & 0x78 == 0x78):
+        # AVX512DQ/VL range reduction, 128-bit unmasked
+        # (EVEX.128.0F3A: 56 vreduceps/pd, 57 vreducess/sd,
+        # W=0 single / W=1 double, imm8): dest in ModRM reg
+        # (EVEX.R/R'), source in r/m, scalar first source in
+        # EVEX.vvvv/V' (cc; packed vvvv must be 1111).  Only
+        # aaa=0, z=0, b=0, L'L=00 (P2 exactly 0x08) and imm8
+        # rounding modes 0-3 (nearest-even/floor/ceil/
+        # truncate in imm8[3:0], fractional bits imm8[7:4])
+        # are accepted; current-direction/SAE encodings and
+        # registers above xmm15 raise EvidenceError (no k
+        # registers or MXCSR state).  Disp8 scaled by 16;
+        # imm8 after ModRM/SIB/disp, carried in target.
+        op = {(0x56, 0): "vreduceps", (0x56, 1): "vreducepd",
+              (0x57, 0): "vreducess", (0x57, 1): "vreducesd"}[
+                  (window[pos + 3], window[pos + 1] >> 7)]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("vreduce register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vreduce register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        value = immediate(1) & 0xFF
+        if value & 0x0F > 3:
+            raise EvidenceError("vreduce rounding mode at %#x" % va)
+        return finish(op, ("x", dest), operand, 16,
+                      cc=src if op in ("vreducess", "vreducesd") else None,
+                      target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1455,6 +1524,52 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vreduceps", "vreducepd", "vreducess", "vreducesd"):
+            # AVX512DQ/VL range reduction, 128-bit unmasked
+            # (EVEX.128.0F3A 56/57 imm8): result per element
+            # is x - round(x * 2^n) / 2^n, n = imm8[7:4],
+            # rounding imm8[3:0]: 0 nearest-even, 1 floor,
+            # 2 ceil, 3 truncate (others rejected at
+            # decode).  Scalar forms take the low element
+            # from r/m and preserve upper bits of the vvvv
+            # source (row.cc).  Native-verified (imm8=0:
+            # 10.5 -> 0.5, 0.75 -> -0.25; imm8=16: 10.5 -> 0,
+            # 0.75 -> -0.25; imm8=32: 12345.678f ->
+            # -0.0722656).  Non-finite gives NaN; magnitudes
+            # already a multiple of 2^-n give 0.
+            double = op in ("vreducepd", "vreducesd")
+            scalar = op in ("vreducess", "vreducesd")
+            bits = 64 if double else 32
+            fmt = "<d" if double else "<f"
+            pack_fmt = "<Q" if double else "<I"
+            count = 1 if scalar else 128 // bits
+            frac = row.target >> 4
+            mode = row.target & 3
+            src = self.vector(row.b)
+            result = (self.xmm[row.cc] & ~((1 << bits) - 1)
+                      if scalar else 0)
+            for lane in range(count):
+                elem = (src >> (bits * lane)) & ((1 << bits) - 1)
+                value = struct.unpack(fmt, struct.pack(pack_fmt, elem))[0]
+                if math.isnan(value) or math.isinf(value):
+                    reduced = math.nan
+                elif abs(value) >= 2.0 ** ((53 if double else 24) - frac):
+                    reduced = 0.0
+                else:
+                    scaled = value * float(1 << frac)
+                    if mode == 0:
+                        rounded = round(scaled)
+                    elif mode == 1:
+                        rounded = math.floor(scaled)
+                    elif mode == 2:
+                        rounded = math.ceil(scaled)
+                    else:
+                        rounded = math.trunc(scaled)
+                    reduced = value - rounded / float(1 << frac)
+                result |= (struct.unpack(pack_fmt,
+                                         struct.pack(fmt, reduced))[0]
+                           << (bits * lane))
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
