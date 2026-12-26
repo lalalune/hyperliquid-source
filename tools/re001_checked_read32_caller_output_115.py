@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Verify one #115 checked-read32 caller and its output-tag wrapping."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -58,15 +65,15 @@ def extract(data):
     text = texts[0]
     for va, expected in INSTRUCTIONS.items():
         offset = text['offset'] + va - text['address']
-        if va < text['address'] or offset + len(bytes.fromhex(expected)) > text['offset'] + text['size']:
+        if va < text['address'] or offset + len(strict_fromhex(expected)) > text['offset'] + text['size']:
             raise ValueError(f'{va:#x}: outside .text')
-        if data[offset:offset + len(bytes.fromhex(expected))].hex() != expected:
+        if data[offset:offset + len(strict_fromhex(expected))].hex() != expected:
             raise ValueError(f'{va:#x}: instruction bytes changed')
-    call = bytes.fromhex(INSTRUCTIONS[CALL_SITE])
+    call = strict_fromhex(INSTRUCTIONS[CALL_SITE])
     if CALL_SITE + len(call) + struct.unpack('<i', call[1:])[0] != HELPER:
         raise ValueError('direct call target changed')
-    cmp_bytes = bytes.fromhex(INSTRUCTIONS[0x4e182f2])
-    branch = bytes.fromhex(INSTRUCTIONS[0x4e182f7])
+    cmp_bytes = strict_fromhex(INSTRUCTIONS[0x4e182f2])
+    branch = strict_fromhex(INSTRUCTIONS[0x4e182f7])
     mismatch_target = 0x4e182f7 + len(branch) + struct.unpack('<b', branch[1:])[0]
     if mismatch_target != 0x4e1831b or cmp_bytes != bytes.fromhex('807c242801'):
         raise ValueError('helper tag branch changed')
