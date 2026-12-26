@@ -271,7 +271,7 @@ def register(packet):
         _fail("census delta is not JSON-serializable registry data: %s"
               % error)
     for target, payload in payloads:
-        target.write_text(payload)
+        target.write_text(payload, encoding="utf-8", newline="\n")
     # The packet may be given by an absolute path outside the repository;
     # registration has already succeeded by here, so reporting it must not
     # fail (and block any following packets) on the display path.
