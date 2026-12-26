@@ -438,6 +438,10 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
+        if two == 0xC6 and not opsize and not repne and not rep:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("shufps", ("x", reg), rm, 16, target=value)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1591,6 +1595,14 @@ class Machine:
             first = (left >> (64 * (row.target & 1))) & MASK[8]
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            dest = [(left >> (32 * index)) & MASK[4] for index in range(4)]
+            source = [(right >> (32 * index)) & MASK[4] for index in range(4)]
+            picks = (dest[row.target & 3], dest[(row.target >> 2) & 3],
+                     source[(row.target >> 4) & 3], source[(row.target >> 6) & 3])
+            self.xmm[row.a[1]] = sum(lane << (32 * index)
+                                     for index, lane in enumerate(picks))
         elif op == "cmppd":
             if row.target not in (2, 5):
                 raise Halt("unmodelled compare predicate at %#x" % row.va)
