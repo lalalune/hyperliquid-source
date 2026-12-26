@@ -2749,11 +2749,11 @@ def generate(out):
                     reached_handler_rows=len(handler_seen),
                     categories=[dict(entry=k[0], outcome=k[1], count=v) for k, v in sorted(categories.items())],
                     comparison_sha256=results_digest.hexdigest())
-    (out / "evidence.json").write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out / "evidence.json").write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     measure = dict(cases=sum(counts.values()), negative_controls=len(mutations),
                    negative_detected=sum(row[5] for row in mutations), equivalent=0)
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    (out / "rust-model.rs.txt").write_text(RUST_MODEL, encoding="utf-8")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (out / "rust-model.rs.txt").write_text(RUST_MODEL, encoding="utf-8", newline="\n")
     return dict(counts=dict(counts), measure=measure, digest=results_digest.hexdigest(),
                 reached_handler=len(handler_seen))
 
