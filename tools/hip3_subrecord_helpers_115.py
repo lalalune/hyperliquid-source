@@ -130,7 +130,7 @@ class Insn:
             setattr(self, k, kw.get(k))
 
 
-GROUP1 = {0: 'add', 1: 'or', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
+GROUP1 = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
 
 
 def decode(image, va):
@@ -447,7 +447,7 @@ class Machine:
         m = (1 << (8 * size)) - 1
         self.zf = (result & m) == 0
         self.cf = cf
-        # OF is defined for add/sub/cmp/sbb (computed by the caller)
+        # OF is defined for add/adc/sub/cmp/sbb (computed by the caller)
         # and cleared by logic/test; `jno` reads it. Callers whose OF
         # is undefined (byte SHL count > 1) pass of=None.
         self.of = of
@@ -463,15 +463,18 @@ class Machine:
             nxt = pc + ins.length
             op, size = ins.op, ins.size
             m = (1 << (8 * size)) - 1
-            if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
+            if op in ('add', 'adc', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
                 if ins.ext == 'imm':
                     a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
                     a, b, dst = self.regs[ins.reg] & m, self.get(ins.rm, size), ('reg', ins.reg)
                 else:
                     a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
-                if op == 'add':
-                    r = a + b
+                if op in ('add', 'adc'):
+                    # Group-1 ADC (/2) is ADD plus the incoming CF,
+                    # the mirror of the modelled SBB (/3); the OF
+                    # formula is unchanged by the carry-in.
+                    r = a + b + (int(self.cf) if op == 'adc' else 0)
                     self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & (1 << (8 * size - 1))))
                     self.put(dst, r, size)
                 elif op in ('sub', 'cmp'):
