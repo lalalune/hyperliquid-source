@@ -47,6 +47,24 @@ class Machine(cpu.Machine):
     """Shared evaluator plus pand, pshufd, movd, andps/orps and the helper taps."""
 
     def two_byte(self, insn, key, bits, rexr, here):
+        if len(key) == 2 and key[1] in (0x18, 0x1c):
+            # cldemote (0f 1c /0) and prefetchnta/t0/t1/t2 (0f 18
+            # /0-/3) plus prefetchit1/it0 (0f 18 /6, /7), memory
+            # forms only: these are cache hints, so in this
+            # evaluator they execute with no change to registers,
+            # flags, xmm state or memory, exactly like the modelled
+            # multi-byte nop (0f 1f).  The hinted address is not
+            # even computed: natively neither instruction faults
+            # on an invalid address.  REX and 66h/F2/F3 prefixes
+            # are accepted and ignored, as they are natively.
+            # Register forms (mod=3) and the reserved reg fields
+            # (0f 18 /4, /5 and 0f 1c /1-/7) fall through to the
+            # shared evaluator, unmodelled.
+            modrm = self.image.data[insn.modrm]
+            reg = (modrm >> 3) & 7
+            if modrm >> 6 != 3 and ((key[1] == 0x1c and reg == 0)
+                                    or (key[1] == 0x18 and reg in (0, 1, 2, 3, 6, 7))):
+                return
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
             # prefix only selects the lane width, the operation is bitwise
