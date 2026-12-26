@@ -792,8 +792,8 @@ def generate(out):
             lines.append(f"{case_id}\t{fam}\t{op:#x}\t{NAMES[op]}\t{c['spec']}\t{c['n']}\t{c['gas']}\t{c['per_byte']}\t{top}\t{oc}\t{res}\t{'yes' if ok else 'NO'}")
             case_id += 1
     total = case_id
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    (out / "cases.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     hl = ["family\topcode\tname\ttable_slots\thandler\tfde_end\tbytes\tarity\tspec_gate\tresult_codes\tdepth_compare\tcalls\tsha256"]
     for (fam, op), h in sorted(handlers.items()):
         i = info[h]
@@ -803,7 +803,7 @@ def generate(out):
                              ",".join(f"{x:#x}" for x in i["codes"]) or "-",
                              "-" if i["arity_cmp"] is None else str(i["arity_cmp"]),
                              ",".join(f"{x:#x}" for x in i["calls"]) or "-", i["sha"]]))
-    (out / "handlers.tsv").write_text("\n".join(hl) + "\n")
+    (out / "handlers.tsv").write_text("\n".join(hl) + "\n", encoding="utf-8", newline="\n")
     cov, missing = coverage(image, machine, decoded)
     runs = []  # merge adjacent unexecuted instructions into [first, end) runs per function
     for lo, va, f in missing:
@@ -813,23 +813,23 @@ def generate(out):
             runs.append([lo, va, va + f["len"], 1])
     mt = ["function\tfirst\tend\tinstructions"]
     mt += [f"{lo:#x}\t{first:#x}\t{end:#x}\t{k}" for lo, first, end, k in runs]
-    (out / "unexecuted-ranges.tsv").write_text("\n".join(mt) + "\n")
+    (out / "unexecuted-ranges.tsv").write_text("\n".join(mt) + "\n", encoding="utf-8", newline="\n")
     ctl, equiv = controls(image, handlers, decoded)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
     detected = sum(r[2] for r in ctl)
     equiv_n = len(equiv)
     if equiv:
         (out / "equivalent-mutants.tsv").write_text(
-            "mutant\taddress\treason\n" + "".join("\t".join(r) + "\n" for r in equiv))
+            "mutant\taddress\treason\n" + "".join("\t".join(r) + "\n" for r in equiv), encoding="utf-8", newline="\n")
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad,
                "covered_instructions": {k: f"{v[0]}/{v[1]}" for k, v in cov.items()},
                "outcome_classes": len(classes), "handlers": len(set(handlers.values())),
                "negative_controls": {"total": len(ctl), "detected": detected, "equivalent": equiv_n}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": total, "negative_controls": len(ctl),
                                                   "negative_detected": detected, "equivalent": equiv_n},
-                                                 indent=2, sort_keys=True) + "\n")
+                                                 indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
