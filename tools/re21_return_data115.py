@@ -321,7 +321,7 @@ def selected_fdes(data, sec):
 
 def relocations(data, sec, wanted):
     rela = section_named(sec, '.rela.dyn')
-    if rela['size'] % 24:
+    if rela['type'] != 4 or rela['size'] % 24:
         raise ValueError('malformed RELA section')
     found = {}
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
