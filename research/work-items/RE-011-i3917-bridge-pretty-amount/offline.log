@@ -1,0 +1,63 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU c++filt (GNU Binutils) 2.47
+build 1
+    Finished `release` profile [optimized] target(s) in 57.92s
+fields: 142 objects, 1 windows
+RE-011 #3917 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5afebd0 355 raw equal, 350 outside 13 fields, 402 placed, unwind equal 1b5720836262ff429be8275b9eda966a35d9bb4a1f000e5f0fa623a113fc6a4a
+81 0x93eb06 compiled content equal -
+94 0x510d230 compiled content equal -
+195 0x4e1c140 compiled content equal -
+212 0x93eafc compiled content equal -
+228 0x507d670 other code -
+265 0x5b56530 compiled content equal -
+309 0x5963a10 compiled content equal -
+328 0x91c251 compiled content equal -
+335 0x64a1eb8 compiled content equal location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42
+346 0x64df730 compiled content equal -
+373 0x5963a10 compiled content equal -
+392 0x64bcba8 compiled content equal location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9
+398 0x64df520 compiled content equal -
+Rejected all 402 single-byte corruptions, both changed lines, missing field and truncation
+build 2
+    Finished `release` profile [optimized] target(s) in 1m 59s
+fields: 142 objects, 1 windows
+RE-011 #3917 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5afebd0 355 raw equal, 350 outside 13 fields, 402 placed, unwind equal 1b5720836262ff429be8275b9eda966a35d9bb4a1f000e5f0fa623a113fc6a4a
+81 0x93eb06 compiled content equal -
+94 0x510d230 compiled content equal -
+195 0x4e1c140 compiled content equal -
+212 0x93eafc compiled content equal -
+228 0x507d670 other code -
+265 0x5b56530 compiled content equal -
+309 0x5963a10 compiled content equal -
+328 0x91c251 compiled content equal -
+335 0x64a1eb8 compiled content equal location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42
+346 0x64df730 compiled content equal -
+373 0x5963a10 compiled content equal -
+392 0x64bcba8 compiled content equal location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9
+398 0x64df520 compiled content equal -
+Rejected all 402 single-byte corruptions, both changed lines, missing field and truncation
+replay
+RE-011 #3917 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5afebd0 355 raw equal, 350 outside 13 fields, 402 placed, unwind equal 1b5720836262ff429be8275b9eda966a35d9bb4a1f000e5f0fa623a113fc6a4a
+81 0x93eb06 compiled content equal -
+94 0x510d230 compiled content equal -
+195 0x4e1c140 compiled content equal -
+212 0x93eafc compiled content equal -
+228 0x507d670 other code -
+265 0x5b56530 compiled content equal -
+309 0x5963a10 compiled content equal -
+328 0x91c251 compiled content equal -
+335 0x64a1eb8 compiled content equal location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42
+346 0x64df730 compiled content equal -
+373 0x5963a10 compiled content equal -
+392 0x64bcba8 compiled content equal location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9
+398 0x64df520 compiled content equal -
+Rejected all 402 single-byte corruptions, both changed lines, missing field and truncation
