@@ -187,6 +187,8 @@ def relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:  # SHT_RELA
             continue
+        if sec['size'] % 24:
+            raise ValueError('invalid relocation section')
         for i in range(sec['size'] // 24):
             off = sec['offset'] + i * 24
             r_off, r_info, r_add = struct.unpack_from(
@@ -273,7 +275,7 @@ def rel32_census(data, targets, extents):
                + text_sec['size']]
     wanted = set(targets.values())
     found = {t: [] for t in wanted}
-    for i in range(len(raw) - 5):
+    for i in range(len(raw) - 4):
         op = raw[i]
         if op == 0xE8 or op == 0xE9:
             rel = struct.unpack_from('<i', raw, i + 1)[0]
