@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Extract the digest-bound Node115 option-registration contract without execution."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -149,7 +156,7 @@ def derive(image, spec):
     formats = {'u8': ('<B', 1), 'u16': ('<H', 2), 'u32': ('<I', 4), 'i32': ('<i', 4)}
     for row in spec['facts']:
         site = int(row['site'], 16)
-        prefix = bytes.fromhex(row['prefix'])
+        prefix = strict_fromhex(row['prefix'])
         require(image.read(site, len(prefix)) == prefix, 'fact opcode: ' + row['name'])
         if row['kind'] == 'bytes4':
             value = image.read(site + len(prefix), 4).hex()
@@ -175,10 +182,10 @@ def derive(image, spec):
         expected = (8, 0, int(row['target'], 16))
         require(image.relative_writers(int(row['slot'], 16)) == [expected], 'unique RELATIVE writer')
     by_name = {f['name']: f['value'] for f in facts}
-    a, b = bytes.fromhex(by_name['version-first']), bytes.fromhex(by_name['version-overlap'])
+    a, b = strict_fromhex(by_name['version-first']), strict_fromhex(by_name['version-overlap'])
     require(a[-1:] == b[:1], 'overlapping version literal')
     version = (a + b[1:]).decode('ascii')
-    require(version == 'version' and bytes.fromhex(by_name['help-literal']) == b'help', 'special long names')
+    require(version == 'version' and strict_fromhex(by_name['help-literal']) == b'help', 'special long names')
     return {'targetSHA256': TARGET_SHA256, 'task': 'RE-012', 'component': 'node-runtime',
             'functions': ranges, 'facts': facts, 'calls': calls,
             'relativeWriters': spec['relativeWriters'], 'versionLiteral': version,
