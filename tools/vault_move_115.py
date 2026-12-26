@@ -234,6 +234,14 @@ def decode(code, va):
         form["r"] = (op & 7) | ((rex & 1) << 3)
     elif op in (0xc3, 0x90, 0x0f0b, 0xcc, 0x98, 0x99):
         pass
+    elif op == 0x0fe7 and p66 and not rep and not f2:
+        # MOVNTDQ m128, xmm: non-temporal 128-bit store, the streaming
+        # sibling of the MOVDQA store (66 0F 7F) executed below.
+        # Memory destination only (register form is #UD); bare 0F E7
+        # is MOVNTQ and F2/F3 forms stay unsupported.
+        p = modrm(p)
+        if form["rm"][0] == "r":
+            fail(f"movntdq register operand at {va:#x}")
     elif op in (0x00, 0x02, 0x10, 0x12, 0x18, 0x1a, 0x2a, 0x30, 0x32, 0x3a, 0x86, 0x8a, 0x8f, 0xd0, 0xd2,
                 0x0fbe, 0x0fbf, 0x0faf, 0x0fab, 0x0fb3, 0x0fbb, 0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
@@ -1123,9 +1131,11 @@ class Machine:
                 a = self.xmm[f["reg"]]
                 self.xmm[f["reg"]] = sum((0xff << (8 * i)) for i in range(16)
                                          if (a >> (8 * i)) & 0xff == (other >> (8 * i)) & 0xff)
-        elif op == 0x0f7f:
+        elif op in (0x0f7f, 0x0fe7):
             rm = f["rm"]
-            if rm[0] == "r":
+            if rm[0] == "r" and op == 0x0fe7:
+                fail(f"movntdq register operand at {va:#x}")
+            elif rm[0] == "r":
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
             else:
                 at = self.ea(rm, f, va)
