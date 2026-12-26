@@ -717,9 +717,13 @@ class Machine:
             else:
                 raise Unmodelled(f'{ins.va:#x}: movsd form')
         elif op in ('xorps', 'xorpd'):
-            if ops[0] != ops[1]:
-                raise Unmodelled(f'{ins.va:#x}: xor of two registers')
-            self.xmm[ops[0][1]] = [0, 0]
+            # XORPS/XORPD xor the full 128-bit destination with the
+            # xmm/m128 source; the same-register form is just the
+            # zeroing idiom, not the only modelled operand pair.
+            d, s = self.xb(ops[0]), self.xb(ops[1])
+            r = bytes(x ^ y for x, y in zip(d, s))
+            self.xmm[ops[0][1]] = [int.from_bytes(r[:8], 'little'),
+                                   int.from_bytes(r[8:], 'little')]
         elif op == 'cvtsi2sd':
             # No REX.W means a signed 32-bit source, sign-extended.
             self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), 64 if ins.width == 64 else 32)))
