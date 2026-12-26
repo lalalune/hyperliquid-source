@@ -1,6 +1,7 @@
 //! Multi-asset orderbook collection (`l1/src/books.rs`).
 
 use std::collections::BTreeMap;
+use std::collections::btree_map::Entry;
 
 use node115_assets::qtys::{OverflowSink, Px};
 use node115_fees::UserAddress;
@@ -74,7 +75,19 @@ impl<A: Ord> Books<A> {
         risk: &mut impl BookRiskOracle,
         sink: &mut impl OverflowSink,
     ) -> Result<InsertOutcome, InsertError> {
-        self.entry_or_default(asset).insert_order(req, risk, sink)
+        // A rejected first order must not leave a phantom empty book in
+        // the collection (`len`/`iter` would report an asset that never
+        // accepted an order): build the book off-map and only publish
+        // it once the insert succeeds. Existing books are untouched.
+        match self.books.entry(asset) {
+            Entry::Occupied(mut entry) => entry.get_mut().insert_order(req, risk, sink),
+            Entry::Vacant(entry) => {
+                let mut book = Book::new();
+                let outcome = book.insert_order(req, risk, sink)?;
+                entry.insert(book);
+                Ok(outcome)
+            }
+        }
     }
 
     pub fn cancel_order(
