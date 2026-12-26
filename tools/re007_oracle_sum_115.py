@@ -1119,7 +1119,7 @@ class Machine:
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.vector(row.b)
+                self.xmm[row.a[1]] = self.vector(row.b, unaligned=True)
             elif row.b[0] == "x":
                 self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
             else:
@@ -1617,10 +1617,16 @@ class Machine:
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
-    def vector(self, operand):
+    def vector(self, operand, unaligned=False):
         if operand[0] == "x":
             return self.xmm[operand[1]]
-        return int.from_bytes(self.memory.bytes_at(self.address(operand), 16), "little")
+        address = self.address(operand)
+        if not unaligned and address & 15:
+            # Packed SSE m128 operands (arithmetic, logic, unpack, shuffle,
+            # ...) require 16-byte alignment (#GP otherwise); only the
+            # movx move load is exempted here (MOVUPS/MOVUPD/MOVDQU).
+            raise EvidenceError("unaligned packed SSE m128 operand at %#x" % address)
+        return int.from_bytes(self.memory.bytes_at(address, 16), "little")
 
 
 # The subject addresses are ELF virtual addresses, not file offsets.  The FDEs
