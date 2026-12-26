@@ -176,7 +176,7 @@ def disasm_rows(start, end):
     for line in text.splitlines():
         m = pat.match(line)
         if m:
-            rows.append((int(m.group(1), 16), m.group(3).strip()))
+            rows.append((int(m.group(1), 16), m.group(3).strip(" \t\r\n")))
     return rows
 
 
