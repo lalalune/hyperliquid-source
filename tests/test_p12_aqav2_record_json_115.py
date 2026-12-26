@@ -47,6 +47,7 @@ class Aqav2RecordJson(unittest.TestCase):
             self.assertEqual(found, ['node115-p12-aqav2-json-%x' % w['start']])
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if line.strip()}, {'Cargo.toml', 'Cargo.lock', 'src/main.rs', 'prims/Cargo.toml', 'prims/src/lib.rs', 'record.py', 'plan.json', 'bodies.bin', 'census.json', 'offline.log', 'README.md'})
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
