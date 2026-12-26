@@ -10,9 +10,14 @@ Checks, in order:
   4. fixed samples + 3 seeded random gate spots byte-for-byte against fresh
      objdump AND the raw binary (vaddr -> file offset via PT_LOAD segments)
   5. FDE ranges in frames.txt against a fresh objdump --dwarf=frames run
+     (exact-match: the committed file must carry exactly one FDE header
+     line per excerpt window, no missing and no extra)
+  5b. records.json pinned claims against the digest, the windows, the
+     expected call/displacement censuses and the model
   6. census reproduction (call counts and displacement totals)
   7. model constants (offsets, defaults, OptionTypeInfo map, embeds)
-  8. relocation records against a fresh readelf -r run
+  8. relocation records in relocations.txt against a fresh readelf -r run
+     (exact-match: every committed record present, one per pinned offset)
   9. data literals against the raw binary
  10. the model test suite passes
 """
@@ -129,6 +134,157 @@ def parse_excerpt(path):
     return out
 
 
+def data_lines(path):
+    """Non-comment, non-empty lines of a committed packet file."""
+    lines = []
+    for raw in open(path):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        lines.append(line)
+    return lines
+
+
+def check_frames_exact(fresh_frames):
+    """Exact-match the committed frames.txt against a fresh dump.
+
+    The old check only required each committed line to appear in the
+    fresh output, so an empty or truncated frames.txt passed. The
+    committed file must now carry exactly one FDE header line per
+    excerpt window, and that set must equal the fresh FDE headers for
+    those windows: nothing missing, nothing extra.
+    """
+    committed = data_lines(os.path.join(HERE, "frames.txt"))
+    if not committed:
+        fail("frames.txt has no FDE lines (empty or comment-only)")
+        return
+    if len(committed) != len(WINDOWS):
+        fail("frames.txt has %d FDE lines, expected %d (one per window)"
+             % (len(committed), len(WINDOWS)))
+    starts = {start for _name, start, _stop in WINDOWS}
+    fresh = set()
+    for line in fresh_frames.splitlines():
+        line = line.strip()
+        if " FDE cie=" not in line:
+            continue
+        m = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
+        if m and int(m.group(1), 16) in starts:
+            fresh.add(line)
+    for line in committed:
+        if line not in fresh:
+            fail("frames.txt line missing from fresh frames: " + line[:60])
+    for line in sorted(fresh - set(committed)):
+        fail("fresh FDE header for a window missing from frames.txt: "
+             + line[:60])
+
+
+def check_records():
+    """Cross-check the committed records.json against this checker.
+
+    records.json was never read, so a packet with a wrong digest, a
+    wrong answer or invented census numbers passed. The pinned claims
+    below must now match the node digest, the excerpt windows, the
+    expected censuses and the model this checker enforces.
+    """
+    try:
+        rec = json.load(open(os.path.join(HERE, "records.json")))
+    except (OSError, ValueError) as e:
+        fail("records.json unreadable: %s" % e)
+        return
+    if rec.get("work_item") != "RE-001-dboptions-log-readahead-size-115":
+        fail("records.json work_item wrong: %r" % rec.get("work_item"))
+    if rec.get("task") != "RE-001":
+        fail("records.json task wrong: %r" % rec.get("task"))
+    if rec.get("artifact_sha256") != DIGEST:
+        fail("records.json artifact_sha256 != node #115 digest")
+    if rec.get("answer") != ("DBOptions+0x220 is rocksdb::DBOptions::"
+                             "log_readahead_size (size_t, default 0)"):
+        fail("records.json answer wrong: %r" % rec.get("answer"))
+    cat = rec.get("catalogue") or {}
+    ranges = {"ctor": 0, "copy_ctor": 1, "options_ctor": 2, "assign": 3,
+              "immutable_ctor": 4, "build_dboptions": 6, "type_map_builder": 7}
+    for key, idx in ranges.items():
+        _name, start, stop = WINDOWS[idx]
+        want = "0x%x..0x%x" % (start, stop)
+        if cat.get(key + "_range") != want:
+            fail("records.json catalogue %s_range != %s: %r"
+                 % (key, want, cat.get(key + "_range")))
+    fields = (rec.get("field_map") or {}).get("fields") or []
+    lrs = [f for f in fields if f.get("name") == "log_readahead_size"]
+    if len(lrs) != 1:
+        fail("records.json field_map has %d log_readahead_size entries, "
+             "expected 1" % len(lrs))
+    elif (lrs[0].get("offset"), lrs[0].get("size"),
+          lrs[0].get("default")) != ("+0x220", 8, 0):
+        fail("records.json log_readahead_size field wrong: %r" % (lrs[0],))
+    census = rec.get("call_census") or {}
+    for vaddr, want_n in EXPECTED_CALLS.items():
+        got = census.get("0x%x" % vaddr)
+        if got is None:
+            fail("records.json call_census missing %#x" % vaddr)
+            continue
+        if len(got.get("direct_calls") or []) != want_n:
+            fail("records.json call_census %#x != %d calls"
+                 % (vaddr, want_n))
+        if got.get("tail_jumps") or got.get("qword_hits_file_offsets"):
+            fail("records.json call_census %#x has tail jumps or qword "
+                 "hits" % vaddr)
+    disp = rec.get("displacement_census") or {}
+    if ((disp.get("disp_0x220") or {}).get("instructions") != 633
+            or (disp.get("disp_0x220") or {}).get("functions") != 232):
+        fail("records.json displacement_census disp_0x220 != 633/232")
+    if ((disp.get("disp_0x1a0") or {}).get("instructions") != 681
+            or (disp.get("disp_0x1a0") or {}).get("functions") != 288):
+        fail("records.json displacement_census disp_0x1a0 != 681/288")
+    lits = rec.get("literals") or {}
+    if lits.get("log_readahead_size_string") != "0x43d7dc (18 bytes + NUL)":
+        fail("records.json literals log_readahead_size_string wrong")
+    host = lits.get("hostname_default") or ""
+    if "0x4342d1" not in host or "0x64fee88" not in host:
+        fail("records.json literals hostname_default wrong: %r" % host[:60])
+    if len(rec.get("open_unknowns") or []) != 4:
+        fail("records.json open_unknowns != 4")
+    if ((rec.get("model") or {}).get("file")
+            != "tools/dboptions_log_readahead_size_115.py"):
+        fail("records.json model file wrong")
+    if ((rec.get("tests") or {}).get("file")
+            != "tests/test_dboptions_log_readahead_size_115.py"):
+        fail("records.json tests file wrong")
+
+
+def check_relocations_exact(fresh_relocs):
+    """Exact-match the committed relocations.txt against fresh readelf.
+
+    The old check only looked for one hardcoded relocation string, so
+    relocations.txt was never read and an empty file passed. Every
+    committed record must now appear in the fresh output, and each
+    pinned offset must resolve to exactly that one record.
+    """
+    committed = data_lines(os.path.join(HERE, "relocations.txt"))
+    if not committed:
+        fail("relocations.txt has no relocation records "
+             "(empty or comment-only)")
+        return
+
+    def norm(line):
+        return " ".join(line.split())
+
+    fresh_lines = {norm(line) for line in fresh_relocs.splitlines()}
+    pinned = {}
+    for line in committed:
+        n = norm(line)
+        if n not in fresh_lines:
+            fail("relocations.txt record missing from fresh readelf: "
+                 + line[:60])
+        pinned.setdefault(n.split()[0], []).append(n)
+    for off, recs in pinned.items():
+        hits = [line for line in fresh_lines
+                if line.split() and line.split()[0] == off]
+        if len(hits) != len(recs):
+            fail("relocation offset %s: %d fresh record(s), %d committed"
+                 % (off, len(hits), len(recs)))
+
+
 def main():
     data = open(BIN_ABS, "rb").read()
     segs = segments(data)
@@ -198,12 +354,10 @@ def main():
         if fdes.get(start) != stop:
             fail("FDE mismatch for %s: %#x..%#x" % (name, start, stop))
     # frames.txt lines must all appear in the fresh frames output.
-    for line in open(os.path.join(HERE, "frames.txt")):
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line not in frames:
-            fail("frames.txt line missing from fresh frames: " + line[:60])
+    check_frames_exact(frames)
+
+    # 5b. records.json pinned claims
+    check_records()
 
     # 6. census reproduction
     sys.path.insert(0, HERE)
@@ -250,12 +404,10 @@ def main():
     if model.DBOptions().write_dbid_to_manifest is not None:
         fail("model +0x21b should be unwritten (None)")
 
-    # 8. relocation records
+    # 8. relocation records (exact-match against relocations.txt)
     relocs = subprocess.run(["readelf", "-r", BIN_ABS], capture_output=True,
                             text=True, check=True).stdout
-    if ("0000064fee88  000000000008 R_X86_64_RELATIVE                    "
-            "4342d1") not in relocs:
-        fail("relocation record missing: db_host_id GOT slot 0x64fee88")
+    check_relocations_exact(relocs)
 
     # 9. data literals
     def lit(vaddr, want_bytes, what):
