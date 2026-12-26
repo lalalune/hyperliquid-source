@@ -50,6 +50,52 @@ Answers, all static and re-derived by analyze() below:
     state 1 marking completion for the join body, which tests
     state bit 0 and returns the pair in rax:rdx.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import re
@@ -522,7 +568,7 @@ def body_stores(text):
         m = _LINE.match(line)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = strict_int(m.group(1), 16), m.group(2).strip()
         mm = _STORE_REG.match(ins)
         if mm:
             out.append((va, 'reg', mm.group(2), mm.group(3),
@@ -531,12 +577,12 @@ def body_stores(text):
         mm = _STORE_IMM.match(ins)
         if mm:
             out.append((va, 'imm', mm.group(2), mm.group(3),
-                        int(mm.group(1), 16)))
+                        strict_int(mm.group(1), 16)))
     return out
 
 
 def body_slots(text):
-    return sorted({int(x, 16) for x in _SLOT_REF.findall(text)})
+    return sorted({strict_int(x, 16) for x in _SLOT_REF.findall(text)})
 
 
 
@@ -680,7 +726,7 @@ def r15_audit(data):
         m = _LINE.match(line)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = strict_int(m.group(1), 16), m.group(2).strip()
         if _R15_WRITE.match(ins) and 'push' not in ins:
             writes.append({'site': hex(va), 'insn': ins})
         mm = _STORE_REG.match(ins)
