@@ -427,6 +427,14 @@ def decode(read, va):
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x0F:
+            # palignr (66 0F 3A 0F ib): byte-align the concatenated
+            # destination:source pair by imm8; other 0F 3A forms and
+            # the bare/F2/F3 forms stay undecodable.
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("palignr", ("x", reg), rm, 16, target=value)
         if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1554,6 +1562,12 @@ class Machine:
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
             self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
+        elif op == "palignr":
+            # Concatenate source (low) and destination (high),
+            # shift right by imm8 bytes, keep the low 128 bits;
+            # imm8 >= 32 yields zero. EFLAGS untouched.
+            combined = self.xmm[row.a[1]] << 128 | self.vector(row.b)
+            self.xmm[row.a[1]] = (combined >> (8 * row.target)) & ((1 << 128) - 1)
         elif op in ("pcmpeqb", "pcmpeqd"):
             size = 1 if op == "pcmpeqb" else 4
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
