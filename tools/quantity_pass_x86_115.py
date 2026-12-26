@@ -374,6 +374,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xF4:
+        # HLT (Intel SDM Vol. 2): privileged halt; in this
+        # interpreter it stops execution like int3.
+        return finish("hlt")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1061,6 +1065,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "hlt":
+            raise Halt("hlt at %#x" % row.va)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
