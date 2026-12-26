@@ -25,7 +25,7 @@ class FirstPartySerializeCensus115Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
         entries = verify_packets.parse_manifest(manifest)
-        self.assertGreaterEqual(len(entries), 8)
+        self.assertEqual({rel for _, rel in entries}, {'README.md', 'bodies.bin', 'census.py', 'family_meta.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'records.json'})
         for expected, rel in entries:
             p = PACKET / rel
             self.assertTrue(p.is_file(), f"missing manifest entry {rel}")
