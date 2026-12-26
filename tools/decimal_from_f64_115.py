@@ -38,7 +38,7 @@ SCALE_MAX = 28
 
 
 class Machine(cpu.Machine):
-    """Shared evaluator plus ror by an immediate and andps/orps."""
+    """Shared evaluator plus ror by an immediate and andps/andnps/orps."""
 
     def shift(self, kind, value, count, bits):
         if kind != 1:
@@ -53,12 +53,12 @@ class Machine(cpu.Machine):
 
     def two_byte(self, insn, key, bits, rexr, here):
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
-        if len(key) == 2 and key[1] in (0x54, 0x56):
-            # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
+        if len(key) == 2 and key[1] in (0x54, 0x55, 0x56):
+            # andps/andnps/orps (0f 54/55/56), andpd/andnpd/orpd (66 0f 54/55/56): 66h
             # prefix only selects the lane width, the operation is bitwise
             # over all 128 bits either way.  F2/F3 prefixes are #UD here.
             if insn.rep:
-                raise cpu.ToolError(f"prefixed andps/orps at {here:#x} is not modelled")
+                raise cpu.ToolError(f"prefixed andps/andnps/orps at {here:#x} is not modelled")
             reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
             operand = self.operand(insn)
             if operand[0] == "r":
@@ -78,6 +78,8 @@ class Machine(cpu.Machine):
                 return
             if key[1] == 0x54:
                 self.xmm[reg] = bytes(a & b for a, b in zip(self.xmm[reg], src))
+            elif key[1] == 0x55:  # andnps/andnpd: dest = ~dest & src
+                self.xmm[reg] = bytes((~a & 0xFF) & b for a, b in zip(self.xmm[reg], src))
             else:
                 self.xmm[reg] = bytes(a | b for a, b in zip(self.xmm[reg], src))
             return
