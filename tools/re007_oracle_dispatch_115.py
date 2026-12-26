@@ -430,6 +430,14 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x8F:
+        # POP r/m64 (Intel SDM Vol. 2): only /0 is defined; the
+        # value is popped, then stored (address computed after
+        # RSP increments, matching Machine.step pop order).
+        reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("unsupported pop group at %#x" % va)
+        return finish("pop", rm, w=2 if opsize and not wide else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
