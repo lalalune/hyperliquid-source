@@ -392,9 +392,14 @@ def decode_one(code, i, va):
         if b2 & 0xf0 == 0x90:
             reg, rm = modrm(8)
             return done('set' + CC[b2 & 15], (rm,), 8)
-        if b2 in (0xb6, 0xb7):
-            reg, rm = modrm(8 if b2 == 0xb6 else 16)
-            return done('movzx', (gpr(reg | rr << 3, width), rm))
+        if b2 in (0xb6, 0xb7, 0xbe, 0xbf):
+            # MOVZX (0F B6/B7) zero-extends an r/m8 or r/m16 source;
+            # MOVSX (0F BE/BF) sign-extends the same sources. The
+            # destination is 16-bit with 66, 64-bit with REX.W, else
+            # 32-bit with the upper half zeroed; no flags are touched.
+            reg, rm = modrm(8 if b2 in (0xb6, 0xbe) else 16)
+            return done('movzx' if b2 in (0xb6, 0xb7) else 'movsx',
+                        (gpr(reg | rr << 3, width), rm))
         if 0xc8 <= b2 <= 0xcf:
             # BSWAP r32/r64 (0F C8+rd, REX.B extends rd): reverse the
             # operand bytes; the 32-bit form zero-extends. 66h without
@@ -873,8 +878,13 @@ class Machine:
                 self.wr(ops[0], int(self.cond(op[3:])))
             elif op == 'lea':
                 self.wr(ops[0], self.ea(ops[1]))
-            elif op == 'movzx':
-                self.wr(ops[0], self.rd(ops[1]))
+            elif op in ('movzx', 'movsx'):
+                src = ops[1]
+                bits = src[2] if src[0] == 'r' else src[6]
+                val = self.rd(src)
+                if op == 'movsx':
+                    val = signed(val, bits)
+                self.wr(ops[0], val)
             elif op == 'push':
                 nbytes = ins.width // 8
                 val = self.rd(ops[0])
