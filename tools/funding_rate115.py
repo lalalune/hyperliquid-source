@@ -336,6 +336,13 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] == 0xC7 and not opsize and not rep and not repne:
+        kind = (window[pos + 1] >> 3) & 7
+        if kind not in (6, 7) or window[pos + 1] < 0xC0:
+            raise EvidenceError("unsupported group 9 opcode at %#x" % va)
+        pos += 1
+        reg, rm = modrm()
+        return finish("rdrand" if kind == 6 else "rdseed", rm, None, width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -917,6 +924,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("rdrand", "rdseed"):
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         elif op == "ret":
             return self.pop()
         elif op in ("paddw", "psubw", "psubd"):
