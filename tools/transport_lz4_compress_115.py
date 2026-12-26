@@ -381,6 +381,17 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] in (0x12, 0x16) and (rep or repne) and not opsize:
+        two = window[pos]
+        pos += 1
+        reg, rm = modrm(True)
+        if two == 0x16:
+            if not rep:
+                raise EvidenceError("unsupported movshdup prefix at %#x" % va)
+            name = "movshdup"
+        else:
+            name = "movsldup" if rep else "movddup"
+        return finish(name, ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1087,6 +1098,16 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("movsldup", "movshdup", "movddup"):
+            src = self.vector(row.b)
+            if op == "movddup":
+                low = src & MASK[8]
+                self.xmm[row.a[1]] = low | low << 64
+            else:
+                base = 0 if op == "movsldup" else 1
+                lanes = [(src >> (32 * (base + 2 * (i // 2)))) & 0xFFFFFFFF
+                         for i in range(4)]
+                self.xmm[row.a[1]] = sum(v << (32 * i) for i, v in enumerate(lanes))
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
