@@ -364,6 +364,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xF8, 0xF9, 0xF5, 0xFC, 0xFD, 0xFA, 0xFB, 0x9F, 0x9E, 0x9C, 0x9D) \
+            and not opsize and not rep and not repne:
+        name = {0xF8: "clc", 0xF9: "stc", 0xF5: "cmc", 0xFC: "cld", 0xFD: "std",
+                0xFA: "cli", 0xFB: "sti", 0x9F: "lahf", 0x9E: "sahf",
+                0x9C: "pushf", 0x9D: "popf"}[byte]
+        return finish(name, w=8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1048,6 +1054,49 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("clc", "stc", "cmc", "cld", "std", "cli", "sti",
+                    "lahf", "sahf", "pushf", "popf"):
+            if op == "clc":
+                self.cf = False
+            elif op == "stc":
+                self.cf = True
+            elif op == "cmc":
+                self.cf = not self.cf
+            elif op == "cld":
+                self.df = False
+            elif op == "std":
+                self.df = True
+            elif op == "cli":
+                self.if_ = False
+            elif op == "sti":
+                self.if_ = True
+            elif op == "lahf":
+                flags = (int(self.sf) << 7 | int(self.zf) << 6 | int(self.af) << 4
+                         | int(self.pf) << 2 | 2 | int(self.cf))
+                self.regs[0] = self.regs[0] & ~0xFF00 | flags << 8
+            elif op == "sahf":
+                flags = self.regs[0] >> 8 & 0xFF
+                self.sf = bool(flags & 0x80)
+                self.zf = bool(flags & 0x40)
+                self.af = bool(flags & 0x10)
+                self.pf = bool(flags & 0x04)
+                self.cf = bool(flags & 0x01)
+            elif op == "pushf":
+                flags = (int(self.cf) | 2 | int(self.pf) << 2 | int(self.af) << 4
+                         | int(self.zf) << 6 | int(self.sf) << 7
+                         | int(getattr(self, "if_", True)) << 9
+                         | int(getattr(self, "df", False)) << 10 | int(self.of) << 11)
+                self.push(flags)
+            else:
+                flags = self.pop()
+                self.cf = bool(flags & 0x001)
+                self.pf = bool(flags & 0x004)
+                self.af = bool(flags & 0x010)
+                self.zf = bool(flags & 0x040)
+                self.sf = bool(flags & 0x080)
+                self.if_ = bool(flags & 0x200)
+                self.df = bool(flags & 0x400)
+                self.of = bool(flags & 0x800)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
