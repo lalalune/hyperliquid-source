@@ -3,6 +3,52 @@
 
 Static only: GNU objdump decodes bytes of the authenticated captured binary; nothing is executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import collections
@@ -111,7 +157,7 @@ class _ObjdumpReader:
             return 'section', match
         match = _LABEL.match(line)
         if match:
-            va, symbol = int(match.group(1), 16), match.group(2)
+            va, symbol = strict_int(match.group(1), 16), match.group(2)
             if (va, symbol) in self.labels:
                 raise ValueError(f'Duplicate objdump label: {line!r}')
             self.labels.add((va, symbol))
@@ -119,7 +165,7 @@ class _ObjdumpReader:
             return 'label', match
         match = _INSN.match(line) or _STREAM.match(line)
         if match:
-            va = int(match.group(1), 16)
+            va = strict_int(match.group(1), 16)
             if va >= 1 << 64:
                 raise ValueError(f'Objdump address out of range: {line!r}')
             self.pending_labels = []
@@ -156,7 +202,7 @@ def parse_instructions(text):
         raw = bytes.fromhex(match.group(2))
         if not 1 <= len(raw) <= MAX_INSN:
             raise ValueError(f'Instruction wider than {MAX_INSN} bytes: {line!r}')
-        va = int(match.group(1), 16)
+        va = strict_int(match.group(1), 16)
         if rows and va != rows[-1]['va'] + len(rows[-1]['raw']):
             raise ValueError(f'Non-contiguous decode at {va:#x}')
         rows.append({'va': va, 'raw': raw, 'text': _instruction_text(match.group(3), line)})
@@ -260,7 +306,7 @@ def island_index(islands, target):
 
 
 def _target_value(match):
-    value = int(match.group(1) or match.group(2), 16)
+    value = strict_int(match.group(1) or match.group(2), 16)
     if value >= 1 << 64:
         raise ValueError(f'Objdump target out of range: {match.group(0)!r}')
     return value
@@ -322,7 +368,7 @@ def stream_references(lines, islands, slots=None):
             continue
         if len(match.groups()) != 2:
             raise ValueError(f'Stream line carries raw bytes: {line!r}')
-        source = int(match.group(1), 16)
+        source = strict_int(match.group(1), 16)
         if previous_va is not None and source <= previous_va:
             raise ValueError(f'Objdump stream does not advance at {source:#x}')
         previous_va = source
