@@ -332,11 +332,11 @@ def generate(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'evidence.json').write_text(json.dumps(report, sort_keys=True, indent=2) + '\n',
-                                        encoding='utf-8')
+                                        encoding='utf-8', newline="\n")
     (out / 'anchors.tsv').write_text(
         'va\tfile_offset\tbytes\n' + ''.join(
             f"{row['va']}\t{row['file_offset']}\t{row['bytes']}\n"
-            for row in report['anchors']), encoding='utf-8')
+            for row in report['anchors']), encoding='utf-8', newline="\n")
     print(f"verified {len(report['fdes'])} FDEs and {len(report['anchors'])} anchors; "
           f"constructor slot {report['constructor_call']['got_slot']} -> "
           f"{report['constructor_call']['relative_relocation_addend']}")
