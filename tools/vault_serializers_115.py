@@ -199,6 +199,83 @@ def decode_with_packuswb(read, va):
 
 base.decode = decode_with_packuswb
 
+_DECODE_SUBPS = base.decode
+
+
+def _decode_subps(read, va):
+    """Decode SUBPS 0F 5C, which the shared decoder lacks.
+
+    Only the bare (packed single) form is modelled; the 66h/F2h/F3h
+    forms are subpd/subsd/subss and are left to the shared decoder,
+    which already handles them. F0 lock (#UD) and 67h address-size
+    (which truncates the effective address) fail closed.
+    """
+    window = bytes(read(va, 16))
+    pos = 0
+    while window[pos] == 0x2E:  # branch hint, ignored like the shared decoder
+        pos += 1
+    if window[pos] in (0x66, 0xF2, 0xF3):
+        return None
+    if window[pos] in (0xF0, 0x67):
+        rest = window[pos + 1:]
+        if rest[:1] and 0x40 <= rest[0] <= 0x4F:
+            rest = rest[1:]
+        if rest[:2] == b"\x0f\x5c":
+            raise EvidenceError("subps lock/address-size prefix at %#x" % va)
+        return None
+    rex = 0
+    if 0x40 <= window[pos] <= 0x4F:
+        rex = window[pos]
+        pos += 1
+    if window[pos] != 0x0F or window[pos + 1] != 0x5C:
+        return None
+    pos += 2
+    modrm = window[pos]
+    pos += 1
+    mod, reg, rm = modrm >> 6, ((modrm >> 3) & 7) | ((rex & 4) << 1), modrm & 7
+    if mod == 3:
+        src = ("x", rm | ((rex & 1) << 3))
+    else:
+        base_reg = index = None
+        scale = 1
+        rip = False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | ((rex & 2) << 2)
+            if (sib >> 3) & 7 == 4 and not rex & 2:
+                index = None
+            base_reg = (sib & 7) | ((rex & 1) << 3)
+            if sib & 7 == 5 and mod == 0:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return base.Insn(va, pos, "subps", ("x", reg), ("m", None, index, scale, disp, False), 16)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base_reg = rm | ((rex & 1) << 3)
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0]
+            pos += 1
+        elif mod == 2 or rip:
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        if rip:
+            disp = va + pos + disp
+        src = ("m", base_reg, index, scale, disp, False)
+    return base.Insn(va, pos, "subps", ("x", reg), src, 16)
+
+
+def decode_with_subps(read, va):
+    row = _decode_subps(read, va)
+    return row if row is not None else _DECODE_SUBPS(read, va)
+
+
+base.decode = decode_with_subps
+
+
 
 def _step_packuswb(machine, row):
     # Pack the eight signed words of the destination into the low
@@ -227,6 +304,24 @@ class JumpMachine(Machine):
         self.jumps = {}
 
     def step(self, row):
+        if row.op == "subps":
+            # Four single-precision lanes subtract; an m128 source
+            # must be 16-byte aligned or the real instruction faults
+            # (#GP). EFLAGS and the source are untouched, and a
+            # finite difference past f32 range rounds to signed
+            # infinity.
+            if row.b[0] == "m" and self.address(row.b) % 16:
+                raise Halt("unaligned subps memory operand at %#x" % row.va)
+            dest = struct.unpack("<4f", self.xmm[row.a[1]].to_bytes(16, "little"))
+            src = struct.unpack("<4f", self.vector(row.b).to_bytes(16, "little"))
+            lanes = []
+            for a, b in zip(dest, src):
+                try:
+                    lanes.append(struct.pack("<f", a - b))
+                except OverflowError:
+                    lanes.append(struct.pack("<f", float("-inf") if a < 0 else float("inf")))
+            self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
+            return row.next
         if row.op == "packuswb":
             return _step_packuswb(self, row)
         if row.op in ("jmp", "jcc") and row.target in self.jumps and (row.op == "jmp" or self.condition(row.cc)):
