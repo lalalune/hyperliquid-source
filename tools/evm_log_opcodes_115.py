@@ -305,6 +305,7 @@ def decode(code, va):
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
         form["rel"] = struct.unpack_from("<b", code, p)[0]
+        form["rel8_66"] = opsize == 16  # 66h (no REX.W) rel8 truncates RIP to 16 bits
         p += 1
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
@@ -316,7 +317,7 @@ def decode(code, va):
     form["len"] = p
     form["bytes"] = bytes(code[:p])
     if "rel" in form:
-        form["target"] = (va + p + form["rel"]) & M64
+        form["target"] = (va + p + form["rel"]) & (0xFFFF if form.get("rel8_66") else M64)
     return form
 
 
