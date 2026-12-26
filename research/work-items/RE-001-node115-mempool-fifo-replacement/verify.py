@@ -282,7 +282,25 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_COMMON_INPUTS_EXACT = {'base': '05bc2de303c05525b71e7e257426e741bc66a390', 'method': 'SHA-256 of every base-tracked regular file in base and each prepared worktree, including materialized LFS inputs and generated inventory outputs. Submodule commit identities separately verified by make verify. New packet and test paths are excluded by construction. Generated README.md, docs/PROGRESS.md, docs/COMPONENTS.md and docs/assets/research-progress.svg are excluded and validated separately by catalogue-check.', 'regular_files_compared': 8631, 'bytes_per_worktree': 324894831, 'worktrees': 16, 'manifest_sha256': '5d37f8d785c50a6b367b2033d834cc28459f5ceb62bff1eb070b63afc950c0cf', 'mismatches': []}
+
+def common_inputs_exact_mismatch(value):
+    return None if value == EXPECTED_COMMON_INPUTS_EXACT else 'common-inputs.json'
+
+EXPECTED_RELATIONS_EXACT = {'counterfactuals': [{'byte': 0, 'mutated': [[2, 1], [[2, 20]], ['insert-and-append', 'pop:1', 'remove:1']], 'original': [[1, 2], [[1, 99], [2, 20]], ['replace']], 'va': '0x2cacddf'}, {'byte': 56, 'mutated': [[1, 2], [[1, 99], [2, 20]], ['replace']], 'original': [[2], [[2, 20]], ['replace', 'pop:1', 'remove:1']], 'va': '0x2cacea0'}, {'byte': 130, 'mutated': [[2], [[2, 20]], ['replace', 'pop:1', 'remove:1']], 'original': [[1, 2], [[1, 99], [2, 20]], ['replace']], 'va': '0x2cacea2'}], 'examples': {'replacement_after_limit_reduction': [[2], [[2, 20]], ['replace', 'pop:1', 'remove:1']], 'replacement_keeps_position': [[1, 2], [[1, 99], [2, 20]], ['replace']], 'zero_limit': [[], [], ['insert-and-append', 'pop:7', 'remove:7']]}, 'limits': 'Relations assume valid queue/map consistency, unique queued keys, successful generic lookup/insertion/removal, and valid allocation/ring layout. Ring checks exclude full capacity because native code grows first. These are independent algebraic models of the selected policy, not execution, emulation or proof of allocator/map equivalence.', 'native_operands': {'exit_condition': 134, 'limit_offset': 64, 'map_offset': 32, 'occupied_tag': 1, 'tail_stride': 3}, 'queue_cases': 6111, 'ring_cases': 1496}
+
+def relations_exact_mismatch(value):
+    return None if value == EXPECTED_RELATIONS_EXACT else 'relations.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if common_inputs_exact_mismatch(_exact_json.load(open(_exact_dir / 'common-inputs.json'))):
+        raise AssertionError('common-inputs.json exact mismatch')
+    if relations_exact_mismatch(_exact_json.load(open(_exact_dir / 'relations.json'))):
+        raise AssertionError('relations.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
