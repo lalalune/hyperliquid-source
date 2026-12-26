@@ -175,6 +175,24 @@ class InventoryPacketTests(unittest.TestCase):
             catalogue.check_inventory_components(root, [{'id': 'evm'}, {'id': 'risk'}])
             self.assertEqual(self.code(root), {'evm': {}, 'risk': {}})
 
+    def test_non_regular_records_file_is_refused_not_ignored(self):
+        # A records.json that is present but not a regular file (a
+        # directory, or a symlink whose target vanished) used to be
+        # treated as absent, so its replaces_scope_of silently did
+        # not hide the replaced packet and both packets counted.
+        for kind in ('directory', 'broken-symlink'):
+            with self.subTest(kind=kind), \
+                    tempfile.TemporaryDirectory() as folder:
+                root = self.stage(folder)
+                packet = root / 'research/work-items' / PACKET
+                if kind == 'directory':
+                    (packet / 'records.json').mkdir()
+                else:
+                    (packet / 'records.json').symlink_to('missing.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'Invalid inventory packet'):
+                    self.code(root)
+
     def test_symlinked_packet_file_is_refused(self):
         with tempfile.TemporaryDirectory() as folder, \
                 tempfile.TemporaryDirectory() as elsewhere:

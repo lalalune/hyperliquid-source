@@ -424,6 +424,12 @@ def _replaced_packets(root, path):
             raise invalid(f'{candidate.name} resolves outside the repository')
     replaced = []
     records = path.parent / 'records.json'
+    # Present but not a regular file (a directory, a FIFO, a symlink
+    # whose target vanished) is not absent: treating it as absent
+    # silently dropped its replaces_scope_of, so the packet it was
+    # meant to hide counted in the denominator again.
+    if os.path.lexists(records) and not records.is_file():
+        raise invalid('records.json is not a regular file')
     if records.is_file():
         try:
             data = _loads_json(records.read_text(encoding='utf-8'))
