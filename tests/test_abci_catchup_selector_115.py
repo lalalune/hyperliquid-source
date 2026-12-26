@@ -98,6 +98,18 @@ class CatchupSelector(unittest.TestCase):
         self.assertEqual(controls["short"]["steps"], [44, 45])
         self.assertEqual(controls["swapped"]["steps"], [46, 45])
 
+    def test_inline_drop_control(self):
+        control = json.loads((PACKET / "controls.json").read_bytes())["inline_drop"]
+        self.assertEqual((control["size"], control["instructions"], control["calls"]), (8202, 1706, 172))
+        self.assertEqual([(g["near"], g["short"]) for g in control["iterators"]], [(45, 0), (46, 0)])
+        splits = [r for r in control["replacements"] if r["kind"] == "split"]
+        self.assertEqual([(r["old_drop"], r["pad"]) for r in splits], [(0xc96, 0x1dcb), (0x1a28, 0x1d99)])
+        self.assertEqual(len({r["tree_symbol"] for r in splits}), 2)
+        self.assertEqual({r["placed_sha256"] for r in splits}, {v.sha(self.target.body(0x24738f0, 139))})
+        body, fields = self.functions[self.saved["compiler_symbol"]]
+        with self.assertRaisesRegex(ValueError, "replacement count"):
+            v.replacements(self.target, body, fields, self.sites, inner=True)
+
     def test_replacement_routes(self):
         rows = self.saved["compiler"]["replacements"]
         self.assertEqual([(r["map_offset"], r["kind"]) for r in rows],

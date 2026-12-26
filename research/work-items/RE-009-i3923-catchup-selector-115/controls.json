@@ -17,6 +17,247 @@
       46
     ]
   },
+  "inline_drop": {
+    "calls": 172,
+    "inline_drops": [
+      "_ZN4core3ptr71drop_in_place$LT$end_root..l1_map..L1Map$LT$u64$C$end_root..Raw$GT$$GT$17h712af5d63d623132E",
+      "_ZN4core3ptr74drop_in_place$LT$end_root..l1_map..L1Map$LT$u64$C$end_root..Linked$GT$$GT$17hcec651121fce1de7E"
+    ],
+    "instructions": 1706,
+    "iterators": [
+      {
+        "count": 45,
+        "destination": "_ZN8end_root6engine4step17h322ced5dd4ceac96E",
+        "exit": 3255,
+        "first": 2244,
+        "last": 2992,
+        "near": 45,
+        "short": 0
+      },
+      {
+        "count": 46,
+        "destination": "_ZN8end_root6engine4step17h707c2c0594230825E",
+        "exit": 6726,
+        "first": 5662,
+        "last": 6427,
+        "near": 46,
+        "short": 0
+      }
+    ],
+    "replacements": [
+      {
+        "cleanup": [
+          7962,
+          7965,
+          7972,
+          7979,
+          7990
+        ],
+        "kind": "collect",
+        "map_offset": 1024,
+        "normal": [
+          667,
+          673,
+          675,
+          682,
+          689,
+          700
+        ],
+        "old_drop": 662,
+        "output": 0,
+        "pad": 7962,
+        "producer": 521,
+        "target_drop": "0x2d258b6",
+        "target_pad": "0x2d274d3",
+        "words": [
+          "0x209[0]",
+          "0x209[1]",
+          0,
+          "0x209[2]"
+        ]
+      },
+      {
+        "cleanup": [
+          7845,
+          7848,
+          7858,
+          7863,
+          7866,
+          7871,
+          7875,
+          7880
+        ],
+        "kind": "promote",
+        "map_offset": 1024,
+        "normal": [
+          1275,
+          1284,
+          1286,
+          1289,
+          1296,
+          1306,
+          1311,
+          1314,
+          1319,
+          1323,
+          1328
+        ],
+        "old_drop": 1270,
+        "output": 128,
+        "pad": 7845,
+        "producer": 870,
+        "target_drop": "0x2d25b06",
+        "target_pad": "0x2d2745f",
+        "words": [
+          9223372036854775808,
+          "0x366[0]",
+          "0x366[1]",
+          "0x366[2]"
+        ]
+      },
+      {
+        "cleanup": [
+          7627,
+          7630,
+          7638,
+          7646,
+          7651,
+          7655
+        ],
+        "kind": "split",
+        "map_offset": 1024,
+        "normal": [
+          3227,
+          3235,
+          3243,
+          3248,
+          3252
+        ],
+        "old_drop": 3222,
+        "output": 128,
+        "pad": 7627,
+        "placed_sha256": "7550d449cf5fa910b3407da5ed827c47b534544f1e30e18298f6b3d2ccc9a9ae",
+        "producer": 3032,
+        "target_drop": "0x2d26200",
+        "target_pad": "0x2d273b2",
+        "tree_symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h04f64e89728e06abE",
+        "words": [
+          "0xbd8[0]",
+          "0xbd8[1]",
+          "0xbd8[2]",
+          "0xbd8[3]"
+        ]
+      },
+      {
+        "cleanup": [
+          7905,
+          7908,
+          7915,
+          7922,
+          7933
+        ],
+        "kind": "collect",
+        "map_offset": 992,
+        "normal": [
+          4251,
+          4257,
+          4259,
+          4262,
+          4269,
+          4276,
+          4287
+        ],
+        "old_drop": 4246,
+        "output": 0,
+        "pad": 7905,
+        "producer": 4103,
+        "target_drop": "0x2d26686",
+        "target_pad": "0x2d2749a",
+        "words": [
+          "0x1007[0]",
+          "0x1007[1]",
+          0,
+          "0x1007[2]"
+        ]
+      },
+      {
+        "cleanup": [
+          7744,
+          7747,
+          7757,
+          7762,
+          7765,
+          7770,
+          7774,
+          7779
+        ],
+        "kind": "promote",
+        "map_offset": 992,
+        "normal": [
+          4795,
+          4804,
+          4806,
+          4809,
+          4814,
+          4824,
+          4827,
+          4832,
+          4836,
+          4841
+        ],
+        "old_drop": 4790,
+        "output": 128,
+        "pad": 7744,
+        "producer": 4434,
+        "target_drop": "0x2d268a6",
+        "target_pad": "0x2d273fa",
+        "words": [
+          9223372036854775808,
+          "0x1152[0]",
+          "0x1152[1]",
+          "0x1152[2]"
+        ]
+      },
+      {
+        "cleanup": [
+          7577,
+          7580,
+          7588,
+          7596,
+          7601
+        ],
+        "kind": "split",
+        "map_offset": 992,
+        "normal": [
+          6701,
+          6709,
+          6717,
+          6722
+        ],
+        "old_drop": 6696,
+        "output": 128,
+        "pad": 7577,
+        "placed_sha256": "7550d449cf5fa910b3407da5ed827c47b534544f1e30e18298f6b3d2ccc9a9ae",
+        "producer": 6468,
+        "target_drop": "0x2d26f46",
+        "target_pad": "0x2d27387",
+        "tree_symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h673fde82ce4138a6E",
+        "words": [
+          "0x1944[0]",
+          "0x1944[1]",
+          "0x1944[2]",
+          "0x1944[3]"
+        ]
+      }
+    ],
+    "separate_map_inserts": [],
+    "sha256": "f7c8b6eeca5e6e964395aa9ee4be2a6db565c7499680486e4f3ab83ca59bd574",
+    "size": 8202,
+    "steps": [
+      45,
+      46
+    ]
+  },
   "outlined": {
     "calls": 150,
     "instructions": 1151,

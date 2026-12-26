@@ -210,7 +210,7 @@ def cleanup(body, fields=None):
     return drops
 
 
-def replacements(target, body, fields, sites):
+def replacements(target, body, fields, sites, inner=False):
     """Compare producer-relative qwords on normal return and LSDA cleanup."""
     import importlib.util
 
@@ -224,8 +224,9 @@ def replacements(target, body, fields, sites):
              if kind == 4 and add == -4 and at - 1 in ins and ins[at - 1].bytes[0] == 0xe8}
     producers = [(pc, name) for pc, name in calls.items()
                  if "9from_iter17h" in name or "9split_off17h" in name]
+    destructor = "BTreeMap" if inner else "drop_in_place$LT$end_root..l1_map..L1Map"
     drops = [(pc, name) for pc, name in calls.items()
-             if "10dying_next17h" in name or "drop_in_place$LT$end_root..l1_map..L1Map" in name]
+             if "10dying_next17h" in name or (destructor in name and (not inner or "4drop17h" in name))]
     require(len(native) == len(producers) == len(drops) == 6, "replacement count")
     rows = []
     for rec, (prod, source), (call, dest) in zip(native, producers, drops, strict=True):
@@ -235,7 +236,10 @@ def replacements(target, body, fields, sites):
         owner = "Raw" if off == 0x400 else "Linked"
         require(marker in source and prod < call, "replacement producer")
         if kind == "split":
-            require("drop_in_place" in dest and f"end_root..{owner}$GT$" in dest, "split destructor")
+            if inner:
+                require("btree..map..BTreeMap" in dest and "Drop$GT$4drop17h" in dest, "tree destructor")
+            else:
+                require("drop_in_place" in dest and f"end_root..{owner}$GT$" in dest, "split destructor")
         else:
             require("IntoIter" in dest and "10dying_next17h" in dest, "drain iterator")
         rows.append((off, kind, prod, source, call, dest))
@@ -247,7 +251,8 @@ def replacements(target, body, fields, sites):
         require(args["rdi"][0] == "stack" and before["rsp"] == ("stack", 0), "stack origins")
         state = u.transfer(ins[call], before, {})
         if kind == "split":
-            require(args["rsi"] == before["rdi"] == ("ctx", off), "whole map drop")
+            require(args["rsi"] == ("ctx", off) and before["rdi"] == ("ctx", off + (8 if inner else 0)),
+                    "split drop argument")
         else:
             # An unresolved ET_REL call does not carry the node's dying_next VA.
             # Kill the output and iterator scratch before following either exit.
@@ -340,7 +345,42 @@ def signature(functions):
                 steps=[g["count"] for g in data["iterators"]], separate_map_inserts=positions)
 
 
-def controls(build):
+def place_tree(target, body, fields, drain):
+    start, dest = 0x24738F0, 0x2444FA0
+    require(target.fdes[start]["end"] == start + len(body) == start + 139, "tree extent")
+    require(fields == [[119, 4, -4, drain]] and "10dying_next17h" in drain, "tree drain")
+    require(body[118:123] == b"\xe8" + bytes(4), "tree call")
+    placed = body[:119] + struct.pack("<i", dest - start - 123) + body[123:]
+    require(placed == target.body(start, len(body)), "tree placement")
+    return sha(placed)
+
+
+def inline_control(build, reference):
+    # Recover both Rust glue names from the ordinary build before choosing the override.
+    original, = [v for k, v in reference.items() if "8selector17h" in k]
+    names = sorted(s for _, _, _, s in original[1] if "drop_in_place$LT$end_root..l1_map..L1Map" in s)
+    require(len(set(names)) == len(names) == 2, "map drop symbols")
+    functions, sites = build.compile_with_sites(names)
+    body, fields = next(v for k, v in functions.items() if "8selector17h" in k)
+    target = uc.load_target()
+    data = analyze(body, fields)
+    validate(data, False)
+    require([g["near"] for g in data["iterators"]] == [45, 46], "long history branches")
+    helper_checks(target, functions, data)
+    rows = replacements(target, body, fields, sites, inner=True)
+    calls = {at - 1: sym for at, kind, _, sym in fields if kind == 4}
+    for offset in (0, 3):
+        collect, promote, split = rows[offset:offset + 3]
+        drain = calls[collect["old_drop"]]
+        require(calls[promote["old_drop"]] == drain, "drain specialization")
+        name = calls[split["old_drop"]]
+        split["tree_symbol"] = name
+        split["placed_sha256"] = place_tree(target, *functions[name], drain)
+    require(rows[2]["tree_symbol"] != rows[5]["tree_symbol"], "tree specializations")
+    return dict(**signature(functions), inline_drops=names, iterators=data["iterators"], replacements=rows)
+
+
+def controls(build, reference):
     answer = {}
     for name, settings in [("bare", {"optional": False}), ("outlined", {"inline": False}), ("short", {"keep": 49}), ("swapped", {"raw": 4, "linked": 5})]:
         functions = build.compile_case(**settings)
@@ -362,6 +402,7 @@ def controls(build):
             else:
                 raise ValueError("wrong retention accepted")
         answer[name] = summary
+    answer["inline_drop"] = inline_control(build, reference)
     return answer
 
 
@@ -374,7 +415,7 @@ def main():
         import build
         functions, sites = build.compile_with_sites()
         require((functions, sites) == build.compile_with_sites(), "nondeterministic objects")
-        variants = controls(build)
+        variants = controls(build, functions)
     else:
         functions, sites = load_saved()
         variants = json.loads((HERE / "controls.json").read_bytes())

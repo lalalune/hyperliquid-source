@@ -63,7 +63,7 @@ impl<D> History<D> {""")
     return base, model
 
 
-def objects(out, **variant):
+def objects(out, inline_drops=(), **variant):
     source, model = sources(**variant)
     (out / "end_root.rs").write_text(source.replace("../../RE-009-", str(ITEMS) + "/RE-009-"))
     (out / "l1_map.rs").write_text(model)
@@ -74,12 +74,13 @@ def objects(out, **variant):
                     "-o", lib, SELECTOR / "up.rs"], cwd=ROOT, check=True)
     subprocess.run([*flags, "--extern", f"up={lib}", "--crate-type=staticlib", "--crate-name=end_root",
                     "-Ccodegen-units=16", "-Cllvm-args=-import-instr-limit=60", "-Cllvm-args=-inline-threshold=200", "-Clto=thin",
+                    *(f"-Cllvm-args=-force-attribute={name}:alwaysinline" for name in inline_drops),
                     "-Crelocation-model=pie", "-Csave-temps", "--out-dir", out, out / "end_root.rs"],
                    cwd=ROOT, check=True)
     return sorted(out.glob("end_root.end_root*.rcgu.o"))
 
 
-def extract(paths):
+def extract(paths, extra=()):
     functions = {}
     for path in paths:
         obj = ELFFile(io.BytesIO(path.read_bytes()))
@@ -88,7 +89,7 @@ def extract(paths):
         symbols = obj.get_section_by_name(".symtab")
         for sym in symbols.iter_symbols():
             name = sym.name
-            if not sym["st_size"] or not any(k in name for k in ("8selector17h", "6engine4step17h", "option..Option$LT$end_root..Payload")):
+            if not sym["st_size"] or not any(k in name for k in (*extra, "8selector17h", "6engine4step17h", "option..Option$LT$end_root..Payload")):
                 continue
             sec = obj.get_section(sym["st_shndx"])
             body = sec.data()
@@ -121,12 +122,12 @@ if __name__ == "__main__":
             print(name, len(body), len(fields), hashlib.sha256(body).hexdigest())
 
 
-def compile_with_sites():
+def compile_with_sites(inline_drops=()):
     import unwind_compare_115 as uc
 
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        paths = objects(Path(tmp))
-        functions = extract(paths)
+        paths = objects(Path(tmp), inline_drops)
+        functions = extract(paths, ("BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h",) if inline_drops else ())
         name, = [k for k in functions if "8selector17h" in k]
         frames = []
         for path in paths:

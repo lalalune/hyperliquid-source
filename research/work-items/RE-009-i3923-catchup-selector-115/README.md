@@ -118,6 +118,36 @@ calls the whole map destructor at map +0. The descriptor result assumes
 the indicated producers and normal drain-loop exit. It does not prove
 equal destructor behavior, equal reachability or an identical unwind table.
 
+## Inlining the two map destructors
+
+The ordinary build calls a whole-map destructor at both split sites.
+A fifth control recovers the two Rust symbol names from those call
+relocations, then passes LLVM `-force-attribute=<symbol>:alwaysinline`
+for just those two definitions. This is a deliberate compiler experiment.
+No bytes or branches are edited in the selector. It does not establish
+the node's build flags.
+
+| Build | Bytes | Instructions | Calls | Near exits | Short exits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ordinary | 8,036 | 1,683 | 170 | 81 | 10 |
+| Inline map drop | 8,202 | 1,706 | 172 | 91 | 0 |
+| Node | 8,099 | 1,688 | 170 | 91 | 0 |
+
+Both split paths now call the tree destructor with the map address
+plus eight. The raw call at +0xc96 has cleanup +0x1dcb and the linked
+call at +0x1a28 has cleanup +0x1d99. The verifier reruns all six
+replacement comparisons. It checks that the only relocation in each
+139-byte destructor names the same dying_next specialization as both
+earlier drain loops for that history. Resolving its call field at +119
+to 0x2444fa0 reproduces all 139 bytes at 0x24738f0 in both cases.
+That function is already registered under rust-alloc.
+
+Inlining also moves the two missing-item exits to +0xcb7 and +0x1a46.
+Even the final checks at the ends of the two runs now require long
+branches. The experiment accounts for the branch widths, but it adds
+103 bytes relative to the node. Only the ordinary build is registered.
+The additional build is checked by --rebuild.
+
 ## Implementation and limits
 
 [build.py](build.py) stages the [compact selector](../RE-009-node115-abci-end-root/probe/end_root.rs),
@@ -137,7 +167,7 @@ fail the expected call-order check.
 bodies, fields and selector call-site table. Only numeric ThinLTO suffixes on anonymous constants
 are removed from labels. No instruction bytes are changed. The
 [comparison](records.json) uses target VAs and compiler section offsets.
-[controls.json](controls.json) records the four alternate builds.
+[controls.json](controls.json) records the five alternate builds.
 
 The selector has 91 six-byte conditional exits at the iterator calls.
 The probe has 81 six-byte and ten two-byte exits. The 40-byte difference
@@ -162,8 +192,5 @@ Direct rustc builds use edition 2024, optimization level 3, overflow
 checks, 16 codegen units, ThinLTO, PIE, an import limit of 60
 and an inlining threshold of 200.
 No Cargo resolution or network access is needed. The rebuild compares
-two clean compiler outputs, then checks all four controls. Neither
+two clean compiler outputs, then checks all five controls. Neither
 the captured ELF nor any compiler output is executed.
-
-Next question: what moves the missing-item exits far enough to require
-near branches at the last five calls of each history?
