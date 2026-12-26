@@ -521,10 +521,26 @@ def write_manifest() -> None:
 def verify_manifest() -> None:
     if not MANIFEST_PATH.is_file():
         raise RuntimeError("MANIFEST.sha256 missing")
+    listed = {}
     for line in MANIFEST_PATH.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
-        expected, rel = line.split("  ", 1)
+        parts = line.split("  ", 1)
+        if len(parts) != 2:
+            raise RuntimeError(f"Malformed MANIFEST.sha256 line: {line}")
+        expected, rel = parts
+        if rel in listed:
+            raise RuntimeError(f"Duplicate MANIFEST.sha256 entry: {rel}")
+        listed[rel] = expected
+    packet_files = {
+        p.relative_to(PACKET_DIR).as_posix()
+        for p in PACKET_DIR.rglob("*")
+        if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
+    }
+    if set(listed) != packet_files:
+        raise RuntimeError(
+            f"MANIFEST.sha256 file set mismatch: listed {sorted(listed)}, packet {sorted(packet_files)}")
+    for rel, expected in listed.items():
         actual = sha256_bytes((PACKET_DIR / rel).read_bytes())
         if actual != expected:
             raise RuntimeError(f"MANIFEST mismatch for {rel}: {actual} != {expected}")
