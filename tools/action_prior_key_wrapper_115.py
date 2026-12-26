@@ -9,6 +9,52 @@ machine states with all callees replaced by recording stubs, and compares the
 observable behaviour with an independent pure-Python model.  Nothing is
 executed from the binary: bytes are only read and interpreted.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -140,17 +186,17 @@ class Machine:
         b &= mask
         if op in ('sub', 'cmp'):
             res = (a - b) & mask
-            self.f['c'] = int(a < b)
+            self.f['c'] = strict_int(a < b)
             self.f['o'] = ((a ^ b) & (a ^ res)) >> (bits - 1) & 1
         elif op == 'add':
             full = a + b
             res = full & mask
-            self.f['c'] = int(full > mask)
+            self.f['c'] = strict_int(full > mask)
             self.f['o'] = (~(a ^ b) & (a ^ res)) >> (bits - 1) & 1
         else:
             res = {'and': a & b, 'or': a | b, 'xor': a ^ b, 'test': a & b}[op]
             self.f['c'] = self.f['o'] = 0
-        self.f['z'] = int(res == 0)
+        self.f['z'] = strict_int(res == 0)
         self.f['s'] = res >> (bits - 1) & 1
         self.f['p'] = 1 - bin(res & 0xFF).count('1') % 2  # PF: even parity of low byte
         return res
@@ -159,7 +205,7 @@ class Machine:
         _require_fields('Fail')
         f = self.f
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
-             int(f['s'] != f['o']), f['z'] | int(f['s'] != f['o'])][cc >> 1]
+             strict_int(f['s'] != f['o']), f['z'] | strict_int(f['s'] != f['o'])][cc >> 1]
         return bool(v) != bool(cc & 1)
 
     # decoding helpers
@@ -418,10 +464,10 @@ class Machine:
             res = (v << n) & ((1 << bits) - 1)
             self.write_rm(op, size, res)
             # CF is the last bit shifted out; OF (count 1) is MSB xor CF.
-            self.f['c'] = int(v >> (bits - n) & 1) if n <= bits else 0
+            self.f['c'] = strict_int(v >> (bits - n) & 1) if n <= bits else 0
             if n == 1:
-                self.f['o'] = int(bool(res >> (bits - 1) & 1) != bool(self.f['c']))
-            self.f['z'] = int(res == 0)
+                self.f['o'] = strict_int(bool(res >> (bits - 1) & 1) != bool(self.f['c']))
+            self.f['z'] = strict_int(res == 0)
             self.f['s'] = res >> (bits - 1) & 1
             self.f['p'] = 1 - bin(res & 0xFF).count('1') % 2
             return
@@ -431,9 +477,9 @@ class Machine:
                 v = self.read_rm(op, size)
                 bits = 8 * size
                 res = (v + 1) & ((1 << bits) - 1)
-                self.f['z'], self.f['s'] = int(res == 0), res >> (bits - 1) & 1
+                self.f['z'], self.f['s'] = strict_int(res == 0), res >> (bits - 1) & 1
                 self.f['p'] = 1 - bin(res & 0xFF).count('1') % 2
-                self.f['o'] = int(res == 1 << (bits - 1))
+                self.f['o'] = strict_int(res == 1 << (bits - 1))
                 self.write_rm(op, size, res)
                 return
             if reg & 7 == 2 and op[0] == 'rip':
@@ -459,7 +505,7 @@ class Machine:
             return
         if 0x90 <= b <= 0x9f:
             _, _, op = self.modrm(rex, byte_rm=True)
-            self.write_rm(op, 1, int(self.cond(b & 15)))
+            self.write_rm(op, 1, strict_int(self.cond(b & 15)))
             return
         if 0x40 <= b <= 0x4f:
             # CMOVcc r, r/m: copy at operand size only when the condition
@@ -621,9 +667,9 @@ def make_state(rng):
         table[0] = (near(rng, key), table[0][1])
     probe_idx = rng.randrange(count) if count and rng.random() < 0.9 else rng.randrange(count, count + 3)
     return dict(key=key, keys=keys, tree=tree if rng.random() > 0.08 else None, height=height, count=count,
-                table=table, lookup_tag=int(rng.random() < 0.2), payload=rng.choice((key, rng.choice(members), rkey(rng))),
-                probe_hit=int(rng.random() < 0.55), probe_idx=probe_idx, first_ok=int(rng.random() < 0.75),
-                second_ok=int(rng.random() < 0.75), hash=rng.getrandbits(64), arg4=rng.getrandbits(64),
+                table=table, lookup_tag=strict_int(rng.random() < 0.2), payload=rng.choice((key, rng.choice(members), rkey(rng))),
+                probe_hit=strict_int(rng.random() < 0.55), probe_idx=probe_idx, first_ok=strict_int(rng.random() < 0.75),
+                second_ok=strict_int(rng.random() < 0.75), hash=rng.getrandbits(64), arg4=rng.getrandbits(64),
                 noise=rng.getrandbits(64))
 
 
@@ -1000,7 +1046,7 @@ def controls(code, sinks, jcc, reference, data):
 
     for name in MODEL_MUTANTS:
         k = first_diff_model(name)
-        rows.append((name, 'model-mutant', int(k >= 0), k))
+        rows.append((name, 'model-mutant', strict_int(k >= 0), k))
 
     def first_diff_code(patched):
         for k, st in enumerate(states):
@@ -1019,7 +1065,7 @@ def controls(code, sinks, jcc, reference, data):
             raise Fail('patch pattern missing: ' + name)
         patches = {entry + offs[0] + i: b for i, b in enumerate(repl)}
         k = first_diff_code(PatchedCode(code, patches))
-        rows.append((name, 'byte-damage', int(k >= 0), k))
+        rows.append((name, 'byte-damage', strict_int(k >= 0), k))
     for off in sorted(jcc):
         op = body[off]
         if 0x70 <= op <= 0x7f:
@@ -1029,7 +1075,7 @@ def controls(code, sinks, jcc, reference, data):
         else:
             raise Fail('jcc offset %#x not a conditional jump' % off)
         k = first_diff_code(PatchedCode(code, patches))
-        rows.append(('invert-jcc-%#05x' % off, 'byte-damage', int(k >= 0), k))
+        rows.append(('invert-jcc-%#05x' % off, 'byte-damage', strict_int(k >= 0), k))
     # out-of-range and mismatched inputs
     st = states[next(k for k, r in enumerate(reference) if r[2] and r[2][-1][0].startswith('tail@'))]
     probes = [
