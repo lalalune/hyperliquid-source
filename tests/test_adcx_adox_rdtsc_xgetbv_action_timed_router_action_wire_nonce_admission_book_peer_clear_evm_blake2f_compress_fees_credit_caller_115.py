@@ -1,0 +1,84 @@
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import action_timed_router_115  # noqa: E402
+import action_wire_nonce_admission_115  # noqa: E402
+import book_peer_clear_115  # noqa: E402
+import evm_blake2f_compress115  # noqa: E402
+import fees_credit_caller_115  # noqa: E402
+
+MODS = (action_timed_router_115, action_wire_nonce_admission_115, book_peer_clear_115, evm_blake2f_compress115, fees_credit_caller_115,)
+
+class FakeMemory:
+    def __init__(self):
+        self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count):
+            self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0)
+                                    for i in range(count)), "little")
+    def bytes_at(self, addr, count):
+        return bytes(self.mem.get(addr + i, 0) for i in range(count))
+
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, b"\x90")
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+
+def run(mod, raw, xmm, regs=None):
+    machine = mod.Machine.__new__(mod.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.memory = FakeMemory()
+    machine.intercepts = {}
+    machine.cf = machine.zf = machine.sf = machine.of = False
+    machine.pf = machine.af = False
+    for index, value in xmm.items():
+        machine.xmm[index] = value
+    for index, value in (regs or {}).items():
+        machine.regs[index] = value
+    machine.step(dec(mod, raw))
+    return machine
+
+
+class AdxTimestampTests(unittest.TestCase):
+    def test_decode(self):
+        cases = {"adcx": [0x66, 0x48, 0x0F, 0x38, 0xF6, 0xC3],
+                 "adox": [0xF3, 0x48, 0x0F, 0x38, 0xF6, 0xC3],
+                 "rdtsc": [0x0F, 0x31],
+                 "rdtscp": [0x0F, 0x01, 0xF9],
+                 "xgetbv": [0x0F, 0x01, 0xD0]}
+        for op, raw in cases.items():
+            for mod in MODS:
+                with self.subTest(mod=mod.__name__, op=op):
+                    self.assertEqual(dec(mod, raw).op, op)
+
+    def test_execute(self):
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                m = run(mod, [0x90], {},
+                        regs={0: (1 << 64) - 1, 3: 1})
+                m.cf = True
+                m.step(dec(mod, [0x66, 0x48, 0x0F, 0x38, 0xF6, 0xC3]))
+                self.assertEqual(m.regs[0], 1)
+                self.assertTrue(m.cf)
+                m.regs[0] = (1 << 64) - 1
+                m.of = True
+                m.step(dec(mod, [0xF3, 0x48, 0x0F, 0x38, 0xF6, 0xC3]))
+                self.assertEqual(m.regs[0], 1)
+                self.assertTrue(m.of)
+                m.regs[0] = m.regs[2] = 7
+                m.step(dec(mod, [0x0F, 0x31]))
+                self.assertEqual((m.regs[0], m.regs[2]), (0, 0))
+                m.regs[1] = 0
+                m.step(dec(mod, [0x0F, 0x01, 0xD0]))
+                self.assertEqual((m.regs[0], m.regs[2]), (3, 0))
+
+if __name__ == "__main__":
+    unittest.main()
