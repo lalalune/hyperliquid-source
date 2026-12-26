@@ -74,6 +74,8 @@ def check_call(site, ins):
 def scan(data):
     result = []
     lo, hi = TEXT_OFFSET, TEXT_OFFSET + TEXT_END - TEXT_START
+    if lo < 0 or hi > len(data):
+        raise ValueError('.text section is truncated')
     for op in (b'\xe8', b'\xe9'):
         pos = lo
         while True:
