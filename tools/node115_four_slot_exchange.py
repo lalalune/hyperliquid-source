@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Static, digest-bound RE-001 evidence for one 32-byte exchange leaf."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -58,7 +65,7 @@ def decode(body):
     body = _exact_bytes(body, 'body')
     rows, pos = [], 0
     for encoded, meaning in ROWS:
-        instruction = bytes.fromhex(encoded)
+        instruction = strict_fromhex(encoded)
         if body[pos:pos + len(instruction)] != instruction:
             raise ValueError('unsupported or changed instruction at %#x' % (START + pos))
         if instruction[0] == 0x72:
