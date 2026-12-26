@@ -334,6 +334,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xE4, 0xE5, 0xE6, 0xE7):
+        immediate(1)
+        return finish("ioport")
+    if byte in (0xEC, 0xED, 0xEE, 0xEF):
+        return finish("ioport")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +844,8 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op == "ioport":
+            raise Halt("unmodelled io port access at %#x" % row.va)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
