@@ -117,6 +117,33 @@ LINE = re.compile(
 MEM = re.compile(r'(-?0x[0-9a-f]+)?\((%[a-z0-9]+)\)')
 
 
+def _fde_range(line):
+    """(start, end) for a whole readelf FDE row, else None.
+
+    Reading the pc= range out of a line without validating the rest
+    of the row also accepts garbage/CIE/non-FDE lines carrying pc=
+    text, rows whose offset/length/id/cie fields are garbage, and
+    rows with trailing junk after the range, so a malformed frame
+    line could be retained as native frame evidence.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return None
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return None
+    if not parts[5].startswith("pc="):
+        return None
+    bounds = parts[5][3:].split("..")
+    if len(bounds) != 2:
+        return None
+    hexdigits = "0123456789abcdef"
+    fields = parts[:3] + [parts[4][4:]] + bounds
+    if not all(field and all(c in hexdigits for c in field)
+               for field in fields):
+        return None
+    return int(bounds[0], 16), int(bounds[1], 16)
+
+
 def require(condition, message):
     if type(condition) is not bool:
         raise ValueError('requirement condition must be exact bool')
@@ -697,9 +724,9 @@ def frames_for(path):
                                   text=True)
     lines = []
     for role, (a, _b) in BODIES.items():
-        needle = 'pc=%016x..' % a
         for line in out.splitlines():
-            if 'FDE' in line and needle in line:
+            rng = _fde_range(line)
+            if rng is not None and rng[0] == a:
                 lines.append(line.strip())
                 break
         else:
