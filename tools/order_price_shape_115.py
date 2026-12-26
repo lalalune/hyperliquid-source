@@ -420,6 +420,13 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x17:
+            # PTEST (66 0F38 17): logical AND of the two 128-bit
+            # operands into EFLAGS only; operands unchanged. The
+            # F2/F3 and bare forms are #UD and stay undecodable.
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("ptest", ("x", reg), rm, 16)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
@@ -1518,6 +1525,11 @@ class Machine:
                     lane = ((lane - (1 << 32) if lane & SIGN[4] else lane) >> row.b[1]) & MASK[4]
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
+        elif op == "ptest":
+            dest, src = self.xmm[row.a[1]], self.vector(row.b)
+            self.zf = dest & src == 0
+            self.cf = ~dest & src == 0
+            self.of = self.sf = self.pf = self.af = False
         elif op == "pandn":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] ^ ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "psrlq":
