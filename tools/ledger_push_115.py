@@ -832,7 +832,7 @@ class Machine:
                 r = b''.join(s[4 * (sel >> 2 * k & 3):4 * (sel >> 2 * k & 3) + 4] for k in range(4))
             elif op == 'pshuflw':
                 sel = ops[2][1]
-                r = b''.join(s[2 * (sel >> 2 * k & 3):2 * (sel >> 2 * k & 3) + 2] for k in range(4)) + s[8:]
+                r = b''.join(s[2 * (sel >> 2 * k & 3):2 * (sel >> 2 * k & 3) + 2] for k in range(4)) + d[8:]
             else:
                 self.wr(ops[0], sum(1 << i for i in range(16) if s[i] & 0x80))
                 return
