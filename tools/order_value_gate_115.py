@@ -9,6 +9,52 @@ the AL-immediate ALU forms added) so the tool needs no disassembler.
 
 Usage: python3 tools/order_value_gate_115.py --out <folder>
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import collections
@@ -888,7 +934,7 @@ class Machine:
             return
         if 0x90 <= two <= 0x9f:
             taken = self.condition(two - 0x90)
-            self.write(self.operand(insn), 8, None if taken is None else const(int(taken)))
+            self.write(self.operand(insn), 8, None if taken is None else const(strict_int(taken)))
             return
         if two in (0xb6, 0xb7):
             value = self.read(self.operand(insn), 8 if two == 0xb6 else 16, insn.rex)
@@ -1664,7 +1710,7 @@ def edge_rows(image, traces):
             if is_conditional(insn.key):
                 taken = (insn.va, True) in traces[start].edges
                 fell = (insn.va, False) in traces[start].edges
-                rows.append([copy + 1, hex(insn.va - start), hex(insn.target - start), int(taken), int(fell)])
+                rows.append([copy + 1, hex(insn.va - start), hex(insn.target - start), strict_int(taken), strict_int(fell)])
     return rows
 
 
