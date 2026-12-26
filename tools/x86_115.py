@@ -105,7 +105,15 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            relative = {}
+            for slot, kind, addend, _ in self.relocations():
+                if kind != 8:
+                    continue
+                if slot in relative:
+                    raise EvidenceError(
+                        "duplicate RELATIVE relocation slot %#x" % slot)
+                relative[slot] = addend
+            self.relative_map = relative
         return self.relative_map
 
     def location(self, slot, relative):
