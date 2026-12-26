@@ -227,7 +227,7 @@ def generate(target, out):
     raw = (json.dumps(records, indent=2) + '\n').encode()
     out.mkdir(parents=True, exist_ok=True)
     (out/'records.json').write_bytes(raw)
-    (out/'MANIFEST.sha256').write_text(manifest(raw))
+    (out/'MANIFEST.sha256').write_text(manifest(raw), encoding="utf-8", newline="\n")
     return records
 
 
