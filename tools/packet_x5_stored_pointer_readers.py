@@ -238,7 +238,7 @@ def reg_root(name):
 
 
 def insn_text(insn):
-    return ('%s %s' % (insn.mnemonic, insn.op_str)).strip()
+    return ('%s %s' % (insn.mnemonic, insn.op_str)).strip(" \t\r\n")
 
 
 def track_uses(stream, lea_idx, base, slot):
