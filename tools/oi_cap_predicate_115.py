@@ -452,6 +452,14 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrld", rm, ("i", value), 16)
+        if two in (0x12, 0x16) and not opsize and not rep and not repne:
+            # No-prefix 0F 12/16: MOVLPS/MOVHPS load m64 into the
+            # low/high qword, or MOVHLPS/MOVLHPS between registers.
+            # Prefixed forms (66/F2/F3) stay undecodable here.
+            reg, rm = modrm(True)
+            if two == 0x12:
+                return finish("movhlps" if rm[0] == "x" else "movlps", ("x", reg), rm, 8)
+            return finish("movlhps" if rm[0] == "x" else "movhps", ("x", reg), rm, 8)
         if two == 0x17 and not rep and not repne:
             reg, rm = modrm(True)
             if rm[0] == "x":
@@ -1618,6 +1626,14 @@ class Machine:
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
+        elif op == "movlps":
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.get(row.b, 8)
+        elif op == "movhlps":
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.xmm[row.b[1]] >> 64
+        elif op == "movhps":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
+        elif op == "movlhps":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.xmm[row.b[1]] & MASK[8]) << 64
         elif op == "psrld":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
