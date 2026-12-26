@@ -378,6 +378,50 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and window[pos] & 0x7F == 0x78 and window[pos + 1] == 0x53:
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vrcpps", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7F == 0x78 and window[pos + 2] == 0x53:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vrcpps", ("x", reg), rm, 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and window[pos] & 0x7F == 0x78 and window[pos + 1] == 0x52:
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vrsqrtps", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7F == 0x78 and window[pos + 2] == 0x52:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vrsqrtps", ("x", reg), rm, 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and window[pos] & 0x07 == 0x2 and window[pos + 1] == 0x53:
+        rex = 0 if window[pos] & 0x80 else 4
+        vvvv = (~window[pos] >> 3) & 0xF
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vrcpss", ("x", reg), rm, 16, target=vvvv)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and window[pos + 1] & 0x07 == 0x2 and window[pos + 2] == 0x53:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        vvvv = (~window[pos + 1] >> 3) & 0xF
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vrcpss", ("x", reg), rm, 16, target=vvvv)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and window[pos] & 0x07 == 0x2 and window[pos + 1] == 0x52:
+        rex = 0 if window[pos] & 0x80 else 4
+        vvvv = (~window[pos] >> 3) & 0xF
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vrsqrtss", ("x", reg), rm, 16, target=vvvv)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and window[pos + 1] & 0x07 == 0x2 and window[pos + 2] == 0x52:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        vvvv = (~window[pos + 1] >> 3) & 0xF
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vrsqrtss", ("x", reg), rm, 16, target=vvvv)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1460,6 +1504,46 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vrcpps", "vrsqrtps", "vrcpss", "vrsqrtss"):
+            # AVX approximate reciprocal / reciprocal square root
+            # (Intel SDM): vrcpps (VEX.128.0F.WIG 53 /r) and
+            # vrsqrtps (VEX.128.0F.WIG 52 /r), VEX.vvvv reserved;
+            # vrcpss/vrsqrtss (VEX.128.F3.0F.WIG 53/52 /r) take
+            # bits 127:32 from VEX.vvvv (kept in row.target) and
+            # operate on the low dword of the r/m source.  The
+            # approximation is evaluated as the correctly rounded
+            # float32 result, inside the architectural error bound;
+            # NaNs are quieted, rcp of zero is a signed infinity and
+            # rsqrt of a negative gives the indefinite QNaN.
+            def approx(bits):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return bits | (1 << 22)
+                value = struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+                sign = bits & 0x80000000
+                if op in ("vrcpps", "vrcpss"):
+                    if value == 0:
+                        return sign | 0x7F800000
+                    result = 1.0 / value
+                else:
+                    if value == 0:
+                        return sign | 0x7F800000
+                    if value < 0:
+                        return 0xFFC00000
+                    result = 1.0 / math.sqrt(value)
+                try:
+                    return struct.unpack("<I", struct.pack("<f", result))[0]
+                except OverflowError:
+                    return sign | 0x7F800000
+            if op in ("vrcpps", "vrsqrtps"):
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    approx((src >> (32 * lane)) & MASK[4]) << (32 * lane)
+                    for lane in range(4))
+            else:
+                src = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                       else self.memory.read(self.address(row.b), 4))
+                self.xmm[row.a[1]] = ((self.xmm[row.target] & ~MASK[4])
+                                      | approx(src))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
