@@ -39,15 +39,13 @@ def _make_eh_with_personality(p_enc, p_payload, eh_va=0x2000, fde_target=0x4000,
 
 class TestDwEhPeEncSize(unittest.TestCase):
     def test_dw_eh_pe_fixed_width_sizes_match_lsb_spec(self):
-        self.assertEqual(m.ENC_SIZE[0x00], 8)  # DW_EH_PE_absptr (x86-64)
-        self.assertEqual(m.ENC_SIZE[0x02], 2)  # DW_EH_PE_udata2
-        self.assertEqual(m.ENC_SIZE[0x03], 4)  # DW_EH_PE_udata4
-        self.assertEqual(m.ENC_SIZE[0x04], 8)  # DW_EH_PE_udata8
-        self.assertEqual(m.ENC_SIZE[0x0A], 2)  # DW_EH_PE_sdata2
-        self.assertEqual(m.ENC_SIZE[0x0B], 4)  # DW_EH_PE_sdata4
-        self.assertEqual(m.ENC_SIZE[0x0C], 8)  # DW_EH_PE_sdata8
-        self.assertNotIn(0x01, m.ENC_SIZE)     # uleb128 is variable-length
-        self.assertNotIn(0x09, m.ENC_SIZE)     # sleb128 is variable-length
+        # Exact table: DW_EH_PE_absptr/udata2/udata4/udata8 and
+        # sdata2/sdata4/sdata8; uleb128 (0x01) and sleb128 (0x09)
+        # are variable-length and reserved formats (0x05-0x08,
+        # 0x0d-0x0f) have no fixed size at all.
+        self.assertEqual(m.ENC_SIZE, {0x00: 8, 0x02: 2, 0x03: 4,
+                                      0x04: 8, 0x0A: 2, 0x0B: 4,
+                                      0x0C: 8})
 
     def test_parse_eh_frame_handles_uleb128_and_sleb128_personality(self):
         for p_enc, payload in ((0x01, b"\x80\x80\x01"), (0x11, b"\x81\x01"), (0x09, b"\x80\x7f"), (0x19, b"\x7f")):
