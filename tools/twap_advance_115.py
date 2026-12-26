@@ -563,6 +563,12 @@ def decode(read, va):
             if opsize:
                 return finish("cvtpd2ps", ("x", reg), rm, 16)
             return finish("cvtps2pd", ("x", reg), rm, 8)
+        if two == 0xE6 and (opsize or rep or repne):
+            reg, rm = modrm(True)
+            if rep:
+                return finish("cvtdq2pd", ("x", reg), rm, 8)
+            return finish("cvtpd2dq" if repne else "cvttpd2dq",
+                          ("x", reg), rm, 16)
         if two == 0x51:
             reg, rm = modrm(True)
             if repne:
@@ -1361,6 +1367,36 @@ class Machine:
             else:
                 src = self.low(row.b)
                 self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
+        elif op in ("cvtdq2pd", "cvtpd2dq", "cvttpd2dq"):
+            # Packed double<->dword conversions (0F E6): cvtdq2pd
+            # widens the low two signed dwords to doubles; the pd2dq
+            # forms convert both doubles to signed dwords in the low
+            # qword and zero bits 127:64. cvtpd2dq rounds ties-to-even
+            # (MXCSR default), cvttpd2dq truncates; NaN/infinity or a
+            # result outside int32 gives the indefinite 0x80000000.
+            if op == "cvtdq2pd":
+                src = self.low(row.b)
+                lanes = []
+                for shift in (0, 32):
+                    value = (src >> shift) & MASK[4]
+                    lanes.append(to_bits(float(
+                        value - (1 << 32) if value >> 31 else value)))
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+            else:
+                src = self.vector(row.b)
+                result = 0
+                for lane in range(2):
+                    value = to_float(src >> (64 * lane))
+                    if value != value or abs(value) == float("inf"):
+                        converted = 0x80000000
+                    else:
+                        rounded = (round(value) if op == "cvtpd2dq"
+                                   else int(value))
+                        converted = (rounded & MASK[4]
+                                     if -(1 << 31) <= rounded < (1 << 31)
+                                     else 0x80000000)
+                    result |= converted << (32 * lane)
+                self.xmm[row.a[1]] = result
         elif op in ("sqrtsd", "sqrtss", "sqrtpd", "sqrtps"):
             # Square roots: scalar forms change only the low lane and
             # preserve the rest of the destination; packed forms work
