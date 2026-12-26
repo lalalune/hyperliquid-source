@@ -586,6 +586,14 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if two == 0xAE and not (opsize or rep or repne) and window[pos] >> 6 != 3:
+            # LDMXCSR (0F AE /2) and STMXCSR (0F AE /3) are memory-only
+            # m32 transfers of the SSE control/status register. Other
+            # group-15 forms (fxsave, clflush, ...) stay undecodable.
+            reg, rm = modrm()
+            if reg & 7 not in (2, 3):
+                raise EvidenceError("unsupported group 15 opcode at %#x" % va)
+            return finish("ldmxcsr" if reg & 7 == 2 else "stmxcsr", rm, w=4)
         if two == 0x13:
             reg, rm = modrm(True)
             if rm[0] == "x":
@@ -839,6 +847,7 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
         self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.df = False
+        self.mxcsr = 0x1F80  # architectural reset value
         # A decoded instruction is not a claim that every ISA side effect is
         # modeled. Refuse consumers of flags this model does not supply.
         self.unsupported_flags = set()
@@ -960,6 +969,7 @@ class Machine:
 
     def run(self, entry, args, stack=()):
         self.df = False  # the ABI requires DF clear at entry
+        self.mxcsr = 0x1F80  # default SSE control state at entry
         self.regs = [POISON] * 16
         for reg in CALLEE_SAVED:
             self.regs[reg] = 0x1111111111111100 + reg
@@ -1395,6 +1405,13 @@ class Machine:
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
             pass
+        elif op == "ldmxcsr":
+            value = self.get(row.a, 4)
+            if value >> 16:
+                raise Halt("ldmxcsr reserved bits set at %#x" % row.va)
+            self.mxcsr = value
+        elif op == "stmxcsr":
+            self.put(row.a, 4, self.mxcsr)
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
             # first. Flags are not affected. The 32-bit result zero-
