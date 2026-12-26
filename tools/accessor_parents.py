@@ -19,6 +19,13 @@ Usage:
     python3 tools/accessor_parents.py check
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import struct
@@ -565,7 +572,7 @@ def pair_sites(rel, data, fdes, bset, body, entry) -> tuple:
             and all(body <= site < fdes[body]["end"] for site in sites),
             f"pair body/sites changed at {hx(body)}")
     require_io_vtable(rel, data, bset, vtable)
-    mov = bytes.fromhex(store)
+    mov = strict_fromhex(store)
     for site in sites:
         require_lea(data, site, b"\x48\x8d\x05", vtable)
         require(read(data, site + 7, len(mov)) == mov,
