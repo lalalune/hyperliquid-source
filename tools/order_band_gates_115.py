@@ -334,6 +334,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0xC2,):
+        two = window[pos]
+        pos += 1
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish({0xC2: "cmpps"}[two], ("x", reg), rm, 16, target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +845,20 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op == "cmpps":
+            import struct as _st
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pred = row.target & 7
+            out = 0
+            for i in range(4):
+                a = _st.unpack("<f", _st.pack("<I", (left >> (32 * i)) & 0xFFFFFFFF))[0]
+                b = _st.unpack("<f", _st.pack("<I", (right >> (32 * i)) & 0xFFFFFFFF))[0]
+                unord = a != a or b != b
+                hit = (a == b, a < b, a <= b, unord, a != b, not a < b,
+                       not a <= b, not unord)[pred]
+                if hit:
+                    out |= 0xFFFFFFFF << (32 * i)
+            self.xmm[row.a[1]] = out
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
