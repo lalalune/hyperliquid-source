@@ -516,7 +516,7 @@ def decode_body(data, start, end, cache):
             f'--adjust-vma={start:#x}', path,
         ], text=True)
     finally:
-        os.unlink(path)
+        Path(path).unlink(missing_ok=True)
     rows = decode_export(text, start, end, body)
     cache[key] = (text, rows)
     return cache[key]
