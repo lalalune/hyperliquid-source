@@ -34,6 +34,7 @@ class TypeIdLockfileGraph(unittest.TestCase):
             self.assertNotEqual(typeid.type_id(*change).hex(), row["typeid"], change)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'calibration.json', 'offline.log', 'partial-row-typeids.json', 'README.md', 'search/known.rs', 'search/tracing_core.rs', 'search/typeid.rs', 'typeid.py', 'types.json', 'units.tsv', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(maxsplit=1)
             self.assertEqual(hashlib.sha256((PACKET / name.strip()).read_bytes()).hexdigest(), digest, name)
