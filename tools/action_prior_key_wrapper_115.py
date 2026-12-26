@@ -1071,15 +1071,15 @@ def write_outputs(out_dir, data, text):
     ctl = controls(code, sinks, jcc, reference, data)
     rebase, outside = rebase_report(code, fields)
     detected = sum(r[2] for r in ctl)
-    with open(out / 'template.tsv', 'w', newline='\n') as fh:
+    with open(out / 'template.tsv', 'w', newline='\n', encoding="utf-8") as fh:
         fh.write('clone\tdiff_bytes_vs_first\tin_decoded_rel32_fields\toutside_decoded_fields\tsink_handler\tbody_sha256\n')
         for a, d, i, o, s, h in rebase:
             fh.write('%#x\t%d\t%d\t%d\t%#x\t%s\n' % (a, d, i, o, s, h))
-    with open(out / 'cases-sample.tsv', 'w', newline='\n') as fh:
+    with open(out / 'cases-sample.tsv', 'w', newline='\n', encoding="utf-8") as fh:
         fh.write('clone\tstate_seed\toutcome\tsink_handler\tcalls\tbehaviour_digest\n')
         for a, k, kd, s, n, h in sample:
             fh.write('%#x\t%d\t%s\t%#x\t%d\t%s\n' % (a, k, kd, s, n, h))
-    with open(out / 'controls.tsv', 'w', newline='\n') as fh:
+    with open(out / 'controls.tsv', 'w', newline='\n', encoding="utf-8") as fh:
         fh.write('control\tkind\tdetected\tfirst_differing_case\n')
         for r in ctl:
             fh.write('%s\t%s\t%d\t%d\n' % r)
@@ -1098,10 +1098,10 @@ def write_outputs(out_dir, data, text):
         'offsets_outside_decoded_fields': sorted('%#x' % i for i in outside),
         'diff_outside_decoded_fields': {'%#x' % r[0]: r[3] for r in rebase},
     }
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     (out / 'measure.json').write_text(json.dumps(
         {'cases': stats['cases'], 'negative_controls': len(ctl), 'negative_detected': detected},
-        indent=1, sort_keys=True) + '\n')
+        indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     return stats, ctl
 
 
