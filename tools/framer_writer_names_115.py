@@ -234,6 +234,8 @@ def first_string(data, frame, start, minimum=8):
     code = read_va(data, lo, hi - lo)
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
+        if i + 7 > len(code):
+            continue
         t = lo + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
         try:
             s = printable(data, t)
