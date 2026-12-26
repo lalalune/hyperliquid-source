@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i11390-borrowed-rows-2383660",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 37238368,
+      "end": 37238771,
+      "label": "Vec of borrowed 32-byte rows from a lookup-filtered iterator, called at 0x2e1e61a (0x2383660)",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-borrowed-rows-2383660/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 403,
+        "body_sha256": "090159ea4fb1136f83665c1b5b406ca8970f5bda17fa257df4db139a21cd1fbc"
+      },
+      "target_body_sha256": "090159ea4fb1136f83665c1b5b406ca8970f5bda17fa257df4db139a21cd1fbc",
+      "source_kind": "Rust 1.95.0 ThinLTO object placed using observed lookup, reserve, GOT and unwind addresses",
+      "boundary_basis": "Complete Rust function and node FDE, equal CIE, CFA and four LSDA entries.",
+      "evidence": "research/work-items/RE-002-i11390-borrowed-rows-2383660/records.json",
+      "relocations": null
+    }
+  ]
+}
