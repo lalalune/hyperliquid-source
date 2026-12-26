@@ -2,6 +2,52 @@
 # SPDX-License-Identifier: MIT
 """Reproduce selected node 115 ABCI owner and result-flow evidence from ELF bytes."""
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import csv
 import hashlib
@@ -524,7 +570,7 @@ def roll_bucket(word, multiplier, shift, step):
     if (type(multiplier) is not int or type(shift) is not int
             or type(step) is not int):
         raise ValueError('bucket constants must be exact int')
-    previous = word - int(word != 0)
+    previous = word - strict_int(word != 0)
     return ((previous * multiplier) >> (64 + shift)) * step
 
 
@@ -615,13 +661,13 @@ def analyze(data):
             landing_rows.append([label, hex(row['lsda']), hex(entry_off), hex(begin), hex(end),
                                  '' if landing is None else hex(landing), action])
     callback_entries = [r for r in landing_rows if r[0] == 'callback_adapter' and
-                        int(r[3], 16) <= 0x2a929ba < int(r[4], 16)]
+                        strict_int(r[3], 16) <= 0x2a929ba < strict_int(r[4], 16)]
     if len(callback_entries) != 1 or callback_entries[0][5] != '0x2a929d0':
         raise ValueError('callback cleanup landing mismatch')
     for call_va, expected in ((0x5a8b1f2, 0x5a8b3be), (0x5a8b29a, 0x5a8b390),
                               (0x5a8b32b, 0x5a8b380)):
         matches = [r for r in landing_rows if r[0] == 'pending_drain' and
-                   int(r[3], 16) <= call_va < int(r[4], 16)]
+                   strict_int(r[3], 16) <= call_va < strict_int(r[4], 16)]
         if len(matches) != 1 or matches[0][5] != hex(expected):
             raise ValueError('pending drain cleanup landing mismatch')
 
