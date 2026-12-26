@@ -6,6 +6,13 @@ This reader is deliberately not an x86 disassembler. It recognizes only the
 pinned branch, instruction and relocation forms listed here. All addresses are
 linked ELF virtual addresses; end addresses are exclusive. No target is run.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -315,7 +322,7 @@ def raw_at(data, secs, va, size):
 def checked_immediate(data, secs, va, prefix, width):
     if type(data) is not bytes or type(secs) is not list or type(va) is not int or type(prefix) is not str or type(width) is not int:
         raise ValueError('checked_immediate requires exact bytes data, list secs, int va/width and str prefix')
-    prefix = bytes.fromhex(prefix)
+    prefix = strict_fromhex(prefix)
     raw = raw_at(data, secs, va, len(prefix) + width)
     if not raw.startswith(prefix):
         raise ValueError('unexpected immediate instruction')
@@ -620,7 +627,7 @@ def collect(data):
 
     constant_rows = []
     for label, va, prefix, width in CONSTANTS:
-        raw = raw_at(data, secs, va, len(bytes.fromhex(prefix)) + width)
+        raw = raw_at(data, secs, va, len(strict_fromhex(prefix)) + width)
         constant_rows.append((label, va, file_offset(secs, va, len(raw)), raw.hex(), constants[label]))
     summary = {
         'target_sha256': DIGEST,
