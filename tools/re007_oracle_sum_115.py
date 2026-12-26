@@ -1,6 +1,52 @@
 #!/usr/bin/env python3
 """Offline byte interpreter and independent models for a node #115 oracle accumulator."""
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import bisect
 import collections
@@ -937,7 +983,7 @@ class Machine:
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -1050,7 +1096,7 @@ class Machine:
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1333,10 +1379,10 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            if value != value or not -SIGN[row.width] <= int(value if abs(value) < 2.0 ** 64 else 2 ** 64) < SIGN[row.width]:
+            if value != value or not -SIGN[row.width] <= strict_int(value if abs(value) < 2.0 ** 64 else 2 ** 64) < SIGN[row.width]:
                 self.put(row.a, row.width, SIGN[row.width])
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << 8 * row.width) if value & SIGN[row.width] else value)))
@@ -1598,7 +1644,7 @@ class Machine:
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
@@ -2406,7 +2452,7 @@ class NestedRig:
     def write_cursor(self, address, header, stride):
         capacity, base, head, count = header
         if capacity == TREE_MARKER:
-            tag = int(base != 0)
+            tag = strict_int(base != 0)
             self.write_words(address, (tag, 0, base, head, 0, 0, base, head, count if base else 0))
             return
         first_count = min(count, capacity - head)
@@ -2891,8 +2937,8 @@ def hint_cases():
             for supplement_a in boundaries:
                 for current_b in boundaries:
                     for supplement_b in boundaries:
-                        first = (bool(mask & 1), int(bool(mask & 4)), current_a, supplement_a)
-                        second = (bool(mask & 2), int(bool(mask & 8)), current_b, supplement_b)
+                        first = (bool(mask & 1), strict_int(bool(mask & 4)), current_a, supplement_a)
+                        second = (bool(mask & 2), strict_int(bool(mask & 8)), current_b, supplement_b)
                         yield HintCase("hint-%d" % index, first, second)
                         index += 1
 
@@ -3215,15 +3261,15 @@ def generate(output):
         for entry, (_start, _end, rows) in bodies.items():
             for row in rows:
                 if row.op == "jcc":
-                    yield tsv_row(hex(entry), hex(row.va), hex(row.target), int(row.va in reached), row.data.hex())
+                    yield tsv_row(hex(entry), hex(row.va), hex(row.target), strict_int(row.va in reached), row.data.hex())
 
     def control_lines():
         yield tsv_row("kind", "entry_va", "instruction_va", "byte_va", "old", "new", "detected", "first_case", "result")
         for entry, instruction, at, old, new, detected, case, result in sorted(controls):
             yield tsv_row("branch-flip", hex(entry), hex(instruction), hex(at), "%02x" % old,
-                          "%02x" % new, int(detected), case, result)
+                          "%02x" % new, strict_int(detected), case, result)
         for name, detected in damages:
-            yield tsv_row("input", "", "", "", "", "", int(detected), name,
+            yield tsv_row("input", "", "", "", "", "", strict_int(detected), name,
                           "rejected" if detected else "not detected")
 
     def siblings():
