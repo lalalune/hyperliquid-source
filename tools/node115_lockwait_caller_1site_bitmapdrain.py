@@ -385,7 +385,17 @@ def sections(node):
             raise ValueError("unterminated section name in .shstrtab")
         return node[strtab_off + n:end].decode()
 
-    return {secname(s[0]): s for s in secs}
+    out = {}
+    for s in secs:
+        name = secname(s[0])
+        _want_type = {".text": 1, ".eh_frame": 1, ".bss": 8,
+                      ".rela.dyn": 4, ".rela.plt": 4}.get(name)
+        if _want_type is not None and s[1] != _want_type:
+            raise ValueError(
+                "section %r has wrong type %d, want %d"
+                % (name, s[1], _want_type))
+        out[name] = s
+    return out
 
 
 def dst_reg(line):
