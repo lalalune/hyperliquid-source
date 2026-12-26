@@ -370,8 +370,8 @@ def read_relocations(data, secs, required):
     for sec in secs:
         if sec['type'] != 4:
             continue
-        if sec['size'] % 24:
-            raise ValueError('invalid RELA record size')
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError('invalid RELA record size: truncated')
         for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
             slot, info, addend = struct.unpack_from('<QQq', data, off)
             if slot in required:
@@ -411,6 +411,9 @@ def dynamic_symbol_name(data, secs, symbol_index):
         strings = tables.get('.dynstr')
     if strings is None or strings['type'] == 8:
         raise ValueError('missing file-backed dynamic symbol tables')
+    if sym['offset'] < 0 or sym['offset'] + sym['size'] > len(data) \
+            or strings['offset'] < 0 or strings['offset'] + strings['size'] > len(data):
+        raise ValueError('truncated dynamic symbol/string section')
     if type(symbol_index) is not int or symbol_index < 0 or (symbol_index + 1) * 24 > sym['size']:
         raise ValueError('dynamic symbol index outside table')
     pos = sym['offset'] + symbol_index * 24
