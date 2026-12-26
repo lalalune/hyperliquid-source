@@ -86,7 +86,17 @@ fn main() {
     print("Rust comparisons", len(cases), "mismatches 0")
 
 
+EXPECTED_TESTS_LOG_EXACT = ['Before (new tests against base)', 'test cid_row_retains_the_boundary_error ... FAILED', 'test address_errors_follow_byte_width_then_boundary_then_padding ... FAILED', 'test row_failure_preserves_the_existing_key_order ... ok', '', 'failures:', '', '---- cid_row_retains_the_boundary_error stdout ----', '', "thread 'cid_row_retains_the_boundary_error' (58697) panicked at tests/cid_address.rs:80:5:", 'assertion `left == right` failed', '  left: (0, "nonzero address padding")', ' right: (0, "invalid Address")', '', '---- address_errors_follow_byte_width_then_boundary_then_padding stdout ----', '', "thread 'address_errors_follow_byte_width_then_boundary_then_padding' (58696) panicked at tests/cid_address.rs:52:13:", 'assertion `left == right` failed', '  left: Err("address too short")', ' right: Err("string too short to be Address")', 'note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace', '', '', 'failures:', '    address_errors_follow_byte_width_then_boundary_then_padding', '    cid_row_retains_the_boundary_error', '', 'test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', 'error: test failed, to rerun pass `--test cid_address`', 'After', '', 'running 4 tests', 'test address_body_length_prefix_and_hex_pairs ... ok', 'test address_errors_follow_byte_width_then_boundary_then_padding ... ok', 'test row_failure_preserves_the_existing_key_order ... ok', 'test cid_row_retains_the_boundary_error ... ok', '', 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def tests_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_TESTS_LOG_EXACT else 'tests.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if tests_log_exact_mismatch(open(_exact_dir / 'tests.log').read().splitlines()):
+        raise AssertionError('tests.log exact mismatch')
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     require(hashlib.sha256(image).hexdigest() == DIGEST, "digest")
     print("RE-001 #115", DIGEST, "capstone", cs.__version__)
