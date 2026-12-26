@@ -629,10 +629,10 @@ def decode(read, va):
             return finish("cmpeqsd", ("x", reg), rm, 8)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, 8)
+            return finish("cvttsd2si", ("r", reg), rm, 8 if wide else 4)
         if two == 0x2A and repne:
             reg, rm = modrm()
-            return finish("cvtsi2sd", ("x", reg), rm, 8)
+            return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
         if two == 0x2A and rep and not (opsize or repne):
             reg, rm = modrm()
             return finish("cvtsi2ss", ("x", reg), rm, 8)
@@ -1578,18 +1578,23 @@ class Machine:
             self.cf = unordered or left < right
             self.unsupported_flags.clear()
         elif op == "cvttsd2si":
-            if not self.encoding_rex(row) & 8:
-                raise Halt("unmodeled 32-bit float-to-integer conversion")
             value = to_float(self.low(row.b))
-            if value != value or not -9223372036854775808.0 <= value < 9223372036854775808.0:
+            if row.width == 4:
+                if value != value or not -2147483648.0 <= value < 2147483648.0:
+                    self.put(row.a, 4, 1 << 31)
+                else:
+                    self.put(row.a, 4, int(value))
+            elif value != value or not -9223372036854775808.0 <= value < 9223372036854775808.0:
                 self.put(row.a, 8, 1 << 63)
             else:
                 self.put(row.a, 8, int(value))
         elif op == "cvtsi2sd":
-            if not self.encoding_rex(row) & 8:
-                raise Halt("unmodeled 32-bit integer-to-float conversion")
-            value = self.get(row.b, 8)
-            self.set_low(row.a[1], to_bits(float(value - (1 << 64) if value & SIGN[8] else value)))
+            if row.width == 4:
+                value = self.get(row.b, 4)
+                self.set_low(row.a[1], to_bits(float(value - (1 << 32) if value & SIGN[4] else value)))
+            else:
+                value = self.get(row.b, 8)
+                self.set_low(row.a[1], to_bits(float(value - (1 << 64) if value & SIGN[8] else value)))
         elif op == "cvtsi2ss":
             if not self.encoding_rex(row) & 8:
                 raise Halt("unmodeled 32-bit integer-to-float conversion")
