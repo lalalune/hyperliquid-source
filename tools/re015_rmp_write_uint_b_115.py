@@ -1994,13 +1994,13 @@ def generate(out):
         gots = ",".join(f"{g:#x}" for g in got_slots(image, ext, va))
         tags = ",".join(f"{t:#x}" for t in tag_immediates(image, ext, va))
         lines.append(f"{fam}\t{role}\t{va:#x}\t{ext[va] - va}\t{len(sweep(image, va, ext[va]))}\t{calls or '-'}\t{gots or '-'}\t{tags or '-'}")
-    (out / "functions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "functions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["got_slot\tallocator_role\timport_symbol"]
     for role, slot in sorted(ALLOC_GOTS.items(), key=lambda kv: kv[1]):
         lines.append(f"{slot:#x}\t{role}\t{image.import_name(slot) if slot in image.imports else '-'}")
     lines.append(f"{ALLOC_ERROR_GOT:#x}\thandle_alloc_error\t{image.import_name(ALLOC_ERROR_GOT) if ALLOC_ERROR_GOT in image.imports else '-'}")
-    (out / "allocator-slots.tsv").write_text("\n".join(lines) + "\n")
+    (out / "allocator-slots.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     digest = hashlib.sha256()
     kinds = {}
@@ -2013,19 +2013,19 @@ def generate(out):
         kinds[shape] = kinds.get(shape, 0) + 1
         if c["k"] % 7 == 0:
             lines.append(case_line(c, None, got))
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["family\trole\tfunction\tfde_bytes\tinstructions\texecuted"]
     for fam, role, va, size, n, hit in cov:
         lines.append(f"{fam}\t{role}\t{va:#x}\t{size}\t{n}\t{hit}")
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "coverage.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
-    (out / "equivalent-flips.txt").write_text("\n".join(equivalent) + "\n" if equivalent else "none\n")
+    (out / "equivalent-flips.txt").write_text("\n".join(equivalent) + "\n" if equivalent else "none\n", encoding="utf-8", newline="\n")
 
     detected = sum(1 for _, _, h in ctrl if h is not None)
     summary = {
@@ -2044,9 +2044,9 @@ def generate(out):
     }
     if detected != len(ctrl):
         fail(f"negative controls not detected: {[n for _, n, h in ctrl if h is None]}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": len(results), "negative_controls": len(ctrl),
-                                                  "negative_detected": detected}, indent=2, sort_keys=True) + "\n")
+                                                  "negative_detected": detected}, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
