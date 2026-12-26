@@ -87,6 +87,13 @@ Answers, all static and re-derived by analyze() below:
     structures and lack the flag/xchg companions; the
     four-instruction template is what discriminates.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import hashlib
 import json
 import re
@@ -546,7 +553,7 @@ def check_pins(data):
         _, body = read(start, data, end - start)
         for va, expected in rows:
             got = body[va - start:va - start +
-                       len(bytes.fromhex(expected))]
+                       len(strict_fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
         records[role] = {hex(va): expected for va, expected in rows}
