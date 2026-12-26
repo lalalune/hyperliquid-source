@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-arc-slot-cleanup-5a8e5b0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "start": 94954928,
+      "end": 94955344,
+      "label": "Arc::drop_slow for a three-owner slot with unwind cleanup (0x5a8e5b0)",
+      "source_kind": "Rust 1.95.0 ThinLTO object with nine GOTPCREL and two PLT32 placements",
+      "boundary_basis": "Whole FDE and equal-length STT_FUNC with matching CIE, CFA and LSDA",
+      "target_body_sha256": "a9dcb39729a2b67a2b3e9b97977308bf8a001629063cd75b95372f758c4380b5",
+      "evidence": "research/work-items/RE-001-i3906-arc-slot-cleanup/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-arc-slot-cleanup/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 416,
+        "body_sha256": "a9dcb39729a2b67a2b3e9b97977308bf8a001629063cd75b95372f758c4380b5"
+      }
+    }
+  ]
+}
