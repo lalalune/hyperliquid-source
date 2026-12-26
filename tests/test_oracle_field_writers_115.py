@@ -13,7 +13,7 @@ PACKET = ROOT / "research/work-items/RE-001-node115-oracle-field-writers"
 class TestOracleFieldWriters115(unittest.TestCase):
     def test_manifest_and_offline_lockfile(self):
         rows = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertGreaterEqual(len(rows), 8)
+        self.assertEqual({row.split(None, 1)[1].strip().lstrip("*") for row in rows if row.strip()}, {'README.md', 'bodies.bin', 'objects.py', 'offline.log', 'records.json', 'register.py', 'targets.json', 'verify.py', 'windows.json'})
         for row in rows:
             digest, rel = row.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
