@@ -117,7 +117,9 @@ class Machine(cpu.Machine):
         # modelled here), 66 f3 0f 28 is #UD, and so on.  Refuse
         # every mandatory-prefix form this override does not model
         # instead of executing it as the scalar/packed-double form.
-        if two in (0x58, 0x59, 0x5D, 0x5F) and mand != 0xF2:
+        if two in (0x58, 0x59, 0x5D) and mand != 0xF2:
+            cpu.fail(f"mandatory-prefix {mand:#x} form of 0f {two:#x} not modelled at {here:#x}")
+        if two == 0x5F and mand not in (0xF2, 0x66):
             cpu.fail(f"mandatory-prefix {mand:#x} form of 0f {two:#x} not modelled at {here:#x}")
         if two == 0x5C and mand not in (0xF2, 0x66):
             cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 5c not modelled at {here:#x}")
@@ -147,6 +149,20 @@ class Machine(cpu.Machine):
                 return
             value = self.load(self.address(operand), 8)
             self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
+            return
+        if two == 0x5F and mand == 0x66:
+            # 66 0F 5F /r MAXPD xmm1, xmm2/m128: per-lane maximum;
+            # a lane keeps the destination only when it is strictly
+            # greater, so a NaN on either side or equal zeroes take
+            # the source lane, exactly as in the MAXSD arm above.
+            src = self.x128(self.operand(insn))
+            if dest is None or src is None:
+                self.xmm[reg] = None
+            else:
+                a, b = struct.unpack("<dd", dest), struct.unpack("<dd", src)
+                self.xmm[reg] = struct.pack(
+                    "<dd", a[0] if a[0] > b[0] else b[0],
+                    a[1] if a[1] > b[1] else b[1])
             return
         if two == 0x5C and mand == 0x66:
             a, b = struct.unpack("<dd", dest), struct.unpack("<dd", self.x128(self.operand(insn)))

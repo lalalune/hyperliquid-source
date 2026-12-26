@@ -135,6 +135,20 @@ class Machine(cpu.Machine):
                 res = left if left < right else right
             self.xmm[reg] = struct.pack("<d", res) + self.xmm[reg][8:]
             return
+        if two == 0x5f and mand == 0x66:
+            # 66 0F 5F /r MAXPD xmm1, xmm2/m128: per-lane maximum;
+            # a lane keeps the destination only when it is strictly
+            # greater, so a NaN on either side or equal zeroes take
+            # the source lane, exactly as in the MAXSD arm above.
+            dest, src = self.xmm[reg], self.x128(self.operand(insn))
+            if dest is None or src is None:
+                self.xmm[reg] = None
+            else:
+                a, b = struct.unpack("<dd", dest), struct.unpack("<dd", src)
+                self.xmm[reg] = struct.pack(
+                    "<dd", a[0] if a[0] > b[0] else b[0],
+                    a[1] if a[1] > b[1] else b[1])
+            return
         if two == 0x10 and mand == 0xf2:
             # F2 0F 10 /r MOVSD xmm1, xmm2/m64: the register form merges
             # the source low qword into the destination, preserving its
