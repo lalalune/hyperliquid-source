@@ -104,7 +104,25 @@ def targets(buf,optional,registration):
     }
 
 
+EXPECTED_MAIN_EXACT = ['#![allow(dead_code)]', 'use node115_base::{build_mode, registration, time};', '#[path = "../../../src/node115-base/src/cadence.rs"]', 'mod cadence;', '#[path = "../../../src/node115-base/src/daily_liner.rs"]', 'mod daily_liner;', 'mod liner;', '#[path = "../../../src/node115-base/src/liner_date.rs"]', 'mod liner_date;', '#[path = "../../../src/node115-base/src/record_writer.rs"]', 'mod record_writer;', 'use std::{', '    fs::File,', '    hint::black_box,', '    io::{BufWriter, Error, Write},', '    ptr::drop_in_place,', '};', '#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', 'fn main() {', '    black_box(drop_in_place::<daily_liner::DailyLiner> as *const ());', '    black_box(drop_in_place::<registration::Registration> as *const ());', '    black_box(drop_in_place::<Option<BufWriter<File>>> as *const ());', '    black_box(drop_in_place::<Error> as *const ());', '    black_box(liner::Liner::writer as *const ());', '    black_box(BufWriter::<File>::flush as *const ());', '}']
+
+def main_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_MAIN_EXACT else 'main.rs'
+
+EXPECTED_VALIDATION_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'Offline comparison c', '11 daily releases, 4 accumulator edges', 'Rejected 99 code mutations and 341 operand changes.', "New {'bytes': 4878, 'raw_equal_bytes': 3854, 'relocation_bytes': 1116, 'non_relocation_bytes': 3762, 'equal_non_relocation_bytes': 3762, 'windows': 27, 'raw_equal_windows': 0, 'relocation_qualified_windows': 27}", "Rechecked {'bytes': 1084, 'raw_equal_bytes': 851, 'relocation_bytes': 248, 'non_relocation_bytes': 836, 'equal_non_relocation_bytes': 836, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}", "Local helper lengths and separate matched target lengths [('0x14c3950', 314, 354), ('0x1533e80', 5, 346), ('0x1570bf0', 343, 347), ('0x2337a10', 31, 482), ('0x41d42a0', 31, 482), ('0x4779700', 31, 442), ('0x582c410', 31, 442), ('0x14c4d00', 168, 209)]", 'Offline comparison d', '11 daily releases, 4 accumulator edges', 'Rejected 99 code mutations and 341 operand changes.', "New {'bytes': 4878, 'raw_equal_bytes': 3854, 'relocation_bytes': 1116, 'non_relocation_bytes': 3762, 'equal_non_relocation_bytes': 3762, 'windows': 27, 'raw_equal_windows': 0, 'relocation_qualified_windows': 27}", "Rechecked {'bytes': 1084, 'raw_equal_bytes': 851, 'relocation_bytes': 248, 'non_relocation_bytes': 836, 'equal_non_relocation_bytes': 836, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}", "Local helper lengths and separate matched target lengths [('0x14c3950', 314, 354), ('0x1533e80', 5, 346), ('0x1570bf0', 343, 347), ('0x2337a10', 31, 482), ('0x41d42a0', 31, 482), ('0x4779700', 31, 442), ('0x582c410', 31, 442), ('0x14c4d00', 168, 209)]", 'node115-base tests', 'test an_unused_stream_opens_when_replaced_or_dropped ... ok', 'test failed_final_flush_releases_the_directory_registration ... ok', 'test failed_release_installs_the_new_writer_before_unwinding ... ok', '166 passed 0 failed', 'node115-base feature', 'test an_unused_stream_opens_when_replaced_or_dropped ... ok', 'test failed_release_installs_the_new_writer_before_unwinding ... ok', 'test failed_final_flush_releases_the_directory_registration ... ok', '184 passed 0 failed']
+
+def validation_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if main_exact_mismatch(open(_exact_dir / 'main.rs').read().splitlines()):
+        raise AssertionError('main.rs exact mismatch')
+    if validation_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     src = (HERE.parents[2]/'src/node115-base/src/liner.rs').read_text()
     flush = '    pub(crate) fn flush'
     require(src.count(flush)==1 and (directory/'liner.rs').read_text()==
