@@ -1246,10 +1246,26 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                bits = 8 * width
                 self.set_logic(result, width)
-                self.unsupported_flags.update(("cf", "of"))
-                if op == "sar" and count == 1:
-                    self.unsupported_flags.discard("of")  # the defined value is already zero
+                # CF is the last bit shifted out; past the operand
+                # width that bit is 0 for SHL/SHR and the sign for SAR.
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                elif op == "shr":
+                    self.cf = bool(value >> (count - 1) & 1) if count <= bits else False
+                else:
+                    self.cf = bool(value >> min(count - 1, bits - 1) & 1)
+                self.unsupported_flags.discard("cf")
+                if count == 1:
+                    # OF is defined for a count of 1: SHL MSB(result)
+                    # xor CF, SHR MSB(original), SAR 0.
+                    self.of = (bool(result & SIGN[width]) != self.cf if op == "shl"
+                               else bool(value & SIGN[width]) if op == "shr" else False)
+                    self.unsupported_flags.discard("of")
+                else:
+                    # OF is undefined for counts above 1.
+                    self.unsupported_flags.add("of")
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
