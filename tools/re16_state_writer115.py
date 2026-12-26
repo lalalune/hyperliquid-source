@@ -22,6 +22,52 @@ The tool runs the real machine code with the concrete evaluator of tools/re16_st
 stubs that scramble caller-saved registers) and compares each case with the pure-Python models, including the call trace.
 The binary is never executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -268,7 +314,7 @@ def model_writer(c, fn, mut=frozenset()):
     ev = []
     if n == 9 and path == DEVNULL and "devnull_off" not in mut:
         return ev, 0
-    is_abs = int(n != 0 and path[0] == 0x2f) if "abs_always" not in mut else 1
+    is_abs = strict_int(n != 0 and path[0] == 0x2f) if "abs_always" not in mut else 1
     ev.append(("resolve", S(R, 0), S(R, 0x38), ("req", ("path", 0), n, 6, 0x0201, is_abs)))
     rmp = False
     if c["tag"] & 0xff == 9:
@@ -349,7 +395,7 @@ def model_pre(c, mut=frozenset()):
     _require_fields('FRAME', 'PRE')
     R, path = FRAME[PRE], c["path"]
     n = len(path)
-    ev = [("resolve", S(R, 0x40), S(R, 0), ("req", ("path", 0), n, 6, 0x0201, int(n != 0 and path[0] == 0x2f)))]
+    ev = [("resolve", S(R, 0x40), S(R, 0), ("req", ("path", 0), n, 6, 0x0201, strict_int(n != 0 and path[0] == 0x2f)))]
     ptr, ln = ("path", 0), n
     lo, hi = (7, 9) if "window" not in mut else (7, 8)
     if lo <= c["tag"] & 0xff <= hi:
@@ -844,14 +890,14 @@ def controls(image):
     for fn in MODEL_MUTANTS:
         for name in MODEL_MUTANTS[fn]:
             n, bad, _, _ = evaluate(image, fn, 400, mut=frozenset([name]), stop_on_first=True)
-            rows.append(("model", f"{NAMEOF[fn]}:{name}", int(bad > 0)))
+            rows.append(("model", f"{NAMEOF[fn]}:{name}", strict_int(bad > 0)))
     for fn, va, old, new, what in BYTE_MUTANTS:
         targets = [(fn, va)] + ([(WB, va + (WB - WA))] if fn == WA else [])
         for f2, v2 in targets:
             if image.code(v2, 1)[0] != old:
                 fail(f"byte mutant at {v2:#x} does not start from {old:#04x}")
             n, bad, _, _ = evaluate(image, f2, 400, override={v2: new}, stop_on_first=True)
-            rows.append(("code", f"{v2:#x}={new:#04x} {what}", int(bad > 0)))
+            rows.append(("code", f"{v2:#x}={new:#04x} {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     for label, fn in (("input", lambda: mat.Image(bytes(corrupt))),
@@ -871,7 +917,7 @@ def describe(c, fn):
     if fn in (WA, WB):
         return f"{len(c['path'])}\t{c['norm'].hex()}\t{c['tag'] & 0xff}"
     if fn == PRE:
-        return f"{len(c['path'])}\t{c['tag'] & 0xff}\t{int(c['look'] != 0)}{c['conv'][0] & 0xffffffff:x}"
+        return f"{len(c['path'])}\t{c['tag'] & 0xff}\t{strict_int(c['look'] != 0)}{c['conv'][0] & 0xffffffff:x}"
     if fn == CTXB:
         return f"{c['b'] & 1}\t-\t-"
     if fn == SER:
@@ -914,7 +960,7 @@ def generate(out):
             for va, f in decoded[fn]:
                 if f is None:
                     continue
-                run = int(va in m.seen)
+                run = strict_int(va in m.seen)
                 instr.append(f"{NAMEOF[fn]}\t{va:#x}\t{f['bytes'].hex()}\t{run}")
                 hit[0] += run
                 hit[1] += 1
