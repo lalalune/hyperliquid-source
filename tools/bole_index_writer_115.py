@@ -498,7 +498,7 @@ def decode(read, va):
             if two == 0x6F:
                 return finish(name, ("x", reg), rm, 16)
             return finish(name, rm, ("x", reg), 16)
-        vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
+        vector = {(0x59, False): "mulps", (0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd", (0x14, True): "unpcklpd", (0x60, True): "punpcklbw", (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0xDB, True): "andpd",
                   (0xEB, True): "orpd", (0x6C, True): "unpcklpd", (0x58, True): "addpd", (0x59, True): "mulpd", (0x5E, True): "divpd", (0x5F, True): "maxpd"}
@@ -1354,6 +1354,38 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+        elif op == "mulps":
+            # Packed single precision (bare 0F 59), the no-prefix
+            # counterpart of mulpd and packed form of mulss: each
+            # of the four lanes multiplies independently, with the
+            # same quiet-NaN propagation and overflow-to-infinity
+            # handling as the scalar mulss path above.
+            def f32(bits):
+                return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+            right_vec = self.vector(row.b)
+            left_vec = self.xmm[row.a[1]]
+            lanes = []
+            for at in (0, 32, 64, 96):
+                left_bits = left_vec >> at & MASK[4]
+                src = right_vec >> at & MASK[4]
+                nan_bits = None
+                for bits in (left_bits, src):
+                    if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                        nan_bits = bits | (1 << 22)
+                        break
+                if nan_bits is not None:
+                    result_bits = nan_bits
+                else:
+                    result = f32(left_bits) * f32(src)
+                    if result != result:
+                        result_bits = 0xFFC00000
+                    else:
+                        try:
+                            result_bits = struct.unpack("<I", struct.pack("<f", result))[0]
+                        except OverflowError:
+                            result_bits = 0xFF800000 if result < 0 else 0x7F800000
+                lanes.append(result_bits)
+            self.xmm[row.a[1]] = sum(lane << at for lane, at in zip(lanes, (0, 32, 64, 96)))
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
