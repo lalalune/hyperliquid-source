@@ -279,6 +279,12 @@ def decode(image, va):
         kw.update(mn='nop')
     elif two and op == 0x0f0b:
         kw.update(mn='ud2')
+    elif two and op in (0x0fb0, 0x0fb1):
+        reg, rm, _ = modrm()
+        sz = 1 if op == 0x0fb0 else osz
+        if sz == 1:
+            byte_reg_ok(('r', reg), rm)
+        kw.update(mn='cmpxchg', size=sz, a=rm, b=('r', reg))
     elif two and op in (0x0fb6, 0x0fb7):
         reg, rm, _ = modrm()
         if op == 0x0fb6:
@@ -524,6 +530,20 @@ class Machine:
                 self.put(ins.a, self.get(ins.b, size), size)
             elif mn == 'lea':
                 self.put(ins.a, self.ea(ins.b), size)
+            elif mn == 'cmpxchg':
+                # CMPXCHG r/m, r: compare the accumulator with the
+                # destination (flags as CMP accumulator, destination);
+                # on equality store the source register, otherwise load
+                # the destination into the accumulator.  put() applies
+                # the operand-size rules (32-bit zero-extends, 8/16-bit
+                # preserve the upper bits).
+                dest = self.get(ins.a, size)
+                acc = self.get(('r', 0), size)
+                self.alu('cmp', acc, dest, size)
+                if acc == dest:
+                    self.put(ins.a, self.get(ins.b, size), size)
+                else:
+                    self.put(('r', 0), dest, size)
             elif mn == 'movzx':
                 self.put(ins.a, self.get(ins.b, ins.imm), size)
             elif mn == 'movsxd':
