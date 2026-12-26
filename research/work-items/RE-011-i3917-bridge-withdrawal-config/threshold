@@ -1,0 +1,6 @@
+#!/bin/bash
+# Diagnostic compiler option for this dependency alone, with the crate sources unchanged.
+case " $* " in
+    *' --crate-name rmp_serde '*) export RUSTC_BOOTSTRAP=rmp_serde; exec "$@" -Zinline-mir-threshold="${MIR_COST:?}" ;;
+    *) exec "$@" ;;
+esac
