@@ -493,7 +493,7 @@ def decode(read, va):
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
-                  (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd"}
+                  (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd", (0x5E, False): "divps"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1502,6 +1502,35 @@ class Machine:
         elif op == "psrlq":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
+        elif op == "divps":
+            # DIVPS (0F 5E, no prefix): packed-single counterpart
+            # of divpd/divss/divsd; four lanes divided
+            # independently, quiet-NaN propagation and
+            # overflow-to-inf as in the divss lane, flags
+            # untouched.
+            def div_lane(left_bits, right_bits):
+                for bits in (left_bits, right_bits):
+                    if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                        return bits | (1 << 22)
+                left = struct.unpack("<f", struct.pack("<I", left_bits))[0]
+                right = struct.unpack("<f", struct.pack("<I", right_bits))[0]
+                if right == 0:
+                    if left == 0 or left != left:
+                        return 0xFFC00000
+                    sign = math.copysign(1.0, left) * math.copysign(1.0, right)
+                    return 0xFF800000 if sign < 0 else 0x7F800000
+                result = left / right
+                if result != result:
+                    return 0xFFC00000
+                try:
+                    return struct.unpack("<I", struct.pack("<f", result))[0]
+                except OverflowError:
+                    return 0xFF800000 if result < 0 else 0x7F800000
+            left_vec, right_vec = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                div_lane((left_vec >> (32 * lane)) & MASK[4],
+                         (right_vec >> (32 * lane)) & MASK[4]) << (32 * lane)
+                for lane in range(4))
         elif op in ("addpd", "divpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
