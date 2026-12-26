@@ -146,7 +146,7 @@ def generate(path, out):
         raise ValueError('dispatch table targets are not unique')
     call_arms, zero_arms, other_arms = check_arm_classes(rows)
     out.mkdir(parents=True, exist_ok=True)
-    with (out/'arms.tsv').open('w', newline='') as f:
+    with (out/'arms.tsv').open('w', newline='', encoding="utf-8") as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(['index','tag_value','target_va','observed_arm_class','target_prefix_12_bytes_hex','call_site_va','got_slot_va','relative_relocation_addend_va'])
         w.writerows(rows)
@@ -157,7 +157,7 @@ def generate(path, out):
                'zero_byte_local_prefix_arms': zero_arms,
                'other_prefix_arms': other_arms,
                'limitations': 'FDE is an unwind extent, not a proven function boundary. Tags are numeric table indices, not recovered source enum names. A relocation addend identifies a static slot target, not the target method semantics; no acceptance domain or runtime behavior is established.'}
-    (out/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')
+    (out/'summary.json').write_text(json.dumps(summary, indent=2)+'\n', encoding="utf-8", newline="\n")
     return summary
 
 
