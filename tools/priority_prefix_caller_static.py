@@ -94,7 +94,10 @@ def read(data,va,n):
 def relocation_hits(data,targets):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     hits={t:[] for t in targets}
-    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+    blob=data[sec['offset']:sec['offset']+sec['size']]
+    if sec['size']%24 or len(blob)!=sec['size']:
+        raise ValueError('.rela.dyn section is truncated')
+    for a,i,v in struct.iter_unpack('<QQq',blob):
         if v in hits:
             hits[v].append(a)
     return hits
@@ -104,6 +107,8 @@ def e8_census(data,targets):
     """One .text pass: {target: [call-site VAs]} for E8 rel32 calls."""
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
+    if len(body)!=text['size']:
+        raise ValueError('.text section is truncated')
     found={t:[] for t in targets}
     index=body.find(b'\xe8')
     while index!=-1:
