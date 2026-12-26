@@ -1,4 +1,16 @@
 """Check the two wide sorted iterator cleanups."""
+
+EXPECTED_OFFLINE_EXACT = ['0x1c577e0 176 8 [21, 33, 45, 65, 71]', '0x4c2ea90 200 24 [21, 33, 45, 65, 71]', 'registered 2 188 158 148']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
+_exact_packet_check()
 import csv
 import os
 import re
