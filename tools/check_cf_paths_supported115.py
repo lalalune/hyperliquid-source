@@ -58,6 +58,63 @@ deterministic heap ids, not real pointers.
 
 import hashlib
 import json
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_read_text(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return text
+
+
+def _exact_json_loads(text):
+    return _exact_json_read_check(json.loads(
+        _exact_json_read_text(text),
+        object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 import random
 import struct
 import subprocess
@@ -654,8 +711,8 @@ def verify_cases():
             rows.append(dict(zip(header, line.rstrip("\n").split("\t"))))
     mismatches = 0
     for row in rows:
-        inputs = json.loads(row["inputs_json"])
-        expected = json.loads(row["expected_json"])
+        inputs = _exact_json_loads(row["inputs_json"])
+        expected = _exact_json_loads(row["expected_json"])
         got = run_case(inputs)
         if got != expected:
             mismatches += 1
@@ -706,7 +763,7 @@ def _read_va(data, secs, va, size):
 def _fde_hashes(data, secs):
     _require_fields('BODY_SHA256', 'END', 'MEMBER', 'Path', 'RELOCATIONS', 'SOURCE_SHA256', 'START', 'SYMBOL', '_read_va', 'hashlib', 'json')
     legs = []
-    census = json.load(open(
+    census = _exact_json_load(open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
         "RE-002-node115-vendor-census" / "census.json"))["records"]
     rec = {r["start"]: r for r in census}
