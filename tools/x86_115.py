@@ -630,6 +630,13 @@ def decode(read, va):
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, 8)
+        if two in (0x2C, 0x2D) and rep and not (opsize or repne):
+            reg, rm = modrm(True)
+            return finish("cvttss2si" if two == 0x2C else "cvtss2si",
+                          ("r", reg), rm, 8 if wide else 4)
+        if two == 0x2D and repne and not opsize:
+            reg, rm = modrm(True)
+            return finish("cvtsd2si", ("r", reg), rm, 8 if wide else 4)
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8)
@@ -1585,6 +1592,21 @@ class Machine:
                 self.put(row.a, 8, 1 << 63)
             else:
                 self.put(row.a, 8, int(value))
+        elif op in ("cvttss2si", "cvtss2si", "cvtsd2si"):
+            if op == "cvtsd2si":
+                value = to_float(self.low(row.b))
+            else:
+                bits = (self.xmm[row.b[1]] if row.b[0] == "x"
+                        else self.memory.read(self.address(row.b), 4)) & MASK[4]
+                value = struct.unpack("<f", struct.pack("<I", bits))[0]
+            bits = 8 * row.width
+            if value != value or not -(1 << (bits - 1)) - 1 < value < 1 << (bits - 1):
+                rounded = 1 << (bits - 1)  # integer indefinite
+            else:
+                rounded = int(value) if op == "cvttss2si" else round(value)
+                if not -(1 << (bits - 1)) <= rounded < 1 << (bits - 1):
+                    rounded = 1 << (bits - 1)
+            self.put(row.a, row.width, rounded)
         elif op == "cvtsi2sd":
             if not self.encoding_rex(row) & 8:
                 raise Halt("unmodeled 32-bit integer-to-float conversion")
