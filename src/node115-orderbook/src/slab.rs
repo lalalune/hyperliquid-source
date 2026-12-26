@@ -232,6 +232,26 @@ impl OrderSlab {
         let Some(rec) = self.get(slot) else {
             return Ok(None);
         };
+        if let Some(lvl) = level.as_deref() {
+            // The slot must actually be linked into this level: endpoint
+            // slots match head/tail and neighbours link back to it.
+            // Otherwise unlinking would rewrite another level's chain
+            // and decrement this level's totals for an order it never held.
+            let linked = match rec.prev {
+                Some(prev_slot) => self
+                    .get(prev_slot)
+                    .is_some_and(|prev| prev.next == Some(slot)),
+                None => lvl.head == Some(slot),
+            } && match rec.next {
+                Some(next_slot) => self
+                    .get(next_slot)
+                    .is_some_and(|next| next.prev == Some(slot)),
+                None => lvl.tail == Some(slot),
+            };
+            if !linked {
+                return Err(SlabError::MissingNeighbour(slot));
+            }
+        }
         if level.is_some() {
             // `level.rs:32` guard: sign bit on raw price key must be clear.
             if (rec.limit_px.raw() as i64) < 0 {
