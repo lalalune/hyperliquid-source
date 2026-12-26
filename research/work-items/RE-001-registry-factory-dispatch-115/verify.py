@@ -50,7 +50,25 @@ def read_va(data: bytes, secs, va: int, n: int) -> bytes:
     raise ValueError(f"no section contains {va:#x}")
 
 
+EXPECTED_VTABLES_TSV_EXACT = ['vtable\tslot\ttarget\trole', '0x64d0198\t0\t0x5fefb50\tcontrol-block method', '0x64d0198\t1\t0x5fefce0\tcontrol-block method', '0x64d0198\t2\t0x5fefc20\tcontrol-block method', '0x64d0198\t3\t0x5fefcf0\tcontrol-block method', '0x64d0198\t4\t0x5fefc40\tcontrol-block method', '0x64d0198\ttypeinfo\t0x64cf850\tSt15_Sp_counted_ptrIPN7rocksdb11BlockCipherELN9__gnu_cxx12_Lock_policyE2EE']
+
+def vtables_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VTABLES_TSV_EXACT else 'vtables.tsv'
+
+EXPECTED_LITERALS_TSV_EXACT = ['address\tliteral\tlength\tnote', '0x4487c0\tCannot make a shared \t21\t', '0x43fa43\tBlockCipher\t11\tbuilt by movabs in 0x5ff9c60; lea sites are the dispatch', '0x432138\t from unguarded one \t20\t', '0x439466\tCould not load \t15\t', '0x43e76f\tEncryptionProvider\t18\t', '0x4474d2\tbasic_string::append\t20\t', "0x4539b0\tEncryptionProvid\t16\tmovdqa-loaded 16-byte chunk + 'er' (0x7265) in 0x5ffaeb0"]
+
+def literals_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LITERALS_TSV_EXACT else 'literals.tsv'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if vtables_tsv_exact_mismatch(open(_exact_dir / 'vtables.tsv').read().splitlines()):
+        raise AssertionError('vtables.tsv exact mismatch')
+    if literals_tsv_exact_mismatch(open(_exact_dir / 'literals.tsv').read().splitlines()):
+        raise AssertionError('literals.tsv exact mismatch')
     sys.path.insert(0, str(ROOT / "tools"))
     from fde_extents import eh_frame_records
     from registry_factory_dispatch_115 import dispatch  # noqa: F401
