@@ -128,7 +128,25 @@ def context(im):
     return dict(slots=SLOTS,calls=CALLS,branches=BRANCHES)
 
 
+EXPECTED_LIB_RS_EXACT = ['pub use serde_json::Value;']
+
+def lib_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LIB_RS_EXACT else 'lib.rs'
+
+EXPECTED_CARGO_TOML_EXACT = ['[workspace]', '[package]', 'name = "settings-layout"', 'version = "0.1.0"', 'edition = "2024"', '[lib]', 'path = "lib.rs"', '[dependencies]', 'serde_json = { version = "=1.0.140", features = ["preserve_order"] }', 'indexmap = "=2.7.1"', '[profile.release]', 'overflow-checks = true', 'lto = "thin"']
+
+def cargo_toml_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CARGO_TOML_EXACT else 'Cargo.toml'
+
+
 def verify(im,index,exports):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if lib_rs_exact_mismatch(open(_exact_dir / 'lib.rs').read().splitlines()):
+        raise AssertionError('lib.rs exact mismatch')
+    if cargo_toml_exact_mismatch(open(_exact_dir / 'Cargo.toml').read().splitlines()):
+        raise AssertionError('Cargo.toml exact mismatch')
     roots,records,repeated,raw = {},[],[],bytearray()
     def collect(a,n,b,s,method,dep,recheck=False):
         row,body = cal['body_record'](im,a,n,{n:(b,s)})
