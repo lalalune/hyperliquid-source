@@ -383,6 +383,17 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and window[pos] in (0x2A, 0x2C, 0x2D) and (rep or repne):
+        two = window[pos]; pos += 1
+        if two == 0x2A and rep and not repne:
+            reg, rm = modrm()
+            return finish("cvtsi2ss", ("x", reg), rm, width)
+        reg, rm = modrm(True)
+        if rep and not repne:
+            return finish("cvttss2si" if two == 0x2C else "cvtss2si", ("r", reg), rm, width)
+        if repne and two == 0x2D:
+            return finish("cvtsd2si", ("r", reg), rm, width)
+        raise EvidenceError("unsupported scalar conversion at %#x" % va)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1084,6 +1095,22 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("cvtsi2ss", "cvttss2si", "cvtss2si", "cvtsd2si"):
+            import struct as _st
+            if op == "cvtsi2ss":
+                _v = self.get(row.b, width)
+                if _v >> (8 * width - 1):
+                    _v -= 1 << (8 * width)
+                _bits = _st.unpack("<I", _st.pack("<f", float(_v)))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~0xFFFFFFFF) | _bits
+            else:
+                _src = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+                if op == "cvtsd2si":
+                    _x = _st.unpack("<d", (_src & 0xFFFFFFFFFFFFFFFF).to_bytes(8, "little"))[0]
+                else:
+                    _x = _st.unpack("<f", (_src & 0xFFFFFFFF).to_bytes(4, "little"))[0]
+                _v = int(_x) if op == "cvttss2si" else round(_x)
+                self.put(row.a, width, _v & ((1 << (8 * width)) - 1))
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
