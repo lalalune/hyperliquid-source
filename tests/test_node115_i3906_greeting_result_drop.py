@@ -18,6 +18,7 @@ class TestGreetingResultDrop(unittest.TestCase):
         self.assertIn("verified 1 windows 267 bytes", proc.stdout)
 
     def test_manifest_lockfile_and_shard(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if line.strip()}, {'bodies.bin', 'build.sh', 'callees.py', 'census.json', 'census.py', 'offline.log', 'plan.json', 'probe/base/Cargo.toml', 'probe/base/src/lib.rs', 'probe/base/src/metrics.rs', 'probe/base/src/records.rs', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/decode/Cargo.toml', 'probe/decode/src/lib.rs', 'probe/hl/Cargo.toml', 'probe/hl/src/main.rs', 'probe/node/Cargo.toml', 'probe/node/src/connections.rs', 'probe/node/src/lib.rs', 'probe/node/src/others.rs', 'README.md'})
         for line in (PKT / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
