@@ -104,7 +104,18 @@ def fields(rel):
     return [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
 
 
+EXPECTED_OFFLINE_EXACT = ['1 build, made twice: 38 identical objects', '0x2bb98a0 capped-change: 2133 bytes, raw-equal 2037, outside fields 2029/2029, 26 operands, exception table 68 bytes equal, 2029 bit flips rejected', '  +0x0a9 -> 0x35bf460 callee 146/146 bytes, equal outside fields', '  +0x0f9 -> 0x4556410 callee 308/308 bytes, equal outside fields', '  +0x135 -> 0x644d5d8 data operand, not compared', '  +0x146 -> 0x64e7830 GOT slot, RELATIVE 0x36a0040', '  +0x1bd -> 0x2465020 callee 982/971 bytes, different', '  +0x1d9 -> 0x24f1660 callee 1375/1069 bytes, different', '  +0x28b -> 0x2db34c0 callee 995/995 bytes, equal outside fields', '  +0x298 -> 0x2423e80 callee 259/237 bytes, different', '  +0x3ec -> 0x2bbf970 callee 983/988 bytes, different', '  +0x428 -> 0x64df508 GOT slot, imported', '  +0x4b5 -> 0x64dfaf8 GOT slot, RELATIVE 0x63efec0', '  +0x50b -> 0x64df4a0 GOT slot, RELATIVE 0x635de30', '  +0x580 -> 0x64e7850 GOT slot, RELATIVE 0x369ff10', '  +0x657 -> 0x2444fa0 callee 958/938 bytes, different', '  +0x66e -> 0x64304c0 data operand, not compared', '  +0x674 -> 0x64df830 GOT slot, RELATIVE 0x1680c10', '  +0x67b -> 0x6487460 data operand, not compared', '  +0x683 -> 0x64e4ea8 GOT slot, RELATIVE 0x4524e40', '  +0x6e0 -> 0x2bbc750 callee 39/2387 bytes, different', '  +0x74f -> 0x64e7840 GOT slot, RELATIVE 0x36939f0', '  +0x785 -> 0x64e7838 GOT slot, RELATIVE 0x36945b0', '  +0x7d9 -> 0x64df508 GOT slot, imported', '  +0x831 -> 0x2c9afa0 callee 171/171 bytes, equal outside fields', '  +0x843 -> 0x2c9afa0 callee 171/171 bytes, equal outside fields', '  +0x84b -> 0x63f0a50 external callee, not compared', '  +0x851 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab', 'packet reproduced']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     node = Node()
     one, two = ({n: build(n) for n in BUILDS} for _ in range(2))
     digest = lambda r: {(n, k): sha(v) for n, o in r.items() for k, v in o.items()}
