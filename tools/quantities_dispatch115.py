@@ -366,6 +366,14 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC8:
+        # ENTER (Intel SDM Vol. 2) pushes RBP, copies nesting-level
+        # frame pointers, sets RBP and reserves the frame. It was
+        # not decoded, so it was refused even though Machine
+        # already models push/RBP/RSP.
+        size = immediate(2) & 0xFFFF
+        level = immediate(1) & 0x1F
+        return finish("enter", ("i", size), ("i", level), w=8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1063,6 +1071,16 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "enter":
+            frame_temp = self.regs[RSP]
+            self.push(self.regs[RBP])
+            if row.b[1]:
+                for _ in range(1, row.b[1]):
+                    self.regs[RBP] = (self.regs[RBP] - 8) & MASK[8]
+                    self.push(self.memory.read(self.regs[RBP], 8))
+                self.push(frame_temp - 8)
+            self.regs[RBP] = (frame_temp - 8) & MASK[8]
+            self.regs[RSP] = (self.regs[RSP] - row.a[1]) & MASK[8]
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
