@@ -446,6 +446,7 @@ def read(data,va,n):
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
     s=matches[0];o=s['offset']+va-s['address']
+    if o<0 or o+n>len(data):raise ValueError('truncated section: read window escapes image')
     return o,bytes(data[o:o+n])
 
 
@@ -480,14 +481,16 @@ def trace(data):
 
 def call_census(data):
     text=next(s for s in sections(data) if s['name']=='.text')
+    if text['offset']<0 or text['size']<0 or text['offset']+text['size']>len(data):raise ValueError('truncated .text section')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
-    while index!=-1:
+    while index!=-1 and index+5<=len(body):
         if base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rela_hits=0
+    if sec['offset']<0 or sec['size']%24 or sec['offset']+sec['size']>len(data):raise ValueError('truncated .rela.dyn section')
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         if v==LEAF:
             rela_hits+=1
