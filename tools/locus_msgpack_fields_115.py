@@ -97,7 +97,7 @@ ARMS = {
          0x332ce92, '0f85', 0x332fc7e, 0x332cead, 0x328f250),
 }
 # duplicate block tail: mov [rsp+0x2f0],rax ; mov qword [rsp+0x2f8],3
-DUP_TAIL = '48898424f002000048c78424f802000003'
+DUP_TAIL = '48898424f002000048c78424f802000003000000'
 
 PINS = {   # address -> (bytes, meaning)
     0x332ca10: ('488dbc24700c00004c89feba01000000e82b94eaff',
