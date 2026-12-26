@@ -101,6 +101,18 @@ FUNCTIONS = [
 KSECRET_VA = 0x97EC80
 
 
+def _exact_seed(seed):
+    # The seed is the native qword argument (r8 in len_129to240_128b,
+    # the withSeed seed in hashLong_128b): an exact int wraps at 64
+    # bits, but a bool/int-subclass/float spelling must not alias a
+    # native seed (True hashed as seed 1; a subclass whose __and__
+    # returns 999 hashed as seed 999; 1.0 crashed raw in the mask),
+    # matching _exact_seed in xxh3_hashlong_64b115.
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact u64 int")
+    return seed & M64
+
+
 def _u64(buf, off):
     return struct.unpack_from("<Q", buf, off)[0]
 
@@ -136,7 +148,7 @@ def len_129to240_128b(data, secret=KSECRET, seed=0):
     the middle pairs and the trailing pair with the seed negated.
     """
     n = len(data)
-    seed &= M64
+    seed = _exact_seed(seed)
     if n < 129 or n > 240:
         raise ValueError("len out of scope 129..240")
     # Eight front windows, paired (0,16), (32,48), (64,80), (96,112).
@@ -198,7 +210,7 @@ def _ref_wsum(data, off):
 
 def _ref_len_129to240_128b(data, secret, seed):
     n = len(data)
-    seed &= M64
+    seed = _exact_seed(seed)
     if n < 129 or n > 240:
         raise ValueError("len out of scope 129..240")
     acc = (n * PRIME64_1) & M64
