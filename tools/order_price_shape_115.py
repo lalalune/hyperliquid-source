@@ -574,6 +574,13 @@ def decode(read, va):
             if opsize:
                 return finish("cvtpd2ps", ("x", reg), rm, 16)
             return finish("cvtps2pd", ("x", reg), rm, 8)
+        if two == 0x5B and not repne and not (opsize and rep):
+            # CVTDQ2PS (0F 5B), CVTPS2DQ (66 0F 5B) and
+            # CVTTPS2DQ (F3 0F 5B): packed int32 <-> float32.
+            reg, rm = modrm(True)
+            return finish("cvtps2dq" if opsize else
+                          "cvttps2dq" if rep else "cvtdq2ps",
+                          ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1578,6 +1585,34 @@ class Machine:
             else:
                 src = self.vector(row.b)
                 self.xmm[row.a[1]] = sum(sqrt_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane) for lane in range(4))
+        elif op in ("cvtdq2ps", "cvtps2dq", "cvttps2dq"):
+            # Packed int32 <-> float32, lane by lane. CVTPS2DQ
+            # rounds to nearest even (the MXCSR default this
+            # evaluator models), CVTTPS2DQ truncates; NaN,
+            # infinity and out-of-range lanes give the integer
+            # indefinite 0x80000000. EFLAGS untouched.
+            src = self.vector(row.b)
+            lanes = []
+            for lane in range(4):
+                bits = (src >> (32 * lane)) & MASK[4]
+                if op == "cvtdq2ps":
+                    signed = bits - (1 << 32) if bits >> 31 else bits
+                    lanes.append(struct.unpack(
+                        "<I", struct.pack("<f", float(signed)))[0])
+                else:
+                    value = struct.unpack(
+                        "<f", struct.pack("<I", bits))[0]
+                    if not math.isfinite(value):
+                        lanes.append(0x80000000)
+                        continue
+                    converted = (round(value) if op == "cvtps2dq"
+                                 else math.trunc(value))
+                    lanes.append(converted & MASK[4]
+                                 if -(1 << 31) <= converted < (1 << 31)
+                                 else 0x80000000)
+            self.xmm[row.a[1]] = sum(
+                lane << (32 * index)
+                for index, lane in enumerate(lanes))
         elif op in ("cvtss2sd", "cvtsd2ss", "cvtpd2ps", "cvtps2pd"):
             # Precision conversions: scalar forms change only the low
             # lane and preserve the rest of the destination; cvtpd2ps
