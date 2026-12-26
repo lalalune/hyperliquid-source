@@ -601,7 +601,18 @@ def check_model_tests():
     print("model tests ok (35 tests)")
 
 
+EXPECTED_VARINT_REPLAY_LOG_EXACT = ['a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  work/hl-node-115.bin', 'Python 3.14.10', 'GNU objdump (GNU Binutils) 2.47', '', '$ objdump -d -Mintel --start-address=0x61bd4f0 --stop-address=0x61bd53b work/hl-node-115.bin', '', 'work/hl-node-115.bin:     file format elf64-x86-64', '', '', 'Disassembly of section .text:', '', '00000000061bd4f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x4750c0>:', ' 61bd4f0:\tf3 0f 1e fa          \tendbr64', ' 61bd4f4:\t48 89 f8             \tmov    rax,rdi', ' 61bd4f7:\t48 39 f7             \tcmp    rdi,rsi', ' 61bd4fa:\t73 3c                \tjae    61bd538 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x475108>', ' 61bd4fc:\t31 c9                \txor    ecx,ecx', ' 61bd4fe:\t45 31 c0             \txor    r8d,r8d', ' 61bd501:\teb 1a                \tjmp    61bd51d <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x4750ed>', ' 61bd503:\t0f 1f 44 00 00       \tnop    DWORD PTR [rax+rax*1+0x0]', ' 61bd508:\t83 e7 7f             \tand    edi,0x7f', ' 61bd50b:\td3 e7                \tshl    edi,cl', ' 61bd50d:\t83 c1 07             \tadd    ecx,0x7', ' 61bd510:\t41 09 f8             \tor     r8d,edi', ' 61bd513:\t83 f9 1c             \tcmp    ecx,0x1c', ' 61bd516:\t77 20                \tja     61bd538 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x475108>', ' 61bd518:\t48 39 f0             \tcmp    rax,rsi', ' 61bd51b:\t73 1b                \tjae    61bd538 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x475108>', ' 61bd51d:\t0f b6 38             \tmovzx  edi,BYTE PTR [rax]', ' 61bd520:\t48 83 c0 01          \tadd    rax,0x1', ' 61bd524:\t40 84 ff             \ttest   dil,dil', ' 61bd527:\t78 df                \tjs     61bd508 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x4750d8>', ' 61bd529:\td3 e7                \tshl    edi,cl', ' 61bd52b:\t44 09 c7             \tor     edi,r8d', ' 61bd52e:\t89 3a                \tmov    DWORD PTR [rdx],edi', ' 61bd530:\tc3                   \tret', ' 61bd531:\t0f 1f 80 00 00 00 00 \tnop    DWORD PTR [rax+0x0]', ' 61bd538:\t31 c0                \txor    eax,eax', ' 61bd53a:\tc3                   \tret', 'Merged #11205 on 605f7f6185d16d43291aecbfb8e9f15ff86e2fd3', '$ python3 -B tests/test_record_write_caller_115.py', '33 tests, 0 failed', '$ python3 -B research/work-items/RE-001-record-write-caller-115/verify.py (end of traceback)', 'AssertionError: model tests failed:', '33 tests, 0 failed', '', '', 'exit=1', '', 'Same merged model with the new controls', 'five continuation bytes, then zero (0, 6)', 'AssertionError: six-byte prefix accepted by the model', '', 'Bounded decoder', '$ python3 -B tests/test_record_write_caller_115.py', '35 tests, 0 failed']
+
+def varint_replay_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VARINT_REPLAY_LOG_EXACT else 'varint-replay.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if varint_replay_log_exact_mismatch(open(_exact_dir / 'varint-replay.log').read().splitlines()):
+        raise AssertionError('varint-replay.log exact mismatch')
     data = BINARY.read_bytes()
     segments = load_segments(data)
     records = json.loads((PACKET / "records.json").read_text())
