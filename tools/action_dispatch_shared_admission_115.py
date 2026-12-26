@@ -65,7 +65,8 @@ def verify_call(data, text, site, kind, expected):
         raise ValueError('call verify requires exact bytes data, int site/expected and str kind')
     text = _section_record(text)
     offset = site - text['address'] + text['offset']
-    if not text['address'] <= site < text['address'] + text['size']:
+    width = 5 if kind == 'direct' else 6 if kind == 'got' else 0
+    if not (text['address'] <= site and site + width <= text['address'] + text['size']):
         raise EvidenceError(f'call outside .text: {site:#x}')
     if kind == 'direct':
         raw = data[offset:offset + 5]
@@ -88,7 +89,7 @@ def verify_marker(data, text, site, expected, marker):
         raise ValueError('marker verify requires exact bytes data/expected, int site and str marker')
     text = _section_record(text)
     offset = site - text['address'] + text['offset']
-    if not text['address'] <= site < text['address'] + text['size']:
+    if not (text['address'] <= site and site + len(expected) <= text['address'] + text['size']):
         raise EvidenceError(f'marker outside .text: {site:#x}')
     if data[offset:offset + len(expected)] != expected:
         raise EvidenceError(f'{marker} marker bytes differ at {site:#x}')
