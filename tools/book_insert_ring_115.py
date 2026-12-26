@@ -364,6 +364,15 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC2:
+        # RET imm16: pop the return address, then release imm16 more
+        # stack bytes (unsigned). 66h would shrink the popped address
+        # to 16 bits, which this emulator does not model (mirror the
+        # 66h RET refusal); REX.W is redundant and accepted.
+        if opsize and not wide:
+            raise EvidenceError("66h ret imm16 at %#x" % va)
+        value = immediate(2) & 0xFFFF
+        return finish("ret", target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte in (0xC6, 0xC7):
@@ -932,7 +941,10 @@ class Machine:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
         elif op == "ret":
-            return self.pop()
+            target = self.pop()
+            if row.target:
+                self.regs[RSP] = (self.regs[RSP] + row.target) & MASK[8]
+            return target
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
             # first. Flags are not affected. The 32-bit result zero-
