@@ -140,7 +140,10 @@ def read(data,va,n):
 
 def relocations(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    return {a:(i&0xffffffff,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    blob=data[sec['offset']:sec['offset']+sec['size']]
+    if sec['size']%24 or len(blob)!=sec['size']:
+        raise ValueError('.rela.dyn section is truncated')
+    return {a:(i&0xffffffff,v) for a,i,v in struct.iter_unpack('<QQq',blob)}
 
 
 def branch_census(data,targets):
@@ -152,6 +155,8 @@ def branch_census(data,targets):
     """
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
+    if len(body)!=text['size']:
+        raise ValueError('.text section is truncated')
     found={t:{k:[] for k in ('e8','e9','eb','jcc','rip')} for t in targets}
     def scan_op(op,kind,size,disp_at,extra=0):
         idx=body.find(op)
