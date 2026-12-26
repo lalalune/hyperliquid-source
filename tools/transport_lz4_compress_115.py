@@ -377,6 +377,30 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xe8:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpsubsb", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xe9:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpsubsw", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xd8:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpsubusb", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xd9:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpsubusw", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1476,31 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpsubsb", "vpsubsw", "vpsubusb", "vpsubusw"):
+            # Packed saturating subtract, 128-bit (VEX.66.0F
+            # E8 vpsubsb, E9 vpsubsw, D8 vpsubusb,
+            # D9 vpsubusw): signed byte/word results clamp
+            # to [-128,127]/[-32768,32767], unsigned
+            # byte/word results clamp to [0,255]/[0,65535]
+            # (Intel SDM).
+            size = {"vpsubsb": 1, "vpsubsw": 2,
+                     "vpsubusb": 1, "vpsubusw": 2}[op]
+            signed = op in ("vpsubsb", "vpsubsw")
+            bits = 8 * size
+            lo = -(1 << (bits - 1)) if signed else 0
+            hi = (1 << (bits - 1)) - 1 if signed else MASK[size]
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            value = 0
+            for at in range(0, 128, bits):
+                a = (first >> at) & MASK[size]
+                b = (second >> at) & MASK[size]
+                if signed:
+                    if a >= 1 << (bits - 1): a -= 1 << bits
+                    if b >= 1 << (bits - 1): b -= 1 << bits
+                part = min(hi, max(lo, a - b))
+                value |= (part & MASK[size]) << at
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
