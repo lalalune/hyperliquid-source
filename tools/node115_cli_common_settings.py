@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """RE-012 static common output-option producer, bound exclusively to node115."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -94,7 +140,7 @@ class Image:
 
 def validate_anchors(image, spec):
     for anchor in spec['anchors']:
-        require(image.read(int(anchor['va'], 16), len(bytes.fromhex(anchor['hex'])))
+        require(image.read(strict_int(anchor['va'], 16), len(bytes.fromhex(anchor['hex'])))
                 == bytes.fromhex(anchor['hex']), 'anchor: ' + anchor['label'])
 
 
@@ -126,21 +172,21 @@ def read_options(image, spec):
     validate_anchors(image, spec)
     options = []
     for expected in spec['options']:
-        va = int(expected['nameWriter'], 16)
+        va = strict_int(expected['nameWriter'], 16)
         raw = image.read(va, 7)
         require(raw[:3] in (b'\x48\x8d\x05', b'\x4c\x8d\x3d'),
                 'option-name RIP LEA')
         name_va = va + 7 + struct.unpack_from('<i', raw, 3)[0]
-        length_raw = image.read(int(expected['lengthWriter'], 16), 12)
+        length_raw = image.read(strict_int(expected['lengthWriter'], 16), 12)
         require(length_raw[:4] == b'\x48\xc7\x84\x24', 'name-length store')
         length = struct.unpack_from('<I', length_raw, 8)[0]
         name = image.read(name_va, length).decode('ascii')
         require(name == expected['longName'], 'exact long option name')
-        flag_raw = image.read(int(expected['flagWriter'], 16), 11)
+        flag_raw = image.read(strict_int(expected['flagWriter'], 16), 11)
         require(flag_raw[:3] == b'\xc7\x84\x24', 'flag store')
         flags = struct.unpack_from('<I', flag_raw, 7)[0]
         require(flags == expected['flags'], 'initial option flags')
-        call = int(expected['registration'], 16)
+        call = strict_int(expected['registration'], 16)
         require(image.relative(call, b'\xff\x15') == 0x64e1cf0,
                 'argument-registration call slot')
         options.append({'order': len(options) + 1, 'longName': name,
@@ -212,7 +258,7 @@ def derive(image, spec):
     options = read_options(image, spec)
     functions = []
     for entry in spec['functions']:
-        start, end = int(entry['start'], 16), int(entry['end'], 16)
+        start, end = strict_int(entry['start'], 16), strict_int(entry['end'], 16)
         fde = image.fde(start, end)
         raw = image.read(start, end - start)
         functions.append({'name': entry['name'], 'start': hex(start), 'end': hex(end),
