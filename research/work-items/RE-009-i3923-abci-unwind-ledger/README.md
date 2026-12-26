@@ -7,19 +7,21 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,325 | 115,012 | 30,280 |
+| Equal | 2,329 | 115,292 | 30,465 |
 | Padding difference | 37 | 3,096 | 1,382 |
-| Open | 30 | 2,244 | 1,135 |
+| Open | 26 | 1,964 | 950 |
 
-The remaining 67 rows are selected by `--remaining`. A matching
+The remaining 63 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
 
 The denominator is the registry's node115 windows with component abci
 and no dependency tag. It includes the size mismatch at `0x452aab0`.
-Functions with no registration are outside this table. Registrations
-and owner moves since the issue's earlier snapshot change the denominator.
+Functions with no registration are outside this table. Since the 2,413
+windows in #3923 at `118e985386`, [one registration](https://github.com/lalalune/hyperliquid-source/commit/2b3d87036f5a555937fc2973a76378b414117f8d)
+added `0x2330440` and [22 changes of owner](https://github.com/lalalune/hyperliquid-source/commit/ce3a4eece8df73138f5535e61a81aa56102e4400)
+moved ABCI windows to `l1-shared`. This leaves 2,392 windows.
 Every selected extent must match a target FDE and the registered body digest.
 
 1. The original bulk survey alone has 761 equal rows in this set. The
@@ -80,11 +82,18 @@ Every selected extent must match a target FDE and the registered body digest.
 11. Three additional comparisons below use existing compiler records at
     the two history insert addresses and a set visitor.
 
-11. [orders.py](orders.py) rebuilds two objects for five addresses.
+12. [orders.py](orders.py) rebuilds two objects for five addresses.
     The history entry and its copy share a 476-byte body. The three
     ensure_orders instances share a 630-byte body. Each group must
     have one consistent compiler frame. The checker compares each
     address separately with its own relocation fields and unwind data.
+
+13. [threads.py](threads.py) uses the line-count watcher (`watch`),
+    state decoder (`load`), batch fold and parallel batch runner (`run`)
+    probes. Only the two batch probes share a dependency build.
+    Each probe writes its own objects. The checker requires the source
+    packet, layout or variant, extent, object and target hashes, and
+    relocation-qualified code before comparing the [frames](threads.json).
 
 The order build uses the original build.sh and sources. A temporary
 manifest uses the repository's vendored Linux dependencies, including
@@ -275,14 +284,15 @@ python3 -B "$p/boundaries.py"
 python3 -B "$p/readers.py"
 python3 -B "$p/pending.py"
 python3 -B "$p/orders.py"
+python3 -B "$p/threads.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
-The first seven commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json, readers.json, pending.json and orders.json. The eighth compares the live registry and evidence with the committed table.
+The first eight commands compare rebuilt objects with frames.json,
+writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json and threads.json. The ninth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
-For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py and orders.py to refresh the corresponding records, then
+For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py and threads.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new
 evidence and regenerate the manifest.

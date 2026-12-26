@@ -511,6 +511,34 @@ def repeated_frames(target, doc):
     require(seen == REPEATED.keys(), "repeated coverage")
 
 
+THREADS = {
+    0x2C7D950: ("line-count-watch", "watch"),
+    0x4D99190: ("state-decode-thread", "load"),
+    0x2706500: ("batch-fold", None),
+    0x22ED710: ("batch-runner-parallel", "run"),
+}
+
+
+def thread_frames(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "thread target")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va in THREADS and va not in seen, "thread address")
+        seen.add(va)
+        name, variant = THREADS[va]
+        packet = "RE-009-node115-abci-" + name
+        require(row["packet"] == packet, "thread packet")
+        folder = ITEMS / packet
+        original = bp.loads_evidence((folder / "compiled.json").read_bytes())
+        require(original["target_sha256"] == uc.SHA256, "thread source target")
+        source, = [r for r in original["records"] if r["start"] == va]
+        require(source.get("variant", source.get("layout")) == variant, "thread build variant")
+        blob = (folder / "bodies.bin").read_bytes()
+        yield va, check_slice(target, row, source, blob, row["end"] - va), f"threads.json#{i}"
+    require(seen == THREADS.keys(), "thread coverage")
+
+
 def history_frame(target, va, record, code):
     """Compare the unplaced object independently at the two insert addresses."""
     frame = target.frame(va)
@@ -575,6 +603,7 @@ def reconcile(target, windows, sources):
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
                                  *boundary_frames(target), *reader_frames(target),
                                  *pending_frames(target), *other_frames(target),
+                                 *thread_frames(target, bp.loads_evidence((HERE / "threads.json").read_bytes())),
                                  *repeated_frames(target, bp.loads_evidence((HERE / "orders.json").read_bytes()))):
         choices.setdefault(va, []).append((verdict, pointer))
     seen = set()

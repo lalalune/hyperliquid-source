@@ -332,3 +332,23 @@ class AbciUnwindLedger(unittest.TestCase):
             changed = dict(row, compiled=dict(row["compiled"], sites=[]))
             with self.subTest(index=index), self.assertRaisesRegex(ValueError, "inconsistent repeated"):
                 list(ledger.repeated_frames(self.target, dict(doc, records=rows[:index] + [changed])))
+
+    def test_thread_frames(self):
+        doc = json.loads((PACKET / "threads.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.thread_frames(self.target, doc)}
+        self.assertEqual(results, {0x2C7D950: "equal", 0x4D99190: "equal",
+                                   0x2706500: "equal", 0x22ED710: "equal"})
+
+    def test_thread_source_controls(self):
+        doc = json.loads((PACKET / "threads.json").read_bytes())
+        rows = doc["records"]
+        for edited, message in [(rows[:-1], "coverage"), (rows + rows[:1], "address"),
+                                ([dict(rows[0], packet=rows[1]["packet"])], "packet")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                list(ledger.thread_frames(self.target, dict(doc, records=edited)))
+        for row in rows:
+            for field, message in [("source_body_sha256", "compiler body"), ("target_body_sha256", "target body"),
+                                   ("end", "extent")]:
+                changed = dict(row, **{field: row["end"] + 1 if field == "end" else "00" * 32})
+                with self.subTest(va=hex(row["start"]), field=field), self.assertRaisesRegex(ValueError, message):
+                    list(ledger.thread_frames(self.target, dict(doc, records=[changed])))
