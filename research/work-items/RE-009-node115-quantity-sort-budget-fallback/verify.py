@@ -26,12 +26,20 @@ def read(va, size):
     raise AssertionError(hex(va))
 
 
-row_pattern = re.compile(r"^\s*([a-f0-9]+):\t([a-f0-9 ]+)\s+\t")
-rows = {}
-for line in Path(__file__).with_name("windows.txt").read_text().splitlines():
-    match = row_pattern.match(line)
-    if match:
-        rows[int(match[1], 16)] = bytes.fromhex(match[2])
+def parse_windows(text):
+    pattern = re.compile(r"^\s*([a-f0-9]+):\t([a-f0-9 ]+)\s+\t")
+    rows = {}
+    for line in text.splitlines():
+        match = pattern.match(line)
+        if match:
+            address = int(match[1], 16)
+            if address in rows:
+                raise AssertionError(f"duplicate windows.txt row at {address:#x}")
+            rows[address] = bytes.fromhex(match[2])
+    return rows
+
+
+rows = parse_windows(Path(__file__).with_name("windows.txt").read_text())
 
 targets = {
     0x4290AB3: (0x4290AD3, 1),
@@ -49,7 +57,7 @@ def check(reader):
         assert site + len(ins) + int.from_bytes(ins[-width:], "little", signed=True) == target
 
 
-assert len(rows) >= 25
+assert len(rows) == 32
 check(read)
 controls = (0x4290AB2, 0x4290ACA, 0x4290AE3, 0x4290B58, 0x4290F21, 0x4290F2E)
 for bad in controls:
