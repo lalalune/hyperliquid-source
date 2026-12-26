@@ -19,6 +19,52 @@ executed) and compares every case with one pure-Python reconstruction, including
 and both probes.  Negative controls show that wrong reconstructions and corrupted code bytes are
 detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -1492,12 +1538,12 @@ def controls(image, cases):
     rows = []
     for name in MODEL_MUTANTS:
         _, bad, _ = evaluate(image, mut=frozenset([name]), stop_on_first=True, cases=cases)
-        rows.append(("model", name, int(bad > 0)))
+        rows.append(("model", name, strict_int(bad > 0)))
     for va, byte, what in BYTE_MUTANTS:
         if image.code(va, 1)[0] == byte:
             fail(f"byte mutant at {va:#x} does not change the byte")
         _, bad, _ = evaluate(image, override={va: byte}, stop_on_first=True, cases=cases)
-        rows.append(("code", f"{va:#x}={byte:#04x} {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x}={byte:#04x} {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -1555,7 +1601,7 @@ def generate(out):
         oc = outcome(c, want, got)
         inner = c["maps"].get(c["addr"])
         inp = (f"op={c['op']:#x},spec={c['spec']},static={c['static']:#x},n={c['n']},buckets={c['buckets']},"
-               f"items={c['outer_items']},addrs={len(c['order'])},present={int(inner is not None)},"
+               f"items={c['outer_items']},addrs={len(c['order'])},present={strict_int(inner is not None)},"
                f"inner_items={inner['items'] if inner else '-'},inner_buckets={inner['buckets'] if inner else '-'},"
                f"decoys={len(c['decoys'])}/{len(inner['decoys']) if inner else '-'},tombs={len(c['tombs'])},"
                f"addr={c['addr'].hex()},top={wtag(c['stack'][-1] if c['stack'] else None)}")
@@ -1586,7 +1632,7 @@ def generate(out):
             run = va in m.seen
             hit += run
             total += 1
-            lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
+            lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{strict_int(run)}")
         covered[f"{start:#x}"] = [hit, total]
     (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
     ctl = controls(image, cases)
