@@ -340,6 +340,16 @@ def decode_one(code, i, va):
             bits = 64 if w else 32
             reg, rm = modrm(bits)
             return done('cvtsi2sd', (('x', reg | rr << 3), rm), bits)
+        if b2 in (0x2c, 0x2d) and mand in (None, 0x66):
+            # CVTTPS2PI/CVTPS2PI (0F 2C/2D) and CVTTPD2PI/CVTPD2PI
+            # (66 0F 2C/2D): packed float lanes to two signed dwords
+            # in an MM register, modelled in the low half of the xmm
+            # slot (upper half zeroed, as for movq). The MM field is
+            # three bits, so REX.R does not extend the destination.
+            bits = 128 if mand == 0x66 else 64
+            reg, rm = modrm(bits, True)
+            name = ('cvtt' if b2 == 0x2c else 'cvt') + ('pd2pi' if mand == 0x66 else 'ps2pi')
+            return done(name, (('x', reg & 7), rm), bits)
         if b2 == 0x2c and rep == 'f2':
             bits = 64 if w else 32
             reg, rm = modrm(64, True)
@@ -749,6 +759,26 @@ class Machine:
             self.pf = un
             self.cf = un or a < b
             self.of = self.sf = False
+        elif op in ('cvttps2pi', 'cvtps2pi', 'cvttpd2pi', 'cvtpd2pi'):
+            # Two lanes to signed dwords: truncating forms drop the
+            # fraction, plain forms round to nearest even (default
+            # MXCSR mode assumed). NaN or out-of-range gives the
+            # indefinite 0x80000000 per lane (Intel SDM).
+            if op.endswith('pd2pi'):
+                lo, hi = self.xrd128(ops[1])
+                values = [b2f(lo), b2f(hi)]
+            else:
+                src = self.xrd64(ops[1])
+                values = [struct.unpack('<f', struct.pack('<I', (src >> shift) & 0xffffffff))[0]
+                          for shift in (0, 32)]
+            lanes = []
+            for value in values:
+                rounded = (int(value) if op.startswith('cvtt') else round(value)) if math.isfinite(value) else None
+                if rounded is None or not -(1 << 31) <= rounded < (1 << 31):
+                    lanes.append(0x80000000)
+                else:
+                    lanes.append(rounded & 0xffffffff)
+            self.xmm[ops[0][1]] = [lanes[0] | lanes[1] << 32, 0]
         elif op == 'cvttsd2si':
             x = b2f(self.xrd64(ops[1]))
             bits = ins.width

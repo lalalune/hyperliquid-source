@@ -584,6 +584,15 @@ def decode(read, va):
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, 8 if wide else 4)
+        if two in (0x2C, 0x2D) and not rep and not repne:
+            # CVTTPS2PI/CVTPS2PI (0F 2C/2D) and CVTTPD2PI/CVTPD2PI
+            # (66 0F 2C/2D): packed float lanes to two signed dwords
+            # in an MM register, modelled in the low half of the xmm
+            # slot (upper half zeroed, as for movq). The MM field is
+            # three bits, so REX.R does not extend the destination.
+            reg, rm = modrm(True)
+            name = ("cvtt" if two == 0x2C else "cvt") + ("pd2pi" if opsize else "ps2pi")
+            return finish(name, ("x", reg & 7), rm, 16 if opsize else 8)
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
@@ -1637,6 +1646,27 @@ class Machine:
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op in ("cvttps2pi", "cvtps2pi", "cvttpd2pi", "cvtpd2pi"):
+            # Two lanes to signed dwords: the truncating forms drop
+            # the fraction, the plain forms round to nearest even
+            # (the default MXCSR mode this model assumes). NaN or a
+            # result outside the dword range gives the indefinite
+            # 0x80000000 per lane (Intel SDM).
+            if op.endswith("pd2pi"):
+                src = self.vector(row.b)
+                values = [to_float(src & MASK[8]), to_float(src >> 64)]
+            else:
+                src = self.low(row.b)
+                values = [struct.unpack("<f", struct.pack("<I", (src >> shift) & MASK[4]))[0]
+                          for shift in (0, 32)]
+            lanes = []
+            for value in values:
+                rounded = (int(value) if op.startswith("cvtt") else round(value)) if value == value and abs(value) != float("inf") else None
+                if rounded is None or not -(1 << 31) <= rounded < (1 << 31):
+                    lanes.append(0x80000000)
+                else:
+                    lanes.append(rounded & MASK[4])
+            self.xmm[row.a[1]] = lanes[0] | lanes[1] << 32
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
         else:
