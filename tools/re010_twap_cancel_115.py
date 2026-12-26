@@ -4,6 +4,13 @@ The parser and thirteen execution helpers are selected FDEs. The earlier
 dispatcher and wrapper are read only at the sites required for attribution.
 All addresses are linked virtual addresses. This tool never runs the target.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -423,7 +430,7 @@ def validate_fdes(image):
 def validate_windows(image):
     rows = []
     for role, va, expected_hex in WINDOWS:
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         actual = image.read(va, len(expected))
         demand(actual == expected, 'instruction window mismatch: ' + role)
         rows.append((role, va, image.offset(va, len(actual)), actual))
@@ -580,7 +587,7 @@ def pair_records(image, first, second, instructions):
     covered = set()
     operands = []
     for site, prefix_hex in instructions:
-        prefix = bytes.fromhex(prefix_hex)
+        prefix = strict_fromhex(prefix_hex)
         pos = site - first
         demand(0 <= pos and pos + len(prefix) + 4 <= n, 'mask outside FDE')
         demand(left[pos:pos + len(prefix)] == prefix and right[pos:pos + len(prefix)] == prefix,
