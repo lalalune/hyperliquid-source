@@ -10,6 +10,22 @@ against a separately written specification.
     python3 tools/order_price_shape_115.py --out research/work-items/RE-006-order-price-shape-115
 """
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import bisect
 import hashlib
 import math
@@ -1346,14 +1362,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
+            bound = strict_float(1 << (8 * row.width - 1))
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
-            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+            self.set_low(row.a[1], to_bits(strict_float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
@@ -1698,11 +1714,11 @@ def round_away(x):
     whole = math.trunc(x)
     if abs(x - whole) >= 0.5:
         whole += 1 if x > 0 else -1
-    return float(whole) if whole != 0 else math.copysign(0.0, x)
+    return strict_float(whole) if whole != 0 else math.copysign(0.0, x)
 
 
 def u64_float(value):
-    return float(value)
+    return strict_float(value)
 
 
 def saturate(x):
@@ -1910,9 +1926,9 @@ def spec(case, flaw=None):
             ref2 = (ref2 + case.delta) & M64
     else:
         scale = (FRACTION if side else -FRACTION) if flaw == "fraction_sign" else (-FRACTION if side else FRACTION)
-        ref2 = conv((float(case.delta) / scale + 1.0) * float(ref2))
+        ref2 = conv((strict_float(case.delta) / scale + 1.0) * strict_float(ref2))
     log.append(("drop", TAG_STEP))
-    ref_float = float(ref2)
+    ref_float = strict_float(ref2)
     price = conv((1.1 if side else 0.9) * ref_float) if flaw == "factor_swap" else conv((0.9 if side else 1.1) * ref_float)
     log.append(("tick", asset, price))
     tick = case.tick
@@ -1928,7 +1944,7 @@ def spec(case, flaw=None):
         return finish(TAG_FEE)
     log.append(("avail", asset, case.user))
     if price * size > M64 or price * size > SIZE_CAP or (price * size >= case.avail if flaw == "cap_ge" else price * size > case.avail):
-        out[0x18:0x20] = bits(float(case.avail) / (100000.0 if flaw == "cap_scale" else 1000000.0)).to_bytes(8, "little")
+        out[0x18:0x20] = bits(strict_float(case.avail) / (100000.0 if flaw == "cap_scale" else 1000000.0)).to_bytes(8, "little")
         return finish(TAG_CAP)
     log.append(("look", asset))
     log.append(("gate", asset, side))
@@ -1968,7 +1984,7 @@ def spec(case, flaw=None):
     p = case.p
     log.append(("band",))
     if not case.band_exempt:
-        r = fdiv(float(price), ref_float) + (-1.0)
+        r = fdiv(strict_float(price), ref_float) + (-1.0)
         if (p >= abs(r)) if flaw == "p_ge" else (p > abs(r)):
             pass
         elif flaw != "no_upper" and r > 0.0 and 1.0 > p and (fdiv(1.0, 1.0 - p) + (-1.0)) >= r:
@@ -2362,7 +2378,7 @@ def group_equal_band():
         seen = probe_internals(base)
         if seen is None:
             continue
-        r = fdiv(float(seen["price"]), seen["ref"]) + (-1.0)
+        r = fdiv(strict_float(seen["price"]), seen["ref"]) + (-1.0)
         for p in (abs(r), math.nextafter(abs(r), math.inf), math.nextafter(abs(r), 0.0)):
             yield "equal band", base.changed(p=p)
         if r > 0.0 and r < 1.0:
