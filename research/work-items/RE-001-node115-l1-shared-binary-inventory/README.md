@@ -16,7 +16,7 @@
 | of these, strong | 421 | 782,740 |
 | probable | 502 | 793,014 |
 | **On hold**: registered under l1-shared, no evidence for any owner ([on-hold.tsv](on-hold.tsv)) | 55 | 47,837 |
-| Undecided, not registered here ([undecided.tsv](undecided.tsv)) | 63 | 220,327 |
+| Undecided, not registered here ([undecided.tsv](undecided.tsv)) | 57 | 202,381 |
 
 The first version owned 815 functions, 112 of them only because main registers them so. That reason is gone: 73 of the 112 now have evidence of their own, 39 do not.
 
@@ -28,8 +28,11 @@ The first version owned 815 functions, 112 of them only because main registers t
 | R2b | 15 | 29,202 | library loop with a closure of l1-shared inlined |
 | P | 5 | 12,841 | published ruling (four BOLE functions, `0x367e9f0`) |
 
-Of the 923, 118 are raw-equal, 787 are equal outside relocation fields, and **18 (90,650 B) have no window**: [open.tsv](open.tsv). No owned window differs in
-length or is labelled unmatched. [inventory.tsv](inventory.tsv) has decision, rule, strength and evidence of all 10,243 functions examined.
+Of the 923, 741 are raw-equal, 169 are equal outside relocation fields, and **13 (75,231 B) have no window**: [open.tsv](open.tsv). No owned window differs in
+length or is labelled unmatched. [inventory.tsv](inventory.tsv) has decision, rule, strength and evidence of all 10,237 functions examined.
+
+696 of the raw-equal windows were equal outside relocation fields before; other packets then wrote the addresses of #115 into those fields. That does not show that an
+operand is right: the row Data operands below counts these fields as open until a record of the compiled object shows them.
 
 ## The quorum tests
 
@@ -50,7 +53,7 @@ length or is labelled unmatched. [inventory.tsv](inventory.tsv) has decision, ru
 | `QuorumStatus` not mentioned | the type table gives it to abci | T3 of the rules: held by `UniqueKeyState` only. 63 readers and writers of its names `Q` and `N`, probable |
 | 112 functions owned because registered | rule `owner-on-main` | removed; on-hold.tsv |
 
-[differences.tsv](differences.tsv) lists the 165 functions that are owned here and not by a strong or probable row of `effects.tsv`, with the evidence. The reverse does not occur.
+[differences.tsv](differences.tsv) lists the 138 functions that are owned here and not by a strong or probable row of `effects.tsv`, with the evidence. The reverse does not occur.
 
 ## On hold and undecided
 
@@ -65,8 +68,13 @@ A gate can not be judged before these have an owner. The binary shows none so fa
 
 ## Owner moves
 
-[moves.tsv](moves.tsv) lists every change that strong or probable evidence asks for. `now` (356) may be moved from here. `peer` (37) touches action-wire, bridge, fees or
+[moves.tsv](moves.tsv) lists every change that strong or probable evidence asks for. `now` (9) may be moved from here. `peer` (37) touches action-wire, bridge, fees or
 transport and waits for a yes of the session that works on them. `agreed` (9) has that yes, and that session moves the rows itself ([peer-yes.tsv](peer-yes.tsv)).
+`waits` (61) are bodies of `QuorumStatus`: rule T3 gives the type to l1-shared (probable), but the type table on main still says abci, so they stay where they are
+until that table is corrected. They are counted in the list above.
+
+[moved.tsv](moved.tsv) lists the 286 windows (573,411 B) whose owner this packet has changed in the registry, with the old owner, rule and evidence. Nine windows held in
+the registry index itself are still under `now`; only the owner of the index can edit them. [l1_shared_moves.py](l1_shared_moves.py) gives older packets the owners from before.
 
 ## The other parts of the identity bar
 
@@ -74,16 +82,16 @@ transport and waits for a yes of the session that works on them. `agreed` (9) ha
 
 | Part | Count | Open |
 | --- | ---: | --- |
-| Unwind records ([unwind.tsv](unwind.tsv)) | 923 | 36 without a verdict (18 of them have no window); the other 887 are equal |
-| `.rodata` addresses ([data.tsv](data.tsv)) | 853 | 37 outside every data window |
-| `.data.rel.ro` addresses | 315 | 13 |
+| Unwind records ([unwind.tsv](unwind.tsv)) | 923 | 16 without a verdict (13 of them have no window); the other 907 are equal |
+| `.rodata` addresses ([data.tsv](data.tsv)) | 853 | 13 outside every data window |
+| `.data.rel.ro` addresses | 315 | 8 |
 | `.data` addresses | 11 | 0 |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 3,065 | 14 without a window; `0x451d1c0` is the only one without an owner |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 3,065 | 10 without a window; `0x451d1c0` is the only one without an owner |
 | Functions only taken by address | 7 | 0 |
-| Data operands ([operands.tsv](operands.tsv)) | 687 functions | 294 fields differ, 16 are placeholders, 5,493 are not recorded |
+| Data operands ([operands.tsv](operands.tsv)) | 692 functions | 294 fields differ, 16 are placeholders, 5,517 are not recorded |
 | Calls and jumps through a register or a table | 835 | no static target; not resolved |
 
-Operands come from [RE-001-node115-five-operand-audit](../RE-001-node115-five-operand-audit/README.md). It saw all but 86 of the functions with an open operand; for
+Operands come from [RE-001-node115-five-operand-audit](../RE-001-node115-five-operand-audit/README.md). It saw all but 91 of the functions with an open operand; for
 those every data operand counts as not recorded. A field counts as open until a record shows what the compiled object held.
 
 ## How a function is decided
@@ -102,7 +110,7 @@ bytes. `at:N:X,..` offsets read from argument N. `hands-on:N+X` the address X in
 
 ## Observed, inferred, open
 
-- Observed: extents (equal to the window length for all 905 owned functions with a window), call edges, texts, Locations, keys, offsets, and the verdicts of the committed comparisons.
+- Observed: extents (equal to the window length for all 910 owned functions with a window), call edges, texts, Locations, keys, offsets, and the verdicts of the committed comparisons.
 - Inferred: ownership. The types of `spec.HELD` belong here because #115 holds them only inside types of l1-shared (one sign, so probable).
 - Not searched: clone, comparison and other derived code of these types that holds no text, key or Location; code reached only through a register.
 - Owner, compare state and data windows are those of main on 2026-12-25.

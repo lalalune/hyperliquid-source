@@ -7,13 +7,8 @@ start	bytes	rule	strength	owner_on_main	compare_state	evidence
 0x2bb52a0	5686	R5a	probable		none	l1/src/bole/user_state.rs:239
 0x2bb68e0	2435	P	probable		none	BOLE user state: stands between functions of bole/user_state.rs; owner decision of RE-001-node115-open-lead-rulings [tested: calls:0x2bb98a0 calls:0x2bba100 no-own-location]
 0x2bb7270	9763	R5a	probable		none	l1/src/bole/user_state.rs:239
-0x2bb98a0	2133	R5a	probable		none	l1/src/bole/user_state.rs:239
-0x2bba100	3191	P	probable		none	same code as 0x548f430 outside call targets and rip-relative operands; owner decision of RE-001-node115-open-lead-rulings [tested: called-by:0x2bb52a0 called-by:0x2bb68e0 no-own-location]
 0x2c62820	8258	R5a	probable		none	l1/src/bole/user_state.rs:239
 0x3be7200	1942	R4	strong		none	method of AgentTracker: it reads its five index maps (0x48 bytes each: user_to_main_agent, user_to_extra_agents, agent_to_user, address_to_nonce_set, user_to_pending_agent_removals) at the offsets that the writer 0x2897360 uses. Approval of a named agent [tested: code:lea_rdi,_\[rsi_\+_0x90\]$ code:\[r13_\+_0x50\]$ code:lea_rdx,_\[r13_\+_0x48\]$ calls-with:0x2c75620,0x560b9f0,0x560c770]
-0x548ebd0	2132	R5a	probable		none	l1/src/bole/user_state.rs:239
-0x548f430	3191	P	probable		none	BOLE user state: stands between functions of bole/user_state.rs; owner decision of RE-001-node115-open-lead-rulings [tested: called-by:0x5491190 called-by:0x5490660 no-own-location]
 0x5490660	2862	P	probable		none	BOLE user state: stands between functions of bole/user_state.rs; owner decision of RE-001-node115-open-lead-rulings [tested: calls:0x548ebd0 calls:0x548f430 no-own-location]
-0x5491190	4772	R5a	probable		none	l1/src/bole/user_state.rs:239
 0x55defd0	9978	R5a	probable		none	l1/src/bole/user_state.rs:239
 0x55e16d0	8338	R5a	probable		none	l1/src/bole/user_state.rs:239

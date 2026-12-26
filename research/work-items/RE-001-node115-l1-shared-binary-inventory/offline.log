@@ -1,13 +1,13 @@
 $ python3 l1_shared_inventory.py --check
 ok    every condition of decisions.tsv holds in #115: 254 functions, 372 conditions
-ok    inventory.tsv is reproduced: 10243 candidates
-ok    2392 functions that use or stand beside an owned one have a window of another owner and are not in the table (registered-near.tsv)
+ok    inventory.tsv is reproduced: 10237 candidates
+ok    2398 functions that use or stand beside an owned one have a window of another owner and are not in the table (registered-near.tsv)
 ok    135313 function extents equal the independent .eh_frame reader of the fees review
 ok    every candidate is one whole .eh_frame function
 ok    every owned function has strong or probable evidence
 ok    moves.tsv, on-hold.tsv, undecided.tsv and open.tsv follow from inventory.tsv
 ok    summary.json counts the tables: 923 functions, 1575754 bytes
-ok    differences.tsv lists all 165 functions on which effects.tsv and this table differ
+ok    differences.tsv lists all 138 functions on which effects.tsv and this table differ
 ok    the eight files are the l1-shared files among the 77 l1/src files in Locations
 ok    the 9 quorum tests walk two maps like the 21 writers of ValueState; none of the 20 other functions they call does
 ok    control: without its derive text the decision on 0x1eeb790 changes
@@ -24,8 +24,9 @@ $ python3 measure.py --check
 ok    the two decodes of the 923 owned functions agree on every branch and rip-relative operand
 ok    1179 addresses in .rodata, .data.rel.ro, .data are reproduced
 ok    3072 called or referenced functions are reproduced
+ok    at least 696 owned windows are raw-equal only since a packet placed their relocation fields
 ok    measure.json follows from the four tables and the binary
-ok    operands.tsv follows from the operand audit: 687 functions with an open data operand
+ok    operands.tsv follows from the operand audit: 692 functions with an open data operand
 ok    every recorded data window is registered in this checkout and holds its address
 ok    every owned function has an unwind row, and no verdict of this checkout is worse than the recorded one
 ok    control: one missing function changes the call table

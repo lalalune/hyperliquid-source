@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
+l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
 vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-reader-caller-owners"
 
@@ -27,7 +28,7 @@ def registry():
 class ReaderCallerOwnersTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.reg = {w["id"]: w for w in before(vaults_before(registry().values()))}
+        cls.reg = {w["id"]: w for w in before(vaults_before(l1_shared_before(registry().values())))}
         cls.review = list(csv.DictReader((PACKET / "review.tsv").open(), delimiter="\t"))
 
     def test_replay_matches_committed_review(self):

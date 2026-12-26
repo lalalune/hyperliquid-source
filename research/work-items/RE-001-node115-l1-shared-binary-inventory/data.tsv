@@ -51,7 +51,7 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x6422268	str struct ValidatorHardPolicy with 2 elements	1	0x1efc350	elf-data-core-dec24-w1-section-6422268	consensus	16
 .data.rel.ro	0x64228c8	str struct ValueState with 2 elements	7	0x1e466f0	node115-vaults-relro-64228c8	foundation	16
 .data.rel.ro	0x6422948	str struct UniqueKeyState with 2 elements	10	0x1e49b20	node115-vaults-relro-6422948	foundation	16
-.data.rel.ro	0x6422998	str struct RawSignatureTracker with 3 elements	10	0x1e68620			
+.data.rel.ro	0x6422998	str struct RawSignatureTracker with 3 elements	10	0x1e68620	node115-elf-layout-w18-relro-6422998	foundation	16
 .data.rel.ro	0x64229e8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9	42	0x1d6d100	node115-foundation-deplocation-64229e8	foundation	24
 .data.rel.ro	0x6422a30	pointer table	1	0x1ed1180	node115-ob-ptr-6422a30	orderbook	32
 .data.rel.ro	0x6422a40	data without a pointer first	1	0x1ed1180	node115-ob-ptr-6422a30	orderbook	32
@@ -81,7 +81,7 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x64259d0	vtable or function table	1	0x1eed360	node115-vaults-relro-64259d0	foundation	32
 .data.rel.ro	0x6425b70	vtable or function table	1	0x1efc350	node115-consensus-expected-vtable-6425b70	consensus	32
 .data.rel.ro	0x6425cd0	vtable or function table	1	0x1f08a90	node115-l1-shared-expected-vtable-6425cd0	l1-shared	32
-.data.rel.ro	0x64262f0	vtable or function table	1	0x1f38bd0			
+.data.rel.ro	0x64262f0	vtable or function table	1	0x1f38bd0	node115-l1-list-data-64262f0	foundation	32
 .data.rel.ro	0x6426330	vtable or function table	1	0x1f3a890	node115-l1-shared-expected-vtable-6426330	l1-shared	32
 .data.rel.ro	0x64263b0	vtable or function table	1	0x1f3f220	node115-vaults-relro-64263b0	foundation	32
 .data.rel.ro	0x64264b0	vtable or function table	1	0x1f45980	node115-vaults-relro-64264b0	foundation	32
@@ -102,12 +102,12 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x642fbc0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47	2	0x28aa370	node115-i11363-dobj-w1-642fbc0	foundation	24
 .data.rel.ro	0x64304c0	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46	12	0x28aa370	node115-i11363-dobj-w1-64304c0	foundation	24
 .data.rel.ro	0x6433bb0	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	20	0x2757430	node115-foundation-deplocation-6433bb0	foundation	24
-.data.rel.ro	0x643b280	str au	1	0x22a9d50			
+.data.rel.ro	0x643b280	str au	1	0x22a9d50	node115-dobj6-643b280	foundation	64
 .data.rel.ro	0x643b468	vtable or function table	1	0x27726a0	node115-core-ref-debug-vtable-643b468	abci	32
 .data.rel.ro	0x643b488	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs:204:1	2	0x28aa370	node115-lib-deplocation-643b488	abci	24
 .data.rel.ro	0x643b4a0	vtable or function table	1	0x27726a0	node115-core-dyn-debug-vtable-643b4a0	abci	32
 .data.rel.ro	0x643b4c0	vtable or function table	1	0x27726a0	node115-abci-one-method-vtable-643b4c0	abci	32
-.data.rel.ro	0x643b4e0	vtable or function table	1	0x27726a0			
+.data.rel.ro	0x643b4e0	vtable or function table	1	0x27726a0	node115-l1-list-data-643b4e0	abci	32
 .data.rel.ro	0x643b500	vtable or function table	1	0x27726a0	node115-l1-shared-fmt-vtable-643b500	l1-shared	32
 .data.rel.ro	0x643b520	vtable or function table	1	0x27726a0			
 .data.rel.ro	0x643b540	vtable or function table	1	0x27726a0	node115-abci-one-method-vtable-643b540	abci	32
@@ -301,7 +301,7 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x649ea60	Location /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs:169:43	1	0x47e7620	node115-i11363-dobj-w1-649ea60	foundation	24
 .data.rel.ro	0x64a1eb8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:664:42	20	0x4d6eef0	node115-foundation-deplocation-64a1eb8	foundation	24
 .data.rel.ro	0x64a2068	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36	4	0x4e40990	node115-i11363-dobj-w1-64a2068	foundation	24
-.data.rel.ro	0x64a3498	str au	1	0x4d42480			
+.data.rel.ro	0x64a3498	str au	1	0x4d42480	node115-dobj6-64a3498	foundation	64
 .data.rel.ro	0x64a3718	Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47	4	0x4e40990	node115-serialization-diagnostics-64a3718	serialization	24
 .data.rel.ro	0x64a3b78	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9	4	0x5188470	node115-serde-json-location-64a3b78	foundation	24
 .data.rel.ro	0x64a3b90	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9	4	0x5188470	node115-serde-json-location-64a3b90	foundation	24
@@ -532,7 +532,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5cbd2d	text qstvtsstruct Med	10	0x1905f30	node115-i11363-dobj-w1-5cbd2d	foundation	3
 .rodata	0x5cbd30	text vtsstruct Median	10	0x1905f30	node115-i11363-dobj-w1-5cbd30	foundation	3
 .rodata	0x5cca80	text hscquestionTempl	10	0x17c1b80	node115-i11363-dobj-w1-5cca80	l1-shared	3
-.rodata	0x5d0290	constant or table	1	0x1e68620			
+.rodata	0x5d0290	constant or table	1	0x1e68620	node115-l1-list-data-5d0290	foundation	20
 .rodata	0x5d0650	constant or table	1	0x1e8ebd0	node115-rust-dispatch-5d0650	l1-shared	20
 .rodata	0x5d0828	constant or table	1	0x1e9b5c0	node115-rust-dispatch-5d0828	l1-shared	20
 .rodata	0x5d0960	constant or table	1	0x1eb1650	node115-rust-dispatch-5d0960	l1-shared	20
@@ -540,13 +540,13 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5d0f14	constant or table	1	0x1ee08e0	node115-rust-dispatch-5d0f14	foundation	120
 .rodata	0x5d0f50	constant or table	1	0x1ee08e0	node115-rust-dispatch-5d0f14	foundation	120
 .rodata	0x5d1430	constant or table	1	0x1f08a90	node115-rust-dispatch-5d1430	l1-shared	20
-.rodata	0x5d1850	constant or table	1	0x1f38bd0			
+.rodata	0x5d1850	constant or table	1	0x1f38bd0	node115-l1-list-data-5d1850	foundation	16
 .rodata	0x5d1860	constant or table	1	0x1f3a890	node115-rust-dispatch-5d1860	l1-shared	20
 .rodata	0x5d196c	constant or table	1	0x1f48870	node115-l1-shared-jump-table-5d196c	l1-shared	20
 .rodata	0x5d1a04	constant or table	1	0x1f53530	node115-rust-dispatch-5d1a04	foundation	40
 .rodata	0x5d1ae0	constant or table	1	0x1f65f60	node115-rust-dispatch-5d1ae0	l1-shared	20
 .rodata	0x5d1bf4	constant or table	1	0x1f78e60	node115-rust-dispatch-5d1bf4	l1-shared	20
-.rodata	0x5d1d24	constant or table	1	0x1f89dd0			
+.rodata	0x5d1d24	constant or table	1	0x1f89dd0	node115-l1-list-data-5d1d24	foundation	20
 .rodata	0x5d1d50	constant or table	1	0x1f8e960	node115-rust-dispatch-5d1d50	foundation	56
 .rodata	0x5d1ffe	text onvlchainIdnonce	1	0x1e73300	node115-i11363-dobj-w1-5d1ffe	action-wire	1
 .rodata	0x5d1fff	text nvlchainIdnonceg	1	0x1f53530	node115-i11363-dobj-w1-5d1fff	action-wire	1
@@ -594,15 +594,15 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5f66bb	text macdpduoosepmvpm	2	0x276a2d0	node115-dobj4-5f66bb	abci	3
 .rodata	0x5f69d9	text struct Validator	1	0x27740d0	node115-rust-literal-5f69d9	consensus	26
 .rodata	0x5f6d02	text versionSubAccoun	1	0x276a2d0	elf-data-core-dec24-w1-section-5f6d02	consensus	7
-.rodata	0x5f6edd	text MultiSigSignersa	1	0x22a9d50			
+.rodata	0x5f6edd	text MultiSigSignersa	1	0x22a9d50	node115-dobj6-5f6edd	foundation	15
 .rodata	0x5f6eec	text authorizedUserst	2	0x27572e0	node115-staking-literal-5f6eec	exchange	15
 .rodata	0x5f6efb	text thresholduser_to	2	0x27572e0	node115-staking-literal-5f6efb	exchange	9
 .rodata	0x5f6f04	text user_to_multi_si	2	0x27576e0	node115-staking-literal-5f6f04	exchange	25
 .rodata	0x5f6f1f	text qiNoVoteruser_ba	2	0x2757cd0	elf-data-core-dec24-w1-section-5f6f1f	abci	1
 .rodata	0x5f6f20	text iNoVoteruser_bal	2	0x2757cd0	elf-data-core-dec24-w1-section-5f6f20	l1-shared	1
-.rodata	0x5f70f3	text ContextSystemNon	1	0x27726a0			
+.rodata	0x5f70f3	text ContextSystemNon	1	0x27726a0	node115-l1-list-data-5f70f3	abci	7
 .rodata	0x5f70fa	text SystemNonceepoch	2	0x276ab70	node115-rust-literal-5f70fa	foundation	11
-.rodata	0x5f7301	text maybe_operate_wi	1	0x27726a0			
+.rodata	0x5f7301	text maybe_operate_wi	1	0x27726a0	node115-l1-list-data-5f7301	abci	49
 .rodata	0x5f7341	text RoundOkErrAbciDi	1	0x27876b0	node115-dobj4-5f7341	l1-shared	5
 .rodata	0x5f8850	constant or table	1	0x286a6b0	node115-rust-dispatch-5f8850	foundation	72
 .rodata	0x5fe81b	text nvliaeth_id_to_d	2	0x28968d0	node115-i11363-dobj-w1-5fe81b	foundation	1
@@ -628,13 +628,13 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x5ff71f	text vtshscGossipPrio	20	0x28a05e0	elf-data-core-dec24-w1-section-5ff71f	l1-shared	3
 .rodata	0x5ff722	text hscGossipPriorit	20	0x28a6760	elf-data-core-dec24-w1-section-5ff722	l1-shared	3
 .rodata	0x5ff785	text AbciDigestPlacin	1	0x288a010	node115-rust-literal-5ff785	foundation	10
-.rodata	0x5ffd52	text UserAndUsdmsnvne	1	0x289b1a0			
-.rodata	0x5ffd62	text DestinationAndUs	1	0x289ae20			
+.rodata	0x5ffd52	text UserAndUsdmsnvne	1	0x289b1a0	node115-l1-list-data-5ffd52	foundation	10
+.rodata	0x5ffd62	text DestinationAndUs	1	0x289ae20	node115-l1-list-data-5ffd62	foundation	17
 .rodata	0x5ffd73	text NonceSetDepdimar	1	0x2923c30	node115-dobj2-5ffd73	l1-shared	10
 .rodata	0x5ffe13	text struct RawSignat	1	0x292c870	node115-decoder-literal-5ffe13	l1-shared	26
 .rodata	0x5ffe46	constant or table	10	0x28a6760	elf-data-core-dec24-w1-section-5ffe46	action-wire	1
 .rodata	0x60920c	constant or table	1	0x2bb7270			
-.rodata	0x60921c	constant or table	1	0x2bba100			
+.rodata	0x60921c	constant or table	1	0x2bba100	node115-l1-list-data-60921c	l1-shared	16
 .rodata	0x60c3f7	text FpDecimalfull_na	1	0x2bbbb20	node115-rust-literal-60c3f7	l1-shared	9
 .rodata	0x60d1ea	text NonceGasAuctionb	3	0x2bad4a0	node115-i11363-dobj-w1-60d1ea	action-wire	5
 .rodata	0x60e186	text DecibpsRawVlmbeg	5	0x250f620	node115-i11363-dobj-w1-60e186	foundation	7
@@ -916,16 +916,16 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7c8120	text tuple struct Dec	3	0x2c7d290	node115-rust-literal-7c8120	l1-shared	20
 .rodata	0x7c8149	text tuple struct FpD	3	0x2c7d010	node115-rust-literal-7c8149	l1-shared	22
 .rodata	0x7c815f	text tuple struct Sys	3	0x2773f90	node115-rust-literal-7c815f	l1-shared	24
-.rodata	0x7c8177	text hardfork_heighth	2	0x421d2c0			
-.rodata	0x7c8186	text heightroundprev_	2	0x421d2c0			
-.rodata	0x7c818c	text roundprev_timene	2	0x421d2c0			
-.rodata	0x7c8191	text prev_timenext_tw	2	0x421d2c0			
-.rodata	0x7c819a	text next_twap_idsyst	2	0x421d2c0			
-.rodata	0x7c81b2	text mactuple struct	2	0x421d2c0			
+.rodata	0x7c8177	text hardfork_heighth	2	0x421d2c0	node115-l1-list-data-7c8177	abci	15
+.rodata	0x7c8186	text heightroundprev_	2	0x421d2c0	node115-l1-list-data-7c8186	abci	6
+.rodata	0x7c818c	text roundprev_timene	2	0x421d2c0	node115-l1-list-data-7c818c	exchange	5
+.rodata	0x7c8191	text prev_timenext_tw	2	0x421d2c0	node115-l1-list-data-7c8191	abci	9
+.rodata	0x7c819a	text next_twap_idsyst	2	0x421d2c0	node115-l1-list-data-7c819a	abci	12
+.rodata	0x7c81b2	text mactuple struct	2	0x421d2c0	node115-l1-list-data-7c81b2	abci	3
 .rodata	0x7c8204	text tuple struct Non	3	0x292d210	node115-rust-literal-7c8204	l1-shared	23
 .rodata	0x7c8351	text enum NoVoterenum	3	0x2773c50	node115-rust-literal-7c8351	l1-shared	12
 .rodata	0x7c8559	text struct Validator	1	0x4229240	node115-rust-literal-7c8559	consensus	26
-.rodata	0x7c87dd	text versionBroadcast	1	0x421d2c0			
+.rodata	0x7c87dd	text versionBroadcast	1	0x421d2c0	node115-l1-list-data-7c87dd	exchange	7
 .rodata	0x7c8a8e	text qiNoVoternot an	2	0x420ccf0	elf-data-core-dec24-w1-section-7c8a8e	abci	1
 .rodata	0x7c8a8f	text iNoVoternot an o	2	0x420ccf0	elf-data-core-dec24-w1-section-7c8a8f	l1-shared	1
 .rodata	0x7c8b5d	constant or table	1	0x338b0b0	node115-i11363-dobj-w1-7c8b5d	foundation	2
@@ -941,8 +941,8 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7c958c	text nonce invariantl	5	0x2923c30	node115-dobj2-7c958c	l1-shared	15
 .rodata	0x7d0f05	text tuple struct Non	3	0x2c7d210	node115-rust-literal-7d0f05	l1-shared	18
 .rodata	0x7d22a4	text NonceBridgeEpoch	2	0x4469be0	node115-i11363-dobj-w1-7d22a4	action-wire	5
-.rodata	0x7d30c1	text UserAndUsdmsnvne	1	0x36784f0			
-.rodata	0x7d30d1	text DestinationAndUs	1	0x3678c30			
+.rodata	0x7d30c1	text UserAndUsdmsnvne	1	0x36784f0	node115-l1-list-data-7d30c1	foundation	10
+.rodata	0x7d30d1	text DestinationAndUs	1	0x3678c30	node115-l1-list-data-7d30d1	foundation	17
 .rodata	0x7d3a1e	text tuple struct Rou	3	0x2d4a040	node115-rust-literal-7d3a1e	l1-shared	18
 .rodata	0x7d3a30	text tuple struct NRo	3	0x2d4a750	node115-rust-literal-7d3a30	consensus	20
 .rodata	0x7d3b21	text RoundNRoundsUnva	1	0x4524ae0	node115-i11363-dobj-w1-7d3b21	foundation	5
@@ -1123,16 +1123,16 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x9169a3	text address_to_nonce	2	0x4d6f9c0	node115-dobj4-9169a3	l1-shared	20
 .rodata	0x9169b7	text user_to_pending_	1	0x4d6fce0	node115-staking-literal-9169b7	exchange	30
 .rodata	0x91714f	text SystemNoncechoic	1	0x4d933c0	node115-rust-literal-91714f	foundation	11
-.rodata	0x917778	constant or table	1	0x4e41510			
-.rodata	0x91793c	constant or table	1	0x4e41510			
-.rodata	0x917958	constant or table	1	0x4e41510			
-.rodata	0x9179a0	constant or table	1	0x4e41510			
+.rodata	0x917778	constant or table	1	0x4e41510	node115-l1-list-data-917778	l1-shared	576
+.rodata	0x91793c	constant or table	1	0x4e41510	node115-l1-list-data-917778	l1-shared	576
+.rodata	0x917958	constant or table	1	0x4e41510	node115-l1-list-data-917778	l1-shared	576
+.rodata	0x9179a0	constant or table	1	0x4e41510	node115-l1-list-data-917778	l1-shared	576
 .rodata	0x918865	text called `Result::	1	0x4e36af0	node115-storage-core-hub-918865	storage	43
 .rodata	0x91c251	text internal error:	20	0x4d6eef0	node115-rust-literal-91c251	foundation	40
 .rodata	0x91f2a5	text pointsspot_to_ra	2	0x5188470	node115-i3915-rodata-91f2a5	orderbook	6
 .rodata	0x91f2ab	text spot_to_rangeens	2	0x5188a60	elf-data-core-dec24-w1-section-91f2ab	abci	13
 .rodata	0x91f2b8	text ensure_order_buc	2	0x5188a60	elf-data-core-dec24-w1-section-91f2b8	abci	25
-.rodata	0x91f309	text MultiSigSignersa	1	0x4d42480			
+.rodata	0x91f309	text MultiSigSignersa	1	0x4d42480	node115-dobj6-91f309	foundation	15
 .rodata	0x91f318	text authorizedUserst	2	0x518a940	node115-staking-literal-91f318	exchange	15
 .rodata	0x91f327	text thresholduser_to	2	0x518a940	node115-staking-literal-91f327	exchange	9
 .rodata	0x91f330	text user_to_multi_si	2	0x518af60	node115-staking-literal-91f330	exchange	25
@@ -1162,7 +1162,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x925483	text DecibpsCValidato	4	0x4feeb70	node115-i11363-dobj-w1-925483	l1-shared	7
 .rodata	0x92549b	text struct RawSignat	1	0x53d5a90	node115-decoder-literal-92549b	l1-shared	26
 .rodata	0x9255df	constant or table	10	0x5370f30	elf-data-core-dec24-w1-section-9255df	action-wire	1
-.rodata	0x92656c	constant or table	1	0x548f430			
+.rodata	0x92656c	constant or table	1	0x548f430	node115-l1-list-data-92656c	l1-shared	16
 .rodata	0x927af8	constant or table	1	0x55defd0			
 .rodata	0x929dad	text begin_blockdistr	2	0x5483850	node115-i3914-dobj-929dad	l1-shared	11
 .rodata	0x92ab3b	text RoundLocalSandbo	1	0x564d0d0	node115-dobj4-92ab3b	l1-shared	5

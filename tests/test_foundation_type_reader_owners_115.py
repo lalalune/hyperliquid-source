@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 before = runpy.run_path(str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py'))['before']  # owners of that packet's rows before it moved them
+l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
 PACKET = ROOT / 'research/work-items/RE-001-node115-foundation-type-reader-owners'
 
 
@@ -71,7 +72,7 @@ class TypeReaderOwnersTests(unittest.TestCase):
         restore = runpy.run_path(str(ROOT / 'research/work-items/RE-012-node115-transport-owner-corrections'
                                      / 'corrections.py'))['restore']
         for r in self.moved:
-            w, = restore(before([self.reg[r['window_id']]]))
+            w, = restore(before(l1_shared_before([self.reg[r['window_id']]])))
             self.assertEqual(w['component'], r['component'], r['window_id'])
             self.assertNotIn('dependency', {k for k, v in w.items() if v}, r['window_id'])
             self.assertRegex(w['label'], r'\b%s\b' % r['type'], r['window_id'])
