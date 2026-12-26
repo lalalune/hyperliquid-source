@@ -224,17 +224,25 @@ def decode(read, va):
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
     while True:
         byte = window[pos]
-        if byte == 0x66:
-            opsize = True
-        elif byte == 0xF3:
-            rep = True
-        elif byte == 0xF2:
-            repne = True
-        elif byte != 0x2E:
+        if 0x40 <= byte <= 0x4F:
+            # A REX byte is effective only immediately before the
+            # opcode (or 0F escape); an earlier REX is ignored, so a
+            # later REX replaces it (48 49 89 d8 is mov r8, rbx).
+            rex = byte
+        elif byte in (0x66, 0xF3, 0xF2, 0x2E):
+            # A legacy prefix after a REX byte voids that REX: the
+            # REX no longer immediately precedes the opcode, so
+            # 48 66 89 d8 is mov ax, bx, not a 64-bit move, and
+            # 49 66 89 d8 does not touch r8.
+            rex = 0
+            if byte == 0x66:
+                opsize = True
+            elif byte == 0xF3:
+                rep = True
+            elif byte == 0xF2:
+                repne = True
+        else:
             break
-        pos += 1
-    if 0x40 <= window[pos] <= 0x4F:
-        rex = window[pos]
         pos += 1
     wide = bool(rex & 8)
     width = 8 if wide else (2 if opsize else 4)
