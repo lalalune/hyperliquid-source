@@ -487,14 +487,16 @@ def decode_one(code, i, va):
         return done('jmp', (('t', va + (i - start) + rel),))
     if b == 0xf6:
         reg, rm = modrm(8)
+        if reg == 5:
+            return done('imul1', (rm,), 8)
         if reg:
             raise EvidenceError(f'{va:#x}: unlisted f6 /{reg}')
         return done('test', (rm, imm(1)), 8)
     if b == 0xf7:
         reg, rm = modrm(width)
-        if reg not in (3, 4):
+        if reg not in (3, 4, 5):
             raise EvidenceError(f'{va:#x}: unlisted f7 /{reg}')
-        return done('neg' if reg == 3 else 'mul', (rm,))
+        return done({3: 'neg', 4: 'mul', 5: 'imul1'}[reg], (rm,))
     if b == 0xff:
         reg, rm = modrm(width)
         if reg == 0:
@@ -912,6 +914,22 @@ class Machine:
                 self.wr(('r', 0, bits), full)
                 self.wr(('r', 2, bits), full >> bits)
                 self.cf = self.of = (full >> bits) != 0
+            elif op == 'imul1':
+                bits = ins.width
+                full = (signed(self.rd(ops[0]), bits)
+                        * signed(self.regs[0] & ((1 << bits) - 1), bits))
+                # One-operand IMUL: the signed full product lands in
+                # AX (r/m8) or DX:AX / EDX:EAX / RDX:RAX; CF and OF
+                # are set iff the high half is not the sign extension
+                # of the low half.  SF/ZF/PF are undefined and, like
+                # the source operand and memory, stay untouched.
+                if bits == 8:
+                    self.wr(('r', 0, 16), full)
+                else:
+                    self.wr(('r', 0, bits), full)
+                    self.wr(('r', 2, bits), full >> bits)
+                self.cf = self.of = full != signed(
+                    full & ((1 << bits) - 1), bits)
             elif op == 'imul':
                 v = signed(self.rd(ops[1]), ins.width) * ops[2][1]
                 self.wr(ops[0], v)
