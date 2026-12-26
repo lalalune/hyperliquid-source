@@ -24,6 +24,18 @@ from map_probe_symbols import portable_packet
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_EXACT = ['stride 160 case offsets [42, 42, 137, 137, 137, 87, 87]', 'control differences [[119, 123, 158, 162], [119, 158], [123, 162], [123, 162]]', 'registered 1 179 153 151']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-wide-map-iterator.json")
 index = Path("research/byte-windows.json")
