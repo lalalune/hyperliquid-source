@@ -172,7 +172,8 @@ class Image:
     def relocations(self):
         if self._relocations is None:
             found = [s for s in self.sections if s['name'] == '.rela.dyn' and s['type'] != 8]
-            if len(found) != 1 or found[0]['size'] % 24:
+            if len(found) != 1 or found[0]['size'] % 24 or found[0]['offset'] < 0 \
+                    or found[0]['offset'] + found[0]['size'] > len(self.data):
                 fail('bad relocation section')
             sec = found[0]
             result = {}
