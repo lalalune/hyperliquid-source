@@ -3,6 +3,52 @@
 
 Static decoding only. No captured instructions or system-call models are executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import hashlib
@@ -212,7 +258,7 @@ def incoming_census(image):
             ins=decoded[start].get(va)
             if ins is None or ins.mnemonic not in ('call','jmp'):continue
             result.append(dict(site=hex(va),owner=[hex(start),hex(owner['end'])],target_or_slot=hex(dst),indirect_slot=indirect,bytes=bytes(ins.bytes).hex()))
-    result.sort(key=lambda x:int(x['site'],16))
+    result.sort(key=lambda x:strict_int(x['site'], 16))
     return result
 
 def analyze(data, *, identity=True):
@@ -250,7 +296,7 @@ def analyze(data, *, identity=True):
             lsda=exception_sites(image,f,starts))
     mapped={}
     for key,row in spec['data'].items():
-        a=int(key,16);raw=image.read(a,row['length']);require(digest(raw)==row['sha256'],'data bytes differ: '+key)
+        a=strict_int(key, 16);raw=image.read(a,row['length']);require(digest(raw)==row['sha256'],'data bytes differ: '+key)
         writers=selected_writer(image,a,len(raw));mapped[key]=dict(bytes=raw.hex(),writers=writers)
         for w in writers:bindings[w['slot']]=w
     for name,row in spec['anchors'].items():
@@ -270,7 +316,7 @@ def native_rows(text,start,end):
     for line in text.splitlines():
         match=re.match(r'^\s*([0-9a-fA-F]+):\s*((?:[0-9a-fA-F]{2}\s+)+)(.*)$',line)
         if not match:continue
-        address=int(match[1],16)
+        address=strict_int(match[1], 16)
         if not start<=address<end:continue
         raw=bytes.fromhex(match[2]);rows.append((address,raw))
     # Apple LLVM displays a LOCK prefix independently. Join only an exact F0
@@ -290,8 +336,8 @@ def export(output,gnu,llvm):
     require(not output.exists(),'output already exists');output.mkdir(parents=True)
     report=analyze(TARGET.read_bytes());commands=[]
     for name,b in report['bodies'].items():
-        a,z=int(b['start'],16),int(b['end'],16)
-        want=[(int(i['va'],16),bytes.fromhex(i['bytes'])) for i in b['instructions']]
+        a,z=strict_int(b['start'], 16),strict_int(b['end'], 16)
+        want=[(strict_int(i['va'], 16),bytes.fromhex(i['bytes'])) for i in b['instructions']]
         for provider,exe in [('gnu',gnu),('llvm',llvm)]:
             if provider=='gnu':argv=[exe,'-d','-w','-Mintel','--show-raw-insn',f'--start-address={a}',f'--stop-address={z}',str(TARGET)]
             else:argv=[exe,'--disassemble','--x86-asm-syntax=intel',f'--start-address={a}',f'--stop-address={z}',str(TARGET)]
