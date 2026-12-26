@@ -288,7 +288,7 @@ def rel32_census(data, secs, table, targets):
     blob = data[ts['offset']:ts['offset'] + ts['size']]
     wanted = {v: k for k, v in targets.items()}
     out = {}
-    for i in range(len(blob) - 5):
+    for i in range(len(blob) - 4):
         op = blob[i]
         if op in (0xe8, 0xe9):
             rel = struct.unpack_from('<i', blob, i + 1)[0]
