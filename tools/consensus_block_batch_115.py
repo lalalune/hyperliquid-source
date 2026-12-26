@@ -357,6 +357,53 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xDC:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vaesenc", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xDD:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vaesenclast", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xDE:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vaesdec", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xDF:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vaesdeclast", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xDB:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vaesimc", ("x", reg), rm, 16)
+    if byte == 0xC4 and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x80 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xDF:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vaeskeygenassist", ("x", reg), rm, 16, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1473,6 +1520,88 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vaesenc", "vaesenclast", "vaesdec", "vaesdeclast", "vaesimc", "vaeskeygenassist"):
+            # AES round, 128-bit (VEX.66.0F38 DB vaesimc,
+            # DC vaesenc, DD vaesenclast, DE vaesdec, DF
+            # vaesdeclast; VEX.66.0F3A DF vaeskeygenassist
+            # imm8): the FIPS-197 round transforms on the
+            # vvvv state with the source as round key;
+            # vaesimc is InvMixColumns alone and
+            # vaeskeygenassist emits SubWord/RotWord pairs
+            # of source dwords 1 and 3, the rotated pair
+            # XORed with the imm8 Rcon (Intel SDM). The
+            # S-box is the GF(2^8) inverse plus the AES
+            # affine transform, computed directly.
+            def gf_mul(a, b):
+                result = 0
+                for _ in range(8):
+                    if b & 1:
+                        result ^= a
+                    a = ((a << 1) ^ 0x1B) & 0xFF if a & 0x80                         else a << 1
+                    b >>= 1
+                return result
+            def sbox(byte):
+                inv = 0
+                if byte:
+                    inv = next(x for x in range(1, 256)
+                               if gf_mul(byte, x) == 1)
+                value = inv
+                for shift in (1, 2, 3, 4):
+                    value ^= ((inv << shift)
+                              | (inv >> (8 - shift))) & 0xFF
+                return value ^ 0x63
+            def mix(state, matrix):
+                out = [0] * 16
+                for col in range(4):
+                    column = state[4 * col:4 * col + 4]
+                    for row in range(4):
+                        out[4 * col + row] = 0
+                        for i in range(4):
+                            out[4 * col + row] ^= gf_mul(
+                                matrix[row][i], column[i])
+                return out
+            source = self.vector(row.b)
+            if op == "vaeskeygenassist":
+                raw = source.to_bytes(16, "little")
+                out = []
+                for base in (4, 12):
+                    sub = [sbox(raw[base + i]) for i in range(4)]
+                    out += sub
+                    out += [sub[1] ^ row.target, sub[2],
+                            sub[3], sub[0]]
+                value = int.from_bytes(bytes(out), "little")
+            elif op == "vaesimc":
+                state = list(source.to_bytes(16, "little"))
+                value = int.from_bytes(bytes(mix(state, (
+                    (14, 11, 13, 9), (9, 14, 11, 13),
+                    (13, 9, 14, 11), (11, 13, 9, 14)))),
+                    "little")
+            else:
+                inverse = op in ("vaesdec", "vaesdeclast")
+                inv_sbox = [0] * 256
+                for i in range(256):
+                    inv_sbox[sbox(i)] = i
+                table = inv_sbox if inverse else                     [sbox(i) for i in range(256)]
+                raw = self.xmm[row.cc].to_bytes(16, "little")
+                # ShiftRows (inverse for decrypt): byte at
+                # (row, col) comes from column col+row, or
+                # col-row for the inverse transform.
+                state = [table[raw[row_i + 4 * (
+                    (col + (-row_i if inverse else row_i)) % 4)]]
+                    for col in range(4) for row_i in range(4)]
+                if op == "vaesenc":
+                    state = mix(state, ((2, 3, 1, 1),
+                                        (1, 2, 3, 1),
+                                        (1, 1, 2, 3),
+                                        (3, 1, 1, 2)))
+                elif op == "vaesdec":
+                    state = mix(state, ((14, 11, 13, 9),
+                                        (9, 14, 11, 13),
+                                        (13, 9, 14, 11),
+                                        (11, 13, 9, 14)))
+                value = (int.from_bytes(bytes(state), "little")
+                         ^ source)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
