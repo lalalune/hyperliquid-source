@@ -10,6 +10,7 @@ SHARD = ROOT / "research/byte-windows/node-runtime-computed-ips-collect.json"
 
 class ComputedIpsCollect(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bindings.json', 'offline.log', 'operands.json', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/src/lib.rs', 'rebuilt.hex', 'register.py', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
