@@ -299,6 +299,16 @@ def decode(image, va):
         reg, rm, _ = modrm()
         kw.update(mn='paddd', size=16, a=('x', reg),
                   b=('x', rm[1]) if rm[0] == 'r' else rm)
+    elif two and op in (0x0f6e, 0x0f7e) and (p66 ^ rep) and not (op == 0x0f6e and rep):
+        # 66 0F 6E/7E is MOVD (REX.W: MOVQ) between xmm and r/m32/64;
+        # F3 0F 7E is MOVQ xmm, xmm/m64.  Bare 0F 6E/7E (MMX) stays rejected.
+        reg, rm, _ = modrm()
+        sz = 8 if (w or rep) else 4
+        if op == 0x0f6e or rep:
+            kw.update(mn='movq' if sz == 8 else 'movd', size=sz, a=('x', reg),
+                      b=('x', rm[1]) if rep and rm[0] == 'r' else rm)
+        else:
+            kw.update(mn='movq' if sz == 8 else 'movd', size=sz, a=rm, b=('x', reg))
     elif two and op == 0x0f57:
         reg, rm, _ = modrm()
         if rm != ('r', reg):
@@ -542,6 +552,10 @@ class Machine:
                     if o[0] == 'm' and self.ea(o) % 16:
                         raise Reject('misaligned movaps at 0x%x' % pc)
                 self.put(ins.a, self.get(ins.b, 16), 16)
+            elif mn in ('movd', 'movq'):
+                # put() masks to size: xmm loads zero the upper bits and a
+                # 32-bit GPR destination zero-extends, as the ISA requires.
+                self.put(ins.a, self.get(ins.b, size), size)
             elif mn == 'xorps':
                 self.xmm[ins.a[1]] = 0
             elif mn == 'paddd':
