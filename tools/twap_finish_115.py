@@ -530,6 +530,9 @@ def decode(read, va):
         if two == 0x6C and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
+        if two == 0x6E and opsize and not wide:
+            reg, rm = modrm()
+            return finish("movd", ("x", reg), rm, 4)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -1045,6 +1048,8 @@ class Machine:
                 self.regs[RDX] = (self.regs[RDX] & ~MASK[2]) | (MASK[2] if self.regs[RAX] & SIGN[2] else 0)
             else:
                 self.put(("r", RDX), width, MASK[width] if self.regs[RAX] & SIGN[width] else 0)
+        elif op == "movd":
+            self.xmm[row.a[1]] = self.get(row.b, 4)
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
