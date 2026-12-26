@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """Extract the digest-bound Node115 option-registration contract without execution."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -138,7 +184,7 @@ def derive(image, spec):
     require(spec['targetSHA256'] == TARGET_SHA256 and spec['targetBytes'] == TARGET_BYTES, 'spec target')
     ranges = []
     for row in spec['functions']:
-        start, end = int(row['start'], 16), int(row['end'], 16)
+        start, end = strict_int(row['start'], 16), strict_int(row['end'], 16)
         actual = [f for f in image.fdes if f['start'] == start and f['end'] == end]
         require(len(actual) == 1 and end - start == row['bytes'], 'function FDE range')
         body = image.read(start, end - start)
@@ -148,7 +194,7 @@ def derive(image, spec):
     facts = []
     formats = {'u8': ('<B', 1), 'u16': ('<H', 2), 'u32': ('<I', 4), 'i32': ('<i', 4)}
     for row in spec['facts']:
-        site = int(row['site'], 16)
+        site = strict_int(row['site'], 16)
         prefix = bytes.fromhex(row['prefix'])
         require(image.read(site, len(prefix)) == prefix, 'fact opcode: ' + row['name'])
         if row['kind'] == 'bytes4':
@@ -162,18 +208,18 @@ def derive(image, spec):
                       'observation': row['observation']})
     calls = []
     for row in spec['calls']:
-        site = int(row['site'], 16)
+        site = strict_int(row['site'], 16)
         if row['form'] == 'direct':
             require(image.read(site, 1) == b'\xe8', 'direct call opcode')
             target = site + 5 + struct.unpack('<i', image.read(site + 1, 4))[0]
         else:
             require(row['form'] == 'rip' and image.read(site, 2) == b'\xff\x15', 'RIP call opcode')
             target = site + 6 + struct.unpack('<i', image.read(site + 2, 4))[0]
-        require(target == int(row['target'], 16), 'call binding')
+        require(target == strict_int(row['target'], 16), 'call binding')
         calls.append(dict(row, actualTarget=hex(target)))
     for row in spec['relativeWriters']:
-        expected = (8, 0, int(row['target'], 16))
-        require(image.relative_writers(int(row['slot'], 16)) == [expected], 'unique RELATIVE writer')
+        expected = (8, 0, strict_int(row['target'], 16))
+        require(image.relative_writers(strict_int(row['slot'], 16)) == [expected], 'unique RELATIVE writer')
     by_name = {f['name']: f['value'] for f in facts}
     a, b = bytes.fromhex(by_name['version-first']), bytes.fromhex(by_name['version-overlap'])
     require(a[-1:] == b[:1], 'overlapping version literal')
