@@ -258,7 +258,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8', newline="\n")
     print(f"verified tag=0xd1 method=0x442d000 callback=unresolved digest-wrapper=0x4433f90")
 
 
