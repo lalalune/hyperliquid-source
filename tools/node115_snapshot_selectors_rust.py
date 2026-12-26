@@ -100,7 +100,7 @@ def inspect(binary):
  data=Path(binary).read_bytes()
  if len(data)!=105896032 or sha(data)!=native.SHA:raise ValueError('pinned node115 identity mismatch')
  record=native.analyze(data)
- if record!=json.loads((native.PACKET/'records.json').read_text()):raise ValueError('accepted static records changed')
+ if record!=json.loads((native.PACKET/'records.json').read_text(encoding="utf-8")):raise ValueError('accepted static records changed')
  shared=cpu.Image(data)
  blocker={'shared_image':'target-independent sections and FDEs','file_backed_sections':len(shared.sections)}
  image=Image(data)
@@ -184,12 +184,12 @@ def build(binary,rustc,output):
     output=Path(output)
     need(not output.exists(),'output must be new')
     result=oracle(binary)
-    freeze=json.loads((PACKET/'FREEZE.json').read_text())
+    freeze=json.loads((PACKET/'FREEZE.json').read_text(encoding="utf-8"))
     need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],
          'frozen expectations differ before compiler')
     version=subprocess.check_output([str(rustc),'-Vv'],text=True)
     need(version.startswith('rustc 1.94.1 ('),'pinned rustc1.94.1 required')
-    source=(COMPONENT/'lib.rs').read_text()
+    source=(COMPONENT/'lib.rs').read_text(encoding="utf-8")
     mutations=[('worker-sentinel','selector == ALL','selector == SPECIAL'),
                ('count','count >= 101','count > 101'),
                ('normalization-width','raw_mode as u32','raw_mode'),
@@ -221,18 +221,18 @@ def build(binary,rustc,output):
         _,exe=library(COMPONENT/'lib.rs',output/f'o{opt}',opt)
         p=run([exe],input=result['inputs'].decode())
         need(p.returncode==0 and p.stdout.encode()==result['expected'],'compiled Rust differs')
-        (output/f'output-o{opt}.tsv').write_text(p.stdout)
+        (output/f'output-o{opt}.tsv').write_text(p.stdout, encoding="utf-8", newline="\n")
         profiles[str(opt)]={'rows':result['count'],'match':True,'stdout_sha256':sha(p.stdout.encode())}
     def test(source,folder):
         exe=folder/'smoke-test'
         p=run([rustc,'--edition=2021','--test',source,'-o',exe]);need(p.returncode==0,p.stderr)
         return run([exe])
     p=test(COMPONENT/'lib.rs',output);need(p.returncode==0,p.stdout+p.stderr)
-    (output/'unit-test-output.txt').write_text(p.stdout)
+    (output/'unit-test-output.txt').write_text(p.stdout, encoding="utf-8", newline="\n")
     mutants=[]
     for name,old,new in mutations:
         folder=output/('mutant-'+name);folder.mkdir()
-        changed=folder/'lib.rs';changed.write_text(source.replace(old,new))
+        changed=folder/'lib.rs';changed.write_text(source.replace(old,new), encoding="utf-8", newline="\n")
         (folder/'target-smoke.tsv').write_bytes((COMPONENT/'target-smoke.tsv').read_bytes())
         _,exe=library(changed,folder/'build',3)
         p=run([exe],input=result['inputs'].decode())
@@ -250,7 +250,7 @@ def build(binary,rustc,output):
             'compiled_mutants':mutants,'raw_own_rlib_equal':True,'rlib_sha256':sha(original),
             'source_sha256':sha(source.encode()),'rustc':version,'commands':commands,
             'authorized_offline_python_instruction_evaluation':True,'native_capture_executed':False}
-    (output/'build-result.json').write_text(json.dumps(report,indent=2)+'\n')
+    (output/'build-result.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8", newline="\n")
     return report
 
 
