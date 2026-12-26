@@ -104,6 +104,12 @@ def packet_row(row, packet):
     return row
 
 
+def compiler_shard(path, packet):
+    """Recover each original row in order, checking later placements against the target."""
+    live = loads_evidence(path.read_bytes())
+    return {**live, "windows": [packet_row(row, packet) for row in live["windows"]]}
+
+
 def as_registered(rows, packet):
     """Registry rows, with those that `packet` once registered as it left them."""
     prefix = f'research/work-items/{packet}/'

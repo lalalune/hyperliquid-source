@@ -19,6 +19,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "tools"), str(HERE)]
+from packet_files import compiler_shard  # noqa: E402
 import unwind_compare_115 as uw
 from byte_progress import compare, digest, require
 from reply_dispatch import (ARMS, ARRAY, FALLIBLE, LITERALS, MAP, OWNED, RESERVE, SITES, TEXT,
@@ -449,7 +450,8 @@ def verify(build, write):
         if write:
             require(not path.is_symlink(), "refuse symlink output")
             path.write_bytes(output)
-        require(path.read_bytes() == output, f"evidence mismatch: {path.name}")
+        current = encoded(compiler_shard(path, HERE.name)) if path == SHARD else path.read_bytes()
+        require(current == output, f"evidence mismatch: {path.name}")
         print(digest(output), path.name)
 
 

@@ -28,7 +28,7 @@ class VoteCollector115(unittest.TestCase):
         raw, doc, shard = proof.assemble(self.node, self.windows, self.bodies)
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
         self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
-        self.assertEqual(shard, json.loads(proof.SHARD.read_text()))
+        self.assertEqual(shard, proof.step.compiler_shard(proof.SHARD, PACKET.name))
 
     def test_every_unmasked_byte_is_equal(self):
         for part, body in zip(proof.PARTS, self.bodies):

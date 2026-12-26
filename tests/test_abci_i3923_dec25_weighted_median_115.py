@@ -29,7 +29,7 @@ class WeightedMedian115(unittest.TestCase):
         raw, doc, shard = proof.assemble(self.node, self.windows, self.body)
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
         self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
-        self.assertEqual(shard, json.loads(proof.SHARD.read_text()))
+        self.assertEqual(shard, proof.compiler_shard(proof.SHARD, PACKET.name))
 
     def test_every_unmasked_byte_is_equal(self):
         masked = {i for r in self.body["relocations"] for i in range(r["offset"], r["offset"] + 4)}

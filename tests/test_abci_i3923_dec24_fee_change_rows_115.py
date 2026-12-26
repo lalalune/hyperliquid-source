@@ -28,15 +28,7 @@ class FeeChangeRows115(unittest.TestCase):
         raw, doc, shard = proof.assemble(self.node, self.windows, self.body)
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
         self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
-        live = json.loads(proof.SHARD.read_text())
-        self.assertEqual(live.get("schema_version"), shard.get("schema_version"))
-        self.assertEqual(len(live["windows"]), len(shard["windows"]))
-        for lw, ew in zip(live["windows"], shard["windows"]):
-            self.assertEqual((lw["start"], lw["end"], lw["target_body_sha256"]), (ew["start"], ew["end"], ew["target_body_sha256"]))
-            cur = lw
-            while cur.get("evidence") != ew["evidence"] and "prior_candidate" in cur:
-                cur = cur["prior_candidate"]
-            self.assertEqual(cur, ew)
+        self.assertEqual(shard, proof.compiler_shard(proof.SHARD, PACKET.name))
 
     def test_every_unmasked_byte_is_equal(self):
         masked = {i for r in self.body["relocations"] for i in range(r["offset"], r["offset"] + 4)}
