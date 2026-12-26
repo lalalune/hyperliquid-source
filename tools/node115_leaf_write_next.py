@@ -77,6 +77,28 @@ def strict_count(path):
     return n
 
 
+def direct_entry_census(text, targets):
+    """Single-pass E8/E9 census over .text bytes (va = TEXT_OFF+off+0x1000).
+
+    A 5-byte rel32 transfer starting at len(text) - 5 ends exactly at
+    the end of .text and is in range, so the last start scanned is
+    len(text) - 5 (range stop len(text) - 4); range(len(text) - 5)
+    stopped one start earlier and could miss a call/jump in the
+    final five bytes, under-counting its target's census.
+    """
+    inv = {v: k for k, v in targets.items()}
+    found = {k: {"E8": [], "E9": []} for k in targets}
+    for off in range(len(text) - 4):
+        byte = text[off]
+        if byte in (0xE8, 0xE9):
+            rel = struct.unpack_from("<i", text, off + 1)[0]
+            tgt = TEXT_OFF + off + 0x1000 + 5 + rel
+            if tgt in inv:
+                found[inv[tgt]]["E8" if byte == 0xE8 else "E9"].append(
+                    TEXT_OFF + off + 0x1000)
+    return found
+
+
 def main():
     global ok
     with open(BIN, "rb") as f:
@@ -165,17 +187,8 @@ def main():
     targets["tls_helper"] = 0x63EF640
     targets["fn_eec10"] = 0x63EEC10
     targets["fn_ed870"] = 0x63ED870
-    inv = {v: k for k, v in targets.items()}
-    found = {k: {"E8": [], "E9": []} for k in targets}
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
-    for off in range(len(text) - 5):
-        byte = text[off]
-        if byte in (0xE8, 0xE9):
-            rel = struct.unpack_from("<i", text, off + 1)[0]
-            tgt = TEXT_OFF + off + 0x1000 + 5 + rel
-            if tgt in inv:
-                found[inv[tgt]]["E8" if byte == 0xE8 else "E9"].append(
-                    TEXT_OFF + off + 0x1000)
+    found = direct_entry_census(text, targets)
     for leaf, entry in rec["census"]["leaf_handler_direct_entries"].items():
         got = found[leaf]
         check(f"{leaf} direct entries",
