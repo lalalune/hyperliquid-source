@@ -513,6 +513,14 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
+        if two == 0xE7 and opsize and not rep and not repne:
+            # MOVNTDQ m128, xmm: non-temporal 128-bit store; the
+            # destination is memory only (register form is #UD) and
+            # bare 0F E7 (MOVNTQ) / F2 / F3 forms stay undecodable.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntdq register operand at %#x" % va)
+            return finish("movntdq", rm, ("x", reg), 16)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
@@ -1143,6 +1151,11 @@ class Machine:
                     else:
                         self.of = False
             self.put(row.a, width, result)
+        elif op == "movntdq":
+            addr = self.address(row.a)
+            if addr % 16:
+                raise Halt("unaligned movntdq store at %#x" % addr)
+            self.memory.write(addr, 16, self.xmm[row.b[1]])
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
