@@ -928,13 +928,19 @@ class Machine:
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
-        elif op == 0x0fbc:
-            if not f["rep"]:
-                fail("bsf is outside the supported subset")
+        elif op == 0x0fbc:  # bsf (plain) / tzcnt (F3); F2 form is #UD
+            if f["f2"] and not f["rep"]:
+                fail(f"unsupported 0fbc form at {va:#x}")
             a = self.get(f["rm"], size, f, va)
-            res = (a & -a).bit_length() - 1 if a else size
-            self.cf, self.zf = a == 0, res == 0
-            self.put(("r", f["reg"]), size, res, f, va)
+            if f["rep"]:  # tzcnt: a zero source gives the operand size and sets CF
+                res = (a & -a).bit_length() - 1 if a else size
+                self.cf, self.zf = a == 0, res == 0
+                self.put(("r", f["reg"]), size, res, f, va)
+            else:  # bsf: a zero source sets ZF and leaves the destination unchanged
+                self.zf = a == 0
+                self.cf = self.of = None
+                if a:
+                    self.put(("r", f["reg"]), size, (a & -a).bit_length() - 1, f, va)
         elif op == 0x0fef:
             rm = f["rm"]
             if rm[0] != "r":
