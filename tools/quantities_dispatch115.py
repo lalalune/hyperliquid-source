@@ -547,6 +547,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xDA, 0xDE, 0xEA, 0xEE) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xDA: "pminub", 0xDE: "pmaxub", 0xEA: "pminsw", 0xEE: "pmaxsw"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1530,6 +1533,29 @@ class Machine:
             self.xmm[row.a[1]] = lanes
         elif op == "pandn":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] ^ ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("pminub", "pmaxub", "pminsw", "pmaxsw"):
+            # SSE2 packed minimum/maximum (66 0F DA/DE/EA/EE), the
+            # counterparts of the handled pcmpgtb/w and pandn:
+            # pminub/pmaxub compare unsigned byte lanes, pminsw/
+            # pmaxsw signed word lanes; each lane keeps the smaller
+            # (pmin*) or larger (pmax*) of destination and source,
+            # with no carry or saturation between lanes.
+            size = 1 if op.endswith("ub") else 2
+            bits = 8 * size
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, bits):
+                lv = (left_vec >> at) & MASK[size]
+                rv = (right_vec >> at) & MASK[size]
+                if size == 2:
+                    if lv & SIGN[size]:
+                        lv -= 1 << bits
+                    if rv & SIGN[size]:
+                        rv -= 1 << bits
+                keep = min(lv, rv) if op.startswith("pmin") else max(lv, rv)
+                lanes |= (keep & MASK[size]) << at
+            self.xmm[row.a[1]] = lanes
         elif op == "psrlq":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
