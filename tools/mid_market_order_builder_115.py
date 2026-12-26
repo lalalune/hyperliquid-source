@@ -505,6 +505,13 @@ def decode(read, va):
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
                            0x15: "unpckhps"}[two], ("x", reg), rm, 16)
+        if two in (0xD4, 0xD5, 0xE5, 0xF6) and opsize and not rep and not repne:
+            # SSE2 paddq/pmullw/pmulhw/psadbw (66 0F D4/D5/E5/F6);
+            # the no-66 MMX forms and F2/F3 forms stay undecodable.
+            reg, rm = modrm(True)
+            return finish({0xD4: "paddq", 0xD5: "pmullw",
+                           0xE5: "pmulhw", 0xF6: "psadbw"}[two],
+                          ("x", reg), rm, 16)
         if two in (0x68, 0x69, 0x6a, 0x6d, 0x63, 0x6b, 0x67) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x68: "punpckhbw", 0x69: "punpckhwd", 0x6a: "punpckhdq", 0x6d: "punpckhqdq", 0x63: "packsswb", 0x6b: "packssdw", 0x67: "packuswb"}[two], ("x", reg), rm, 16)
@@ -1511,6 +1518,40 @@ class Machine:
                     lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
+        elif op in ("paddq", "pmullw", "pmulhw", "psadbw"):
+            # SSE2 paddq wraps each 64-bit lane; pmullw/pmulhw keep
+            # the low/high 16 bits of each signed 16x16 product;
+            # psadbw sums the absolute unsigned byte differences of
+            # each 64-bit half into that half's low word, zeroing
+            # the rest of the half (Intel SDM).
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op == "paddq":
+                self.xmm[row.a[1]] = sum(
+                    (((left_vec >> shift) + (right_vec >> shift))
+                     & MASK[8]) << shift for shift in (0, 64))
+            elif op == "psadbw":
+                halves = []
+                for shift in (0, 64):
+                    halves.append(sum(
+                        abs(((left_vec >> (shift + 8 * i)) & 0xFF)
+                            - ((right_vec >> (shift + 8 * i)) & 0xFF))
+                        for i in range(8)))
+                self.xmm[row.a[1]] = halves[0] | halves[1] << 64
+            else:
+                lanes = 0
+                for shift in range(0, 128, 16):
+                    lv = (left_vec >> shift) & 0xFFFF
+                    rv = (right_vec >> shift) & 0xFFFF
+                    if lv & 0x8000:
+                        lv -= 1 << 16
+                    if rv & 0x8000:
+                        rv -= 1 << 16
+                    product = lv * rv
+                    lane = product & 0xFFFF if op == "pmullw" else \
+                        (product >> 16) & 0xFFFF
+                    lanes |= lane << shift
+                self.xmm[row.a[1]] = lanes
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
