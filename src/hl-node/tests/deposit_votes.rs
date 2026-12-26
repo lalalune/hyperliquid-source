@@ -416,3 +416,117 @@ fn contract_signatures_are_checked_in_blocks() {
     assert_eq!(after.validator_set_signatures.remove(&1), Some(bridge::SignatureRound::default()));
     assert_eq!(after, before);
 }
+
+/// RE-011 #3917. Finalization selects the published set at 0x44d80da.
+/// The two open votes stay keyed by validator key across the change of signer.
+#[test]
+fn open_bridge_votes_use_the_selected_epoch_after_publication_and_restart() {
+    use action_wire::user::nested::{ValidatorProfile, ValidatorSet};
+
+    for extra in [0, 1] {
+        let dir = Dir::new("bridge-epoch");
+        let mut engine = dir.start();
+        let mut signature_chain_id_le = [0; 32];
+        signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+        let to = format_hex_20(&KNOWN);
+        let action = UserAction::Withdraw { destination: &to, amount: "2.5", time: NOW };
+        let withdraw = UserSignedAction { signature_chain_id_le, chain: ChainSelector::Testnet, action }
+            .encode(ContainerMode::Map, DataMode::Binary)
+            .unwrap();
+        let user = signer(&withdraw, NOW);
+        let nonce = NOW * 1_000;
+        let usd = 1_500_000;
+        let deposit = vote(USER, 7_000_000, 100);
+        let finish =
+            L1Action::VoteEthFinalizedWithdrawal { user, destination: KNOWN, nonce, usd, eth_tx_hash: [1; 32] }
+                .encode(ContainerMode::Map)
+                .unwrap();
+        let signature = Signature(signed(&[], 0).signature);
+        let wrong_withdraw = NestedAction::ValidatorSignWithdrawal { user, destination: KNOWN, usd, nonce, signature }
+            .encode(ContainerMode::Map)
+            .unwrap();
+
+        // Key 1 voted for the deposit and will now vote for the withdrawal.
+        // Key 2 does the reverse. Neither new signer is in epoch 1.
+        let next = [(signer(&finish, NOW + 8), 33), (signer(&deposit, NOW + 9), 33 + extra), (KNOWN, 33 - extra)];
+        let profiles =
+            next.iter().map(|&(first, value)| ValidatorProfile { first, second: [0xcc; 20], value }).collect();
+        let validator_set = ValidatorSet { epoch: 2, profiles };
+        let wrong_set = NestedAction::SignValidatorSetUpdate {
+            validator_set: validator_set.clone(),
+            signature: Signature(signed(&[], 0).signature),
+        }
+        .encode(ContainerMode::Map)
+        .unwrap();
+        let select =
+            NestedAction::VoteEthFinalizedValidatorSetUpdate(validator_set).encode(ContainerMode::Map).unwrap();
+        let mut validators = store(&[
+            (signer(&deposit, NOW + 1), 10),
+            (signer(&finish, NOW + 2), 10),
+            (signer(&select, NOW + 3), 100),
+            (signer(&wrong_withdraw, NOW + 4), 2),
+            (signer(&wrong_set, NOW + 5), 2),
+            (signer(&deposit, NOW + 6), 1),
+        ]);
+        validators.period = NonZeroU64::new(1).unwrap();
+        engine.l1_validators_mut().store = Some(validators);
+        engine.perps_mut().balances.insert(user, 3_000_000);
+        *engine.withdraw_fee_mut() = Some(1_000_000);
+        engine.bridge2_state_mut().bal = 10_000_000;
+        assert_eq!(
+            run(&mut engine, &[(&withdraw, NOW), (&deposit, NOW + 1), (&finish, NOW + 2)], NOW).unwrap(),
+            [APPLIED, APPLIED, APPLIED]
+        );
+        assert_eq!(balance(&mut engine, user), Some(500_000));
+        assert_eq!(engine.bridge2_state().bal, 8_500_000);
+        assert_eq!(engine.bridge2_state().pending_withdrawals.len(), 1);
+        assert_eq!(balance(&mut engine, USER), None);
+
+        // Publication opens round 2. Both old validators can still reach
+        // recovery, but the fixed inner signature belongs to neither.
+        engine.l1_validators_mut().store.as_mut().unwrap().active = store(&next).active;
+        let at = NOW + 1_000;
+        assert_eq!(
+            run(&mut engine, &[(&wrong_withdraw, NOW + 4), (&wrong_set, NOW + 5)], at).unwrap(),
+            [rejected(0x12e), rejected(0x12e)]
+        );
+        assert_eq!(engine.l1_validators().store.as_ref().unwrap().selected_epoch, 1);
+        assert_eq!(engine.bridge2_state().validator_set_signatures[&2], bridge::SignatureRound::default());
+        let mut engine = dir.restart(engine);
+        assert_eq!(
+            run(&mut engine, &[(&select, NOW + 3), (&deposit, NOW + 6)], at).unwrap(),
+            [APPLIED, rejected(0x2b)]
+        );
+        assert_eq!(engine.l1_validators().store.as_ref().unwrap().selected_epoch, 2);
+        assert!(!engine.bridge2_state().validator_set_signatures.contains_key(&1));
+
+        let mut engine = dir.restart(engine);
+        {
+            let state = engine.bridge2_state();
+            let report = state.eth_id_to_deposit_votes.entries.values().next().unwrap();
+            assert_eq!(report.decided, None);
+            assert_eq!(report.votes.values().next().unwrap().validators, [[1; 32]].into());
+            let votes = state.withdrawal_finalized_votes.values().next().unwrap();
+            assert_eq!(votes[&[1; 32]], [[2; 32]].into());
+        }
+        assert_eq!(run(&mut engine, &[(&finish, NOW + 8), (&deposit, NOW + 9)], at).unwrap(), [APPLIED, APPLIED]);
+        // 0x422e25f is strict. Both actions apply, but only 67/99 decides.
+        let mut engine = dir.restart(engine);
+        let decided = extra == 1;
+        assert_eq!(balance(&mut engine, USER), decided.then_some(7_000_000));
+        let state = engine.bridge2_state();
+        assert_eq!(state.bal, if decided { 15_500_000 } else { 8_500_000 });
+        assert_eq!(state.pending_withdrawals.is_empty(), decided);
+        assert_eq!(state.withdrawal_finalized_votes.is_empty(), decided);
+        assert_eq!(state.finished_withdrawal_to_time.len(), usize::from(decided));
+        assert_eq!(state.finished_deposits_data.len(), usize::from(decided));
+        let report = state.eth_id_to_deposit_votes.entries.values().next().unwrap();
+        assert_eq!(report.decided.is_some(), decided);
+        let both = [[1; 32], [2; 32]].into();
+        assert_eq!(report.votes.values().next().unwrap().validators, both);
+        if !decided {
+            let votes = state.withdrawal_finalized_votes.values().next().unwrap();
+            assert_eq!(votes[&[1; 32]], both);
+        }
+    }
+}
