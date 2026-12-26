@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+      "comparison_mode": "extent-mismatch",
+      "component": "abci",
+      "end": 94397944,
+      "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/records.json",
+      "id": "node115-i3923-apply-block-compact-5a04e40",
+      "label": "Apply block compact state layout (0x5a04e40)",
+      "source": {
+        "body_sha256": "686f81ddfa4321a7f33a08ef340d80a7c4b03a9c0fc5d822e214210e23ba6848",
+        "encoding": "binary",
+        "length": 6432,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3923-apply-block-pair-115/compact.bin"
+      },
+      "source_kind": "Rust 1.95.0 generic apply_block projection with extern call boundaries",
+      "start": 94391872,
+      "target": "node115",
+      "target_body_sha256": "0b02c1aa991621342fe2b8142673bcc4df5b8f4bc7e692779b2802870b114388"
+    },
+    {
+      "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+      "comparison_mode": "extent-mismatch",
+      "component": "abci",
+      "end": 94404278,
+      "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/records.json",
+      "id": "node115-i3923-apply-block-expanded-5a06600",
+      "label": "Apply block expanded state layout (0x5a06600)",
+      "source": {
+        "body_sha256": "9fa14f752fa33bf1051c94665afa0f0e79d8c50c294d922c1b1d5f4a14af8f57",
+        "encoding": "binary",
+        "length": 6500,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3923-apply-block-pair-115/expanded.bin"
+      },
+      "source_kind": "Rust 1.95.0 generic apply_block projection with extern call boundaries",
+      "start": 94397952,
+      "target": "node115",
+      "target_body_sha256": "72ae4b6f83000868dd11ffa25ebb6737f1a8437a3b8b0e3198f923a6616645fc"
+    }
+  ]
+}
