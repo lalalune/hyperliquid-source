@@ -19,7 +19,7 @@ class VaultsDepositOutputDropTests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().split(chr(10))
         entries = [l.split(None, 1) for l in lines if l.strip()]
-        self.assertGreaterEqual(len(entries), 15)
+        self.assertEqual({rel.strip().lstrip("*") for _, rel in entries}, {'README.md', 'bodies.bin', 'callers.py', 'control.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base/Cargo.toml', 'harness/base/src/err.rs', 'harness/base/src/lib.rs', 'harness/base/src/vault.rs', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/consume.rs', 'harness/l1/src/lib.rs', 'harness/l1/src/vault_new.rs', 'offline.log', 'records.json', 'register.py', 'verify.py'})
         for digest, rel in entries:
             rel = rel.strip().lstrip("*")
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
