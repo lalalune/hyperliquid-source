@@ -568,6 +568,17 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            if three in (0x0, 0x4):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish({0x0: "pshufb", 0x4: "pmaddubsw"}[three], ("x", reg), rm, 16)
+        if two in (0x7C, 0xD0) and (opsize != repne) and not rep:
+            reg, rm = modrm(True)
+            name = {(0x7C, True): "haddpd", (0x7C, False): "haddps",
+                    (0xD0, True): "addsubpd", (0xD0, False): "addsubps"}[(two, opsize)]
+            return finish(name, ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1463,6 +1474,57 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("haddpd", "haddps", "addsubpd", "addsubps", "pmaddubsw", "pshufb"):
+            # SSE3 horizontal/add-subtract forms and SSSE3
+            # pmaddubsw/pshufb (66 0F 38 04/00): hadd sums adjacent
+            # lanes of dest (low half) and src (high half), addsub
+            # subtracts even lanes and adds odd lanes, pmaddubsw
+            # sums adjacent unsigned-by-signed byte products with
+            # int16 saturation, and pshufb shuffles dest bytes by
+            # src index bytes (high bit set gives zero).
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op in ("haddpd", "addsubpd"):
+                d = [to_float((left_vec >> s) & MASK[8]) for s in (0, 64)]
+                s_ = [to_float((right_vec >> s) & MASK[8]) for s in (0, 64)]
+                vals = [d[0] + d[1], s_[0] + s_[1]] if op == "haddpd" else [d[0] - s_[0], d[1] + s_[1]]
+                self.xmm[row.a[1]] = to_bits(vals[0]) | to_bits(vals[1]) << 64
+            elif op in ("haddps", "addsubps"):
+                def f32(vec, i):
+                    return struct.unpack("<f", struct.pack("<I", (vec >> (32 * i)) & MASK[4]))[0]
+                def bits32(v):
+                    try:
+                        return struct.unpack("<I", struct.pack("<f", v))[0]
+                    except OverflowError:
+                        return 0xFF800000 if v < 0 else 0x7F800000
+                d = [f32(left_vec, i) for i in range(4)]
+                s_ = [f32(right_vec, i) for i in range(4)]
+                if op == "haddps":
+                    vals = [d[0] + d[1], d[2] + d[3], s_[0] + s_[1], s_[2] + s_[3]]
+                else:
+                    vals = [d[0] - s_[0], d[1] + s_[1], d[2] - s_[2], d[3] + s_[3]]
+                result = 0
+                for i, v in enumerate(vals):
+                    result |= bits32(v) << (32 * i)
+                self.xmm[row.a[1]] = result
+            elif op == "pmaddubsw":
+                result = 0
+                for i in range(8):
+                    total = 0
+                    for j in (2 * i, 2 * i + 1):
+                        u = (left_vec >> (8 * j)) & 0xFF
+                        sbyte = (right_vec >> (8 * j)) & 0xFF
+                        total += u * (sbyte - 256 if sbyte >> 7 else sbyte)
+                    total = max(-32768, min(32767, total))
+                    result |= (total & 0xFFFF) << (16 * i)
+                self.xmm[row.a[1]] = result
+            else:  # pshufb
+                result = 0
+                for i in range(16):
+                    index = (right_vec >> (8 * i)) & 0xFF
+                    value = 0 if index >> 7 else (left_vec >> (8 * (index & 0x0F))) & 0xFF
+                    result |= value << (8 * i)
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
