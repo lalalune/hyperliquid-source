@@ -615,7 +615,10 @@ def decode(read, va):
                   (0x67, True): "packuswb", (0x63, True): "packsswb", (0x6B, True): "packssdw", (0x61, True): "punpcklwd",
                   (0x68, True): "punpckhbw", (0x69, True): "punpckhwd", (0x6A, True): "punpckhdq",
                   (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd",
-                  (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq"}
+                  (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq",
+                  (0xD1, True): "psrlw", (0xD2, True): "psrld", (0xD3, True): "psrlq",
+                  (0xE1, True): "psraw", (0xE2, True): "psrad",
+                  (0xF1, True): "psllw", (0xF2, True): "pslld", (0xF3, True): "psllq"}
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1700,24 +1703,28 @@ class Machine:
             shift = 16 * row.target
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~(0xFFFF << shift) & ((1 << 128) - 1)) | source << shift
         elif op in ("pslld", "psrad"):
+            count = self.shift_count(row.b)
             value, lanes = self.xmm[row.a[1]], 0
             for shift in (0, 32, 64, 96):
                 lane = (value >> shift) & MASK[4]
                 if op == "pslld":
-                    lane = (lane << row.b[1]) & MASK[4]
+                    lane = 0 if count > 31 else (lane << count) & MASK[4]
                 else:
-                    lane = ((lane - (1 << 32) if lane & SIGN[4] else lane) >> row.b[1]) & MASK[4]
+                    lane = (MASK[4] if lane & SIGN[4] else 0) if count > 31 else \
+                        ((lane - (1 << 32) if lane & SIGN[4] else lane) >> count) & MASK[4]
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
         elif op == "pandn":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] ^ ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "psrlq":
+            count = self.shift_count(row.b)
             value = self.xmm[row.a[1]]
-            self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
+            self.xmm[row.a[1]] = 0 if count >= 64 else (((value & MASK[8]) >> count) | (((value >> 64) >> count) << 64))
         elif op == "psllq":
+            count = self.shift_count(row.b)
             value = self.xmm[row.a[1]]
-            self.xmm[row.a[1]] = (((value & MASK[8]) << row.b[1]) & MASK[8]
-                                  | (((value >> 64) << row.b[1]) & MASK[8]) << 64) if row.b[1] < 64 else 0
+            self.xmm[row.a[1]] = (((value & MASK[8]) << count) & MASK[8]
+                                  | (((value >> 64) << count) & MASK[8]) << 64) if count < 64 else 0
         elif op == "psrldq":
             self.xmm[row.a[1]] = 0 if row.b[1] > 15 else self.xmm[row.a[1]] >> (8 * row.b[1])
         elif op in ("addpd", "divpd", "mulpd", "maxpd"):
@@ -1759,13 +1766,17 @@ class Machine:
             self.xmm[row.a[1]] = sum((max(low, min(high, lane)) & MASK[size // 2]) << (4 * size * index)
                                      for index, lane in enumerate(lanes))
         elif op in ("psllw", "psrlw", "psraw"):
+            count = self.shift_count(row.b)
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
                 lane = (value >> shift) & 0xFFFF
                 if op == "psraw":
-                    lane = ((lane - (1 << 16) if lane & 0x8000 else lane) >> row.b[1]) & 0xFFFF
+                    if count > 15:
+                        lane = 0xFFFF if lane & 0x8000 else 0
+                    else:
+                        lane = ((lane - (1 << 16) if lane & 0x8000 else lane) >> count) & 0xFFFF
                 else:
-                    lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
+                    lane = 0 if count > 15 else (lane << count & 0xFFFF if op == "psllw" else lane >> count)
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
         elif op == "shufpd":
@@ -1793,6 +1804,12 @@ class Machine:
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
+
+    def shift_count(self, operand):
+        """Shift count of a packed shift: the immediate, or the low qword of the xmm/m128 source."""
+        if operand[0] == "i":
+            return operand[1] & 0xFF
+        return min(self.vector(operand) & MASK[8], 64)
 
     def vector(self, operand):
         if operand[0] == "x":
