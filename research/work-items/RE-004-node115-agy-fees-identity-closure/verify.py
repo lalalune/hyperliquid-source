@@ -188,7 +188,20 @@ def load_data_refs(pkt: Path) -> list:
         va, sec, fn_va, disp_va, next_va, mode, gslot = line.split("\t")
         rows.append((int(va, 16), sec, int(fn_va, 16), int(disp_va, 16), int(next_va, 16), mode, int(gslot, 16)))
     check(len(rows) == 1018, f"expected 1018 data ref rows, got {len(rows)}")
+    check(len({r[0] for r in rows}) == 1018, "data refs are not 1018 distinct addresses")
+    by_section = {}
+    for r in rows:
+        by_section[r[1]] = by_section.get(r[1], 0) + 1
+    check(by_section == {".rodata": 769, ".data.rel.ro": 241, ".data": 8},
+          f"data refs by section {by_section} != claimed split")
     return rows
+
+
+def load_dep_unwind_vas(pkt: Path) -> list:
+    dep_vas = [int(l.strip(), 16) for l in (pkt / "dep_unwind_vas.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
+    check(len(dep_vas) == 84, f"expected 84 dep_unwind_vas, got {len(dep_vas)}")
+    check(len(set(dep_vas)) == 84, "dep_unwind_vas are not 84 distinct addresses")
+    return dep_vas
 
 
 def build_context(root: Path = ROOT) -> dict:
@@ -311,9 +324,11 @@ def compute_audit(
     data_starts = ctx["data_starts"] if ctx else load_all_data_windows(root)[1]
     raw_dwins = ctx["raw_dwins"] if ctx else load_all_data_windows(root)[2]
     drefs = load_data_refs(pkt)
+    pinned_starts = {r[0] for r in pinned}
     by_sec = {".rodata": 0, ".data.rel.ro": 0, ".data": 0}
     ref_relro = set()
     for va, sec, fn_va, disp_va, next_va, mode, gslot in drefs:
+        check(fn_va in pinned_starts, f"data_ref fn {fn_va:#x} not a pinned counted fees function")
         check(fn_va in img.fde_bounds, f"data_ref fn {fn_va:#x} not an FDE")
         fn_sz = img.fde_bounds[fn_va] - fn_va
         tb = img.read_text(fn_va, fn_sz)
@@ -351,8 +366,7 @@ def compute_audit(
     ledgers = dict(ctx["ledgers"] if ctx else ur.import_ledgers(uc.load_target()))
     if drop_unwind_va is not None:
         ledgers.pop(drop_unwind_va, None)
-    dep_vas = [int(l.strip(), 16) for l in (pkt / "dep_unwind_vas.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
-    check(len(dep_vas) == 84, f"expected 84 dep_unwind_vas, got {len(dep_vas)}")
+    dep_vas = load_dep_unwind_vas(pkt)
     counted_eq = counted_pad = 0
     for s, *_ in pinned:
         rec = ledgers.get(s)
