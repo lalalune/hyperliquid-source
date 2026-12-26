@@ -18,6 +18,52 @@ The tool runs the real code bytes of each body in the shared concrete evaluator
 (tools/decimal_scaled_u64.py) with every callee replaced by a recording stub, and
 compares the recorded call log and return value with an independent Python model.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 from pathlib import Path
 import hashlib
 import json
@@ -178,7 +224,7 @@ def selector(env, plen, mut=None):
         return None
     if mut == "null-prefix" and plen >= 9 and env.read(PATH, 9) == DOT_NULL:
         return None
-    absolute = int(plen != 0 and env.read(PATH, 1) == b"/")
+    absolute = strict_int(plen != 0 and env.read(PATH, 1) == b"/")
     if mut == "abs-flag":
         absolute ^= 1
     tag, ptr, n = env.comp(PATH, plen, absolute)
@@ -402,7 +448,7 @@ class Rig(cpu.Machine):
         elif target == EQ:
             if (a(cpu.RDX), a(cpu.RCX)) != (EXT_LIT, 3):
                 raise ToolError("extension literal changed")
-            self.ret(int(e.eq(a(cpu.RDI), a(cpu.RSI))))
+            self.ret(strict_int(e.eq(a(cpu.RDI), a(cpu.RSI))))
         elif target == ALLOC:
             if a(cpu.RDI) != 0x80:
                 raise ToolError("unexpected buffer size")
@@ -779,7 +825,7 @@ def main(argv):
     with open(out / "controls.tsv", "w") as f:
         f.write("body\tcontrol\tdetected\n")
         for body, name, det in controls:
-            f.write("%s\t%s\t%d\n" % (body, name, int(det)))
+            f.write("%s\t%s\t%d\n" % (body, name, strict_int(det)))
     names = [{"index": i, "address": hex(a), "length": n,
               "bytes_hex": bytes(image.data[image.file_offset(a):image.file_offset(a) + n]).hex()}
              for i, (a, n) in enumerate(UNIT_NAMES)]
