@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Bind one byte-prefix step from node #115 without executing the capture."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -47,7 +54,7 @@ FORMS = [
 def decode(body):
     rows, pos, branch_targets = [], 0, []
     for raw, instruction in FORMS:
-        code = bytes.fromhex(raw)
+        code = strict_fromhex(raw)
         if body[pos:pos + len(code)] != code:
             raise ValueError('instruction changed at %#x' % (START + pos))
         va = START + pos
