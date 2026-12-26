@@ -552,7 +552,7 @@ def disasm_rows(data, start, end):
         if match:
             va = int(match.group(1), 16)
             raw = bytes.fromhex(match.group(2))
-            rows[va] = (raw, match.group(3).strip())
+            rows[va] = (raw, match.group(3).strip(" \t\r\n"))
     return rows
 
 
