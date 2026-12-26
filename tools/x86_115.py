@@ -559,6 +559,13 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if (0x20 <= three <= 0x25 or 0x30 <= three <= 0x35) and opsize and not rep and not repne:
+                # SSE4.1 sign/zero extending loads: 66 0F 38 20..25 (sign)
+                # and 30..35 (zero) widen the low lanes of the source
+                reg, rm = modrm(True)
+                widen = ("bw", "bd", "bq", "wd", "wq", "dq")[three - 0x20 if three < 0x30 else three - 0x30]
+                return finish(("pmovsx" if three < 0x30 else "pmovzx") + widen,
+                              ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1798,24 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op.startswith("pmovsx") or op.startswith("pmovzx"):
+            # SSE4.1 extending loads: widen every lane of the low part of the
+            # source, sign- or zero-extending it to the wider destination lane
+            sizes = {"b": 1, "w": 2, "d": 4, "q": 8}
+            signed = op[4] == "s"
+            source_lane, target_lane = sizes[op[6]], sizes[op[7]]
+            count = 16 // target_lane
+            if row.b[0] == "x":
+                source = self.xmm[row.b[1]]
+            else:
+                source = self.memory.read(self.address(row.b), count * source_lane)
+            lanes = 0
+            for index in range(count):
+                value = (source >> (8 * source_lane * index)) & MASK[source_lane]
+                if signed and value & SIGN[source_lane]:
+                    value -= 1 << (8 * source_lane)
+                lanes |= (value & MASK[target_lane]) << (8 * target_lane * index)
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
