@@ -736,7 +736,7 @@ def main():
     expected = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if args.write:
         PACKET.mkdir(parents=True, exist_ok=True)
-        (PACKET / 'records.json').write_text(expected)
+        (PACKET / 'records.json').write_text(expected, encoding="utf-8", newline="\n")
         (PACKET / 'native.asm').write_bytes(canonical_export(subprocess.check_output([
             'objdump', '-d', '-M', 'intel', f'--start-address={START}',
             f'--stop-address={END}', str(TARGET.relative_to(ROOT))], cwd=ROOT)))
@@ -751,7 +751,7 @@ def main():
                 f"--stop-address={w['end']}", str(TARGET.relative_to(ROOT))], cwd=ROOT))
         (PACKET / 'callers_excerpt.asm').write_bytes(
             canonical_export(b''.join(chunks)))
-    elif (PACKET / 'records.json').read_text() != expected:
+    elif (PACKET / 'records.json').read_text(encoding="utf-8") != expected:
         raise ValueError('Retained records differ from authenticated input')
     print(json.dumps({k: result[k] for k in ('start', 'end', 'native_instructions', 'body_sha256')}))
 
