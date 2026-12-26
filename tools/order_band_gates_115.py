@@ -334,6 +334,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xD9, 0xDD) and window[pos] < 0xC0 and ((window[pos] >> 3) & 7) in (4, 6):
+        _kind = (window[pos] >> 3) & 7
+        reg, rm = modrm()
+        _name = {(0xD9, 4): "fldenv", (0xD9, 6): "fnstenv", (0xDD, 6): "fnsave", (0xDD, 4): "frstor"}[(byte, _kind)]
+        return finish(_name, rm, w=8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +844,8 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op in ("fldenv", "fnstenv", "fnsave", "frstor"):
+            raise Halt("unmodelled %s at %#x" % (op, row.va))
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
