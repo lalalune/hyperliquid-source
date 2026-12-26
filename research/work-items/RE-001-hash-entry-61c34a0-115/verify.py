@@ -50,7 +50,25 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ['(none): the window contains no call instruction, reads no GOT', 'or RELATIVE slot and makes no rip-relative reference at all --', 'it is pure arithmetic over the input buffer. The caller census', 'likewise finds no stored qword of 0x61c34a0 anywhere in the', 'file and no RELATIVE slot whose addend is 0x61c34a0; the only', 'entries are the 26 direct calls in callers.tsv.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+EXPECTED_CALLERS_TSV_EXACT = ['site\ttarget\tcaller_fde\tkind', '0x5f08dd5\t0x61c34a0\t0x5f08c40..0x5f09047\tdirect call', '0x5f09180\t0x61c34a0\t0x5f09050..0x5f09850\tdirect call', '0x5f0d2e1\t0x61c34a0\t0x5f0d050..0x5f0d704\tdirect call', '0x5f0d43d\t0x61c34a0\t0x5f0d050..0x5f0d704\tdirect call', "0x5f0da73\t0x61c34a0\t0x5f0d740..0x5f0e2c7\tdirect call (RE-014-batch-lookup-115's per-view hash: seed 0xbc9f1d34)", "0x5f0e695\t0x61c34a0\t0x5f0e660..0x5f0e85f\tdirect call (RE-001-hash-find-insert-115's hash call: key pointer, key length, seed 0x18d)", '0x5f0eb87\t0x61c34a0\t0x5f0e890..0x5f0f37e\tdirect call', '0x5f0eea7\t0x61c34a0\t0x5f0e890..0x5f0f37e\tdirect call', '0x5f0f0bc\t0x61c34a0\t0x5f0e890..0x5f0f37e\tdirect call', '0x5f0f21b\t0x61c34a0\t0x5f0e890..0x5f0f37e\tdirect call', '0x612bf6a\t0x61c34a0\t0x612be80..0x612c027\tdirect call', '0x612c1ec\t0x61c34a0\t0x612c060..0x612c3d0\tdirect call', '0x612caca\t0x61c34a0\t0x612ca80..0x612cc47\tdirect call', '0x612ce6c\t0x61c34a0\t0x612ce50..0x612ce89\tdirect call', '0x612d821\t0x61c34a0\t0x612d7b0..0x612d929\tdirect call', '0x612d947\t0x61c34a0\t0x612d930..0x612d9e4\tdirect call', '0x61365e9\t0x61c34a0\t0x61365c0..0x6136645\tdirect call', '0x618ef88\t0x61c34a0\t0x618ecf0..0x618fbbe\tdirect call', '0x61989f6\t0x61c34a0\t0x6198900..0x6198ce2\tdirect call', '0x619c44e\t0x61c34a0\t0x619c330..0x619c4be\tdirect call', '0x619d834\t0x61c34a0\t0x619d700..0x619de79\tdirect call', '0x619e28b\t0x61c34a0\t0x619e140..0x619eb7b\tdirect call', '0x619e306\t0x61c34a0\t0x619e140..0x619eb7b\tdirect call', '0x61a02a6\t0x61c34a0\t0x619fe30..0x61a0bc8\tdirect call', '0x61a052b\t0x61c34a0\t0x619fe30..0x61a0bc8\tdirect call', '0x61a073c\t0x61c34a0\t0x619fe30..0x61a0bc8\tdirect call']
+
+def callers_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_TSV_EXACT else 'callers.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
+    if callers_tsv_exact_mismatch(open(_exact_dir / 'callers.tsv').read().splitlines()):
+        raise AssertionError('callers.tsv exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
