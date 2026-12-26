@@ -109,7 +109,25 @@ def call_sites(data, target):
     return sites
 
 
+EXPECTED_SHARED_HELPER_COUNTS_EXACT = ['target\tcount\tin_packet_site\tnote', '0x5d36110\t484\t0x60c1c53\tunordered_map<string,string> destructor']
+
+def shared_helper_counts_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_SHARED_HELPER_COUNTS_EXACT else 'shared-helper-counts.tsv'
+
+EXPECTED_FRAMES_EXACT = ['FDE pc=00000000060c1bb0..00000000060c1cc5', 'FDE pc=00000000060c1190..00000000060c1887', 'FDE pc=00000000060c18b0..00000000060c1b7c', 'FDE pc=00000000060c0e90..00000000060c112f', 'FDE pc=0000000005e317a0..0000000005e3190a', 'FDE pc=0000000005e34160..0000000005e347c1', 'FDE pc=00000000060c1d50..00000000060c26d5', 'FDE pc=00000000060bedc0..00000000060bf5bc', 'FDE pc=0000000005d36110..0000000005d361d5']
+
+def frames_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_EXACT else 'frames.txt'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if shared_helper_counts_exact_mismatch(open(_exact_dir / 'shared-helper-counts.tsv').read().splitlines()):
+        raise AssertionError('shared-helper-counts.tsv exact mismatch')
+    if frames_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
     data = BIN.read_bytes()
 
     # 1. artifact digest
