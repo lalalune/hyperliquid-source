@@ -372,6 +372,12 @@ def decode_one(code, i, va):
             reg, rm = modrm(64, True)
             names = {0x58: 'addsd', 0x59: 'mulsd', 0x5c: 'subsd', 0x5d: 'minsd', 0x5e: 'divsd', 0x5f: 'maxsd'}
             return done(names[b2], (('x', reg | rr << 3), rm), 64)
+        if b2 in (0x58, 0x59, 0x5c, 0x5d, 0x5e, 0x5f) and mand == 0xf3:
+            # Scalar single-precision arithmetic: the F3 forms of the
+            # F2 scalar-double family above, 32-bit source operand.
+            reg, rm = modrm(32, True)
+            names = {0x58: 'addss', 0x59: 'mulss', 0x5c: 'subss', 0x5d: 'minss', 0x5e: 'divss', 0x5f: 'maxss'}
+            return done(names[b2], (('x', reg | rr << 3), rm), 32)
         if b2 == 0x5c and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
@@ -773,6 +779,32 @@ class Machine:
             keep = a > b if op == 'maxsd' else a < b
             if not keep:
                 self.xmm[ops[0][1]][0] = f2b(b)
+        elif op in ('addss', 'subss', 'divss', 'mulss', 'maxss', 'minss'):
+            # Only the low 32 bits take part: the source is an xmm low
+            # dword or an m32 (no alignment requirement), and the
+            # destination bits 127:32 are preserved, as on hardware.
+            a = struct.unpack('<f', struct.pack('<I', self.xmm[ops[0][1]][0] & 0xffffffff))[0]
+            src = self.xmm[ops[1][1]][0] & 0xffffffff if ops[1][0] == 'x' else self.load(self.ea(ops[1]), 4)
+            b = struct.unpack('<f', struct.pack('<I', src))[0]
+            if op in ('maxss', 'minss'):
+                keep = a > b if op == 'maxss' else a < b
+                # Selected operand bits verbatim: repacking a NaN source
+                # through float would drop its payload/sign (hardware
+                # returns the source dword on unordered/equal).
+                r = a if keep else b
+                bits = (self.xmm[ops[0][1]][0] & 0xffffffff) if keep else src
+                self.xmm[ops[0][1]][0] = self.xmm[ops[0][1]][0] & ~0xffffffff | bits
+                return
+            elif op == 'divss':
+                r = (math.nan if a == 0 or math.isnan(a) or math.isnan(b) or (math.isinf(a) and math.isinf(b)) else
+                     math.copysign(math.inf, a) * (math.copysign(1.0, b))) if b == 0 else a / b
+            else:
+                r = {'addss': lambda: a + b, 'subss': lambda: a - b, 'mulss': lambda: a * b}[op]()
+            try:
+                bits = struct.unpack('<I', struct.pack('<f', r))[0]
+            except OverflowError:
+                bits = 0xff800000 if r < 0 else 0x7f800000
+            self.xmm[ops[0][1]][0] = self.xmm[ops[0][1]][0] & ~0xffffffff | bits
         elif op == 'ucomisd':
             a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
             un = math.isnan(a) or math.isnan(b)
