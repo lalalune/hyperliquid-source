@@ -376,6 +376,31 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex and not window[pos + 1] & 0x84 and ((window[pos] & 0x1F == 2 and window[pos + 2] == 0xDA and window[pos + 1] & 3 in (0, 1)) or (window[pos] & 0x1F == 3 and window[pos + 2] == 0xDE and window[pos + 1] & 3 == 1)):
+        # SM3 VEX.128 forms: vsm3msg1 (0F38 DA, pp=0),
+        # vsm3msg2 (66 0F38 DA, pp=1) and vsm3rnds2
+        # (66 0F3A DE /r ib).  W and L must be 0; pp=2 on
+        # DA is vsm4key4, not modelled here.  The
+        # destination register is also an input (SRCDST),
+        # SRC1 is VEX.vvvv (row.cc) and SRC2 is r/m128;
+        # vsm3rnds2 imm8 (the first round number, in
+        # target) is modelled for rounds 0..62 only.
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        if window[pos] & 0x1F == 3:
+            op = "vsm3rnds2"
+        elif window[pos + 1] & 1:
+            op = "vsm3msg2"
+        else:
+            op = "vsm3msg1"
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        target = immediate(1) & 0xFF if op == "vsm3rnds2" else None
+        if target is not None and target > 62:
+            raise EvidenceError("vsm3rnds2 round above 62 at %#x" % va)
+        return finish(op, ("x", reg), rm, 16, cc=vex_v, target=target)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1433,6 +1458,77 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vsm3msg1", "vsm3msg2", "vsm3rnds2"):
+            # SM3 VEX.128 (vsm3msg1/vsm3msg2/vsm3rnds2).
+            # The destination register is also an input:
+            # dst holds W[i+7..i+10] (msg1), the msg1
+            # intermediate (msg2) or C,D,G,H pre-rotated
+            # by -9/-9/-19/-19 (rnds2); SRC1 (row.cc) holds
+            # W[i+13..i+15], W[i+3..i+6] or A,B,E,F; SRC2
+            # (row.b) holds W[i..i+3], W[i+10..i+13] or
+            # W[i],W[i+1],W[i+4],W[i+5].  msg1 applies
+            # P1(x)=x^rotl(x,15)^rotl(x,23) to
+            # dst^src2^rotl(src1,15) in lanes 0-2 and to
+            # dst^src2 in lane 3; msg2 xors in
+            # rotl(src1,7)^src2 and fixes lane 3 with
+            # rotl(W[i+16],6/15/30), completing the SM3
+            # message expansion.  rnds2 runs two SM3
+            # rounds starting at imm8 (row.target, at most
+            # 62): per round j the constant is
+            # rotl(0x79CC4519 if j<16 else 0x7A879D8A, j)
+            # and FF/GG switch form at j=16; the result
+            # is A,B,E,F after the two rounds.
+            def dw(value, index):
+                return (value >> (32 * index)) & 0xFFFFFFFF
+            def rotl(value, count):
+                count %= 32
+                if not count:
+                    return value & 0xFFFFFFFF
+                return ((value << count)
+                        | (value >> (32 - count))) & 0xFFFFFFFF
+            def p0(value):
+                return value ^ rotl(value, 9) ^ rotl(value, 17)
+            def p1(value):
+                return value ^ rotl(value, 15) ^ rotl(value, 23)
+            dst = self.xmm[row.a[1]]
+            src1 = self.xmm[row.cc]
+            src2 = self.vector(row.b)
+            if op == "vsm3msg1":
+                out = [p1(dw(dst, i) ^ dw(src2, i)
+                          ^ rotl(dw(src1, i), 15)) for i in range(3)]
+                out.append(p1(dw(dst, 3) ^ dw(src2, 3)))
+            elif op == "vsm3msg2":
+                out = [rotl(dw(src1, i), 7) ^ dw(src2, i)
+                       ^ dw(dst, i) for i in range(4)]
+                out[3] ^= (rotl(out[0], 6) ^ rotl(out[0], 15)
+                           ^ rotl(out[0], 30))
+            else:
+                a, b, e, f = (dw(src1, i) for i in range(4))
+                c = rotl(dw(dst, 0), 9)
+                d = rotl(dw(dst, 1), 9)
+                g = rotl(dw(dst, 2), 19)
+                h = rotl(dw(dst, 3), 19)
+                w = [dw(src2, i) for i in range(4)]
+                for i in range(2):
+                    j = row.target + i
+                    const = rotl(0x79CC4519 if j < 16
+                                 else 0x7A879D8A, j)
+                    s1 = rotl((rotl(a, 12) + e + const)
+                              & 0xFFFFFFFF, 7)
+                    s2 = s1 ^ rotl(a, 12)
+                    if j < 16:
+                        ff = a ^ b ^ c
+                        gg = e ^ f ^ g
+                    else:
+                        ff = (a & b) | (a & c) | (b & c)
+                        gg = (e & f) | (~e & 0xFFFFFFFF & g)
+                    t1 = (ff + d + s2 + (w[i] ^ w[i + 2])) & 0xFFFFFFFF
+                    t2 = (gg + h + s1 + w[i]) & 0xFFFFFFFF
+                    d, c, b, a = c, rotl(b, 9), a, t1
+                    h, g, f, e = g, rotl(f, 19), e, p0(t2)
+                out = [a, b, e, f]
+            self.xmm[row.a[1]] = sum(
+                value << (32 * i) for i, value in enumerate(out))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
