@@ -38,7 +38,7 @@ MUTATIONS = [
 
 
 def build(rustc, output):
-    version = subprocess.check_output([str(rustc), '-Vv'], text=True)
+    version = subprocess.check_output([str(rustc), '-Vv'], text=True, encoding="utf-8")
     need(version.startswith('rustc 1.94.1 ('), 'pinned compiler required')
     # Validate every mutation binding before creating the must-be-new
     # output directory: the count check ran inside the mutant loop,
@@ -65,7 +65,7 @@ def build(rustc, output):
 
     def run(argv, **kw):
         argv = list(map(str, argv)); commands.append(argv)
-        return subprocess.run(argv, capture_output=True, text=True, **kw)
+        return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", **kw)
 
     def compile_library(source, folder, opt):
         folder.mkdir()
