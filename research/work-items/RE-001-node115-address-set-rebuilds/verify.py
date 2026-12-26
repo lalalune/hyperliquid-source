@@ -26,6 +26,18 @@ KINDS = {2: 'PC32', 4: 'PLT32', 9: 'GOTPCREL', 19: 'TLSGD', 22: 'GOTTPOFF', 23: 
 DOC = json.loads((HERE / 'cases.json').read_text())
 
 
+EXPECTED_OFFLINE_EXACT = ['$ python3 -B research/work-items/RE-001-node115-address-set-rebuilds/verify.py --rebuild --controls', 'rebuilt 3 bodies equal to bodies.bin', '0x22b9bf0 993 bytes 920 raw equal 20 fields 80 lsda', '0x22bd170 993 bytes 920 raw equal 20 fields 80 lsda', '0x22c0f80 1025 bytes 952 raw equal 20 fields 80 lsda', 'verified 3 functions 3011 bytes', 'controls rejected: 18 not applicable: 9', 'cargo 1.95.0 (f2d3ce0bd 2026-03-21)']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
+_exact_packet_check()
+
 def need(ok, *what):
     if not ok:
         raise SystemExit('REJECT ' + ' '.join(map(str, what)))
