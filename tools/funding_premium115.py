@@ -339,6 +339,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x9D:
+        # POPF (Intel SDM Vol. 2): pops RFLAGS; only the
+        # modelled flag bits are loaded back.
+        return finish("popf")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -935,6 +939,12 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "popf":
+            value = self.pop()
+            self.cf = bool(value & 0x1); self.pf = bool(value >> 2 & 1)
+            self.af = bool(value >> 4 & 1); self.zf = bool(value >> 6 & 1)
+            self.sf = bool(value >> 7 & 1); self.if_ = bool(value >> 9 & 1)
+            self.df = bool(value >> 10 & 1); self.of = bool(value >> 11 & 1)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
