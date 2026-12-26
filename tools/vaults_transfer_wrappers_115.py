@@ -538,6 +538,15 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xD0 and repne and not rep and not opsize:
+            reg, rm = modrm(True)
+            return finish("addsubps", ("x", reg), rm, 16)
+        if two == 0xD0 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("addsubpd", ("x", reg), rm, 16)
+        if two == 0xF7 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("maskmovdqu", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1417,6 +1426,43 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("addsubps", "addsubpd", "maskmovdqu"):
+            # SSE3 addsubps/addsubpd (F2 0F D0 / 66 0F D0):
+            # even lanes subtract, odd lanes add. SSE2
+            # maskmovdqu (66 0F F7): store each data byte to
+            # DS:RDI where the matching mask byte has its high
+            # bit set; other memory bytes are untouched.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "maskmovdqu":
+                for i in range(16):
+                    if (right >> (8 * i)) & 0x80:
+                        self.memory.write(
+                            self.regs[RDI] + i, 1,
+                            (left >> (8 * i)) & 0xFF)
+            elif op == "addsubps":
+                lanes = []
+                for i in range(4):
+                    a = struct.unpack("<f", struct.pack(
+                        "<I", (left >> (32 * i)) & MASK[4]))[0]
+                    b = struct.unpack("<f", struct.pack(
+                        "<I", (right >> (32 * i)) & MASK[4]))[0]
+                    lanes.append(struct.unpack(
+                        "<I", struct.pack(
+                            "<f", a + b if i % 2 else a - b))[0])
+                self.xmm[row.a[1]] = sum(
+                    lane << (32 * i) for i, lane in enumerate(lanes))
+            else:
+                lanes = []
+                for i in range(2):
+                    a = struct.unpack("<d", struct.pack(
+                        "<Q", (left >> (64 * i)) & MASK[8]))[0]
+                    b = struct.unpack("<d", struct.pack(
+                        "<Q", (right >> (64 * i)) & MASK[8]))[0]
+                    lanes.append(struct.unpack(
+                        "<Q", struct.pack(
+                            "<d", a + b if i % 2 else a - b))[0])
+                self.xmm[row.a[1]] = sum(
+                    lane << (64 * i) for i, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
