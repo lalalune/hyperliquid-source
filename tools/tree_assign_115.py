@@ -152,8 +152,8 @@ class Node:
         # heap buffer, so their dispose is a no-op; heap strings
         # free length + 1 bytes. The builder stores at most 15
         # bytes inline.
-        self.stra_inline = len(stra) <= 15
-        self.strb_inline = len(strb) <= 15
+        self.stra_inline = len(stra.encode()) <= 15
+        self.strb_inline = len(strb.encode()) <= 15
 
     def __repr__(self):
         return "Node(%r)" % (self.label,)
@@ -173,10 +173,10 @@ def _dispose(node, events):
     """Dispose one node's strings, B first then A (binary order)."""
     if not _field(node, "strb_inline"):
         events.append(("dispose", _field(node, "label"), "B",
-                       len(_field(node, "strb")) + 1))
+                       len(_field(node, "strb").encode()) + 1))
     if not _field(node, "stra_inline"):
         events.append(("dispose", _field(node, "label"), "A",
-                       len(_field(node, "stra")) + 1))
+                       len(_field(node, "stra").encode()) + 1))
 
 
 def _build(node, src):
@@ -187,9 +187,9 @@ def _build(node, src):
     strb = _exact_str(_field(src, "strb"), "string B")
     _exact_tag(_field(src, "tag"))
     node.stra = stra
-    node.stra_inline = len(stra) <= 15
+    node.stra_inline = len(stra.encode()) <= 15
     node.strb = strb
-    node.strb_inline = len(strb) <= 15
+    node.strb_inline = len(strb.encode()) <= 15
 
 
 def _pop(pool):
@@ -350,6 +350,10 @@ def assign(dst, src, events):
     src_root = _ptr(src, "root")
     _validate_tree(src_root)
     old_root = _ptr(dst, "root")
+    # The old tree is validated before it is detached, like
+    # the source: a cyclic/malformed old tree refuses with
+    # dst untouched instead of mid-teardown.
+    _validate_tree(old_root)
     old_last = _ptr(dst, "slot20")
     pool = [old_root, None]
     if old_root is None:
