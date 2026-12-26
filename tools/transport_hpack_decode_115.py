@@ -378,6 +378,20 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC8:
+        value = immediate(2) & 0xFFFF
+        level = immediate(1) & 0xFF
+        return finish("enter", None, ("i", value), 8, target=level)
+    if byte == 0xC9:
+        return finish("leave")
+    if byte == 0x9F:
+        return finish("lahf")
+    if byte == 0x9E:
+        return finish("sahf")
+    if byte == 0x9C:
+        return finish("pushf", w=2 if opsize else 8)
+    if byte == 0x9D:
+        return finish("popf", w=2 if opsize else 8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1460,6 +1474,57 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("enter", "leave", "lahf", "sahf"):
+            # enter (C8 imm16 imm8) / leave (C9) frame setup
+            # and teardown, lahf (9F) / sahf (9E) flag byte in
+            # AH, and pushf (9C) / popf (9D) flag image on the
+            # stack. RSP is regs[4], RBP regs[5], RAX regs[0].
+            if op == "enter":
+                level = row.target & 0x1F
+                self.push(self.regs[5])
+                frame = self.regs[4]
+                for i in range(1, level):
+                    self.regs[5] -= 8
+                    self.push(self.memory.read(self.regs[5], 8))
+                if level:
+                    self.push(frame)
+                self.regs[5] = frame
+                self.regs[4] -= row.b[1] & 0xFFFF
+            elif op == "leave":
+                self.regs[4] = self.regs[5]
+                self.regs[5] = self.pop()
+            elif op == "lahf":
+                ah = ((0x80 if self.sf else 0)
+                      | (0x40 if self.zf else 0)
+                      | (0x10 if self.af else 0)
+                      | (0x04 if self.pf else 0) | 0x02
+                      | (0x01 if self.cf else 0))
+                self.regs[0] = (self.regs[0] & ~0xFF00) | ah << 8
+            elif op == "sahf":
+                ah = self.regs[0] >> 8 & 0xFF
+                self.sf = bool(ah & 0x80)
+                self.zf = bool(ah & 0x40)
+                self.af = bool(ah & 0x10)
+                self.pf = bool(ah & 0x04)
+                self.cf = bool(ah & 0x01)
+            elif op == "pushf":
+                image = ((0x01 if self.cf else 0) | 0x02
+                         | (0x04 if self.pf else 0)
+                         | (0x10 if self.af else 0)
+                         | (0x40 if self.zf else 0)
+                         | (0x80 if self.sf else 0)
+                         | (0x800 if self.of else 0))
+                self.regs[4] -= row.width
+                self.memory.write(self.regs[4], row.width, image)
+            else:  # popf
+                image = self.memory.read(self.regs[4], row.width)
+                self.regs[4] += row.width
+                self.cf = bool(image & 0x01)
+                self.pf = bool(image & 0x04)
+                self.af = bool(image & 0x10)
+                self.zf = bool(image & 0x40)
+                self.sf = bool(image & 0x80)
+                self.of = bool(image & 0x800)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
