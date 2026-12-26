@@ -87,7 +87,7 @@ class Pairs:
             s, t = self.jumps(x, fx), self.jumps(y, fy)
             m = min(len(s), len(t))
             if m > 2:
-                return [] if s[:m] == t[:m] else [(path, "jump table", x, y)]
+                return [] if s == t else [(path, "jump table", x, y)]
         if a == ".rodata" or depth > 3:
             return [] if nd.show(x) == nd.show(y) else [(path, "text or constant", x, y)]
         if nd.loc(x) or nd.loc(y):
