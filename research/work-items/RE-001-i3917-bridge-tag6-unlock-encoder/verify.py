@@ -121,7 +121,18 @@ def register(rec):
     index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['base fdafa33a4', '$ sha256sum artifacts/node/115/hl-node', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node', '$ rustc +1.95.0 --version; cargo +1.95.0 --version; c++filt --version | head -1', 'rustc 1.95.0 (59807616e 2026-04-14)', 'cargo 1.95.0 (f2d3ce0bd 2026-03-21)', 'GNU c++filt (GNU Binutils for Ubuntu) 2.42', '$ grep 0x44ea040 work/index/node-115-fde.tsv', '0x44ea040\t0x44ea7f4\t1972\t.text\t0x12a8a08\t0x103d604\t0x33ce18\t82208', '$ python3 -B research/work-items/RE-001-i3917-bridge-tag6-unlock-encoder/verify.py --write --register', '{', ' "harness": {', '  "object": "proto_bridge_abi.e4067cc9b6a49a5-cgu.1.rcgu.o",', '  "section": "_RNvXsV_NtNtCs9lCqUccy1Ol_11ethers_core3abi5codecTNtNtCslNYArtu3iFV_5alloc6string6StringNtCshhhPkEVArrF_15primitive_types4U256INtNtBP_3vec3VecNtB1p_4H160EB1Z_IB20_B1n_EyENtB5_9AbiEncode6encodeCs1dRn5O0Dj8v_16proto_bridge_abi",', '  "bytes": 1972,', '  "unlinked_sha256": "198fade5c99ccbb74c9f196c541b98c98d813f178ee5f30128b9586da0a4f9ed",', '  "relocation_fields": 32,', '  "relocation_bytes": 128,', '  "non_relocation_differences": 0,', '  "difference_span": null,', '  "placed_sha256": "e0d9ef62131b96d989304aaf4122df22bb4c88e8947996f9061275007a7ee321",', '  "placed_equal_bytes": 1972,', '  "shift8_rejected": 32,', '  "merged_drop_rejected": true', ' },', ' "harness_min": {', '  "object": "proto_bridge_tag6.912ce7f1705c2219-cgu.0.rcgu.o",', '  "section": "_RNvXsV_NtNtCs9lCqUccy1Ol_11ethers_core3abi5codecTNtNtCslNYArtu3iFV_5alloc6string6StringNtCshhhPkEVArrF_15primitive_types4U256INtNtBP_3vec3VecNtB1p_4H160EB1Z_IB20_B1n_EyENtB5_9AbiEncode6encodeCscsLrTV8FSAL_17proto_bridge_tag6",', '  "bytes": 1972,', '  "unlinked_sha256": "55e1adb4739f8cea8fd0a563073a0d9dfe07189131092342b9fd749e3479df2a",', '  "relocation_fields": 32,', '  "relocation_bytes": 128,', '  "non_relocation_differences": 190,', '  "difference_span": [', '   "0x4c6",', '   "0x596"', '  ]', ' }', '}', 'VERIFY_PASS', 'exit 0', '$ python3 -B research/work-items/RE-001-i3917-bridge-tag6-unlock-encoder/verify.py', 'VERIFY_PASS']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--register', action='store_true')
