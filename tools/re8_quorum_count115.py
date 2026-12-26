@@ -542,6 +542,15 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xDE and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmaxub", ("x", reg), rm, 16)
+        if two == 0xDA and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pminub", ("x", reg), rm, 16)
+        if two == 0xEE and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmaxsw", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1481,6 +1490,24 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmaxub", "pminub", "pmaxsw"):
+            # SSE2 packed min/max (66 0F DE pmaxub, DA pminub,
+            # EE pmaxsw): unsigned byte maximum/minimum and
+            # signed word maximum, lane by lane.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "pmaxsw":
+                def _sw(value, i):
+                    lane = (value >> (16 * i)) & 0xFFFF
+                    return lane - (1 << 16) if lane & 0x8000 else lane
+                self.xmm[row.a[1]] = sum(
+                    (max(_sw(left, i), _sw(right, i)) & 0xFFFF)
+                    << (16 * i) for i in range(8))
+            else:
+                pick = max if op == "pmaxub" else min
+                self.xmm[row.a[1]] = sum(
+                    pick((left >> (8 * i)) & 0xFF,
+                         (right >> (8 * i)) & 0xFF) << (8 * i)
+                    for i in range(16))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
