@@ -39,6 +39,7 @@ class WholeMatchCall(unittest.TestCase):
     def test_manifest(self):
         rows = (PKT / "MANIFEST.sha256").read_text().split("\n")
         rows = [r.split(None, 1) for r in rows if r.strip()]
+        self.assertEqual({rel for _, rel in rows}, {'README.md', 'replay.py', 'scenarios.py', 'verify.py', 'records.json', 'replay.log', '../../../src/exchange/tests/data/whole_call_115.tsv', '../../../src/exchange/tests/whole_call_115.rs', '../../../tests/test_whole_match_call_115.py'})
         for digest, rel in rows:
             path = (PKT / rel).resolve()
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, rel)
