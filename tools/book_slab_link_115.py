@@ -374,6 +374,46 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x08:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpsignb", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x09:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpsignw", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x0a:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpsignd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x04:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmaddubsw", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x0b:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmulhrsw", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1489,6 +1529,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpsignb", "vpsignw", "vpsignd", "vpmaddubsw", "vpmulhrsw"):
+            # SSSE3 sign/multiply, 128-bit (VEX.66.0F38 08/09/0A
+            # vpsignb/w/d, 04 vpmaddubsw, 0B vpmulhrsw): psign
+            # applies the sign of each source lane to the vvvv
+            # lane (zero source gives zero); pmaddubsw sums
+            # unsigned-by-signed byte products pairwise with
+            # signed-16 saturation; pmulhrsw is the rounding
+            # high multiply (((a*b)>>14)+1)>>1 saturated (SDM).
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            def signed(part, bits):
+                return part - (1 << bits) if part >> (bits - 1) else part
+            value = 0
+            if op.startswith("vpsign"):
+                size = {"vpsignb": 1, "vpsignw": 2, "vpsignd": 4}[op]
+                for at in range(0, 128, 8 * size):
+                    a = (first >> at) & MASK[size]
+                    b = signed((second >> at) & MASK[size], 8 * size)
+                    part = a if b > 0 else (-a) & MASK[size] if b < 0 else 0
+                    value |= part << at
+            elif op == "vpmaddubsw":
+                for lane in range(8):
+                    total = 0
+                    for i in (2 * lane, 2 * lane + 1):
+                        total += ((first >> (8 * i)) & 0xFF) * signed(
+                            (second >> (8 * i)) & 0xFF, 8)
+                    total = max(-32768, min(32767, total))
+                    value |= (total & 0xFFFF) << (16 * lane)
+            else:  # vpmulhrsw
+                for lane in range(8):
+                    a = signed((first >> (16 * lane)) & 0xFFFF, 16)
+                    b = signed((second >> (16 * lane)) & 0xFFFF, 16)
+                    part = (((a * b) >> 14) + 1) >> 1
+                    part = max(-32768, min(32767, part))
+                    value |= (part & 0xFFFF) << (16 * lane)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
