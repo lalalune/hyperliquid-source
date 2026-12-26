@@ -405,8 +405,9 @@ def relocation_at(data, secs, slot):
     if len(found_sections) != 1:
         raise ValueError('missing or ambiguous relocation section')
     sec = found_sections[0]
-    if sec['type'] != 4 or sec['size'] % 24:
-        raise ValueError('invalid relocation section')
+    if sec['type'] != 4 or sec['size'] % 24 or sec['offset'] < 0 \
+            or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('invalid relocation section: truncated')
     found = []
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
         address, info, addend = struct.unpack_from('<QQq', data, off)
