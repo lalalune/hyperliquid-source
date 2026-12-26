@@ -535,6 +535,18 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x7C and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            return finish("haddps", ("x", reg), rm, 16)
+        if two == 0x7C and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("haddpd", ("x", reg), rm, 16)
+        if two == 0x7D and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            return finish("hsubps", ("x", reg), rm, 16)
+        if two == 0x7D and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("hsubpd", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1462,6 +1474,40 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("haddps", "haddpd", "hsubps", "hsubpd"):
+            # Horizontal add/subtract (66/F2 0F 7C haddpd/ps,
+            # 66/F2 0F 7D hsubpd/ps): the low half of the result
+            # combines adjacent lanes of the destination, the
+            # high half combines adjacent lanes of the source.
+            def _f32(bits):
+                return struct.unpack("<f", struct.pack("<I", bits))[0]
+            def _to32(value):
+                try:
+                    return struct.unpack("<I", struct.pack(
+                        "<f", value))[0]
+                except OverflowError:
+                    return 0xFF800000 if value < 0 else 0x7F800000
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op in ("haddpd", "hsubpd"):
+                sign = 1 if op == "haddpd" else -1
+                low = to_float(left & MASK[8]) + sign * to_float(
+                    left >> 64)
+                high = to_float(right & MASK[8]) + sign * to_float(
+                    right >> 64)
+                self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
+            else:
+                sign = 1 if op == "haddps" else -1
+                lanes = []
+                for value in (left, right):
+                    lanes.append(_to32(
+                        _f32(value & MASK[4])
+                        + sign * _f32(value >> 32 & MASK[4])))
+                    lanes.append(_to32(
+                        _f32(value >> 64 & MASK[4])
+                        + sign * _f32(value >> 96 & MASK[4])))
+                self.xmm[row.a[1]] = sum(
+                    lane << (32 * index)
+                    for index, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
