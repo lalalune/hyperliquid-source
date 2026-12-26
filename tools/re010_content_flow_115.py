@@ -1657,7 +1657,7 @@ def generate(out_dir, data=None, rows_every=None):
     for kind, name, ok in controls:
         tsv['mutants'].append('%s\t%s\t%d' % (kind, name, int(ok)))
     for name, rows in tsv.items():
-        (out / f'{name}.tsv').write_text('\n'.join(rows) + '\n')
+        (out / f'{name}.tsv').write_text('\n'.join(rows) + '\n', encoding="utf-8", newline="\n")
     cov = {kind: (sum(1 for i in fn.insns if i.va in hit), len(fn.insns))
            for kind, fn in list(anchor.items()) + [('prim', prim)]}
     summary = {'sha256': SHA256, 'cases': total, 'mismatches': mismatches, 'negative_controls': len(controls),
@@ -1665,10 +1665,10 @@ def generate(out_dir, data=None, rows_every=None):
                'outcomes': dict(sorted(outcomes.items())),
                'instructions_covered': {k: f'{a}/{b}' for k, (a, b) in cov.items()},
                'case_rows': len(tsv['cases']) - 1}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     measure = {'cases': total, 'negative_controls': len(controls),
                'negative_detected': summary['negative_detected'], 'mismatches': mismatches}
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
+    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     return summary
 
 
