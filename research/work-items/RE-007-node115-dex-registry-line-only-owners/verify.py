@@ -54,7 +54,8 @@ def calls(function, callee):
 
 def main():
     rows = list(csv.DictReader((HERE / "table.tsv").open(), delimiter="\t"))
-    travelling = (ROOT / "research/work-items/RE-001-node115-ownership-rules/travelling-lines.tsv").read_text()
+    with (ROOT / "research/work-items/RE-001-node115-ownership-rules/travelling-lines.tsv").open() as f:
+        travelling = {(r["file"], r["line"]) for r in csv.DictReader(f, delimiter="\t")}
     sites = refused = 0
     for row in rows:
         a = int(row["address"], 16)
@@ -72,7 +73,7 @@ def main():
         need(seen == lines, ("line without a site", row["address"]))
         for x in lines:
             path, number, _ = x.rsplit(":", 2)
-            need(any(path in y and number in y.replace(":", "\t").split("\t") for y in travelling.splitlines()), ("not a travelling line", x))
+            need((path, number) in travelling, ("not a travelling line", x))
     decided = {int(r["address"], 16) for r in rows if r["decision"] == "orderbook" and r["rule"].startswith("R4")}
     need(decided == set(LOOPS), ("decided rows", decided))
     for a in decided:
