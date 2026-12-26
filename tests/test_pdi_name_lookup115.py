@@ -113,7 +113,7 @@ class PdiNameLookupTests(unittest.TestCase):
 
     def test_manifest(self):
         manifest = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
-        self.assertTrue(manifest)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()}, {'README.md', 'call-sites.tsv', 'constants.tsv', 'controls.tsv', 'evidence.json', 'function-rows.tsv', 'measure.json', 'metadata-vectors.tsv', 'metadata_vectors.py', 'outcomes.tsv', 'sweep-outcomes.tsv'})
         for line in manifest:
             digest, name = line.split('  ', 1)
             payload = (PACKET / name).read_bytes()
