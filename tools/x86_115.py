@@ -615,7 +615,8 @@ def decode(read, va):
                   (0x67, True): "packuswb", (0x63, True): "packsswb", (0x6B, True): "packssdw", (0x61, True): "punpcklwd",
                   (0x68, True): "punpckhbw", (0x69, True): "punpckhwd", (0x6A, True): "punpckhdq",
                   (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd",
-                  (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq"}
+                  (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq",
+                  (0xD5, True): "pmullw", (0xE5, True): "pmulhw", (0xE4, True): "pmulhuw"}
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1791,6 +1792,21 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pmullw", "pmulhw", "pmulhuw"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = 0
+            for shift in range(0, 128, 16):
+                one, two = (left >> shift) & MASK[2], (right >> shift) & MASK[2]
+                if op == "pmullw":
+                    lane = (one * two) & MASK[2]
+                elif op == "pmulhw":
+                    one = one - (1 << 16) if one & SIGN[2] else one
+                    two = two - (1 << 16) if two & SIGN[2] else two
+                    lane = (one * two >> 16) & MASK[2]
+                else:
+                    lane = (one * two >> 16) & MASK[2]
+                value |= lane << shift
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
