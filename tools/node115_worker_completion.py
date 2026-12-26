@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Node115 permanent-worker completion and notification: static evidence only."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import bisect
 import hashlib
@@ -237,14 +244,14 @@ def extract(image, expected=None):
     sites = {i.address: i for insns in decoded.values() for i in insns}
     anchors = []
     for name, row in expected['anchors'].items():
-        va, raw = int(row['va'], 16), bytes.fromhex(row['hex'])
+        va, raw = int(row['va'], 16), strict_fromhex(row['hex'])
         require(va in sites and bytes(sites[va].bytes) == raw, 'semantic instruction changed: ' + name)
         anchors.append({'name': name, **row})
     for row in bodies:
         require(row['sha256'] == expected['body_sha256'][row['name']], 'complete-body hash changed: ' + row['name'])
     constants = []
     for va, raw in expected['constants'].items():
-        base, size = int(va, 16), len(bytes.fromhex(raw))
+        base, size = int(va, 16), len(strict_fromhex(raw))
         require(image.read(base, size).hex() == raw, 'constant changed')
         require(not any(slot < base + size and base < slot + 8 for slot in image.relocations), 'constant relocation changed')
         constants.append({'va': va, 'hex': raw})
@@ -403,7 +410,7 @@ def native_bytes(text, start, end, llvm=False):
     for line in text.splitlines():
         m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
         if m and start <= int(m[1], 16) < end:
-            raw = bytes.fromhex(m[2])
+            raw = strict_fromhex(m[2])
             rows.append((int(m[1], 16), raw))
     cursor = start
     for va, raw in rows:
@@ -452,7 +459,7 @@ def export(binary, output):
                 if stderr:
                     (output / f'{name}.{label}.stderr').write_bytes(stderr)
                 rows = native_bytes(stdout.decode(), start, end, llvm=(label == 'llvm'))
-                expected = [(int(i['va'], 16), bytes.fromhex(i['bytes'])) for i in report['instructions'][name]]
+                expected = [(int(i['va'], 16), strict_fromhex(i['bytes'])) for i in report['instructions'][name]]
                 require(rows == expected, f'{label} {name} instruction boundaries/bytes disagree')
                 exports[f'{name}.{label}.txt'] = stdout
                 commands.append({'provider': label, 'name': name,
