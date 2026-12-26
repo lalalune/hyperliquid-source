@@ -1,3 +1,15 @@
+
+EXPECTED_EXCERPTS_OBJDUMP_EXACT = ['4d4b604: e8 87 6c b4 ff    call 4892290', '4d4b609: 48 89 d8           mov %rbx,%rax', '4d4b611: c3                 ret', '4d4b684: e8 07 6c b4 ff    call 4892290', '4d4b689: 48 89 d8           mov %rbx,%rax', '4d4b691: c3                 ret', '4d4b708: e8 83 6b b4 ff    call 4892290', '4d4b70d: 48 c7 03 01 00 00 00 movq $1,(%rbx)', '4d4b71c: c3                 ret', '4d4b788: e8 03 6b b4 ff    call 4892290', '4d4b78d: 48 c7 03 01 00 00 00 movq $1,(%rbx)', '4d4b79c: c3                 ret']
+
+def excerpts_objdump_exact_mismatch(value):
+    return None if list(value) == EXPECTED_EXCERPTS_OBJDUMP_EXACT else 'excerpts.objdump.txt'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if excerpts_objdump_exact_mismatch((_packet / 'excerpts.objdump.txt').read_text().splitlines()):
+        raise SystemExit('excerpts.objdump.txt exact mismatch')
+
+_exact_packet_check()
 #!/usr/bin/env python3
 import hashlib,json
 from pathlib import Path
