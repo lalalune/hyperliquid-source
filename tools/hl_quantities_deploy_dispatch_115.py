@@ -564,6 +564,27 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 7 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("clflush", rm, w=1)
+        if two == 0xAE and opsize and not rep and not repne and (window[pos] >> 3) & 7 == 7 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("clflushopt", rm, w=1)
+        if two == 0xAE and opsize and not rep and not repne and (window[pos] >> 3) & 7 == 6 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("clwb", rm, w=1)
+        if two == 0x0D and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 1 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("prefetchw", rm, w=1)
+        if two == 0x38 and window[pos] in (0xF0, 0xF1) and not rep and not repne:
+            load = window[pos] == 0xF0
+            pos += 1
+            reg, rm = modrm()
+            if rm[0] == "r":
+                raise EvidenceError("movbe register operand at %#x" % va)
+            if load:
+                return finish("movbe", ("r", reg), rm, width)
+            return finish("movbe", rm, ("r", reg), width)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1445,6 +1466,24 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("clflush", "clflushopt", "clwb", "prefetchw", "movbe"):
+            # Cache maintenance (clflush 0F AE /7, clflushopt
+            # 66 0F AE /7, clwb 66 0F AE /6, prefetchw 0F 0D /1)
+            # touches no interpreter state in this model (no cache
+            # is modelled and the address is not dereferenced), so
+            # execution is a no-op. movbe (0F38 F0/F1) loads or
+            # stores with the bytes reversed (big-endian).
+            width = row.width
+            if op == "movbe":
+                if row.a[0] == "r":
+                    value = self.get(row.b, width)
+                    self.put(row.a, width, int.from_bytes(
+                        value.to_bytes(width, "little"), "big"))
+                else:
+                    value = self.get(row.b, width)
+                    self.put(row.a, width, int.from_bytes(
+                        value.to_bytes(width, "little"), "big"))
+            pass
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
