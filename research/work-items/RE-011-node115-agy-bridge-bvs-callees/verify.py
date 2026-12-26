@@ -268,12 +268,38 @@ def verify_unwind(obj: Path, sym: str, va: int, root: Path) -> dict:
     }
 
 
+def check_record_metadata(rec_data: dict, rebuilt_all: bytes, placed_all: bytes) -> None:
+    """Pin records.json metadata that verify_static() otherwise trusts.
+
+    Offsets, total_bytes/total_relocations and the per-field unwind verdicts
+    were never cross-checked: tampering any of them (e.g. unwind cfa != equal,
+    a shifted offset, inflated totals) still passed --check as long as the
+    body hashes matched.
+    """
+    records = rec_data["records"]
+    check(len(records) == len(TARGETS), f"expected {len(TARGETS)} records")
+    offset = 0
+    for rec, tgt in zip(records, TARGETS):
+        check(rec["offset"] == offset, f"offset {rec['offset']} != contiguous offset {offset} for {rec['id']}")
+        check(rec["length"] == tgt["size"], f"length mismatch {rec['id']}")
+        offset += tgt["size"]
+        unwind = rec["unwind"]
+        for field in ("result", "range", "cfa", "cie", "personality", "lsda", "types"):
+            check(unwind.get(field) == "equal", f"unwind {field} != equal for {rec['id']}: {unwind.get(field)}")
+        for rel in rec["relocations"]:
+            check(rel["addend"] == -4, f"relocation addend {rel['addend']} != -4 in {rec['id']}")
+    check(offset == rec_data["total_bytes"] == len(rebuilt_all) == len(placed_all),
+          "total_bytes / rebuilt.bin / placed.bin lengths disagree")
+    check(rec_data["total_relocations"] == sum(len(r["relocations"]) for r in records),
+          "total_relocations disagrees with records")
+
+
 def verify_static(root: Path, rec_data: dict, rebuilt_all: bytes, placed_all: bytes, raw: bytes, tsec: dict) -> tuple[int, int]:
     check(rec_data["target_sha256"] == TARGET_SHA256, "records target_sha256 mismatch")
     check(rec_data["rebuilt_sha256"] == sha256_bytes(rebuilt_all), "rebuilt_sha256 mismatch")
     check(rec_data["placed_sha256"] == sha256_bytes(placed_all), "placed_sha256 mismatch")
+    check_record_metadata(rec_data, rebuilt_all, placed_all)
     records = rec_data["records"]
-    check(len(records) == len(TARGETS), f"expected {len(TARGETS)} records")
     total_bytes = 0
     total_relocs = 0
     for rec, tgt in zip(records, TARGETS):
