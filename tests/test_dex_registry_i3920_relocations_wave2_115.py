@@ -49,7 +49,7 @@ class DexRegistryI3920RelocationsWave2Test(unittest.TestCase):
     def test_manifest_sha256_integrity(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        self.assertEqual(len(lines), 7)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip("*") for ln in lines}, {'README.md', 'comparison.json', 'inputs.json', 'offline.log', 'placed.bin', 'rebuild.py', 'rejected.bin'})
         for line in lines:
             want, rel = line.split("  ", 1)
             actual = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
