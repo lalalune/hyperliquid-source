@@ -36,11 +36,7 @@ def sources(raw=5, linked=4, keep=50, inline=True, optional=True):
 #[inline(never)]
 fn step<'a,D>(items: &mut Iter<'a,u64,D>) -> Option<(&'a u64,&'a D)> { items.next_back() }
 impl<D> History<D> {""")
-    hist = replace(hist, "impl<'a, K, V> DoubleEndedIterator", """#[inline(never)]
-fn back<'a,K,V>(tree:&mut std::collections::btree_map::Iter<'a,K,V>)->Option<(&'a K,&'a V)> { tree.next_back() }
-impl<'a, K, V> DoubleEndedIterator""")
     hist = replace(hist, "    fn next_back(", "    #[inline(always)]\n    fn next_back(")
-    hist = replace(hist, "Self::Large(rows) => rows.next_back(),", "Self::Large(rows) => back(rows),")
     steps = ["let mut it = self.0.iter();"]
     for i in range(keep):
         if i < min(raw, linked):
@@ -77,7 +73,7 @@ def objects(out, **variant):
     subprocess.run([*flags, "--crate-type=rlib", "--crate-name=up", "-Ccodegen-units=16",
                     "-o", lib, SELECTOR / "up.rs"], cwd=ROOT, check=True)
     subprocess.run([*flags, "--extern", f"up={lib}", "--crate-type=staticlib", "--crate-name=end_root",
-                    "-Ccodegen-units=16", "-Cllvm-args=-import-instr-limit=60", "-Clto=thin",
+                    "-Ccodegen-units=16", "-Cllvm-args=-import-instr-limit=60", "-Cllvm-args=-inline-threshold=200", "-Clto=thin",
                     "-Crelocation-model=pie", "-Csave-temps", "--out-dir", out, out / "end_root.rs"],
                    cwd=ROOT, check=True)
     return sorted(out.glob("end_root.end_root*.rcgu.o"))
@@ -92,7 +88,7 @@ def extract(paths):
         symbols = obj.get_section_by_name(".symtab")
         for sym in symbols.iter_symbols():
             name = sym.name
-            if not sym["st_size"] or not any(k in name for k in ("8selector17h", "6engine4step17h", "6l1iter4back17h", "option..Option$LT$end_root..Payload")):
+            if not sym["st_size"] or not any(k in name for k in ("8selector17h", "6engine4step17h", "option..Option$LT$end_root..Payload")):
                 continue
             sec = obj.get_section(sym["st_shndx"])
             body = sec.data()

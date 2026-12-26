@@ -40,9 +40,13 @@ history. An absent item skips that history's split.
 | Linked, engine +0x3e0 | 0x2666cd0 | 0x2d26bfd to 0x2d26efa | 0x2d2701c | +0x154e to +0x183b | 46 |
 
 Each compiler helper matches 70 of 74 bytes before resolving its one
-conditional branch. The verifier checks the intermediate jump thunk,
-binds the branch to the previously identified tree iterator 0x239a3d0
-and compares all 74 bytes independently at both addresses. These helpers
+conditional branch. The five raw calls and their helper branch refer
+directly to one BTreeMap iterator specialization. The four linked
+calls and their helper branch refer directly to a second one. The
+verifier rejects crossed symbols before placing either branch at
+the shared node destination 0x239a3d0. Both placed helpers match
+all 74 bytes. This checks the edges only. The tree implementations
+in this build span 709 bytes each versus 693 in the node. These helpers
 already have evidence. They are not registered again.
 
 ## Cleanup comparison
@@ -87,8 +91,9 @@ the selector.
 repository L1Map in scratch. It retains the layout assertions, including
 the output payload size 0x80, state pointer at +0x450 and two map offsets.
 It specializes the 50th-item search into explicit Rust steps and requests
-inlining for record, insert, entry and the first reverse steps. A
-non-inlined tree boundary keeps the tree iterator out of the selector.
+inlining for record, insert, entry and the first reverse steps. The
+tree arm uses rows.next_back() directly. LLVM's inlining threshold
+keeps the tree iterator out of the selector without a Rust wrapper.
 The outlined control leaves the map insert and entry at their original settings.
 Two further controls select 49 items or swap the inline counts. Both
 fail the expected call-order check.
@@ -98,7 +103,7 @@ fail the expected call-order check.
 bodies and fields. Only numeric ThinLTO suffixes on anonymous constants
 are removed from labels. No instruction bytes are changed. The
 [comparison](records.json) uses target VAs and compiler section offsets.
-[controls.json](controls.json) records the three alternate builds.
+[controls.json](controls.json) records the four alternate builds.
 
 The selector has 91 six-byte conditional exits at the iterator calls.
 The probe has 81 six-byte and ten two-byte exits. The 40-byte difference
@@ -120,7 +125,8 @@ python3 -B tools/run_tests.py tests --only tests/test_abci_catchup_selector_115.
 ```
 
 Direct rustc builds use edition 2024, optimization level 3, overflow
-checks, 16 codegen units, ThinLTO, PIE and an import limit of 60.
+checks, 16 codegen units, ThinLTO, PIE, an import limit of 60
+and an inlining threshold of 200.
 No Cargo resolution or network access is needed. The rebuild compares
 two clean compiler outputs, then checks all four controls. Neither
 the captured ELF nor any compiler output is executed.

@@ -80,6 +80,18 @@ class CatchupSelector(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "iterator"):
                     v.helper_checks(self.target, bad, self.saved["compiler"])
 
+    def test_crossed_tree_specializations(self):
+        groups = self.saved["compiler"]["iterators"]
+        helpers = [g["destination"] for g in groups]
+        for name, other in (helpers, helpers[::-1]):
+            body, fields = self.functions[name]
+            crossed = copy.deepcopy(fields)
+            crossed[0][3] = self.functions[other][1][0][3]
+            bad = dict(self.functions)
+            bad[name] = body, crossed
+            with self.assertRaisesRegex(ValueError, "iterator specialization"):
+                v.helper_checks(self.target, bad, self.saved["compiler"])
+
     def test_compiler_controls(self):
         controls = json.loads((PACKET / "controls.json").read_bytes())
         self.assertEqual(len(controls["outlined"]["separate_map_inserts"]), 2)

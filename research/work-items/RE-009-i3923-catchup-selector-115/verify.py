@@ -21,7 +21,7 @@ TREE = 0x239A3D0
 NATIVE = {0x2BB37C0: "raw", 0x22ED1F0: "save", 0x452AAB0: "link", 0x2C7D760: "visor",
           TREE: "back", STEPS[0]: "step", STEPS[1]: "step", 0x2DD1B80: "split", 0x2DD0B50: "split"}
 COMPILED = {"3raw17h": "raw", "4save17h": "save", "11link_digest17h": "link",
-            "5visor17h": "visor", "6l1iter4back17h": "back", "6engine4step17h": "step",
+            "5visor17h": "visor", "btree..map..Iter": "back", "6engine4step17h": "step",
             "9split_off17h": "split"}
 ORDER = ["raw", *(["back"] * 5), *(["step"] * 45), "split", "save", "link", "visor",
          *(["back"] * 4), *(["step"] * 46), "split"]
@@ -122,15 +122,17 @@ def validate(report, native):
 
 def helper_checks(target, functions, compiled):
     results = []
-    for group, start in zip(compiled["iterators"], STEPS, strict=True):
+    trees = [r for r in compiled["selected"] if r["role"] == "back"]
+    require([r["count"] for r in trees] == [5, 4] and trees[0]["destination"] != trees[1]["destination"],
+            "iterator specializations")
+    for group, start, tree in zip(compiled["iterators"], STEPS, trees, strict=True):
         body, fields = functions[group["destination"]]
         require(len(body) == target.fdes[start]["end"] - start == 74, "iterator extent")
-        require(len(fields) == 1 and fields[0][:3] == [5, 4, -4] and "6l1iter4back17h" in fields[0][3],
+        require(len(fields) == 1 and fields[0][:3] == [5, 4, -4] and "btree..map..Iter" in fields[0][3],
                 "iterator edge")
         require(body[5:9] == bytes(4), "iterator placeholder")
-        other, refs = functions[fields[0][3]]
-        require(other == b"\xe9" + bytes(4) and len(refs) == 1 and refs[0][:3] == [1, 4, -4]
-                and "9next_back17h" in refs[0][3], "tree boundary")
+        require(fields[0][3] == tree["destination"] and "9next_back17h" in fields[0][3],
+                "iterator specialization")
         placed = body[:5] + struct.pack("<i", TREE - start - 9) + body[9:]
         require(placed == target.body(start, 74), "iterator bytes")
         results.append(dict(start=start, body_sha256=sha(body), placed_sha256=sha(placed)))
