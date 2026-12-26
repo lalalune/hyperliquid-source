@@ -343,6 +343,57 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] in (0x90, 0x91, 0x92, 0x93):
+        # AVX2 gathers (VEX.128.66.0F38 90-93 /r): dest in the
+        # ModRM reg field (VEX.R), mask in VEX.vvvv (carried in
+        # cc), and a VSIB memory operand: the SIB index field is
+        # a vector register (VEX.X), the SIB base a GPR (VEX.B).
+        # Opcode bit 0 selects qword indices (91/93) over dword
+        # indices (90/92); VEX.W selects qword data over dword
+        # data.  The operand is stored as ("m", base, index,
+        # scale, disp, False) with index naming the vector
+        # register, not a GPR, so address() must not be used on
+        # it.  Register form and a non-SIB r/m are #UD, as is any
+        # overlap of dest, mask and index registers.
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_w = window[pos + 1] >> 7
+        op = {(0x90, 0): "vpgatherdd", (0x90, 1): "vpgatherdq",
+              (0x91, 0): "vpgatherqd", (0x91, 1): "vpgatherqq",
+              (0x92, 0): "vgatherdps", (0x92, 1): "vgatherdpd",
+              (0x93, 0): "vgatherqps",
+              (0x93, 1): "vgatherqpd"}[(window[pos + 2], vex_w)]
+        vex_r = 8 if not window[pos] & 0x80 else 0
+        vex_x = 8 if not window[pos] & 0x40 else 0
+        vex_b = 8 if not window[pos] & 0x20 else 0
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod == 3 or rm != 4:
+            raise EvidenceError("gather VSIB operand at %#x" % va)
+        sib = window[pos]
+        pos += 1
+        scale = 1 << (sib >> 6)
+        index = ((sib >> 3) & 7) | vex_x
+        base = (sib & 7) | vex_b
+        if sib & 7 == 5 and mod == 0:
+            base = None
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        elif mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0]
+            pos += 1
+        elif mod == 2:
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        else:
+            disp = 0
+        dest = reg | vex_r
+        if len({dest, index, vex_v}) != 3:
+            raise EvidenceError("gather register overlap at %#x" % va)
+        return finish(op, ("x", dest),
+                      ("m", base, index, scale, disp, False), 16,
+                      cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1481,6 +1532,54 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vgatherdps", "vgatherdpd", "vgatherqps", "vgatherqpd", "vpgatherdd", "vpgatherdq", "vpgatherqd", "vpgatherqq"):
+            # AVX2 gathers, 128-bit (VEX.128.66.0F38 90
+            # vpgatherdd/dq, 91 vpgatherqd/qq, 92
+            # vgatherdps/dpd, 93 vgatherqps/qpd; VEX.W picks
+            # qword data, opcode bit 0 qword indices): each
+            # lane whose mask element (VEX.vvvv, row.cc, element
+            # size = data size) has its top bit set loads the
+            # data element at base + sign-extended index *
+            # scale + disp; lanes with a clear mask top bit
+            # keep the old destination element.  The qword-index
+            # dword-data forms (vpgatherqd/vgatherqps) gather
+            # only the low two dwords and zero the upper half of
+            # the destination.  The whole mask register is
+            # zeroed afterwards.  row.b is the VSIB operand
+            # ("m", base GPR or None, index vector register,
+            # scale, disp, False); it is not a GPR-indexed
+            # operand, so address() does not apply.
+            _, base, index_reg, scale, disp, _ = row.b
+            index_vec = self.xmm[index_reg]
+            mask_vec = self.xmm[row.cc]
+            data_size = 8 if op in ("vpgatherdq", "vpgatherqq",
+                                    "vgatherdpd",
+                                    "vgatherqpd") else 4
+            index_size = 8 if op in ("vpgatherqd", "vpgatherqq",
+                                     "vgatherqps",
+                                     "vgatherqpd") else 4
+            lanes = 2 if 8 in (data_size, index_size) else 4
+            value = self.xmm[row.a[1]]
+            if lanes * data_size < 16:
+                value &= MASK[8]
+            base_addr = disp + (self.regs[base]
+                                if base is not None else 0)
+            for lane in range(lanes):
+                mask_elem = (mask_vec >> (8 * data_size * lane)
+                             & MASK[data_size])
+                if not mask_elem >> (8 * data_size - 1):
+                    continue
+                index = (index_vec >> (8 * index_size * lane)
+                         & MASK[index_size])
+                if index & SIGN[index_size]:
+                    index -= 1 << (8 * index_size)
+                addr = (base_addr + index * scale) & MASK[8]
+                loaded = self.memory.read(addr, data_size)
+                shift = 8 * data_size * lane
+                value = (value & ~(MASK[data_size] << shift)
+                         | loaded << shift)
+            self.xmm[row.a[1]] = value
+            self.xmm[row.cc] = 0
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
