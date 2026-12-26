@@ -16,6 +16,52 @@ compares the final bytes of every modelled region, the return byte, the stub eve
 case with one pure-Python reconstruction.  Negative controls show that wrong reconstructions and corrupted code
 bytes are detected.  The binary is never executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -496,7 +542,7 @@ def sd_model(c, sim, k, mut=frozenset()):
         if base_cost >> 64:
             raise Panic("ovf", msg["sum"])
         spec, gas0 = gI(0x1a9, 1), gI(0x188, 8)
-        below = int(gas0 < base_cost)
+        below = strict_int(gas0 < base_cost)
         ev.append(("load", tgt.hex(), below, 0x270, 0x398))
         status = c["load_status"]
         if status == 2:
@@ -506,7 +552,7 @@ def sd_model(c, sim, k, mut=frozenset()):
         hf = gH(0x396, 1)
         fl8c = a[0x8c]
         if hf <= (2 if "fork_le3" not in mut else 3):
-            empty = int(bool(fl8c & 8) and not fl8c & 4)
+            empty = strict_int(bool(fl8c & 8) and not fl8c & 4)
         else:
             if a[0x48:0x58] == k["h_lo"] and a[0x58:0x68] == k["h_hi"]:
                 hash_ok = True
@@ -517,7 +563,7 @@ def sd_model(c, sim, k, mut=frozenset()):
             elif a[0x28:0x48] != bytes(32):
                 empty = 0
             else:
-                empty = int(u(a, 0x68, 8) == 0) if "nonce_ignored" not in mut else 1
+                empty = strict_int(u(a, 0x68, 8) == 0) if "nonce_ignored" not in mut else 1
         same = tgt == me
         r9 = 0
         if not same:
@@ -585,7 +631,7 @@ def sd_model(c, sim, k, mut=frozenset()):
                      (0x16, bytes(frame[0x60:0x70])), (0x26, bytes(frame[0x70:0x74])), (0x2a, bytes(frame[0xba:0xca])),
                      (0x3a, bytes(frame[0xca:0xda])), (0x48, bytes(frame[0xd8:0xe0]))]
             jpush(parts)
-        nz = int(oldbal != bytes(32))
+        nz = strict_int(oldbal != bytes(32))
         if spec > 2:
             charged = empty & nz
         else:
@@ -1112,23 +1158,23 @@ def controls(image, per_label):
         caches[label] = [run_case(base_m, image, c, k) for c, k in entries]
     for name in SD_MODEL_MUTANTS:
         hit = any(detects_model(image, per_label[lb], frozenset([name]), base_m, caches[lb]) for lb in ("sd-a", "sd-b"))
-        rows.append(("model", f"SELFDESTRUCT {name}", int(hit)))
+        rows.append(("model", f"SELFDESTRUCT {name}", strict_int(hit)))
     for name in KC_MODEL_MUTANTS:
         hit = detects_model(image, per_label["kc"], frozenset([name]), base_m, caches["kc"])
-        rows.append(("model", f"KECCAK256 {name}", int(hit)))
+        rows.append(("model", f"KECCAK256 {name}", strict_int(hit)))
     for lb, start, picks in (("sd-a", SD_A, range(len(SD_BYTE_MUTANTS))), ("sd-b", SD_B, SD_B_PICK)):
         for i in picks:
             off, idx, old, new, what = SD_BYTE_MUTANTS[i]
             va = start + off + idx
             if image.code(va, 1)[0] != old:
                 fail(f"byte mutant at {va:#x}: expected {old:#04x}")
-            rows.append(("code", f"{va:#x}={new:#04x} {what}", int(detects_code(image, per_label[lb], {va: new}))))
+            rows.append(("code", f"{va:#x}={new:#04x} {what}", strict_int(detects_code(image, per_label[lb], {va: new}))))
     for lb, start in (("kc", KECCAK),) + ((("kc-twin", KC_TWIN),) if KC_TWIN else ()):
         for off, idx, old, new, what in KC_BYTE_MUTANTS:
             va = start + off + idx
             if image.code(va, 1)[0] != old:
                 fail(f"byte mutant at {va:#x}: expected {old:#04x}")
-            rows.append(("code", f"{va:#x}={new:#04x} {what}", int(detects_code(image, per_label[lb], {va: new}))))
+            rows.append(("code", f"{va:#x}={new:#04x} {what}", strict_int(detects_code(image, per_label[lb], {va: new}))))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -1142,7 +1188,7 @@ def controls(image, per_label):
     except ToolError:
         rows.append(("input", "address past .text", 1))
     bad = bytes([EMPTY_KECCAK[0] ^ 1]) + EMPTY_KECCAK[1:]
-    rows.append(("input", "wrong KECCAK_EMPTY constant", int(bad != image.read(0x4537f0, 16) + image.read(0x452020, 16))))
+    rows.append(("input", "wrong KECCAK_EMPTY constant", strict_int(bad != image.read(0x4537f0, 16) + image.read(0x452020, 16))))
     return rows
 
 
@@ -1160,8 +1206,8 @@ def tag(x):
 def describe(c):
     if c["kind"] == "sd":
         a = c["acct"]
-        return (f"spec={c['spec']},hf={c['hf']},static={c['static']},n={c['n']},same={int(c['tgt'] == c['self'])},"
-                f"load={c['load_status']},acct={a['hash']}/{int(a['bal'] != 0)}/{int(a['nonce'] != 0)}/{a['flags']:#04x},"
+        return (f"spec={c['spec']},hf={c['hf']},static={c['static']},n={c['n']},same={strict_int(c['tgt'] == c['self'])},"
+                f"load={c['load_status']},acct={a['hash']}/{strict_int(a['bal'] != 0)}/{strict_int(a['nonce'] != 0)}/{a['flags']:#04x},"
                 f"nb={c['nb']},items={c['items']}/{len(c['ents'])},selffl={c['ents'].get(c['self'], {}).get('flags', 0) & 0xff:#04x},"
                 f"gas={tag(c['gas'])},h265={c['h265'] & 1},h395={c['h395']},j={c['jlen']}/{c['jcap']},l={c['llen']}/{c['lcap']}")
     return (f"n={c['n']},off={tag(c['off'])},len={tag(c['len'])},i18={c['i18']},gas={tag(c['gas'])},p48={tag(c['p48'])},"
