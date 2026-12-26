@@ -409,6 +409,12 @@ def decode(read, va):
             if opsize:
                 return finish("cvtpd2ps", ("x", reg), rm, 16)
             return finish("cvtps2pd", ("x", reg), rm, 8)
+        if two == 0xC2 and repne:
+            reg, rm = modrm(True)
+            value = immediate(1)
+            if value != 0:
+                raise EvidenceError("unsupported compare predicate at %#x" % va)
+            return finish("cmpeqsd", ("x", reg), rm, 8)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1514,6 +1520,9 @@ class Machine:
             first = (left >> (64 * (row.target & 1))) & MASK[8]
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
+        elif op == "cmpeqsd":
+            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+            self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "cmppd":
             if row.target != 5:
                 raise Halt("unmodelled compare predicate at %#x" % row.va)
