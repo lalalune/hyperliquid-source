@@ -642,11 +642,87 @@ def decode_with_psadbw(read, va):
 
 cpu.decode = decode_with_psadbw
 
+_DECODE_MOVNTDQ = cpu.decode
+
+
+def _decode_movntdq(read, va):
+    """Decode MOVNTDQ 66 0F E7, which the shared decoder lacks.
+
+    Only the 66h (xmm) form is modelled; the unprefixed MOVNTQ (MMX)
+    form and F2/F3-prefixed bytes are left to the shared decoder,
+    which fails closed on them. A register r/m is #UD.
+    """
+    window = bytes(read(va, 16))
+    pos = 0
+    while window[pos] == 0x2E:  # branch hint, ignored like the shared decoder
+        pos += 1
+    if window[pos] != 0x66:
+        return None
+    pos += 1
+    rex = 0
+    if 0x40 <= window[pos] <= 0x4F:
+        rex = window[pos]
+        pos += 1
+    if window[pos] != 0x0F or window[pos + 1] != 0xE7:
+        return None
+    pos += 2
+    modrm = window[pos]
+    pos += 1
+    mod, reg, rm = modrm >> 6, ((modrm >> 3) & 7) | ((rex & 4) << 1), modrm & 7
+    if mod == 3:
+        raise EvidenceError("movntdq register operand at %#x" % va)
+    base = index = None
+    scale = 1
+    rip = False
+    if rm == 4:
+        sib = window[pos]
+        pos += 1
+        scale = 1 << (sib >> 6)
+        index = ((sib >> 3) & 7) | ((rex & 2) << 2)
+        if (sib >> 3) & 7 == 4 and not rex & 2:
+            index = None
+        base = (sib & 7) | ((rex & 1) << 3)
+        if sib & 7 == 5 and mod == 0:
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+            return cpu.Insn(va, pos, "movntdq", ("m", None, index, scale, disp, False), ("x", reg), 16)
+    elif rm == 5 and mod == 0:
+        rip = True
+    else:
+        base = rm | ((rex & 1) << 3)
+    disp = 0
+    if mod == 1:
+        disp = struct.unpack_from("<b", window, pos)[0]
+        pos += 1
+    elif mod == 2 or rip:
+        disp = struct.unpack_from("<i", window, pos)[0]
+        pos += 4
+    if rip:
+        disp = va + pos + disp
+    return cpu.Insn(va, pos, "movntdq", ("m", base, index, scale, disp, False), ("x", reg), 16)
+
+
+def decode_with_movntdq(read, va):
+    row = _decode_movntdq(read, va)
+    return row if row is not None else _DECODE_MOVNTDQ(read, va)
+
+
+cpu.decode = decode_with_movntdq
+
+
 
 class Machine(cpu.Machine):
     """The shared evaluator leaves OF alone on imul; the digit scanner branches on it, so it is added here."""
 
     def step(self, row):
+        if row.op == "movntdq":
+            # Non-temporal store of xmm to m128; the destination must
+            # be 16-byte aligned or the real instruction faults (#GP).
+            # EFLAGS and the source register are untouched.
+            if self.address(row.a) % 16:
+                raise Halt("unaligned movntdq operand at %#x" % row.va)
+            self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
+            return row.next
         if row.op == "psadbw":
             # Sum of absolute differences of the unsigned bytes in each
             # 64-bit half into the low word of that half, all other bits
