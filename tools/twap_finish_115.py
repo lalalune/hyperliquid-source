@@ -530,6 +530,15 @@ def decode(read, va):
         if two == 0x6C and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x08, 0x09, 0x0A):
+            # PSIGNB/W/D xmm1, xmm2/m128 (66 0F 38 08/09/0A): negate,
+            # zero, or keep each destination lane by the sign of the
+            # matching source lane.  The 66 prefix is mandatory.
+            kind = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x08: "psignb", 0x09: "psignw", 0x0A: "psignd"}[kind],
+                          ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -1024,6 +1033,19 @@ class Machine:
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
+        elif op in ("psignb", "psignw", "psignd"):
+            size = {"psignb": 1, "psignw": 2, "psignd": 4}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for shift in range(0, 128, 8 * size):
+                value = (left >> shift) & MASK[size]
+                sign = (right >> shift) & MASK[size]
+                if sign == 0:
+                    value = 0
+                elif sign & SIGN[size]:
+                    value = -value & MASK[size]
+                lanes.append(value << shift)
+            self.xmm[row.a[1]] = sum(lanes)
         elif op in ("paddw", "psubw", "psubd"):
             size = {"paddw": 2, "psubw": 2, "psubd": 4}[op]
             left, right = self.xmm[row.a[1]], self.vector(row.b)
