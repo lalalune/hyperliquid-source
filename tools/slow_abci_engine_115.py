@@ -156,14 +156,25 @@ def glob_dat_symbol(data, slot):
     for sec in secs:
         if sec['type'] != 4:
             continue
+        if sec['size'] % 24:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 6:
                 index = info >> 32
                 dynsym = next(s for s in secs if s['name'] == '.dynsym')
                 dynstr = next(s for s in secs if s['name'] == '.dynstr')
+                if dynsym['type'] != 11 or dynstr['type'] != 3:
+                    raise ValueError('invalid .dynsym/.dynstr section')
+                if (index + 1) * 24 > dynsym['size']:
+                    raise ValueError(f'dynsym index {index} out of range')
                 name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
+                if name_off >= dynstr['size']:
+                    raise ValueError(f'dynsym name offset {name_off} outside string table')
                 start = dynstr['offset'] + name_off
-                return data[start:data.index(b'\0', start)].decode()
+                end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+                if end < 0:
+                    raise ValueError('unterminated dynamic symbol name in string table')
+                return data[start:end].decode()
     return None
 
 
