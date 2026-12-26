@@ -380,6 +380,54 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xfc:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpaddb", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xfd:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpaddw", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xfe:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpaddd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xd4:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpaddq", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xf8:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpsubb", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xf9:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpsubw", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xfa:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpsubd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xfb:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpsubq", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1455,6 +1503,24 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpaddb", "vpaddw", "vpaddd", "vpaddq", "vpsubb", "vpsubw", "vpsubd", "vpsubq"):
+            # Packed integer add/subtract, 128-bit (VEX.66.0F
+            # FC/FD/FE/D4 vpaddb/w/d/q, F8/F9/FA/FB
+            # vpsubb/w/d/q): each lane of the vvvv source
+            # plus or minus the matching source lane,
+            # wrapping modulo the lane width (Intel SDM).
+            size = {"vpaddb": 1, "vpaddw": 2, "vpaddd": 4,
+                     "vpaddq": 8, "vpsubb": 1, "vpsubw": 2,
+                     "vpsubd": 4, "vpsubq": 8}[op]
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            value = 0
+            for at in range(0, 128, 8 * size):
+                a = (first >> at) & MASK[size]
+                b = (second >> at) & MASK[size]
+                part = a + b if op.startswith("vpadd") else a - b
+                value |= (part & MASK[size]) << at
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
