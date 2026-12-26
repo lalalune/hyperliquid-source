@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Reproduce the #115 0x243ca40 static search certificate; never executes it."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -49,7 +56,7 @@ def decode(body):
         raise ValueError('window extent')
     result, pos, branches = [], 0, []
     for code, effect in INSTRUCTIONS:
-        raw = bytes.fromhex(code)
+        raw = strict_fromhex(code)
         if body[pos:pos + len(raw)] != raw:
             raise ValueError('instruction mismatch at ' + hex(START + pos))
         item = {'address': hex(START + pos), 'bytes': code, 'instruction': effect}
