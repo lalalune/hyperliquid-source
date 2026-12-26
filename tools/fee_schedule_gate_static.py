@@ -67,6 +67,27 @@ INPUT_BINDINGS = {0x36a265e: '660f28842400010000', 0x36a2667: '660f15c0', 0x36a2
                   0x36a2847: '488b5538', 0x36a284b: '488b4d40'}
 
 
+def _is_fde_row(line, start, end):
+    """True only for a whole readelf FDE row for exactly start..end.
+
+    Searching for the pc= range as a substring also matches a row
+    whose end address merely starts with the wanted end (an extra
+    trailing hex digit makes it a different, larger frame) and any
+    non-FDE line carrying that text, so a wrong frame could satisfy
+    the native-FDE count check and be recorded in frames.txt.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return False
+    if parts[5] != "pc=%016x..%016x" % (start, end):
+        return False
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(field and all(c in hexdigits for c in field)
+               for field in parts[:3] + [parts[4][4:]])
+
+
 def require(ok, message):
     if type(ok) is not bool:
         raise ValueError('requirement condition must be exact bool')
@@ -524,7 +545,7 @@ def generate(binary, output):
         snap.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
         for a, b in [HELPER, CALLER]:
-            matched = [l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            matched = [l for l in frames.splitlines() if _is_fde_row(l, a, b)]
             require(len(matched) == 1, 'native FDE disagreement')
             rows.extend(matched)
 
