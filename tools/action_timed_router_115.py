@@ -2239,13 +2239,13 @@ def generate(out_dir):
     shapes = {}
     for arm in arms:
         shapes.setdefault(arm["shape"], []).append(arm["index"])
-    with (out_dir / "arms.tsv").open("w", newline="\n") as fh:
+    with (out_dir / "arms.tsv").open("w", newline="\n", encoding="utf-8") as fh:
         fh.write("index\ttag\tarm\tshape\thandler\n")
         for arm in arms:
             handler = arm["handler"] if arm["shape"] != "guard63" else slot_c
             fh.write("%d\t0x%x\t0x%x\t%s\t%s\n" % (arm["index"], 0x86 + arm["index"], arm["start"], arm["shape"],
                                                    "-" if handler is None else "0x%x" % handler))
-    with (out_dir / "shapes.tsv").open("w", newline="\n") as fh:
+    with (out_dir / "shapes.tsv").open("w", newline="\n", encoding="utf-8") as fh:
         fh.write("shape\tarms\tindices\n")
         for name in sorted(shapes):
             fh.write("%s\t%d\t%s\n" % (name, len(shapes[name]), ",".join(str(i) for i in shapes[name])))
@@ -2256,7 +2256,7 @@ def generate(out_dir):
     failures = []
     shape_cases = {}
     calls_total = 0
-    with (out_dir / "cases.tsv").open("w", newline="\n") as fh:
+    with (out_dir / "cases.tsv").open("w", newline="\n", encoding="utf-8") as fh:
         fh.write("case\ttag\tcl\tdl\tflag\tguard\tcalls\tresult_digest\n")
         for case in cases:
             count += 1
@@ -2280,7 +2280,7 @@ def generate(out_dir):
         raise EvidenceError("model disagrees with the router bytes: %r" % (failures[:3],))
 
     rows = decode_range(image, start, end)
-    with (out_dir / "coverage.tsv").open("w", newline="\n") as fh:
+    with (out_dir / "coverage.tsv").open("w", newline="\n", encoding="utf-8") as fh:
         fh.write("address\top\tcases\n")
         for row in rows:
             fh.write("0x%x\t%s\t%d\n" % (row.va, row.op, coverage.get(row.va, 0)))
@@ -2323,11 +2323,11 @@ def generate(out_dir):
     missed = [c for c in controls if c[2] is None and not c[3]]
     if missed:
         raise EvidenceError("undetected controls without an equivalence reason: %r" % (missed,))
-    with (out_dir / "controls.tsv").open("w", newline="\n") as fh:
+    with (out_dir / "controls.tsv").open("w", newline="\n", encoding="utf-8") as fh:
         fh.write("kind\tcontrol\tresult\n")
         for kind, label, why, reason in controls:
             fh.write("%s\t%s\t%s\n" % (kind, label, "detected: " + why if why else "equivalent"))
-    with (out_dir / "equivalent-mutants.tsv").open("w", newline="\n") as fh:
+    with (out_dir / "equivalent-mutants.tsv").open("w", newline="\n", encoding="utf-8") as fh:
         fh.write("mutant\taddress\treason\n")
         for kind, label, why, reason in equiv:
             fh.write("%s\t%s\t%s\n" % (label, kind, reason))
@@ -2338,10 +2338,10 @@ def generate(out_dir):
         "suite_cases": len(suite), "controls": len(controls), "detected": detected, "equivalent": len(equiv),
         "cases_per_shape": {k: shape_cases[k] for k in sorted(shape_cases)},
     }
-    (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out_dir / "measure.json").write_text(json.dumps({"cases": count, "negative_controls": len(controls),
                                                       "negative_detected": detected, "equivalent": len(equiv)},
-                                                     sort_keys=True) + "\n")
+                                                     sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     names = sorted(p.name for p in out_dir.iterdir() if p.name not in ("README.md", "MANIFEST.sha256"))
     lines = ["%s  %s\n" % (hashlib.sha256((out_dir / n).read_bytes()).hexdigest(), n) for n in names]
     return summary, lines
@@ -2365,7 +2365,7 @@ def main(argv=None):
     if args.manifest:
         names = sorted(p.name for p in out.iterdir() if p.name != "MANIFEST.sha256")
         (out / "MANIFEST.sha256").write_text("".join("%s  %s\n" % (hashlib.sha256((out / n).read_bytes()).hexdigest(), n)
-                                                    for n in names))
+                                                    for n in names), encoding="utf-8", newline="\n")
     print(json.dumps(summary, sort_keys=True))
 
 
