@@ -342,6 +342,17 @@ def decode_one(code, i, va):
             if rm[0] != 'x':
                 raise EvidenceError(f'{va:#x}: pmovmskb memory source')
             return done('pmovmskb', (gpr(reg | rr << 3, 32), rm), 128)
+        if b2 == 0x50 and mand == 0x66:
+            # 66 0F 50 /r MOVMSKPD r32/r64, xmm: bit 0/1 of the result
+            # are the sign bits of the low/high double lanes, the rest
+            # zero. The source is register-only; bare 0F 50 is
+            # MOVMSKPS and F2/F3 0F 50 are invalid, so only the 66
+            # form is listed. REX.W promotes the destination to r64.
+            reg, rm = modrm(128, True)
+            if rm[0] != 'x':
+                raise EvidenceError(f'{va:#x}: movmskpd memory source')
+            bits = 64 if w else 32
+            return done('movmskpd', (gpr(reg | rr << 3, bits), rm), bits)
         if b2 == 0xbc and mand == 0xf3:
             reg, rm = modrm(width)
             return done('tzcnt', (gpr(reg | rr << 3, width), rm))
@@ -791,8 +802,8 @@ class Machine:
                 self.xmm[ops[0][1]] = [self.rd(ops[1]) & 0xffffffff, 0]
             else:
                 self.wr(ops[0], self.xmm[ops[1][1]][0] & 0xffffffff)
-        elif op in ('pcmpeqb', 'pcmpeqd', 'pcmpgtb', 'pcmpgtd', 'pand', 'pmullw', 'por', 'pxor', 'psubq', 'punpcklbw', 'pshufd', 'pshuflw', 'pmovmskb'):
-            d = self.xb(ops[1]) if op == 'pmovmskb' else self.xb(ops[0])
+        elif op in ('pcmpeqb', 'pcmpeqd', 'pcmpgtb', 'pcmpgtd', 'pand', 'pmullw', 'por', 'pxor', 'psubq', 'punpcklbw', 'pshufd', 'pshuflw', 'pmovmskb', 'movmskpd'):
+            d = self.xb(ops[1]) if op in ('pmovmskb', 'movmskpd') else self.xb(ops[0])
             s = self.xb(ops[1])
             if op == 'pcmpeqb':
                 r = bytes(255 if x == y else 0 for x, y in zip(d, s))
@@ -833,6 +844,12 @@ class Machine:
             elif op == 'pshuflw':
                 sel = ops[2][1]
                 r = b''.join(s[2 * (sel >> 2 * k & 3):2 * (sel >> 2 * k & 3) + 2] for k in range(4)) + s[8:]
+            elif op == 'movmskpd':
+                # Sign bits of the two double lanes into bits 0/1;
+                # wr zero-extends at the destination width. The xmm
+                # source and EFLAGS are untouched.
+                self.wr(ops[0], (s[7] >> 7) | (s[15] >> 7) << 1)
+                return
             else:
                 self.wr(ops[0], sum(1 << i for i in range(16) if s[i] & 0x80))
                 return
