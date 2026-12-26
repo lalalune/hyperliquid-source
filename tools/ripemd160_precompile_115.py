@@ -387,6 +387,15 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if (byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x3A
+            and window[pos + 1] in (0x08, 0x09, 0x0A, 0x0B)):
+        two = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        name = {0x08: "roundps", 0x09: "roundpd", 0x0A: "roundss",
+                0x0B: "roundsd"}[two]
+        return finish(name, ("x", reg), rm, 16, target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1098,6 +1107,37 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("roundps", "roundpd", "roundss", "roundsd"):
+            import math as _math
+            import struct as _st
+            mode = row.target & 3
+            def rnd(v):
+                if v != v or v in (_math.inf, -_math.inf):
+                    return v
+                if mode == 0:
+                    return float(round(v))
+                if mode == 1:
+                    return float(_math.floor(v))
+                if mode == 2:
+                    return float(_math.ceil(v))
+                return float(_math.trunc(v))
+            src = self.vector(row.b)
+            if op == "roundpd":
+                self.xmm[row.a[1]] = (to_bits(rnd(to_float(src)))
+                                      | to_bits(rnd(to_float(src >> 64))) << 64)
+            elif op == "roundsd":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[8]
+                                      | to_bits(rnd(to_float(src))))
+            elif op == "roundps":
+                out = 0
+                for i in range(4):
+                    v = _st.unpack("<f", _st.pack("<I", (src >> (32 * i)) & 0xFFFFFFFF))[0]
+                    out |= _st.unpack("<I", _st.pack("<f", rnd(v)))[0] << (32 * i)
+                self.xmm[row.a[1]] = out
+            else:
+                v = _st.unpack("<f", _st.pack("<I", src & 0xFFFFFFFF))[0]
+                bits = _st.unpack("<I", _st.pack("<f", rnd(v)))[0]
+                self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~0xFFFFFFFF | bits
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
