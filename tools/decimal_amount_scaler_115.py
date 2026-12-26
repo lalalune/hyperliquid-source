@@ -105,6 +105,40 @@ class Machine(cpu.Machine):
                 words = struct.unpack("<4I", src)
                 self.xmm[reg] = struct.pack("<4I", *[words[(imm >> (2 * i)) & 3] for i in range(4)])
             return
+        if len(key) == 2 and key[1] in (0xdf, 0xeb) and insn.wide16:
+            # pandn/por (66 0f df/eb): the packed-integer bitwise siblings of
+            # pand (66 0f db) and of the andps/orps arm above; bitwise over
+            # all 128 bits.  Without 66h these are the MMX forms, and F2/F3
+            # prefixes are #UD here.
+            if insn.rep:
+                raise cpu.ToolError(f"prefixed pandn/por at {here:#x} is not modelled")
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if key[1] == 0xdf and operand == ("r", reg):
+                # pandn of a register with itself is zero even when the
+                # register is unknown: ~x & x == 0 for every x.
+                self.xmm[reg] = bytes(16)
+                return
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                # The m128 form faults on a misaligned operand, like the
+                # other legacy-SSE forms in this evaluator.
+                if at % 16:
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if src is None or self.xmm[reg] is None:
+                # An unknown operand makes the destination unknown, as the
+                # shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
+            if key[1] == 0xdf:
+                self.xmm[reg] = bytes(~a & b & 0xff for a, b in zip(self.xmm[reg], src))
+            else:
+                self.xmm[reg] = bytes(a | b for a, b in zip(self.xmm[reg], src))
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
     def call(self, target, where):
