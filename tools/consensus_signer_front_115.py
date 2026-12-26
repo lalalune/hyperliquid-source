@@ -567,6 +567,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xe5, 0xd5, 0xe4, 0xe0, 0xe3, 0xf6) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xe5: "pmulhw", 0xd5: "pmullw", 0xe4: "pmulhuw", 0xe0: "pavgb", 0xe3: "pavgw", 0xf6: "psadbw"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1478,6 +1481,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmulhw", "pmullw", "pmulhuw", "pavgb", "pavgw", "psadbw"):
+            # SSE2 packed multiply/average (all 66 0F): pmulhw E5
+            # signed high word, pmullw D5 low word, pmulhuw E4
+            # unsigned high word, pavgb E0/pavgw E3 rounding
+            # unsigned average, psadbw F6 sum of absolute byte
+            # differences per 64-bit half.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            result = 0
+            if op == "psadbw":
+                for half in range(2):
+                    total = 0
+                    for i in range(8):
+                        lv = (left_vec >> (8 * (8 * half + i))) & 0xFF
+                        rv = (right_vec >> (8 * (8 * half + i))) & 0xFF
+                        total += abs(lv - rv)
+                    result |= total << (64 * half)
+            elif op in ("pavgb", "pavgw"):
+                size = 1 if op == "pavgb" else 2
+                for i in range(16 // size):
+                    lv = (left_vec >> (8 * size * i)) & MASK[size]
+                    rv = (right_vec >> (8 * size * i)) & MASK[size]
+                    result |= ((lv + rv + 1) >> 1) << (8 * size * i)
+            else:
+                for i in range(8):
+                    lv = (left_vec >> (16 * i)) & 0xFFFF
+                    rv = (right_vec >> (16 * i)) & 0xFFFF
+                    if op == "pmulhw":
+                        if lv & 0x8000:
+                            lv -= 0x10000
+                        if rv & 0x8000:
+                            rv -= 0x10000
+                    product = lv * rv
+                    value = product & 0xFFFF if op == "pmullw" else (product >> 16) & 0xFFFF
+                    result |= value << (16 * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
