@@ -438,15 +438,26 @@ def write_manifest() -> None:
 def check_manifest() -> int:
     manifest = HERE / "MANIFEST.sha256"
     require(manifest.is_file(), "missing MANIFEST.sha256")
-    count = 0
+    listed = {}
     for line in manifest.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
-        digest, rel = line.split("  ", 1)
+        parts = line.split("  ", 1)
+        require(len(parts) == 2, f"Malformed MANIFEST.sha256 line: {line}")
+        digest, rel = parts
+        require(rel not in listed, f"Duplicate MANIFEST.sha256 entry: {rel}")
+        listed[rel] = digest
+    packet_files = {
+        p.relative_to(HERE).as_posix()
+        for p in HERE.rglob("*")
+        if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
+    }
+    require(set(listed) == packet_files,
+            f"MANIFEST.sha256 file set mismatch: listed {sorted(listed)}, packet {sorted(packet_files)}")
+    for rel, digest in listed.items():
         got = sha256_bytes((HERE / rel).read_bytes())
         require(got == digest, f"MANIFEST mismatch for {rel}: {got} != {digest}")
-        count += 1
-    return count
+    return len(listed)
 
 
 def main() -> int:
