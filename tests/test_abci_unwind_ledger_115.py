@@ -518,11 +518,11 @@ class AbciUnwindLedger(unittest.TestCase):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 ledger.digest_frame(self.target, dict(doc, records=[dict(row, **change)]))
 
-    def test_checkpoint_is_still_open(self):
+    def test_checkpoint_control_is_not_the_placement(self):
         record = json.loads((PACKET / "blocking.json").read_bytes())
         ledger.check_blocking(self.target, record)
         row, = [r for r in ledger.rows(PACKET / "ledger.tsv") if r["start"] == "0x452aab0"]
-        self.assertEqual((row["result"], row["evidence"]), ("open", "-"))
+        self.assertEqual((row["result"], row["evidence"]), ("padding", "checkpoint.json"))
         self.assertEqual(record["frame"]["range"], 1053)
         self.assertEqual(self.target.frame(0x452AAB0)["range"], 1033)
 
@@ -547,3 +547,44 @@ class AbciUnwindLedger(unittest.TestCase):
                                 ({"frame": dict(frame, sites=frame["sites"][1:])}, "sites")]:
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 ledger.check_blocking(self.target, dict(record, **change))
+
+    def test_checkpoint_full_placement(self):
+        data = json.loads((PACKET / "checkpoint.json").read_bytes())
+        raw = (PACKET / "checkpoint.bin").read_bytes()
+        placed = (PACKET / "placed.bin").read_bytes()
+        self.assertEqual(len(raw), 1033)
+        self.assertEqual(len(data["relocations"]), 46)
+        self.assertEqual(sum(a == b for a, b in zip(raw, placed)), 854)
+        self.assertEqual(ledger.checkpoint_frame(self.target, data, raw, placed),
+                         (0x452AAB0, "padding", "checkpoint.json"))
+        self.assertEqual(bytes.fromhex(data["compiled"]["cfa"]), self.target.frame(0x452AAB0)["cfa"] + bytes(4))
+        self.assertEqual(placed, self.target.body(0x452AAB0, 1033))
+        self.assertEqual(ledger.place_checkpoint(raw, data["relocations"]), placed)
+
+    def test_checkpoint_bad_placements(self):
+        data = json.loads((PACKET / "checkpoint.json").read_bytes())
+        raw = (PACKET / "checkpoint.bin").read_bytes()
+        fields = data["relocations"]
+        for index in range(len(fields)):
+            bad = list(fields)
+            bad[index] = dict(bad[index], destination=bad[index]["destination"] + 1)
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, "role bindings"):
+                ledger.place_checkpoint(raw, bad)
+        for at, msg in [(0x1c, "TLS load"), (0x1f, "unplaced field")]:
+            altered = bytearray(raw)
+            altered[at] ^= 1
+            with self.assertRaisesRegex(ValueError, msg):
+                ledger.place_checkpoint(altered, fields)
+        with self.assertRaisesRegex(ValueError, "role bindings"):
+            ledger.place_checkpoint(raw[:-1], fields)
+
+    def test_checkpoint_candidate_preserves_history(self):
+        candidate, = json.loads((PACKET / "candidate.json").read_bytes())["windows"]
+        previous, = json.loads((ledger.STEP2 / "candidate.json").read_bytes())["windows"]
+        self.assertEqual(candidate["prior_candidate"], previous)
+        self.assertNotIn("comparison_mode", candidate)
+        for key in ("id", "target", "component", "start", "end", "target_body_sha256"):
+            self.assertEqual(candidate[key], previous[key])
+        self.assertEqual(candidate["source"]["body_sha256"], candidate["target_body_sha256"])
+        self.assertEqual(candidate["source"]["length"], 1033)
+        self.assertEqual(candidate["source"]["path"], str((PACKET / "placed.bin").relative_to(ROOT)))

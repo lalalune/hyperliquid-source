@@ -884,6 +884,59 @@ def check_blocking(target, record):
                 and buf[worker + 6:worker + 9] == b"\x48\x89\xdf", "checkpoint worker cleanup")
 
 
+CHECKPOINT = 0x452AAB0
+STEP2 = ITEMS / "RE-009-node115-i3923-step2-b"
+
+
+def checkpoint_bindings():
+    """Transfer the reviewed step 2-b symbol roles, independent of node instruction bytes."""
+    old = bp.loads_evidence((STEP2 / "records.json").read_bytes())
+    require(old["target_sha256"] == uc.SHA256, "step 2-b target")
+    # The old third panic and three references within the inlined reset disappear.
+    roles = [dict(r) for r in old["relocations"] if r["offset"] not in (0x3C1, 0x40A, 0x413, 0x433)]
+    require(len(roles) == 45 and roles[-2]["symbol"] == "_Unwind_Resume", "checkpoint prior roles")
+    roles.insert(-2, dict(kind=9, width=4, addend=-4, destination=0x64E61E0,
+                          symbol="_ZN5tokio7runtime9scheduler12multi_thread6worker14block_in_place5Reset6unwind"))
+    offsets = (0x1F, 0x47, 0x50, 0x85, 0xA2, 0x146, 0x157, 0x19C, 0x1A2, 0x1B2, 0x1E3, 0x205,
+               0x21E, 0x223, 0x251, 0x25A, 0x2A0, 0x2A7, 0x2D6, 0x2DF, 0x307, 0x313, 0x31F, 0x328,
+               0x334, 0x33A, 0x343, 0x349, 0x350, 0x357, 0x362, 0x36B, 0x371, 0x378, 0x396, 0x3A2,
+               0x3A9, 0x3B2, 0x3B9, 0x3CE, 0x3D6, 0x3E3, 0x3EB, 0x3F7, 0x3FF, 0x405)
+    for offset, role in zip(offsets, roles, strict=True):
+        role["offset"] = offset
+        if offset == 0x396:
+            role["symbol"] = ".text." + role["symbol"]
+    return roles
+
+
+def place_checkpoint(body, fields):
+    require(len(body) == 1033 and fields == checkpoint_bindings(), "checkpoint role bindings")
+    data = bytearray(body)
+    for r in fields:
+        at = r["offset"]
+        require(data[at:at + 4] == bytes(4), "checkpoint unplaced field")
+        value = r["destination"] + r["addend"] - CHECKPOINT - at
+        if r["kind"] == 22:
+            # GOTTPOFF initial-exec to local-exec relaxation. Preserve the destination register.
+            rex, op, modrm = data[at - 3:at]
+            require((rex, op, modrm & 0xc7) == (0x4c, 0x8b, 5), "checkpoint TLS load")
+            data[at - 3:at] = bytes([0x49, 0xc7, 0xc0 | ((modrm >> 3) & 7)])
+            value = r["destination"]
+        struct.pack_into("<i", data, at, value)
+    return bytes(data)
+
+
+def checkpoint_frame(target, record, raw, placed):
+    va = CHECKPOINT
+    require(record["target_sha256"] == uc.SHA256 and record["start"] == va
+            and record["end"] == target.fdes[va]["end"] == va + len(raw), "checkpoint interval")
+    require(hashlib.sha256(raw).hexdigest() == record["source_body_sha256"], "checkpoint unlinked hash")
+    require(place_checkpoint(raw, record["relocations"]) == placed, "checkpoint placement")
+    require(placed == target.body(va, len(raw)) and hashlib.sha256(placed).hexdigest()
+            == record["target_body_sha256"], "checkpoint node bytes")
+    require(record["compiled"]["range"] == len(raw), "checkpoint frame range")
+    return va, writer_result(record["compiled"], target.frame(va)), "checkpoint.json"
+
+
 def reconcile(target, windows, sources):
     check_blocking(target, bp.loads_evidence((HERE / "blocking.json").read_bytes()))
     imported = registry.import_ledgers(target)
@@ -896,6 +949,8 @@ def reconcile(target, windows, sources):
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
                                  *boundary_frames(target), *reader_frames(target),
                                  *pending_frames(target), *other_frames(target),
+                                 checkpoint_frame(target, bp.loads_evidence((HERE / "checkpoint.json").read_bytes()),
+                                                  (HERE / "checkpoint.bin").read_bytes(), (HERE / "placed.bin").read_bytes()),
                                  *line_frames(target, bp.loads_evidence((HERE / "lines.json").read_bytes())),
                                  digest_frame(target, bp.loads_evidence((HERE / "digest.json").read_bytes())),
                                  *state_frames(target, bp.loads_evidence((HERE / "state.json").read_bytes())),

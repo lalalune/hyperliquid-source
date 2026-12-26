@@ -156,58 +156,23 @@
       "end": 67148486,
       "target_body_sha256": "8e2e61db727252693c9809d17fb8bca8794f7b384fe8d3b4a675fdede0bf8e0a",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/placed.bin",
         "encoding": "binary",
-        "offset": 6869,
+        "offset": 293571,
         "length": 3286,
-        "body_sha256": "cf572af69d73977eed093c1f2585b5d7f41524ec5b3740d167079ac72db57966"
+        "body_sha256": "8e2e61db727252693c9809d17fb8bca8794f7b384fe8d3b4a675fdede0bf8e0a"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
-        "pointer": [
-          "windows",
-          2,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-p07-json2b-402b240",
-      "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record UniqueKeyState<(), CValidator, CValidator, ()> / UniqueKeyState<(), Validator, NoVoter, ()> / UniqueKeyState<(), Validator, NoVoter, Signature> (0x402b240)",
-      "component": "l1-shared",
-      "target": "node115",
-      "start": 67285568,
-      "end": 67288854,
-      "target_body_sha256": "f0e6bbeb128148ae7e9ca334782b52ae890e8df60df131bb8321ecd9996409f4",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 1069855,
-        "length": 3286,
-        "body_sha256": "9c5161c8629b9b74272cf6802dac60710b5a125a7db8adab94a0733cb5835bf5"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1690,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/records.json",
       "prior_candidate": {
-        "id": "node115-p07-json2b-402b240",
-        "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record UniqueKeyState<(), CValidator, CValidator, ()> / UniqueKeyState<(), Validator, NoVoter, ()> / UniqueKeyState<(), Validator, NoVoter, Signature> (0x402b240)",
+        "id": "node115-p07-json2b-4008df0",
+        "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record UniqueKeyState<(), CValidator, CValidator, ()> / UniqueKeyState<(), Validator, NoVoter, ()> / UniqueKeyState<(), Validator, NoVoter, Signature> (0x4008df0)",
         "component": "l1-shared",
         "target": "node115",
-        "start": 67285568,
-        "end": 67288854,
-        "target_body_sha256": "f0e6bbeb128148ae7e9ca334782b52ae890e8df60df131bb8321ecd9996409f4",
+        "start": 67145200,
+        "end": 67148486,
+        "target_body_sha256": "8e2e61db727252693c9809d17fb8bca8794f7b384fe8d3b4a675fdede0bf8e0a",
         "source": {
           "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
           "encoding": "binary",
@@ -222,9 +187,82 @@
           "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
           "pointer": [
             "windows",
-            3,
+            2,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-p07-json2b-402b240",
+      "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record UniqueKeyState<(), CValidator, CValidator, ()> / UniqueKeyState<(), Validator, NoVoter, ()> / UniqueKeyState<(), Validator, NoVoter, Signature> (0x402b240)",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 67285568,
+      "end": 67288854,
+      "target_body_sha256": "f0e6bbeb128148ae7e9ca334782b52ae890e8df60df131bb8321ecd9996409f4",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/placed.bin",
+        "encoding": "binary",
+        "offset": 300398,
+        "length": 3286,
+        "body_sha256": "f0e6bbeb128148ae7e9ca334782b52ae890e8df60df131bb8321ecd9996409f4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/records.json",
+      "prior_candidate": {
+        "id": "node115-p07-json2b-402b240",
+        "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record UniqueKeyState<(), CValidator, CValidator, ()> / UniqueKeyState<(), Validator, NoVoter, ()> / UniqueKeyState<(), Validator, NoVoter, Signature> (0x402b240)",
+        "component": "l1-shared",
+        "target": "node115",
+        "start": 67285568,
+        "end": 67288854,
+        "target_body_sha256": "f0e6bbeb128148ae7e9ca334782b52ae890e8df60df131bb8321ecd9996409f4",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 1069855,
+          "length": 3286,
+          "body_sha256": "9c5161c8629b9b74272cf6802dac60710b5a125a7db8adab94a0733cb5835bf5"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            1690,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-p07-json2b-402b240",
+          "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record UniqueKeyState<(), CValidator, CValidator, ()> / UniqueKeyState<(), Validator, NoVoter, ()> / UniqueKeyState<(), Validator, NoVoter, Signature> (0x402b240)",
+          "component": "l1-shared",
+          "target": "node115",
+          "start": 67285568,
+          "end": 67288854,
+          "target_body_sha256": "f0e6bbeb128148ae7e9ca334782b52ae890e8df60df131bb8321ecd9996409f4",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+            "encoding": "binary",
+            "offset": 6869,
+            "length": 3286,
+            "body_sha256": "cf572af69d73977eed093c1f2585b5d7f41524ec5b3740d167079ac72db57966"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+            "pointer": [
+              "windows",
+              3,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -283,23 +321,15 @@
       "end": 68005574,
       "target_body_sha256": "d0e81257386ee457eaf6ccc609ebe221264662f1820993b5374ff2581625cc36",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/placed.bin",
         "encoding": "binary",
-        "offset": 3087857,
+        "offset": 329812,
         "length": 3286,
-        "body_sha256": "f218ae0920f4186e709ee354afbedd8c8dd8f41c6bfd31da09090bcb9e907a85"
+        "body_sha256": "d0e81257386ee457eaf6ccc609ebe221264662f1820993b5374ff2581625cc36"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          2346,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/records.json",
       "prior_candidate": {
         "id": "node115-p07-json2b-40da1f0",
         "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record UniqueKeyState<(), CValidator, CValidator, ()> / UniqueKeyState<(), Validator, NoVoter, ()> / UniqueKeyState<(), Validator, NoVoter, Signature> (0x40da1f0)",
@@ -309,22 +339,49 @@
         "end": 68005574,
         "target_body_sha256": "d0e81257386ee457eaf6ccc609ebe221264662f1820993b5374ff2581625cc36",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 6869,
+          "offset": 3087857,
           "length": 3286,
-          "body_sha256": "cf572af69d73977eed093c1f2585b5d7f41524ec5b3740d167079ac72db57966"
+          "body_sha256": "f218ae0920f4186e709ee354afbedd8c8dd8f41c6bfd31da09090bcb9e907a85"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
-            "windows",
-            5,
+            "records",
+            2346,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-p07-json2b-40da1f0",
+          "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record UniqueKeyState<(), CValidator, CValidator, ()> / UniqueKeyState<(), Validator, NoVoter, ()> / UniqueKeyState<(), Validator, NoVoter, Signature> (0x40da1f0)",
+          "component": "l1-shared",
+          "target": "node115",
+          "start": 68002288,
+          "end": 68005574,
+          "target_body_sha256": "d0e81257386ee457eaf6ccc609ebe221264662f1820993b5374ff2581625cc36",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+            "encoding": "binary",
+            "offset": 6869,
+            "length": 3286,
+            "body_sha256": "cf572af69d73977eed093c1f2585b5d7f41524ec5b3740d167079ac72db57966"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+            "pointer": [
+              "windows",
+              5,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -384,22 +441,41 @@
       "end": 68286312,
       "target_body_sha256": "ba0dced458418e52109e814e69f4019cb7885b7e1ec469987f1aed59f4ae4f78",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/placed.bin",
         "encoding": "binary",
-        "offset": 24600,
+        "offset": 340072,
         "length": 4504,
-        "body_sha256": "40d01a334d63ba772582bd0aacf955cd19d7aeac02c2c32c0db306ec447e036b"
+        "body_sha256": "ba0dced458418e52109e814e69f4019cb7885b7e1ec469987f1aed59f4ae4f78"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
-        "pointer": [
-          "windows",
-          7,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields-w2/records.json",
+      "prior_candidate": {
+        "id": "node115-p07-json2b-411e5d0",
+        "label": "serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record ValueState<Validator, NoVoter, ()> (0x411e5d0)",
+        "component": "l1-shared",
+        "target": "node115",
+        "start": 68281808,
+        "end": 68286312,
+        "target_body_sha256": "ba0dced458418e52109e814e69f4019cb7885b7e1ec469987f1aed59f4ae4f78",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/bodies.bin",
+          "encoding": "binary",
+          "offset": 24600,
+          "length": 4504,
+          "body_sha256": "40d01a334d63ba772582bd0aacf955cd19d7aeac02c2c32c0db306ec447e036b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.json",
+          "pointer": [
+            "windows",
+            7,
+            "relocations"
+          ]
+        }
       }
     }
   ]

@@ -1,15 +1,15 @@
 # RE-009 #3923 · ABCI unwind records for node #115
 
 [ledger.tsv](ledger.tsv) covers all 2,392 first-party ABCI windows registered
-at `d6bea739e5834ea27088a9267d4865b8028aaae4`. The Linux x86-64 target
+at `0a2e547bad405efc428ad9bb1a245061f9e8e865`. The Linux x86-64 target
 has SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
 | Equal | 2,349 | 116,796 | 31,112 |
-| Padding difference | 42 | 3,476 | 1,572 |
-| Open | 1 | 80 | 113 |
+| Padding difference | 43 | 3,556 | 1,685 |
+| Open | 0 | 0 | 0 |
 
 The remaining 43 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
@@ -17,7 +17,7 @@ exception table alone does not establish a matching call frame program.
 ## Scope and evidence
 
 The denominator is the registry's node115 windows with component abci
-and no dependency tag. It includes the size mismatch at `0x452aab0`.
+and no dependency tag. It includes the new placement at `0x452aab0`.
 Functions with no registration are outside this table. Since the 2,413
 windows in #3923 at `118e985386`, [one registration](https://github.com/lalalune/hyperliquid-source/commit/2b3d87036f5a555937fc2973a76378b414117f8d)
 added `0x2330440` and [22 changes of owner](https://github.com/lalalune/hyperliquid-source/commit/ce3a4eece8df73138f5535e61a81aa56102e4400)
@@ -173,16 +173,49 @@ Both periodic comparisons differ only in trailing frame padding.
     stops before linking. Its [frame](digest.json) and the two
     periodic frames each have four extra trailing DW_CFA_nop bytes.
 
-### The open checkpoint wrapper at 0x452aab0
+### Checkpoint placement at 0x452aab0
+
+[checkpoint.py](checkpoint.py) reproduces the 1,033-byte function
+at `[0x452aab0, 0x452aeb9)`. The [compiler object body](checkpoint.bin)
+matches 854 target bytes before placement. The [placed body](placed.bin)
+matches all 1,033 bytes and decodes to 231 instructions. The frame's
+range and exception table match. Its call frame instructions have four
+additional trailing DW_CFA_nop bytes, so the unwind verdict is padding.
+
+The probe models the output register with a mutable MaybeUninit buffer
+and passes the four-word capture by mutable reference. The operation
+writes its result directly to that buffer. This removes the control
+build's four vector moves. This is a model of the observed interface,
+not a claim about the original Rust signature, lifetimes or runtime
+behavior. The guard and dependency choices below apply to both builds.
+
+The [record](checkpoint.json) preserves 46 relocations in object order.
+The verifier uses the prior step 2-b role bindings and drops the duplicate
+panic call and three references inside the inlined reset. It adds the
+worker reset call through the previously documented slot 0x64e61e0.
+It checks each symbol, offset, kind, width and addend before placement.
+For PC-relative fields it writes S + A - P. The GOTTPOFF load at +0x1c
+relaxes to a local-exec move into the same register, r12, with TLS offset
+-0x1130. The build computes the full placement before reading node code.
+It decodes each operand and checks the complete body against the target.
+This is a placement under the observed link layout. It does not establish
+identity of every referenced callee or the whole executable.
+
+[candidate.json](candidate.json) supersedes the prior unequal-length
+candidate at the same registry ID. It keeps the old record under
+`prior_candidate`. Only the new body contributes to aligned coverage.
+
+#### Borrowed guard control
 
 [blocking.py](blocking.py) compares two cleanup decisions requested
 in #3923. The [new compiler object](blocking.json) is a partial result.
-The ledger leaves this row open and awards no byte or identity credit.
+It remains a negative control and supplies no bytes for the placement.
 
 | Build | Body bytes | Instructions | Worker reset during unwind | TLS panic call shared |
 | --- | ---: | ---: | --- | --- |
 | [Step 2-b](../RE-009-node115-i3923-step2-b/README.md) | 1,093 | 248 | inlined | no |
 | Borrowed guard | 1,053 | 235 | separate call | yes |
+| Explicit buffers | 1,033 | 231 | separate call | yes |
 | Node #115 | 1,033 | 231 | separate call | yes |
 
 The compile-only probe copies vendored Tokio 1.53.1 into a temporary
@@ -194,7 +227,7 @@ guard calls an outlined helper on unwind. The normal path disarms
 the guard before invoking restore, so a panic during restore does
 not run the guard again. No production or vendored source is edited.
 
-Offsets below are relative to the start of each function. The call
+The control offsets below are relative to the start of each function. The call
 at +0x2a3 in the probe and +0x29f in the target has a landing pad
 at +0x3d6 and +0x3c4, respectively. In both, runtime reset runs
 first, then control joins the worker reset path before resume.
@@ -407,13 +440,14 @@ python3 -B "$p/state.py"
 python3 -B "$p/lines.py"
 python3 -B "$p/digest.py"
 python3 -B "$p/blocking.py"
+python3 -B "$p/checkpoint.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
 The first fifteen commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth compares the live registry and evidence with the committed table.
+writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth verifies the exact placement. The eighteenth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
 For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py, threads.py, replies.py, spot.py, sequences.py, workers.py, state.py, lines.py and digest.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new

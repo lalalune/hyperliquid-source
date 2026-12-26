@@ -51,7 +51,11 @@ class MapRowHelpersTest(unittest.TestCase):
 
     def test_registered_windows(self):
         shard = json.loads((ROOT / 'research/byte-windows/assets-3908-dec24.json').read_text(encoding='utf-8'))
-        rows = {w['id']: w for w in shard['windows']}
+        def _unwrap(w):
+            while w.get('prior_candidate') and 'RE-004-node115-agy-assets-relocation-fields' in w.get('evidence', ''):
+                w = w['prior_candidate']
+            return w
+        rows = {w['id']: _unwrap(w) for w in shard['windows']}
         overlay, second = self.doc['windows']
         self.assertEqual(rows[second['id']], second)
         self.assertNotIn(overlay['id'], rows)  # registered by RE-004-node115-dual-l1map-row176-lookup-2b92a50

@@ -1,4 +1,4 @@
-"""Compile-only comparison of the still-open checkpoint wrapper, 0x452aab0."""
+"""Compile-only comparison of the borrowed-guard checkpoint control, 0x452aab0."""
 import argparse
 import hashlib
 import io
@@ -64,7 +64,28 @@ def prepare(out):
     (out / "linked.rs").write_text(func + "\n")
 
 
-def build(out):
+def explicit_buffers(out):
+    """Model the observed register inputs explicitly. This is a probe, not a production Rust API."""
+    code = (STEP / "checkpoint.rs").read_text().replace("../../../src/", str(ROOT / "src") + "/")
+    for name in ("checkpoint", "operation"):
+        mode = ", mode: u32" if name == "checkpoint" else ""
+        code = replace_once(code, f"fn {name}(t: Inputs<'_>{mode}) -> [u8; 32]",
+                            f"fn {name}<'a>(dst: &'a mut std::mem::MaybeUninit<[u8; 32]>, "
+                            f"t: &mut Inputs<'_>{mode}) -> &'a mut [u8; 32]")
+    code = replace_once(code, "move || operation(t)", "move || operation(dst, t)")
+    code = replace_once(code, "compute_linked_l1_digest(t.bytes, t.raw)", "dst.write(compute_linked_l1_digest(t.bytes, t.raw))")
+    driver = replace_once((STEP / "driver.rs").read_text(), " as fn(_, _) -> _",
+                          " as for<'a, 'b> fn(&'a mut std::mem::MaybeUninit<[u8; 32]>, "
+                          "&mut adapter::Inputs<'b>, u32) -> &'a mut [u8; 32]")
+    (out / "checkpoint.rs").write_text(code)
+    (out / "driver.rs").write_text(driver)
+
+
+def build(out, *, explicit=False):
+    src = STEP.relative_to(ROOT)
+    if explicit:
+        explicit_buffers(out)
+        src = out
     prepare(out)
     env = dict(os.environ, CARGO_PROFILE_RELEASE_CODEGEN_UNITS="64", CARGO_INCREMENTAL="0",
                RAYON_NUM_THREADS="1", LINKED_SOURCE=str(out / "linked.rs"))
@@ -85,14 +106,14 @@ def build(out):
     flags.extend(["-Ccodegen-units=3", "-L", f"dependency={out}", "-L", f"dependency={deps}"])
     adapter = [*flags, "--extern", f"tokio={tokio}", "--extern", f"node115_abci_blake3={out}/libnode115_abci_blake3.rlib",
                "--crate-name", "adapter", "--crate-type", "rlib", "-Cembed-bitcode=yes", "-Crelocation-model=pic",
-               "-Clto=off", "--out-dir", out, (STEP / "checkpoint.rs").relative_to(ROOT)]
+               "-Clto=off", "--out-dir", out, src / "checkpoint.rs"]
     run(adapter)
     symbols = subprocess.check_output(["nm", "-g", "--defined-only", out / "libadapter.rlib"], text=True)
     queue, = re.findall(r" T (_ZN5tokio\S*21push_back_or_overflow17h[a-f0-9]+E)$", symbols, re.MULTILINE)
     run([*adapter, f"-Cllvm-args=-force-attribute={queue}:alwaysinline"])
     run([*flags, "--crate-name", "driver", "-Csave-temps", "-Clto=thin", "-Clinker=true",
          "-Cllvm-args=-inline-threshold=120", "--extern", f"adapter={out}/libadapter.rlib",
-         "--out-dir", out, (STEP / "driver.rs").relative_to(ROOT)])
+         "--out-dir", out, src / "driver.rs"])
 
 
 def extract(out):
