@@ -828,6 +828,11 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        needed = (("of",), ("cf",), ("zf",), ("cf", "zf"), ("sf",),
+                  ("pf",), ("sf", "of"), ("zf", "sf", "of"))[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("condition reads undefined %s" % flag.upper())
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -943,6 +948,8 @@ class Machine:
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
+            if None in (self.cf, self.pf, self.zf, self.sf, self.of):
+                raise Halt("pushf reads an undefined status flag")
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
                      | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
                      | int(self.of) << 11)
@@ -1198,6 +1205,7 @@ class Machine:
             count = bits - source.bit_length() if source else bits
             self.cf = source == 0
             self.zf = count == 0
+            self.of = self.sf = self.pf = None  # undefined after LZCNT
             self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             bits = 8 * width
@@ -1480,6 +1488,7 @@ class Machine:
             count = (source & -source).bit_length() - 1 if source else row.width * 8
             self.cf = source == 0
             self.zf = count == 0
+            self.of = self.sf = self.pf = None  # undefined after TZCNT
             self.put(row.a, row.width, count)
         elif op == "bsf":
             source = self.get(row.b, row.width)
