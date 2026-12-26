@@ -56,6 +56,63 @@ for the disjointness scan.
 import bisect
 import hashlib
 import json
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_read_text(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return text
+
+
+def _exact_json_loads(text):
+    return _exact_json_read_check(json.loads(
+        _exact_json_read_text(text),
+        object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 import os
 import re
 import stat
@@ -919,8 +976,7 @@ def _parse_json(raw, what, exact=False):
         raise ValueError("%s carries a non-JSON constant: %s" % (what, name))
 
     try:
-        value = json.loads(text, object_pairs_hook=pairs,
-                           parse_constant=constant)
+        value = _exact_json_read_check(json.loads(_exact_json_read_text(text), object_pairs_hook=pairs, parse_constant=constant, parse_float=_exact_json_read_float))
     except ValueError:
         raise
     except Exception as exc:
@@ -2800,7 +2856,7 @@ def main():
     if cache_path:
         try:
             with open(cache_path) as f:
-                cache = json.load(f)
+                cache = _exact_json_load(f)
             if cache.get("fingerprint") == fp:
                 priors = [tuple(x) for x in cache["priors"]]
                 pskipped = cache["pskipped"]
@@ -2811,7 +2867,7 @@ def main():
         for d in cand:
             try:
                 with open(d) as f:
-                    collect_ranges(json.load(f), priors, pskipped)
+                    collect_ranges(_exact_json_load(f), priors, pskipped)
             except Exception:
                 pass
         if cache_path:
@@ -2860,7 +2916,7 @@ def main():
             same_window = False
             try:
                 with open(os.path.join(d, "records.json")) as f:
-                    r2 = json.load(f)
+                    r2 = _exact_json_load(f)
                 ranges2 = []
                 collect_ranges(r2, ranges2, [])
                 if (START, END) in ranges2:
