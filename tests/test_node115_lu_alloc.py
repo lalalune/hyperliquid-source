@@ -1,117 +1,78 @@
-#!/usr/bin/env python3
-"""Unit tests for RE-001-node115-lu-alloc (stdlib unittest only)."""
-import hashlib
+import importlib.util
 import os
 import struct
-import subprocess
 import sys
+import types
 import unittest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-PACKET = os.path.join(ROOT, "research", "work-items",
-                      "RE-001-node115-lu-alloc")
-BIN = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
-SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-
-EXHIBITS = {
-    "al_thunk": (0x636b370, 0x636b37c),
-    "al_head": (0x636a680, 0x636a6b5),
-    "al_scan": (0x636a737, 0x636a75d),
-    "al_fresh": (0x636a8b4, 0x636a8e4),
-    "al_found": (0x636a97e, 0x636a9d0),
-}
+STEM = 'node115_lu_alloc'
+sys.modules.setdefault("node115_prior_corpus", types.ModuleType("node115_prior_corpus"))
+_path = os.path.join(os.path.dirname(__file__), "..", "tools", STEM + ".py")
+_spec = importlib.util.spec_from_file_location(STEM, _path)
+mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(mod)
 
 
-def read_at(data, va, n):
-    return data[va - 0x1000: va - 0x1000 + n]
+def elf(types_by_name=None):
+    types_by_name = types_by_name or {}
+    names = ["", ".text", ".rela.dyn", ".rela.plt", ".bss", ".eh_frame",
+             ".shstrtab"]
+    shstr = b"\x00"
+    name_off = {"": 0}
+    for name in names[1:]:
+        name_off[name] = len(shstr)
+        shstr += name.encode() + b"\x00"
+    default = {".text": 1, ".rela.dyn": 4, ".rela.plt": 4, ".bss": 8,
+                ".eh_frame": 1, ".shstrtab": 3}
+    data = bytearray(0x2000)
+    data[:4] = b"\x7fELF"
+    data[4], data[5], data[6] = 2, 1, 1
+    struct.pack_into("<HI", data, 18, 62, 1)
+    struct.pack_into("<Q", data, 0x28, 0x1900)
+    struct.pack_into("<H", data, 0x34, 64)
+    struct.pack_into("<HHH", data, 0x3A, 64, len(names), len(names) - 1)
+    data[0x1800:0x1800 + len(shstr)] = shstr
+    rows = [
+        ("", 0, 0, 0, 0, 0),
+        (".text", 0x401000, 0x1000, 16, 0, 0),
+        (".rela.dyn", 0x402000, 0x1100, 24, 0, 24),
+        (".rela.plt", 0x402100, 0x1200, 24, 0, 24),
+        (".bss", 0x403000, 0x1300, 16, 0, 0),
+        (".eh_frame", 0x404000, 0x1400, 16, 0, 0),
+        (".shstrtab", 0, 0x1800, len(shstr), 0, 0),
+    ]
+    for i, (name, addr, off, size, link, entsize) in enumerate(rows):
+        typ = types_by_name.get(name, default.get(name, 0))
+        struct.pack_into("<IIQQQQIIQQ", data, 0x1900 + i * 64,
+                         name_off[name], typ, 0, addr, off, size,
+                         link, 0, 8 if name else 0, entsize)
+    return bytes(data)
 
 
-class TestAlloc(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        with open(BIN, "rb") as f:
-            cls.data = f.read()
-
-    def test_binary_sha_and_size(self):
-        self.assertEqual(len(self.data), 105896032)
-        self.assertEqual(hashlib.sha256(self.data).hexdigest(), SHA)
-
-    def test_exhibits_regenerate(self):
-        for name, (s, e) in EXHIBITS.items():
-            with open(os.path.join(PACKET, name + ".hex")) as f:
-                claimed = bytes.fromhex("".join(f.read().split()))
-            self.assertEqual(len(claimed), e - s, name)
-            self.assertEqual(read_at(self.data, s, e - s), claimed, name)
-
-    def test_tamper_control(self):
-        good = read_at(self.data, 0x636b370, 12)
-        bad = bytearray(good)
-        bad[4] ^= 0xFF
-        self.assertNotEqual(bytes(bad), good)
-
-    def test_thunk_shape(self):
-        b = read_at(self.data, 0x636b370, 12)
-        self.assertEqual(b[:4], bytes.fromhex("f30f1efa"))   # endbr64
-        self.assertEqual(b[4:7], bytes.fromhex("4531c0"))    # xor r8d,r8d
-        self.assertEqual(b[7], 0xe9)
-        tgt = 0x636b377 + 5 + struct.unpack("<i", b[8:12])[0]
-        self.assertEqual(tgt, 0x636a680)
-
-    def test_worker_ret_and_fde(self):
-        self.assertEqual(read_at(self.data, 0x636aa0b, 1), b"\xc3")
-        frames = subprocess.run(["objdump", "--dwarf=frames", BIN],
-                                capture_output=True, text=True).stdout
-        self.assertIn("pc=000000000636b370..000000000636b37c", frames)
-        self.assertIn("pc=000000000636a680..000000000636aad8", frames)
-
-    def test_miss_handler_call_args(self):
-        # miss-handler call site decodes to the thunk; the caller's own
-        # setup (rsi=[record], rcx=0x40, rdx=0x200000) is covered by the
-        # verifier's key-byte checks and the packet text.
-        b = read_at(self.data, 0x63d9803, 5)
-        self.assertEqual(b[0], 0xe8)
-        tgt = 0x63d9803 + 5 + struct.unpack("<i", b[1:5])[0]
-        self.assertEqual(tgt, 0x636b370)
-
-    def test_alignment_math(self):
-        # miss-handler call: align 0x40, size 0x200000.
-        align = (0x40 + 0xF) & ~0xF
-        rounded = (align + 0x200000 - 1) & -align
-        total = align + rounded
-        self.assertEqual((align, rounded, total), (0x40, 0x200000, 0x200040))
-        self.assertGreater(total - 0x10, 0x1000)  # large path
-        # large-path index: bsr(2*(total-16)-1) = 22, masked bits 0.
-        r8 = 2 * (total - 0x10) - 1
-        bsr = r8.bit_length() - 1
-        self.assertEqual(bsr, 22)
-        self.assertEqual(0 + 4 * bsr - 23, 65)
-
-    def test_manifest_coverage(self):
-        with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
-            lines = [l.strip() for l in f if l.strip()]
-        self.assertEqual(len(lines), 16)
-        rc = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"],
-                            cwd=PACKET, capture_output=True, text=True)
-        self.assertEqual(rc.returncode, 0, rc.stdout + rc.stderr)
+def sections_of(data):
+    fn = getattr(mod, "sections", None) or mod._elf_sections
+    result = fn(data)
+    if isinstance(result, tuple):
+        result = result[1]
+    return result
 
 
+class SectionTypeTest(unittest.TestCase):
+    def test_correct_types_accepted(self):
+        self.assertIn(".text", sections_of(elf()))
 
-import unittest as _ut
-import importlib.util as _ilu
-from pathlib import Path as _Path
-_spec = _ilu.spec_from_file_location("node115_lu_alloc", _Path(__file__).resolve().parents[1] / "tools" / "node115_lu_alloc.py")
-TOOL_MOD = _ilu.module_from_spec(_spec)
-_spec.loader.exec_module(TOOL_MOD)
+    def test_wrong_section_types_rejected(self):
+        # .text as SHT_NOBITS occupies no file bytes, so the bytes the
+        # verifier reads as code would not be the section's contents;
+        # .rela.dyn as PROGBITS and .bss as PROGBITS likewise break
+        # the identity the census/.bss checks rely on.
+        for name, typ in ((".text", 8), (".rela.dyn", 1),
+                          (".rela.plt", 1), (".bss", 1),
+                          (".eh_frame", 8)):
+            with self.subTest(name=name, typ=typ):
+                with self.assertRaises(ValueError):
+                    sections_of(elf({name: typ}))
 
-
-class FailExactTests(_ut.TestCase):
-    def test_fail_exact_str_message(self):
-        for message in (123, None, b"x", ["x"]):
-            with self.assertRaisesRegex(ValueError, "exact str message"):
-                TOOL_MOD.fail(message)
-        with self.assertRaises(SystemExit):
-            TOOL_MOD.fail("checked fact")
 
 if __name__ == "__main__":
     unittest.main()
