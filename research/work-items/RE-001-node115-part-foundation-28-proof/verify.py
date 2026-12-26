@@ -11,6 +11,25 @@ from elftools.elf.elffile import ELFFile
 from elftools.common.utils import struct_parse
 from elftools.common.construct_utils import ULEB128
 
+EXPECTED_TESTS_LOG_EXACT = ['    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s', '     Running unittests lib.rs (work/c28/debug/deps/node115_file_write_lifecycle-6941483f83f4fda5)', '', 'running 7 tests', 'test tests::empty_payload_still_creates_and_truncates ... ok', 'test tests::interior_nul_is_rejected_before_open ... ok', 'test tests::open_failure_is_returned ... ok', 'test tests::overreport_after_progress_fails_at_the_remaining_slice - should panic ... ok', 'test tests::overwrites_existing_file_before_return ... ok', 'test tests::partial_writes_and_interrupts_advance_only_on_progress ... ok', 'test tests::zero_write_with_remaining_data_returns_write_zero ... ok', '', 'test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s', '', '   Doc-tests node115_file_write_lifecycle', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def tests_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_TESTS_LOG_EXACT else 'tests.log'
+
+EXPECTED_BASELINE_LOG_EXACT = ['', 'running 7 tests', 'test tests::empty_payload_still_creates_and_truncates ... ok', 'test tests::interior_nul_is_rejected_before_open ... ok', 'test tests::open_failure_is_returned ... ok', 'test tests::overreport_after_progress_fails_at_the_remaining_slice - should panic ... FAILED', 'test tests::overwrites_existing_file_before_return ... ok', 'test tests::partial_writes_and_interrupts_advance_only_on_progress ... ok', 'test tests::zero_write_with_remaining_data_returns_write_zero ... FAILED', '', 'failures:', '', '---- tests::overreport_after_progress_fails_at_the_remaining_slice stdout ----', 'note: test did not panic as expected at work/base28.rs:199:8', '---- tests::zero_write_with_remaining_data_returns_write_zero stdout ----', '', "thread 'tests::zero_write_with_remaining_data_returns_write_zero' (208016) panicked at work/base28.rs:194:9:", 'assertion `left == right` failed', '  left: "write returned zero with bytes remaining"', ' right: "failed to write whole buffer"', 'note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace', '', '', 'failures:', '    tests::overreport_after_progress_fails_at_the_remaining_slice', '    tests::zero_write_with_remaining_data_returns_write_zero', '', 'test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s']
+
+def baseline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BASELINE_LOG_EXACT else 'baseline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if tests_log_exact_mismatch(open(_exact_dir / 'tests.log').read().splitlines()):
+    raise AssertionError('tests.log exact mismatch')
+if baseline_log_exact_mismatch(open(_exact_dir / 'baseline.log').read().splitlines()):
+    raise AssertionError('baseline.log exact mismatch')
+
+
 if not __debug__:
     sys.exit("assertions required")
 target = Path("artifacts/node/115/hl-node")
