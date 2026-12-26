@@ -6,6 +6,13 @@ interpreter propagates constants and symbolic input-byte XOR expressions along
 straight-line comparison chains. Branch predicates become exact byte equality
 constraints, independently of the formatter's spelling pool.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -375,7 +382,7 @@ def parser(im):
     cursor=PARSER
     for a,r in sorted(coverage.items()):
         require(a==cursor,f'uncovered or overlapping parser instructions at {cursor:#x}, next {a:#x}')
-        cursor+=len(bytes.fromhex(r['bytes']))
+        cursor+=len(strict_fromhex(r['bytes']))
     require(cursor==end,'uncovered parser tail')
     return {'table':hex(table),'minimum_length':low,'maximum_length':low+count-1,
             'failure_va':hex(failure),'failure_value':invalid,'rows':rows,'buckets':buckets,
@@ -410,7 +417,7 @@ def json_parser(im):
     cursor=start
     for a,r in sorted(coverage.items()):
         require(a==cursor,f'json uncovered or overlapping instructions at {cursor:#x}, next {a:#x}')
-        cursor+=len(bytes.fromhex(r['bytes']))
+        cursor+=len(strict_fromhex(r['bytes']))
     require(cursor==end,'uncovered parser tail')
     return {'table':hex(table),'failure_va':hex(failure),'rows':rows,'buckets':buckets,'instructions':[r for _,r in sorted(coverage.items())]}
 
