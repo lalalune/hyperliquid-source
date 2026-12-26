@@ -648,6 +648,16 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            if three in (0x0C, 0x0D, 0x0E):
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish({0x0C: "blendps", 0x0D: "blendpd",
+                               0x0E: "pblendw"}[three],
+                              ("x", reg), rm, 16, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1679,6 +1689,20 @@ class Machine:
             pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
                     (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
             self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
+        elif op in ("blendps", "blendpd", "pblendw"):
+            # Immediate lane select: bit i of imm8 picks lane i from
+            # the source, otherwise the destination lane is kept.
+            # blendps has four 32-bit lanes, blendpd two 64-bit lanes
+            # (imm8[7:2] ignored), pblendw eight 16-bit lanes. Flags
+            # are untouched.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            width, lanes = {"blendps": (32, 4), "blendpd": (64, 2),
+                            "pblendw": (16, 8)}[op]
+            mask = (1 << width) - 1
+            self.xmm[row.a[1]] = sum(
+                (((right if row.target >> lane & 1 else left)
+                  >> (width * lane)) & mask) << (width * lane)
+                for lane in range(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
