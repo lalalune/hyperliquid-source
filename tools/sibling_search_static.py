@@ -2183,7 +2183,7 @@ def generate(data, out_dir):
     records = analyze(data)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'records.json').write_text(json.dumps(records, indent=1, sort_keys=True) + '\n')
+    (out / 'records.json').write_text(json.dumps(records, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     (out / 'frames.txt').write_bytes(_frames(data))
     (out / 'sibling_search_full_body_35bf460_35bf4f2_objdump.txt').write_bytes(_sibling_export(data))
     return records
