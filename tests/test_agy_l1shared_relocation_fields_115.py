@@ -27,6 +27,36 @@ class TestAgyL1SharedRelocationFields115(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("SELF-TEST PASS: 526 windows (908697/908697 B raw-equal", r.stdout)
 
+    def test_direct_branches_use_the_end_of_the_displacement(self) -> None:
+        doc = json.loads((PKT / "records.json").read_text())
+        blob = (PKT / "placed.bin").read_bytes()
+        checked = 0
+        for rec in doc["records"]:
+            for field in rec["fields"]:
+                if field["encoding"] != "call_jmp":
+                    continue
+                off = field["offset"]
+                pos = rec["placed_offset"] + off
+                disp = int.from_bytes(blob[pos:pos + 4], "little", signed=True)
+                self.assertEqual(int(field["destination"], 16), rec["start"] + off + 4 + disp,
+                                 (rec["id"], off))
+                checked += 1
+        self.assertEqual(checked, 5735)
+
+    def test_symbol_start_cannot_rescue_invalid_branch(self) -> None:
+        verify = runpy.run_path(str(PKT / "verify.py"))
+        # A section symbol at 0x2000 does not make its interior a function start.
+        class Image:
+            fde_starts = {0x2000}
+
+            def section_of(self, address):
+                return ".text"
+
+        rel = {"offset": 1, "kind": 4, "addend": 12}
+        code = b"\xe9" + (0x2010 - 0x1005).to_bytes(4, "little", signed=True)
+        with self.assertRaisesRegex(SystemExit, "0x2010 not an FDE start"):
+            verify["validate_operand_and_dest"](Image(), 0x1000, code, code, rel)
+
     def test_registry_subset_raw_equal_and_zero_overlaps(self) -> None:
         doc = json.loads((PKT / "records.json").read_text())
         promoted_ids = {rec["id"]: rec for rec in doc["records"]}

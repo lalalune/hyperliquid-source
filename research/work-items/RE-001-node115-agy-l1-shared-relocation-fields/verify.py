@@ -205,7 +205,9 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
         return out, extra_positions
 
     p = start + off
-    dest = p + disp - add
+    # The linked rel32 is relative to the next instruction. Subtracting
+    # the object addend can recover a section symbol instead of the callee.
+    dest = p + 4 + disp if enc == "call_jmp" else p + disp - add
     sec = img.section_of(dest)
     if add == 0 and dest not in img.fde_starts and (p + 4 + disp) in img.fde_starts:
         dest = p + 4 + disp
