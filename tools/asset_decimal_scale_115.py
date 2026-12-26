@@ -775,7 +775,7 @@ def write_rows(path, header, rows):
                     item.encode('utf-8')
                 except UnicodeEncodeError:
                     raise ValueError('write rows requires exact path, header and rows')
-    with open(path, "w", newline="\n") as handle:
+    with open(path, "w", newline="\n", encoding="utf-8") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
             handle.write("\t".join(str(item) for item in row) + "\n")
