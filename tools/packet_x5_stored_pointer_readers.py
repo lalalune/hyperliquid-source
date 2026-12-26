@@ -51,6 +51,52 @@ attributable to one slot by static evidence and are outside this
 packet's question, exactly as the callers' callers were outside
 the previous packet's.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import hashlib
@@ -169,7 +215,7 @@ def disp_candidates(data, sec, target):
     disp = np.where(disp >= 0x80000000, disp - 0x100000000, disp)
     dvals = disp + (base_va + np.arange(n, dtype=np.int64)) + 4
     cand = np.nonzero((dvals >= target - 8) & (dvals <= target))[0]
-    return [(off + int(j), base_va + int(j), int(target - dvals[j]))
+    return [(off + strict_int(j), base_va + strict_int(j), strict_int(target - dvals[j]))
             for j in cand]
 
 
@@ -540,7 +586,7 @@ def analyze(data):
             dispatch = [u for u in uses
                         if u['kind'] == 'mem_through'
                         and u['reads_stored_pointer']
-                        and stream[index[int(u['site'], 16)]].mnemonic
+                        and stream[index[strict_int(u['site'], 16)]].mnemonic
                         == 'call']
             if dispatch and any(u['kind'] == 'store_value'
                                 for u in uses):
@@ -605,14 +651,14 @@ def analyze(data):
             dynsym_hits += 1
 
     # One level up, counts only, for the reader bodies.
-    reader_starts = sorted({int(r['body']['start'], 16)
+    reader_starts = sorted({strict_int(r['body']['start'], 16)
                             for e in entries for r in e['readers']})
     up_counts = raw_direct_counts(data, secs, set(reader_starts))
     up_addends = {s: sum(1 for r in rels_dyn if r['addend'] == s)
                   for s in reader_starts}
     for e in entries:
         for r in e['readers']:
-            s = int(r['body']['start'], 16)
+            s = strict_int(r['body']['start'], 16)
             r['direct_callers'] = up_counts[s]
             r['relocation_addends'] = up_addends[s]
 
@@ -758,8 +804,8 @@ def analyze(data):
 def frames_lines(data, records):
     secs = sections(data)
     _, fdes = eh_frame_records(data, secs)
-    wanted = {int(e['body']['start'], 16) for e in records['stored']}
-    wanted |= {int(r['body']['start'], 16)
+    wanted = {strict_int(e['body']['start'], 16) for e in records['stored']}
+    wanted |= {strict_int(r['body']['start'], 16)
                for e in records['stored'] for r in e['readers']}
     frame_sec = next(s for s in secs if s['name'] == '.eh_frame')
     lines = []
