@@ -456,6 +456,18 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSE4.1 widening moves (66 0F 38 20-25/30-35),
+            # MOVNTDQA (2A, memory source only) and PCMPGTQ
+            # (37); other 0F 38 forms stay undecodable.
+            third = window[pos]
+            names = {0x20: "pmovsxbw", 0x21: "pmovsxbd", 0x22: "pmovsxbq", 0x23: "pmovsxwd", 0x24: "pmovsxwq", 0x25: "pmovsxdq", 0x2a: "movntdqa", 0x30: "pmovzxbw", 0x31: "pmovzxbd", 0x32: "pmovzxbq", 0x33: "pmovzxwd", 0x34: "pmovzxwq", 0x35: "pmovzxdq", 0x37: "pcmpgtq"}
+            if third in names:
+                pos += 1
+                reg, rm = modrm(True)
+                if third == 0x2A and rm[0] == "x":
+                    raise EvidenceError("movntdqa register operand at %#x" % va)
+                return finish(names[third], ("x", reg), rm, 16)
         if two == 0x17 and not rep and not repne:
             reg, rm = modrm(True)
             if rm[0] == "x":
@@ -1548,6 +1560,48 @@ class Machine:
                 if hit:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op in ("pmovsxbw", "pmovsxbd", "pmovsxbq", "pmovsxwd",
+                    "pmovsxwq", "pmovsxdq", "movntdqa", "pmovzxbw",
+                    "pmovzxbd", "pmovzxbq", "pmovzxwd", "pmovzxwq",
+                    "pmovzxdq", "pcmpgtq"):
+            # SSE4.1 widening moves (66 0F 38 20-25/30-35): the
+            # source holds half/quarter/eighth as many lanes, so a
+            # memory source reads only its own width (m64/m32/m16),
+            # never a full m128. MOVNTDQA is a plain m128 load in
+            # this model; PCMPGTQ compares signed qword lanes.
+            # Flags are untouched.
+            if op == "movntdqa":
+                self.xmm[row.a[1]] = self.vector(row.b)
+            elif op == "pcmpgtq":
+                left_vec = self.xmm[row.a[1]]
+                right_vec = self.vector(row.b)
+                result = 0
+                for at in (0, 64):
+                    lv = (left_vec >> at) & MASK[8]
+                    rv = (right_vec >> at) & MASK[8]
+                    if lv & SIGN[8]:
+                        lv -= 1 << 64
+                    if rv & SIGN[8]:
+                        rv -= 1 << 64
+                    if lv > rv:
+                        result |= MASK[8] << at
+                self.xmm[row.a[1]] = result
+            else:
+                src_bits = {"b": 8, "w": 16, "d": 32}[op[6]]
+                dst_bits = {"w": 16, "d": 32, "q": 64}[op[7]]
+                count = 128 // dst_bits
+                if row.b[0] == "x":
+                    src = self.xmm[row.b[1]]
+                else:
+                    src = self.memory.read(self.address(row.b),
+                                           src_bits * count // 8)
+                result = 0
+                for index in range(count):
+                    lane = (src >> (src_bits * index)) & ((1 << src_bits) - 1)
+                    if op[4] == "s" and lane >> (src_bits - 1):
+                        lane -= 1 << src_bits
+                    result |= (lane & ((1 << dst_bits) - 1)) << (dst_bits * index)
+                self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
