@@ -91,6 +91,52 @@ section; PT_TLS header parse.  Section mapping:
 VA-0x2000 (via the section table).
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import re
@@ -335,7 +381,7 @@ def fde_extents(data):
             continue
         needle = line.split('pc=')[1].split()[0]
         lo, hi = needle.split('..')
-        extents.add((int(lo, 16), int(hi, 16)))
+        extents.add((strict_int(lo, 16), strict_int(hi, 16)))
     return extents
 
 
@@ -426,7 +472,7 @@ def disasm_rows(data, start, end):
     for line in text.splitlines():
         m = pat.match(line)
         if m:
-            rows.append((int(m.group(1), 16),
+            rows.append((strict_int(m.group(1), 16),
                          m.group(3).strip()))
     return rows
 
@@ -666,14 +712,14 @@ def body_structure(data, start, end):
             rets.append(va)
         if mnem.startswith('j'):
             m = re.match(r'^j\w+\s+([0-9a-f]+)', ins)
-            if m and int(m.group(1), 16) < va:
-                backward.add(int(m.group(1), 16))
+            if m and strict_int(m.group(1), 16) < va:
+                backward.add(strict_int(m.group(1), 16))
         if 'lock' in ins:
             locks.append(va)
         if mnem == 'call':
             if '*' in ins:
                 m = re.search(r'#\s*([0-9a-f]+)', txt)
-                slot_calls[va] = (hex(int(m.group(1), 16))
+                slot_calls[va] = (hex(strict_int(m.group(1), 16))
                                   if m else None)
             else:
                 direct_calls.append(va)
@@ -716,7 +762,7 @@ def dispatcher_sites(data):
         m = re.search(r'([0-9a-f]+)\s*<',
                       br_txt.split('#')[0])
         check(br_va == spec['branch'] and m is not None
-              and int(m.group(1), 16) == spec['branch_target'],
+              and strict_int(m.group(1), 16) == spec['branch_target'],
               f'branch drift at {call:#x}')
         out.append({
             'call': hex(call), 'setup': hex(spec['setup']),
@@ -887,7 +933,7 @@ def analyze(data):
     all_sites = sorted(site for _s, (_e, sites)
                        in CALLER_BODIES.items()
                        for site in sites)
-    check([int(s, 16) for s in census['calls']] == all_sites,
+    check([strict_int(s, 16) for s in census['calls']] == all_sites,
           'getter call census drift')
     check(census['jmps'] == [] and census_glue['calls'] == []
           and census_glue['jmps'] == [],
