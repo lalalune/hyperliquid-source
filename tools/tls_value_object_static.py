@@ -421,7 +421,7 @@ def disasm_rows(data, start, end):
         m = pat.match(line)
         if m:
             rows.append((int(m.group(1), 16),
-                         m.group(3).strip()))
+                         m.group(3).strip(" \t\r\n")))
     return rows
 
 
@@ -602,7 +602,7 @@ def _verified_sites(data, candidates, want_in_text):
         if va not in rows:
             continue
         text = rows[va]
-        ins = text.split('#')[0].strip()
+        ins = text.split('#')[0].strip(" \t\r\n")
         if not ins.startswith(kind):
             continue
         if want_in_text not in text:
@@ -669,7 +669,7 @@ def body_structure(data, start, end):
     rets, backward, locks, stores = [], set(), [], []
     slot_calls, direct_calls = {}, []
     for va, txt in rows:
-        ins = txt.split('#')[0].strip()
+        ins = txt.split('#')[0].strip(" \t\r\n")
         if not ins:
             continue
         mnem = ins.split(None, 1)[0]
@@ -689,8 +689,8 @@ def body_structure(data, start, end):
             else:
                 direct_calls.append(va)
         if mnem in STORE_MNEMS:
-            operands = ins[len(mnem):].strip()
-            dst = operands.rsplit(',', 1)[-1].strip()
+            operands = ins[len(mnem):].strip(" \t\r\n")
+            dst = operands.rsplit(',', 1)[-1].strip(" \t\r\n")
             if '(' in dst:
                 stores.append(va)
     return {
