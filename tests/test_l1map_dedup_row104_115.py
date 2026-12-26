@@ -10,6 +10,7 @@ PACKET = ROOT / "research/work-items/RE-010-node115-l1map-dedup-row104"
 
 class L1mapDedupRow104(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'offline.log', 'probe.rs', 'records.json', 'specs.json', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
