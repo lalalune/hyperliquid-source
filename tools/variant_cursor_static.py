@@ -21,6 +21,13 @@ research/work-items/RE-006-node115-variant-cursor/.
 
 from __future__ import annotations
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -1010,7 +1017,7 @@ def decode_body(data, secs, start, end):
 
 def check_pins(name, pins, rows):
     for addr, want in pins.items():
-        require(rows.get(addr) == bytes.fromhex(want),
+        require(rows.get(addr) == strict_fromhex(want),
                 f'{name} pin bytes changed at {addr:#x}')
 
 
@@ -1270,8 +1277,8 @@ def analyze(data, binary):
                 f"{member['name']} FDE range changed")
         for addr, want in member['pins'].items():
             raw = section_bytes(data, secs, addr,
-                                addr + len(bytes.fromhex(want)))
-            require(raw == bytes.fromhex(want),
+                                addr + len(strict_fromhex(want)))
+            require(raw == strict_fromhex(want),
                     f"{member['name']} signature pin bytes changed "
                     f'at {addr:#x}')
         body = section_bytes(data, secs, start, end)
