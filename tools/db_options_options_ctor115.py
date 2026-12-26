@@ -285,6 +285,52 @@ bytes the ctor never writes are modelled as zero (the binary leaves
 them uninitialized). ``make verify`` / ``test`` / ``catalogue-check``
 in a tooled environment is still owed upstream.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import os
@@ -1087,8 +1133,8 @@ def _sections(data):
         m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
                      line)
         if m:
-            secs[m.group(1)] = (int(m.group(3), 16), int(m.group(4), 16),
-                                int(m.group(5), 16))
+            secs[m.group(1)] = (strict_int(m.group(3), 16), strict_int(m.group(4), 16),
+                                strict_int(m.group(5), 16))
     return secs
 
 
@@ -1144,7 +1190,7 @@ def _caller_scan(data, secs):
     for line in out.splitlines():
         m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m:
-            fdes[int(m.group(1), 16)] = int(m.group(2), 16)
+            fdes[strict_int(m.group(1), 16)] = strict_int(m.group(2), 16)
     starts = sorted(fdes)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = False
@@ -1225,8 +1271,8 @@ def _copy_map(data, secs):
 
     def _off(text):
         # "-0x18" -> -0x18, "0x70" -> 0x70
-        return int(text, 16) if not text.startswith("-") else \
-            -int(text[1:], 16)
+        return strict_int(text, 16) if not text.startswith("-") else \
+            -strict_int(text[1:], 16)
 
     for line in out.splitlines():
         m = re.search(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t(.*)$", line)
@@ -1253,7 +1299,7 @@ def _copy_map(data, secs):
             continue
         mm = re.match(r"movdqu\s+0x([0-9a-f]+)\(%rbp\),%xmm\d", insn)
         if mm:
-            src_ranges.append((int(mm.group(1), 16), 16))
+            src_ranges.append((strict_int(mm.group(1), 16), 16))
             continue
         mm = re.match(r"movups\s+%xmm\d,(-?0x[0-9a-f]+)\(%rdi\)", insn)
         if mm:
@@ -1261,7 +1307,7 @@ def _copy_map(data, secs):
             continue
         mm = re.match(r"movups\s+%xmm\d,0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
-            dst_ranges.append((int(mm.group(1), 16), 16))
+            dst_ranges.append((strict_int(mm.group(1), 16), 16))
             continue
         # Scalar loads from the source (bare (%rsi) is offset 0: no
         # prologue bump in this FDE).
@@ -1289,7 +1335,7 @@ def _copy_map(data, secs):
             size = _REG_SIZE.get(mm.group(2), 8)
             if "movzb" in insn or "movzw" in insn:
                 size = 1 if "movzb" in insn else 2
-            src_ranges.append((int(mm.group(1), 16), size))
+            src_ranges.append((strict_int(mm.group(1), 16), size))
             continue
         # Scalar stores to the destination.
         mm = re.match(
@@ -1306,7 +1352,7 @@ def _copy_map(data, secs):
         mm = re.match(
             r"mov(?:b|l|q)?\s+%([a-z0-9]+),0x([0-9a-f]+)\(%rbx\)", insn)
         if mm:
-            dst_ranges.append((int(mm.group(2), 16),
+            dst_ranges.append((strict_int(mm.group(2), 16),
                                _REG_SIZE.get(mm.group(1), 8)))
             continue
     return {"src_ranges": src_ranges, "dst_ranges": dst_ranges,
