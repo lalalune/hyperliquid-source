@@ -540,7 +540,8 @@ def decode(read, va):
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
-                  (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd"}
+                  (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd",
+                  (0xF4, True): "pmuludq", (0xF5, True): "pmaddwd", (0xFB, True): "psubq"}
         if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
@@ -1559,6 +1560,36 @@ class Machine:
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
             lanes = (b"\xff" * size if left[at:at + size] == right[at:at + size] else bytes(size) for at in range(0, 16, size))
             self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
+        elif op in ("pmaddwd", "pmuludq", "psubq"):
+            # SSE2 pmuludq (66 0F F4), pmaddwd (66 0F F5) and
+            # psubq (66 0F FB): unsigned 32x32->64 products of the
+            # low dword of each qword lane, signed 16-bit pair
+            # multiply-add into dword lanes (wrapping, so the
+            # -32768 pair product sum wraps to 0x80000000), and
+            # wrapping qword subtraction.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "pmaddwd":
+                lanes = 0
+                for at in range(0, 128, 32):
+                    total = 0
+                    for half in (0, 16):
+                        lv = (left >> (at + half)) & 0xFFFF
+                        rv = (right >> (at + half)) & 0xFFFF
+                        if lv & 0x8000:
+                            lv -= 1 << 16
+                        if rv & 0x8000:
+                            rv -= 1 << 16
+                        total += lv * rv
+                    lanes |= (total & MASK[4]) << at
+                self.xmm[row.a[1]] = lanes
+            elif op == "pmuludq":
+                self.xmm[row.a[1]] = (
+                    (left & MASK[4]) * (right & MASK[4])
+                    | ((left >> 64) & MASK[4]) * ((right >> 64) & MASK[4]) << 64)
+            else:
+                self.xmm[row.a[1]] = (
+                    ((left & MASK[8]) - (right & MASK[8])) & MASK[8]
+                    | (((left >> 64) - (right >> 64)) & MASK[8]) << 64)
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
