@@ -393,6 +393,15 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x38 and window[pos] == 0xF9 and not (opsize or rep or repne):
+            # MOVDIRI m32/m64, r32/r64: a direct store whose stored value
+            # and flag behaviour match the plain MOV store sibling; only
+            # the cache/write-combining hint differs. No register form.
+            pos += 1
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movdiri register operand at %#x" % va)
+            return finish("mov", rm, ("r", reg), width)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
