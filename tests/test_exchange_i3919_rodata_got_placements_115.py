@@ -25,6 +25,7 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 
 class ExchangeRodataGotPlacements115Tests(unittest.TestCase):
     def test_manifest_sha256_valid(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in MANIFEST_PATH.read_text().splitlines() if line.strip()}, {'README.md', 'linked-code.bin', 'linked-comparison.json', 'offline.log', 'rebuild.py'})
         proc = subprocess.run(
             ["sha256sum", "-c", str(MANIFEST_PATH)],
             cwd=PACKET_DIR,
