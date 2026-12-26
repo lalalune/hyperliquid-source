@@ -483,6 +483,10 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
             reg, rm = modrm(True)
             return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
+        if two in (0xda, 0xde, 0xea, 0xee, 0xe0, 0xe3) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xda: "pminub", 0xde: "pmaxub", 0xea: "pminsw", 0xee: "pmaxsw",
+                           0xe0: "pavgb", 0xe3: "pavgw"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1330,6 +1334,30 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+        elif op in ("pminub", "pmaxub", "pminsw", "pmaxsw", "pavgb", "pavgw"):
+            # SSE2 byte/word min, max and rounded average: pminub/pmaxub
+            # (66 0F DA/DE), pminsw/pmaxsw (66 0F EA/EE), pavgb/pavgw
+            # (66 0F E0/E3). Signed forms compare after sign extension.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            size = 1 if op.endswith("b") else 2
+            bits = 8 * size
+            signed = op in ("pminsw", "pmaxsw")
+            lanes = 0
+            for at in range(0, 128, bits):
+                lv = (left_vec >> at) & MASK[size]
+                rv = (right_vec >> at) & MASK[size]
+                if signed:
+                    lv = lv - (1 << bits) if lv & SIGN[size] else lv
+                    rv = rv - (1 << bits) if rv & SIGN[size] else rv
+                if op.startswith("pmin"):
+                    value = lv if lv < rv else rv
+                elif op.startswith("pmax"):
+                    value = lv if lv > rv else rv
+                else:
+                    value = (lv + rv + 1) >> 1
+                lanes |= (value & MASK[size]) << at
+            self.xmm[row.a[1]] = lanes
         elif op in ("andpd", "andps"):
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnps":
