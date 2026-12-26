@@ -58,7 +58,18 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ['Relocations and references for node #115 0x5f13090 (from readelf and objdump):', '', '- No GOT/RELATIVE slot is read in-window: the window contains no', '  PLT call, no rip-relative data load and no stack-canary check.', '  Its only call is the direct e8 call at 0x5f130ca to 0x5f09a50.', '- The sub rsp,8 at 0x5f1309e is call alignment only; the window', '  writes nothing to the stack slot.', '- No landing pad: the FDE has CIE 0 and no LSDA, and the window', '  contains no _Unwind_Resume call.', '- Caller census: see records.json (census section) and census.py.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
