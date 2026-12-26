@@ -4,6 +4,13 @@
 Python 3.10+ stdlib and the repository's stdlib ELF/FDE parsers only. No native
 disassembler, subprocess, target execution, network, or third-party packages.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -61,7 +68,7 @@ FORMS = {
     '31c0': 'xor eax,eax',
     'c3': 'ret',
 }
-FIXED = [(bytes.fromhex(raw), asm) for raw, asm in FORMS.items()]
+FIXED = [(strict_fromhex(raw), asm) for raw, asm in FORMS.items()]
 IMMEDIATES = {
     b'\x48\x83\xf9': ('cmp rcx', 'minimum_depth', True),
     b'\x48\xc1\xe1': ('shl rcx', 'slot_shift', False),
