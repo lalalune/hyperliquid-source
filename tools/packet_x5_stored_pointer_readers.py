@@ -127,6 +127,8 @@ def va_offset(segs, va):
 
 def relocations(data, secs, name):
     sec = next(s for s in secs if s['name'] == name)
+    if sec['type'] != 4 or sec['size'] % 24:
+        raise ValueError(f'invalid relocation section {name}')
     out = []
     for p in range(sec['offset'], sec['offset'] + sec['size'], 24):
         r_off, r_info, r_add = struct.unpack_from('<QQq', data, p)
