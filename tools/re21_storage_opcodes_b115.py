@@ -13,6 +13,52 @@ concrete x86-64 evaluator (no external programs, the binary is never executed) a
 pure-Python reconstruction of the handlers and the store.  Negative controls show that wrong reconstructions and
 corrupted code bytes are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -1183,7 +1229,7 @@ def sstore_model(c, R, ev, mut=frozenset()):
         return R_OOG
     gas -= p[0x98]
     put(it, I_GAS, 8, gas)
-    skip = int(gas < p[0xc8]) if spec > 6 else 0
+    skip = strict_int(gas < p[0xc8]) if spec > 6 else 0
     c2 = dict(c, key=key, value=value, cold_arg=skip)
     R2 = dict(R, out=bytearray(R["out"]))  # the handler's result block lives on its own stack
     tag = store_model(c2, R2, ev, mut)
@@ -1193,7 +1239,7 @@ def sstore_model(c, R, ev, mut=frozenset()):
             return R_OOG
         return R_FATAL
     o, cur, new = (int.from_bytes(out[i:i + 32], "little") for i in (0, 32, 64))
-    flag = int(spec >= 6)
+    flag = strict_int(spec >= 6)
     try:
         cost = sstore_cost(p, flag, o, cur, new, tag, mut)
     except Panic:
@@ -1240,7 +1286,7 @@ def sload_model(c, R, ev, mut=frozenset()):
         return R_UNDERFLOW
     new_path = c["spec"] > (6 if "sload_ge6" not in mut else 5)
     gas = c["gas"]
-    skip = int(gas < p[0xc8]) if new_path else 0
+    skip = strict_int(gas < p[0xc8]) if new_path else 0
     fail_code = R_OOG if new_path else R_FATAL
     ev.append(("lookup", H_ACCOUNTS, c["addr"].hex()))
     if not c["found"]:
@@ -1447,11 +1493,11 @@ def make_case(s, kind, k):
         cur, n, stack, tag = 0, 2, [rand_word(s), rand_word(s)], s.pick([0, 1])
         spec, gas = 6 + s.below(7), M64 - s.below(1000)
     c = {"kind": kind, "params": params, "rec": (o, cur), "value": new, "tag": tag, "n": n, "stack": stack, "spec": spec,
-         "static": int(s.below(25) == 0), "gas": gas & M64,
+         "static": strict_int(s.below(25) == 0), "gas": gas & M64,
          "reserve": s.pick([0, params[0x150], max(0, params[0x150] - 1), s.below(60000), M64 - s.below(3)]) & M64,
          "reserved": s.pick([0, s.below(60000), I64_MAX - s.below(3), (1 << 63) + s.below(3), M64]) & M64,
          "refund": refund & M64, "host_flag": s.pick([0, 1, 1, 0x80]), "addr": s.take(20), "txid": s.below(1 << 32),
-         "found": int(s.below(10) != 0), "aflags": s.pick([0, 4, 0x84, 0xfb, 0xff, 1]), "jcap": jcap, "jlen": jlen,
+         "found": strict_int(s.below(10) != 0), "aflags": s.pick([0, 4, 0x84, 0xfb, 0xff, 1]), "jcap": jcap, "jlen": jlen,
          "key": rand_word(s), "cold_arg": s.pick([0, 1, 1, 0, 0x7f]), "n_total": k}
     if kind == "sstore":
         c["entry"] = (SSTORE_B, SSTORE_C)[k // 8 % 2]
@@ -1600,12 +1646,12 @@ def controls(image, cases):
     rows = []
     for name in MODEL_MUTANTS:
         _, bad, _ = evaluate(image, mut=frozenset([name]), stop_on_first=True, cases=cases())
-        rows.append(("model", name, int(bad > 0)))
+        rows.append(("model", name, strict_int(bad > 0)))
     for va, byte, what in BYTE_MUTANTS:
         if image.code(va, 1)[0] == byte:
             fail(f"byte mutant at {va:#x} does not change the byte")
         _, bad, _ = evaluate(image, override={va: byte}, stop_on_first=True, cases=cases())
-        rows.append(("code", f"{va:#x}={byte:#04x} {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x}={byte:#04x} {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -1708,7 +1754,7 @@ def generate(out):
                 run = va in m.seen
                 hit += run
                 total += 1
-                fh.write(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}\n")
+                fh.write(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{strict_int(run)}\n")
             covered[f"{start:#x}"] = [hit, total]
     ctl = controls(image, all_cases)
     (out / "negative-controls.tsv").write_text(
