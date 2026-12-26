@@ -677,7 +677,7 @@ def tail_case(stream):
     pset = pick(stream, (0, 0, 1, 1, 2, 0xFFFFFFFF))
     pval = pick(stream, (0, 19800, -28800, 0, 12345, -19800, 3600))
     if next(stream) % 3 == 0:
-        pval = {"+05:30": 19800, "-08:00": -28800, "+0530": 19800, "-0800": -28800}.get(offset.decode("utf-8", "ignore").strip(), pval)
+        pval = {"+05:30": 19800, "-08:00": -28800, "+0530": 19800, "-0800": -28800}.get(offset.decode("utf-8", "ignore").strip(" \t\r\n"), pval)
     return Case(WRAP, data, date=first, time=second, pset=pset, pval=pval)
 
 
