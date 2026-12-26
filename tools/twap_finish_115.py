@@ -462,6 +462,15 @@ def decode(read, va):
             value = immediate(1) & 0xFF
             return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
                           rm, ("i", value), width)
+        if two in (0x12, 0x16) and not (opsize or rep or repne):
+            # MOVHLPS (0F 12 /r) / MOVLHPS (0F 16 /r): register form
+            # only (mod=11); the memory forms are MOVLPS/MOVHPS and
+            # the 66/F2/F3-prefixed forms are other instructions.
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movhlps/movlhps memory operand at %#x" % va)
+            return finish("movhlps" if two == 0x12 else "movlhps",
+                          ("x", reg), rm, 16)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -984,6 +993,14 @@ class Machine:
                              value & ~(1 << bit) if op == "btr" else
                              value ^ 1 << bit)
                     self.put(row.a, width, value)
+        elif op == "movhlps":
+            # Low qword of dest := high qword of source; high qword kept.
+            self.xmm[row.a[1]] = ((self.xmm[row.a[1]] & ~MASK[8])
+                                  | (self.xmm[row.b[1]] >> 64))
+        elif op == "movlhps":
+            # High qword of dest := low qword of source; low qword kept.
+            self.xmm[row.a[1]] = ((self.xmm[row.a[1]] & MASK[8])
+                                  | ((self.xmm[row.b[1]] & MASK[8]) << 64))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
