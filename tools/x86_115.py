@@ -950,12 +950,19 @@ class Machine:
 
     def stub(self, hook):
         self.keep_rdx = False
+        # A hook returning a float hands it back through xmm_result;
+        # clear any stale result first, then apply it after the XMM
+        # poison below, on every stub path (direct call, indirect
+        # call, tail jump) alike.
+        self.xmm_result = None
         hook(self)
         for reg in VOLATILE:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
         self.xmm = [POISON | POISON << 64] * 16
+        if self.xmm_result is not None:
+            self.xmm[0] = self.xmm_result
         self.unsupported_flags.update(("cf", "of", "zf", "sf", "pf", "af"))
 
     def run(self, entry, args, stack=()):
