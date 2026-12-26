@@ -535,7 +535,18 @@ def pick(built, c):
     return next(iter(hits.values()))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 -B research/work-items/RE-001-node115-p05-state-drops-units/verify.py --rebuild --controls', 'rebuilt 1 bodies equal to bodies.bin', '0x4ed74f0 910 bytes 827 raw equal 20 fields 64 lsda', 'verified 1 functions 910 bytes', 'controls rejected: 6 not applicable: 3', 'cargo 1.95.0 (f2d3ce0bd 2026-03-21)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
