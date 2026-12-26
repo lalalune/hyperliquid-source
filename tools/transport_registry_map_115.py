@@ -485,10 +485,16 @@ def decode(read, va):
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
-            # (fxsave, ldmxcsr, clflush, ...) stay undecodable.
+            # (fxsave, clflush, ...) stay undecodable.
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if (two == 0xAE and not (opsize or rep or repne) and not rex & 4
+                and window[pos] >> 6 != 3 and (window[pos] >> 3) & 7 in (2, 3)):
+            # Group 15 beside the fences above: LDMXCSR m32
+            # (0F AE /2) and STMXCSR m32 (0F AE /3).
+            reg, rm = modrm()
+            return finish("ldmxcsr" if reg & 7 == 2 else "stmxcsr", rm, w=4)
         if two == 0x1E and rep and window[pos] == 0xFA:
             pos += 1
             return finish("nop")                                      # endbr64
@@ -774,6 +780,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
+        self.mxcsr = 0x1F80
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -872,6 +879,7 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
 
     def run(self, entry, args, stack=()):
+        self.mxcsr = 0x1F80
         self.regs = [POISON] * 16
         for reg in CALLEE_SAVED:
             self.regs[reg] = 0x1111111111111100 + reg
@@ -1166,6 +1174,14 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.put(row.a, width, product)
+        elif op == "ldmxcsr":
+            value = self.memory.read(self.address(row.a), 4)
+            if value >> 16:
+                raise Halt("ldmxcsr reserved bits set at %#x" % row.va)
+            self.mxcsr = value
+        elif op == "stmxcsr":
+            self.memory.write(self.address(row.a), 4,
+                              getattr(self, "mxcsr", 0x1F80))
         elif op in ("nop", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
