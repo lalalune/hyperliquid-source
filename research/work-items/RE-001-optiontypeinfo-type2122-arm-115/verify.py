@@ -45,7 +45,25 @@ def run(cmd, cwd=REPO):
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
 
 
+EXPECTED_FN_60956F0_EMPTY_STATUS_OBJDUMP_TXT_EXACT = ['', 'work/hl-node-115.bin:     file format elf64-x86-64', '', '', 'Disassembly of section .text:', '', '00000000060956f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x34d2c0>:', ' 60956f0:\tf3 0f 1e fa          \tendbr64', ' 60956f4:\t31 d2                \txor    %edx,%edx', ' 60956f6:\tc7 07 00 00 00 00    \tmovl   $0x0,(%rdi)', ' 60956fc:\t48 89 f8             \tmov    %rdi,%rax', ' 60956ff:\t66 89 57 04          \tmov    %dx,0x4(%rdi)', ' 6095703:\t48 c7 47 08 00 00 00 \tmovq   $0x0,0x8(%rdi)', ' 609570a:\t00 ', ' 609570b:\tc3                   \tret']
+
+def fn_60956f0_empty_status_objdump_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FN_60956F0_EMPTY_STATUS_OBJDUMP_TXT_EXACT else 'fn-60956f0-empty-status.objdump.txt'
+
+EXPECTED_FN_607D190_PARSE_MANAGER_OBJDUMP_TXT_EXACT = ['', 'work/hl-node-115.bin:     file format elf64-x86-64', '', '', 'Disassembly of section .text:', '', '000000000607d190 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x334d60>:', ' 607d190:\tf3 0f 1e fa          \tendbr64', ' 607d194:\t85 d2                \ttest   %edx,%edx', ' 607d196:\t74 18                \tje     607d1b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x334d80>', ' 607d198:\t83 fa 01             \tcmp    $0x1,%edx', ' 607d19b:\t74 03                \tje     607d1a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x334d70>', ' 607d19d:\t31 c0                \txor    %eax,%eax', ' 607d19f:\tc3                   \tret', ' 607d1a0:\t48 89 37             \tmov    %rsi,(%rdi)', ' 607d1a3:\t31 c0                \txor    %eax,%eax', ' 607d1a5:\tc3                   \tret', ' 607d1a6:\t66 2e 0f 1f 84 00 00 \tcs nopw 0x0(%rax,%rax,1)', ' 607d1ad:\t00 00 00 ', ' 607d1b0:\t48 8d 05 61 5e 45 00 \tlea    0x455e61(%rip),%rax        # 64d3018 <__register_atfork@plt+0xe1488>', ' 607d1b7:\t48 89 07             \tmov    %rax,(%rdi)', ' 607d1ba:\t31 c0                \txor    %eax,%eax', ' 607d1bc:\tc3                   \tret']
+
+def fn_607d190_parse_manager_objdump_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FN_607D190_PARSE_MANAGER_OBJDUMP_TXT_EXACT else 'fn-607d190-parse-manager.objdump.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if fn_60956f0_empty_status_objdump_txt_exact_mismatch(open(_exact_dir / 'fn-60956f0-empty-status.objdump.txt').read().splitlines()):
+        raise AssertionError('fn-60956f0-empty-status.objdump.txt exact mismatch')
+    if fn_607d190_parse_manager_objdump_txt_exact_mismatch(open(_exact_dir / 'fn-607d190-parse-manager.objdump.txt').read().splitlines()):
+        raise AssertionError('fn-607d190-parse-manager.objdump.txt exact mismatch')
     data = open(BIN, "rb").read()
 
     # 1. artifact digest
