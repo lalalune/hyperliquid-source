@@ -66,6 +66,23 @@ class SysrootImportPlacements(unittest.TestCase):
         pos = 0
         for index, r in enumerate(report["records"]):
             w = owners[r["id"]]
+            # New placements can be stacked. Validate their pinned code and
+            # the preserved identity before replaying the original imports.
+            while w["evidence"] in {
+                "research/work-items/RE-009-i3910-sys40/comparison.json",
+                "research/work-items/RE-009-i3910-numeric37/comparison.json",
+                "research/work-items/RE-001-i3914-digest-vote-pair-115/clones.json",
+            }:
+                older = w["prior_candidate"]
+                for key in ("id", "target", "component", "dependency", "start", "end", "target_body_sha256"):
+                    self.assertEqual(w[key], older[key])
+                source = w["source"]
+                data = (ROOT / source["path"]).read_bytes()
+                self.assertEqual(sha(data), db["evidence_sha256"][source["path"]])
+                self.assertEqual(source["length"], w["end"] - w["start"])
+                start = source["offset"]
+                self.assertEqual(sha(data[start:start+source["length"]]), source["body_sha256"])
+                w = older
             if w["id"] == "node115-rsc-458c2b0":
                 # Epoch pruning places the remaining calls in the voter-map deque drop.
                 self.assertEqual(w["evidence"], "research/work-items/RE-010-node115-i3917-step2-b/records.json")
