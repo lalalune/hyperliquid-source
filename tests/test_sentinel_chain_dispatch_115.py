@@ -190,6 +190,7 @@ def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-sentinel-chain-dispatch-115"
     assert (packet / "records.json").exists()
     assert (packet / "MANIFEST.sha256").exists()
+    assert {line.split(None, 1)[1].strip().lstrip("*") for line in (packet / "MANIFEST.sha256").read_text().splitlines() if line.strip()} == {'records.json', 'frames.txt', 'relocations.txt', 'export_excerpts.py', 'census.py', 'sentinel70_0x5d2efc0.objdump', 'sentinel78_0x5d2ef10.objdump', 'sentinel98_0x5d2f070.objdump', 'inputs/sentinel_chain_dispatch_115.py', 'tools/sentinel_chain_dispatch_115.py', 'inputs/sentinel_chain_dispatch_115_test.py', 'tests/test_sentinel_chain_dispatch_115.py', 'inputs/original-manifest.txt', 'README.md', 'verify.py', 'integration.log'}
     for name in ("sentinel70_0x5d2efc0.objdump", "sentinel78_0x5d2ef10.objdump",
                  "sentinel98_0x5d2f070.objdump"):
         assert (packet / name).exists()
