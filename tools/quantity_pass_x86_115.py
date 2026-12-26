@@ -370,6 +370,65 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    # AMX tile forms (VEX.L0.0F38.W0, no tile state here):
+    # tileloadd/tileloaddt1/tilestored (pp=F2/66/F3, opcode
+    # 4B, tmm reg, memory base+stride), tilezero (pp=F2,
+    # opcode 49, mod=11, rm=0), tilerelease (pp=none, opcode
+    # 49 C0), ldtilecfg/sttilecfg (pp=none/66, opcode 49 /0,
+    # memory) and tdpbssd/tdpbsud/tdpbusd/tdpbuud (pp=F2/F3/
+    # 66/none, opcode 5E, mod=11 tmm,tmm,tmm).
+    if byte == 0xC4 and not rex and not opsize and not rep and not repne:
+        _b2, _b3, _opc = window[pos], window[pos + 1], window[pos + 2]
+        _pp, _vvvv = _b3 & 3, (_b3 >> 3) & 15
+        _name = {(0x4B, 3): "tileloadd", (0x4B, 1): "tileloaddt1",
+                 (0x4B, 2): "tilestored", (0x49, 3): "tilezero",
+                 (0x49, 0): "ldtilecfg", (0x49, 1): "sttilecfg",
+                 (0x5E, 3): "tdpbssd", (0x5E, 2): "tdpbsud",
+                 (0x5E, 1): "tdpbusd", (0x5E, 0): "tdpbuud"}.get((_opc, _pp))
+        if (_name in ('tileloadd', 'tileloaddt1', 'tilestored', 'tilezero', 'tilerelease', 'ldtilecfg', 'sttilecfg', 'tdpbssd', 'tdpbsud', 'tdpbusd', 'tdpbuud') and _b2 & 31 == 2
+                and not _b3 & 0x84):
+            # VEX.R/X/B are inverted; feed them to modrm() as
+            # the REX.R/X/B bits it already understands.
+            rex = (0 if _b2 & 0x80 else 4) | (0 if _b2 & 0x40 else 2)                 | (0 if _b2 & 0x20 else 1)
+            pos += 3
+            _mod = window[pos] >> 6
+            if _opc == 0x5E:
+                _src2 = (~_vvvv) & 15
+                if _mod != 3 or _src2 > 7 or not _b2 & 0x40:
+                    raise EvidenceError("AMX tdp form at %#x" % va)
+                reg, rm = modrm()
+                if reg > 7 or rm[1] > 7:
+                    raise EvidenceError("AMX tmm register at %#x" % va)
+                return finish(_name, ("t", reg), ("t", rm[1]), 8, cc=_src2)
+            if _vvvv != 15:
+                raise EvidenceError("AMX vvvv field at %#x" % va)
+            if _name == "tilezero":
+                if _mod != 3 or window[pos] & 7 or not _b2 & 0xE0 == 0xE0:
+                    raise EvidenceError("tilezero form at %#x" % va)
+                reg, rm = modrm()
+                if reg > 7:
+                    raise EvidenceError("tilezero tmm at %#x" % va)
+                return finish(_name, ("t", reg), w=8)
+            if _opc == 0x49 and _pp == 0 and _mod == 3:
+                if window[pos] != 0xC0 or _b2 & 0xE0 != 0xE0:
+                    raise EvidenceError("tilerelease form at %#x" % va)
+                pos += 1
+                return finish("tilerelease", w=8)
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("AMX memory operand at %#x" % va)
+            if _opc == 0x49:
+                if reg:
+                    raise EvidenceError("tilecfg reg field at %#x" % va)
+                return finish(_name, rm, w=8)
+            if reg > 7:
+                raise EvidenceError("AMX tmm register at %#x" % va)
+            # Memory operand is base + unscaled stride register.
+            if rm[2] is None or rm[3] != 1:
+                raise EvidenceError("AMX stride operand at %#x" % va)
+            if _name == "tilestored":
+                return finish(_name, rm, ("t", reg), 8)
+            return finish(_name, ("t", reg), rm, 8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1454,6 +1513,13 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("tileloadd", "tileloaddt1", "tilestored", "tilezero", "tilerelease", "ldtilecfg", "sttilecfg", "tdpbssd", "tdpbsud", "tdpbusd", "tdpbuud"):
+            # This emulator has no AMX tile registers, tile
+            # configuration or tile permission state, so none
+            # of these can be modelled honestly here; execution
+            # halts instead of silently pretending a tile was
+            # loaded, stored, zeroed, configured or multiplied.
+            raise Halt("%s at %#x" % (op, row.va))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
