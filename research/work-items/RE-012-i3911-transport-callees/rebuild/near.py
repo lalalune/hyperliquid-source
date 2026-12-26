@@ -34,6 +34,17 @@ def operands(image, start):
                 yield off, to
 
 
+def allocator_ok(name, to):
+    """An allocator entry stands at the same place with the same name: a _rjem_ name must
+    name the registered entry at the destination, and a registered entry must not be
+    paired with another compiled name."""
+    if not to.startswith('0x'):
+        return not name.startswith('_rjem_')
+    if name.startswith('_rjem_'):
+        return compare.placer.JEMALLOC.get(re.sub(r'^_rjem_(je_)?', '', name)) == int(to, 16)
+    return int(to, 16) not in compare.placer.JEMALLOC.values()
+
+
 def names(work, build, size):
     """The names behind the relocation fields of line::logs::write with that size; the instances must agree."""
     found = {}
@@ -61,6 +72,7 @@ def main(work):
             to = target.final(code[off]) if off in code else None
             if to:
                 callees.require(to.startswith('0x') or to == name, f'{start:#x}+{off}: {name}, #115 has {to}')
+                callees.require(allocator_ok(name, to), f'{start:#x}+{off}: allocator {name}, #115 has {to}')
                 rows.append((hex(start), off, to, build, name))
     (HERE.parent / 'near.tsv').write_text('\n'.join('\t'.join(map(str, r)) for r in [('function', 'field', 'destination', 'build', 'compiled'), *rows]) + '\n')
     print('near', len(rows), 'rows')
