@@ -212,14 +212,14 @@ class Machine(cpu.Machine):
             self.pc = here + insn.size
             self.call(target, here)
             return
-        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7, 0xEB, 0xDF) and _mandatory_prefix(insn) == 0x66:
-            if key[1] in (0xEB, 0xDF):
-                # F0 lock is #UD on POR/PANDN and 67h truncates the
+        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xD4, 0xDB, 0xD7, 0xEB, 0xDF) and _mandatory_prefix(insn) == 0x66:
+            if key[1] in (0xD4, 0xEB, 0xDF):
+                # F0 lock is #UD on PADDQ/POR/PANDN and 67h truncates the
                 # effective address, which operand() does not model.
                 i = insn.off
                 while data[i] in cpu.PREFIXES:
                     if data[i] in (0xF0, 0x67):
-                        cpu.fail(f"lock/address-size prefix on por/pandn at {here:#x}")
+                        cpu.fail(f"lock/address-size prefix on paddq/por/pandn at {here:#x}")
                     i += 1
             self.pc = here + insn.size
             reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
@@ -237,7 +237,7 @@ class Machine(cpu.Machine):
                 other = self.xmm[operand[1]]
             else:
                 at = self.address(operand)
-                # Legacy SSE m128 sources (66 0F 74 PCMPEQB,
+                # Legacy SSE m128 sources (66 0F 74 PCMPEQB, 66 0F D4 PADDQ,
                 # 66 0F DB PAND, 66 0F EB POR, 66 0F DF PANDN)
                 # must be 16-byte aligned or #GP.
                 if at % 16:
@@ -247,6 +247,9 @@ class Machine(cpu.Machine):
             mine = self.xmm[reg]
             if mine is None or other is None:
                 self.xmm[reg] = None
+            elif key[1] == 0xD4:      # 66 0F D4 PADDQ: two wrapping 64-bit lanes
+                a, b = struct.unpack("<QQ", mine), struct.unpack("<QQ", other)
+                self.xmm[reg] = struct.pack("<QQ", *((x + y) & U64 for x, y in zip(a, b)))
             elif key[1] == 0x74:
                 self.xmm[reg] = bytes(0xFF if a == b else 0 for a, b in zip(mine, other))
             elif key[1] == 0xEB:      # 66 0F EB POR xmm, xmm/m128
