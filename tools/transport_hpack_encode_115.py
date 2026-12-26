@@ -2065,7 +2065,7 @@ def write_tsv(path, header, rows):
                 str(cell).encode("utf-8")
     except UnicodeEncodeError:
         raise EvidenceError("write_tsv requires exact header and rows")
-    with open(path, "w", newline="") as handle:
+    with open(path, "w", newline="", encoding="utf-8") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
             handle.write("\t".join(str(cell) for cell in row) + "\n")
@@ -2118,7 +2118,7 @@ def build(out):
     measure = {"cases": summary["cases"], "negative_controls": len(controls), "negative_detected": len(detected), "equivalent": len(equivalent),
                "unexplained_survivors": [("%s %s %#x" % (row[0], row[1], row[2])) for row in unexplained],
                "steps": summary["steps"], "expected_digest": summary["digest"]}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return measure
 
 
