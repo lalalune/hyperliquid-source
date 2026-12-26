@@ -63,6 +63,23 @@ EXPECTED_FRAMES = {
 }
 
 
+EXPECTED_FRAME_ROWS = (
+    '0034e3e0 0000000000000010 0034e3e4 FDE cie=00000000 pc=0000000005dd3570..0000000005dd357d',
+    '0074a4a8 0000000000000050 0001a27c FDE cie=00730230 pc=0000000005f90da0..0000000005f90fe2',
+)
+
+
+def frames_mismatch(text):
+    """None iff frames.txt is exactly the two recorded FDE rows.
+
+    The old check searched for each row's offset/length needle and
+    its pc address as disconnected substrings anywhere in the file,
+    so swapping the offset/length between the two rows (or adding a
+    bogus row) still passed.
+    """
+    return None if tuple(text.splitlines()) == EXPECTED_FRAME_ROWS else "frames.txt"
+
+
 def fail(message):
     print("FAIL: %s" % message, file=sys.stderr)
     return 1
@@ -95,11 +112,8 @@ def main():
         if raw.hex() != expected:
             return fail("raw bytes mismatch at %#x" % addr)
     print("sampled + gate instruction bytes ok")
-    frames = (PACKET_DIR / "frames.txt").read_text()
-    for addr, (offset, length) in EXPECTED_FRAMES.items():
-        needle = "%s %s" % (offset, length)
-        if needle not in frames or ("00000000" + addr[2:]) not in frames:
-            return fail("FDE record missing for %s" % addr)
+    if frames_mismatch((PACKET_DIR / "frames.txt").read_text()):
+        return fail("frames.txt FDE rows mismatch")
     print("frames ok")
     proc = subprocess.run(
         [sys.executable, str(PACKET_DIR / "census.py")],
