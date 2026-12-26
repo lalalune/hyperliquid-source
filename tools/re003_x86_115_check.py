@@ -758,7 +758,7 @@ def render(result):
     files["measure.json"] = json.dumps({
         "cases": cases, "negative_controls": len(result["controls"]) + len(result["equivalent"]), "negative_detected": detected, "equivalent": len(result["equivalent"]),
         "probes": len(result["probes"]), "decoded_functions": totals["functions"], "decoded_instructions": totals["instructions"],
-    }, indent=1, sort_keys=True) + "\n"
+    }, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files
 
 
