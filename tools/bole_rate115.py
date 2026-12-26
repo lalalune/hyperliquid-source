@@ -607,6 +607,11 @@ def decode(read, va):
         if two in (0xC0, 0xC1):
             reg, rm = modrm()
             return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
+        if two in (0xBE, 0xBF):
+            reg, rm = modrm()
+            if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
+            return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -941,6 +946,11 @@ class Machine:
                                          for shift in range(0, 128, 8 * size))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
+        elif op == "movsx":
+            value = self.get(row.b, row.cc)
+            if value & SIGN[row.cc]:
+                value -= 1 << (8 * row.cc)
+            self.put(row.a, width, value)
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
