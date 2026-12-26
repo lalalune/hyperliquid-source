@@ -211,13 +211,19 @@ def bind(data):
     }
 
 
-def _exact_evidence(value, seen=frozenset()):
+def _exact_evidence(value, seen=frozenset(), _depth=0):
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int/bool/None key, float/NaN/Infinity,
     # bytes, subclass, lone surrogate, cycle) would be silently
     # rewritten by json.dumps, emitted as invalid JSON, or crash raw
     # instead of refusing like every other malformed spelling.
+    # Depth is capped like periodic_state_path_115.render: evidence
+    # nested thousands deep is acyclic yet recursing into it (and
+    # json.dumps after it) dies with a raw RecursionError instead
+    # of this refusal.
+    if _depth > 200:
+        raise ValueError('render requires exact evidence values')
     if type(value) is dict:
         if id(value) in seen:
             raise ValueError('render requires acyclic evidence')
@@ -229,13 +235,13 @@ def _exact_evidence(value, seen=frozenset()):
                 key.encode('utf-8')
             except UnicodeEncodeError:
                 raise ValueError('render requires UTF-8 text keys')
-            _exact_evidence(item, seen)
+            _exact_evidence(item, seen, _depth + 1)
     elif type(value) is list:
         if id(value) in seen:
             raise ValueError('render requires acyclic evidence')
         seen = seen | {id(value)}
         for item in value:
-            _exact_evidence(item, seen)
+            _exact_evidence(item, seen, _depth + 1)
     elif type(value) is str:
         try:
             value.encode('utf-8')
