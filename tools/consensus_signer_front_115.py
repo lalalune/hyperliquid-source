@@ -360,6 +360,27 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and ((window[pos] & 0x1F == 2 and window[pos + 2] == 0xCF and not window[pos + 1] & 0x80) or (window[pos] & 0x1F == 3 and window[pos + 2] in (0xCE, 0xCF) and window[pos + 1] & 0x80)):
+        # GFNI 128-bit forms: vgf2p8mulb (VEX.128.66.0F38 CF
+        # /r, VEX.W=0), vgf2p8affineqb (VEX.128.66.0F3A CE /r
+        # imm8, VEX.W=1) and vgf2p8affineinvqb (VEX.128.66.0F3A
+        # CF /r imm8, VEX.W=1). The data operand is VEX.vvvv
+        # (carried in cc, as for the other VEX forms); r/m is
+        # the second multiplicand for vgf2p8mulb and holds the
+        # two 8x8 affine matrices (one per quadword) for the
+        # affine forms, with the constant in imm8 (target).
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        op = ({(2, 0xCF): "vgf2p8mulb", (3, 0xCE): "vgf2p8affineqb",
+               (3, 0xCF): "vgf2p8affineinvqb"}
+              [(window[pos] & 0x1F, window[pos + 2])])
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF if op != "vgf2p8mulb" else None
+        return finish(op, ("x", reg), rm, 16, cc=vex_v,
+                      target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1478,6 +1499,58 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vgf2p8mulb", "vgf2p8affineqb", "vgf2p8affineinvqb"):
+            # GFNI 128-bit forms (vgf2p8mulb VEX.128.66.0F38
+            # CF, vgf2p8affineqb VEX.128.66.0F3A CE imm8,
+            # vgf2p8affineinvqb VEX.128.66.0F3A CF imm8):
+            # the data bytes come from VEX.vvvv (row.cc).
+            # vgf2p8mulb multiplies each data byte by the
+            # matching r/m byte in GF(2^8) modulo
+            # x^8+x^4+x^3+x+1 (0x11b). The affine forms apply,
+            # per quadword, the 8x8 bit matrix stored in the
+            # matching r/m quadword (matrix row for output
+            # bit i is byte 7-i of the quadword) and XOR the
+            # imm8 constant (row.target); vgf2p8affineinvqb
+            # first replaces each data byte by its GF(2^8)
+            # inverse (0 maps to 0), as in the AES S-box.
+            data_vec = self.xmm[row.cc]
+            right_vec = self.vector(row.b)
+            def gf_mul(a, b):
+                p = 0
+                for _ in range(8):
+                    if b & 1:
+                        p ^= a
+                    a = ((a << 1)
+                         ^ (0x1B if a & 0x80 else 0)) & 0xFF
+                    b >>= 1
+                return p
+            def gf_inv(a):
+                if a == 0:
+                    return 0
+                return next(x for x in range(256)
+                            if gf_mul(a, x) == 1)
+            def affine(x, matrix, imm):
+                out = 0
+                for i in range(8):
+                    rowb = (matrix >> (8 * (7 - i))) & 0xFF
+                    out |= ((bin(rowb & x).count("1") & 1)
+                            ^ (imm >> i & 1)) << i
+                return out
+            lanes = []
+            for i in range(16):
+                a = (data_vec >> (8 * i)) & 0xFF
+                b = (right_vec >> (8 * i)) & 0xFF
+                if op == "vgf2p8mulb":
+                    lanes.append(gf_mul(a, b))
+                else:
+                    matrix = ((right_vec >> (64 * (i // 8)))
+                              & MASK[8])
+                    if op == "vgf2p8affineinvqb":
+                        a = gf_inv(a)
+                    lanes.append(affine(a, matrix,
+                                        row.target & 0xFF))
+            self.xmm[row.a[1]] = sum(
+                lane << (8 * i) for i, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
