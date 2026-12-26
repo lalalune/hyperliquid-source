@@ -22,6 +22,13 @@ lookup / drop / sub-object helpers and the panic entries are stubs (the stubs sc
 case is compared with the pure-Python `model()` including the exact symbolic call trace.  The binary is never executed.
 Role names (prep, lookup, name) are inferences, not proven by any string.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -480,7 +487,7 @@ def static_evidence(image):
                           "target": f"{tgt:#x}" if tgt is not None else "reg", "role": role, "region": region})
     checks = {}
     for va, hx, what in CHECKED:
-        want = bytes.fromhex(hx)
+        want = strict_fromhex(hx)
         if image.code(va, len(want)) != want:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want.hex(), "meaning": what}
