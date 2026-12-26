@@ -473,6 +473,16 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0xC6 and not opsize and not repne and not rep:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two in (0x68, 0x69, 0x6a, 0x6d, 0x63, 0x6b, 0x67) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x68: "punpckhbw", 0x69: "punpckhwd", 0x6a: "punpckhdq", 0x6d: "punpckhqdq", 0x63: "packsswb", 0x6b: "packssdw", 0x67: "packuswb"}[two], ("x", reg), rm, 16)
+        if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
@@ -919,6 +929,59 @@ class Machine:
                 self.regs[RDX] = (self.regs[RDX] & ~MASK[2]) | (MASK[2] if self.regs[RAX] & SIGN[2] else 0)
             else:
                 self.put(("r", RDX), width, MASK[width] if self.regs[RAX] & SIGN[width] else 0)
+        elif op in ("punpckhbw", "punpckhwd", "punpckhdq", "punpckhqdq", "packsswb", "packssdw", "packuswb"):
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op in ("punpckhbw", "punpckhwd", "punpckhdq"):
+                size = {"punpckhbw": 1, "punpckhwd": 2, "punpckhdq": 4}[op]
+                count = 8 // size
+                lanes = []
+                for index in range(count):
+                    shift = 64 + 8 * size * index
+                    lanes.append((left_vec >> shift) & MASK[size])
+                    lanes.append((right_vec >> shift) & MASK[size])
+                self.xmm[row.a[1]] = sum(lane << (8 * size * index) for index, lane in enumerate(lanes))
+            elif op == "punpckhqdq":
+                self.xmm[row.a[1]] = (left_vec >> 64) | (right_vec >> 64) << 64
+            else:
+                src_size, dst_size = (4, 2) if op == "packssdw" else (2, 1)
+                low = -(1 << (8 * dst_size - 1)) if op != "packuswb" else 0
+                high = (1 << (8 * dst_size - 1)) - 1 if op != "packuswb" else 255
+                lanes = []
+                for value in (left_vec, right_vec):
+                    for index in range(16 // src_size):
+                        lane = (value >> (8 * src_size * index)) & MASK[src_size]
+                        if lane & SIGN[src_size]:
+                            lane -= 1 << (8 * src_size)
+                        lanes.append(min(high, max(low, lane)) & MASK[dst_size])
+                self.xmm[row.a[1]] = sum(lane << (8 * dst_size * index) for index, lane in enumerate(lanes))
+        elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op == "punpcklwd":
+                self.xmm[row.a[1]] = sum(((((left_vec >> (16 * i)) & 0xFFFF) | ((right_vec >> (16 * i)) & 0xFFFF) << 16) << (32 * i)) for i in range(4))
+            else:
+                size = {"pcmpeqw": 2, "pcmpgtb": 1, "pcmpgtw": 2, "pcmpgtd": 4}[op]
+                bits = 8 * size
+                lanes = 0
+                for at in range(0, 128, bits):
+                    lv = (left_vec >> at) & MASK[size]
+                    rv = (right_vec >> at) & MASK[size]
+                    if op == "pcmpeqw":
+                        hit = lv == rv
+                    else:
+                        if lv & SIGN[size]:
+                            lv -= 1 << bits
+                        if rv & SIGN[size]:
+                            rv -= 1 << bits
+                        hit = lv > rv
+                    if hit:
+                        lanes |= MASK[size] << at
+                self.xmm[row.a[1]] = lanes
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4], (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
+            self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
