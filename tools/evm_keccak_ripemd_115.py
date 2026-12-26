@@ -564,6 +564,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xe5, 0xe4, 0xd5, 0xe0, 0xe3, 0xf6) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xe5: "pmulhw", 0xe4: "pmulhuw", 0xd5: "pmullw", 0xe0: "pavgb", 0xe3: "pavgw", 0xf6: "psadbw"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1455,6 +1458,58 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmulhw", "pmulhuw", "pmullw", "pavgb", "pavgw", "psadbw"):
+            # SSE2 pack/multiply/average forms (all 66 0F): packsswb 63,
+            # packuswb 67, packssdw 6B, pmulhw E5, pmulhuw E4, pmullw D5,
+            # pavgb E0, pavgw E3 and psadbw F6.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            def lanes_of(vec, size):
+                return [(vec >> (8 * size * i)) & MASK[size]
+                        for i in range(16 // size)]
+            def signed_of(value, size):
+                bits = 8 * size
+                return value - (1 << bits) if value & SIGN[size] else value
+            if op in ("packsswb", "packuswb", "packssdw"):
+                src_size = 2 if op != "packssdw" else 4
+                dst_size = src_size // 2
+                values = [signed_of(v, src_size)
+                          for v in lanes_of(left_vec, src_size)]
+                values += [signed_of(v, src_size)
+                           for v in lanes_of(right_vec, src_size)]
+                if op == "packuswb":
+                    lo, hi = 0, MASK[dst_size]
+                else:
+                    lo = -(1 << (8 * dst_size - 1))
+                    hi = (1 << (8 * dst_size - 1)) - 1
+                result = 0
+                for i, value in enumerate(values):
+                    clamped = max(lo, min(hi, value))
+                    result |= (clamped & MASK[dst_size]) << (8 * dst_size * i)
+                self.xmm[row.a[1]] = result
+            elif op == "psadbw":
+                left_bytes = lanes_of(left_vec, 1)
+                right_bytes = lanes_of(right_vec, 1)
+                low = sum(abs(a - b) for a, b in
+                          zip(left_bytes[:8], right_bytes[:8]))
+                high = sum(abs(a - b) for a, b in
+                           zip(left_bytes[8:], right_bytes[8:]))
+                self.xmm[row.a[1]] = low | (high << 64)
+            else:
+                size = 1 if op == "pavgb" else 2
+                result = 0
+                for i, (lv, rv) in enumerate(zip(lanes_of(left_vec, size),
+                                                 lanes_of(right_vec, size))):
+                    if op in ("pavgb", "pavgw"):
+                        value = (lv + rv + 1) >> 1
+                    elif op == "pmullw":
+                        value = (lv * rv) & MASK[2]
+                    elif op == "pmulhw":
+                        value = (signed_of(lv, 2) * signed_of(rv, 2) >> 16) & MASK[2]
+                    else:  # pmulhuw
+                        value = (lv * rv >> 16) & MASK[2]
+                    result |= value << (8 * size * i)
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
