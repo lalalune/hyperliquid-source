@@ -450,6 +450,19 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] in (0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x14, 0x15, 0x16, 0x17, 0x20, 0x21, 0x22, 0x40, 0x41):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = {0x08: "roundps", 0x09: "roundpd", 0x0A: "roundss", 0x0B: "roundsd", 0x0C: "blendps", 0x0D: "blendpd", 0x0E: "pblendw", 0x0F: "palignr", 0x14: "pextrb", 0x15: "pextrw3a", 0x16: "pextrq" if wide else "pextrd", 0x17: "extractps", 0x20: "pinsrb", 0x21: "insertps", 0x22: "pinsrq" if wide else "pinsrd", 0x40: "dpps", 0x41: "dppd"}[three]
+            if three in (0x14, 0x15, 0x16, 0x17):
+                if rm[0] == "x":
+                    rm = ("r", rm[1])
+                return finish(name, ("x", reg), rm, 16, target=value)
+            if three in (0x20, 0x22) and rm[0] == "x":
+                rm = ("r", rm[1])
+            return finish(name, ("x", reg), rm, 16, target=value)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -1496,6 +1509,108 @@ class Machine:
                 if hit:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op in ("roundps", "roundpd", "roundss", "roundsd", "blendps", "blendpd", "pblendw", "palignr", "pextrb", "pextrw3a", "pextrd", "pextrq", "extractps", "pinsrb", "insertps", "pinsrd", "pinsrq", "dpps", "dppd"):
+            # SSE4.1 imm8 forms (66 0F 3A xx): operands are captured
+            # before any write so a self-source is exact; flags are
+            # untouched. ROUND imm[2] selects MXCSR, which this model
+            # does not carry, so it rounds to nearest-even (the MXCSR
+            # reset default) in that case.
+            imm8 = row.target & 0xFF
+            dest = self.xmm[row.a[1]]
+            def round_lane(bits, size):
+                if size == 8:
+                    exp, mant, quiet = (bits >> 52) & 0x7FF, bits & ((1 << 52) - 1), 1 << 51
+                    if exp == 0x7FF:
+                        return bits | quiet if mant else bits
+                    value = to_float(bits)
+                else:
+                    exp, mant, quiet = (bits >> 23) & 0xFF, bits & ((1 << 23) - 1), 1 << 22
+                    if exp == 0xFF:
+                        return bits | quiet if mant else bits
+                    value = struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+                mode = 0 if imm8 & 4 else imm8 & 3
+                if mode == 0:
+                    result = float(round(value))
+                elif mode == 1:
+                    result = float(math.floor(value))
+                elif mode == 2:
+                    result = float(math.ceil(value))
+                else:
+                    result = float(math.trunc(value))
+                if result == 0:
+                    result = math.copysign(0.0, value)
+                if size == 8:
+                    return to_bits(result)
+                return struct.unpack("<I", struct.pack("<f", result))[0]
+            if op in ("pextrb", "pextrw3a", "pextrd", "pextrq", "extractps"):
+                size = {"pextrb": 1, "pextrw3a": 2, "pextrd": 4, "pextrq": 8, "extractps": 4}[op]
+                lane = imm8 & (15 if size == 1 else 7 if size == 2 else 1 if size == 8 else 3)
+                value = (dest >> (8 * size * lane)) & MASK[size]
+                if row.b[0] == "r":
+                    self.regs[row.b[1]] = value
+                else:
+                    self.memory.write(self.address(row.b), size, value)
+            elif op in ("pinsrb", "pinsrd", "pinsrq"):
+                size = {"pinsrb": 1, "pinsrd": 4, "pinsrq": 8}[op]
+                lane = imm8 & (15 if size == 1 else 3 if size == 4 else 1)
+                value = self.get(row.b, size)
+                shift = 8 * size * lane
+                self.xmm[row.a[1]] = dest & ~(MASK[size] << shift) | value << shift
+            elif op == "insertps":
+                if row.b[0] == "x":
+                    value = (self.xmm[row.b[1]] >> (32 * ((imm8 >> 6) & 3))) & MASK[4]
+                else:
+                    value = self.memory.read(self.address(row.b), 4)
+                lane = (imm8 >> 4) & 3
+                result = dest & ~(MASK[4] << (32 * lane)) | value << (32 * lane)
+                for index in range(4):
+                    if imm8 & (1 << index):
+                        result &= ~(MASK[4] << (32 * index))
+                self.xmm[row.a[1]] = result
+            elif op in ("roundss", "roundsd"):
+                size = 4 if op == "roundss" else 8
+                if row.b[0] == "x":
+                    src = self.xmm[row.b[1]] & MASK[size]
+                else:
+                    src = self.memory.read(self.address(row.b), size)
+                self.xmm[row.a[1]] = dest & ~MASK[size] | round_lane(src, size)
+            else:
+                src = self.vector(row.b)
+                if op in ("roundps", "roundpd"):
+                    size = 4 if op == "roundps" else 8
+                    self.xmm[row.a[1]] = sum(round_lane((src >> (8 * size * i)) & MASK[size], size) << (8 * size * i) for i in range(16 // size))
+                elif op in ("blendps", "blendpd", "pblendw"):
+                    size = {"blendps": 4, "blendpd": 8, "pblendw": 2}[op]
+                    result = dest
+                    for i in range(16 // size):
+                        if imm8 & (1 << i):
+                            result = result & ~(MASK[size] << (8 * size * i)) | ((src >> (8 * size * i)) & MASK[size]) << (8 * size * i)
+                    self.xmm[row.a[1]] = result
+                elif op == "palignr":
+                    joined = dest << 128 | src
+                    self.xmm[row.a[1]] = (joined >> (8 * imm8)) & ((1 << 128) - 1) if imm8 < 32 else 0
+                else:  # dpps / dppd
+                    size = 4 if op == "dpps" else 8
+                    lanes = 16 // size
+                    total = 0.0
+                    for i in range(lanes):
+                        if imm8 & (1 << (4 + i)):
+                            if size == 4:
+                                one = struct.unpack("<f", struct.pack("<I", (dest >> (32 * i)) & MASK[4]))[0]
+                                two = struct.unpack("<f", struct.pack("<I", (src >> (32 * i)) & MASK[4]))[0]
+                            else:
+                                one = to_float((dest >> (64 * i)) & MASK[8])
+                                two = to_float((src >> (64 * i)) & MASK[8])
+                            total += one * two
+                    result = 0
+                    for i in range(lanes):
+                        if imm8 & (1 << i):
+                            if size == 4:
+                                lane_bits = struct.unpack("<I", struct.pack("<f", total))[0]
+                            else:
+                                lane_bits = to_bits(total)
+                            result |= lane_bits << (8 * size * i)
+                    self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
