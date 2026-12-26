@@ -226,7 +226,18 @@ def direct_callers(data, dest):
     return out
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 -V', 'rustc 1.95.0 (59807616e 2026-04-14)', '$ sha256sum artifacts/node/115/hl-node', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node', '$ python3 research/work-items/RE-001-i3925-vaults-vault-rmp-serialize/verify.py --rebuild', 'rebuilt Vault::serialize bodies of sizes [816, 1165]', "  816 B lize17ha17a2896957bf859E masked occurrences in .text: ['0x44a66f0']", "  1165 B lize17hca95df554624aad6E masked occurrences in .text: ['0x44a6a20', '0x4d7e5d0']", "0x44a66f0 816 B {'raw_equal_bytes': 712, 'relocation_bytes': 112, 'raw_equal': False, 'relocation_qualified': True} relocs 28 rodata literals equal 8", "   negative controls {'bit_flips_rejected': 704, 'bit_flip_sites': 704, 'reloc_shifts_rejected': 28, 'truncation_rejected': 1}", "0x44a6a20 1165 B {'raw_equal_bytes': 1066, 'relocation_bytes': 108, 'raw_equal': False, 'relocation_qualified': True} relocs 27 rodata literals equal 5", "   negative controls {'bit_flips_rejected': 1057, 'bit_flip_sites': 1057, 'reloc_shifts_rejected': 27, 'truncation_rejected': 1}", "0x4d7e5d0 1165 B {'raw_equal_bytes': 1079, 'relocation_bytes': 108, 'raw_equal': False, 'relocation_qualified': True} relocs 27 rodata literals equal 5", "   negative controls {'bit_flips_rejected': 1057, 'bit_flip_sites': 1057, 'reloc_shifts_rejected': 27, 'truncation_rejected': 1}", 'rebuild reproduces committed bodies and relocations', 'VERIFIED research/work-items/RE-001-i3925-vaults-vault-rmp-serialize: 3 FDEs relocation-qualified, 3146 B, 0 non-relocation differences', '$ python3 research/work-items/RE-001-i3925-vaults-vault-rmp-serialize/register.py', '3 unclaimed of 3 records: 0 added, 3 replaced', '$ python3 overlaps.py (repo-wide node115 overlap check; prints nothing when clean)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--write", action="store_true")
