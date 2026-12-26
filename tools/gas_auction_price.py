@@ -386,6 +386,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not rep and not repne and window[pos] in (0xA3, 0xAB, 0xB3, 0xBB):
+        two = window[pos]; pos += 1
+        reg, rm = modrm()
+        return finish({0xA3: "bt", 0xAB: "bts", 0xB3: "btr", 0xBB: "btc"}[two], rm, ("r", reg), width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -944,6 +948,19 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("bt", "bts", "btr", "btc"):
+            _bits = 8 * width
+            _off = self.get(row.b, width) % _bits
+            _v = self.get(row.a, width)
+            self.cf = bool((_v >> _off) & 1)
+            if op == "bts":
+                _v |= 1 << _off
+            elif op == "btr":
+                _v &= ~(1 << _off)
+            elif op == "btc":
+                _v ^= 1 << _off
+            if op != "bt":
+                self.put(row.a, width, _v)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
