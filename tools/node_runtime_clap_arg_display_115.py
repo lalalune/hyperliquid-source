@@ -558,6 +558,22 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and window[pos] == 0xF6 and opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm()
+            return finish("adcx", ("r", reg), rm, 8 if wide else 4)
+        if two == 0x38 and window[pos] == 0xF6 and rep and not opsize and not repne:
+            pos += 1
+            reg, rm = modrm()
+            return finish("adox", ("r", reg), rm, 8 if wide else 4)
+        if two == 0x31 and not opsize and not rep and not repne:
+            return finish("rdtsc", w=4)
+        if two == 0x01 and window[pos] == 0xf9 and not opsize and not rep and not repne:
+            pos += 1
+            return finish("rdtscp", w=4)
+        if two == 0x01 and window[pos] == 0xd0 and not opsize and not rep and not repne:
+            pos += 1
+            return finish("xgetbv", w=4)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1453,6 +1469,31 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("adcx", "adox", "rdtsc", "rdtscp", "xgetbv"):
+            # ADX (66/F3 0F38 F6): adcx adds src + CF, adox adds
+            # src + OF; only the carry flag they consume is
+            # updated, other flags are preserved (Intel SDM).
+            # rdtsc/rdtscp (0F 31, 0F 01 F9) read a deterministic
+            # zero timestamp in this model (edx:eax, plus ecx=0
+            # for rdtscp); xgetbv (0F 01 D0) reports XCR0 with the
+            # x87/SSE state bits set for ecx=0, zero otherwise.
+            width = row.width
+            if op in ("adcx", "adox"):
+                carry = int(self.cf if op == "adcx" else self.of)
+                total = self.get(row.a, width)                     + self.get(row.b, width) + carry
+                self.put(row.a, width, total & MASK[width])
+                if op == "adcx":
+                    self.cf = total > MASK[width]
+                else:
+                    self.of = total > MASK[width]
+            elif op in ("rdtsc", "rdtscp"):
+                self.regs[RAX] = 0
+                self.regs[RDX] = 0
+                if op == "rdtscp":
+                    self.regs[RCX] = 0
+            else:  # xgetbv
+                self.regs[RAX] = 3 if self.regs[RCX] & MASK[4] == 0 else 0
+                self.regs[RDX] = 0
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
