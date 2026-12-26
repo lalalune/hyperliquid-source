@@ -91,7 +91,18 @@ def raw_at(data, address, length):
     return data[address - 0x1000:address - 0x1000 + length]
 
 
+EXPECTED_RELOCATIONS_EXACT = ['RELA scan (whole file, .rela.dyn file range 0x6be8+0x163cc8, .rela.plt 0x16a8b0+0x1a10):', 'rela.dyn: addend hits for the window starts 0x5eeb490, 0x5eeb4d0, 0x5f133e0 and 0x5f13420: none', 'rela.plt: addend hits for the window starts 0x5eeb490, 0x5eeb4d0, 0x5f133e0 and 0x5f13420: none', '', 'In-window rip-relative references: none in 0x5eeb490, 0x5eeb4d0,', '0x5f133e0, or 0x5f13420 (no rip-relative operand appears in any of the', 'four excerpts).', 'PLT calls in-window: none (the getters each make exactly one direct', 'call, to 0x5f133e0 and 0x5f13420 respectively; the list walk makes', 'exactly one direct call, to 0x5f0e2d0; the field load makes no calls).', 'Stack canaries in-window: none (no %fs reference in any of the four', "windows; the getters' sub rsp,8 is call alignment only)."]
+
+def relocations_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = BINARY.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("binary digest mismatch")
