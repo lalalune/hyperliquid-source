@@ -325,6 +325,8 @@ def census(data):
     calls = {r: [] for r in targets.values()}
     i = body.find(b'\xe8')
     while i != -1:
+        if i + 5 > size:
+            break
         va = base + i
         if va + 5 + struct.unpack_from('<i', body, i + 1)[0] in targets:
             role = targets[va + 5 + struct.unpack_from('<i', body, i + 1)[0]]
@@ -337,6 +339,8 @@ def census(data):
     for opcode in (b'\xff\x15', b'\xff\x25'):
         j = body.find(opcode)
         while j != -1:
+            if j + 6 > size:
+                break
             slot = base + j + 6 + struct.unpack_from('<i', body, j + 2)[0]
             if slot == SLOW_SLOT:
                 slot_refs.append(hex(base + j))
