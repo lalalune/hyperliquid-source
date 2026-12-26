@@ -23,6 +23,63 @@ Exit status: 0 when every recorded value matches the saved packet evidence,
 """
 import hashlib
 import json
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_read_text(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return text
+
+
+def _exact_json_loads(text):
+    return _exact_json_read_check(json.loads(
+        _exact_json_read_text(text),
+        object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 import struct
 import sys
 from pathlib import Path
@@ -418,8 +475,7 @@ def _parse_evidence(text):
         _fail("evidence carries a non-JSON constant: %s" % name)
 
     try:
-        return json.loads(text, object_pairs_hook=no_duplicates,
-                          parse_constant=no_constant)
+        return _exact_json_read_check(json.loads(_exact_json_read_text(text), object_pairs_hook=no_duplicates, parse_constant=no_constant, parse_float=_exact_json_read_float))
     except AssertionError:
         raise
     except (ValueError, RecursionError) as exc:
