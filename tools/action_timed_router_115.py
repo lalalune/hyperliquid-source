@@ -589,11 +589,11 @@ def decode(read, va):
             if immediate(1) != 0:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
-        if two in (0x2C, 0x2D) and repne and not rep:
+        if two in (0x2C, 0x2D) and repne and not rep and not opsize:
             reg, rm = modrm(True)
             return finish("cvttsd2si" if two == 0x2C else "cvtsd2si",
                           ("r", reg), rm, width)
-        if two in (0x2C, 0x2D) and rep and not repne:
+        if two in (0x2C, 0x2D) and rep and not repne and not opsize:
             reg, rm = modrm(True)
             return finish("cvttss2si" if two == 0x2C else "cvtss2si",
                           ("r", reg), rm, width)
@@ -1342,8 +1342,10 @@ class Machine:
             self.cf = unordered or left < right
         elif op in ("cvttsd2si", "cvtsd2si", "cvttss2si", "cvtss2si"):
             # Scalar float-to-signed-int (F2/F3 0F 2C truncating,
-            # F2/F3 0F 2D rounding to nearest even under the
-            # default MXCSR this model assumes): the source is
+            # F2/F3 0F 2D rounding): MXCSR is not modelled -- the
+            # rounding mode is fixed at the default nearest-even
+            # and the precision/invalid-operation exceptions (and
+            # their masks) raise nothing here. The source is
             # the low double/single lane or m64/m32, the result
             # a 32-bit (zero-extended) or REX.W 64-bit integer,
             # and NaN, infinity or an out-of-range result gives

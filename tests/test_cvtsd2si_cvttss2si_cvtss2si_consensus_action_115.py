@@ -73,10 +73,20 @@ class ScalarFloatToIntConvertTests(unittest.TestCase):
                 self.assertEqual((row.op, row.width, row.size),
                                  (op, width, size))
             # Bare and 66-prefixed 0f 2c/2d are invalid; mixed
-            # f2+f3 prefixes stay undecodable.
+            # f2+f3 prefixes stay undecodable, and a 66h prefix
+            # alongside f2/f3 (either order) is refused rather
+            # than decoded at 16-bit width. MXCSR is not
+            # modelled: rounding is fixed nearest-even (the
+            # default) and FP exceptions raise nothing.
             for code in (bytes.fromhex("0f2dc1"),
                          bytes.fromhex("660f2dc1"),
-                         bytes.fromhex("f2f30f2dc1")):
+                         bytes.fromhex("f2f30f2dc1"),
+                         bytes.fromhex("66f20f2dc1"),
+                         bytes.fromhex("f2660f2dc1"),
+                         bytes.fromhex("66f20f2cc1"),
+                         bytes.fromhex("66f30f2dc1"),
+                         bytes.fromhex("f3660f2dc1"),
+                         bytes.fromhex("66f30f2cc1")):
                 with self.assertRaises(Exception):
                     decode(mod, code)
 
