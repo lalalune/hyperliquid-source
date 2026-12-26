@@ -161,8 +161,6 @@ def decode(image, va):
                       b=('i', sx(imm(4), 32) if w else imm(2 if osz == 2 else 4)))
     elif not two and op in (0x80, 0x81, 0x83):
         _, rm, sub = modrm()
-        if sub == 2 or sub == 1 and False:
-            raise Reject('unsupported group-1 form at 0x%x' % va)
         if op == 0x80:
             byte_reg_ok(rm)
             kw.update(mn=ALU[sub], size=1, a=rm, b=('i', imm(1)))
@@ -457,8 +455,10 @@ class Machine:
         sign = 1 << (8 * size - 1)
         a &= m
         b &= m
-        if mn == 'add':
-            r = a + b
+        if mn in ('add', 'adc'):
+            # ADC adds the carry-in as well; the OF formula in terms of
+            # the two operands still holds with the carry folded into r.
+            r = a + b + (int(self.cf) if mn == 'adc' else 0)
             self.flags(r, size, r > m, bool((a ^ r) & (b ^ r) & sign))
         elif mn in ('sub', 'cmp', 'sbb'):
             c = int(self.cf) if mn == 'sbb' else 0
@@ -496,13 +496,11 @@ class Machine:
             self.steps += 1
             nxt = pc + ins.length
             mn, size = ins.mn, ins.size
-            if mn in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
+            if mn in ('add', 'adc', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
                 a, b = self.get(ins.a, size), self.get(ins.b, size)
                 r = self.alu(mn, a, b, size)
                 if mn not in ('cmp', 'test'):
                     self.put(ins.a, r, size)
-            elif mn == 'adc':
-                raise Reject('adc is not modelled')
             elif mn == 'mov':
                 self.put(ins.a, self.get(ins.b, size), size)
             elif mn == 'lea':
