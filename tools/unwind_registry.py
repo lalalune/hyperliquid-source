@@ -180,7 +180,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 1. Bulk ledger
     bulk_path = root / BULK_RESULTS
     if bulk_path.is_file() and bulk_path.resolve() not in excluded:
-        for line in bulk_path.read_text().splitlines()[1:]:
+        for line in bulk_path.read_text(encoding="utf-8").splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
             fde_b, lsda_b = frame_sizes(target.frame(va))
@@ -190,7 +190,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 2. Build-variants supplement
     bv_path = root / BV_RESULTS
     if bv_path.is_file() and bv_path.resolve() not in excluded:
-        for line in bv_path.read_text().splitlines()[1:]:
+        for line in bv_path.read_text(encoding="utf-8").splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
             fde_b, lsda_b = frame_sizes(target.frame(va))
@@ -200,7 +200,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 3. Native-7 supplement
     n7_path = root / NATIVE7_RESULTS
     if n7_path.is_file() and n7_path.resolve() not in excluded:
-        for line in n7_path.read_text().splitlines()[1:]:
+        for line in n7_path.read_text(encoding="utf-8").splitlines()[1:]:
             parts = line.split("\t")
             va = int(parts[0], 16)
             put(va, {"result": parts[3], "record": parts[4], "fde_bytes": int(parts[6]), "lsda_bytes": int(parts[7]),
@@ -209,7 +209,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 4. Settled call-site windows (records.json)
     cs_path = root / CALLSITE_RECORDS
     if cs_path.is_file() and cs_path.resolve() not in excluded:
-        doc = json.loads(cs_path.read_text())
+        doc = json.loads(cs_path.read_text(encoding="utf-8"))
         for w in doc.get("windows", []):
             status = w.get("status", "")
             if status.startswith("settled"):
@@ -222,7 +222,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 5. Staking unwind ledger (explicit 16-hex compiled_record digest per this-packet row)
     st_path = root / STAKING_RESULTS
     if st_path.is_file() and st_path.resolve() not in excluded:
-        lines = st_path.read_text().splitlines()
+        lines = st_path.read_text(encoding="utf-8").splitlines()
         if len(lines) >= 2:
             hdr = lines[0].split("\t")
             i_st, i_res, i_crec = hdr.index("start"), hdr.index("result"), hdr.index("compiled_record")
@@ -243,7 +243,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         rel = str(sweep.relative_to(root))
         if sweep.resolve() in excluded:
             continue
-        lines = sweep.read_text().splitlines()
+        lines = sweep.read_text(encoding="utf-8").splitlines()
         if len(lines) < 2:
             continue
         hdr = lines[0].split("\t")
@@ -262,7 +262,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 7. Call-site settlements wave 2 (0x18de720, 0x3f303b0, 0x5a4e770 -> equal)
     csw2_path = root / CALLSITE_W2_RESULTS
     if csw2_path.is_file() and csw2_path.resolve() not in excluded:
-        lines = csw2_path.read_text().splitlines()
+        lines = csw2_path.read_text(encoding="utf-8").splitlines()
         if len(lines) >= 2:
             hdr = lines[0].split("\t")
             i_st, i_res, i_rec = hdr.index("start"), hdr.index("result"), hdr.index("record")
@@ -278,7 +278,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 8. Build-variants unix-millis-other-crate settled windows (0x1826cd0, 0x2fab5b0, 0x47fea80 -> equal)
     bv_log_path = root / BV_OFFLINE_LOG
     if bv_log_path.is_file() and bv_log_path.resolve() not in excluded:
-        for line in bv_log_path.read_text().splitlines():
+        for line in bv_log_path.read_text(encoding="utf-8").splitlines():
             prefix = "windows whose verdict changes when unix_millis is in another crate: "
             if line.startswith(prefix):
                 changed = json.loads(line[len(prefix):])
@@ -297,7 +297,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         p = root / rel
         if not p.is_file() or p.resolve() in excluded:
             continue
-        lines = p.read_text().splitlines()
+        lines = p.read_text(encoding="utf-8").splitlines()
         if len(lines) < 2:
             continue
         hdr = lines[0].split("\t")
@@ -333,7 +333,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         p = root / rel
         if not p.is_file() or p.resolve() in excluded:
             continue
-        lines = p.read_text().splitlines()
+        lines = p.read_text(encoding="utf-8").splitlines()
         if len(lines) < 2:
             continue
         hdr = lines[0].split("\t")
@@ -358,12 +358,12 @@ def import_ledgers(target, root=ROOT, exclude=()):
         if not p.is_file() or p.resolve() in excluded:
             continue
         if kind == "json":
-            doc = json.loads(p.read_text())
+            doc = json.loads(p.read_text(encoding="utf-8"))
             vas = [int(r[col], 16) for r in doc.get("records", [])
                    if isinstance(r.get("equal"), dict) and len(r["equal"]) == 3
                    and all(v is True for v in r["equal"].values())]
         else:
-            lines = [ln.split("\t") for ln in p.read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+            lines = [ln.split("\t") for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
             if len(lines) < 2:
                 continue
             hdr = lines[0]
@@ -382,7 +382,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
         p = root / rel
         if not p.is_file() or p.resolve() in excluded:
             continue
-        for row in map(json.loads, p.read_text().splitlines()):
+        for row in map(json.loads, p.read_text(encoding="utf-8").splitlines()):
             fde_b, lsda_b = frame_sizes(target.frame(row["start"]))
             put(row["start"], {"result": row.get("result", "equal"), "record": frame_digest(compiled_frame(row)),
                                "fde_bytes": fde_b, "lsda_bytes": lsda_b, "evidence": rel, "symbol": row["symbol"]})
