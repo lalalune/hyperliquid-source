@@ -85,7 +85,7 @@ FIXED = {
     0x2e0783a: '488b4330',                # mov rax, [rbx+0x30]        (item +0x10)
     0x2e0783e: '48894368',                # mov [rbx+0x68], rax
     # select site
-    0x2ce0e53: 'c7442404020000',          # mov dword [rsp+4], 2       (branch count)
+    0x2ce0e53: 'c744240402000000',          # mov dword [rsp+4], 2       (branch count)
     0x2ce0e91: '3c02',                    # cmp al, 2                  (unfold not ready)
 }
 REFERENCES = (
