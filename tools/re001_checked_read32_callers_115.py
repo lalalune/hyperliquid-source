@@ -180,7 +180,7 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args()
     result = collect(args.binary.read_bytes())
-    args.out.write_text(json.dumps(result, indent=2) + '\n')
+    args.out.write_text(json.dumps(result, indent=2) + '\n', encoding="utf-8", newline="\n")
     print(f"Verified {len(result['direct_calls'])} direct callers against node #115")
 
 
