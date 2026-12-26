@@ -334,6 +334,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x68:
+        # PUSH imm32 (Intel SDM Vol. 2): sign-extend to 64 bits and push.
+        value = immediate(2 if opsize else 4)
+        return finish("pushimm", ("i", value), w=2 if opsize else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +843,8 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op == "pushimm":
+            self.push(row.a[1] & MASK[8], 2 if width == 2 else 8)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
