@@ -2218,15 +2218,15 @@ def generate(out, per_body=PER_BODY):
         for v, f in insns:
             if v not in reached:
                 cov.append(f"{va:#x}\t{v:#x}\t{f['len']}\t0")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
-    (out / "unreached.tsv").write_text("\n".join(cov) + "\n")
+    (out / "bodies.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "unreached.tsv").write_text("\n".join(cov) + "\n", encoding="utf-8", newline="\n")
 
     rows = ["role\tkind\tfamily_a\tfamily_b"]
     for role, kind, a, b in ROLES:
         rows.append(f"{role}\t{kind}\t{a:#x}\t{b:#x}" if b is not None else f"{role}\t{kind}\t{a:#x}\t-")
     for role, kind, a, b in INLINE_ROLES:
         rows.append(f"{role}\t{kind}\t{a:#x}\t{b:#x}")
-    (out / "roles.tsv").write_text("\n".join(rows) + "\n")
+    (out / "roles.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
 
     rows = ["body\tfamily\tstruct\tindex\tname\tname_lea_site\thow\trole\tcallee\tcall_site\toffset"]
     for va in sorted(BODIES):
@@ -2248,7 +2248,7 @@ def generate(out, per_body=PER_BODY):
             if ROLE_OF[callee] != (fam, role):
                 fail("field table / call order drift")
             rows.append(f"{va:#x}\t{fam}\t{struct_}\t{i}\t{name or '-'}\t{tva}\t{how}\t{role}\t{callee:#x}\t{site:#x}\t{off:#x}")
-    (out / "fields.tsv").write_text("\n".join(rows) + "\n")
+    (out / "fields.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
 
     rows = ["body\tcase\tflag\tfault\tword0\tcalls\tresult\tcall_list"]
     for c, got, _ in results:
@@ -2257,7 +2257,7 @@ def generate(out, per_body=PER_BODY):
         rows.append(f"{c['body']:#x}\t{c['k']}\t{c['flag']:#x}\t{c['fault']}\t{u(c['st'], 0, 8):#x}\t"
                      f"{len(got['calls'])}\t{got['result'].hex()}\t"
                      + " | ".join(call_text(r) for r in got["calls"]))
-    (out / "cases-sample.tsv").write_text("\n".join(rows) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
 
     rows = ["body\tcase\tflag\tfault\tprefix_len\tcap\textra\tfinal_len\tfinal_cap\tresult\tappended\tcall_list"]
     for c, got, _ in iresults:
@@ -2266,12 +2266,12 @@ def generate(out, per_body=PER_BODY):
         rows.append(f"{c['body']:#x}\t{c['k']}\t{c['flag']:#x}\t{c['fault']}\t{len(c['prefix'])}\t{c['cap']}\t"
                      f"{c['extra']}\t{got['len']}\t{u(got['vec'], 0, 8)}\t{got['result'].hex()}\t"
                      f"{hexs(got['buf'][len(c['prefix']):])}\t" + " | ".join(call_text(r) for r in got["calls"]))
-    (out / "inline-cases-sample.tsv").write_text("\n".join(rows) + "\n")
+    (out / "inline-cases-sample.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
 
     rows = ["control\tdetected\twitness"]
     for r in ctl:
         rows.append(f"{r['control']}\t{'yes' if r['detected'] else 'no'}\t{r['witness']}")
-    (out / "controls.tsv").write_text("\n".join(rows) + "\n")
+    (out / "controls.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
 
     by = {}
     for c, got, _ in results:
@@ -2303,7 +2303,7 @@ def generate(out, per_body=PER_BODY):
         "all_cases_sha256": digest.hexdigest(),
         "per_body": dict(sorted(by.items())),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
