@@ -7,6 +7,13 @@ instruction decoder. No target code or external program is executed.
 """
 from __future__ import annotations
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -515,7 +522,7 @@ def project(image):
                         'limitation': 'NOBITS supplies no file bytes for the relocated runtime target.'}
     copies = set_calls(image)
     expected_keys = [0x800, 0x813] + list(range(0x801, 0x813)) + [0x814]
-    if [bytes.fromhex(row['key_hex']) for row in copies] != [n.to_bytes(20, 'big') for n in expected_keys]:
+    if [strict_fromhex(row['key_hex']) for row in copies] != [n.to_bytes(20, 'big') for n in expected_keys]:
         fail('selected builder key sequence changed')
     anchor_va = 0x64c0730
     anchor_bytes = image.read(anchor_va, 56)
@@ -542,11 +549,11 @@ def project(image):
     limit = struct.unpack_from('<I', instruction, 2)[0]
     if limit != 300:
         fail('unexpected compact-key bound')
-    if small_key(address09, limit) != 9 or any(small_key(bytes.fromhex(x['key_hex']), limit) is not None for x in copies):
+    if small_key(address09, limit) != 9 or any(small_key(strict_fromhex(x['key_hex']), limit) is not None for x in copies):
         fail('compact-key classification changed')
     projections = []
     candidates = [('prior_record', anchor_va + 32, anchor_bytes[32:52])]
-    candidates += [('replacement_builder', int(row['source_va'], 16), bytes.fromhex(row['key_hex']))
+    candidates += [('replacement_builder', int(row['source_va'], 16), strict_fromhex(row['key_hex']))
                    for row in copies]
     for origin, key_va, key in candidates:
         index = small_key(key, limit)
