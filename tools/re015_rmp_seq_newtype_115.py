@@ -159,7 +159,7 @@ def fde_rows(image, starts):
 # ---------------------------------------------------------------- decoder
 def decode(code, va):
     """Decode one instruction of the forms used on this path; raise on others."""
-    p, opsize, rex, rep, fs, f2, p66 = 0, 32, 0, False, False, False, False
+    p, opsize, rex, rep, fs, f2, p66, lock = 0, 32, 0, False, False, False, False, False
     while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):  # operand size, segments, rep/repne, lock
         if code[p] == 0x66:
             opsize, p66 = 16, True
@@ -169,6 +169,8 @@ def decode(code, va):
             f2 = True
         if code[p] == 0x64:
             fs = True
+        if code[p] == 0xf0:
+            lock = True
         p += 1
     if 0x40 <= code[p] <= 0x4f:
         rex, p = code[p], p + 1
@@ -304,6 +306,23 @@ def decode(code, va):
         form["r"] = (op & 7) | ((rex & 1) << 3)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
+    if lock:
+        # LOCK is only encodable on read-modify-write memory forms;
+        # anything else (lock nop/mov, register destination, ...)
+        # raises #UD on native x86-64.
+        _rm = form.get("rm")
+        _reg = form.get("reg", 0) & 7
+        _lockable = bool(_rm) and _rm[0] == "m" and (
+            op in (0x00, 0x01, 0x08, 0x09, 0x10, 0x11, 0x18, 0x19, 0x20,
+                   0x21, 0x28, 0x29, 0x30, 0x31, 0x86, 0x87, 0x0fab, 0x0fb3,
+                   0x0fbb, 0x0fb0, 0x0fb1, 0x0fc0, 0x0fc1)
+            or (op in (0x80, 0x81, 0x83) and _reg != 7)
+            or (op in (0xfe, 0xff) and _reg in (0, 1))
+            or (op in (0xf6, 0xf7) and _reg in (2, 3))
+            or (op == 0x0fba and _reg in (5, 6, 7))
+            or (op == 0x0fc7 and _reg == 1))
+        if not _lockable:
+            fail(f"lock prefix on non-lockable form at {va:#x}")
     form["len"] = p
     form["bytes"] = bytes(code[:p])
     if "rel" in form:
