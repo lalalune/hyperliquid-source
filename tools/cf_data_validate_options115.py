@@ -1248,6 +1248,11 @@ def _va2off(secs, va):
 
 def _read_va(data, secs, va, size):
     _require_fields('_va2off')
+    if size < 0:
+        raise ValueError('negative read size')
+    for seg_va, (_seg_off, seg_size) in secs.items():
+        if seg_va <= va < seg_va + seg_size and va + size > seg_va + seg_size:
+            raise ValueError('read overruns LOAD segment at %#x' % va)
     return data[_va2off(secs, va):_va2off(secs, va) + size]
 
 
