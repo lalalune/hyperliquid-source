@@ -541,9 +541,9 @@ def decode(read, va):
         if two == 0x1F:
             modrm()
             return finish("nop")
-        if two == 0x1E and rep and window[pos] == 0xFA:
+        if two == 0x1E and rep and window[pos] in (0xFA, 0xFB):
             pos += 1
-            return finish("nop")                                      # endbr64
+            return finish("nop")                                      # endbr64/endbr32
         if two == 0x18 and not (opsize or rep or repne):
             # PREFETCHNTA/T0/T1/T2 m8: a cache hint only. The address is
             # never dereferenced and a bad one faults nothing, so the
