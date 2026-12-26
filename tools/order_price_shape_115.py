@@ -373,6 +373,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0xD5, 0xE4, 0xE5, 0xF4, 0xF5):
+        two = window[pos]; pos += 1
+        reg, rm = modrm(True)
+        return finish({0xD5: "pmullwmm", 0xE4: "pmulhuwmm", 0xE5: "pmulhwmm",
+                       0xF4: "pmuludqmm", 0xF5: "pmaddwdmm"}[two],
+                      ("x", reg), rm, 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1073,6 +1079,37 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("pmullwmm", "pmulhuwmm", "pmulhwmm",
+                    "pmuludqmm", "pmaddwdmm"):
+
+            source = self.xmm[row.b[1]] & 0xFFFFFFFFFFFFFFFF if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+            _dst = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            def _s16(_v):
+                return _v - 0x10000 if _v >> 15 else _v
+            if op == "pmuludqmm":
+                self.xmm[row.a[1]] = ((_dst & 0xFFFFFFFF) *
+                                      (source & 0xFFFFFFFF)) & 0xFFFFFFFFFFFFFFFF
+            elif op == "pmaddwdmm":
+                _out = 0
+                for _i in range(2):
+                    _v = sum(_s16((_dst >> (16 * (2 * _i + _j))) & 0xFFFF) *
+                             _s16((source >> (16 * (2 * _i + _j))) & 0xFFFF)
+                             for _j in range(2))
+                    _out |= (_v & 0xFFFFFFFF) << (32 * _i)
+                self.xmm[row.a[1]] = _out
+            else:
+                _out = 0
+                for _i in range(4):
+                    _x = (_dst >> (16 * _i)) & 0xFFFF
+                    _y = (source >> (16 * _i)) & 0xFFFF
+                    if op == "pmulhuwmm":
+                        _v = (_x * _y) >> 16
+                    elif op == "pmulhwmm":
+                        _v = (_s16(_x) * _s16(_y)) >> 16
+                    else:
+                        _v = _s16(_x) * _s16(_y)
+                    _out |= (_v & 0xFFFF) << (16 * _i)
+                self.xmm[row.a[1]] = _out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
