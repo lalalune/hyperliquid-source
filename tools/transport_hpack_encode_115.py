@@ -667,6 +667,18 @@ def decode(read, va):
         if two in (0xB0, 0xB1):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two == 0xC7:
+            # CMPXCHG8B / CMPXCHG16B (REX.W): 0F C7 /1, memory only.
+            # 66/F2/F3 and REX.R (which would extend the /1 opcode
+            # extension) have no such form; F0 LOCK is the usual form
+            # and is already consumed above.
+            if opsize or rep or repne or rex & 4:
+                raise EvidenceError("cmpxchg8b/16b prefix at %#x" % va)
+            reg, rm = modrm()
+            if reg & 7 != 1 or rm[0] != "m":
+                raise EvidenceError("cmpxchg8b/16b operand at %#x" % va)
+            return finish("cmpxchg16b" if wide else "cmpxchg8b", rm,
+                          w=16 if wide else 8)
         if two == 0xAD:
             reg, rm = modrm()
             return finish("shrd", rm, ("r", reg), width)
@@ -946,6 +958,32 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
+        elif op in ("cmpxchg8b", "cmpxchg16b"):
+            # Only ZF is affected. 8B compares EDX:EAX with m64 and
+            # exchanges ECX:EBX; 16B compares RDX:RAX with m128 and
+            # exchanges RCX:RBX. On mismatch the memory value loads
+            # into the accumulator pair instead.
+            addr = self.address(row.a)
+            if op == "cmpxchg8b":
+                current = self.memory.read(addr, 8)
+                expected = (self.regs[RDX] & MASK[4]) << 32 | self.regs[RAX] & MASK[4]
+                self.zf = current == expected
+                if self.zf:
+                    self.memory.write(addr, 8, (self.regs[RCX] & MASK[4]) << 32
+                                      | self.regs[RBX] & MASK[4])
+                else:
+                    self.regs[RAX] = current & MASK[4]
+                    self.regs[RDX] = current >> 32
+            else:
+                low = self.memory.read(addr, 8)
+                high = self.memory.read(addr + 8, 8)
+                self.zf = low == self.regs[RAX] & MASK[8] and high == self.regs[RDX] & MASK[8]
+                if self.zf:
+                    self.memory.write(addr, 8, self.regs[RBX] & MASK[8])
+                    self.memory.write(addr + 8, 8, self.regs[RCX] & MASK[8])
+                else:
+                    self.regs[RAX] = low
+                    self.regs[RDX] = high
         elif op == "pushf":
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
