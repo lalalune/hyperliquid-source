@@ -365,6 +365,19 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        if vex2 & 0x1F == 2 and vex3 & 3 == 1 and window[pos + 2] in (0x8C, 0x8E):
+            two = window[pos + 2]
+            src1 = (~(vex3 >> 3)) & 15
+            pos += 3
+            rex = (0 if vex2 & 0x80 else 4) | (0 if vex2 & 0x40 else 2) | (0 if vex2 & 0x20 else 1)
+            reg, rm = modrm(True)
+            if rm[0] != "m":
+                raise EvidenceError("vpmaskmovd register operand at %#x" % va)
+            if two == 0x8C:
+                return finish("vpmaskmovdload", ("x", reg), rm, 16, cc=src1)
+            return finish("vpmaskmovdstore", rm, ("x", reg), 16, cc=src1)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1066,6 +1079,22 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vpmaskmovdload", "vpmaskmovdstore"):
+            if op == "vpmaskmovdload":
+                mask = self.xmm[row.cc]
+                data = self.vector(row.b)
+                out = 0
+                for i in range(4):
+                    if (mask >> (32 * i + 31)) & 1:
+                        out |= ((data >> (32 * i)) & 0xFFFFFFFF) << (32 * i)
+                self.xmm[row.a[1]] = out
+            else:
+                mask = self.xmm[row.b[1]]
+                src = self.xmm[row.cc]
+                addr = self.address(row.a)
+                for i in range(4):
+                    if (mask >> (32 * i + 31)) & 1:
+                        self.memory.write(addr + 4 * i, 4, (src >> (32 * i)) & 0xFFFFFFFF)
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
