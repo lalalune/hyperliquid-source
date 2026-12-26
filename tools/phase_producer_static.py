@@ -1024,7 +1024,7 @@ def caller_census(data):
     body = bytes(data[off:off + size])
     calls = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe8')
-    while i != -1:
+    while i != -1 and i + 5 <= size:
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -1033,7 +1033,7 @@ def caller_census(data):
         i = body.find(b'\xe8', i + 1)
     tails = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe9')
-    while i != -1:
+    while i != -1 and i + 5 <= size:
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -1082,9 +1082,9 @@ def rip_references(data, target):
                        text_sec['size'])
     body = bytes(data[off:off + size])
     refs = set()
-    for idx in range(size - 6):
+    for idx in range(size - 5):
         word = body[idx]
-        if word in (0x48, 0x4C, 0x49, 0x4D) \
+        if idx + 7 <= size and word in (0x48, 0x4C, 0x49, 0x4D) \
                 and body[idx + 1] in (0x8D, 0x8B, 0x89, 0x88, 0x39,
                                       0x3B, 0x03, 0x2B, 0x85, 0x63) \
                 and (body[idx + 2] & 0xC7) == 0x05:
@@ -1128,7 +1128,7 @@ def ff15_sites_in_body(data, role, slot):
     _, body = read(start, data, end - start)
     sites = []
     i = body.find(b'\xff\x15')
-    while i != -1:
+    while i != -1 and i + 6 <= len(body):
         va = start + i
         if va + 6 + struct.unpack_from('<i', body, i + 2)[0] == slot:
             sites.append(hex(va))
