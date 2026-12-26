@@ -1305,10 +1305,14 @@ def rip_references(data, target):
 def slot_census(data):
     """The six indirect-invocation boundaries, from the relocations."""
     rela = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    if rela['type'] != 4 or rela['size'] % 24:
+        raise ValueError('invalid .rela.dyn section')
     entries = {}
     for i in range(rela['size'] // 24):
         off, typ, add = struct.unpack_from('<QQq', data,
                                            rela['offset'] + 24 * i)
+        if off in entries:
+            raise ValueError(f'duplicate relocation offset {off:#x}')
         entries[off] = (typ, add)
     records = {}
     for role, (start, slot, want_refs) in SLOT_SUBJECTS.items():
