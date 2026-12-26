@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """RE-009 db-hub byte-key lookup evidence; static parsing only."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -40,7 +47,7 @@ def parameters(data):
                 0x1692d4a: '440fb64410', 0x1692d61: '4180f8',
                 0x1692d83: '4883e9', 0x1692d8d: '488b44d0', 0x1692d97: '488b6cd0'}
     for pc, raw in patterns.items():
-        if read(pc, len(bytes.fromhex(raw)))[1] != bytes.fromhex(raw):
+        if read(pc, len(strict_fromhex(raw)))[1] != strict_fromhex(raw):
             raise ValueError('lookup opcode changed')
     result = {name: read(address, 1)[1][0] for name, address in
               [('root_offset', 0x1692d12), ('height_offset', 0x1692d1f),
