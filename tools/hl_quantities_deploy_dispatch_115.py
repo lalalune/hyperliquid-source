@@ -379,6 +379,76 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 6 and window[pos + 1] & 0x87 == 0x05 and not window[pos + 2] & 0xF7 and window[pos + 3] in (0x96, 0x97, 0x98, 0x99, 0x9A, 0x9B, 0x9C, 0x9D, 0x9E, 0x9F, 0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF, 0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF):
+        # AVX512FP16 FMA, unmasked (EVEX.NDS.LIG.66.MAP6.W0:
+        # 132/213/231 forms at opcodes 9x/Ax/Bx, low nibble
+        # 6 vfmaddsubph, 7 vfmsubaddph, 8/9 vfmaddph/sh,
+        # A/B vfmsubph/sh, C/D vfnmaddph/sh, E/F
+        # vfnmsubph/sh): dest in ModRM reg (EVEX.R/R'),
+        # second operand in EVEX.vvvv/V' (carried in cc),
+        # third in r/m (xmm or m16/m128, disp8 scaled by
+        # 2 scalar / 16 packed).  Only aaa=0, z=0, b=0,
+        # L'L=00 is accepted (the 0xF7 mask leaves only V'
+        # free), so no writemask, zeroing, broadcast/SAE,
+        # rounding override or 256/512-bit packed form is
+        # modelled; registers above xmm15 and W=1/U=0 or
+        # wrong map/pp fall through to EvidenceError.
+        _form = {0x90: "132", 0xA0: "213", 0xB0: "231"}[window[pos + 3] & 0xF0]
+        _kind = {6: "vfmaddsub", 7: "vfmsubadd", 8: "vfmadd",
+                 9: "vfmadd", 0xA: "vfmsub", 0xB: "vfmsub",
+                 0xC: "vfnmadd", 0xD: "vfnmadd",
+                 0xE: "vfnmsub", 0xF: "vfnmsub"}[window[pos + 3] & 0xF]
+        op = _kind + _form + ("sh" if window[pos + 3] & 1 and window[pos + 3] & 0xF > 7 else "ph")
+        _size = 2 if op.endswith("sh") else 16
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("FP16 FMA register at %#x" % va)
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("FP16 FMA register at %#x" % va)
+            return finish(op, ("x", dest), operand, _size, cc=src)
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return finish(op, ("x", dest),
+                              ("m", base, index, scale, disp, False),
+                              _size, cc=src)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0] * _size
+            pos += 1
+        elif mod == 2 or rip:
+            if rip:
+                rip_at = pos
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        return finish(op, ("x", dest),
+                      ("m", base, index, scale, disp, rip), _size,
+                      cc=src)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1515,102 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfmadd132sh", "vfmadd132ph", "vfmsub132sh", "vfmsub132ph", "vfnmadd132sh", "vfnmadd132ph", "vfnmsub132sh", "vfnmsub132ph", "vfmaddsub132ph", "vfmsubadd132ph", "vfmadd213sh", "vfmadd213ph", "vfmsub213sh", "vfmsub213ph", "vfnmadd213sh", "vfnmadd213ph", "vfnmsub213sh", "vfnmsub213ph", "vfmaddsub213ph", "vfmsubadd213ph", "vfmadd231sh", "vfmadd231ph", "vfmsub231sh", "vfmsub231ph", "vfnmadd231sh", "vfnmadd231ph", "vfnmsub231sh", "vfnmsub231ph", "vfmaddsub231ph", "vfmsubadd231ph"):
+            # AVX512FP16 FMA, unmasked, round-to-nearest-even
+            # only (SAE/rounding-override L'L forms and
+            # 256/512-bit packed forms are rejected at
+            # decode; MXCSR FTZ/DAZ is not modelled, as
+            # elsewhere in these emulators).  132: dest =
+            # dest*rm + vvvv; 213: dest = vvvv*dest + rm;
+            # 231: dest = vvvv*rm + dest, with vfmsub
+            # subtracting the addend, vfnmadd/vfnmsub
+            # negating the product, and packed
+            # vfmaddsub/vfmsubadd alternating the addend
+            # sign per lane (even lanes subtract for
+            # addsub, add for subadd).  The product and
+            # sum are formed exactly with Fraction (half
+            # values are exact in Python float) and rounded
+            # once to half via float then struct 'e': the
+            # 53-bit double intermediate is far wider than
+            # twice the 11-bit half precision, so this
+            # double rounding is innocuous, subnormals
+            # included, overflow to infinity.  Scalar forms
+            # write bits 15:0 and merge bits 127:16 from
+            # the first source (dest for 132, vvvv for
+            # 213/231); packed forms write all 8 lanes.
+            # NaN inputs are quieted with payload preserved
+            # (multiplicands before addend), invalid
+            # operations (inf*0, infinite product plus
+            # opposite-signed infinite addend) give the
+            # indefinite QNaN 0xFE00, and an exact zero is
+            # -0 only when both product and addend terms
+            # are -0, else +0 under round-to-nearest.
+            from fractions import Fraction
+            def half(bits):
+                return struct.unpack("<e", struct.pack("<H", bits & 0xFFFF))[0]
+            def pack_half(value):
+                try:
+                    return struct.unpack("<H", struct.pack("<e", value))[0]
+                except (OverflowError, struct.error):
+                    return 0xFC00 if value < 0 else 0x7C00
+            def is_nan16(bits):
+                return (bits >> 10) & 0x1F == 0x1F and bits & 0x3FF
+            def fma16(a_bits, b_bits, c_bits, neg, sub):
+                for bits in (a_bits, b_bits, c_bits):
+                    if is_nan16(bits):
+                        return bits | 0x0200
+                a, b, c = half(a_bits), half(b_bits), half(c_bits)
+                prod_neg = bool(a_bits >> 15) != bool(b_bits >> 15)
+                if neg:
+                    prod_neg = not prod_neg
+                add_neg = bool(c_bits >> 15) != sub
+                if math.isinf(a) or math.isinf(b):
+                    if a == 0 or b == 0:
+                        return 0xFE00
+                    if math.isinf(c) and add_neg != prod_neg:
+                        return 0xFE00
+                    return 0xFC00 if prod_neg else 0x7C00
+                if math.isinf(c):
+                    return 0xFC00 if add_neg else 0x7C00
+                result = Fraction(a) * Fraction(b)
+                if neg:
+                    result = -result
+                result += -Fraction(c) if sub else Fraction(c)
+                if result == 0:
+                    both_zero = (a == 0 or b == 0) and c == 0
+                    return 0x8000 if both_zero and prod_neg and add_neg else 0
+                return pack_half(float(result))
+            _form = op[-5:-2]
+            _packed = op.endswith("ph")
+            _size = 16 if _packed else 2
+            _rm = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), _size)
+            _dest = self.xmm[row.a[1]]
+            _vvvv = self.xmm[row.cc]
+            if _form == "132":
+                _a, _b, _c = _dest, _rm, _vvvv
+            elif _form == "213":
+                _a, _b, _c = _vvvv, _dest, _rm
+            else:
+                _a, _b, _c = _vvvv, _rm, _dest
+            _neg = op.startswith(("vfnmadd", "vfnmsub"))
+            _lanes = 8 if _packed else 1
+            _out = 0
+            for _lane in range(_lanes):
+                _shift = 16 * _lane
+                if op.startswith("vfmaddsub"):
+                    _sub = _lane % 2 == 0
+                elif op.startswith("vfmsubadd"):
+                    _sub = _lane % 2 == 1
+                else:
+                    _sub = op.startswith(("vfmsub", "vfnmsub"))
+                _out |= fma16((_a >> _shift) & 0xFFFF,
+                              (_b >> _shift) & 0xFFFF,
+                              (_c >> _shift) & 0xFFFF,
+                              _neg, _sub) << _shift
+            if _packed:
+                self.xmm[row.a[1]] = _out
+            else:
+                self.xmm[row.a[1]] = (_a & ~0xFFFF) | _out
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
