@@ -324,6 +324,8 @@ def decode(read, va):
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
         return finish("ret")
+    if byte == 0xCC:
+        return finish("int3")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1047,6 +1049,8 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "int3":
+            raise Halt("int3 at %#x" % row.va)
         elif op == "cbw":
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
