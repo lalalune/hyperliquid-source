@@ -418,6 +418,14 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrld", rm, ("i", value), 16)
+        if two == 0x73 and opsize:
+            reg, rm = modrm(True)
+            if reg & 7 != 2:
+                raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish("psrlq", rm, ("i", value), 16)
         if two == 0x17 and not rep and not repne:
             reg, rm = modrm(True)
             if rm[0] == "x":
@@ -1518,6 +1526,9 @@ class Machine:
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
                                      for shift in (0, 32, 64, 96))
+        elif op == "psrlq":
+            value = self.xmm[row.a[1]]
+            self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
         elif op == "punpcklqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op == "cmppd":
