@@ -1,0 +1,286 @@
+{
+  "work_item": "RE-001-i3922-margin-band-3671530",
+  "issue": "#3922",
+  "related_issues": [
+    "#11362",
+    "#3916",
+    "#3908"
+  ],
+  "component": "risk",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x3671530",
+    "va_end": "0x3671719",
+    "file_offset": "0x3670530",
+    "bytes": 489,
+    "body_sha256": "65a309222a15fadcb6e6af93f6c137fc017a5b1ed0065e4e2d583a6684dd3c89",
+    "fde_index": 52830,
+    "fde_va": "0xdfdddc",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_call_count": 0,
+    "tail_call_count": 0,
+    "rela_dyn_refs": [
+      "0x64e8cd0"
+    ],
+    "got_call_sites": [
+      "0x38b9d06"
+    ],
+    "caller": {
+      "va_start": "0x38b97a0",
+      "va_end": "0x38b9f34",
+      "bytes": 1940,
+      "fde_index": 61538,
+      "registered_window_id": null
+    }
+  },
+  "data_witnesses": {
+    "f64_constants": {
+      "0x459608": 3.0,
+      "0x459038": 0.05,
+      "0x4592b0": 1.0,
+      "0x459cc0": 0.03,
+      "0x459538": 0.25
+    },
+    "got_entries": {
+      "0x64e6dc0": "0x3c43150",
+      "0x64e8cd0": "0x3671530"
+    }
+  },
+  "callee_witnesses": {
+    "margin_table_resolver": {
+      "va_start": "0x3c43150",
+      "va_end": "0x3c432f4",
+      "bytes": 420,
+      "fde_index": 66852,
+      "registered_window_id": "node115-risk-margin-resolver-3c43150"
+    },
+    "error_drop_glue": {
+      "va_start": "0x36dae30",
+      "va_end": "0x36db17a",
+      "bytes": 842,
+      "fde_index": 53542,
+      "registered_window_id": "node115-aw-error-drop-36dae30"
+    }
+  },
+  "external_witnesses": [
+    {
+      "offset": 99,
+      "insn_offset": 97,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64e6dc0",
+      "role": "GOT 0x64e6dc0 -> 0x3c43150 (margin table resolver)"
+    },
+    {
+      "offset": 131,
+      "insn_offset": 127,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x459608",
+      "role": ".rodata 0x459608 (f64 3.0), default leverage, tree"
+    },
+    {
+      "offset": 297,
+      "insn_offset": 296,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x36dae30",
+      "role": "direct call 0x36dae30 (error destructor)"
+    },
+    {
+      "offset": 305,
+      "insn_offset": 301,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x459038",
+      "role": ".rodata 0x459038 (f64 0.05), unknown asset"
+    },
+    {
+      "offset": 367,
+      "insn_offset": 363,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x459608",
+      "role": ".rodata 0x459608 (f64 3.0), default leverage, ring"
+    },
+    {
+      "offset": 375,
+      "insn_offset": 371,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x4592b0",
+      "role": ".rodata 0x4592b0 (f64 1.0), numerator"
+    },
+    {
+      "offset": 438,
+      "insn_offset": 434,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x459cc0",
+      "role": ".rodata 0x459cc0 (f64 0.03), third-kind allowance"
+    },
+    {
+      "offset": 446,
+      "insn_offset": 442,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x459538",
+      "role": ".rodata 0x459538 (f64 0.25), scale"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/ext/src/lib.rs",
+      "harness/src/main.rs"
+    ],
+    "ext_lib_sha256": "3417bc32ec55afdccc761ddff7600cf3adbe066c398ebf87bfc801ab9d2a46b9",
+    "main_sha256": "513ea6460c6392ee5edc5f4dd913a966270815b499b989128a1da5b6d318d490",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "270dd2331d274f3aa342cb86aabd81569beb0d01dfad5c344b0d66a8c43846e6",
+    "symbol": "_ZN19margin_band_367153011margin_band17hHASH_REDACTED_E",
+    "bytes": 489,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--bin",
+      "margin_band_3671530",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 99,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3ext9AssetMeta11margin_view17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 131,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI0_1",
+        "f64": 3.0
+      },
+      {
+        "offset": 297,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN4core3ptr51drop_in_place$LT$margin_band_3671530..NodeError$GT$17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 305,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI0_0",
+        "f64": 0.05
+      },
+      {
+        "offset": 367,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI0_1",
+        "f64": 3.0
+      },
+      {
+        "offset": 375,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI0_2",
+        "f64": 1.0
+      },
+      {
+        "offset": 438,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI0_3",
+        "f64": 0.03
+      },
+      {
+        "offset": 446,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI0_4",
+        "f64": 0.25
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 489,
+    "raw_equal_bytes": 458,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 457,
+    "equal_non_relocation_bytes": 457,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      99,
+      100,
+      101,
+      102,
+      131,
+      132,
+      133,
+      134,
+      297,
+      298,
+      299,
+      305,
+      306,
+      307,
+      308,
+      367,
+      368,
+      369,
+      370,
+      375,
+      376,
+      377,
+      378,
+      438,
+      439,
+      440,
+      441,
+      446,
+      447,
+      448,
+      449
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Compiled f64 literals are compared with the target .rodata values in addition to the relocation-masked byte comparison. Uses #![forbid(unsafe_code)], zero external crates and the standard ThinLTO release profile with no special compiler flags. The source choices needed to reproduce the bytes are described in README.md."
+}
