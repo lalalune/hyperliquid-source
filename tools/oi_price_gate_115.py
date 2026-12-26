@@ -501,6 +501,16 @@ def decode(read, va):
         if two == 0x6C and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne \
+                and window[pos] in (0x05, 0x06, 0x07):
+            # SSSE3 horizontal subtracts PHSUBW/PHSUBD/PHSUBSW
+            # (66 0F38 05/06/07); other 0F38 opcodes and the
+            # bare/F2/F3 forms stay undecodable.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x05: "phsubw", 0x06: "phsubd",
+                           0x07: "phsubsw"}[third], ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd", (0x14, True): "unpcklpd", (0x60, True): "punpcklbw", (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0xDB, True): "andpd"}
@@ -1509,6 +1519,31 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("phsubw", "phsubd", "phsubsw"):
+            # SSSE3 horizontal subtracts (66 0F38 05/06/07):
+            # adjacent signed lanes of the destination form the
+            # low half and of the source the high half, each
+            # even lane minus the odd lane after it; phsubw/
+            # phsubd wrap, phsubsw saturates to signed 16 bits;
+            # EFLAGS intact.
+            size = 4 if op == "phsubd" else 2
+            bits = 8 * size
+            lanes = []
+            for value in (self.xmm[row.a[1]], self.vector(row.b)):
+                for at in range(0, 128, 2 * bits):
+                    pair = []
+                    for shift in (at, at + bits):
+                        lane = (value >> shift) & MASK[size]
+                        if lane & SIGN[size]:
+                            lane -= 1 << bits
+                        pair.append(lane)
+                    total = pair[0] - pair[1]
+                    if op == "phsubsw":
+                        total = min(0x7FFF, max(-0x8000, total))
+                    lanes.append(total & MASK[size])
+            self.xmm[row.a[1]] = sum(
+                lane << (bits * index)
+                for index, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
