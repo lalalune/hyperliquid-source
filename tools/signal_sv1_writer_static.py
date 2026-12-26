@@ -123,10 +123,14 @@ class Elf:
     def read(self, va, n):
         if type(va) is not int or type(n) is not int or n <= 0:
             raise ValueError('read requires exact int va and positive exact int n')
-        o = self.va2off(va)
-        if o is None or o + n > len(self.data):
-            raise ValueError(f'unmapped read {va:#x}+{n}')
-        return self.data[o:o + n]
+        # The whole read must lie inside one PT_LOAD file extent:
+        # checking only the start VA let a read run past the
+        # segment end into whatever file bytes follow it.
+        for sva, soff, sfz in self.segs:
+            if sva <= va and va + n <= sva + sfz:
+                o = soff + (va - sva)
+                return self.data[o:o + n]
+        raise ValueError(f'unmapped read {va:#x}+{n}')
 
     def fdes(self):
         if self._fdes is not None:
@@ -152,10 +156,15 @@ class Elf:
         fdes = self.fdes()
         starts = [s for s, _ in fdes]
         idx = bisect.bisect_right(starts, va) - 1
-        if idx < 0:
-            return None
-        s, e = fdes[idx]
-        return (s, e) if s <= va < e else None
+        # FDE extents can overlap: the last FDE starting at or
+        # before va may already have ended while an earlier,
+        # wider FDE still contains va.
+        while idx >= 0:
+            s, e = fdes[idx]
+            if s <= va < e:
+                return (s, e)
+            idx -= 1
+        return None
 
     def syms(self):
         ds = self._section_headers.get('.dynsym')
