@@ -13,6 +13,52 @@ The tool reads every relocation, FDE extent and code byte from the ELF file, run
 concrete x86-64 evaluator (no external programs, the binary is never executed), compares each case with one
 pure-Python reconstruction and shows that wrong reconstructions and corrupted code bytes are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -1623,12 +1669,12 @@ def controls(image):
     rows = []
     for name in MODEL_MUTANTS:
         _, bad, _ = evaluate(image, mut=frozenset([name]), stop_on_first=True)
-        rows.append(("model", name, int(bad > 0)))
+        rows.append(("model", name, strict_int(bad > 0)))
     for va, old, new, what, bodies in BYTE_MUTANTS:
         if image.code(va, 1)[0] != old:
             fail(f"byte mutant at {va:#x} expects {old:#04x}")
         _, bad, _ = evaluate(image, override={va: new}, stop_on_first=True, only=set(bodies))
-        rows.append(("code", f"{va:#x}={new:#04x} {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x}={new:#04x} {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -1764,7 +1810,7 @@ def generate(out):
             if f is None:
                 lines.append(f"{start:#x}\t{va:#x}\t1\tcc\tpadding\t0")
             else:
-                lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(va in m.seen)}")
+                lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{strict_int(va in m.seen)}")
     (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
     (out / "frame-layout.tsv").write_text("\n".join(frame_layout()) + "\n")
     holes = hole_check(image)
