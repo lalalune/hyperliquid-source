@@ -77,7 +77,7 @@ class Reject(Exception):
 # masking in u64/sx/put (the semantics those helpers exist for), and
 # stub-less Machine construction (stubs installed before run).
 
-_OPS = frozenset(('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'shl', 'mov', 'movimm',
+_OPS = frozenset(('cbw', 'cwd', 'add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'shl', 'mov', 'movimm',
                   'lea', 'setb', 'imul', 'cmovs', 'movsxd', 'movzx8', 'movzx16',
                   'movups_load', 'movups_store', 'movaps_load', 'movaps_store', 'movd', 'pcmpeqb', 'pand', 'pmovmskb',
                   'neg', 'bt', 'inc', 'dec', 'je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle',
@@ -723,6 +723,11 @@ def decode(image, va):
         kw.update(op='push', size=2 if (opsize16 and not w) else 8, reg=(op - 0x50) | (rex_b << 3))
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', size=2 if (opsize16 and not w) else 8, reg=(op - 0x58) | (rex_b << 3))
+    elif not two and op in (0x98, 0x99):
+        # CBW/CWDE/CDQE (98h) sign-extend the accumulator from half
+        # width; CWD/CDQ/CQO (99h) sign-fill rdx from it. Operand
+        # size follows 66h/REX.W (REX.W wins), flags unchanged.
+        kw.update(op='cbw' if op == 0x98 else 'cwd')
     elif not two and op == 0xc3:
         if opsize16 and not w:
             # 66h C3 is RETW: it pops a 2-byte return address, not
@@ -921,6 +926,12 @@ class Machine:
                     of = bool((r >> (8 * size - 1)) & 1) != cf if n == 1 else False
                     self.setflags(r, size, cf, of)
                 self.put(ins.rm, r, size)
+            elif op == 'cbw':
+                src = size // 2
+                self.put(('reg', 0), u64(sx(self.get(('reg', 0), src), 8 * src)), size)
+            elif op == 'cwd':
+                sign = self.get(('reg', 0), size) >> (8 * size - 1)
+                self.put(('reg', 2), (1 << (8 * size)) - 1 if sign else 0, size)
             elif op == 'mov':
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
