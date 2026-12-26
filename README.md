@@ -110,7 +110,7 @@ The [Linux tests](research/work-items/RE-009-i3910-native-join/) restored a name
 
 ### Node overview
 
-The following module review dates from 2026-12-18, with the Storage row updated on 2026-12-25.
+The following module review dates from 2026-12-18, with Storage updated on 2026-12-25 and Fees and volume on 2026-12-26.
 
 - **Runs offline:** [the node](src/hl-node/README.md) builds from source against a fully vendored Cargo lockfile. It restores its own checkpoints, which are LZ4 and bincode files plus a native RocksDB EVM store. It replays locally built blocks of signed #115 actions after signer recovery and nonce and expiry checks. Separate node processes can sync over loopback using #115's GossipRpc and AbciStream framing. It serves `/health`, about 20 `/info` request types and current-height `/evm` reads.
 - **Not working yet:** it can't join the live network, sync with a real node, sign, or read #115 checkpoints. 9 of its 14 #115 subcommands only validate their arguments. Its state root is local, so it can't be compared with the original's.
@@ -138,7 +138,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Order books and matching | 1,185 functions, mostly serializers; core matching has no comparison window | Local order books for replay |
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
-| Fees and volume | 392 functions; 8 size mismatches open | Fee tiers, fill volume, builder fees |
+| [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates |
 | Vaults and subaccounts | 259 functions, mostly serializers; core vault routines only emulated | Vault and sub-account actions, with refusals for positioned vaults |
 | Bridge and withdrawals | 336 of 373 known functions | Deposit and withdrawal votes, `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |

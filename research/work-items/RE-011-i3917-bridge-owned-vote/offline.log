@@ -1,0 +1,36 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU c++filt (GNU Binutils) 2.47
+Python 3.14.10 capstone 5.0.7 pyelftools 0.33
+v1
+RE-011 #3917 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5afe850 size 335 unwind equal 0ee90a86467368a005392cb635f4f84e1a0a97c530b5de2d89aeddd8d9353e4b
+0x5afe9a0 size 548 unwind equal 90170537fba013967613f676b8154a658cb105d44171fba06fa95ec3c40f6378
+helper 0x52f7bf0 219 bytes, differences outside fields 102 first offsets [32, 33, 34, 35, 36]
+0x536a58f -> 0x5afe850 raw 299 fixed 299 placed 335 one flip per byte, truncation, missing field and wrong helper refused
+helper 0x52f15d0 219 bytes, differences outside fields 102 first offsets [32, 33, 34, 35, 36]
+0x536a85c -> 0x5afe9a0 raw 516 fixed 516 placed 548 one flip per byte, truncation, missing field and wrong helper refused
+v2
+RE-011 #3917 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5afe850 size 335 unwind equal 0ee90a86467368a005392cb635f4f84e1a0a97c530b5de2d89aeddd8d9353e4b
+0x5afe9a0 size 548 unwind equal 90170537fba013967613f676b8154a658cb105d44171fba06fa95ec3c40f6378
+helper 0x52f7bf0 219 bytes, differences outside fields 102 first offsets [32, 33, 34, 35, 36]
+0x536a58f -> 0x5afe850 raw 299 fixed 299 placed 335 one flip per byte, truncation, missing field and wrong helper refused
+helper 0x52f15d0 219 bytes, differences outside fields 102 first offsets [32, 33, 34, 35, 36]
+0x536a85c -> 0x5afe9a0 raw 516 fixed 516 placed 548 one flip per byte, truncation, missing field and wrong helper refused
+control
+RE-011 #3917 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5afe850 size 306 unwind range 5f430ef2f94584542eff31857a14905368ceabdcc9024f38865917c133f91b7b
+0x5afe9a0 size 563 unwind range 20af8aa34f3fe2e12f720e355a9b2814619fcd22df4676eeca75f9d31083a94f
+Control rejected on both extents
+replay
+RE-011 #3917 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+helper 0x52f7bf0 219 bytes, differences outside fields 102 first offsets [32, 33, 34, 35, 36]
+0x536a58f -> 0x5afe850 raw 299 fixed 299 placed 335 one flip per byte, truncation, missing field and wrong helper refused
+helper 0x52f15d0 219 bytes, differences outside fields 102 first offsets [32, 33, 34, 35, 36]
+0x536a85c -> 0x5afe9a0 raw 516 fixed 516 placed 548 one flip per byte, truncation, missing field and wrong helper refused

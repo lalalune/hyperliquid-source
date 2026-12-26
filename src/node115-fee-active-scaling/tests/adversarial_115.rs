@@ -71,3 +71,43 @@ fn fill_amount_modes_and_signed_conversion_rejection() {
     assert_eq!(fill_amount(10_000_000, 2, -0.5), Some(FillAmount { scaled: 0, credit: 0 }));
     assert_eq!(fill_amount(10_000_000, 2, 0.25), Some(FillAmount { scaled: 2_500_000, credit: 2 }));
 }
+
+#[test]
+fn reserve_counts_the_pending_insertion_before_comparing_half_capacity() {
+    use node115_fee_active_scaling::{TableStop, UserVolume, VolumeBucketRow, VolumeTable};
+
+    // With 16 buckets, the usable capacity is 14. Start the probe at
+    // an empty bucket so it needs growth even though tombstones exist.
+    for items in [6, 7] {
+        let mut controls = [255u8; 32];
+        let mut buckets = [0usize; 16];
+        let mut rows = Vec::with_capacity(items + 1);
+        controls[..14].fill(128);
+        for slot in 0..items {
+            controls[slot] = slot as u8;
+            buckets[slot] = slot;
+            rows.push(VolumeBucketRow {
+                hash: ((slot as u64) << 57) | slot as u64,
+                user: [slot as u8; 20],
+                volume: UserVolume::default(),
+            });
+        }
+        controls.copy_within(..16, 16);
+        let mut table = VolumeTable {
+            controls: &mut controls,
+            buckets: &mut buckets,
+            growth: 0,
+            items,
+            rows: &mut rows,
+        };
+        let result = table.resolve([99; 20], (99 << 57) | 14);
+        if items == 6 {
+            assert_eq!(result, Ok(6));
+            assert_eq!((table.items, table.growth, table.rows.len()), (7, 7, 7));
+        } else {
+            // The dense path needs replacement buffers, unavailable in a fixed snapshot.
+            assert_eq!(result, Err(TableStop::Rehash));
+            assert_eq!((table.items, table.growth, table.rows.len()), (7, 0, 7));
+        }
+    }
+}
