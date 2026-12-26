@@ -30,8 +30,10 @@ def main() -> None:
         + "\n"
         for vector in vectors
     )
-    actual = FIXTURE.read_text(encoding="utf-8")
-    if actual != expected:
+    # README promises a byte-for-byte comparison; read_text() would translate
+    # CRLF/CR line endings to LF and let a non-identical fixture pass.
+    actual = FIXTURE.read_bytes()
+    if actual != expected.encode("utf-8"):
         raise SystemExit("target-vectors.tsv differs from the evidence packet's records.json")
     print(f"Verified {len(vectors)} Rust test vectors against node #115 evidence {TARGET_SHA256}.")
 
