@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import sys
 
+from gnu_binutils import validated_banner
+
 
 # One identity table for every discovered tool. A probe used to accept any
 # program that exited 0 (a silent shim, an unrelated binary renamed to
@@ -29,12 +31,9 @@ _VERSION_PATTERNS = {
     # `Ubuntu LLVM version 18.1.3`, `Debian LLVM version 17.0.6`.
     'llvm-objdump': r'(?:Apple |Homebrew |Ubuntu |Debian )?LLVM version \d+',
 }
-_GNU_VERSION = r'\ufffd*\s*GNU {name}(?: \(GNU Binutils[^)]*\))? \d+\.\d+'
 
 
 def _version_pattern(name):
-    if name in ('objdump', 'readelf'):
-        return _GNU_VERSION.format(name=name)
     if name.startswith('rust-'):
         # rustup run <version> rustc must answer as exactly that rustc.
         return r'rustc ' + re.escape(name[len('rust-'):]) + r'\b'
@@ -63,6 +62,13 @@ def _identity_lines(name, text):
 
 def _identified(name, text):
     """True when `text` carries `name`'s canonical version identity."""
+    if name in ('objdump', 'readelf'):
+        # The one GNU banner grammar, read whole: a local prefix
+        # pattern accepted the banner with garbage glued to the
+        # version ("2.44evil"), trailing extra words, or fused into
+        # the parenthetical ("(GNU BinutilsXYZ)"), attesting a shim
+        # the cross-checks' validated_banner would refuse.
+        return validated_banner(name, text) is not None
     pattern = _version_pattern(name)
     lines = _identity_lines(name, text)
     if not lines:
@@ -84,10 +90,13 @@ def _version_line(name, text):
     matches the identity pattern, that first line is still reported so
     a rejected tool shows what it actually answered.
     """
-    pattern = _version_pattern(name)
     lines = _identity_lines(name, text)
     if not lines:
         return ''
+    if name in ('objdump', 'readelf'):
+        banner = validated_banner(name, text)
+        return banner.strip() if banner is not None else lines[0]
+    pattern = _version_pattern(name)
     if pattern is not None:
         window = lines[:4] if name == 'llvm-objdump' else lines[:1]
         for line in window:

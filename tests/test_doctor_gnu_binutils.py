@@ -68,6 +68,33 @@ class GnuBinutilsProbe(unittest.TestCase):
         self.assertIn('objdump', names)
         self.assertIn('readelf', names)
 
+    def test_gnu_banner_with_trailing_garbage_is_rejected(self):
+        # Identity is the canonical banner read whole (the grammar
+        # gnu_binutils.validated_banner enforces for cross-checks):
+        # a shim printing the banner prefix plus garbage glued to
+        # the version, fused into the parenthetical, or trailing
+        # extra words is not the GNU tool it names.
+        for line in ('GNU objdump (GNU Binutils) 2.44evil',
+                     'GNU objdump (GNU Binutils) 2.44 extra words',
+                     'GNU objdump (GNU BinutilsXYZ) 2.44',
+                     'GNU readelf (GNU Binutils) 2.44evil'):
+            name = line.split()[1]
+            with self.subTest(line=line):
+                with self.path_with({name: line}):
+                    result = probe_gnu(name)
+                self.assertFalse(result['available'])
+                self.assertIn('binutils', result['hint'])
+
+    def test_canonical_gnu_banner_spellings_are_available(self):
+        for line in ('GNU objdump (GNU Binutils for Ubuntu) 2.42',
+                     'GNU objdump 2.44',
+                     'GNU objdump (GNU Binutils) 2.44.1'):
+            with self.subTest(line=line):
+                with self.path_with({'objdump': line}):
+                    result = probe_gnu('objdump')
+                self.assertTrue(result['available'])
+                self.assertEqual(result['version'], line)
+
 
 if __name__ == '__main__':
     unittest.main()
