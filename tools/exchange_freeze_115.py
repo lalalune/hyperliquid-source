@@ -26,7 +26,13 @@ class Machine(cpu.Machine):
   # The rotated operand is a qword register value: a spelling
   # outside u64 would wrap its high bits into the result (and
   # set CF from a bit no qword holds) instead of refusing.
-  if bits!=64 or count not in (3,4) or type(value) is not int or not 0<=value<=cpu.U64:raise ValueError('outside selected ROR64 domain')
+  # The count operand is a byte (imm8 or CL) masked to 6 bits for a
+  # 64-bit operand, as the shared evaluator's shift does, so the
+  # selected immediates also arrive spelled 67/68. The selected
+  # domain stays exactly {3,4} after masking: a masked count of 0
+  # (spelled 0/64) still refuses, as the pinned domain test requires.
+  if bits!=64 or not 0<=count<=0xFF or (count&63) not in (3,4) or type(value) is not int or not 0<=value<=cpu.U64:raise ValueError('outside selected ROR64 domain')
+  count&=63
   result=((value>>count)|(value<<(64-count)))&cpu.U64
   self.flags=[bool(result>>63),self.flags[1],self.flags[2],None,self.flags[4]]  # ror leaves PF unchanged
   return result
