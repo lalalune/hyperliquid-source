@@ -1052,8 +1052,13 @@ class Machine:
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
-            value = self.get(row.b, width)
-            self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
+            # A false condition writes nothing and does not touch the
+            # source: in particular a 32-bit cmov must not zero-extend
+            # the upper half of the destination register the way a
+            # taken one does, and a false cmov from an unmapped
+            # address must not halt.
+            if self.condition(row.cc):
+                self.put(row.a, width, self.get(row.b, width))
         elif op in ("inc", "dec"):
             carry = self.cf
             value = self.add_sub(self.get(row.a, width), 1, 0, width, op == "dec")
