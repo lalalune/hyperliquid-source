@@ -524,6 +524,8 @@ def read(data, va, size):
         start = section['address']
         if start <= va < start + section['size']:
             off = section['offset'] + va - start
+            if size < 0 or off + size > section['offset'] + section['size']:
+                raise ValueError(f'read overruns section at {va:#x}')
             return data[off:off + size]
     raise KeyError(hex(va))
 
@@ -706,6 +708,8 @@ def parse_rela(data):
         sec = secs.get(name)
         if not sec:
             continue
+        if sec['type'] != 4 or sec['size'] % 24:
+            raise ValueError(f'invalid relocation section {name}')
         for off in range(sec['offset'], sec['offset']
                          + sec['size'], 24):
             r_off, r_info, r_add = struct.unpack_from(
