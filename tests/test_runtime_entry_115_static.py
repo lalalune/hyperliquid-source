@@ -179,4 +179,33 @@ class DeletedFieldControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(img)
 
+
+class ExceptionSitesBoundsTests(unittest.TestCase):
+    def _image(self, data):
+        class Fake:
+            pass
+        img = Fake()
+        img.data = data
+        img.by_name = {'.gcc_except_table': {
+            'address': 0x1000, 'offset': 0, 'size': len(data)}}
+        img.offset = lambda va, length: va - 0x1000
+        return img
+
+    def _frame(self):
+        return {'lsda': 0x1000, 'start': 0x2000, 'end': 0x2010}
+
+    def test_truncated_lsda_header_refused_cleanly(self):
+        # LSDA on the section's last byte, and one ending right
+        # after the type encoding: both used to raise IndexError.
+        for data in (b'\xff', b'\xff\xff'):
+            with self.assertRaises(ValueError):
+                r.exception_sites(self._image(data), self._frame(), set())
+
+    def test_call_site_table_must_not_reach_into_type_table(self):
+        # ff 9b 02: type base at offset 5; 01 04 then a 4-byte
+        # zero row at 5..9, i.e. entirely inside the type table.
+        data = bytes([0xff, 0x9b, 2, 1, 4, 0, 0, 0, 0])
+        with self.assertRaises(ValueError):
+            r.exception_sites(self._image(data), self._frame(), set())
+
 if __name__=='__main__':unittest.main()
