@@ -536,6 +536,10 @@ def decode(read, va):
         if two == 0x6C and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x00:
+            pos += 1  # SSSE3 PSHUFB (66 0F 38 00)
+            reg, rm = modrm(True)
+            return finish("pshufb", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -1580,6 +1584,13 @@ class Machine:
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         elif op == "punpcklqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
+        elif op == "pshufb":
+            data, control, result = self.xmm[row.a[1]], self.vector(row.b), 0
+            for index in range(16):
+                select = (control >> (8 * index)) & 0xFF
+                if not select & 0x80:
+                    result |= ((data >> (8 * (select & 0x0F))) & 0xFF) << (8 * index)
+            self.xmm[row.a[1]] = result
         elif op == "cmppd":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             pred = row.target & 7
