@@ -1,0 +1,83 @@
+"""Rebuild a digest vote insertion from the existing sibling harness in scratch."""
+import io
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+from elftools.elf.elffile import ELFFile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+SOURCE = HERE.parent / "RE-001-i3914-hash-signature-add-537b870/harness"
+
+
+def replace(s, before, after):
+    if s.count(before) != 1:
+        raise ValueError("source anchor " + before)
+    return s.replace(before, after)
+
+
+def compile_case(iterators=(), array=False):
+    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+        cwd = Path(tmp) / "harness"
+        shutil.copytree(SOURCE, cwd)
+        app, base = cwd / "src/main.rs", cwd / "base/src/lib.rs"
+        text = replace(app.read_text(), "    pub fn count<", "    #[inline(always)]\n    pub fn count<")
+        if array:
+            start = text.index("        for signer in x")
+            end = text.index("        {", start)
+            text = text[:start] + """        for signer in [x.first.map(Signer::First),x.second.map(Signer::Second)].into_iter().flatten()
+""" + text[end:]
+        app.write_text(text)
+        base.write_text(replace(base.read_text(), "    fn sat_sum(self)", "    #[inline(always)]\n    fn sat_sum(self)"))
+        flags = "-C save-temps -C symbol-mangling-version=v0"
+        for name in iterators:
+            flags += f" -Cllvm-args=-force-attribute={name}:noinline"
+        out = Path(tmp) / "out"
+        env = dict(os.environ, CARGO_TARGET_DIR=str(out), RUSTFLAGS=flags,
+                   CARGO_INCREMENTAL="0", CARGO_BUILD_JOBS="2")
+        subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-q"],
+                       cwd=cwd, env=env, check=True)
+        trees, functions = set(), []
+        for path in (out / "release/deps").glob("signature_pair_probe*.o"):
+            obj = ELFFile(io.BytesIO(path.read_bytes()))
+            syms = obj.get_section_by_name(".symtab")
+            for sym in syms.iter_symbols():
+                n = sym.name
+                if (sym["st_size"] and all(k in n for k in ("5btree3map", "4Iter", "7Address", "9Signature", "4next"))
+                        and (("4Itery" in n and "6Record" in n) or "5Votes" in n)):
+                    trees.add(n)
+                if n != "a537b870" or not sym["st_size"]:
+                    continue
+                sec = obj.get_section(sym["st_shndx"])
+                body = sec.data()
+                if sym["st_value"] or sym["st_size"] != len(body) or sym["st_info"]["type"] != "STT_FUNC":
+                    raise ValueError("tracker function extent")
+                rel = obj.get_section_by_name(".rela" + sec.name)
+                if rel["sh_info"] != sym["st_shndx"]:
+                    raise ValueError("tracker relocation table")
+                fields = []
+                for r in rel.iter_relocations():
+                    ref = syms.get_symbol(r["r_info_sym"])
+                    label = ref.name or obj.get_section(ref["st_shndx"]).name
+                    # Keep names and local ordinals but omit ThinLTO's per-object suffix.
+                    fields.append([r["r_offset"], r["r_info_type"], r["r_addend"],
+                                   re.sub(r"\.llvm\.\d+$", "", label)])
+                functions.append((body, sorted(fields)))
+        if len(trees) != 2:
+            raise ValueError("tree iterator specializations")
+        result, = functions
+        return result, sorted(trees)
+
+
+def rebuild():
+    baseline, trees = compile_case()
+    direct, _ = compile_case(trees)
+    repeat, _ = compile_case(trees)
+    if repeat != direct:
+        raise ValueError("different clean builds")
+    array, _ = compile_case(trees, array=True)
+    return direct, baseline, array

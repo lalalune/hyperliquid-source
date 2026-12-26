@@ -1,0 +1,89 @@
+# RE-001 · #3914 · Digest vote insertion on Linux node #115
+
+Component l1-shared, also tracked as an open row in #3923.
+Target SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+Base `e558ef9e57044b574eaedf34351c5647cdc0fb97`.
+
+## Partial comparison
+
+The [emulation packet](../RE-009-i3923-vote-insert-emulation-115/README.md)
+left the 20 / 12 byte split of the signer unresolved in the Rust build.
+The [sibling harness](../RE-001-i3914-hash-signature-add-537b870/README.md)
+already instantiates the two-family tracker over a u64 height, 32-byte
+digest and 72-byte value. The experiment reuses its chained iterator
+and changes which calls are inlined. It reproduces the split in both
+target copies. Signatures and digests are opaque data here.
+
+| Complete function | Bytes | Instructions | Calls |
+| --- | ---: | ---: | ---: |
+| 0x28aeac0 to 0x28b02a9 | 6,121 | 1,276 | 44 |
+| 0x28b2f10 to 0x28b46f9 | 6,121 | 1,276 | 44 |
+| [Rust section](insert.bin) | 6,103 | 1,279 | 44 |
+| Without iterator overrides | 8,747 | 1,846 | 49 |
+| Array and flatten control | 6,005 | 1,254 | 44 |
+
+Both registry comparisons use the same complete compiler section.
+Both are extent mismatches. No aligned metric, mask, byte credit or
+gate change. The name a537b870 identifies the sibling instantiation
+retained in the Rust driver. It is not a proposed address for this
+comparison. The l1-shared allocation follows its [inventory](../RE-001-node115-l1-shared-binary-inventory/inventory.tsv).
+
+## Observed operands
+
+The node bodies differ at 116 byte positions. All differing instructions
+are direct calls or RIP-relative references. After accounting for their
+different starts, 43 of these instructions have a common destination.
+The five other calls form two entry / or_default pairs and a collection
+boundary. [records.json](records.json) lists the destinations in address
+order, compiler relocation fields, frame offsets and control hashes.
+All offsets below are relative to the start of the respective function.
+
+- The two presence bytes are at +0 and +33 of the pair passed in r8.
+  The first payload uses two 16-byte loads from +1 and +17. The second
+  uses 16 bytes and four bytes starting at +34.
+- The branch at +0x174 enters the key arm at +0x4ac. This stages 16
+  and four bytes, then reads eight and four more from key offset 20.
+  The address arm stages only the first 20 bytes. There is no claim
+  about the contents of the remaining 12 bytes for an address.
+- The shared copy at +0x1c4 writes a tag followed by the payload at
+  rsp+0x2f0 in the node and rsp+0x300 in Rust. The two insertion arms
+  load 20 and 32 bytes respectively. The verifier checks these selected
+  instructions and both map insert symbols. It does not prove a full
+  register or stack trace between the regions.
+- The comparison against 2,199 precedes the map updates. The later
+  comparison against 2,201 and the ten-item bound are separate checks.
+  Their meaning follows the earlier behavioral evidence.
+
+Two node intervals, [0, 0x6fc) and [0x1030, 0x178a), each contain
+361 instructions with the same mnemonics and widths as the compiler
+intervals beginning at 0 and 0x1020. This does not compare all operands.
+The middle traversal differs, including iterator placement and indirect
+memcmp calls. The stack reservations are 0x398 and 0x3a8 respectively.
+Predicate implementations, unwind identity, exact source and full
+call closure remain open. This packet adds no execution claim.
+
+## Build and controls
+
+[build.py](build.py) copies the existing offline harness to temporary
+storage under work. It requests inlining of tally::count and sat_sum.
+The first build supplies the two BTreeMap iterator symbols. Two further
+clean builds use LLVM's noinline attribute on those symbols only. This
+keeps one direct height-iterator call and four candidate-iterator calls.
+These are deliberate experimental settings. No node build flags are
+inferred from the result. The last build replaces the chain with an
+array and flatten and must fail the selected staging check even though
+it has the same total call count.
+
+From the checkout root with work/ present, Rust 1.95.0, Python 3.12,
+Capstone 5.0.7 and pyelftools 0.33 on Linux x86-64:
+
+```sh
+p=research/work-items/RE-001-i3914-digest-vote-pair-115
+python3 -B "$p/verify.py"
+python3 -B "$p/verify.py" --rebuild
+python3 -B tools/run_tests.py tests --only tests/test_l1_shared_digest_vote_pair_115.py
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+Only compiler outputs and target bytes are inspected. Neither the
+compiler-produced program nor the captured node is run.

@@ -1,0 +1,93 @@
+"""Offline operand and negative controls for the #115 digest vote inserts."""
+import copy
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-001-i3914-digest-vote-pair-115"
+spec = importlib.util.spec_from_file_location("digest_vote_pair", PACKET / "verify.py")
+v = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(v)
+
+
+class VoteInsertPair(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.t = v.uc.load_target()
+        cls.raw = [cls.t.body(k, 6121) for k in v.TWINS]
+        cls.body = (PACKET / "insert.bin").read_bytes()
+        cls.doc = json.loads((PACKET / "records.json").read_bytes())
+        cls.fields = cls.doc["compiler"]["fields"]
+
+    def test_recompute(self):
+        self.assertEqual(v.report(self.t, self.body, self.fields, self.doc["controls"]), self.doc)
+        self.assertEqual([r["calls"] for r in self.doc["targets"]], [44, 44])
+        self.assertEqual(len(self.doc["references"]["distinct"]), 5)
+        self.assertEqual(len(self.doc["references"]["shared"]), 43)
+        self.assertEqual(self.doc["compiler"]["slots"]["payload"], 0x300)
+        for row in self.doc["targets"]:
+            self.assertEqual(row["slots"]["payload"], 0x2f0)
+            self.assertEqual([s["count"] for s in row["shapes"]], [361, 361])
+
+    def test_signer_paths(self):
+        # Change the tag offset, key and address sources, 12-byte suffix,
+        # and the two destinations used by the common copy.
+        for body, compiled in [(self.body, True), *[(b, False) for b in self.raw]]:
+            code = v.decode(body)
+            for pc in (0x44, 0x64, 0x9f, 0x18c, 0x4d1, 0x4dc, 0x4e4, 0x1f4, 0x1ff):
+                changed = bytearray(body)
+                changed[pc + code[pc].disp_offset] ^= 1
+                with self.assertRaisesRegex(ValueError, "operand"):
+                    v.signer(v.decode(bytes(changed)), compiled)
+
+    def test_changed_private_callee(self):
+        for n in (0, 1):
+            for pc in v.VARIABLE:
+                changed = list(self.raw)
+                part = bytearray(changed[n])
+                part[pc + 1] ^= 1
+                changed[n] = bytes(part)
+                with self.assertRaisesRegex(ValueError, "private destinations"):
+                    v.twins(changed)
+
+    def test_unrelated_difference(self):
+        bad = bytearray(self.raw[0])
+        bad[0xd] ^= 1
+        with self.assertRaisesRegex(ValueError, "twin instruction"):
+            v.twins([bytes(bad), self.raw[1]])
+
+    def test_swapped_map_inserts(self):
+        fields = copy.deepcopy(self.fields)
+        a, b = [r for r in fields if r[0] in (0x11ef, 0x123e)]
+        a[3], b[3] = b[3], a[3]
+        with self.assertRaisesRegex(ValueError, "call role"):
+            v.check_calls(v.decode(self.body), fields)
+
+    def test_branch_threshold(self):
+        for pc in (0x1020, 0x15ab, 0x16a4):
+            bad = bytearray(self.body)
+            bad[pc + v.decode(self.body)[pc].imm_offset] ^= 1
+            with self.assertRaisesRegex(ValueError, "operand"):
+                v.report(self.t, bytes(bad), self.fields, self.doc["controls"])
+
+    def test_relocation(self):
+        for index, value in ((1, 9), (2, 0)):
+            fields = copy.deepcopy(self.fields)
+            next(r for r in fields if r[0] == 0x779)[index] = value
+            with self.assertRaisesRegex(ValueError, "relocation format|call opcode"):
+                v.check_calls(v.decode(self.body), fields)
+
+    def test_registry(self):
+        import byte_progress
+        windows = byte_progress.load_registry(ROOT)["windows"]
+        for row in self.doc["targets"]:
+            item, = [w for w in windows if w["target"] == "node115"
+                     and w["start"] < row["end"] and row["start"] < w["end"]]
+            self.assertEqual(item["component"], "l1-shared")
+            self.assertEqual(item["target_body_sha256"], row["sha256"])
+            self.assertEqual(item["source"]["body_sha256"], self.doc["compiler"]["sha256"])
+            self.assertEqual(item["source"]["length"], len(self.body))
+            self.assertEqual(item["comparison_mode"], "extent-mismatch")
+            self.assertNotIn("relocations", item)
