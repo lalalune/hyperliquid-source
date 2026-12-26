@@ -545,6 +545,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xE4, 0xE5) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmulhuw" if two == 0xE4 else "pmulhw", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1033,6 +1036,13 @@ class Machine:
             else:
                 self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) - ((right >> shift) & MASK[size])) & MASK[size]) << shift
                                          for shift in range(0, 128, 8 * size))
+        elif op in ("pmulhuw", "pmulhw"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def lane(value, shift):
+                word = (value >> shift) & 0xFFFF
+                return word - 0x10000 if op == "pmulhw" and word & 0x8000 else word
+            self.xmm[row.a[1]] = sum(((lane(left, shift) * lane(right, shift)) >> 16 & 0xFFFF) << shift
+                                     for shift in range(0, 128, 16))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "movsx":
