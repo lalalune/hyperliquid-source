@@ -303,10 +303,17 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    matches = [s for s in sections(data) if s['name'] == '.rela.dyn']
+    if len(matches) != 1:
+        raise ValueError('expected one .rela.dyn section')
+    s = matches[0]
+    if s['size'] % 24:
+        raise ValueError('truncated .rela.dyn section')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
+        if offset in out:
+            raise ValueError(f'duplicate relocation at {offset:#x}')
         out[offset] = {'type': info & 0xffffffff,
                        'symbol': info >> 32, 'addend': addend}
     return out
