@@ -551,6 +551,14 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0x40: "dpps", 0x41: "dppd", 0x42: "mpsadbw"}.get(three)
+            if name in ("dpps", "dppd", "mpsadbw"):
+                pos += 1
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish(name, ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1440,6 +1448,45 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("dpps", "dppd", "mpsadbw"):
+            # SSE4.1 dot-product forms (66 0F 3A 40-42): dpps
+            # sums the imm8[7:4]-selected packed-single products
+            # and broadcasts the sum to imm8[3:0] lanes (others
+            # zero); dppd does the same for packed doubles with
+            # imm8[5:4] and imm8[1:0]; mpsadbw writes eight word
+            # sums of absolute byte differences between the
+            # imm8[1:0]-selected source dword and sliding
+            # 4-byte windows of the destination starting at
+            # byte 4 * imm8[2].
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            imm = row.target & 0xFF
+            if op == "mpsadbw":
+                dest = left_vec.to_bytes(16, "little")
+                src = right_vec.to_bytes(16, "little")
+                base = 4 * ((imm >> 2) & 1)
+                block = src[4 * (imm & 3):4 * (imm & 3) + 4]
+                result = 0
+                for i in range(8):
+                    total = sum(abs(dest[base + i + j] - block[j]) for j in range(4))
+                    result |= total << (16 * i)
+                self.xmm[row.a[1]] = result
+            else:
+                lane_bits = 32 if op == "dpps" else 64
+                fmt = "<f" if lane_bits == 32 else "<d"
+                lanes = 128 // lane_bits
+                total = 0.0
+                for i in range(lanes):
+                    if (imm >> (4 + i)) & 1:
+                        a = struct.unpack(fmt, ((left_vec >> (lane_bits * i)) & ((1 << lane_bits) - 1)).to_bytes(lane_bits // 8, "little"))[0]
+                        b = struct.unpack(fmt, ((right_vec >> (lane_bits * i)) & ((1 << lane_bits) - 1)).to_bytes(lane_bits // 8, "little"))[0]
+                        total += a * b
+                bits = int.from_bytes(struct.pack(fmt, total), "little")
+                result = 0
+                for i in range(lanes):
+                    if (imm >> i) & 1:
+                        result |= bits << (lane_bits * i)
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
