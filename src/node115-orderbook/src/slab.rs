@@ -159,6 +159,16 @@ impl OrderSlab {
     ) -> Result<SlabIndex, SlabError> {
         // Determine linkage target and validate all preconditions before mutating state.
         let before_slot = insert_before.filter(|&slot| self.get(slot).is_some());
+        // The splice target must be linked into this level. A middle slot
+        // of another level passes the local neighbour checks below (its
+        // predecessor really points at it), yet splicing there would put
+        // the new order in the other level's chain while this level's
+        // total_sz/order_count absorb it. Reject before mutating anything.
+        if let Some(target) = before_slot
+            && !self.level_slots(level).contains(&target)
+        {
+            return Err(SlabError::MissingNeighbour(target));
+        }
         let (prev_idx, next_idx) = if let Some(target) = before_slot {
             let old_prev = self.get(target).unwrap().prev;
             (old_prev, Some(target))
