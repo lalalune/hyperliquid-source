@@ -381,6 +381,53 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x0e:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpblendw", ("x", reg), rm, 16, cc=vex_v, target=imm8)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and (window[pos] >> 3) & 15 == 15 and window[pos + 1] == 0x70:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpshufd", ("x", reg), rm, 16, target=imm8)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 2 and (window[pos] >> 3) & 15 == 15 and window[pos + 1] == 0x70:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpshufhw", ("x", reg), rm, 16, target=imm8)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 3 and (window[pos] >> 3) & 15 == 15 and window[pos + 1] == 0x70:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpshuflw", ("x", reg), rm, 16, target=imm8)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0x73 and (window[pos + 2] >> 3) & 7 == 7:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpslldq", ("x", vex_v), rm, 16, target=imm8)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0x73 and (window[pos + 2] >> 3) & 7 == 3:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpsrldq", ("x", vex_v), rm, 16, target=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1496,6 +1543,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpblendw", "vpshufd", "vpshufhw", "vpshuflw", "vpslldq", "vpsrldq"):
+            # 128-bit VEX imm8 forms (Intel SDM, encodings
+            # verified with as/objdump): vpblendw is
+            # VEX.66.0F3A 0E, selecting each word lane from
+            # the second source where the imm8 bit is set;
+            # vpshufd/vpshufhw/vpshuflw are VEX 0F 70 with
+            # pp 66/F3/F2, shuffling dwords or the high/low
+            # words (the other half copied from the source);
+            # vpslldq/vpsrldq are VEX.66.0F 73 /7 and /3,
+            # shifting the whole 128 bits by imm8 bytes
+            # (zero at 16 or above), destination in vvvv.
+            if op == "vpblendw":
+                first = self.xmm[row.cc]
+                second = self.vector(row.b)
+                value = 0
+                for index in range(8):
+                    lane = second if row.target >> index & 1 else first
+                    value |= ((lane >> (16 * index)) & 0xFFFF) << (16 * index)
+            elif op in ("vpslldq", "vpsrldq"):
+                source = self.vector(row.b)
+                if row.target >= 16:
+                    value = 0
+                elif op == "vpslldq":
+                    value = (source << (8 * row.target)) & ((1 << 128) - 1)
+                else:
+                    value = source >> (8 * row.target)
+            else:
+                source = self.vector(row.b)
+                if op == "vpshufd":
+                    lanes = [(source >> (32 * i)) & 0xFFFFFFFF
+                             for i in range(4)]
+                    value = sum(lanes[(row.target >> (2 * i)) & 3] << (32 * i)
+                                for i in range(4))
+                else:
+                    words = [(source >> (16 * i)) & 0xFFFF
+                             for i in range(8)]
+                    base = 4 if op == "vpshufhw" else 0
+                    shuffled = sum(
+                        words[base + ((row.target >> (2 * i)) & 3)]
+                        << (16 * (base + i)) for i in range(4))
+                    kept = source & (((1 << 64) - 1) if base else
+                                     ((1 << 128) - 1) ^ ((1 << 64) - 1))
+                    value = kept | shuffled
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
