@@ -711,9 +711,9 @@ class Machine:
             else:
                 self.r[ins.a[1]] = val
         elif op == 'j':
-            return nxt + ins.b if self.cond(ins.a) else None
+            return ((nxt + ins.b) & 0xFFFF if w == 16 else nxt + ins.b) if self.cond(ins.a) else None  # 66h rel8 truncates RIP to 16 bits
         elif op == 'jmp':
-            return nxt + ins.b
+            return (nxt + ins.b) & 0xFFFF if w == 16 else nxt + ins.b  # 66h rel8 truncates RIP to 16 bits
         elif op == 'ret':
             if self.r[4] != STACK_TOP - 8:
                 raise Fault('unbalanced stack at ret')
