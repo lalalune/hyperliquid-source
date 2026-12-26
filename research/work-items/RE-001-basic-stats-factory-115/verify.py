@@ -168,6 +168,26 @@ def va_to_off(segments, va):
     fail("address %#x not in a file-backed segment" % va)
 
 
+def census_mismatch(rows, counts):
+    """First census count that disagrees with callers.tsv rows, or None.
+
+    A kind absent from a counts entry means zero of that kind (that is how
+    records.json writes it), not "unchecked": deleting a nonzero kind from
+    the entry, or a whole target appearing in callers.tsv, must fail.
+    """
+    keys = {"calls": "call", "jumps": "tail jump", "leas": "lea"}
+    for target_hex in sorted(set(rows) | set(counts)):
+        entry = counts.get(target_hex, {})
+        if set(entry) - set(keys):
+            return "census %s unknown kinds %s" % (target_hex, sorted(set(entry) - set(keys)))
+        got = rows.get(target_hex, {"call": 0, "tail jump": 0, "lea": 0})
+        for kind, key in keys.items():
+            want = entry.get(kind, 0)
+            if got[key] != want:
+                return "census %s %s: got %d, want %d" % (target_hex, kind, got[key], want)
+    return None
+
+
 def main():
     data = BINARY.read_bytes()
     segments = load_segments(data)
@@ -291,17 +311,9 @@ def main():
     if data_rows != census["callers_tsv_rows"]:
         fail("callers.tsv rows: got %d, want %d"
              % (data_rows, census["callers_tsv_rows"]))
-    for target_hex, entry in census["counts"].items():
-        got = rows.get(target_hex, {"call": 0, "tail jump": 0, "lea": 0})
-        for kind in ("calls", "jumps", "leas"):
-            want = entry.get(kind)
-            if want is None:
-                continue
-            key = {"calls": "call", "jumps": "tail jump",
-                   "leas": "lea"}[kind]
-            if got[key] != want:
-                fail("census %s %s: got %d, want %d"
-                     % (target_hex, kind, got[key], want))
+    mismatch = census_mismatch(rows, census["counts"])
+    if mismatch:
+        fail(mismatch)
     print("census OK (%d rows)" % data_rows)
 
     # 10. Vtable slots re-derived from relocations.txt.
