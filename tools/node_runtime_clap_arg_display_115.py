@@ -375,6 +375,35 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] & 0x78 == 0x08 and window[pos + 2] & 0x07 and window[pos + 3] in (0x64, 0x65, 0x66) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # AVX512BW/F/VL masked blend, 128-bit (EVEX.NDS.128
+        # .66.0F38: 66 vpblendmb/W1 vpblendmw, 64 vpblendmd/
+        # W1 vpblendmq, 65 vblendmps/W1 vblendmpd): dest in
+        # ModRM.reg, first source in EVEX.vvvv (cc), second
+        # source in r/m.  The writemask aaa is the blend
+        # selector and is mandatory (aaa=0, k0, is not a
+        # valid writemask here and raises EvidenceError);
+        # aaa and the zeroing bit z are carried in target
+        # (aaa | z<<3).  Only L'L=00, b=0, V'=1 and R'=1 are
+        # accepted so every vector register stays in
+        # xmm0-15; wider/broadcast/high-register forms
+        # raise EvidenceError.  Disp8 scaled by 16.
+        op = {(0x66, 0): "vpblendmb", (0x66, 1): "vpblendmw",
+              (0x64, 0): "vpblendmd", (0x64, 1): "vpblendmq",
+              (0x65, 0): "vblendmps", (0x65, 1): "vblendmpd"}[
+                  (window[pos + 3], window[pos + 1] >> 7)]
+        cc = (~(window[pos + 1] >> 3)) & 15
+        target = (window[pos + 2] & 0x07) | ((window[pos + 2] >> 4) & 8)
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        return finish(op, ("x", reg), rm, 16, cc=cc,
+                      target=target)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1453,6 +1482,41 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpblendmb", "vpblendmw", "vpblendmd", "vpblendmq", "vblendmps", "vblendmpd"):
+            # AVX512BW/F/VL masked blend, 128-bit: lane i
+            # comes from the r/m source when mask bit i is
+            # set, else from the vvvv source (merging) or
+            # zero (z=1).  aaa (target & 7, never 0) and z
+            # (target >> 3) were carried from decode.  The
+            # selector is a k register: these emulators
+            # keep mask state in self.k when an earlier
+            # mask-destination form created it; with no
+            # mask state the blend cannot be modelled
+            # honestly, so execution raises Halt instead of
+            # inventing a selector.  Native-verified:
+            # vpblendmb mask 0x8001 over bytes 0..15 and
+            # 0xA0..0xAF gives a0 01..0e af; vpblendmd{z}
+            # mask 0101 over dwords [10,20,30,40] and
+            # [1,2,3,4] gives [1,0,3,0].
+            k = getattr(self, "k", None)
+            if k is None:
+                raise Halt("%s at %#x" % (op, row.va))
+            bits = {"vpblendmb": 8, "vpblendmw": 16,
+                     "vpblendmd": 32, "vblendmps": 32,
+                     "vpblendmq": 64, "vblendmpd": 64}[op]
+            mask = k[row.target & 7]
+            src1 = self.xmm[row.cc]
+            src2 = self.vector(row.b)
+            result = 0
+            for lane in range(128 // bits):
+                if mask >> lane & 1:
+                    value = src2 >> (bits * lane)
+                elif row.target >> 3:
+                    value = 0
+                else:
+                    value = src1 >> (bits * lane)
+                result |= (value & ((1 << bits) - 1)) << (bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
