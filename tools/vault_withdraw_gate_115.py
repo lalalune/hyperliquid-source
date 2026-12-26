@@ -12,6 +12,22 @@ displacement of the subject code is edited. No objdump or readelf output is pars
 
     python3 tools/vault_withdraw_gate_115.py --out <dir>
 """
+
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
 import argparse
 import bisect
 import collections
@@ -1322,14 +1338,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
+            bound = strict_float(1 << (8 * row.width - 1))
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
-            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+            self.set_low(row.a[1], to_bits(strict_float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("andpd", "andps"):
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnps":
@@ -2047,8 +2063,8 @@ def spec_gate(case, k, flags=frozenset()):
     amount = (case.amount & M64) if (one and "avail_always" not in flags) else avail
     frac = f64(frac_bits)
     usd = k[USD]
-    base_f = float(base)
-    lo, hi = float(amount) / usd, float(base) / usd
+    base_f = strict_float(base)
+    lo, hi = strict_float(amount) / usd, strict_float(base) / usd
     ratio = (math.nan if lo == 0 else math.inf) if hi == 0 else lo / hi
     if not math.isfinite(ratio) or hi < k["minimum_base_value"]:
         return ("panic", "ratio-invalid" if one else "base-invalid"), log
@@ -2124,7 +2140,7 @@ class Draw:
         return bytes(self.below(256) for _ in range(20))
 
     def uniform(self):
-        return (next(self.stream) & 0xFFFFFF) / float(1 << 24)
+        return (next(self.stream) & 0xFFFFFF) / strict_float(1 << 24)
 
     def log_range(self, low, high):
         return int(low * math.exp(self.uniform() * math.log(high / low)))
@@ -2184,7 +2200,7 @@ def draw_case(d, index):
     case.default_fee = d.log_range(1, scale)
     total = fee_total(case)
     total = total if total > 0 else d.log_range(10 ** 5, 10 ** 13)
-    base_f = float(total)
+    base_f = strict_float(total)
     # the map entries: sorted, with a record per key
     ecount = d.pick((0, 1, 1, 2, 3, 6, 11, 12, 13, 14, 25, 40))
     pool = {d.key() for _ in range(ecount)}
