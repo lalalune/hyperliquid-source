@@ -380,6 +380,15 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] == 0x7E and rep and not opsize and not repne:
+        pos += 1
+        reg, rm = modrm(True)
+        src = rm if rm[0] == "m" else ("x", rm[1])
+        return finish("movqload", ("x", reg), src, 8)
+    if byte == 0x0F and window[pos] == 0x6E and opsize and wide and not rep and not repne:
+        pos += 1
+        reg, rm = modrm()
+        return finish("movqload", ("x", reg), rm, 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1047,6 +1056,11 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "movqload":
+            if row.b[0] == "x":
+                self.xmm[row.a[1]] = self.xmm[row.b[1]] & MASK[8]
+            else:
+                self.xmm[row.a[1]] = self.get(row.b, 8)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
