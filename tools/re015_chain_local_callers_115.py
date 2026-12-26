@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """List direct node #115 call sites to the Local/Sandbox/Testnet/Mainnet codec copy."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -103,7 +110,7 @@ def extract(data):
         if tuple(sites) != expected_sites:
             raise ValueError(f'{target:#x}: caller census changed: {[hex(x) for x in sites]}')
         for row in rows:
-            raw = bytes.fromhex(row['call_bytes'])
+            raw = strict_fromhex(row['call_bytes'])
             if raw[0] != 0xe8 or row['call_site'] + 5 + struct.unpack('<i', raw[1:])[0] != target:
                 raise ValueError(f"invalid direct call evidence at {row['call_site']:#x}")
         output.append({'serializer_entry': target, 'direct_call_count': len(rows), 'sites': rows})
