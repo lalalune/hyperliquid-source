@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-unjailed-stake-vec-5b7fca0",
+      "component": "consensus",
+      "target": "node115",
+      "start": 95943840,
+      "end": 95944318,
+      "label": "Collect validator stakes for addresses outside the jailed set (0x5b7fca0)",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-unjailed-stake-vec-5b7fca0/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 478,
+        "body_sha256": "a2562b211a9c449671fbf29c21d9d399161ad9fdb45c1495644b034b65cfff01"
+      },
+      "target_body_sha256": "a2562b211a9c449671fbf29c21d9d399161ad9fdb45c1495644b034b65cfff01",
+      "source_kind": "Rust 1.95.0 ThinLTO object placed using observed search, reserve, GOT and unwind addresses",
+      "boundary_basis": "Complete Rust function and node FDE, equal CIE, CFA and three LSDA entries.",
+      "evidence": "research/work-items/RE-008-i3926-unjailed-stake-vec-5b7fca0/records.json",
+      "relocations": null
+    }
+  ]
+}
