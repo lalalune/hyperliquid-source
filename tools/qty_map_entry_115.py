@@ -551,6 +551,14 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0x08: "roundps", 0x09: "roundpd", 0x0a: "roundss", 0x0b: "roundsd", 0x0c: "blendps", 0x0d: "blendpd", 0x0e: "pblendw", 0x0f: "palignr"}.get(three)
+            if name is not None:
+                pos += 1
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish(name, ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1525,6 +1533,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("roundps", "roundpd", "roundss", "roundsd", "blendps", "blendpd", "pblendw", "palignr"):
+            # SSE4.1 imm8 forms (66 0F 3A 08-0E) plus SSSE3
+            # palignr (66 0F 3A 0F): roundps/pd round every lane
+            # and roundss/sd only the low lane (upper destination
+            # preserved) per imm8 bits 1:0 (nearest-even, floor,
+            # ceil, trunc); blendps/pd and pblendw take source
+            # lanes where the imm8 bit is set; palignr shifts the
+            # concatenated destination:source right by imm8 bytes.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            imm = row.target & 0xFF
+            if op in ("blendps", "blendpd", "pblendw"):
+                lane_bits = {"blendps": 32, "blendpd": 64, "pblendw": 16}[op]
+                result = 0
+                for i in range(128 // lane_bits):
+                    lane_mask = (1 << lane_bits) - 1
+                    src = right_vec if (imm >> i) & 1 else left_vec
+                    result |= ((src >> (lane_bits * i)) & lane_mask) << (lane_bits * i)
+                self.xmm[row.a[1]] = result
+            elif op == "palignr":
+                shift = imm * 8
+                combined = (left_vec << 128) | right_vec
+                self.xmm[row.a[1]] = (combined >> shift) & ((1 << 128) - 1) if shift < 256 else 0
+            else:
+                lane_bits = 32 if op in ("roundps", "roundss") else 64
+                fmt = "<f" if lane_bits == 32 else "<d"
+                lanes = 128 // lane_bits if op in ("roundps", "roundpd") else 1
+                result = left_vec
+                for i in range(lanes):
+                    bits = (right_vec >> (lane_bits * i)) & ((1 << lane_bits) - 1)
+                    value = struct.unpack(fmt, bits.to_bytes(lane_bits // 8, "little"))[0]
+                    if value == value and value not in (float("inf"), float("-inf")):
+                        mode = imm & 3
+                        if mode == 0:
+                            rounded = float(round(value))
+                        elif mode == 3:
+                            rounded = float(int(value))
+                        elif mode == 1:
+                            rounded = float(int(value) if value >= 0 or value == int(value) else int(value) - 1)
+                        else:
+                            rounded = float(int(value) if value <= 0 or value == int(value) else int(value) + 1)
+                        bits = int.from_bytes(struct.pack(fmt, rounded), "little")
+                    lane_mask = ((1 << lane_bits) - 1) << (lane_bits * i)
+                    result = (result & ~lane_mask) | (bits << (lane_bits * i))
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
