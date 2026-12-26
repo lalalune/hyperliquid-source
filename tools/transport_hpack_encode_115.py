@@ -380,6 +380,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] == 0xE6 and (opsize or rep or repne):
+        pos += 1
+        reg, rm = modrm(True)
+        return finish("cvtpd2dq" if opsize else "cvttpd2dq" if repne else "cvtdq2pd",
+                      ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1086,6 +1091,21 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("cvtpd2dq", "cvttpd2dq", "cvtdq2pd"):
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            if op == "cvtdq2pd":
+                lanes = []
+                for i in range(2):
+                    v = source >> (32 * i) & 0xFFFFFFFF
+                    lanes.append(struct.unpack("<Q", struct.pack("<d", float(v - (1 << 32) if v & 0x80000000 else v)))[0])
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+            else:
+                lanes = []
+                for i in range(2):
+                    v = struct.unpack("<d", struct.pack("<Q", source >> (64 * i) & 0xFFFFFFFFFFFFFFFF))[0]
+                    n = int(v) if op == "cvttpd2dq" else round(v)
+                    lanes.append(max(-0x80000000, min(0x7FFFFFFF, n)) & 0xFFFFFFFF)
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 32
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
