@@ -501,8 +501,8 @@ def ensure_target(decoded, expected):
 
 def read_relocations(data, secs, wanted):
     rel = section_named(secs, '.rela.dyn')
-    if rel['size'] % 24:
-        raise ValueError('partial relocation entry')
+    if rel['size'] % 24 or rel['offset'] < 0 or rel['offset'] + rel['size'] > len(data):
+        raise ValueError('partial relocation entry: truncated')
     found = {slot: [] for slot in wanted}
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, off)
@@ -529,6 +529,9 @@ def dynamic_symbol(data, secs, index):
         strings = secs[_sh_link]
     else:
         strings = section_named(secs, '.dynstr')
+    if sym['offset'] < 0 or sym['offset'] + sym['size'] > len(data) \
+            or strings['offset'] < 0 or strings['offset'] + strings['size'] > len(data):
+        raise ValueError('truncated dynamic symbol/string section')
     if index < 1 or (index + 1) * 24 > sym['size']:
         raise ValueError('invalid dynamic symbol index')
     nameoff = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
