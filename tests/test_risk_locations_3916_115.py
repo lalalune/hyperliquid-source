@@ -14,6 +14,7 @@ import byte_progress  # noqa: E402
 
 class RiskLocations115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'locations.py', 'offline.log', 'probe.bin', 'probe-src/Cargo.lock', 'probe-src/Cargo.toml', 'probe-src/l1/Cargo.toml', 'probe-src/l1/src/clearinghouse/clearinghouse.rs', 'probe-src/l1/src/clearinghouse/cl_trait.rs', 'probe-src/l1/src/clearinghouse/impl_first_dex.rs', 'probe-src/l1/src/clearinghouse/margin_table.rs', 'probe-src/l1/src/clearinghouse/oracle/oracle_kind.rs', 'probe-src/l1/src/clearinghouse/oracle/oracle.rs', 'probe-src/l1/src/clearinghouse/oracle/reference_oracle.rs', 'probe-src/l1/src/clearinghouse/position_map.rs', 'probe-src/l1/src/clearinghouse/position.rs', 'probe-src/l1/src/clearinghouse/user_state.rs', 'probe-src/l1/src/lib.rs', 'probe-src/l1/src/spot_clearinghouse/cl_trait.rs', 'probe-src/l1/src/spot_clearinghouse/impl_outcome.rs', 'probe-src/l1/src/spot_clearinghouse/spot_clearinghouse.rs', 'probe-src/l1/src/spot_clearinghouse/types.rs', 'readers.py', 'readers.tsv', 'README.md', 'records.json', 'target.json'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
