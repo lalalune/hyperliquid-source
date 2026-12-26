@@ -839,6 +839,8 @@ def call_sites(binary):
         if p < 0:
             break
         pos = p + 1
+        if p + 6 > len(text):
+            continue
         if t_va + p + 6 + struct.unpack_from('<i', text, p + 2)[0] != SLOT_FMT:
             continue
         va = t_va + p
