@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Node115 GossipRpcRequest static relation; no capture execution or emulation."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -72,7 +79,7 @@ def analyze(data, authenticate=True):
                        'frame': frame, 'unwindRecords': metadata})
     anchors = []
     for va, expected in ANCHORS.items():
-        off, raw = read(data, secs, va, len(bytes.fromhex(expected)))
+        off, raw = read(data, secs, va, len(strict_fromhex(expected)))
         need(raw.hex() == expected, 'native operand mismatch at '+hex(va))
         anchors.append({'imageVA': hex(va), 'fileOffset': hex(off), 'bytesHex': expected})
     bindings = []
