@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-rust-alloc-median-collector-3d6c790",
+      "label": "alloc Vec::from_iter price/stake filter_map under the ABCI weighted median (0x3d6c790)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64407440,
+      "end": 64408473,
+      "target_body_sha256": "c92d05b3b6ff18ef2a59b858ee5752187be56424b3e100ad980ded97745243d8",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-median-collector/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1033,
+        "body_sha256": "c92d05b3b6ff18ef2a59b858ee5752187be56424b3e100ad980ded97745243d8"
+      },
+      "source_kind": "Placed rustc 1.95.0 alloc Vec collector, nine calls resolved by symbol role",
+      "boundary_basis": "Complete ELF FDE and STT_FUNC, matching exception table and direct call from 0x41f9863",
+      "evidence": "research/work-items/RE-009-i3923-median-collector/comparison.json"
+    }
+  ]
+}
