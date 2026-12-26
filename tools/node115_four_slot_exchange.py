@@ -189,7 +189,7 @@ def main():
     with args.binary.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
         record = inspect(image)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+    (args.out / 'records.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline="\n")
 
 
 if __name__ == '__main__':
