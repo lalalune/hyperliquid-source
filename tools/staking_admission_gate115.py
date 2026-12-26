@@ -345,6 +345,54 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x7C == 0x78 and window[pos] & 3 == 0 and window[pos + 1] == 0x2f:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcomiss", ("x", reg), rm, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7C == 0x78 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0x2f:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcomiss", ("x", reg), rm, 4)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x7C == 0x78 and window[pos] & 3 == 0 and window[pos + 1] == 0x2e:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vucomiss", ("x", reg), rm, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7C == 0x78 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0x2e:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vucomiss", ("x", reg), rm, 4)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x7C == 0x78 and window[pos] & 3 == 1 and window[pos + 1] == 0x2f:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vcomisd", ("x", reg), rm, 8)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7C == 0x78 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x2f:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcomisd", ("x", reg), rm, 8)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x7C == 0x78 and window[pos] & 3 == 1 and window[pos + 1] == 0x2e:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vucomisd", ("x", reg), rm, 8)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7C == 0x78 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x2e:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vucomisd", ("x", reg), rm, 8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1422,6 +1470,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcomiss", "vucomiss", "vcomisd", "vucomisd"):
+            # AVX scalar compares (VEX.128 map 1, vvvv reserved
+            # 1111, L=0: vcomiss NP 0F 2F, vucomiss NP 0F 2E,
+            # vcomisd 66 0F 2F, vucomisd 66 0F 2E): compare the
+            # low single/double of the xmm destination operand
+            # with the low single/double of the xmm/memory
+            # source and set EFLAGS like an unsigned compare
+            # (Intel SDM): unordered (either operand NaN)
+            # ZF=PF=CF=1, greater ZF=PF=CF=0, less CF=1 with
+            # ZF=PF=0, equal ZF=1 with PF=CF=0; OF, SF and AF
+            # are cleared in all cases. Neither operand is
+            # written. Ordered and unordered forms set the same
+            # flags; they differ only in signalling on QNaN.
+            width = 4 if op.endswith("ss") else 8
+            fmt = "<f" if width == 4 else "<d"
+            left = struct.unpack(fmt, struct.pack(
+                "<I" if width == 4 else "<Q",
+                self.xmm[row.a[1]] & MASK[width]))[0]
+            right_bits = (self.xmm[row.b[1]] if row.b[0] == "x"
+                          else self.memory.read(
+                              self.address(row.b), width))
+            right = struct.unpack(fmt, struct.pack(
+                "<I" if width == 4 else "<Q",
+                right_bits & MASK[width]))[0]
+            unordered = left != left or right != right
+            self.of = self.sf = self.af = False
+            self.pf = unordered
+            self.zf = unordered or left == right
+            self.cf = unordered or left < right
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
