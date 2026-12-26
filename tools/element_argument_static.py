@@ -3732,7 +3732,7 @@ def _binding_before(rows, reg, before, window=8):
         if not dst.startswith('%'):
             continue
         dst_reg = _REG64.get(dst[1:])
-        if dst_reg is None:
+        if dst_reg is None or dst_reg == 'rsp':
             continue
         src = ops[0]
         lea = _MEMFULL_RE.match(src)
@@ -3742,7 +3742,9 @@ def _binding_before(rows, reg, before, window=8):
             found[dst_reg] = ('stack', disp)
         elif src.startswith('%'):
             src_reg = _REG64.get(src[1:])
-            if src_reg in found:
+            if src_reg == 'rsp':
+                found[dst_reg] = ('stack', 0)
+            elif src_reg in found:
                 found[dst_reg] = found[src_reg]
             else:
                 found[dst_reg] = ('reg', src_reg)
