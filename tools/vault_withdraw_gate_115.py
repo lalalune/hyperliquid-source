@@ -473,6 +473,12 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0xC2 and repne:
+            reg, rm = modrm(True)
+            value = immediate(1)
+            if value != 0:
+                raise EvidenceError("unsupported compare predicate at %#x" % va)
+            return finish("cmpeqsd", ("x", reg), rm, 8)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
@@ -919,6 +925,9 @@ class Machine:
                 self.regs[RDX] = (self.regs[RDX] & ~MASK[2]) | (MASK[2] if self.regs[RAX] & SIGN[2] else 0)
             else:
                 self.put(("r", RDX), width, MASK[width] if self.regs[RAX] & SIGN[width] else 0)
+        elif op == "cmpeqsd":
+            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+            self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
