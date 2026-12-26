@@ -128,6 +128,27 @@ LIMITS=('dl-route closure and alternate trace of the three priority-prefix bin d
  'parents\' own input provenance and any reconstruction gate are not claimed. No captured code executed.')
 
 
+def _is_fde_row(line, start, end):
+    """True only for a whole readelf FDE row for exactly start..end.
+
+    Searching for the pc= range as a substring also matches a row
+    whose end address merely starts with the wanted end (an extra
+    trailing hex digit makes it a different, larger frame) and any
+    non-FDE line carrying that text, so a wrong frame could satisfy
+    the native-FDE count check and be recorded in frames.txt.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return False
+    if parts[5] != "pc=%016x..%016x" % (start, end):
+        return False
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(field and all(c in hexdigits for c in field)
+               for field in parts[:3] + [parts[4][4:]])
+
+
 def read(data,va,n):
     if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
         raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
@@ -466,7 +487,7 @@ def generate(binary,output):
         specs+=[v[0:2] for v in SHIMS.values()]
         specs+=[DESCRIPTOR_FN[0:2],GATE_FN[0:2],HELPER_SLOT_FN[0:2]]
         for a,b in specs:
-            rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            rows=[l for l in native.splitlines() if _is_fde_row(l, a, b)]
             if len(rows)!=1:
                 raise ValueError('native dl route FDE disagreement')
             lines.extend(rows)
