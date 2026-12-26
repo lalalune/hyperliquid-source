@@ -816,12 +816,26 @@ class Memory:
         if buffer is not None:
             return bytes(buffer[at:at + count])
         if addr in self.statics:
-            return self.statics[addr].to_bytes(count, "little")
+            # A statics slot holds a full-width value; a narrower load
+            # reads its low bytes, exactly as a load from RAM would.
+            return (self.statics[addr] & ((1 << (8 * count)) - 1)).to_bytes(count, "little")
         try:
             offset = self.image.offset(addr)
         except EvidenceError:
             raise Halt("read outside every mapping: %#x" % addr)
-        return bytes(self.image.blob[offset:offset + count])
+        # The whole range must lie in the section offset() resolved:
+        # slicing the blob unchecked would return the file bytes that
+        # follow the section as if they were mapped at the next
+        # virtual addresses.
+        for section in getattr(self.image, "mapped", ()):
+            if section["address"] <= addr < section["address"] + section["size"]:
+                if addr + count > section["address"] + section["size"]:
+                    raise Halt("read straddles section end: %#x+%d" % (addr, count))
+                break
+        data = bytes(self.image.blob[offset:offset + count])
+        if len(data) != count:
+            raise Halt("read outside every mapping: %#x" % addr)
+        return data
 
     def copy(self, dst, src, count):
         self.put_bytes(dst, self.bytes_at(src, count))
