@@ -350,7 +350,9 @@ def unique_relocation(rows, slot):
 
 def read_relocations(data, secs):
     section = unique_section(secs, '.rela.dyn')
-    if section['size'] % 24:
+    if section['type'] != 4 or section['offset'] < 0 \
+            or section['size'] % 24 \
+            or section['offset'] + section['size'] > len(data):
         raise ValueError('truncated relocation table')
     begin = section['offset']
     return list(struct.iter_unpack('<QQq', data[begin:begin + section['size']]))
