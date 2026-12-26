@@ -501,6 +501,17 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x29, 0x37, 0x40):
+            # SSE4.1 pcmpeqq (66 0F 38 29), pcmpgtq (66 0F 38 37)
+            # and pmulld (66 0F 38 40): the qword counterparts of
+            # the handled pcmpeqb/d and pcmpgtb/w/d compares, plus
+            # the low dword multiply.  Bare and F2/F3 forms are
+            # not these instructions.
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x29: "pcmpeqq", 0x37: "pcmpgtq",
+                           0x40: "pmulld"}[three], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1561,6 +1572,28 @@ class Machine:
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "orpd":
             self.xmm[row.a[1]] |= self.vector(row.b)
+        elif op in ("pcmpeqq", "pcmpgtq"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in (0, 64):
+                lv = (left >> at) & MASK[8]
+                rv = (right >> at) & MASK[8]
+                if op == "pcmpeqq":
+                    hit = lv == rv
+                else:
+                    if lv & SIGN[8]:
+                        lv -= 1 << 64
+                    if rv & SIGN[8]:
+                        rv -= 1 << 64
+                    hit = lv > rv
+                if hit:
+                    lanes |= MASK[8] << at
+            self.xmm[row.a[1]] = lanes
+        elif op == "pmulld":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                ((((left >> at) & MASK[4]) * ((right >> at) & MASK[4]))
+                 & MASK[4]) << at for at in range(0, 128, 32))
         elif op == "subpd":
             right = self.vector(row.b)
             left = self.xmm[row.a[1]]
