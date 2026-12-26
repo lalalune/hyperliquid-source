@@ -356,6 +356,18 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0x38, 0x3A) and window[pos + 1] in (0xC8, 0xC9, 0xCA, 0xCC):
+        three, two = window[pos], window[pos + 1]; pos += 2
+        reg, rm = modrm(True)
+        if three == 0x3A:
+            if two != 0xCC:
+                raise EvidenceError("sha1 0f3a form at %#x" % va)
+            return finish("sha1rnds4", ("x", reg), rm, 16,
+                          target=immediate(1) & 3)
+        if two == 0xCC:
+            raise EvidenceError("sha1 0f38 form at %#x" % va)
+        return finish({0xC8: "sha1nexte", 0xC9: "sha1msg1",
+                       0xCA: "sha1msg2"}[two], ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -970,6 +982,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("sha1nexte", "sha1msg1", "sha1msg2", "sha1rnds4"):
+            raise Halt("unmodelled %s at %#x" % (op, row.va))
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
