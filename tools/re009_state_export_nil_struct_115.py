@@ -961,13 +961,13 @@ def generate(out):
     for c, (want, _) in zip(cases, results):
         c["_want"] = want
     out.mkdir(parents=True, exist_ok=True)
-    with open(out / "bodies.tsv", "w", newline="\n") as f:
+    with open(out / "bodies.tsv", "w", newline="\n", encoding="utf-8") as f:
         f.write("name\tstart\tend\tinstructions\tsha256\tcall_sites\n")
         for r in rows:
             sites = " ".join(f"{k}:{t:#x}@{a:#x}" for k, t, a in r["calls"])
             f.write(f"{r['name']}\t{r['start']:#x}\t{r['end']:#x}\t{r['insns']}\t{r['sha256']}\t{sites}\n")
     cov = coverage(rows, seen)
-    with open(out / "coverage.tsv", "w", newline="\n") as f:
+    with open(out / "coverage.tsv", "w", newline="\n", encoding="utf-8") as f:
         f.write("name\tstart\tinstructions\treached\n")
         for name, start, total, hit in cov:
             f.write(f"{name}\t{start:#x}\t{total}\t{hit}\n")
@@ -990,11 +990,11 @@ def generate(out):
     if len(equiv) != len(EQUIVALENT):
         fail("the equivalent mutants are not all undetected")
     crow = [r for r in crow if r not in equiv]
-    with open(out / "equivalents.tsv", "w", newline="\n") as f:
+    with open(out / "equivalents.tsv", "w", newline="\n", encoding="utf-8") as f:
         f.write("kind\tmutation\treason\n")
         for kind, mut, _ in equiv:
             f.write(f"{kind}\t{mut}\ttwo-byte names never select rmp, so the dot-dot test cannot change a result\n")
-    with open(out / "controls.tsv", "w", newline="\n") as f:
+    with open(out / "controls.tsv", "w", newline="\n", encoding="utf-8") as f:
         f.write("kind\tmutation\tbody\tfirst_detecting_case\treason\n")
         for kind, mut, hit in crow:
             if hit is None:
