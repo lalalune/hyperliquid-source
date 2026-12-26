@@ -239,7 +239,7 @@ def decode(code, va):
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fc3, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56,
-                0x0f2a, 0x0f2c, 0x0f2d, 0x0f2e, 0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f, 0x0f62, 0x0f15, 0x0f7e, 0x0fd6, 0x0fda, 0x0fde) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
+                0x0f2a, 0x0f2c, 0x0f2d, 0x0f2e, 0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f, 0x0f62, 0x0f15, 0x0f7e, 0x0fd6) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
     elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac, 0x0fba):
         p = modrm(p)
@@ -436,10 +436,10 @@ class Machine:
 
     def ea(self, rm, form, va):
         _, base, index, scale, disp = rm
+        if form["fs"]:  # FS.base is added to every memory operand, RIP-relative ones included
+            fail(f"fs-relative operand at {va:#x}")
         if base == "rip":
             return (va + form["len"] + disp) & M64
-        if form["fs"]:
-            fail(f"fs-relative operand at {va:#x}")
         at = disp
         if base is not None:
             at += self.regs[base]
@@ -1143,19 +1143,6 @@ class Machine:
                 self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~0xffffffff) | (self.xmm[rm[1]] & 0xffffffff)
             else:
                 self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
-        elif op in (0x0f10, 0x0f11) and (f.get("f2") or f["rep"]):
-            # movsd/movss move 8/4 bytes: a load clears the rest of the
-            # destination, a register form keeps it, and a store touches
-            # only the scalar bytes (not the 16-byte movups form below).
-            rm, count = f["rm"], 8 if f.get("f2") else 4
-            low = (1 << (8 * count)) - 1
-            if rm[0] == "r":
-                dst, src = (f["reg"], rm[1]) if op == 0x0f10 else (rm[1], f["reg"])
-                self.xmm[dst] = (self.xmm[dst] & ~low) | (self.xmm[src] & low)
-            elif op == 0x0f10:
-                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), count)
-            else:
-                self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
             if rm[0] == "r":
@@ -1310,21 +1297,6 @@ class Machine:
                     fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
                 b = self.load(at, 16)
             self.xmm[f["reg"]] = self.xmm[f["reg"]] & b if op == 0x0f54 else self.xmm[f["reg"]] | b
-        elif op in (0x0fda, 0x0fde):  # pminub / pmaxub
-            if not f["p66"] or f["rep"] or f["f2"]:
-                fail(f"unsupported {op:#x} form at {va:#x}")
-            rm = f["rm"]
-            if rm[0] == "r":
-                b = self.xmm[rm[1]]
-            else:
-                at = self.ea(rm, f, va)
-                if at % 16:
-                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
-                b = self.load(at, 16)
-            a = self.xmm[f["reg"]]
-            pick = min if op == 0x0fda else max
-            self.xmm[f["reg"]] = sum(pick((a >> (8 * i)) & 0xFF, (b >> (8 * i)) & 0xFF) << (8 * i)
-                                     for i in range(16))
         elif op == 0x0f50:  # movmskps
             if f["p66"] or f["rm"][0] != "r":
                 fail(f"unsupported 0f50 form at {va:#x}")
