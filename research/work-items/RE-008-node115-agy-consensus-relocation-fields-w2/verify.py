@@ -305,7 +305,7 @@ def build_all(img: NodeImage) -> tuple:
         "schema_version": 1,
         "target": "node115",
         "target_sha256": TARGET_SHA256,
-        "component": "abci",
+        "component": pre["component"],
         "summary": {
             "windows": len(records),
             "bytes": len(blob),
