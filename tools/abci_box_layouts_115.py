@@ -47,7 +47,10 @@ PAIRS = {
 
 def _ranges(data):
     from elf_index import sections
-    secs = {x['name']: x for x in sections(data)}
+    rows = sections(data)
+    if len({x['name'] for x in rows}) != len(rows):
+        raise ValueError('duplicate section name')
+    secs = {x['name']: x for x in rows}
     if any(n not in secs for n in ('.text', '.rodata')):
         raise ValueError('expected .text and .rodata sections')
     return {n: (secs[n]['address'], secs[n]['address'] + secs[n]['size']) for n in ('.text', '.rodata')}
