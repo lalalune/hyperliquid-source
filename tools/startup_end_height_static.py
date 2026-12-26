@@ -189,9 +189,9 @@ def generate(target, output):
             exports[f'{start:x}.objdump.txt'] = '\n'.join(line.rstrip() for line in raw.splitlines()) + '\n'
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    (output / 'records.json').write_text(json.dumps(result, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(result, indent=2) + '\n', encoding="utf-8", newline="\n")
     for name, raw in exports.items():
-        (output / name).write_text(raw)
+        (output / name).write_text(raw, encoding="utf-8", newline="\n")
     return result
 
 
