@@ -367,6 +367,10 @@ def decode(read, va):
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
         return finish("ret")
+    if byte == 0xC2:
+        # RET imm16: pop the return address, then release imm16
+        # bytes of stack arguments (stdcall-style cleanup).
+        return finish("ret", target=immediate(2) & 0xFFFF)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -945,7 +949,10 @@ class Machine:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
         elif op == "ret":
-            return self.pop()
+            target = self.pop()
+            if row.target:
+                self.regs[RSP] = (self.regs[RSP] + row.target) & MASK[8]
+            return target
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
             # first. Flags are not affected. The 32-bit result zero-

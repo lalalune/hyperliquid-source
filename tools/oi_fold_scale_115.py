@@ -324,6 +324,10 @@ def decode(read, va):
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
         return finish("ret")
+    if byte == 0xC2:
+        # RET imm16: pop the return address, then release imm16
+        # bytes of stack arguments (stdcall-style cleanup).
+        return finish("ret", target=immediate(2) & 0xFFFF)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -934,7 +938,10 @@ class Machine:
                 if op != "bt":
                     self.put(row.a, width, value)
         elif op == "ret":
-            return self.pop()
+            target = self.pop()
+            if row.target:
+                self.regs[RSP] = (self.regs[RSP] + row.target) & MASK[8]
+            return target
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
