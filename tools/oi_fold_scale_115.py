@@ -464,6 +464,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xD5, 0xE4, 0xE5) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xD5: "pmullw", 0xE4: "pmulhuw", 0xE5: "pmulhw"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1482,6 +1485,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmullw", "pmulhuw", "pmulhw"):
+            # SSE2 packed word multiplies (66 0F D5/E4/E5),
+            # counterparts of handled pcmpeqw/pcmpgtw/packsswb:
+            # each 16-bit lane multiplies independently with no
+            # carry between lanes; pmullw keeps the low half
+            # (sign-agnostic), pmulhw the high half of the signed
+            # product and pmulhuw of the unsigned product.
+            # EFLAGS are untouched.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, 16):
+                lv = (left_vec >> at) & 0xFFFF
+                rv = (right_vec >> at) & 0xFFFF
+                if op == "pmulhw":
+                    if lv & 0x8000:
+                        lv -= 1 << 16
+                    if rv & 0x8000:
+                        rv -= 1 << 16
+                product = lv * rv
+                lane = product & 0xFFFF if op == "pmullw" else (product >> 16) & 0xFFFF
+                lanes |= lane << at
+            self.xmm[row.a[1]] = lanes
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
