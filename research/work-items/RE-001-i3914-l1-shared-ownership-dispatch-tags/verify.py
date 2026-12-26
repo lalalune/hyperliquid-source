@@ -550,7 +550,18 @@ MUTANTS = [  # (label, va, original bytes, replacement bytes)
 ]
 
 
+EXPECTED_OFFLINE_EXACT = ['target 0x2c32960 0x2c3323d b41372b433fcdd8f1dea0efe6ca533b0172b987c6fa6283bbecf138aa6a94ccf instructions 466', 'rel32 callers 0x24e602e(0x24e5f90) 0x24e6047(0x24e5f90) 0x24e605c(0x24e5f90) 0x24e6071(0x24e5f90) 0x24e6086(0x24e5f90)', 'vectors 1557 model agreement all', '  tag0 ok                456', '  tag0 panic:neg         91', '  tag1 ok                37', '  tag1 panic:unwrap      29', '  tag2 ok                341', '  tag2 panic:none        53', '  tag2 panic:unwrap      6', '  tag3 ok                35', '  tag4 ok                317', '  tag4 panic:neg         19', '  tag4 panic:unwrap      173', "executed 430 of 443 non-unwinding instructions; missed ['0x2c32aa2', '0x2c32b2e', '0x2c330a4', '0x2c3315f', '0x2c331b2', '0x2c331b4', '0x2c331bb', '0x2c331c2', '0x2c331c9', '0x2c331d0', '0x2c331d5', '0x2c331da', '0x2c331e0']", 'mutants caught 12 of 12', '  tag0 jo -> jno at 0x2c32b10                          5', '  tag0 upper clamp value low byte 0xae -> 0xad at 0x2c32b02 142', '  tag0 i64::MIN je -> jne at 0x2c32abd                 212', '  tag0 non-finite jg -> jmp at 0x2c32a44               387', '  tag1 jns -> js at 0x2c32dfa                          66', '  tag2 index==1 -> index==2 at 0x2c32d46               20', '  tag2 cap low byte 0x00 -> 0x01 at 0x2c33127          1', '  tag4 max(0) jg -> jmp at 0x2c33044                   21', '  tag4 bypass low byte 0x5c -> 0x5b at 0x2c32f46       36', '  tag4 carry jb -> jae at 0x2c3304f                    47', '  tag4 final js -> jns at 0x2c330d6                    489', '  dispatch table tags 0 and 4 swapped                  933']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     write = "--write" in sys.argv
     image = load_image()
     record, body, insns = facts(image)
