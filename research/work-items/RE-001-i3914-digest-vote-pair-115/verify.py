@@ -271,6 +271,93 @@ def searches(target, body, fields, definitions):
     return dict(slot=slot, records=results, definitions=definitions), bytes(blob)
 
 
+# Compiler call field, target call PC relative to the tracker, prior packet, prior row.
+CLONES = {
+    0x245DEB0: (0x12c3, 0x12d2, "thinlto-constant-references", 438),
+    0x2467470: (0x1380, 0x138f, "thinlto-constant-references", 441),
+    0x24EA0D0: (0x12d8, 0x12e7, "sysroot-imports-link", 323),
+    0x24F49F0: (0x1396, 0x13a5, "sysroot-peer-relocations", 316),
+}
+
+
+def clone_plan(definitions, names, peer):
+    # Plan without inspecting any of the three measured target bodies.
+    plan = {}
+    for start in (0x245DEB0, 0x2467470):
+        symbol = names[start]
+        require("13clone_subtree" in symbol, "tree clone")
+        fields = definitions[symbol]["fields"]
+        plan[start] = {off: start for off, kind, add, ref in fields
+                       if (kind, add, ref) == (4, -4, symbol)}
+        require(len(plan[start]) == 2, "recursive call count")
+    reserve = []
+    for start in (0x24EA0D0, 0x24F49F0):
+        name = names[start]
+        require("9vec_deque" in name and "5clone" in name, "deque clone")
+        field, = [r for r in definitions[name]["fields"] if "21do_reserve_and_handle" in r[3]]
+        require(field[1:3] == [4, -4], "reserve call relocation")
+        reserve.append(field)
+    first, second = reserve
+    require(first[3] == second[3], "distinct reserve symbols")
+    pos = second[0]
+    require(peer[pos-1] == 0xe8, "peer call")
+    dest = 0x24F49F0 + pos + 4 + int.from_bytes(peer[pos:pos+4], "little", signed=True)
+    plan[0x24EA0D0] = {first[0]: dest}
+    return plan
+
+
+def place_clones(target, body, fields, definitions):
+    names, inputs = {}, {}
+    for start, (field, pc, packet, index) in CLONES.items():
+        name, = [n.removeprefix(".text.") for off, kind, add, n in fields if (off, kind, add) == (field, 4, -4)]
+        require(body[field-1:field+4] == b"\xe8" + bytes(4) and name in definitions, "compiler clone call")
+        for base in TWINS:
+            ins = target.body(base+pc, 5)
+            require(ins[0] == 0xe8 and base+pc+5+int.from_bytes(ins[1:], "little", signed=True) == start,
+                    "node clone call")
+        names[start] = name
+        root = HERE.parent / ("RE-002-node115-" + packet)
+        peer = start == 0x24F49F0
+        manifest = "comparison.json" if peer else "linked-comparison.json"
+        prior = json.loads((root / manifest).read_bytes())["records"][index]
+        require(prior["start"] == start and target.fdes[start]["end"] == prior["end"], "prior bounds")
+        off = prior["source_offset"]
+        length = prior["end"]-start
+        data = (root / ("placed.bin" if peer else "linked-code.bin")).read_bytes()[off:off+length]
+        require(len(data) == length and sha256(data).hexdigest() == prior["source_body_sha256"], "prior body")
+        raw = bytes.fromhex(definitions[name]["body"])
+        refs = definitions[name]["fields"]
+        mask = {n for at, _, _, _ in refs for n in range(at, at+4)}
+        require(len(raw) == length and len(mask) == 4*len(refs) and max(mask) < length
+                and all(raw[i] == 0 if i in mask else raw[i] == data[i] for i in range(length)), "compiler clone")
+        inputs[start] = prior, data
+    require(set(names.values()) == definitions.keys() and len(definitions) == 4, "clone definitions")
+    peer = inputs[0x24F49F0][1]
+    require(peer == target.body(0x24F49F0, len(peer)), "reserve peer")
+    plan = clone_plan(definitions, names, peer)
+    blob, records = bytearray(), []
+    for start, placements in plan.items():
+        prior, data = inputs[start]
+        placed = bytearray(data)
+        remaining = {r["offset"]: r for r in prior["relocations"]}
+        for at, dest in placements.items():
+            ref = remaining.pop(at)
+            require(ref["kind"] == 4 and ref["addend"] == -4 and placed[at-1:at+4] == b"\xe8" + bytes(4),
+                    "prior call relocation")
+            placed[at:at+4] = (dest - start - at - 4).to_bytes(4, "little", signed=True)
+        node = target.body(start, len(placed))
+        unresolved = {n for pos in remaining for n in range(pos, pos+4)}
+        require(all(a == b or i in unresolved for i, (a, b) in enumerate(zip(placed, node, strict=True))),
+                "clone destination")
+        records.append(dict(start=start, end=prior["end"], symbol=names[start], source_offset=len(blob),
+                            source_body_sha256=sha256(placed).hexdigest(), prior_sha256=sha256(data).hexdigest(),
+                            target_body_sha256=sha256(node).hexdigest(), placed=sorted(placements.items()),
+                            before=sum(a == b for a, b in zip(data, node)), after=sum(a == b for a, b in zip(placed, node)),
+                            relocations=list(remaining.values())))
+        blob.extend(placed)
+    return dict(records=records, definitions=definitions, peer=names[0x24F49F0]), bytes(blob)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
@@ -278,7 +365,7 @@ def main():
     args = parser.parse_args()
     if args.rebuild:
         import build
-        (body, fields, definitions), (base, _), (array, _) = build.rebuild()
+        (body, fields, definitions, clones), (base, _), (array, _) = build.rebuild()
         controls = dict(unrestricted=signature(base), array=signature(array))
         try:
             signer(decode(array), True)
@@ -289,6 +376,7 @@ def main():
     else:
         body = (HERE / "insert.bin").read_bytes()
         definitions = json.loads((HERE / "searches.json").read_bytes())["definitions"]
+        clones = json.loads((HERE / "clones.json").read_bytes())["definitions"]
         saved = json.loads((HERE / "records.json").read_bytes())
         fields, controls = saved["compiler"]["fields"], saved["controls"]
     target = uc.load_target()
@@ -297,6 +385,9 @@ def main():
     files = {"insert.bin": body, "records.json": (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()}
     files["searches.json"] = (json.dumps(helpers, indent=2, sort_keys=True) + "\n").encode()
     files["placed.bin"] = placed
+    clone_info, clone_data = place_clones(target, body, fields, clones)
+    files["clones.json"] = (json.dumps(clone_info, indent=2, sort_keys=True) + "\n").encode()
+    files["clones.bin"] = clone_data
     if args.stdout:
         require(args.rebuild, "rebuild required")
         print(json.dumps({k: b.hex() for k, b in files.items()}))

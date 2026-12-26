@@ -89,6 +89,39 @@ registrations. Both previous rows remain under prior_candidate.
 This adds 40 equal bytes in existing foundation dependencies. No search
 is counted twice. The two tracker bodies still differ from the node.
 
+## Clone calls
+
+A newly selected result includes copies of both signer maps.
+The same build contains two recursive tree clone functions and two
+deque clone functions. Both node copies reach all four targets.
+
+| Node VA | Role | Equal bytes before | Equal bytes after | Remaining fields |
+| --- | --- | ---: | ---: | ---: |
+| 0x245deb0 | Key tree | 1,259 | 1,267 | 8 |
+| 0x2467470 | Address tree | 1,262 | 1,270 | 8 |
+| 0x24ea0d0 | Key deque | 868 | 872 | 3 |
+
+The verifier follows the tracker call relocations into the definitions
+in [clones.json](clones.json). For each definition it checks all bytes
+outside its own relocation fields against the prior compiler section.
+It uses the prior placed bytes as input and only writes unresolved
+zero fields. The two tree bodies each have two PLT32 references to
+their own defining symbol. These bind to their own starts. For the
+deque, both compiler bodies name the same reserve specialization.
+The independently placed address deque at 0x24f49f0 calls it through
+field +298. That field determines the destination for field +279 in
+the key deque. No measured displacement is needed for these predictions.
+
+[clones.bin](clones.bin) contains the three updated bodies. The 19
+remaining fields still have their previous masks. In particular, several
+candidate drop helpers and panic locations have duplicate matches.
+The verifier checks all unmasked bytes after planning. These placements
+add 20 raw-equal dependency bytes and no new complete function.
+See the [prior tree](../RE-002-node115-thinlto-constant-references/README.md),
+[deque](../RE-002-node115-sysroot-imports-link/README.md) and
+[reserve peer](../RE-002-node115-sysroot-peer-relocations/README.md)
+comparisons.
+
 ## Build and controls
 
 [build.py](build.py) copies the existing offline harness to temporary

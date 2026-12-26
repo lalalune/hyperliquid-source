@@ -123,6 +123,39 @@ class VoteInsertPair(unittest.TestCase):
             self.assertNotIn("relocations", item)
             self.assertIn("relocations", prior)
 
+    def test_clone_links(self):
+        data = json.loads((PACKET / "clones.json").read_bytes())
+        doc, blob = v.place_clones(self.t, self.body, self.fields, data["definitions"])
+        self.assertEqual(json.loads(json.dumps(doc)), data)
+        self.assertEqual(blob, (PACKET / "clones.bin").read_bytes())
+        self.assertEqual([r["after"] - r["before"] for r in doc["records"]], [8, 8, 4])
+        for r in doc["records"]:
+            for at, dest in r["placed"]:
+                start = r["source_offset"] + at
+                disp = int.from_bytes(blob[start:start+4], "little", signed=True)
+                self.assertEqual(r["start"] + at + 4 + disp, dest)
+                self.assertNotIn(at, [ref["offset"] for ref in r["relocations"]])
+
+    def test_clone_identity(self):
+        data = json.loads((PACKET / "clones.json").read_bytes())
+        for r in data["records"]:
+            bad = copy.deepcopy(data["definitions"])
+            field = next(f for f in bad[r["symbol"]]["fields"] if f[0] == r["placed"][0][0])
+            field[3] += "_wrong"
+            with self.assertRaisesRegex(ValueError, "recursive call count|distinct reserve symbols"):
+                v.place_clones(self.t, self.body, self.fields, bad)
+
+    def test_clone_registry(self):
+        import byte_progress
+        windows = byte_progress.load_registry(ROOT)["windows"]
+        data = json.loads((PACKET / "clones.json").read_bytes())
+        for i, r in enumerate(data["records"]):
+            row, = [w for w in windows if w["target"] == "node115" and w["start"] == r["start"]]
+            self.assertEqual(row["prior_candidate"]["source"]["body_sha256"], r["prior_sha256"])
+            self.assertEqual(row["source"]["body_sha256"], r["source_body_sha256"])
+            self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
+            self.assertEqual(row["dependency"], "rust-alloc")
+
     def test_registry(self):
         import byte_progress
         windows = byte_progress.load_registry(ROOT)["windows"]

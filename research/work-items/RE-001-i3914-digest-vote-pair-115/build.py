@@ -20,19 +20,23 @@ def replace(s, before, after):
     return s.replace(before, after)
 
 
-def search_sections(paths, fields):
+def helper_sections(paths, fields):
     needed = {name for _, _, _, name in fields if "16binary_search_by" in name}
+    clones = {name.removeprefix(".text.") for off, _, _, name in fields
+              if off in (0x12c3, 0x12d8, 0x1380, 0x1396)}
+    needed.update(clones)
     searches = {}
     for path in paths:
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         symbols = obj.get_section_by_name(".symtab")
         for sym in symbols.iter_symbols():
-            if not sym["st_size"] or sym.name not in needed:
+            name = re.sub(r"\.llvm\.\d+$", "", sym.name)
+            if not sym["st_size"] or name not in needed:
                 continue
             sec = obj.get_section(sym["st_shndx"])
             body = sec.data()
             if (sym["st_value"] or sym["st_size"] != len(body) or sym["st_info"]["type"] != "STT_FUNC"
-                    or sym.name in searches):
+                    or name in searches):
                 raise ValueError("search symbol")
             rel = obj.get_section_by_name(".rela" + sec.name)
             refs = []
@@ -40,12 +44,18 @@ def search_sections(paths, fields):
                 if rel["sh_info"] != sym["st_shndx"]:
                     raise ValueError("search relocation table")
                 for r in rel.iter_relocations():
-                    refs.append([r["r_offset"], r["r_info_type"], r["r_addend"],
-                                 symbols.get_symbol(r["r_info_sym"]).name])
-            searches[sym.name] = dict(body=body.hex(), fields=sorted(refs))
-    if set(searches) != needed or len(needed) != 4:
+                    dest = symbols.get_symbol(r["r_info_sym"])
+                    label = dest.name or obj.get_section(dest["st_shndx"]).name
+                    if label == sym.name:
+                        label = name
+                    elif label.startswith("anon."):
+                        label = re.sub(r"\.llvm\.\d+$", "", label)
+                    refs.append([r["r_offset"], r["r_info_type"], r["r_addend"], label])
+            searches[name] = dict(body=body.hex(), fields=sorted(refs))
+    if set(searches) != needed or len(needed) != 8:
         raise ValueError("missing search definitions")
-    return searches
+    extra = {k: searches.pop(k) for k in sorted(clones)}
+    return searches, extra
 
 
 def compile_case(iterators=(), array=False):
@@ -99,8 +109,8 @@ def compile_case(iterators=(), array=False):
             raise ValueError("tree iterator specializations")
         result, = functions
         if iterators and not array:
-            searches = search_sections((out / "release/deps").glob("signature_pair_probe*.o"), result[1])
-            result = (*result, searches)
+            searches, clones = helper_sections((out / "release/deps").glob("signature_pair_probe*.o"), result[1])
+            result = (*result, searches, clones)
         return result, sorted(trees)
 
 
