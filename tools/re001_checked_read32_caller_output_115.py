@@ -104,7 +104,7 @@ def main():
     args = parser.parse_args()
     report = extract(args.binary.read_bytes())
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
+    (args.out / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8", newline="\n")
     print(f"verified caller=0x{CALL_SITE:x} helper=0x{HELPER:x} branches=2")
 
 
