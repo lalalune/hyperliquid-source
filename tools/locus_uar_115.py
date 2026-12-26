@@ -209,8 +209,9 @@ def relocations(data):
     if type(data) is not bytes:
         raise ValueError('relocations requires exact bytes data')
     secs = [s for s in sections(data) if s['name'] == '.rela.dyn' and s['type'] == 4]
-    if len(secs) != 1 or secs[0]['size'] % 24:
-        raise ValueError('unsupported dynamic relocation section')
+    if len(secs) != 1 or secs[0]['size'] % 24 or secs[0]['offset'] < 0 or \
+            secs[0]['offset'] + secs[0]['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     body = data[secs[0]['offset']:secs[0]['offset'] + secs[0]['size']]
     found = {}
     for off, info, addend in struct.iter_unpack('<QQq', body):
