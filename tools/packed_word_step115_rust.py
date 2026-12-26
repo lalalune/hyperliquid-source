@@ -3,6 +3,58 @@ from pathlib import Path
 import hashlib
 import itertools
 import json
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_loads(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return _exact_json_read_check(json.loads(
+        text, object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 import random
 import subprocess
 from fde_extents import eh_frame_records
@@ -133,7 +185,7 @@ def native_record(data):
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != native.SHA:
         raise ValueError('Wrong node115 capture')
     record = native.analyze(data)
-    if record != json.loads(NATIVE_RECORD.read_bytes()):
+    if record != _exact_json_loads(NATIVE_RECORD.read_bytes()):
         raise ValueError('Existing native certificate differs')
     _, frames = eh_frame_records(data)
     decoder = Cs(CS_ARCH_X86, CS_MODE_64)
