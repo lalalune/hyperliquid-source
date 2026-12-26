@@ -234,9 +234,13 @@ def _rela_map(data):
     secs = _sections(data)
     relas = {}
     s = secs['.rela.dyn']
-    for i in range(s[5] // s[9]):
+    if s[1] != 4 or s[9] != 24 or s[5] % 24:
+        raise ValueError('invalid .rela.dyn section')
+    for i in range(s[5] // 24):
         r_off, r_info, r_add = struct.unpack_from(
-            '<QQq', data, s[4] + i * s[9])
+            '<QQq', data, s[4] + i * 24)
+        if r_off in relas:
+            raise ValueError(f'duplicate relocation offset {r_off:#x}')
         relas[r_off] = (r_info >> 32, r_info & 0xffffffff, r_add)
     return relas, secs
 
