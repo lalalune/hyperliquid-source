@@ -652,6 +652,29 @@ class Emu:
             else:
                 self.wr(addr, 16, self.xmm[reg])
             return
+        if op == 0x6b:
+            # PACKSSDW xmm1, xmm2/m128 (66 0F 6B): pack the four
+            # signed dwords of the destination (low words) and source
+            # (high words) into signed words with saturation.  The
+            # MMX form (no 66) is not modelled; F2/F3 never reach
+            # here (step() does not consume them as prefixes).
+            if not opsz16:
+                raise Unsupported('packssdw mmx form at %#x' % at)
+            n, mod, reg, rm = self.modrm(p, rex, None)
+            end = p + n
+            self.ip = end
+            src = self.xmm[rm[1]] if rm[0] == 'r' else self.rd(self.ea(rm, end), 16)
+            dst = self.xmm[reg]
+            out = 0
+            for k, v in enumerate((dst, src)):
+                for j in range(4):
+                    lane = (v >> (32 * j)) & 0xffffffff
+                    if lane & 0x80000000:
+                        lane -= 1 << 32
+                    lane = max(-32768, min(32767, lane))
+                    out |= (lane & 0xffff) << (16 * (4 * k + j))
+            self.xmm[reg] = out
+            return
         if op in (0xb0, 0xb1):
             # CMPXCHG r/m, r: compare the accumulator with r/m at the
             # operand width (0xb0 is the byte form); equal stores the

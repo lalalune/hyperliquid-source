@@ -259,6 +259,9 @@ def decode_one(code, i, va):
         if b2 == 0x5c and p66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
+        if b2 == 0x6b and p66 and not rep:
+            reg, rm = modrm(128, True)
+            return done('packssdw', (('x', reg | rr << 3), rm), 128)
         if b2 in (0x60, 0x62, 0x74, 0x76, 0xdb) and p66:
             reg, rm = modrm(128, True)
             name = {0x60: 'punpcklbw', 0x62: 'punpckldq', 0x74: 'pcmpeqb', 0x76: 'pcmpeqd', 0xdb: 'pand'}[b2]
@@ -740,6 +743,15 @@ class Machine:
             a, b = self.x128(ops[0]), self.x128(ops[1])
             self.setx(ops[0], sum(0xffffffff << 32 * k for k in range(4)
                                   if a >> 32 * k & 0xffffffff == b >> 32 * k & 0xffffffff))
+        elif op == 'packssdw':
+            a, b = self.x128(ops[0]), self.x128(ops[1])
+            out = 0
+            for k, v in enumerate((a, b)):
+                for j in range(4):
+                    lane = signed(v >> (32 * j) & 0xffffffff, 32)
+                    lane = max(-32768, min(32767, lane))
+                    out |= (lane & 0xffff) << (16 * (4 * k + j))
+            self.setx(ops[0], out)
         elif op == 'pand':
             self.setx(ops[0], self.x128(ops[0]) & self.x128(ops[1]))
         elif op == 'punpcklbw':
