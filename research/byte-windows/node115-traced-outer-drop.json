@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-plain-outer-drop-15dc550",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22922576,
+      "end": 22922995,
+      "label": "Worker outer future drop with plain boxed task at 0x15dc550",
+      "source_kind": "Rust 1.95.0 with function merging disabled and 14 checked PLT32 and GOTPCREL fields",
+      "boundary_basis": "Full STT_FUNC and FDE. Equal LSDA, four trailing CFA nops, direct calls at 0x15e41ef and 0x15e535f.",
+      "target_body_sha256": "f5beb82e5a516e2ee7eec5a84e67ff3e108278cb938619a7b6c7bf74cfe7e6e8",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-traced-outer-drop/plain.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 419,
+        "body_sha256": "f5beb82e5a516e2ee7eec5a84e67ff3e108278cb938619a7b6c7bf74cfe7e6e8"
+      },
+      "evidence": "research/work-items/RE-001-i3906-traced-outer-drop/plain.json"
+    },
+    {
+      "id": "node115-traced-outer-drop-15dcde0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22924768,
+      "end": 22925106,
+      "label": "Worker outer future drop with traced task at 0x15dcde0",
+      "source_kind": "Rust 1.95.0 with 13 checked PLT32 and GOTPCREL fields",
+      "boundary_basis": "Full STT_FUNC and FDE with matching CFA, LSDA and task cell calls at 0x15e4c0f and 0x15e54bf.",
+      "target_body_sha256": "257c457fa3075c863cd28723744f5205792e117cb6002320f599830c558f423c",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-traced-outer-drop/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 338,
+        "body_sha256": "257c457fa3075c863cd28723744f5205792e117cb6002320f599830c558f423c"
+      },
+      "evidence": "research/work-items/RE-001-i3906-traced-outer-drop/records.json"
+    }
+  ]
+}
