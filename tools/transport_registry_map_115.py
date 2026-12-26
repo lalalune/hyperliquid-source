@@ -369,6 +369,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and repne and window[pos] == 0x38 and window[pos + 1] in (0xF0, 0xF1):
+        two = window[pos + 1]; pos += 2
+        reg, rm = modrm()
+        return finish("crc32", ("r", reg), rm, width,
+                      cc=1 if two == 0xF0 else width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1058,6 +1063,14 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "crc32":
+            _crc = self.get(row.a, width) & 0xFFFFFFFF
+            _src = self.get(row.b, row.cc)
+            for _i in range(row.cc):
+                _crc ^= (_src >> (8 * _i)) & 0xFF
+                for _ in range(8):
+                    _crc = (_crc >> 1) ^ (0x82F63B78 if _crc & 1 else 0)
+            self.put(row.a, width, _crc & 0xFFFFFFFF)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
