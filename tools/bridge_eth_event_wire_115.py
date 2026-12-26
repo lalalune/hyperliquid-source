@@ -310,6 +310,12 @@ def decode(read, va):
         if rex & 1:
             return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
+    if 0x91 <= byte <= 0x97:
+        # XCHG rAX, r (0x91-0x97, Intel SDM Vol. 2): the register
+        # is encoded in the low opcode bits, REX.B extends it to
+        # r8-r15, REX.W/66 select 64/16-bit width. Only the 0x90
+        # form was decoded, so 0x91-0x97 were refused.
+        return finish("xchg", ("r", RAX), ("r", (byte & 7) | ((rex & 1) << 3)), width)
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
