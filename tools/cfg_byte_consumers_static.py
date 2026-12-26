@@ -56,6 +56,52 @@ the bcfg stack slot for unrelated values; those later stores
 are recorded separately and cannot reach the build.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 from pathlib import Path
@@ -219,7 +265,7 @@ def disasm(path, start, end):
         m = LINE.match(line)
         if m:
             text = ' '.join(m.group(3).split())
-            insns.append((int(m.group(1), 16), text))
+            insns.append((strict_int(m.group(1), 16), text))
     return insns
 
 
@@ -294,7 +340,7 @@ def accesses(insns, bases, maxva=None, minva=None):
             base = m.group(2)
             if base not in bases or base == '%rip':
                 continue
-            disp = int(m.group(1), 16) if m.group(1) else 0
+            disp = strict_int(m.group(1), 16) if m.group(1) else 0
             tail = text[m.end():].strip()
             mem_is_last = not tail.startswith(',')
             rows.append({
@@ -310,7 +356,7 @@ def accesses(insns, bases, maxva=None, minva=None):
 def covering(rows, lo, hi):
     out = []
     for r in rows:
-        d = int(r['disp'], 16)
+        d = strict_int(r['disp'], 16)
         w = r['width'] or 0
         if d < hi and d + w > lo:
             out.append(r)
@@ -376,8 +422,8 @@ def analyze(data):
     # --- driver_ctor: the complete cfg-access census -------------
     ctor_rows = accesses(ctor, {'%r12'})
     ctor_rows += [r for r in accesses(ctor, {'%rsi'})
-                  if int(r['va'], 16) <= 0x5ce0211]
-    ctor_rows.sort(key=lambda r: int(r['va'], 16))
+                  if strict_int(r['va'], 16) <= 0x5ce0211]
+    ctor_rows.sort(key=lambda r: strict_int(r['va'], 16))
     require(census_tuples(ctor_rows) == [
         ('0x5ce0207', '0x8', 1, 'compare'),
         ('0x5ce0211', '0x0', 8, 'load'),
@@ -454,9 +500,9 @@ def analyze(data):
     for lo, hi, callva in ((0x70, 0x7c, 0x5cf9669),
                            (0x730, 0x73c, 0x5cf96eb)):
         rows = [r for r in accesses(builder, {'%rsp'})
-                if lo <= int(r['disp'], 16) < hi
-                and int(r['va'], 16) < callva]
-        stores = sorted(int(r['disp'], 16) for r in rows
+                if lo <= strict_int(r['disp'], 16) < hi
+                and strict_int(r['va'], 16) < callva]
+        stores = sorted(strict_int(r['disp'], 16) for r in rows
                         if r['kind'] == 'store')
         require(stores == [lo, lo + 8, lo + 0xa, lo + 0xb],
                 'dcfg extent %#x is written by exactly the four '
@@ -464,8 +510,8 @@ def analyze(data):
     # bcfg census while r14 holds it (until the reload at 0x5cf9bc6)
     bcfg_rows = accesses(builder, {'%r14'}, maxva=0x5cf9bc6)
     bcfg_rows += [r for r in accesses(builder, {'%rsi'})
-                  if int(r['va'], 16) < 0x5cf9635]
-    bcfg_rows.sort(key=lambda r: int(r['va'], 16))
+                  if strict_int(r['va'], 16) < 0x5cf9635]
+    bcfg_rows.sort(key=lambda r: strict_int(r['va'], 16))
     require([r['va'] for r in covering(bcfg_rows, 0x8, 0xc)]
             == ['0x5cf962d'],
             'the only builder access covering [bcfg+0x8] is the '
@@ -490,7 +536,7 @@ def analyze(data):
                   if r['kind'] == 'store']
     require(not covering(store_rows, 0x8, 0x10),
             'cfg_ctor never writes the [bcfg+0x8] slot')
-    by_disp = {int(r['disp'], 16): r for r in store_rows}
+    by_disp = {strict_int(r['disp'], 16): r for r in store_rows}
     require(by_disp.get(0x0, {}).get('text') == 'movq $0x0,(%rbx)',
             'cfg_ctor stores 0 at [bcfg+0x0]')
     require(by_disp.get(0xe4, {}).get('text')
@@ -516,8 +562,8 @@ def analyze(data):
             'pair helper has no access covering [bcfg+0x8]')
     drop_rows = accesses(drop, {'%rbx'})
     drop_rows += [r for r in accesses(drop, {'%rdi'})
-                  if int(r['va'], 16) < 0x5cf1b00]
-    drop_rows.sort(key=lambda r: int(r['va'], 16))
+                  if strict_int(r['va'], 16) < 0x5cf1b00]
+    drop_rows.sort(key=lambda r: strict_int(r['va'], 16))
     require(not covering(drop_rows, 0x8, 0xc),
             'cfg drop body has no access covering [bcfg+0x8]')
 
@@ -530,7 +576,7 @@ def analyze(data):
             for m in MEM.finditer(text):
                 if m.group(2) != '%rsp':
                     continue
-                disp = int(m.group(1), 16) if m.group(1) else 0
+                disp = strict_int(m.group(1), 16) if m.group(1) else 0
                 w = width_of(text, m.span()) or 0
                 if disp < base + 0xec and disp + w > base:
                     tail = text[m.end():].strip()
@@ -546,11 +592,11 @@ def analyze(data):
     a_rows = wrap_info['wrapper_a']
     a_stores = [r for r in a_rows if r['kind'] == 'store']
     require([(r['va'], r['offset']) for r in a_stores
-             if int(r['va'], 16) < 0x15d70c2]
+             if strict_int(r['va'], 16) < 0x15d70c2]
             == [('0x15d700c', '0xe5'), ('0x15d70a8', '0xe5')],
             'wrapper A stores into bcfg before the build calls '
             'are exactly the two +0xe5 overwrites')
-    require(all(int(r['va'], 16) > 0x15d7034
+    require(all(strict_int(r['va'], 16) > 0x15d7034
                 for r in covering(a_rows, 0x8, 0x10)),
             'wrapper A stores covering [bcfg+0x8] all follow the '
             'cfg drop call (dead slot reuse)')
