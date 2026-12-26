@@ -964,7 +964,18 @@ def run_negative_controls(recorded: dict, live: dict, bodies: bytes) -> int:
     return rejected
 
 
+EXPECTED_LICENSES_EXACT = {'rmp 0.8.14': 'MIT', 'rmp-serde 1.3.0': 'MIT', 'serde 1.0.229': 'MIT OR Apache-2.0', 'serde_core 1.0.229': 'MIT OR Apache-2.0', 'serde_json 1.0.154': 'MIT OR Apache-2.0', 'tikv-jemallocator 0.6.0': 'MIT/Apache-2.0'}
+
+def licenses_exact_mismatch(value):
+    return None if value == EXPECTED_LICENSES_EXACT else 'licenses.json'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if licenses_exact_mismatch(_exact_json.load(open(_exact_dir / 'licenses.json'))):
+        raise AssertionError('licenses.json exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--self-test", action="store_true")
