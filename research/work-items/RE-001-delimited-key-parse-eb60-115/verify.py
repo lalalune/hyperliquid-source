@@ -61,6 +61,31 @@ SPOT_BYTES = {
 LINE_RE = re.compile(r"^\s*([0-9a-f]+):\t([0-9a-f ]+?)(?:\t(.*))?$")
 
 
+def exact_rows_mismatch(rows, expected):
+    """Rows as a multiset vs expected, else the rows. Membership plus a
+    count used to let a duplicated row replace a missing one."""
+    if sorted(rows) != sorted(expected):
+        return rows
+    return None
+
+
+def frames_mismatch(lines, fresh_text, expected_ranges):
+    """First frames.txt line that is not a whole fresh-dump line, or a
+    pc-range list that is not exactly the expected ranges, else None.
+    Only each line's pc substring used to be checked, so duplicating
+    one FDE line over the others passed."""
+    fresh = {line.strip() for line in fresh_text.splitlines()}
+    ranges = []
+    for line in lines:
+        match = re.search(r"pc=([0-9a-f]+\.\.[0-9a-f]+)", line)
+        if not match or line.strip() not in fresh:
+            return line
+        ranges.append(match.group(1))
+    if sorted(ranges) != sorted(expected_ranges):
+        return ranges
+    return None
+
+
 def fail(message):
     raise AssertionError(message)
 
@@ -154,12 +179,12 @@ def check_frames():
     lines = (PACKET / "frames.txt").read_text().splitlines()
     if len(lines) != 3:
         fail("frames.txt must hold 3 lines, got %d" % len(lines))
-    for line in lines:
-        match = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
-        if not match:
-            fail("frames.txt line without pc range: %s" % line)
-        if ("pc=" + match.group(1) + ".." + match.group(2)) not in text:
-            fail("frame range missing: %s" % match.group(0))
+    bad = frames_mismatch(lines, text, (
+        "000000000606eb60..000000000606eeac",
+        "000000000606eb0c..000000000606eb5a",
+        "000000000606ef50..000000000606f91f"))
+    if bad is not None:
+        fail("frames.txt does not match the fresh frame dump: %s" % bad)
 
 
 def check_relocations():
@@ -205,10 +230,9 @@ def check_census():
     rows = (PACKET / "callers.tsv").read_text().splitlines()[1:]
     if len(rows) != 2:
         fail("callers.tsv must hold 2 rows, got %d" % len(rows))
-    for row in rows:
-        parts = tuple(row.split("\t"))
-        if parts not in EXPECTED_CALLERS:
-            fail("callers.tsv row mismatch: %s" % row)
+    parsed = [tuple(row.split("\t")) for row in rows]
+    if exact_rows_mismatch(parsed, EXPECTED_CALLERS) is not None:
+        fail("callers.tsv rows mismatch: %s" % rows)
 
 
 def check_records():
