@@ -374,6 +374,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC2:
+        # RET imm16 (Intel SDM Vol. 2): pop RIP, then RSP += imm16.
+        value = immediate(2)
+        return finish("retimm", target=value & 0xFFFF)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1067,6 +1071,10 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "retimm":
+            target = self.pop()
+            self.regs[RSP] = (self.regs[RSP] + row.target) & MASK[8]
+            return target
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
