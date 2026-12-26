@@ -4,6 +4,13 @@
 The captured ELF is never executed. The leaf's bytes are decoded by a strict
 table and evaluated by an exact interpreter for exactly that instruction subset.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -76,7 +83,7 @@ def decode(body, base=START):
     rows, pos = [], 0
     while pos < len(body):
         for prefix in PREFIXES:
-            p = bytes.fromhex(prefix)
+            p = strict_fromhex(prefix)
             if body[pos:pos + len(p)] == p:
                 break
         else:
