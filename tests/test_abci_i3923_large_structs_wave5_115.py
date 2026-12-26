@@ -26,7 +26,7 @@ class AbciLargeStructsWave5Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        self.assertEqual(len(lines), 6)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip("*") for ln in lines}, {'README.md', 'bodies.bin', 'large_structs_wave5.rs', 'records.json', 'targets.json', 'verify.py'})
         for ln in lines:
             digest, fname = ln.split(None, 1)
             p = PACKET_DIR / fname.strip()
