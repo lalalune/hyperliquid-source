@@ -303,6 +303,12 @@ def _elf_sections(data):
         if typ != 8:  # not SHT_NOBITS: file-backed span must be inside
             _elf_span(data, (nm, typ, flags, addr, offset, size),
                       "section %r" % name)
+        _want_type = {".text": 1, ".eh_frame": 1, ".bss": 8,
+                      ".rela.dyn": 4, ".rela.plt": 4}.get(name)
+        if _want_type is not None and typ != _want_type:
+            raise ValueError(
+                "section %r has wrong type %d, want %d"
+                % (name, typ, _want_type))
         secs[name] = (nm, typ, flags, addr, offset, size)
     return data, secs
 
