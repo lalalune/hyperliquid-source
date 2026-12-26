@@ -60,6 +60,24 @@ _base_decode = base.decode
 
 def decode(code, va):
     """The base decoder plus imul, por, psubw/psubd, psrlw, bsr/lzcnt, shrd, movmskps, bt, neg r/m8, xor r/m8, add al."""
+    # ES/SS/DS segment overrides (26/36/3E) are ignored in 64-bit
+    # mode, including on memory operands; only FS/GS (64/65) and
+    # the 2E branch hint carry meaning.  Strip them from the
+    # prefix run and decode the rest, restoring the true length.
+    p = 0
+    while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0, 0x26, 0x36, 0x3e):
+        p += 1
+    stripped = bytes(b for b in code[:p] if b not in (0x26, 0x36, 0x3e)) + bytes(code[p:])
+    if len(stripped) != len(code):
+        form = decode(stripped, va)
+        # The stripped decode computed any branch/call target from
+        # the shorter length; the true next instruction is that many
+        # bytes later, so shift the target by the stripped count.
+        if isinstance(form.get("target"), int):
+            form["target"] += len(code) - len(stripped)
+        form["len"] += len(code) - len(stripped)
+        form["bytes"] = bytes(code[:form["len"]])
+        return form
     p = 0
     while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):
         p += 1
