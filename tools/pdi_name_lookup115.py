@@ -575,10 +575,19 @@ def run_body(insns, fx, slot_roles):
             write_op(a, result, w)
         elif op == 'shl':
             old = read_op(a, w)
-            result = (old << b[1]) & ((1 << (w * 8)) - 1)
-            cf = (old >> (w * 8 - b[1])) & 1 if b[1] else flags['CF']
-            flags_logic(result, w * 8)
-            flags['CF'] = cf
+            bits = w * 8
+            # Intel SDM SHL: the count is masked to 5 bits (6 for
+            # 64-bit operands); a masked count of 0 changes no flag.
+            # CF is the last bit shifted out and OF is defined for a
+            # count of 1 as MSB(result) xor CF.
+            count = b[1] & (63 if bits == 64 else 31)
+            result = (old << count) & ((1 << bits) - 1)
+            if count:
+                cf = (old >> (bits - count)) & 1 if count <= bits else 0
+                flags_logic(result, bits)
+                flags['CF'] = cf
+                if count == 1:
+                    flags['OF'] = int(bool(result >> (bits - 1)) != bool(cf))
             write_op(a, result, w)
         elif op == 'inc':
             old = read_op(a, w)
