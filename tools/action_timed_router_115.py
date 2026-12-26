@@ -336,7 +336,9 @@ def decode(read, va):
         return finish("nop")
     if byte == 0x6A:
         value = immediate(1)
-        return finish("pushi", ("i", value), w=8)
+        # 66h makes PUSH imm8 a 16-bit push (imm8 sign-extended to
+        # 16 bits, RSP -= 2); REX.W overrides 66h back to 64 bits.
+        return finish("pushi", ("i", value), w=2 if opsize and not wide else 8)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -420,7 +422,8 @@ def decode(read, va):
         if byte == 0xFF and kind == 4:
             return finish("jmpi", rm, w=8)
         if byte == 0xFF and kind == 6:
-            return finish("pushm", rm, w=8)
+            # Likewise FF /6: 66h pushes r/m16 (RSP -= 2), REX.W r/m64.
+            return finish("pushm", rm, w=2 if opsize and not wide else 8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
     if byte == 0x87:
         reg, rm = modrm()
@@ -996,9 +999,9 @@ class Machine:
                 return self.pop()
             return target
         elif op == "pushm":
-            self.push(self.get(row.a, 8))
+            self.push(self.get(row.a, width), width)
         elif op == "pushi":
-            self.push(row.a[1] & MASK[8])
+            self.push(row.a[1] & MASK[width], width)
         elif op in ("bt", "bts", "btr", "btc"):
             # CF receives the selected bit; BTS/BTR/BTC then set, clear
             # or complement it. A register index into memory is a signed
