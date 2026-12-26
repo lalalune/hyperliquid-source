@@ -361,22 +361,65 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] in (0x7D, 0xFD) and window[pos + 2] == 0x08 and window[pos + 3] == 0xC4:
-        # AVX512CD/VL conflict detection (EVEX.128.66.0F38
-        # C4 /r, W=0 vpconflictd, W=1 vpconflictq).  P0 low
-        # bits require mm=2 (0F38) and R'=1 (destination
-        # xmm0-15, as modelled); P1 requires pp=66 and the
-        # reserved vvvv=1111; P2=0x08 requires L'L=00
-        # (128-bit), b=0 (no broadcast), V'=1 and
-        # aaa=0/z=0 (no masking).  Anything else falls
-        # through to EvidenceError.
-        op = "vpconflictq" if window[pos + 1] & 0x80 else "vpconflictd"
-        rex = ((4 if not window[pos] & 0x80 else 0)
-               | (2 if not window[pos] & 0x40 else 0)
-               | (1 if not window[pos] & 0x20 else 0))
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x7F == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] == 0xC4:
+        # AVX512CD/VL conflict detection, 128-bit unmasked
+        # (EVEX.128.66.0F38 C4: W=0 vpconflictd, W=1
+        # vpconflictq): dest in the ModRM reg field
+        # (EVEX.R/R'), source in r/m, EVEX.vvvv unused and
+        # required to be 1111 with V'=1.  Only aaa=0, z=0,
+        # b=0, L'L=00 is accepted (P2 exactly 0x08); these
+        # emulators have no k-register state, so a masked
+        # form cannot be modelled and falls through to
+        # EvidenceError, as do registers above xmm15.
+        # EVEX disp8 is scaled by 16.
+        op = "vpconflictq" if window[pos + 1] >> 7 else "vpconflictd"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
         pos += 4
-        reg, rm = modrm(True)
-        return finish(op, ("x", reg), rm, 16)
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vpconflictd/vpconflictq register at %#x" % va)
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpconflictd/vpconflictq register at %#x" % va)
+            return finish(op, ("x", dest), operand, 16)
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return finish(op, ("x", dest),
+                              ("m", base, index, scale, disp, False),
+                              16)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0] * 16
+            pos += 1
+        elif mod == 2 or rip:
+            if rip:
+                rip_at = pos
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        return finish(op, ("x", dest),
+                      ("m", base, index, scale, disp, rip), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1464,26 +1507,27 @@ class Machine:
                 self.xmm[row.a[1]] = lanes
         elif op in ("vpconflictd", "vpconflictq"):
             # AVX512CD/VL conflict detection, 128-bit
-            # (EVEX.128.66.0F38 C4 /r, W=0 vpconflictd,
-            # W=1 vpconflictq): for each element i of the
-            # r/m source, bit j of destination element i
-            # is set when j < i and source element i
-            # equals source element j; all other bits
-            # are zero.
-            source = self.vector(row.b)
-            width = 32 if op == "vpconflictd" else 64
-            count = 128 // width
-            mask = (1 << width) - 1
-            lanes = [(source >> (width * i)) & mask
-                     for i in range(count)]
-            value = 0
-            for i in range(count):
-                bits = 0
+            # unmasked (EVEX.128.66.0F38 C4, W=0 dword /
+            # W=1 qword): dest element i is a bitmask whose
+            # bit j is set exactly when j < i and source
+            # element j equals source element i (only
+            # earlier elements are reported); verified by
+            # native execution (dwords [5,5,7,5] ->
+            # [0,1,0,3], [1,2,1,2] -> [0,0,1,2], qwords
+            # [9,9] -> [0,1]).
+            bits = 64 if op.endswith("q") else 32
+            mask = (1 << bits) - 1
+            src = self.vector(row.b)
+            elems = [(src >> (bits * lane)) & mask
+                     for lane in range(128 // bits)]
+            result = 0
+            for i, value in enumerate(elems):
+                conflicts = 0
                 for j in range(i):
-                    if lanes[i] == lanes[j]:
-                        bits |= 1 << j
-                value |= bits << (width * i)
-            self.xmm[row.a[1]] = value
+                    if elems[j] == value:
+                        conflicts |= 1 << j
+                result |= conflicts << (bits * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
