@@ -286,8 +286,12 @@ def read(data, va, n):
 def raw_section_headers(data):
     if type(data) is not bytes:
         raise ValueError('raw_section_headers requires exact bytes data')
+    if len(data) < 64:
+        raise ValueError('truncated ELF header')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
+    if entsize < 64 or shoff < 0 or shoff + entsize * count > len(data):
+        raise ValueError('truncated section header table')
     rows = []
     for i in range(count):
         vals = struct.unpack_from('<IIQQQQIIQQ', data,
@@ -306,8 +310,17 @@ def relocations(data):
     for s in headers:
         if s['type'] != 4 or not s['entsize']:
             continue
+        if s['offset'] < 0 or s['size'] < 0 or s['offset'] + s['size'] > len(data):
+            raise ValueError('truncated relocation section')
+        if s['link'] >= len(headers):
+            raise ValueError('relocation section link out of range')
         dynsym = headers[s['link']]
+        if dynsym['link'] >= len(headers):
+            raise ValueError('dynsym section link out of range')
         strtab = headers[dynsym['link']]
+        if (dynsym['offset'] + dynsym['size'] > len(data)
+                or strtab['offset'] + strtab['size'] > len(data)):
+            raise ValueError('truncated dynamic symbol table')
         for j in range(s['size'] // s['entsize']):
             r_off, r_info, r_add = struct.unpack_from(
                 '<QQq', data, s['offset'] + j * s['entsize'])
