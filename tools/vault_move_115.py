@@ -20,6 +20,52 @@ per-address record (u64 total, i64 net, 12 aux bytes) and left the balance word 
 `model` is the reconstruction. A concrete x86-64 evaluator runs the real bytes of the body and of 0x421a3c0, 0x421a520,
 0x14ca350 and 0x45578e0; the other callees are recording contract stubs. The binary is never executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -1394,7 +1440,7 @@ class Machine:
             if d != d or not (-lim <= d < lim):
                 v = lim
             else:
-                v = int(d)
+                v = strict_int(d)
             self.set_reg(dst, w, v, f)
         elif op in (0x0f58, 0x0f59, 0x0f5c, 0x0f5d, 0x0f5e, 0x0f5f) and f["f2"]:
             a, b = bdouble(self.xmm[dst] & M64), bdouble(self.sse_src(f, va, 8))
@@ -1912,9 +1958,9 @@ def leader_share(lay, r12, weight, mut):
     elif not (-(1 << 63) <= x1 < (1 << 63)):
         q = -(1 << 63)
     else:
-        q = int(x1)
+        q = strict_int(x1)
     if "cast-round" in mut:
-        q = int(round(x1)) if abs(x1) < 2.0 ** 62 else q
+        q = strict_int(round(x1)) if abs(x1) < 2.0 ** 62 else q
     return float(q) / k["scale"]
 
 
@@ -2210,7 +2256,7 @@ LAYOUT = None
 
 
 def all_cases(lay, scale=1.0):
-    for k in range(int(CASES * scale)):
+    for k in range(strict_int(CASES * scale)):
         yield gen_case(k, lay)
 
 
@@ -2349,11 +2395,11 @@ def helper_model(lay, c, mut=frozenset()):
         if "prot-drop-last" in mut:
             own = own[:-1]
         if "prot-head-only" in mut:
-            return {"rax": int(any(a and a[:16] == c["addr"][:16] for a in own))}
-        return {"rax": int(c["addr"] in own)}
+            return {"rax": strict_int(any(a and a[:16] == c["addr"][:16] for a in own))}
+        return {"rax": strict_int(c["addr"] in own)}
     if h == "ratio":
         ok, q = ratio_model(lay, c["num"], c["den"], mut)
-        return {"rax": int(ok), "x0": dbits(q), "x1": dbits(c["den"])}
+        return {"rax": strict_int(ok), "x0": dbits(q), "x1": dbits(c["den"])}
     keys = c["keys"]
     lo, hi = 0, len(keys)
     while lo < hi:
@@ -2706,7 +2752,7 @@ def generate(out, scale=1.0):
 
     srows = ["case\tmode\tr9\tkey_is_leader\tamount\tmap\tentries\tchildren\toutcome\tbalance_after\tupdated\tsteps\tcalls"]
     for c, want, steps, oc in sample:
-        srows.append(f"{c['k']}\t{c['mode']:#x}\t{c['r9']:#x}\t{int(c['key'] == c['leader'])}\t{c['amount']}\t{c['kind']}\t"
+        srows.append(f"{c['k']}\t{c['mode']:#x}\t{c['r9']:#x}\t{strict_int(c['key'] == c['leader'])}\t{c['amount']}\t{c['kind']}\t"
                      f"{len(c['entries'])}\t{len(c['children'])}\t{oc}\t{want['bal']}\t{len(want['recs'])}\t{steps}\t"
                      + " | ".join(call_text(r) for r in want["calls"]))
     w("cases-sample.tsv", srows)
