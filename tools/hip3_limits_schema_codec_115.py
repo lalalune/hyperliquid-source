@@ -339,6 +339,18 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                       size=2 if opsize16 and not w else 8)
+    elif two and op == 0x0f18 and not opsize16:
+        # PREFETCHNTA/T0/T1/T2 m8 (0F 18 /0-/3): cache hint only.
+        # The ModRM/SIB/displacement is consumed for length; no
+        # register, memory or flag state is read or written, so
+        # execution joins the nop path.  Register form and the
+        # reserved /4-/7 hints stay refused.
+        reg, rm, sub = modrm()
+        if sub > 3 or rm[0] != 'mem':
+            raise Reject('unsupported 0f18 form at 0x%x' % va)
+        kw.update(op='nop', rm=rm,
+                  ext=('prefetchnta', 'prefetcht0', 'prefetcht1',
+                       'prefetcht2')[sub])
     elif two and op == 0x0f1f:
         # NOP r/m (0F 1F /0): multi-byte alignment nop.  The ModRM
         # byte (and any SIB/displacement) is consumed for length
