@@ -492,7 +492,18 @@ def register(bodies, document):
     (HERE / 'proposed-windows.json').write_text(json.dumps({'replaces': PLAN['held_by'], 'windows': windows}, indent=1) + '\n')
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['two builds agree with bodies.bin and records.json', '0x3da5ac0..0x3da5c29 361 bytes, 357 raw-equal, 0 differences outside 4 operand bytes', '  +48 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320', '0x3da6cd0..0x3da6e36 358 bytes, 354 raw-equal, 0 differences outside 4 operand bytes', '  +57 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320', 'rejected: changed bodies file (1)', 'rejected: changed node (1)', 'rejected: changed source digest (1)', 'rejected: changed target digest (1)', 'rejected: moved extent (1)', 'rejected: omitted fields (2)', 'rejected: one-bit code changes (711)', 'rejected: starts inside an FDE (2)', 'rejected: truncated bodies (2)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ('self-test', 'rebuild', 'write', 'register'):
         parser.add_argument('--' + name, action='store_true')
