@@ -1925,7 +1925,7 @@ def generate(out, per_body=PER_BODY):
                      f"{arg:#x}\t{abi}\t{inner:#x}\t"
                      f"{r['inner_end']:#x}\t{r['msg'][0]:#x}\t{r['msg'][1]}\t{r['text']}\t"
                      f"{','.join(f'{t:#x}' for t in r['targets'])}")
-    (out / "bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "bodies.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["body\tcase\tarm\tname_hex\tflag\tfault_call\tvalue_words\tinner_args\tinner_results\tout_len\t"
              "out_sha256\tresult"]
@@ -1943,17 +1943,17 @@ def generate(out, per_body=PER_BODY):
                                 "-" if c["fault"] is None else str(c["fault"]), vals, args, ires,
                                 str(len(got["out"])), hashlib.sha256(got["out"]).hexdigest()[:16],
                                 got["result"].hex()]))
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         lines.append(f"{va:#x}\t{'body' if va in BODIES else 'real-callee'}\t{n}\t{hit}")
-    (out / "coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "coverage.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     digest = hashlib.sha256()
     arms = {}
@@ -1980,7 +1980,7 @@ def generate(out, per_body=PER_BODY):
     if summary["controls_detected"] != summary["controls"]:
         missed = [n for _, n, h in ctrl if h is None]
         fail(f"negative controls not detected: {missed}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
