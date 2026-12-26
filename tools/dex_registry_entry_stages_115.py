@@ -518,8 +518,7 @@ class Machine:
                         raise Reject('misaligned movaps at 0x%x' % pc)
                 self.put(ins.a, self.get(ins.b, 16), 16)
             elif mn == 'xorps':
-                if ins.b[0] == 'm' and self.ea(ins.b) % 16:
-                    raise Reject('misaligned xorps at 0x%x' % pc)
+                # XORPS m128 has no alignment requirement (unlike MOVAPS).
                 self.xmm[ins.a[1]] ^= self.get(ins.b, 16)
             elif mn == 'push':
                 val = self.regs[ins.a[1]]

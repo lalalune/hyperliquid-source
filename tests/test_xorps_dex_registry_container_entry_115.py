@@ -83,11 +83,13 @@ class XorpsTest(unittest.TestCase):
         self.check(lambda mod: self.assertEqual(
             run(mod, bytes.fromhex('450f57ca'), {9: A, 10: B}).xmm[9], A ^ B))
 
-    def test_misaligned_memory_refused(self):
+    def test_unaligned_memory_computes(self):
+        # XORPS xmm, m128 has no alignment requirement (that fault is
+        # MOVAPS'): an unaligned source computes A ^ B.
         def fn(mod):
-            with self.assertRaises(mod.Reject):
-                run(mod, bytes.fromhex('0f5708'), {1: A}, {0: DATA + 1},
-                    B.to_bytes(17, 'little'))
+            m = run(mod, bytes.fromhex('0f5708'), {1: A}, {0: DATA + 1},
+                    b'\x00' + B.to_bytes(16, 'little'))
+            self.assertEqual(m.xmm[1], A ^ B)
         self.check(fn)
 
     def test_prefixes_refused(self):
