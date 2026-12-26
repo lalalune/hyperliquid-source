@@ -563,6 +563,20 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 0 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("fxsave", rm, w=4)
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 1 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("fxrstor", rm, w=4)
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 2 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("ldmxcsr", rm, w=4)
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 3 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("stmxcsr", rm, w=4)
+        if two == 0x77 and not opsize and not rep and not repne:
+            return finish("emms", w=1)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1434,6 +1448,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("fxsave", "fxrstor", "ldmxcsr", "stmxcsr", "emms"):
+            # Group 15 MXCSR/FX forms (0F AE /0-/3) and EMMS
+            # (0F 77): MXCSR is kept on the machine (reset value
+            # 0x1F80); FXSAVE writes the 512-byte image with
+            # MXCSR at +24 and XMM0-15 at +160 (x87 state is
+            # not modelled and stays zero), FXRSTOR reads them
+            # back. EMMS has no MMX state to clear here.
+            if op == "emms":
+                pass
+            elif op == "ldmxcsr":
+                self.mxcsr = self.memory.read(
+                    self.address(row.a), 4) & 0xFFFF
+            elif op == "stmxcsr":
+                self.memory.write(self.address(row.a), 4,
+                                  getattr(self, "mxcsr", 0x1F80))
+            elif op == "fxsave":
+                base = self.address(row.a)
+                for off in range(0, 512, 8):
+                    self.memory.write(base + off, 8, 0)
+                self.memory.write(base + 24, 4,
+                                  getattr(self, "mxcsr", 0x1F80))
+                self.memory.write(base + 28, 4, 0xFFBF)
+                for i in range(16):
+                    self.memory.write(base + 160 + 16 * i, 16,
+                                      self.xmm[i])
+            else:  # fxrstor
+                base = self.address(row.a)
+                self.mxcsr = self.memory.read(base + 24, 4) & 0xFFFF
+                for i in range(16):
+                    self.xmm[i] = self.memory.read(
+                        base + 160 + 16 * i, 16)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
