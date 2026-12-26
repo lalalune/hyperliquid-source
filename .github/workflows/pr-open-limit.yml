@@ -158,7 +158,12 @@ jobs:
               message = (f"This repository allows {reason} per outside contributor, including regular contributors. "
                          "Please add related fixes and tests to an existing PR, or withdraw work you cannot finish. "
                          "This limit carries no Points debit. If the count or your role is wrong, reply here for maintainer review.")
-              api(f"issues/{n}/comments", "POST", {"body": message})
+              comments = api(f"issues/{n}/comments?per_page=100"
+                             "&sort=created&direction=desc")
+              if not any(comment.get("body") == message
+                         and (comment.get("user") or {}).get("login")
+                         == "github-actions[bot]" for comment in comments):
+                  api(f"issues/{n}/comments", "POST", {"body": message})
               updated = api(f"pulls/{n}", "PATCH", {"state": "closed"})
               if updated["state"] != "closed" or updated["id"] != live["id"]:
                   raise ValueError("Closure unconfirmed")
