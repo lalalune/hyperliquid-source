@@ -836,12 +836,12 @@ def generate():
     OUT.mkdir(parents=True, exist_ok=True)
     for role in EXPORTED:
         (OUT / f'{role}.objdump.txt').write_text(
-            exports(data, *OWNERS[role]))
+            exports(data, *OWNERS[role]), encoding="utf-8", newline="\n")
     (OUT / 'records.json').write_text(
-        json.dumps(records, indent=2) + '\n')
+        json.dumps(records, indent=2) + '\n', encoding="utf-8", newline="\n")
     spans = set(ALL_BODIES.values())
     (OUT / 'frames.txt').write_text(
-        '\n'.join(frame_lines(spans)) + '\n')
+        '\n'.join(frame_lines(spans)) + '\n', encoding="utf-8", newline="\n")
     names = sorted(p.name for p in OUT.iterdir()
                    if p.name != 'MANIFEST.sha256')
     lines = []
@@ -850,7 +850,7 @@ def generate():
             (OUT / name).read_bytes()).hexdigest()
         lines.append(f'{digest}  {name}')
     (OUT / 'MANIFEST.sha256').write_text(
-        '\n'.join(lines) + '\n')
+        '\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
     return records
 
 
@@ -861,7 +861,7 @@ def main():
         return
     data = TARGET.read_bytes()
     records = analyze(data)
-    on_disk = json.loads((OUT / 'records.json').read_text())
+    on_disk = json.loads((OUT / 'records.json').read_text(encoding="utf-8"))
     print(json.dumps({'matches': records == on_disk},
                      indent=2))
 
