@@ -305,7 +305,7 @@ def main():
             if rel not in generated:
                 if args.check:
                     raise SystemExit(f'Stale catalogue shard: {rel}; run make catalogue')
-                existing.unlink()
+                existing.unlink(missing_ok=True)
     print('Catalogue and progress tables match pinned inputs.' if args.check else 'Catalogue and progress tables regenerated.')
 
 
