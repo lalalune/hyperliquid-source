@@ -6,6 +6,68 @@ import nonce_ordering_static as native
 ROOT=Path(__file__).resolve().parents[1]
 CRATE=ROOT/'src/node115-nonce-ring'
 PACKET=ROOT/'research/work-items/RE-001-node115-nonce-ring-rust'
+def _exact_json_value(value, path="$"):
+    """Return value as an exact JSON value or refuse it.
+
+    Evidence packets must not silently rewrite what the analysis
+    produced: json.dumps by default emits the invalid JSON tokens
+    NaN/Infinity, coerces non-string dict keys to strings (so 1 and
+    True collide and one entry silently overwrites the other), and
+    passes lone-surrogate escapes through to the packet file.  Only
+    exact JSON values are accepted here; anything else is refused
+    before any packet text is produced.
+    """
+    kind = type(value)
+    if value is None or kind is bool or kind is int:
+        return value
+    if kind is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError(
+                "exact JSON packet refuses non-finite float at %s: %r"
+                % (path, value))
+        return value
+    if kind is str:
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            raise ValueError(
+                "exact JSON packet refuses lone surrogate at %s" % path)
+        return value
+    if kind is list or kind is tuple:
+        return [_exact_json_value(item, "%s[%d]" % (path, index))
+                for index, item in enumerate(value)]
+    if kind is dict:
+        exact = {}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError(
+                    "exact JSON packet refuses non-string key at %s: %r "
+                    "(json.dumps would coerce it and colliding keys "
+                    "would silently overwrite each other)" % (path, key))
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in key):
+                raise ValueError(
+                    "exact JSON packet refuses lone-surrogate key at %s"
+                    % path)
+            exact[key] = _exact_json_value(item, "%s.%s" % (path, key))
+        return exact
+    raise ValueError(
+        "exact JSON packet refuses %s at %s: %r (it has no exact JSON "
+        "form and must not be stringified into the packet)"
+        % (kind.__name__, path, value))
+
+
+def _exact_json_text(value, **kwargs):
+    """json.dumps for evidence packets, with exactness enforced first.
+
+    Well-formed packets render byte-for-byte as json.dumps rendered
+    them; fabricated values are refused with ValueError instead of
+    being written as invalid or lossy JSON.  A default= stringifier
+    is dropped: after exact validation it could only mask a value
+    that should have been refused.
+    """
+    kwargs.pop("default", None)
+    kwargs["allow_nan"] = False
+    return json.dumps(_exact_json_value(value), **kwargs)
+
+
 class NoExternalMemory:
     def in_rodata(self,*args): return False
     def read(self,*args): raise engine.Unmodelled('Only initialized own RAM is permitted')
@@ -222,7 +284,7 @@ def verify(rustc,output,*,live_195=False):
                 seconds=round(time.monotonic()-started,3),compiled_source_controls=controls,
                 unset_storage_rejected=True,captured_binary_executed=False,target_code_identity_measured=False,
                 scope='Conditional strict adjacent-u64 invariant under valid ring metadata/storage only. Original providers, layouts, output/error ABI, replay policy and full component recovery remain open.')
-    (output/'rust-validation.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf8',newline='\n')
+    (output/'rust-validation.json').write_text(_exact_json_text(record,indent=2)+'\n',encoding='utf8',newline='\n')
     lines=['Own compiled Rust, function-relative offsets; not captured target code.']
     lines.extend(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)
     (output/'own-rust.capstone.txt').write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
