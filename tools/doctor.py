@@ -268,5 +268,5 @@ def report():
 
 if __name__ == '__main__':
     data = report()
-    print(json.dumps(data, indent=2))
+    print(json.dumps(data, indent=2, allow_nan=False))
     raise SystemExit(0 if data['analysis_ready'] else 1)
