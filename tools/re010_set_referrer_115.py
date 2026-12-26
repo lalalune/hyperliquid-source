@@ -363,6 +363,9 @@ def unique_section(secs, name):
     matches = [s for s in secs if s['name'] == name]
     require(len(matches) == 1, 'missing or duplicate section: ' + name)
     require(matches[0]['type'] != 8, 'section has no file bytes: ' + name)
+    expected_type = {'.dynsym': 11, '.dynstr': 3, '.rela.dyn': 4}.get(name)
+    require(expected_type is None or matches[0]['type'] == expected_type,
+            'section has wrong type: ' + name)
     return matches[0]
 
 
