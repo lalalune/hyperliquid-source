@@ -412,9 +412,12 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
-    if byte == 0x87:
+    if byte in (0x86, 0x87):
+        # XCHG r/m8, r8 is 0x86; 0x87 is the operand-size form
+        # (Intel SDM Vol. 2). Only 0x87 was decoded, so the byte
+        # form was refused as an undecodable opcode.
         reg, rm = modrm()
-        return finish("xchg", rm, ("r", reg), width)
+        return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
