@@ -201,6 +201,9 @@ class CtxRegistry:
         if not h:
             raise RuntimeError("ZSTD_createCCtx returned NULL")
         _field(self, "_live", "registry")[h] = "ccctx"
+        # The allocator may hand back a just-freed address; that
+        # handle is live again, not a double-free waiting to happen.
+        _field(self, "_freed", "registry").discard(h)
         return h
 
     def create_dctx(self):
@@ -209,6 +212,7 @@ class CtxRegistry:
         if not h:
             raise RuntimeError("ZSTD_createDCtx returned NULL")
         _field(self, "_live", "registry")[h] = "dctx"
+        _field(self, "_freed", "registry").discard(h)
         return h
 
     def free_ccctx(self, handle):
