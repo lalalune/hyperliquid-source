@@ -12,6 +12,52 @@ displacement of the subject code is edited. No objdump or readelf output is pars
 
     python3 tools/vault_withdraw_gate_115.py --out <dir>
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import collections
@@ -821,7 +867,7 @@ class Machine:
             else:
                 self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -920,7 +966,7 @@ class Machine:
             else:
                 self.put(("r", RDX), width, MASK[width] if self.regs[RAX] & SIGN[width] else 0)
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -987,7 +1033,7 @@ class Machine:
                     self.put(row.a, width, result)
                 elif op in ("rcl", "rcr"):
                     rotate = count % (bits + 1)
-                    wide = value | (int(self.cf) << bits)
+                    wide = value | (strict_int(self.cf) << bits)
                     if op == "rcl":
                         result_wide = (wide << rotate | wide >> (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1) if rotate else wide
                     else:
@@ -1326,7 +1372,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -1408,7 +1454,7 @@ class Machine:
             self.xmm[row.a[1]] = value
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
@@ -1953,7 +1999,7 @@ def sat_trunc(value, k, floor_zero):
         return 0
     low, high = k["clamp_low"], k["clamp_high"]
     value = min(max(value, low), high)
-    out = I64_MAX if value > k["saturation_threshold"] else int(value)
+    out = I64_MAX if value > k["saturation_threshold"] else strict_int(value)
     return max(out, 0) if floor_zero else out
 
 
@@ -2127,7 +2173,7 @@ class Draw:
         return (next(self.stream) & 0xFFFFFF) / float(1 << 24)
 
     def log_range(self, low, high):
-        return int(low * math.exp(self.uniform() * math.log(high / low)))
+        return strict_int(low * math.exp(self.uniform() * math.log(high / low)))
 
 
 def fresh_case(**kw):
@@ -2225,7 +2271,7 @@ def draw_case(d, index):
     # amounts around the fraction
     ratio = frac * d.pick((0.5, 0.9, 0.9999, 1.0, 1.0001, 0.2, 0.05, 1e-9, 0.01)) if frac == frac and 0 < frac < 10 else d.uniform()
     ratio = max(ratio, 1e-12)
-    wanted = int(ratio * base_f) if ratio * base_f < 1.8e19 else I64_MAX
+    wanted = strict_int(ratio * base_f) if ratio * base_f < 1.8e19 else I64_MAX
     case.avail[case.search] = max(0, wanted + d.pick((0, 0, 0, 3, -3, 1000)))
     case.default_avail = d.log_range(1, 10 ** 12)
     if case.mode == 1:
@@ -2239,12 +2285,12 @@ def draw_case(d, index):
         # steer the self key bound near 1e8: (frac - ratio) * base ~ spare
         need = (frac - ratio) * base_f if frac == frac else 0
         target = need - spare if abs(need) < 1e18 else 0
-        case.avail[case.search] = max(0, int((ratio) * base_f))
+        case.avail[case.search] = max(0, strict_int((ratio) * base_f))
     case.locked = d.pick((0, 1, d.log_range(1, 10 ** 13), I64_MAX, -5))
     if d.chance(1, 2):
-        case.locked = int(ratio * base_f) + d.pick((0, 1, -1, 1000))
-    case.min_left = d.pick((0, -1, 5, 10 ** 6, I64_MIN, I64_MAX, total - int(ratio * base_f), total - int(ratio * base_f) + 1,
-                            total - int(ratio * base_f) - 1))
+        case.locked = strict_int(ratio * base_f) + d.pick((0, 1, -1, 1000))
+    case.min_left = d.pick((0, -1, 5, 10 ** 6, I64_MIN, I64_MAX, total - strict_int(ratio * base_f), total - strict_int(ratio * base_f) + 1,
+                            total - strict_int(ratio * base_f) - 1))
     return case
 
 
@@ -2630,9 +2676,9 @@ def render(result):
     tsv("cases-sample.tsv", ("index", "name", "store", "tag", "mode", "set_keys", "map_entries", "outcome", "stub_calls", "digest"), result["sample"])
     tsv("variants.tsv", ("deviation", "cases_refused", "first_refusing_case"),
         [(name, n, "" if first is None else first) for name, (n, first) in sorted(result["caught"].items())])
-    tsv("structural-controls.tsv", ("control", "detected", "how"), [(n, int(d), h) for n, d, h in result["structural"]])
+    tsv("structural-controls.tsv", ("control", "detected", "how"), [(n, strict_int(d), h) for n, d, h in result["structural"]])
     tsv("mutants.tsv", ("address", "kind", "edited_byte_at", "old", "new", "killed", "first_case"),
-        [("%#x" % va, kind, "%#x" % at, old, new, int(killed), first) for va, kind, at, old, new, killed, first in result["mutants"]])
+        [("%#x" % va, kind, "%#x" % at, old, new, strict_int(killed), first) for va, kind, at, old, new, killed, first in result["mutants"]])
     equivalent = equivalent_rows(result["mutants"])
     tsv("equivalent-mutants.tsv", ("mutation", "address", "reason"), equivalent)
     unreached = [(hexbits_va, op) for _, hexbits_va, _, op, n in function_rows(image, result["reached"]) if n == 0]
