@@ -146,8 +146,17 @@ def strict_lines(text):
     out = []
     prev = None
     for line in text.splitlines():
-        if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
-                or _OBJDUMP_CONT_RE.match(line):
+        if not line.strip():
+            continue
+        if _OBJDUMP_BANNER_RE.match(line):
+            if prev is not None:
+                raise ValueError(
+                    "objdump header after instructions: %r" % line)
+            continue
+        if _OBJDUMP_CONT_RE.match(line):
+            if prev is None:
+                raise ValueError(
+                    "continuation has no instruction: %r" % line)
             continue
         if not STRICT_RE.match(line):
             raise ValueError(
