@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,320 | 114,636 | 30,182 |
+| Equal | 2,325 | 115,012 | 30,280 |
 | Padding difference | 37 | 3,096 | 1,382 |
-| Open | 35 | 2,620 | 1,233 |
+| Open | 30 | 2,244 | 1,135 |
 
-The remaining 72 rows are selected by `--remaining`. A matching
+The remaining 67 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -79,6 +79,19 @@ Every selected extent must match a target FDE and the registered body digest.
     with the node and rechecks the original object and target body digests.
 11. Three additional comparisons below use existing compiler records at
     the two history insert addresses and a set visitor.
+
+11. [orders.py](orders.py) rebuilds two objects for five addresses.
+    The history entry and its copy share a 476-byte body. The three
+    ensure_orders instances share a 630-byte body. Each group must
+    have one consistent compiler frame. The checker compares each
+    address separately with its own relocation fields and unwind data.
+
+The order build uses the original build.sh and sources. A temporary
+manifest uses the repository's vendored Linux dependencies, including
+libc 0.2.191, and jem_abi as the allocator interface. This differs from
+the packet's registry lockfile. Acceptance requires the original
+compiler body digest before comparing unwind fields. The history build
+uses one codegen unit. Neither output program is executed.
 
 ### Collector and remaining copy checks
 
@@ -261,14 +274,15 @@ python3 -B "$p/waves.py"
 python3 -B "$p/boundaries.py"
 python3 -B "$p/readers.py"
 python3 -B "$p/pending.py"
+python3 -B "$p/orders.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
-The first six commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json, readers.json and pending.json. The seventh compares the live registry and evidence with the committed table.
+The first seven commands compare rebuilt objects with frames.json,
+writers.json, waves.json, boundaries.json, readers.json, pending.json and orders.json. The eighth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
-For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py and pending.py to refresh the corresponding records, then
+For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py and orders.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new
 evidence and regenerate the manifest.

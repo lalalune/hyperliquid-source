@@ -305,3 +305,30 @@ class AbciUnwindLedger(unittest.TestCase):
             changed = dict(fields, lsda_bytes=table.hex())
             with self.assertRaisesRegex(ValueError, "exception table"):
                 ledger.history_frame(self.target, va, dict(original, unwind=changed), code)
+
+    def test_repeated_order_and_entry_frames(self):
+        doc = json.loads((PACKET / "orders.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.repeated_frames(self.target, doc)}
+        self.assertEqual(results, dict.fromkeys(
+            [0x420B9C0, 0x2754C70, 0x2D1D600, 0x5185200, 0x5185480], "equal"))
+        for row in doc["records"]:
+            with self.subTest(va=hex(row["start"])), self.assertRaisesRegex(ValueError, "target body"):
+                digest = row["target_body_sha256"]
+                row["target_body_sha256"] = "00" * 32
+                try:
+                    list(ledger.repeated_frames(self.target, doc))
+                finally:
+                    row["target_body_sha256"] = digest
+
+    def test_repeated_frame_controls(self):
+        doc = json.loads((PACKET / "orders.json").read_bytes())
+        rows = doc["records"]
+        for edited, message in [(rows[:-1], "coverage"), (rows + rows[:1], "address"),
+                                ([dict(rows[0], packet=ledger.ORDER_GATE)], "address")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                list(ledger.repeated_frames(self.target, dict(doc, records=edited)))
+        for index in (1, 3, 4):
+            row = rows[index]
+            changed = dict(row, compiled=dict(row["compiled"], sites=[]))
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, "inconsistent repeated"):
+                list(ledger.repeated_frames(self.target, dict(doc, records=rows[:index] + [changed])))

@@ -473,6 +473,44 @@ def pending_frames(target):
 HISTORY = "RE-009-node115-abci-history-insert-frame"
 
 
+ORDER_GATE = "RE-009-i3923-hyperliquidity-ensure-orders-115"
+ENTRY = "RE-009-node115-abci-history-record-entry"
+REPEATED = {0x420B9C0: ENTRY, 0x2754C70: ENTRY + "-copy",
+            0x2D1D600: ORDER_GATE, 0x5185200: ORDER_GATE, 0x5185480: ORDER_GATE}
+
+
+def repeated_source(va):
+    packet = REPEATED[va]
+    folder = ITEMS / packet
+    gate = packet == ORDER_GATE
+    doc = bp.loads_evidence((folder / ("records.json" if gate else "compiled.json")).read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "repeated source target")
+    row, = [r for r in doc["records"] if r["start"] == va]
+    blob = (ITEMS / (ORDER_GATE if gate else ENTRY) / "bodies.bin").read_bytes()
+    if gate:
+        require(hashlib.sha256(blob).hexdigest() == doc["bodies_sha256"], "order gate body")
+    return row, blob
+
+
+def repeated_frames(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "repeated target")
+    seen, builds = set(), {}
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va in REPEATED and va not in seen and row["packet"] == REPEATED[va], "repeated address")
+        seen.add(va)
+        source, blob = repeated_source(va)
+        size = row["end"] - va
+        if row["packet"] == ORDER_GATE:
+            # The gate packet pins the full ELF and the unlinked body, without per-window target digests.
+            require(size == 630, "order gate extent")
+            source = dict(source, target_body_sha256=hashlib.sha256(target.body(va, size)).hexdigest())
+        digest = source["source_body_sha256"]
+        require(builds.setdefault(digest, row["compiled"]) == row["compiled"], "inconsistent repeated build")
+        yield va, check_slice(target, row, source, blob, size), f"orders.json#{i}"
+    require(seen == REPEATED.keys(), "repeated coverage")
+
+
 def history_frame(target, va, record, code):
     """Compare the unplaced object independently at the two insert addresses."""
     frame = target.frame(va)
@@ -536,7 +574,8 @@ def reconcile(target, windows, sources):
         choices[row["start"]] = [("equal", f"{HST}#{i}/unwind")]
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
                                  *boundary_frames(target), *reader_frames(target),
-                                 *pending_frames(target), *other_frames(target)):
+                                 *pending_frames(target), *other_frames(target),
+                                 *repeated_frames(target, bp.loads_evidence((HERE / "orders.json").read_bytes()))):
         choices.setdefault(va, []).append((verdict, pointer))
     seen = set()
     for row in sources:
