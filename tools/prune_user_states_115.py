@@ -356,6 +356,13 @@ def decode(read, va):
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
         return finish("ret")
+    if byte == 0xC8:
+        alloc = immediate(2) & 0xFFFF
+        level = immediate(1) & 0x1F
+        return finish("enter", ("i", alloc),
+                      w=2 if opsize and not wide else 8, target=level)
+    if byte == 0xC9:
+        return finish("leave", w=2 if opsize and not wide else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -968,6 +975,38 @@ class Machine:
                              value & ~(1 << bit) if op == "btr" else
                              value ^ 1 << bit)
                     self.put(row.a, width, value)
+        elif op == "enter":
+            # ENTER alloc,level: push RBP, copy level-1 display
+            # pointers from below the old RBP, push the new frame
+            # pointer, then reserve alloc bytes. 66h without REX.W
+            # uses 2-byte slots and preserves the upper RBP/RSP bits,
+            # mirroring PUSH/POP in this copy. Flags are untouched.
+            level = row.target
+            self.push(self.regs[RBP], width)
+            frame = self.regs[RSP]
+            if level:
+                for i in range(1, level):
+                    self.push(self.memory.read(
+                        self.regs[RBP] - i * width, width), width)
+                self.push(frame, width)
+            if width == 2:
+                self.regs[RBP] = ((self.regs[RBP] & ~MASK[2])
+                                  | (frame & MASK[2]))
+                self.regs[RSP] = ((self.regs[RSP] & ~MASK[2])
+                                  | ((self.regs[RSP] - row.a[1]) & MASK[2]))
+            else:
+                self.regs[RBP] = frame
+                self.regs[RSP] -= row.a[1]
+        elif op == "leave":
+            # LEAVE: RSP = RBP, then pop RBP; the 2-byte form
+            # preserves the upper bits of both, as in POP.
+            if width == 2:
+                self.regs[RSP] = ((self.regs[RSP] & ~MASK[2])
+                                  | (self.regs[RBP] & MASK[2]))
+                self.put(("r", RBP), 2, self.pop(2))
+            else:
+                self.regs[RSP] = self.regs[RBP]
+                self.regs[RBP] = self.pop()
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
