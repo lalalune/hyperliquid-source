@@ -189,7 +189,7 @@ SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 6: "shl", 
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    pos, rex, opsize, rep, repne, lock = 0, 0, False, False, False, False
     fs = 0
     while True:
         byte = window[pos]
@@ -201,6 +201,8 @@ def decode(read, va):
             repne = True
         elif byte == 0x64:
             fs = FS_BASE
+        elif byte == 0xF0:
+            lock = True
         elif byte != 0x2E:
             break
         pos += 1
@@ -258,6 +260,11 @@ def decode(read, va):
         return value
 
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
+        if lock and not (op in ("add", "adc", "and", "or", "sbb", "sub", "xor",
+                                "inc", "dec", "neg", "not", "xchg", "xadd",
+                                "cmpxchg", "cmpxchg8b", "bts", "btr", "btc",
+                                "btsr", "btrc") and a and a[0] == "m"):
+            raise EvidenceError("lock prefix on a non-lockable instruction at %#x" % va)
         size = pos
         if (width if w is None else w) == 1 and not rex:
             for operand in (a, b):
