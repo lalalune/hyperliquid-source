@@ -8,12 +8,16 @@ expected RE-007 owner and evidence.
 """
 
 import hashlib
+import sys
 import json
 from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import previous  # noqa: E402
+
 PACKET = HERE.relative_to(ROOT).as_posix()
 RECORDS = f"{PACKET}/records.json"
 RISK_COMPARISON = "research/work-items/RE-007-alt-serde-visitor-links/comparison.json"
@@ -133,6 +137,17 @@ def _same_registered_replay(packet, rec, interval, src, tgt):
     owner = owners[0]
     if (owner["start"], owner["end"], owner["target_body_sha256"]) != (start, end, target_sha):
         return False
+    # The middle replay moved to exchange. Its earlier visitor link remains the same.
+    component, packet_name = (("exchange", "RE-010-node115-agy-exchange-relocation-fields")
+                              if start == 0x23CCBC0 else ("risk", "RE-007-node115-agy-risk-relocation-fields"))
+    wave = f"research/work-items/{packet_name}"
+    if pin is not None and owner["evidence"] == f"{wave}/records.json":
+        if (owner["component"] != component or owner["source"]["path"] != f"{wave}/placed.bin"
+                or owner["source"]["body_sha256"] != target_sha or owner.get("relocations")):
+            return False
+        owner = previous(owner)
+        if owner["component"] != component:
+            return False
     if pin is not None and (owner["id"], owner["evidence"], owner["source"]["path"]) != (
             pin["registry_id"], RISK_COMPARISON, RISK_BODIES):
         return False

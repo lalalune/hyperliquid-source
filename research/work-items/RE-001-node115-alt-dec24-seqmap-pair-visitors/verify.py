@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
+from packet_files import packet_row  # noqa: E402
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
@@ -139,6 +140,13 @@ def census_from(objdir):
                 total_raw_equal_bytes=sum(w["raw_equal_bytes"] for w in windows), windows=windows), bytes(blob)
 
 
+def check_shard(census):
+    # Validate later placements before comparing the original rows in registration order.
+    live = bp.loads_evidence(SHARD.read_bytes())
+    live["windows"] = [packet_row(row, HERE.name) for row in live["windows"]]
+    bp.require(live == shard(census), "shard drift")
+
+
 def shard(census):
     return dict(schema_version=1, windows=[dict(
         id=w["id"], label=w["label"], component="foundation", target="node115", start=w["start"], end=w["end"],
@@ -190,7 +198,7 @@ def main():
         SHARD.write_text(json.dumps(shard(census), separators=(",", ":")) + "\n")
         register()
     census = json.loads((HERE / "census.json").read_bytes())
-    bp.require(json.loads(SHARD.read_bytes()) == shard(census), "shard drift")
+    check_shard(census)
     r = dk.verify_packet(HERE, None, a.self_test)
     if a.rebuild:
         a.rebuild.mkdir(exist_ok=True)

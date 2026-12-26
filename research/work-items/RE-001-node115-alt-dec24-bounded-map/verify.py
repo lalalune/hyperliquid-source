@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
+from packet_files import packet_row  # noqa: E402
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
@@ -118,7 +119,7 @@ def verify_packet(self_test=False):
     bodies = (HERE / "bodies.bin").read_bytes()
     bp.require(hashlib.sha256(bodies).hexdigest() == census["bodies_sha256"], "bodies.bin digest")
     bp.require("registry+" not in (HERE / "harness/Cargo.lock").read_text(), "registry dependency")
-    bp.require(json.loads(SHARD.read_bytes()) == shard(census), "shard drift")
+    check_shard(census)
     bp.require([w["start"] for w in census["windows"]] == sorted(VALUES), "window set")
     name, pos = location(ROOT / dk.TARGET_REL)
     bp.require(name.endswith(LOCATION_FILE) and pos == LOCATION_POS, f"panic location is {name!r} {pos}")
@@ -173,6 +174,13 @@ def census_from(found):
             raise ValueError(f"no compiled body for {start:#x}")
     return dict(schema_version=1, target="node115", target_path=dk.TARGET_REL, target_sha256=dk.TARGET_SHA256,
                 bodies_sha256=hashlib.sha256(blob).hexdigest(), windows=windows), bytes(blob)
+
+
+def check_shard(census):
+    # Validate later placements before comparing the original rows in registration order.
+    live = bp.loads_evidence(SHARD.read_bytes())
+    live["windows"] = [packet_row(row, HERE.name) for row in live["windows"]]
+    bp.require(live == shard(census), "shard drift")
 
 
 def shard(census):

@@ -9,9 +9,8 @@
 - Method: the rules and code of
   [RE-012 node-runtime function inventory](../RE-012-node115-node-runtime-function-inventory/README.md) as reused by
   [RE-008 staking function inventory](../RE-008-i3928-staking-function-inventory-115/README.md), with `ME = "abci"`.
-  The seed set M differs: here it is the unregistered functions that `owners.tsv.gz` proves to be abci. Rerun at
-  commit b7ea1963d4 (2026-12-23; first run 56c66e7107); the compared counts read `research/catalogue/byte-coverage.json` as
-  committed in 09a850ffa5, so windows registered after that catalogue are counted in A but may not yet show as compared.
+  The seed set M differs: here it is the unregistered functions that `owners.tsv.gz` proves to be abci. The current
+  counts use the registry and byte catalogue from `d6bea739e5` (2026-12-26).
 
 ## Rules
 
@@ -27,7 +26,8 @@ address reference, or a function that references a `.data.rel.ro` vtable holding
 | B `lead-decision` | Not registered, abci a Location minority, owner settled by a reviewed lead decision (`DECIDED` in inventory.py names the README with the evidence). |
 | M `owners-proved` | Not registered, not B, and `owners.tsv.gz` class `proved` with owner `component:abci`. |
 | C | Not registered, no panic Location, and every caller is in A, B, M or C (repeated until nothing is added). |
-| library, open (not counted) | As C, but with a vendored-crate Location (library), or with only `/rustc/` Locations or a proved other owner (open); or Locations where abci is a minority (open). |
+| node-runtime `lead-decision` (not counted) | The [startup ownership decision](../RE-009-node115-abci-owner-evidence/README.md) assigns the restore and loader functions to node-runtime. |
+| library, open (not counted) | As C, but with a vendored-crate Location (library), or with only `/rustc/` Locations or a proved other owner (open); or Locations where abci is a minority and ownership is undecided (open). |
 
 M replaces the staking packet's mapped-closure seed. The older abci mapped inventory used a neighbour rule that named
 the right owner in 78 of 195 checked cases, so it is not used as a seed.
@@ -36,18 +36,30 @@ the right owner in 78 of 195 checked cases, so it is not used as a seed.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 2,405 | 1,117,704 | 2,404 (533 raw-equal), 1,116,671 B |
+| A registered | 2,392 | 1,094,012 | 2,391 (2,390 raw-equal), 1,092,979 B |
 | B own-location | 0 | 0 | 0 |
 | B own-location-majority | 3 | 20,602 | 0 |
 | B lead-decision | 1 | 8,099 | 0 |
 | M owners-proved | 0 | 0 | 0 |
-| C private callee | 1 | 5 | 0 |
-| **Counted** | **2,410** | **1,146,410** | **2,404** |
+| C private callee | 1 | 1,033 | 0 |
+| **Counted** | **2,397** | **1,123,746** | **2,391** |
 | library, only abci callers | 12 | 24,963 | not counted |
 | open, only abci callers | 3 | 14,367 | not counted |
-| open, abci Location minority | 2 | 21,799 | not counted |
+| node-runtime, startup pair | 2 | 21,799 | not counted |
 
-`total_function_windows` for abci is 2,410 (in `research/progress.json`), rerun on main f64066e846. Owner fix of 2026-12-25 ([copy registration](../RE-001-node115-exact-copy-registration/README.md)): the copies
+The registry assigns the state setup at `0x548ce30` to ABCI. Its 2,701 bytes match after placement.
+The startup functions `0x2ae41e0` and `0x2cde430` belong to node-runtime. Each has eight node-runtime
+Locations and two ABCI Locations. No counted start appears in both refreshed inventories.
+
+Since the previous list, 36 starts left for l1-shared (22), action-wire (8), exchange (3)
+and vaults (3). The 23 additions are 22 registered functions and the private callee
+`0x3d6c790` of `0x41f9720`. The five-byte jump at `0x2330440` now counts in A and
+matches outside relocation fields. The rebuild at `0x452aab0` still differs in size.
+Four B rows and one C row have no registered window.
+
+## Earlier inventories
+
+The f64066e846 rerun counted 2,410 functions. Owner fix of 2026-12-25 ([copy registration](../RE-001-node115-exact-copy-registration/README.md)): the copies
 `0x4210800` (evm), `0x43cb780` and `0x43cc970` (vendored rmp-serde code) leave, because the hourly copy job had undone their recorded moves.
 `0x457cf60` was an open row and is now registered. One A row, `0x452aab0`, has no compared body: its rebuild has another extent.
 
@@ -74,7 +86,10 @@ seed control now falls back to an A row: no B or M row is the only caller of a C
 - B lead-decision: `0x2d25620` (abci, exchange and foundation one Location each), the catch-up end-of-block step. Owner
   evidence (shared engine.rs 316:46 line with the registered root pair, callers, call order with the history records inlined) is in
   RE-009-node115-abci-owner-evidence, section "Catch-up end-of-block step".
-- Open, location minority: `0x2ae41e0`, `0x2cde430` (owner decided node-runtime in cecf34482b, correctly not counted). The end-block root pair `0x5a07ec0`, `0x5a08720` was listed here in the
+- Node-runtime startup: `0x2ae41e0` and `0x2cde430` each have eight Locations in hl_node.rs and two in abci/state.rs.
+  The ownership decision in cecf34482b applies to both. Their 21,799 bytes remain outside the ABCI count.
+  The original offline.log predates the label change.
+- The end-block root pair `0x5a07ec0`, `0x5a08720` was listed here in the
   previous run; it is now a registered abci window (abci-end-root.json), so it counts in A.
 - The 15 library rows (19 and 57 in earlier runs, 99 in the first) are serde, rmp_serde and serde_json generic instantiations for abci types; the registry convention
   tags them as dependency code, so they are not counted as first-party functions.
@@ -83,12 +98,11 @@ seed control now falls back to an A row: no B or M row is the only caller of a C
 
 [verify.py](verify.py) checks the table against the binary and the owners table only (not the registry): every row
 is a complete FDE, every B row fits its Location rule, every M row is proved abci in `owners.tsv.gz`, every C row has
-no Location and only counted callers, and the totals equal `summary.json`. Negative controls: dropping the first B or
-M seed that calls a C row (`0x5afa7f0` in the rerun, `0x38c40f0` in the first run) makes a C row fail the caller rule, and moving one C start by 4 bytes is
-rejected. Both hold ([offline.log](offline.log)).
+no Location and only counted callers, and the totals equal `summary.json`. Removing the sole caller `0x41f9720` breaks the C rule.
+Shifting the callee start by four bytes fails the extent check. See [the current replay](refresh.log)
+for these controls and the cross-check against inventory v2 and the owner table.
 
-[checks.py](checks.py) compares with [inventory v2](../RE-009-node115-abci-inventory-v2/README.md) and the owners
-table:
+### Earlier cross-check against inventory v2
 
 - Of the 2,639 inventory v2 rows, 2,250 are A here, 9 B, 27 C, 5 open. 188 (147,157 B) are registered under
   another component, and 133 unregistered rows (203,247 B) are not reached by the rules here: they have no abci
@@ -101,7 +115,7 @@ table:
 
 ## Limits
 
-- A rows follow the registry's component field; the 200 disputed windows above are listed, not re-assigned.
+- A rows follow the registry's component field; the owner table can disagree with the current registry.
 - C rows inherit the uncertainty of their callers. Functions reached only through function pointers that are not in a
   vtable (for example task or closure tables) are not reached.
 - Compared counts come from the committed catalogue, which a central job regenerates; a later catalogue can differ.

@@ -49,10 +49,13 @@ class L1SharedHashByteMatches115(unittest.TestCase):
             elif key == 'prior':
                 row['prior_candidate']['id'] = rows[0]['id'] + '-other'
             elif key == 'pointer':
+                while 'relocations' not in row:
+                    row = row['prior_candidate']
                 row['relocations']['pointer'][1] += 1
             else:
                 rows.remove(row)
-            with self.subTest(key=key), self.assertRaises(AssertionError):
+            # A newer placement may reject tampering during byte replay before the binding assertions.
+            with self.subTest(key=key), self.assertRaises((AssertionError, ValueError)):
                 original_rows(self, ROOT, base, records, dict(registry, windows=rows))
 
 
