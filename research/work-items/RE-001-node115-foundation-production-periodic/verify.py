@@ -221,7 +221,18 @@ def check_controls(ours: bytes, tgt: bytes, relocs: list[dict]) -> tuple[int, in
     return bit_flips, reloc_drops
 
 
+EXPECTED_OFFLINE_EXACT = ['VERIFIED RE-001-node115-foundation-production-periodic: 1 window (0x15d5b00..0x15d5cae, 430 B), raw_equal=356/430, non_rel=346/346, relocs=21/21, cfi_ops=26, lsda_sites=10, bit_controls=2768/2768, reloc_drop_controls=21/21']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+
 def main(argv: list[str] | None = None) -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true", help="rebuild twice and write bodies.bin & records.json")
     ap.add_argument("--rebuild", action="store_true", help="rebuild twice and compare bit-for-bit against bodies.bin")
