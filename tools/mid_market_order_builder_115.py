@@ -456,6 +456,16 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if (two == 0xAE and opsize and not (rep or repne)
+                and window[pos] >> 6 != 3
+                and (window[pos] >> 3) & 7 == 6):
+            # CLWB m8 (66 0F AE /6): write back the cache line holding
+            # the operand, leaving it cached. Contents, registers and
+            # flags are unchanged; unlike PREFETCH a bad address
+            # faults. Without 66, /6 memory is XSAVEOPT and stays
+            # undecodable; mod=3 /6 is MFENCE, handled above.
+            _, rm = modrm()
+            return finish("clwb", rm, w=1)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -1112,6 +1122,8 @@ class Machine:
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
             pass
+        elif op == "clwb":
+            self.get(row.a, 1)  # touch: bad address faults, state intact
         elif op in ("shld", "shrd"):
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
