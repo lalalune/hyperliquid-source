@@ -116,6 +116,10 @@ def extra_decode(image, va):
         rmo = ('mem', base, None, 1, disp, False)
     # 66h without REX.W selects the 16-bit operand size.
     kw = dict(va=va, w=w, size=8 if w else 2 if pre == 0x66 else 4, reg=reg, rm=rmo)
+    if op in (0xf6, 0x0f92, 0x0f95, 0x0f96, 0x0f97) and not rex and rmo[0] == 'reg' and 4 <= rmo[1] <= 7:
+        # Byte TEST/SETcc: without REX, r/m 4-7 is AH/CH/DH/BH, not
+        # SPL/BPL/SIL/DIL, which this subset refuses like the base decoder.
+        raise Reject('legacy high-byte register at 0x%x' % va)
     if op == 0xf6:
         if reg & 7 != 0:
             raise Reject('unsupported f6 form at 0x%x' % va)
