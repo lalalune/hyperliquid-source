@@ -70,6 +70,52 @@ Answers, all static and re-derived by analyze() below:
     payload_drop_x5's pad stores 0 into the state word at
     0x5cfc4da before any unwind can reach it.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import bisect
 import hashlib
 import json
@@ -717,7 +763,7 @@ def lsda_tables(data):
 
 def covering(entries, site):
     for e in entries:
-        if int(e['start'], 16) <= site < int(e['end'], 16):
+        if strict_int(e['start'], 16) <= site < strict_int(e['end'], 16):
             return e
     return None
 
@@ -750,7 +796,7 @@ def body_branches(text):
             continue
         mm = _BRANCH.match(m.group(2).strip())
         if mm:
-            out.append((int(m.group(1), 16), mm.group(1), mm.group(2)))
+            out.append((strict_int(m.group(1), 16), mm.group(1), mm.group(2)))
     return out
 
 
@@ -776,7 +822,7 @@ FAMILIES = {
 
 def _direct_target(operand):
     try:
-        return int(operand.split(' ')[0], 16)
+        return strict_int(operand.split(' ')[0], 16)
     except (ValueError, IndexError):
         return None
 
@@ -806,7 +852,7 @@ def unwind_audit(data, census, lsda):
         # covering the drain call ends (the shared tail)
         drain_entry = covering(glue_entries, p['drain_call'])
         check(drain_entry is not None, f'{fam}: drain call uncovered')
-        pad_end = int(drain_entry['end'], 16)
+        pad_end = strict_int(drain_entry['end'], 16)
         check(p['pad'] <= p['drain_call'] < pad_end,
               f'{fam}: drain call outside its pad')
 
