@@ -459,7 +459,18 @@ def stage_check(root: Path, bodies: bytes, rec_bytes: bytes, delta_windows: list
             tmp.unlink()
 
 
+EXPECTED_CALLERS_EXACT = ['$ python3 callers.py 0x532ee30 0x5429c60 0x5b16d00 (raw .text scan: e8/e9 rel32 whose destination is the start)', "0x532ee30 1 [('e9', '0x542f6ea')]", "0x5429c60 1 [('e8', '0x5379fb2')]", "0x5b16d00 9 [('e8', '0x4db4bbf'), ('e8', '0x4df1e1f'), ('e8', '0x4f30f8f'), ('e8', '0x51bc4cf'), ('e8', '0x594fbef'), ('e8', '0x59886af'), ('e8', '0x59b0bcf'), ('e8', '0x59c203f'), ('e8', '0x5b1847f')]", '$ containing function of each site (owners.tsv.gz start, end, owner, rule)', '0x4db4bbf in 0x4db49d0 0x4db4c0c component:foundation inventory', '0x4df1e1f in 0x4df1d60 0x4df1e51 sysroot:core registered-symbol', '0x4f30f8f in 0x4f30ed0 0x4f30fc1 sysroot:core registered-symbol', '0x51bc4cf in 0x51bc410 0x51bc501 sysroot:core registered-symbol', '0x5379fb2 in 0x5378220 0x537aa59 component:l1-shared own-location', '0x542f6ea in 0x542f600 0x542fe4d component:action-wire registered-component', '0x594fbef in 0x594fb30 0x594fc21 sysroot:core registered-symbol', '0x59886af in 0x5988230 0x59886ec crate:rmp_serde callers-dependency', '0x59b0bcf in 0x59b0890 0x59b0c20 component:foundation inventory', '0x59c203f in 0x59c1cf0 0x59c2092 component:foundation registered-component', '0x5b1847f in 0x5b183c0 0x5b184b1 sysroot:core registered-symbol']
+
+def callers_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_EXACT else 'callers.log'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if callers_exact_mismatch(open(_exact_dir / 'callers.log').read().splitlines()):
+        raise AssertionError('callers.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--double-build", action="store_true")
