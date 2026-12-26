@@ -453,6 +453,15 @@ def decode(read, va):
         if two in (0x68, 0x69, 0x6a, 0x6d, 0x63, 0x6b, 0x67) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x68: "punpckhbw", 0x69: "punpckhwd", 0x6a: "punpckhdq", 0x6d: "punpckhqdq", 0x63: "packsswb", 0x6b: "packssdw", 0x67: "packuswb"}[two], ("x", reg), rm, 16)
+        if two in (0xFC, 0xFE, 0xD4, 0xF8, 0xFB) and opsize and not rep and not repne:
+            # SSE2 packed integer add/subtract PADDB/PADDD/PADDQ
+            # (66 0F FC/FE/D4) and PSUBB/PSUBQ (66 0F F8/FB),
+            # counterparts of handled paddw/psubw/psubd: 66 prefix
+            # required (bare forms are MMX on mm registers).
+            reg, rm = modrm(True)
+            return finish({0xFC: "paddb", 0xFE: "paddd", 0xD4: "paddq",
+                           0xF8: "psubb", 0xFB: "psubq"}[two],
+                          ("x", reg), rm, 16)
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
@@ -1332,6 +1341,21 @@ class Machine:
                 self.xmm[row.a[1]] = sum(
                     lane << (8 * dst_size * index)
                     for index, lane in enumerate(lanes))
+        elif op in ("paddb", "paddd", "paddq", "psubb", "psubq"):
+            # Packed lane add/subtract with wraparound per lane
+            # (byte/dword/qword); carries never cross a lane
+            # boundary and EFLAGS are untouched.
+            size = {"paddb": 1, "paddd": 4, "paddq": 8,
+                    "psubb": 1, "psubq": 8}[op]
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, 8 * size):
+                lv = (left_vec >> at) & MASK[size]
+                rv = (right_vec >> at) & MASK[size]
+                lane = lv - rv if op.startswith("psub") else lv + rv
+                lanes |= (lane & MASK[size]) << at
+            self.xmm[row.a[1]] = lanes
         elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
             # SSE2 punpcklwd (66 0F 61), pcmpeqw (66 0F 75) and
             # signed pcmpgtb/w/d (66 0F 64/65/66), counterparts of
