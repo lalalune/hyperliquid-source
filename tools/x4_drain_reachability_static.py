@@ -748,7 +748,7 @@ def body_branches(text):
         m = _LINE.match(line)
         if not m:
             continue
-        mm = _BRANCH.match(m.group(2).strip())
+        mm = _BRANCH.match(m.group(2).strip(" \t\r\n"))
         if mm:
             out.append((int(m.group(1), 16), mm.group(1), mm.group(2)))
     return out
