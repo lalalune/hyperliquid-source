@@ -86,7 +86,7 @@ def next_token(text, start):
         end += 1
     if end < size and text[end] != ";":
         return AFTER_NESTED, "", None
-    return None, trim(text[start + 1:close]), _byte_offset(text, end)
+    return None, trim(text[start + 1:close]), None if end >= size else _byte_offset(text, end)
 
 
 def parse(text):
