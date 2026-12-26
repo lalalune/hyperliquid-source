@@ -671,7 +671,7 @@ def panic_message(data):
     start, end, _ = OWNERS['scope_panic_stub']
     _, body = read(start, data, end - start)
     targets = []
-    for i in range(len(body) - 7):
+    for i in range(len(body) - 6):
         if (body[i] in (0x48, 0x4c) and body[i + 1] == 0x8d
                 and (body[i + 2] & 0xc7) == 0x05):
             disp = struct.unpack_from('<i', body, i + 3)[0]
@@ -730,7 +730,7 @@ def spawn_census(data):
         f = by_start[start]
         _, body = read(start, data, f['end'] - start)
         stub_calls = []
-        for k in range(len(body) - 5):
+        for k in range(len(body) - 4):
             if body[k] == 0xe8:
                 rel32 = struct.unpack_from('<i', body, k + 1)[0]
                 if start + k + 5 + rel32 == STUB:
@@ -834,7 +834,7 @@ def call_site_census(data):
     by_start, owner = fde_map(data)
     spawn_set = set(EXPECTED_SPAWNS)
     sites = []
-    for i in range(len(text) - 5):
+    for i in range(len(text) - 4):
         if text[i] in (0xe8, 0xe9):
             rel32 = struct.unpack_from('<i', text, i + 1)[0]
             dst = base + i + 5 + rel32
@@ -859,13 +859,13 @@ def indirect_reference_census(data):
     spawn_set = set(EXPECTED_SPAWNS)
     slot_calls = 0
     lea_refs = 0
-    for i in range(len(text) - 7):
+    for i in range(len(text) - 5):
         if text[i] == 0xff and text[i + 1] == 0x15:
             disp = struct.unpack_from('<i', text, i + 2)[0]
             slot = base + i + 6 + disp
             if rel.get(slot) in spawn_set:
                 slot_calls += 1
-        if (text[i] in (0x48, 0x4c) and text[i + 1] == 0x8d
+        if (i + 7 <= len(text) and text[i] in (0x48, 0x4c) and text[i + 1] == 0x8d
                 and (text[i + 2] & 0xc7) == 0x05):
             disp = struct.unpack_from('<i', text, i + 3)[0]
             if base + i + 7 + disp in spawn_set:
@@ -894,12 +894,12 @@ def decrement_census(data):
     base, text = text_section(data)
     direct = []
     slot_sites = []
-    for i in range(len(text) - 6):
+    for i in range(len(text) - 4):
         if text[i] == 0xe8:
             rel32 = struct.unpack_from('<i', text, i + 1)[0]
             if base + i + 5 + rel32 == OWNERS['scope_decrement'][0]:
                 direct.append(base + i)
-        if text[i] == 0xff and text[i + 1] == 0x15:
+        if i + 6 <= len(text) and text[i] == 0xff and text[i + 1] == 0x15:
             disp = struct.unpack_from('<i', text, i + 2)[0]
             if base + i + 6 + disp == SLOTS['scope_decrement']:
                 slot_sites.append(base + i)
@@ -919,7 +919,7 @@ def caller_locations(data):
         start, end, _ = OWNERS[role]
         _, body = read(start, data, end - start)
         found = {}
-        for i in range(len(body) - 7):
+        for i in range(len(body) - 6):
             if (body[i] in (0x48, 0x4c) and body[i + 1] == 0x8d
                     and (body[i + 2] & 0xc7) == 0x05):
                 disp = struct.unpack_from('<i', body, i + 3)[0]
