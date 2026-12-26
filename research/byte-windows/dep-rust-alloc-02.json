@@ -58840,22 +58840,42 @@
       "end": 38574749,
       "target_body_sha256": "e760880da6f8532960de1015729e888d4bd0afaf5deb58040bcbbc1b438fb45a",
       "source": {
-        "path": "research/work-items/RE-001-node115-alt-l1map-rows/bodies.bin",
-        "encoding": "binary",
-        "offset": 17069,
+        "path": "research/work-items/RE-001-i3914-digest-vote-pair-115/placed.bin",
+        "offset": 820,
         "length": 509,
-        "body_sha256": "d048d30485b60d0cb81798d7cee9f7266226be52cf8274cc79e2f2c4b73c2718"
+        "encoding": "binary",
+        "body_sha256": "e760880da6f8532960de1015729e888d4bd0afaf5deb58040bcbbc1b438fb45a"
       },
-      "source_kind": "sysroot-crate rebuild",
+      "source_kind": "Rust 1.95.0 VecDeque search in the digest vote build with memcmp GOT references placed",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
-      "evidence": "research/work-items/RE-001-node115-alt-l1map-rows/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-alt-l1map-rows/records.json",
-        "pointer": [
-          "records",
-          32,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-i3914-digest-vote-pair-115/searches.json",
+      "prior_candidate": {
+        "id": "node115-alt-l1map-rows-24c98a0",
+        "label": "alloc (rustc-1.95.0-sysroot) binary_search_by for a probe row layout [stand-in types; caller not shown to be L1Map] (0x24c98a0)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 38574240,
+        "end": 38574749,
+        "target_body_sha256": "e760880da6f8532960de1015729e888d4bd0afaf5deb58040bcbbc1b438fb45a",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-l1map-rows/bodies.bin",
+          "encoding": "binary",
+          "offset": 17069,
+          "length": 509,
+          "body_sha256": "d048d30485b60d0cb81798d7cee9f7266226be52cf8274cc79e2f2c4b73c2718"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and referenced constants are equal and every operand resolves consistently",
+        "evidence": "research/work-items/RE-001-node115-alt-l1map-rows/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-l1map-rows/records.json",
+          "pointer": [
+            "records",
+            32,
+            "relocations"
+          ]
+        }
       }
     },
     {

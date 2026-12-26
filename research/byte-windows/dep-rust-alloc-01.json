@@ -175958,22 +175958,42 @@
       "end": 38563165,
       "target_body_sha256": "318823ffab1f35bbd50aea5674c8dca50bb97489cb6a25ce9075fcd836feab78",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-map-search/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 5090,
-        "body_sha256": "37d54e63b2cd7ad69b558df352aa8dd4436b286f1d0ad39ff6b2a5b770e6bae5"
+        "path": "research/work-items/RE-001-i3914-digest-vote-pair-115/placed.bin",
+        "offset": 311,
+        "length": 509,
+        "encoding": "binary",
+        "body_sha256": "318823ffab1f35bbd50aea5674c8dca50bb97489cb6a25ce9075fcd836feab78"
       },
-      "source_kind": "sysroot-crate rebuild",
+      "source_kind": "Rust 1.95.0 VecDeque search in the digest vote build with memcmp GOT references placed",
       "dependency": "rust-alloc",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 post-ThinLTO FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-map-search/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-map-search/records.json",
-        "pointer": [
-          "records",
-          14,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-i3914-digest-vote-pair-115/searches.json",
+      "prior_candidate": {
+        "id": "node115-foundation-map-search-24c6b60",
+        "label": "alloc collection VecDeque::binary_search_by emitted for L1 map (0x24c6b60)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 38562656,
+        "end": 38563165,
+        "target_body_sha256": "318823ffab1f35bbd50aea5674c8dca50bb97489cb6a25ce9075fcd836feab78",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-map-search/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 5090,
+          "body_sha256": "37d54e63b2cd7ad69b558df352aa8dd4436b286f1d0ad39ff6b2a5b770e6bae5"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "dependency": "rust-alloc",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 post-ThinLTO FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-map-search/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-map-search/records.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
+        }
       }
     },
     {

@@ -202,6 +202,75 @@ def report(target, body, fields, controls):
                 controls=controls, comparison_mode="extent-mismatch")
 
 
+# (node callee, node call offsets, compiler call offsets)
+SEARCHES = (
+    (0x24C9200, (0x458,), (0x458,)),
+    (0x24C6B60, (0x5D8, 0x114D), (0x5D8, 0x113D)),
+    (0x24C98A0, (0xA7A, 0xE0A), (0xA5A, 0xDEA)),
+    (0x24CBCB0, (0xC36, 0xF96), (0xC46, 0xF86)),
+)
+
+
+def import_slot(target):
+    from elftools.elf.elffile import ELFFile
+    import io
+
+    obj = ELFFile(io.BytesIO(target.data))
+    rel = obj.get_section_by_name(".rela.dyn")
+    syms = obj.get_section(rel["sh_link"])
+    slot, = [r["r_offset"] for r in rel.iter_relocations() if r["r_info_type"] == 6
+             and r["r_addend"] == 0 and syms.get_symbol(r["r_info_sym"]).name == "memcmp"]
+    return slot
+
+
+def place_search(start, definition, slot):
+    body = bytes.fromhex(definition["body"])
+    code = decode(body)
+    fields = definition["fields"]
+    calls = [pc + 2 for pc, i in code.items() if i.mnemonic == "call"]
+    require([f[0] for f in fields] == calls and len(calls) == (0 if start == 0x24C9200 else 5),
+            "search coverage")
+    placed = bytearray(body)
+    for off, kind, add, sym in fields:
+        require((kind, add, sym) == (9, -4, "memcmp") and code[off-2].bytes == b"\xff\x15" + bytes(4),
+                "search relocation")
+        placed[off:off+4] = (slot + add - start - off).to_bytes(4, "little", signed=True)
+    return bytes(placed)
+
+
+def searches(target, body, fields, definitions):
+    slot = import_slot(target)
+    refs = {off: (kind, add, sym) for off, kind, add, sym in fields}
+    calls = decode(body)
+    seen = set()
+    blob, results = bytearray(), []
+    for start, native, compiled in SEARCHES:
+        names = set()
+        for site, pc in zip(native, compiled, strict=True):
+            for base in TWINS:
+                call = target.body(base + site, 5)
+                require(call[0] == 0xe8 and base + site + 5 + int.from_bytes(call[1:], "little", signed=True)
+                        == start, "node search")
+            kind, add, symbol = refs[pc+1]
+            require(calls[pc].bytes == b"\xe8" + bytes(4) and (kind, add) == (4, -4)
+                    and "16binary_search_by" in symbol, "compiler search")
+            names.add(symbol)
+        name, = names
+        require(name not in seen and name in definitions, "search definition")
+        seen.add(name)
+        definition = definitions[name]
+        placed = place_search(start, definition, slot)
+        require(target.fdes[start]["end"] == start + len(placed)
+                and target.body(start, len(placed)) == placed, "placed search")
+        raw = bytes.fromhex(definition["body"])
+        results.append(dict(start=start, node_calls=native, compiler_calls=compiled, symbol=name,
+                            source_offset=len(blob), size=len(placed), unlinked_sha256=sha256(raw).hexdigest(),
+                            placed_sha256=sha256(placed).hexdigest(), equal_before=sum(a == b for a, b in zip(raw, placed))))
+        blob.extend(placed)
+    require(seen == definitions.keys(), "unreferenced search")
+    return dict(slot=slot, records=results, definitions=definitions), bytes(blob)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
@@ -209,7 +278,7 @@ def main():
     args = parser.parse_args()
     if args.rebuild:
         import build
-        (body, fields), (base, _), (array, _) = build.rebuild()
+        (body, fields, definitions), (base, _), (array, _) = build.rebuild()
         controls = dict(unrestricted=signature(base), array=signature(array))
         try:
             signer(decode(array), True)
@@ -219,10 +288,15 @@ def main():
             raise ValueError("array matched signer staging")
     else:
         body = (HERE / "insert.bin").read_bytes()
+        definitions = json.loads((HERE / "searches.json").read_bytes())["definitions"]
         saved = json.loads((HERE / "records.json").read_bytes())
         fields, controls = saved["compiler"]["fields"], saved["controls"]
-    data = report(uc.load_target(), body, fields, controls)
+    target = uc.load_target()
+    data = report(target, body, fields, controls)
+    helpers, placed = searches(target, body, fields, definitions)
     files = {"insert.bin": body, "records.json": (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()}
+    files["searches.json"] = (json.dumps(helpers, indent=2, sort_keys=True) + "\n").encode()
+    files["placed.bin"] = placed
     if args.stdout:
         require(args.rebuild, "rebuild required")
         print(json.dumps({k: b.hex() for k, b in files.items()}))

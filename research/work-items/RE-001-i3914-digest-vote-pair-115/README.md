@@ -62,6 +62,33 @@ memcmp calls. The stack reservations are 0x398 and 0x3a8 respectively.
 Predicate implementations, unwind identity, exact source and full
 call closure remain open. This packet adds no execution claim.
 
+## Search helpers in the same build
+
+Both node functions call the same four VecDeque searches at seven
+sites. The rebuild follows the corresponding seven E8 relocations in
+the tracker to four distinct definitions. Two previously registered
+rust-alloc windows retain five unplaced memcmp references each.
+
+| Node start | Node call offsets | Compiler call offsets | Bytes | Registry change |
+| --- | --- | --- | ---: | --- |
+| 0x24c9200 | 0x458 | 0x458 | 311 | Already equal |
+| 0x24c6b60 | 0x5d8, 0x114d | 0x5d8, 0x113d | 509 | 489 to 509 equal |
+| 0x24c98a0 | 0xa7a, 0xe0a | 0xa5a, 0xdea | 509 | 489 to 509 equal |
+| 0x24cbcb0 | 0xc36, 0xf96 | 0xc46, 0xf86 | 455 | Already placed |
+
+For each helper [searches.json](searches.json) preserves the original
+compiler section and actual relocation fields. The verifier derives
+the unique memcmp GLOB_DAT slot from the ELF dynamic relocation and
+symbol tables. It requires a zero displacement and GOTPCREL addend
+-4 on every indirect call, then computes each displacement from the
+slot and the end of the field. It compares the complete [result](placed.bin)
+with the corresponding FDE only after placement. The two 509-byte
+unlinked bodies have the same respective hashes as their earlier
+registrations. Both previous rows remain under prior_candidate.
+
+This adds 40 equal bytes in existing foundation dependencies. No search
+is counted twice. The two tracker bodies still differ from the node.
+
 ## Build and controls
 
 [build.py](build.py) copies the existing offline harness to temporary

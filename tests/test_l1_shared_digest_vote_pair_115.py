@@ -79,6 +79,50 @@ class VoteInsertPair(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "relocation format|call opcode"):
                 v.check_calls(v.decode(self.body), fields)
 
+    def test_searches(self):
+        doc = json.loads((PACKET / "searches.json").read_bytes())
+        info, placed = v.searches(self.t, self.body, self.fields, doc["definitions"])
+        self.assertEqual(json.loads(json.dumps(info)), doc)
+        self.assertEqual(placed, (PACKET / "placed.bin").read_bytes())
+        self.assertEqual([r["size"] for r in info["records"]], [311, 509, 509, 455])
+        self.assertEqual(info["slot"], 0x64dfb50)
+        for r in info["records"]:
+            start, off, size = r["start"], r["source_offset"], r["size"]
+            self.assertEqual(placed[off:off+size], self.t.body(start, size))
+
+    def test_search_slot_and_coverage(self):
+        doc = json.loads((PACKET / "searches.json").read_bytes())
+        for r in doc["records"][1:]:
+            definition = doc["definitions"][r["symbol"]]
+            wrong = v.place_search(r["start"], definition, doc["slot"] + 8)
+            self.assertNotEqual(wrong, self.t.body(r["start"], r["size"]))
+            for index in range(5):
+                incomplete = copy.deepcopy(definition)
+                incomplete["fields"].pop(index)
+                with self.assertRaisesRegex(ValueError, "search coverage"):
+                    v.place_search(r["start"], incomplete, doc["slot"])
+
+    def test_redirected_search(self):
+        definitions = json.loads((PACKET / "searches.json").read_bytes())["definitions"]
+        wrong = copy.deepcopy(self.fields)
+        for r in wrong:
+            if r[0] in (0x5d9, 0x113e):
+                r[3] = next(x[3] for x in self.fields if x[0] == 0xa5b)
+        with self.assertRaisesRegex(ValueError, "placed search"):
+            v.searches(self.t, self.body, wrong, definitions)
+
+    def test_search_registry(self):
+        import byte_progress
+        windows = byte_progress.load_registry(ROOT)["windows"]
+        for va in (0x24c6b60, 0x24c98a0):
+            item, = [w for w in windows if w["target"] == "node115" and w["start"] == va]
+            prior = item["prior_candidate"]
+            self.assertEqual(item["dependency"], "rust-alloc")
+            self.assertEqual(item["id"], prior["id"])
+            self.assertEqual(item["source"]["body_sha256"], prior["target_body_sha256"])
+            self.assertNotIn("relocations", item)
+            self.assertIn("relocations", prior)
+
     def test_registry(self):
         import byte_progress
         windows = byte_progress.load_registry(ROOT)["windows"]

@@ -20,6 +20,34 @@ def replace(s, before, after):
     return s.replace(before, after)
 
 
+def search_sections(paths, fields):
+    needed = {name for _, _, _, name in fields if "16binary_search_by" in name}
+    searches = {}
+    for path in paths:
+        obj = ELFFile(io.BytesIO(path.read_bytes()))
+        symbols = obj.get_section_by_name(".symtab")
+        for sym in symbols.iter_symbols():
+            if not sym["st_size"] or sym.name not in needed:
+                continue
+            sec = obj.get_section(sym["st_shndx"])
+            body = sec.data()
+            if (sym["st_value"] or sym["st_size"] != len(body) or sym["st_info"]["type"] != "STT_FUNC"
+                    or sym.name in searches):
+                raise ValueError("search symbol")
+            rel = obj.get_section_by_name(".rela" + sec.name)
+            refs = []
+            if rel is not None:
+                if rel["sh_info"] != sym["st_shndx"]:
+                    raise ValueError("search relocation table")
+                for r in rel.iter_relocations():
+                    refs.append([r["r_offset"], r["r_info_type"], r["r_addend"],
+                                 symbols.get_symbol(r["r_info_sym"]).name])
+            searches[sym.name] = dict(body=body.hex(), fields=sorted(refs))
+    if set(searches) != needed or len(needed) != 4:
+        raise ValueError("missing search definitions")
+    return searches
+
+
 def compile_case(iterators=(), array=False):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         cwd = Path(tmp) / "harness"
@@ -70,6 +98,9 @@ def compile_case(iterators=(), array=False):
         if len(trees) != 2:
             raise ValueError("tree iterator specializations")
         result, = functions
+        if iterators and not array:
+            searches = search_sections((out / "release/deps").glob("signature_pair_probe*.o"), result[1])
+            result = (*result, searches)
         return result, sorted(trees)
 
 
