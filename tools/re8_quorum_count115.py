@@ -347,6 +347,13 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xA4, 0xA5, 0xA6, 0xA7, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF):
+        # MOVS/CMPS/STOS/LODS/SCAS (Intel SDM Vol. 2); cc: 1=rep, 2=repne.
+        name = {0xA4: "movs", 0xA5: "movs", 0xA6: "cmps", 0xA7: "cmps",
+                0xAA: "stos", 0xAB: "stos", 0xAC: "lods", 0xAD: "lods",
+                0xAE: "scas", 0xAF: "scas"}[byte]
+        return finish(name, w=1 if not byte & 1 else width,
+                      cc=2 if repne else 1 if rep else 0)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1030,6 +1037,34 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("movs", "cmps", "stos", "lods", "scas"):
+            delta = -width if getattr(self, "df", False) else width
+            if not (row.cc and self.regs[RCX] == 0):
+                while True:
+                    if op == "movs":
+                        self.memory.write(self.regs[RDI], width, self.memory.read(self.regs[RSI], width))
+                        self.regs[RSI] = (self.regs[RSI] + delta) & MASK[8]
+                        self.regs[RDI] = (self.regs[RDI] + delta) & MASK[8]
+                    elif op == "stos":
+                        self.memory.write(self.regs[RDI], width, self.regs[RAX] & MASK[width])
+                        self.regs[RDI] = (self.regs[RDI] + delta) & MASK[8]
+                    elif op == "lods":
+                        self.regs[RAX] = (self.regs[RAX] & ~MASK[width]) | self.memory.read(self.regs[RSI], width)
+                        self.regs[RSI] = (self.regs[RSI] + delta) & MASK[8]
+                    elif op == "scas":
+                        self.add_sub(self.regs[RAX] & MASK[width], self.memory.read(self.regs[RDI], width), 0, width, True)
+                        self.regs[RDI] = (self.regs[RDI] + delta) & MASK[8]
+                    else:
+                        self.add_sub(self.memory.read(self.regs[RSI], width), self.memory.read(self.regs[RDI], width), 0, width, True)
+                        self.regs[RSI] = (self.regs[RSI] + delta) & MASK[8]
+                        self.regs[RDI] = (self.regs[RDI] + delta) & MASK[8]
+                    if not row.cc:
+                        break
+                    self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+                    if self.regs[RCX] == 0:
+                        break
+                    if op in ("scas", "cmps") and ((row.cc == 1 and not self.zf) or (row.cc == 2 and self.zf)):
+                        break
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
