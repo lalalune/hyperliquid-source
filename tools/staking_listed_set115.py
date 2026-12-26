@@ -340,6 +340,102 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x9d:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmadd132ss", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xad:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmadd213ss", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xbd:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmadd231ss", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x9f:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmsub132ss", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xaf:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmsub213ss", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xbf:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmsub231ss", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x9d:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmadd132sd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xad:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmadd213sd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xbd:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmadd231sd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x9f:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmsub132sd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xaf:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmsub213sd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] & 0x80 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xbf:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfnmsub231sd", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1444,6 +1540,59 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfnmadd132ss", "vfnmadd213ss", "vfnmadd231ss", "vfnmsub132ss", "vfnmsub213ss", "vfnmsub231ss", "vfnmadd132sd", "vfnmadd213sd", "vfnmadd231sd", "vfnmsub132sd", "vfnmsub213sd", "vfnmsub231sd"):
+            # FMA3 scalar negated multiply add/subtract
+            # (VEX.128.66.0F38 9D/AD/BD vfnmadd and 9F/AF/BF
+            # vfnmsub, W0 ss, W1 sd): only the low element is
+            # computed and the upper bits are copied from the
+            # destination (verified on hardware); a memory
+            # third operand reads only m32/m64. Form 132
+            # computes -(DEST*SRC3) +/- SRC2, form 213
+            # -(SRC2*DEST) +/- SRC3 and form 231
+            # -(SRC2*SRC3) +/- DEST, SRC2 being the vvvv
+            # register; addend added for vfnmadd, subtracted
+            # for vfnmsub. Evaluated with host double
+            # arithmetic like the other FP ops modelled here.
+            def single(bits):
+                return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+            def bits32(value):
+                try:
+                    return struct.unpack("<I", struct.pack("<f", value))[0]
+                except OverflowError:
+                    return 0xFF800000 if value < 0 else 0x7F800000
+            dest = self.xmm[row.a[1]]
+            src2 = self.xmm[row.cc]
+            form = op[7:10]
+            if op.endswith("ss"):
+                if row.b[0] != "x":
+                    src3bits = self.memory.read(self.address(row.b), 4)
+                else:
+                    src3bits = self.vector(row.b) & MASK[4]
+                d, s2, s3 = single(dest), single(src2), single(src3bits)
+                if form == "132":
+                    prod, add = d * s3, s2
+                elif form == "213":
+                    prod, add = s2 * d, s3
+                else:
+                    prod, add = s2 * s3, d
+                result = -prod + add if op[4:7] == "add" else -prod - add
+                self.xmm[row.a[1]] = (dest & ~MASK[4]) | bits32(result)
+            else:
+                if row.b[0] != "x":
+                    src3bits = self.memory.read(self.address(row.b), 8)
+                else:
+                    src3bits = self.vector(row.b) & MASK[8]
+                d = to_float(dest & MASK[8])
+                s2 = to_float(src2 & MASK[8])
+                s3 = to_float(src3bits)
+                if form == "132":
+                    prod, add = d * s3, s2
+                elif form == "213":
+                    prod, add = s2 * d, s3
+                else:
+                    prod, add = s2 * s3, d
+                result = -prod + add if op[4:7] == "add" else -prod - add
+                self.xmm[row.a[1]] = (dest & ~MASK[8]) | to_bits(result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
