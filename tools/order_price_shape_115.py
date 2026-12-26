@@ -10,6 +10,52 @@ against a separately written specification.
     python3 tools/order_price_shape_115.py --out research/work-items/RE-006-order-price-shape-115
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import bisect
 import hashlib
 import math
@@ -928,7 +974,7 @@ class Machine:
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -950,9 +996,9 @@ class Machine:
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
-            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
-                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
-                     | int(self.of) << 11)
+            value = (strict_int(self.cf) | 1 << 1 | strict_int(self.pf) << 2
+                     | strict_int(self.zf) << 6 | strict_int(self.sf) << 7 | 1 << 9
+                     | strict_int(self.of) << 11)
             if width == 2:
                 self.regs[RSP] -= 2
                 self.memory.write(self.regs[RSP], 2, value)
@@ -1078,7 +1124,7 @@ class Machine:
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1350,7 +1396,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -1612,7 +1658,7 @@ class Machine:
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
@@ -1717,7 +1763,7 @@ def saturate(x):
     if x > 1.844674407370955e19:
         result = M64
     else:
-        result = int(x)
+        result = strict_int(x)
     return result or 1
 
 
@@ -1963,7 +2009,7 @@ def spec(case, flaw=None):
         limit = case.last + (4999 if flaw == "window_4999" else 5000)
         if limit > M64:
             limit = M64
-        out[0x12] = int(case.now >= limit)
+        out[0x12] = strict_int(case.now >= limit)
         return finish(TAG_TIME)
     p = case.p
     log.append(("band",))
@@ -2399,7 +2445,7 @@ def group_random(count, seed):
     for index in range(count):
         row = pick(PRICES[:15])
         c = Case(
-            label="random", user=pick(USERS), blocked=int(next(seq) % 40 == 0), ref_tag=pick((TAG_REF_OK,) * 12 + (0x77, 0x1A3, 0)),
+            label="random", user=pick(USERS), blocked=strict_int(next(seq) % 40 == 0), ref_tag=pick((TAG_REF_OK,) * 12 + (0x77, 0x1A3, 0)),
             asset=pick(ASSETS), markets=pick((1, 2, 3, 3, 3, 3)), second=pick((1, 2, 3, 3, 3, 3)),
             rows=tuple(pick(PRICES[:15]) if next(seq) % 3 else row for _ in range(pick((1, 2, 3, 4)))), flag_a=pick((0, 0, 1, 1, 2)),
             side=pick((0, 0, 1, 1, 2)), flag_b=pick((0, 1)), junk=pick((0, 0, 0, 5, M64 >> 8)), delta=pick(DELTAS), size=pick(SIZES),
@@ -2498,7 +2544,7 @@ def spread(indices, count):
     if len(indices) <= count:
         return list(indices)
     step = len(indices) / count
-    return sorted({indices[int(i * step)] for i in range(count)} | {indices[-1]})
+    return sorted({indices[strict_int(i * step)] for i in range(count)} | {indices[-1]})
 
 
 def run_mutants(image, copy, cases, reach, first_pass=70, second_pass=700):
