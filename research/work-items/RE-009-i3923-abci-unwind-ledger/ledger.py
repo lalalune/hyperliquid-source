@@ -253,6 +253,48 @@ def wave_frames(target):
         yield va, check_wave(target, row, original, blob), f"waves.json#{i}"
 
 
+READER_INPUTS = {
+    "RE-006-i3911-transport-dec24-slow-engine-constructor": ("records.json", "rebuilt.hex"),
+    "RE-009-node115-abci-hst-visit-seq-variant": ("records.json", "bodies.bin"),
+    "RE-002-node115-elf-root-lists": ("records.json", "models"),
+    "RE-002-node115-state-sequence-writers": ("census.json", "bodies.bin"),
+    "RE-002-node115-state-sequence-writers-b": ("census.json", "bodies.bin"),
+}
+
+
+def reader_source(folder, va):
+    filename, store = READER_INPUTS[folder.name]
+    doc = bp.loads_evidence((folder / filename).read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "reader source")
+    original, = [r for r in doc["records"] if r["start"] == va]
+    if store == "models":
+        model = doc["models"][original["model"]]
+        code = bytes.fromhex(model["body"])
+        return dict(original, source_body_sha256=hashlib.sha256(code).hexdigest(),
+                    source_offset=0, target_body_sha256=original["sha256"],
+                    relocations=[dict(r, width=4) for r in model["fields"]]), code
+    if store == "rebuilt.hex":
+        return original, bytes.fromhex((folder / store).read_text())
+    if filename == "records.json":
+        original = dict(original, relocations=[
+            dict(offset=r["offset"], width=4, kind=r["type"], addend=r["addend"])
+            for r in original["relocations"]])
+    return original, (folder / store).read_bytes()
+
+
+def reader_frames(target):
+    doc = bp.loads_evidence((HERE / "readers.json").read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "reader target")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va, name = row["start"], row["packet"]
+        require(name in READER_INPUTS and va not in seen, "reader provenance")
+        seen.add(va)
+        source, blob = reader_source(ITEMS / name, va)
+        verdict = check_slice(target, row, source, blob, source["end"] - va)
+        yield va, verdict, f"readers.json#{i}"
+
+
 def boundary_frames(target):
     doc = bp.loads_evidence((HERE / "boundaries.json").read_bytes())
     require(doc["target_sha256"] == uc.SHA256, "boundary target")
@@ -397,7 +439,7 @@ def reconcile(target, windows, sources):
         check_placed(target, row)
         choices[row["start"]] = [("equal", f"{HST}#{i}/unwind")]
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
-                                 *boundary_frames(target)):
+                                 *boundary_frames(target), *reader_frames(target)):
         choices.setdefault(va, []).append((verdict, pointer))
     seen = set()
     for row in sources:

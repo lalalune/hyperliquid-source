@@ -242,3 +242,29 @@ class AbciUnwindLedger(unittest.TestCase):
                 with self.subTest(start=hex(r["start"]), field=field):
                     changed = dict(r["compiled"], **{field: value})
                     self.assertEqual(ledger.writer_result(changed, want), "different")
+
+    def test_sequence_frame_verdicts(self):
+        starts = {0x5649680, 0x483EA30, 0x483F2A0, 0x2200060, 0x2263480, 0x417A2C0, 0x2221CF0, 0x52971D0}
+        expected = {va: "equal" for va in starts}
+        expected[0x3D68D40] = "padding"
+        results = {va: status for va, status, _ in ledger.reader_frames(self.target)}
+        self.assertEqual(results, expected)
+        self.assertEqual(len(self.target.frame(0x5649680)["lsda"]), 157)
+        self.assertEqual(len(self.target.frame(0x417A2C0)["lsda"]), 153)
+        recorded = {int(row["start"], 16): row["result"] for row in self.rows}
+        self.assertEqual({va: recorded[va] for va in expected}, expected)
+
+    def test_sequence_sources_and_exception_tables(self):
+        rows = json.loads((PACKET / "readers.json").read_bytes())["records"]
+        self.assertEqual(len(rows), 9)
+        for row in rows:
+            va = row["start"]
+            original, blob = ledger.reader_source(ledger.ITEMS / row["packet"], va)
+            bad = bytearray(blob)
+            bad[original["source_offset"]] ^= 1
+            with self.subTest(va=hex(va)), self.assertRaisesRegex(ValueError, "compiler body"):
+                ledger.check_slice(self.target, row, original, bad, row["end"] - va)
+            original_frame = row["compiled"]
+            self.assertIsNotNone(original_frame["lsda"])
+            changed = dict(original_frame, lsda=None, sites=None)
+            self.assertEqual(ledger.writer_result(changed, self.target.frame(va)), "different")

@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,308 | 113,640 | 29,186 |
-| Padding difference | 32 | 2,676 | 1,112 |
-| Open | 52 | 4,036 | 2,499 |
+| Equal | 2,316 | 114,312 | 29,983 |
+| Padding difference | 33 | 2,760 | 1,133 |
+| Open | 43 | 3,280 | 1,681 |
 
-The remaining 84 rows are selected by `--remaining`. A matching
+The remaining 76 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -68,6 +68,32 @@ Every selected extent must match a target FDE and the registered body digest.
 8. [boundaries.py](boundaries.py) compares nine objects at the root,
    history and execution boundaries. Eight are exact. The publication
    helper at `0x5942b40` differs in frame padding only.
+
+9. [readers.py](readers.py) compares five state writers, two sequence
+   readers, one constructor and a list visitor. The list visitor is
+   padding-only. The other eight agree exactly.
+
+### Sequence builds and the slow constructor
+
+The [slow constructor](../RE-006-i3911-transport-dec24-slow-engine-constructor/README.md)
+at `0x5649680` matches a 1,899-byte object function and a 157-byte
+exception table. The two [tracker readers](../RE-009-node115-abci-hst-visit-seq-variant/README.md)
+at `0x483ea30` and `0x483f2a0` share a body. Each target is checked
+separately. All matching compiler functions in a build must agree on
+the frame. This does not identify a unique generic type.
+
+The [first writer harness](../RE-002-node115-state-sequence-writers/README.md)
+uses exchange mode and six codegen units. The [second](../RE-002-node115-state-sequence-writers-b/README.md)
+uses its original patch in trade mode with six and four units. Temporary
+copies use the vendored anyhow 1.0.86 and rmp-serde 1.3.0 sources and
+the original inline setting for the length-less buffer constructor.
+The three profiles cover `0x2200060`, `0x2263480`, `0x417a2c0`,
+`0x2221cf0` and `0x52971d0`.
+
+The [list visitor](../RE-002-node115-elf-root-lists/README.md) at
+`0x3d68d40` matches the 408-byte body in the large payload build.
+The difference consists of four frame padding bytes. The ledger does
+not count this as exact.
 
 ### Root, history and execution helpers
 
@@ -201,14 +227,15 @@ python3 -B "$p/rebuild.py"
 python3 -B "$p/writers.py"
 python3 -B "$p/waves.py"
 python3 -B "$p/boundaries.py"
+python3 -B "$p/readers.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
-The first four commands compare rebuilt objects with frames.json,
-writers.json, waves.json and boundaries.json. The fifth compares the live registry and evidence with the committed table.
+The first five commands compare rebuilt objects with frames.json,
+writers.json, waves.json, boundaries.json and readers.json. The sixth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
-For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py and boundaries.py to refresh the corresponding records, then
+For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py and readers.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new
 evidence and regenerate the manifest.
