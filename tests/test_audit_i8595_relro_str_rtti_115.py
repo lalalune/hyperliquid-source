@@ -28,7 +28,7 @@ class TestAuditI8595RelroStrRtti115(unittest.TestCase):
             for line in manifest.read_text(encoding='utf-8').splitlines()
             if line.strip()
         ]
-        self.assertGreaterEqual(len(rows), 4)
+        self.assertEqual({name for _, name in rows}, {'README.md', 'offline.log', 'records.json', 'relro_rtti_audit.py'})
         for want, name in rows:
             target = PACKET_DIR / name
             self.assertTrue(target.is_file(), f'missing {name}')
