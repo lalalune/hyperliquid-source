@@ -305,7 +305,7 @@ def generate(data, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     fdes = _fde_index(data)
     retained = set(_all_ranges(records))
     lines = []
@@ -316,13 +316,13 @@ def generate(data, out_dir):
     if len(lines) != len(retained):
         raise AssertionError(
             f'frames cover {len(lines)} of {len(retained)} FDEs')
-    (out_dir / 'frames.txt').write_text('\n'.join(lines) + '\n')
+    (out_dir / 'frames.txt').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
     for name, body in records['bodies'].items():
         if not body['exported']:
             continue
         start, end = int(body['start'], 16), int(body['end'], 16)
         fname = f'{name}_full_body_{start:x}_{end:x}_objdump.txt'
-        (out_dir / fname).write_text(_body_export(data, start, end))
+        (out_dir / fname).write_text(_body_export(data, start, end), encoding="utf-8", newline="\n")
     return records
 
 
