@@ -205,7 +205,10 @@ def direct_callers(data, target):
     _exact_int(target, 'target')
     if not 0 <= target < (1 << 64):
         raise ValueError('target outside u64 address space')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    secs = [s for s in sections(data) if s['name'] == '.text']
+    if len(secs) != 1:
+        raise ValueError('expected exactly one .text section')
+    sec = secs[0]
     code, base = data[sec['offset']:sec['offset'] + sec['size']], sec['address']
     out = []
     for m in re.finditer(rb'\xe8', code):
