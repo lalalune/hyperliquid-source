@@ -99,7 +99,18 @@ def shard(c):
     return dict(schema_version=1, windows=out)
 
 
+EXPECTED_OFFLINE_EXACT = ['$ python3 verify.py --build', 'two builds equal', '0x2826870 426 B raw equal 386 callees 0x23001a0:differs 0x23001a0:differs 0x277a460:equal 0x63f0a50:external', '0x3d63250 426 B raw equal 388 callees 0x3d85960:differs 0x3d85960:differs 0x3d55930:equal 0x63f0a50:external', '0x59d5460 426 B raw equal 395 callees 0x5b11010:differs 0x5b11010:differs 0x594ceb0:equal 0x63f0a50:external', 'windows 3 bytes 1278 raw equal 1169', '$ python3 verify.py ', '0x2826870 426 B raw equal 386 callees 0x23001a0:differs 0x23001a0:differs 0x277a460:equal 0x63f0a50:external', '0x3d63250 426 B raw equal 388 callees 0x3d85960:differs 0x3d85960:differs 0x3d55930:equal 0x63f0a50:external', '0x59d5460 426 B raw equal 395 callees 0x5b11010:differs 0x5b11010:differs 0x594ceb0:equal 0x63f0a50:external', 'windows 3 bytes 1278 raw equal 1169']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument('--build', action='store_true')
     ap.add_argument('--write', action='store_true')
