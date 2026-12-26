@@ -187,7 +187,7 @@ def build(binary,rustc,output):
     freeze=json.loads((PACKET/'FREEZE.json').read_text())
     need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],
          'frozen expectations differ before compiler')
-    version=subprocess.check_output([str(rustc),'-Vv'],text=True)
+    version=subprocess.check_output([str(rustc),'-Vv'],text=True, encoding="utf-8")
     need(version.startswith('rustc 1.94.1 ('),'pinned rustc1.94.1 required')
     source=(COMPONENT/'lib.rs').read_text()
     mutations=[('worker-sentinel','selector == ALL','selector == SPECIAL'),
@@ -203,7 +203,7 @@ def build(binary,rustc,output):
     commands=[]
     def run(argv,**kwargs):
         argv=list(map(str,argv));commands.append(argv)
-        return subprocess.run(argv,text=True,capture_output=True,**kwargs)
+        return subprocess.run(argv,text=True,capture_output=True,encoding="utf-8", **kwargs)
     def library(source,folder,opt):
         folder.mkdir()
         lib=folder/'libnode115_snapshot_selectors.rlib'
