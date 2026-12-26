@@ -194,6 +194,10 @@ def unique_sections(data):
     for sec in secs:
         if sec['name'] in seen:
             raise ValueError('Duplicate section: ' + sec['name'])
+        if sec['name'] in ('.text', '.rodata') and sec['type'] != 1:
+            raise ValueError(
+                f"section {sec['name']} has wrong type "
+                f"{sec['type']}, want 1 (SHT_PROGBITS)")
         seen[sec['name']] = sec
     return seen
 
