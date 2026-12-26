@@ -19,6 +19,18 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_EXACT = ['O3 38 None', 'placement 50 [17, 18, 19, 20, 21, 22, 23, 27, 28, 29, 30, 31, 32]', "0x22cffa0 0x22d011a ['rdi, qword ptr [r14]', 'rsi, qword ptr [r14 + 8]']", "0x22d02d0 0x22d0c81 ['rsi, qword ptr [rax + 8]', 'rdi, r12']", "0x22d0ca0 0x22d16db ['rsi, qword ptr [rax + 8]', 'rdi, r15']", "0x22d16f0 0x22d20a1 ['rsi, qword ptr [rax + 8]', 'rdi, r12']", "0x22d20c0 0x22d2a71 ['rsi, qword ptr [rax + 8]', 'rdi, r12']", "0x22d2a90 0x22d3484 ['rsi, qword ptr [rax + 8]', 'rdi, r15']", "0x22d34a0 0x22d3e51 ['rsi, qword ptr [rax + 8]', 'rdi, r12']", "0x22d3e70 0x22d4821 ['rsi, qword ptr [rax + 8]', 'rdi, r12']", "0x22d4840 0x22d51f1 ['rsi, qword ptr [rax + 8]', 'rdi, r12']", "0x22d5210 0x22d5bc1 ['rsi, qword ptr [rax + 8]', 'rdi, r12']", "0x22d5be0 0x22d664a ['rsi, qword ptr [rax + 8]', 'rdi, r15']", "0x22d6660 0x22d7011 ['rsi, qword ptr [rax + 8]', 'rdi, r12']", "0x22d7030 0x22d7a55 ['rsi, qword ptr [r14 + 8]', 'rdi, r12']", "0x22d7a70 0x22d84c1 ['rdi, qword ptr [rax]', 'rsi, qword ptr [rax + 8]']", "0x22d84e0 0x22d8e91 ['rsi, qword ptr [rax + 8]', 'rdi, r12']", "0x22fd5f0 0x22fd6b3 ['rdi, qword ptr [rbx + 0x38]', 'rsi, qword ptr [rbx + 0x40]']", "0x22fe3b0 0x22fe459 ['rdi, qword ptr [rbx + 0x3c0]', 'rsi, qword ptr [rbx + 0x3c8]']", "0x2300870 0x2300964 ['rdi, qword ptr [rbx + 0x230]', 'rsi, qword ptr [rbx + 0x238]']", "0x23026a0 0x2302794 ['rdi, qword ptr [rbx + 0x240]', 'rsi, qword ptr [rbx + 0x248]']", "0x2303530 0x23035f7 ['rdi, qword ptr [rbx + 0x38]', 'rsi, qword ptr [rbx + 0x40]']", "0x2304740 0x2304807 ['rdi, qword ptr [rbx + 0x38]', 'rsi, qword ptr [rbx + 0x40]']", "0x23151c0 0x231528f ['rdi, qword ptr [rbx + 0x38]', 'rsi, qword ptr [rbx + 0x40]']", 'registered 1 50 46 46']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-guarded-release.json")
 index = Path("research/byte-windows.json")
