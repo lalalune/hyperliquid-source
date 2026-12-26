@@ -939,11 +939,21 @@ class Machine:
             if not f["p66"]:
                 fail(f"unsupported 0f6e form at {va:#x}")
             self.xmm[f["reg"]] = self.get(f["rm"], 64 if f["rex"] & 8 else 32, f, va)
-        elif op == 0x0faf:  # imul r, r/m: low half only; its flags are not modelled
+        elif op == 0x0faf:  # imul r, r/m: low half; CF/OF report signed overflow
             if f["p66"] or f["rep"]:
                 fail(f"unsupported 0faf form at {va:#x}")
-            self.set_reg(f["reg"], size, self.reg(f["reg"], size, f) * self.get(f["rm"], size, f, va), f)
-            self.of = self.cf = None
+            mask = (1 << size) - 1
+            a = self.reg(f["reg"], size, f)
+            b = self.get(f["rm"], size, f, va)
+            a = a - (1 << size) if a >> (size - 1) else a
+            b = b - (1 << size) if b >> (size - 1) else b
+            prod = a * b
+            res = prod & mask
+            self.set_reg(f["reg"], size, res, f)
+            # CF/OF are set when the product does not fit the truncated
+            # sign-extended result (SF/ZF/PF are undefined for imul),
+            # matching the imm form (0x69/0x6b) above.
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op == 0x0f6c:  # punpcklqdq
             if not f["p66"] or f["rm"][0] != "r":
                 fail(f"unsupported 0f6c form at {va:#x}")
