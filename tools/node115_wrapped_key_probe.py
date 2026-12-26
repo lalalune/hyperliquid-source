@@ -503,7 +503,7 @@ def render_walk(record):
     for title, rows in [('bound function', record['instructions']), ('caller context (no behavioral bind)', record['caller_context']['instructions'])]:
         lines.append('\n' + title)
         for row in rows:
-            lines.append((f"{row['va']:08x}  {row['bytes']:<30} {row['op']} " + ', '.join(map(str, row['args']))).rstrip())
+            lines.append((f"{row['va']:08x}  {row['bytes']:<30} {row['op']} " + ', '.join(map(str, row['args']))).rstrip(" \t\r\n"))
     return '\n'.join(lines) + '\n'
 
 
