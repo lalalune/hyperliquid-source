@@ -224,7 +224,7 @@ def decode(code, va):
     elif op in (0xc3, 0x90, 0x98, 0x99, 0x0f0b, 0xcc):
         pass
     elif op in (0x11, 0x13, 0x38, 0x88, 0x8a, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
-                0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
+                0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd0, 0xd1, 0xd2, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
@@ -673,10 +673,10 @@ class Machine:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
             self.put(f["rm"], size, f["imm"] & ((1 << size) - 1), f, va)
-        elif op in (0xc1, 0xd1, 0xc0):
-            if op == 0xc0:
+        elif op in (0xc1, 0xd1, 0xc0, 0xd0):
+            if op in (0xc0, 0xd0):
                 size = 8
-            count = (f["imm"] if op != 0xd1 else 1) & (63 if size == 64 else 31)
+            count = (f["imm"] if op in (0xc0, 0xc1) else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
             if kind == 0:  # rol: CF is the last bit rotated; OF defined for count 1
                 rot = count % size
@@ -900,7 +900,9 @@ class Machine:
         elif op == 0x28:
             a, b = self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f)
             self.put(f["rm"], 8, self.flags_sub(a, b, 8), f, va)
-        elif op == 0xd3:
+        elif op in (0xd2, 0xd3):
+            if op == 0xd2:
+                size = 8
             count = self.regs[1] & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
             if kind == 4:
@@ -910,7 +912,7 @@ class Machine:
             elif kind == 7:
                 res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
             else:
-                fail(f"unsupported d3 form at {va:#x}")
+                fail(f"unsupported d2/d3 form at {va:#x}")
             if count:
                 self.flags_logic(res, size)
                 if kind == 4:
