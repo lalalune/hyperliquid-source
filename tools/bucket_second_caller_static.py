@@ -302,7 +302,7 @@ def disasm_rows(data, start, end):
     for line in text.splitlines():
         m = pat.match(line)
         if m:
-            rows.append((int(m.group(1), 16), m.group(3).strip()))
+            rows.append((int(m.group(1), 16), m.group(3).strip(" \t\r\n")))
     return rows
 
 
@@ -316,7 +316,7 @@ def store_census(data, start, end, bases=None):
     """
     found = []
     for va, ins in disasm_rows(data, start, end):
-        text = ins.split('#')[0].strip()
+        text = ins.split('#')[0].strip(" \t\r\n")
         if not text:
             continue
         parts = text.split(None, 1)
@@ -329,7 +329,7 @@ def store_census(data, start, end, bases=None):
             rest = parts[1] if len(parts) > 1 else ''
         if mnem not in STORE_MNEMS or not rest:
             continue
-        operands = [o.strip() for o in rest.split(',')]
+        operands = [o.strip(" \t\r\n") for o in rest.split(',')]
         dst = operands[-1]
         if '(' not in dst and not dst.startswith('%fs:'):
             continue
