@@ -106,6 +106,17 @@ def check_arm_classes(rows):
     return calls, zero, other
 
 
+def find_indirect_call(head, target, relocs):
+    """First FF 15 slot call in an arm head whose slot is relocated."""
+    for pos in range(len(head) - 5):
+        if head[pos:pos+2] == b'\xff\x15':
+            disp = struct.unpack_from('<i', head, pos+2)[0]
+            slot = target + pos + 6 + disp
+            if slot in relocs:
+                return (target + pos, slot, relocs[slot])
+    return None
+
+
 def generate(path, out):
     data, read, relocs = load(path)
     prologue = read(START, 0x48)
@@ -122,14 +133,7 @@ def generate(path, out):
             raise ValueError(f'table target {target:#x} escapes recorded FDE extent')
         targets.append(target)
         head = read(target, 64)
-        call = None
-        for pos in range(len(head)-6):
-            if head[pos:pos+2] == b'\xff\x15':
-                disp = struct.unpack_from('<i', head, pos+2)[0]
-                slot = target + pos + 6 + disp
-                if slot in relocs:
-                    call = (target + pos, slot, relocs[slot])
-                    break
+        call = find_indirect_call(head, target, relocs)
         if call:
             site, slot, method = call
             kind = 'indirect-call'
