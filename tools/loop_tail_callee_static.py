@@ -500,6 +500,8 @@ def call_census(data, target):
     calls, jmps = [], []
     for m in re.finditer(rb'[\xe8\xe9]', buf):
         i = m.start()
+        if i + 5 > len(buf):
+            continue
         disp = int.from_bytes(buf[i + 1:i + 5], 'little',
                               signed=True)
         if va0 + i + 5 + disp == target:
@@ -530,7 +532,7 @@ def lea_census(data):
         last_end = -1
         for m in re.finditer(pattern, buf):
             i = m.start()
-            if i < last_end:
+            if i < last_end or i + length > len(buf):
                 continue
             last_end = i + length
             if rex:
