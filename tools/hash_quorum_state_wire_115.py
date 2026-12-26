@@ -469,7 +469,10 @@ class Machine:
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'shl':
-                a, n = self.get(ins.rm, 1), ins.imm & 31
+                # 64-bit mode masks the shift count to 6 bits, so
+                # counts 32..63 shift the byte out entirely; masking
+                # to 5 bits would alias them to 0..31.
+                a, n = self.get(ins.rm, 1), ins.imm & 63
                 r = (a << n) & 0xff
                 if n:
                     # CF is the last bit shifted out (0 once the count
