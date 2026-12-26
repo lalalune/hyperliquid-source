@@ -273,6 +273,26 @@ class Machine(cpu.Machine):
         of = bool(value >> (bits - 1)) != bool(res >> (bits - 1)) if count == 1 else None
         self.flags = [carry, res == 0, bool(res >> (bits - 1)), of, bin(res & 0xFF).count('1') % 2 == 0]  # sal/shld/shrd define PF
 
+    def sse(self, insn, two, here):
+        # MOVMSKPS is the bare 0F 50 form; 66 0F 50 is MOVMSKPD and
+        # F2/F3 forms do not exist, so prefixed forms must fail closed
+        # instead of silently extracting the wrong sign bits.
+        if insn.wide16 or insn.rep:
+            fail(f"prefixed form {two:#x} at {here:#x} is not modelled")
+        data = self.image.data
+        modrm = data[insn.modrm]
+        if modrm >> 6 != 3:
+            fail(f"movmskps memory operand at {here:#x}")
+        reg = ((modrm >> 3) & 7) | ((insn.rex & 4) << 1)
+        src = self.xmm[(modrm & 7) | ((insn.rex & 1) << 3)]
+        if src is None:
+            fail(f"sse op {two:#x} on an unknown register at {here:#x}")
+        self.seen.add(here)
+        self.pc = here + insn.size
+        # movmskps r32/r64, xmm: sign bits of the four packed singles
+        self.put(reg, 64 if insn.rex & 8 else 32,
+                 sum(1 << i for i in range(4) if src[4 * i + 3] & 0x80))
+
     def step(self):
         insn = self.image.fetch(self.pc)
         key, data, here = insn.key, self.image.data, self.pc
@@ -302,6 +322,9 @@ class Machine(cpu.Machine):
             if target is None:
                 fail(f"call through an unknown register at {here:#x}")
             self.call(target, here)
+            return
+        if isinstance(key, tuple) and key[0] == 0x0f and len(key) == 2 and key[1] == 0x50:
+            self.sse(insn, key[1], here)
             return
         super().step()
 
