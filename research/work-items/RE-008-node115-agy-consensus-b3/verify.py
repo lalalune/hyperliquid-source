@@ -63,7 +63,7 @@ def load_target_image() -> uc.Image:
 
 def section_for_va(target: uc.Image, va: int) -> str:
     for name, s in target.secs.items():
-        addr = s.get("addr", 0)
+        addr = s.get("address", 0)
         size = s.get("size", 0)
         if addr and addr <= va < addr + size:
             return name
@@ -168,6 +168,7 @@ def audit_placement(rebuilt: bytes, placed: bytes, native: bytes, start_va: int,
         eff = start_va + at - r["addend"] + disp
         tva = r["target_va"]
         require(eff == tva, f"effective VA mismatch at {at}: {hex(eff)} != {hex(tva)}")
+        require(r.get("section") == section_for_va(target, eff), f"section mismatch at {at}: {r.get('section')!r} != {section_for_va(target, eff)!r}")
         if "got_destination" in r:
             require(target.slots.get(eff) == r["got_destination"], f"GOT destination mismatch at {hex(eff)}")
     for i in range(len(native)):
