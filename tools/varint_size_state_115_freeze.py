@@ -24,7 +24,7 @@ controls=[]
 for name,va,new,args in [('u64-threshold',0x29360e4,252,(0,251,0,0)),('inline-u32-precommit',0x582210d,2,(1,251,cpu.U64-1,0)),('indirect-u32-threshold',0x5822169,252,(2,251,0,0)),('u64-overflow',0x58228e4,0xf8,(3,1<<32,cpu.U64-8,0)),('u64-sibling-precommit',0x5822bcf+3,0xfe,(4,251,cpu.U64-2,0))]:
  private=bytearray(blob);off=image.file_offset(va);old=private[off];private[off]=new;original,_=evaluate(image,*args);changed,_=evaluate(cpu.Image(bytes(private)),*args);assert changed!=original,(name,original,changed)
  controls.append({'name':name,'va':hex(va),'old':old,'new':new,'inputs':args,'before':original,'after':changed})
-rawin=''.join(inputs).encode();rawout=''.join(outputs).encode();out=Path(sys.argv[1]);out.mkdir()
+rawin=''.join(inputs).encode();rawout=''.join(outputs).encode();out=Path(sys.argv[1]);out.mkdir(parents=True)
 freeze={'base':'8fd8db680ec4bfef40996e5616bce3d5156d0b86','target_sha256':SHA,'rows':len(inputs),'rows_per_owner':parts,'distinct_logical_width_value_count':len(logical),'input_sha256':hashlib.sha256(rawin).hexdigest(),'expected_sha256':hashlib.sha256(rawout).hexdigest(),'visited_instructions':len(seen),'new115_source_exists':(ROOT/'src/node115-varint-size-state/lib.rs').exists(),'retired_mit_counter_logic_preexisted':True,'captured_process_executed':False,'helper_calls':0,'out_tags_and_return_registers':'qualified natively; not asserted as Rust ABI'}
 (out/'inputs.tsv').write_bytes(rawin);(out/'expected.tsv').write_bytes(rawout)
 for name,obj in [('FREEZE.json',freeze),('owners.json',owners),('native-controls.json',controls)]: (out/name).write_text(json.dumps(obj,indent=2)+'\n')
