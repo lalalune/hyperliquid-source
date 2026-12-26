@@ -545,6 +545,14 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two in (0xE0, 0xE3, 0xE4) and opsize and not rep and not repne:
+            # SSE2 PAVGB/PAVGW/PMULHUW (66 0F E0/E3/E4): unsigned
+            # packed average with rounding and unsigned word
+            # multiply-high. The no-66 forms are MMX and stay
+            # undecodable, as do the F2/F3-prefixed forms.
+            reg, rm = modrm(True)
+            return finish({0xE0: "pavgb", 0xE3: "pavgw",
+                           0xE4: "pmulhuw"}[two], ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
@@ -1663,6 +1671,15 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("pavgb", "pavgw", "pmulhuw"):
+            size = 1 if op == "pavgb" else 2
+            left, right, lanes = self.xmm[row.a[1]], self.vector(row.b), 0
+            for shift in range(0, 128, 8 * size):
+                lv = (left >> shift) & MASK[size]
+                rv = (right >> shift) & MASK[size]
+                lane = (lv * rv) >> 16 if op == "pmulhuw" else (lv + rv + 1) >> 1
+                lanes |= lane << shift
+            self.xmm[row.a[1]] = lanes
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
