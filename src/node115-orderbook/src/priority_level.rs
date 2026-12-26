@@ -315,9 +315,17 @@ impl PriorityLevelQueue {
         diffs: &mut Vec<LevelDiffEvent>,
         sink: &mut impl OverflowSink,
     ) -> Result<bool, SlabError> {
-        let Some(rec) = slab.get_mut(slot) else {
+        if slab.get(slot).is_none() {
             return Ok(false);
-        };
+        }
+        // The slot must be linked into this level: modifying through a
+        // different level would rewrite this level's (and the book's)
+        // totals for an order it never held and emit a size diff for
+        // the wrong queue. Reject before mutating anything.
+        if !slab.level_slots(&self.level).contains(&slot) {
+            return Err(SlabError::MissingNeighbour(slot));
+        }
+        let rec = slab.get_mut(slot).expect("validated occupied slot");
         Ok(rec.modify_sz(
             new_sz,
             asset,
