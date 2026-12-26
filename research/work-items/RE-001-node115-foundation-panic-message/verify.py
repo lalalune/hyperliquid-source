@@ -377,7 +377,18 @@ def target():
     return t, dict((f['start'], f['end']) for f in eh_frame_records(t.data)[1])
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['16 units, two builds: 1441 named functions identical', '0x1561f10..0x1562120 528 B base/src/lu.rs thread panic payload to String (&str, String, else Debug): 452/452 non-relocation bytes equal, 19 relocations bound (4 by identified callee)', '    +42 constant 16 B equal', '    +77 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error', '    +104 constant 16 B equal', '    +141 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]', '    +168 slot import memcpy', '    +202 data 0x14cb200, first 16 bytes equal', "    +214 fmt template '{}'", '    +226 slot 0x141e3a0 body equal to _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner', '    +265 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]', '    +292 slot import memcpy', '    +369 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc]', '    +401 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error', '    +460 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc]', '    +468 import _Unwind_Resume', '    +486 0x156ad40 body equal to _ZN4core3ptr69drop_in_place$LT$base..panic_message..$u7b$$u7b$closure$u7d$$u7d$$GT$', '    +494 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup', '    +510 0x156ad40 body equal to _ZN4core3ptr91drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$GT$', '    +518 import _Unwind_Resume', '    +524 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup', 'PASS 1 windows, 528 B; 0 rejected', 'running 2 tests', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     args = sys.argv[1:]
     given = dict(x.split('=', 1) for x in args[args.index('--exe') + 1].split(',')) if '--exe' in args else {}
     t, ends = target()
