@@ -59,6 +59,19 @@ def fail(msg):
     sys.exit(1)
 
 
+def frames_mismatch(saved, fresh_text, expected=80):
+    """First saved frames.txt row that is not a whole line of the fresh
+    dump, else None. Substring matching let truncated rows pass, and
+    nothing pinned the row count, so deleted rows passed too."""
+    if len(saved) != expected:
+        return "frames.txt holds %d rows, expected %d" % (len(saved), expected)
+    fresh = {line.strip() for line in fresh_text.splitlines()}
+    for row in saved:
+        if row.strip() not in fresh:
+            return row
+    return None
+
+
 def main():
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
@@ -111,9 +124,9 @@ def main():
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     saved = [ln for ln in open(os.path.join(HERE, "frames.txt")).read().splitlines() if ln]
-    for row in saved:
-        if row not in frames:
-            fail("frames row missing from fresh objdump: %s" % row)
+    bad = frames_mismatch(saved, frames)
+    if bad is not None:
+        fail("frames row missing from fresh objdump: %s" % bad)
     # Census reproduces records.json
     census = subprocess.run(
         [sys.executable, os.path.join(HERE, "census.py"), BIN],
