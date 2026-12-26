@@ -8,6 +8,13 @@ x86-64 interpreter. It never launches the captured ELF as a process.
 """
 from __future__ import annotations
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import json
 from pathlib import Path
@@ -120,7 +127,7 @@ def _exact_vault(row: dict):
     require(type(address) is str and len(address) == 40
             and all(c in "0123456789abcdefABCDEF" for c in address),
             f"{row.get('name')}: vault address must be 40 hex chars")
-    return bytes.fromhex(address)
+    return strict_fromhex(address)
 
 
 def encode_input(row: dict) -> tuple[bytes, bytes]:
@@ -196,7 +203,7 @@ def run_case(rig: emu.Rig, row: dict) -> dict:
     require(memory.read(emu.OUT + 16, 8) == 1, f"{row['name']}: tag length")
     require(memory.read(emu.OUT + 56, 8) == 0x539, f"{row['name']}: result marker")
 
-    action_oracle = bytes.fromhex(row["rustActionHex"])
+    action_oracle = strict_fromhex(row["rustActionHex"])
     require(preimage.startswith(action_oracle), f"{row['name']}: Rust action-wire oracle mismatch")
     expected_preimage = action_oracle + expected_suffix(row)
     require(expected_preimage.hex() == row["expectedPreimageHex"],
