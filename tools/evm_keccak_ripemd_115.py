@@ -380,6 +380,45 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        # AVX512FP16 conversions still missing here (vcvtph2ps/
+        # vcvtps2ph and EVEX.128 vcvtph2pd/vcvtpd2ph/vcvtph2dq/
+        # vcvtdq2ph/vcvtph2udq/vcvtudq2ph are covered by open PRs
+        # and are not claimed): truncating packed vcvttph2dq
+        # (66 0F 5B) / vcvttph2udq (0F 78), scalar vcvtsh2ss
+        # (0F38 13), vcvtss2sh (0F 1D), vcvtsh2sd (66 0F 5A),
+        # vcvtsd2sh (F3 0F.W1 5A), vcvtsh2si/vcvttsh2si
+        # (66 0F 2D/2C), vcvtsh2usi/vcvttsh2usi (66 0F 79/78) and
+        # vcvtsi2sh/vcvtusi2sh (66 0F 2A/7B), EVEX.128 unmasked
+        # only (aaa=0, b=0, LL=00, xmm0-15; row.target carries
+        # the EVEX.vvvv source register for scalar forms).
+        p0, p1, p2 = window[pos], window[pos + 1], window[pos + 2]
+        pos += 3
+        evex = {(1, 2, 0, 0x5B): ("vcvttph2dq", 0), (1, 0, 0, 0x78): ("vcvttph2udq", 0),
+                (2, 0, 0, 0x13): ("vcvtsh2ss", 2), (1, 0, 0, 0x1D): ("vcvtss2sh", 4),
+                (1, 2, 0, 0x5A): ("vcvtsh2sd", 2), (1, 3, 1, 0x5A): ("vcvtsd2sh", 8),
+                (1, 2, 0, 0x2D): ("vcvtsh2si", 2), (1, 2, 1, 0x2D): ("vcvtsh2si", 2),
+                (1, 2, 0, 0x2C): ("vcvttsh2si", 2), (1, 2, 1, 0x2C): ("vcvttsh2si", 2),
+                (1, 2, 0, 0x79): ("vcvtsh2usi", 2), (1, 2, 1, 0x79): ("vcvtsh2usi", 2),
+                (1, 2, 0, 0x78): ("vcvttsh2usi", 2), (1, 2, 1, 0x78): ("vcvttsh2usi", 2),
+                (1, 2, 0, 0x2A): ("vcvtsi2sh", 4), (1, 2, 1, 0x2A): ("vcvtsi2sh", 8),
+                (1, 2, 0, 0x7B): ("vcvtusi2sh", 4), (1, 2, 1, 0x7B): ("vcvtusi2sh", 8)}
+        opcode = window[pos]
+        pos += 1
+        key = (p0 & 3, p1 & 3, p1 >> 7, opcode)
+        if p0 & 0x0C != 0x04 or not p1 & 4 or p2 != 0x08 or key not in evex:
+            raise EvidenceError("unsupported EVEX FP16 conversion at %#x" % va)
+        name, src_size = evex[key]
+        scalar = name in ("vcvtsh2ss", "vcvtss2sh", "vcvtsh2sd", "vcvtsd2sh", "vcvtsi2sh", "vcvtusi2sh")
+        if not scalar and (p1 >> 3) & 15 != 15:
+            raise EvidenceError("EVEX vvvv set on non-scalar FP16 conversion at %#x" % va)
+        rex = 0x40 | (4 if not p0 & 0x80 else 0) | (2 if not p0 & 0x40 else 0) | (1 if not p0 & 0x20 else 0)
+        reg, rm = modrm(name not in ("vcvtsi2sh", "vcvtusi2sh"))
+        if name in ("vcvttph2dq", "vcvttph2udq"):
+            return finish(name, ("x", reg), rm, 8)
+        if name in ("vcvtsh2si", "vcvttsh2si", "vcvtsh2usi", "vcvttsh2usi"):
+            return finish(name, ("r", reg), rm, 8 if p1 & 0x80 else 4)
+        return finish(name, ("x", reg), rm, src_size, target=(~(p1 >> 3)) & 15)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1455,6 +1494,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvttph2dq", "vcvttph2udq", "vcvtsh2ss", "vcvtss2sh", "vcvtsh2sd", "vcvtsd2sh", "vcvtsh2si", "vcvttsh2si", "vcvtsh2usi", "vcvttsh2usi", "vcvtsi2sh", "vcvtusi2sh"):
+            # AVX512FP16 conversions via struct 'e' (round to
+            # nearest even, the MXCSR default this emulator
+            # assumes elsewhere); truncating forms truncate, and
+            # NaN/overflow to integer yields the indefinite value.
+            def half(bits):
+                return struct.unpack("<e", struct.pack("<H", bits & 0xFFFF))[0]
+            def to_half(value):
+                try:
+                    return struct.unpack("<H", struct.pack("<e", value))[0]
+                except OverflowError:
+                    return 0xFC00 if value < 0 else 0x7C00
+            def to_int(value, width, unsigned, trunc):
+                lo, hi = (0, (1 << (8 * width)) - 1) if unsigned else (-(1 << (8 * width - 1)), (1 << (8 * width - 1)) - 1)
+                if not math.isfinite(value):
+                    return 1 << (8 * width - 1)
+                result = int(value) if trunc else round(value)
+                if result < lo or result > hi:
+                    return 1 << (8 * width - 1)
+                return result & MASK[width]
+            def src_bits(size):
+                if row.b[0] == "x":
+                    return self.xmm[row.b[1]] & MASK[size]
+                return self.memory.read(self.address(row.b), size)
+            if op in ("vcvttph2dq", "vcvttph2udq"):
+                packed = src_bits(8)
+                self.xmm[row.a[1]] = sum(to_int(half(packed >> (16 * lane)), 4, op == "vcvttph2udq", True) << (32 * lane) for lane in range(4))
+            elif op in ("vcvtsh2si", "vcvttsh2si", "vcvtsh2usi", "vcvttsh2usi"):
+                self.put(row.a, row.width, to_int(half(src_bits(2)), row.width, "usi" in op, op.startswith("vcvtt")))
+            elif op == "vcvtsh2ss":
+                bits = struct.unpack("<I", struct.pack("<f", half(src_bits(2))))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.target] & ~MASK[4]) | bits
+            elif op == "vcvtsh2sd":
+                self.xmm[row.a[1]] = (self.xmm[row.target] & ~MASK[8]) | to_bits(half(src_bits(2)))
+            elif op == "vcvtss2sh":
+                value = struct.unpack("<f", struct.pack("<I", src_bits(4)))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.target] & ~0xFFFF) | to_half(value)
+            elif op == "vcvtsd2sh":
+                self.xmm[row.a[1]] = (self.xmm[row.target] & ~0xFFFF) | to_half(to_float(src_bits(8)))
+            else:
+                raw = self.get(row.b, row.width)
+                if op == "vcvtsi2sh" and raw & SIGN[row.width]:
+                    raw -= 1 << (8 * row.width)
+                self.xmm[row.a[1]] = (self.xmm[row.target] & ~0xFFFF) | to_half(float(raw))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
