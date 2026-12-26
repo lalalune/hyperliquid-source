@@ -241,7 +241,7 @@ class PosixClock(Clock):
             22: lambda: self._now_nanos,
             23: self._sleep,
             24: lambda: self._now_micros,
-            25: lambda status_out: "PosixClock time",
+            25: lambda status_out, caller=None: "PosixClock time",
         }
         self.slot_fn = dict(POSIX_SLOTS)
         for slot in (2, 3, 4, 6, 7, 8, 9, 10, 11, 13):
@@ -269,9 +269,15 @@ class PosixClock(Clock):
         self._now_nanos += micros * 1000
 
 
+_DEFAULT_CLOCK = None
+
+
 def default_clock_accessor():
     """The accessor 0x5fe2680: returns the process default PosixClock."""
-    return PosixClock()
+    global _DEFAULT_CLOCK
+    if _DEFAULT_CLOCK is None:
+        _DEFAULT_CLOCK = PosixClock()
+    return _DEFAULT_CLOCK
 
 
 class SystemClockWrapper(Clock):
@@ -454,10 +460,10 @@ class SystemClockWrapper(Clock):
         """Slot 22: jmp *0xb0(%rax) -- the wrapped clock's CPUNanos."""
         return self.target.call_slot(22)
 
-    def _time_to_string(self, status_out):
+    def _time_to_string(self, status_out, caller=None):
         """Slot 25: calls the wrapped clock's slot 25 with
         (Status-out, this)."""
-        return self.target.call_slot(25, status_out)
+        return self.target.call_slot(25, status_out, self)
 
 
 class EmulatedSystemClock(SystemClockWrapper):
