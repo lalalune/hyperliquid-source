@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Bind one node #115 leaf from authenticated ELF bytes, without executing it."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -58,7 +65,7 @@ def model(capacity, head, length):
 def decode(body):
     rows, pos = [], 0
     for raw, mnemonic in FORMS:
-        code = bytes.fromhex(raw)
+        code = strict_fromhex(raw)
         if body[pos:pos + len(code)] != code:
             raise ValueError('unexpected instruction at %#x' % (START + pos))
         rows.append({'address': START + pos, 'bytes': raw, 'instruction': mnemonic})
@@ -67,7 +74,7 @@ def decode(body):
         raise ValueError('instruction extent mismatch')
     boundaries = {x['address'] for x in rows}
     for row in rows:
-        op = bytes.fromhex(row['bytes'])
+        op = strict_fromhex(row['bytes'])
         if op[0] in (0x72, 0x74, 0x75, 0x77):
             dest = row['address'] + 2 + int.from_bytes(op[1:2], 'little', signed=True)
             if dest not in boundaries or row['instruction'].split()[-1] != hex(dest):
