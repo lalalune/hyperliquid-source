@@ -348,6 +348,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x68:
+        # PUSH imm32 (Intel SDM Vol. 2): sign-extended to the operand
+        # size; 66 prefix makes it PUSH imm16. 0x6A imm8 already works.
+        value = immediate(2 if opsize else 4)
+        return finish("pushi", ("i", value), w=2 if opsize else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -941,7 +946,7 @@ class Machine:
         elif op == "pushm":
             self.push(self.get(row.a, 8))
         elif op == "pushi":
-            self.push(row.a[1] & MASK[8])
+            self.push(row.a[1] & MASK[width], width)
         elif op == "btsr":
             raw = self.get(row.b, width)
             if row.a[0] == "m":
