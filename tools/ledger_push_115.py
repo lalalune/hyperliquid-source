@@ -762,9 +762,22 @@ class Machine:
             self.xmm[ops[0][1]] = [d[1], s[1]]
         elif op in ('addsd', 'subsd', 'divsd', 'mulsd'):
             a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
+            if op == 'divsd' and b == 0:
+                # Zero divisor: 0/0 yields the indefinite QNaN
+                # (negative), a NaN dividend is quieted keeping
+                # its sign and payload, and any other dividend
+                # yields a signed infinity.  math.nan is the
+                # positive QNaN, so it names none of these.
+                if math.isnan(a):
+                    self.xmm[ops[0][1]][0] |= 1 << 51
+                elif a == 0:
+                    self.xmm[ops[0][1]][0] = 0xfff8_0000_0000_0000
+                else:
+                    self.xmm[ops[0][1]][0] = f2b(
+                        math.copysign(math.inf, a) * math.copysign(1.0, b))
+                return
             if op == 'divsd':
-                r = (math.nan if a == 0 or math.isnan(a) or math.isnan(b) or (math.isinf(a) and math.isinf(b)) else
-                     math.copysign(math.inf, a) * (math.copysign(1.0, b))) if b == 0 else a / b
+                r = a / b
             else:
                 r = {'addsd': lambda: a + b, 'subsd': lambda: a - b, 'mulsd': lambda: a * b}[op]()
             self.xmm[ops[0][1]][0] = f2b(r)
