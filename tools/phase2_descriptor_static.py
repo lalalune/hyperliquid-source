@@ -371,7 +371,10 @@ def read(data, va, n):
 def relocations(data):
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     by_offset = {}
-    for a, i, v in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+    blob = data[sec['offset']:sec['offset'] + sec['size']]
+    if sec['size'] % 24 or len(blob) != sec['size']:
+        raise ValueError('.rela.dyn section is truncated')
+    for a, i, v in struct.iter_unpack('<QQq', blob):
         by_offset.setdefault(a, []).append((i & 0xffffffff, i >> 32, v))
     return by_offset
 
@@ -513,6 +516,8 @@ def direct_call_census(data):
     targets, each attributed to its containing FDE."""
     sec = next(s for s in sections(data) if s['name'] == '.text')
     body = bytes(data[sec['offset']:sec['offset'] + sec['size']])
+    if len(body) != sec['size']:
+        raise ValueError('.text section is truncated')
     base = sec['address']
     targets = {COLLECT: 'descriptor_stream_collect',
                BIND: 'descriptor_record_bind',
