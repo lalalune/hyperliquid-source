@@ -564,8 +564,6 @@ def decode(read, va):
                 # r32, or r64 with REX.W; cc carries the source width
                 # (F0 byte, F1 16/32/64 by 66/REX.W).
                 reg, rm = modrm()
-                if three == 0xF0 and opsize:
-                    raise EvidenceError("crc32 byte form with 66 at %#x" % va)
                 if three == 0xF0 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
                     raise EvidenceError("high byte register at %#x" % va)
                 return finish("crc32", ("r", reg), rm,
