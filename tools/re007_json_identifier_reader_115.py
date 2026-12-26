@@ -208,6 +208,12 @@ class Machine(base.Machine):
                 self.put(ins.rm, r, size)
             elif op == 'bt':
                 self.cf = bool((self.get(ins.rm, size) >> (regs[ins.reg] % (8 * size))) & 1)
+            elif op == 'cbw':
+                src = size // 2
+                self.put(('reg', 0), base.u64(base.sx(self.get(('reg', 0), src), 8 * src)), size)
+            elif op == 'cwd':
+                sign = self.get(('reg', 0), size) >> (8 * size - 1)
+                self.put(('reg', 2), (1 << (8 * size)) - 1 if sign else 0, size)
             elif op == 'mov':
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
