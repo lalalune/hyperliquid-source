@@ -374,6 +374,30 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] in (0x6C, 0x6D, 0x6E, 0x6F):
+        # AMD FMA4 fused multiply-subtract forms (VEX.128.66.0F3A
+        # 6C-6F /r
+        # /is4): SRC1 in VEX.vvvv (carried in cc, as for the
+        # other VEX forms), the is4 register in target[3:0] and
+        # VEX.W in target[4]. W=1 puts the addend in r/m with
+        # is4 as the second multiplicand; W=0 puts the second
+        # multiplicand in r/m with is4 as the addend. The low
+        # nibble of is4 must be zero.
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_w = window[pos + 1] >> 7
+        op = {0x6C: "vfmsubps", 0x6D: "vfmsubpd",
+              0x6E: "vfmsubss", 0x6F: "vfmsubsd"}[window[pos + 2]]
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        is4 = window[pos]
+        pos += 1
+        if is4 & 0x0F:
+            raise EvidenceError("FMA4 is4 low nibble at %#x" % va)
+        return finish(op, ("x", reg), rm, 16, cc=vex_v,
+                      target=(is4 >> 4) | (vex_w << 4))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1525,6 +1549,57 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfmsubps", "vfmsubpd", "vfmsubss", "vfmsubsd"):
+            # AMD FMA4 fused multiply-subtract, 128-bit
+            # (VEX.128.66.0F3A 6C vfmsubps, 6D vfmsubpd,
+            # 6E vfmsubss, 6F vfmsubsd): dest = SRC1 * SRC2
+            # - addend per lane.  SRC1 is VEX.vvvv (row.cc);
+            # target[3:0] is the is4 register and target[4]
+            # is VEX.W: W=1 puts the addend in r/m (row.b)
+            # with is4 as SRC2, W=0 puts SRC2 in r/m with
+            # is4 as the addend.  Scalar forms compute only
+            # the low element, copy the upper bits from
+            # SRC1 and read only m32/m64 for a memory r/m.
+            # Computed in Python float (double) and rounded
+            # once to the lane format on store; true FMA
+            # rounds the exact product-plus-addend once, so
+            # results can differ by 1 ulp from hardware on
+            # inexact inputs (double-rounding caveat,
+            # matching this emulator's precision model).
+            first = self.xmm[row.cc]
+            is4_vec = self.xmm[row.target & 15]
+            size = 4 if op in ("vfmsubps", "vfmsubss") else 8
+            if op in ("vfmsubss", "vfmsubsd") and row.b[0] != "x":
+                rm_vec = self.memory.read(self.address(row.b), size)
+            else:
+                rm_vec = self.vector(row.b)
+            if row.target & 16:
+                second, addend = is4_vec, rm_vec
+            else:
+                second, addend = rm_vec, is4_vec
+            fmt = "<f" if size == 4 else "<d"
+            code = "I" if size == 4 else "Q"
+            lanes = 1 if op in ("vfmsubss", "vfmsubsd") else 16 // size
+            value = first & ~MASK[size] if lanes == 1 else 0
+            for lane in range(lanes):
+                shift = 8 * size * lane
+                a = struct.unpack(fmt, struct.pack(
+                    "<" + code, first >> shift & MASK[size]))[0]
+                b = struct.unpack(fmt, struct.pack(
+                    "<" + code, second >> shift & MASK[size]))[0]
+                c = struct.unpack(fmt, struct.pack(
+                    "<" + code, addend >> shift & MASK[size]))[0]
+                result = a * b - c
+                if result != result:
+                    bits = 0xFFC00000 if size == 4 else 0xFFF8000000000000
+                else:
+                    try:
+                        bits = struct.unpack(
+                            "<" + code, struct.pack(fmt, result))[0]
+                    except OverflowError:
+                        bits = (0xFF800000 if result < 0 else 0x7F800000)
+                value |= bits << shift
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
