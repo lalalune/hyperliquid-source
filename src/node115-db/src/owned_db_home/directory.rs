@@ -51,7 +51,12 @@ impl OwnedDbDir {
 impl Drop for OwnedDbDir {
     fn drop(&mut self) {
         // 0x169678c checks the shared build-mode Once before dropping the fields.
+        #[cfg(feature = "shared-arguments")]
         Self::initialize_build_mode();
+        // The standalone EVM probe needs the Once access in this drop path
+        // to reproduce Arc::drop_slow at 0x1697d00 (storage Wave 2).
+        #[cfg(not(feature = "shared-arguments"))]
+        let _ = &*BUILD_MODE;
     }
 }
 
