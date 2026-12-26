@@ -70,7 +70,25 @@ def objects(directory):
     return index, symbols
 
 
+EXPECTED_CLOCK_RS_EXACT = ['#[inline(never)]', 'pub fn utc_now() -> chrono::NaiveDateTime {', '    chrono::Utc::now().naive_utc()', '}']
+
+def clock_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CLOCK_RS_EXACT else 'clock.rs'
+
+EXPECTED_GENERATOR_RS_EXACT = ['#[cfg(not(split))]', 'use crate::clock;', 'use rand::RngCore;', '', '#[inline(never)]', 'pub fn fresh_name() -> String {', '    let mut rng = rand::thread_rng();', '    let word = rng.next_u32();', '    // Edition 2021 releases a named string before the RNG handle.', '    let name = format!("{}_{word}", clock::utc_now());', '    name.replace(\' \', "_")', '}']
+
+def generator_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_GENERATOR_RS_EXACT else 'generator.rs'
+
+
 def verify(im, index, symbols):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if clock_rs_exact_mismatch(open(_exact_dir / 'clock.rs').read().splitlines()):
+        raise AssertionError('clock.rs exact mismatch')
+    if generator_rs_exact_mismatch(open(_exact_dir / 'generator.rs').read().splitlines()):
+        raise AssertionError('generator.rs exact mismatch')
     roots, records, code = {}, [], bytearray()
     for a, (part, _) in METHODS.items():
         roots[a], = [n for n in index if part in n]
