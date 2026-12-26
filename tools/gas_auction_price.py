@@ -386,6 +386,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0x9C, 0x9D):
+        # PUSHF/POPF (Intel SDM Vol. 2): 64-bit by default, 16-bit
+        # with the 0x66 operand-size prefix.
+        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -944,6 +948,21 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("pushf", "popf"):
+            if op == "pushf":
+                flags = (0x2 | bool(self.cf) | bool(self.pf) << 2
+                         | bool(getattr(self, "af", False)) << 4 | bool(self.zf) << 6
+                         | bool(self.sf) << 7 | bool(getattr(self, "df", False)) << 10
+                         | bool(self.of) << 11)
+                self.regs[RSP] = (self.regs[RSP] - width) & MASK[8]
+                self.memory.write(self.regs[RSP], width, flags)
+            else:
+                value = self.memory.read(self.regs[RSP], width)
+                self.regs[RSP] = (self.regs[RSP] + width) & MASK[8]
+                self.cf = bool(value & 0x1); self.pf = bool(value & 0x4)
+                self.af = bool(value & 0x10); self.zf = bool(value & 0x40)
+                self.sf = bool(value & 0x80); self.df = bool(value & 0x400)
+                self.of = bool(value & 0x800)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
