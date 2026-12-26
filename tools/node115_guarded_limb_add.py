@@ -221,7 +221,7 @@ def main():
     names = ('README.md', 'records.json', 'verify.py')
     manifest = ''.join(hashlib.sha256((args.out / name).read_bytes()).hexdigest()
                        + '  ' + name + '\n' for name in names)
-    (args.out / 'MANIFEST.sha256').write_text(manifest)
+    (args.out / 'MANIFEST.sha256').write_text(manifest, encoding="utf-8", newline="\n")
     print('Authenticated #115; regenerated packet')
 
 
