@@ -506,14 +506,20 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
-        if two == 0x71 and opsize:
+        if two in (0x71, 0x72) and opsize and not rep and not repne:
+            # Packed word (0F 71) and doubleword (0F 72) shifts by imm8:
+            # /2 logical right, /4 arithmetic right, /6 logical left, on
+            # the xmm register itself; counts past the lane width empty
+            # logical lanes and sign-fill arithmetic ones (Intel SDM).
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             if rm[0] != "x":
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
+            names = {0x71: {2: "psrlw", 4: "psraw", 6: "psllw"},
+                     0x72: {2: "psrld", 4: "psrad", 6: "pslld"}}
+            return finish(names[two][reg & 7], rm, ("i", value), 16)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -1565,14 +1571,21 @@ class Machine:
         elif op == "punpckldq":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             self.xmm[row.a[1]] = (left & MASK[4]) | (right & MASK[4]) << 32 | ((left >> 32) & MASK[4]) << 64 | ((right >> 32) & MASK[4]) << 96
-        elif op in ("psllw", "psrlw", "psraw"):
+        elif op in ("psllw", "psrlw", "psraw", "pslld", "psrld", "psrad"):
+            bits = 16 if op.endswith("w") else 32
+            mask = (1 << bits) - 1
             value, lanes = self.xmm[row.a[1]], 0
-            for shift in range(0, 128, 16):
-                lane = (value >> shift) & 0xFFFF
-                if op == "psraw":
-                    lane = ((lane - (1 << 16) if lane & 0x8000 else lane) >> row.b[1]) & 0xFFFF
+            for shift in range(0, 128, bits):
+                lane = (value >> shift) & mask
+                if op.startswith("psra"):
+                    signed = lane - (1 << bits) if lane >> (bits - 1) else lane
+                    lane = (signed >> row.b[1]) & mask
+                elif row.b[1] >= bits:
+                    lane = 0
+                elif op.startswith("psll"):
+                    lane = (lane << row.b[1]) & mask
                 else:
-                    lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
+                    lane >>= row.b[1]
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
         elif op == "pinsrw":
