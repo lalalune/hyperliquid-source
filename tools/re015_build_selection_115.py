@@ -1,4 +1,50 @@
 """Extract the selected node 115 configuration-to-command path from ELF bytes."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import csv
 import hashlib
@@ -342,7 +388,7 @@ def decode_branch(raw, va):
 
 def checked_branch(raw, va, expected_target):
     result = decode_branch(raw, va)
-    if int(result['taken_va'], 16) != expected_target:
+    if strict_int(result['taken_va'], 16) != expected_target:
         raise ValueError('selected branch target mismatch at ' + hex(va))
     return result
 
@@ -579,7 +625,7 @@ def selected_name_anchors(data, secs, rels, base, expected):
         slot = base + 16 * index
         if slot not in rels or rels[slot]['addend_va'] is None:
             raise ValueError('missing name descriptor relocation')
-        ptr = int(rels[slot]['addend_va'], 16)
+        ptr = strict_int(rels[slot]['addend_va'], 16)
         length = struct.unpack('<Q', get(data, secs, slot + 8, 8))[0]
         if length != len(wanted) or get(data, secs, ptr, length) != wanted:
             raise ValueError('name descriptor bytes or length disagree')
@@ -688,7 +734,7 @@ def collect(data):
                          0x64e0ee8: 0x5c94bb0, 0x63f8998: 0x464716,
                          0x64004e8: 0x15b8cd0}
     for slot, target in fixed_relocations.items():
-        if int(rels[slot]['addend_va'], 16) != target:
+        if strict_int(rels[slot]['addend_va'], 16) != target:
             raise ValueError('changed fixed relocation')
 
     transfers = []
@@ -697,7 +743,7 @@ def collect(data):
         if observed_kind != kind or observed_target != target:
             raise ValueError('selected call target mismatch at ' + hex(va))
         record = None if kind == 'direct' else rels[target]
-        actual_resolved = None if record is None or record['addend_va'] is None else int(record['addend_va'], 16)
+        actual_resolved = None if record is None or record['addend_va'] is None else strict_int(record['addend_va'], 16)
         if resolved is not None and actual_resolved != resolved:
             raise ValueError('selected call relocation mismatch')
         transfers.append({'role': role, 'site_va': hex(va), 'file_offset': hex(file_offset(secs, va, len(raw))),
@@ -850,7 +896,7 @@ def collect(data):
             for changed in (False, True):
                 for success in (False, True):
                     state_rows.append({'mode': mode, 'initial_count': hex(initial),
-                                       'date_changed': int(changed), 'process_result_nonerror': int(success),
+                                       'date_changed': strict_int(changed), 'process_result_nonerror': strict_int(success),
                                        'count_at_boundary': hex(counter_model(mode, initial, changed, success)),
                                        'outcome': 'result_copy' if success else 'error_handler'})
     diagnostic = get(data, secs, 0x464893, len(b'variant index 0 <= i < 79'))
@@ -864,7 +910,7 @@ def collect(data):
                'name_length': struct.unpack('<Q', get(data, secs, 0x63f89a0, 8))[0],
                'name_bytes': get(data, secs, 0x464716, 9).hex(),
                'name_bound_diagnostic_va': '0x464893', 'name_bound_diagnostic_hex': diagnostic.hex(),
-               'name_bound': int(diagnostic.split(b'< ')[1]), 'selected_name_anchors': context_names}
+               'name_bound': strict_int(diagnostic.split(b'< ')[1]), 'selected_name_anchors': context_names}
 
     summary = {'target_sha256': SHA115, 'functions': len(funcs),
                'selected_body_bytes': sum(row['size'] for row in funcs),
@@ -951,7 +997,7 @@ def historical_compare(old, new):
                                  (new, new_secs, 0x63f8998, 0x464716)):
         require(b, s, slot + 8, struct.pack('<Q', 9))
         require(b, s, text_va, b'NvTestnet')
-    if int(rel_old[0x5668488]['addend_va'], 16) != 0x2180ff or int(rel_new[0x63f8998]['addend_va'], 16) != 0x464716:
+    if strict_int(rel_old[0x5668488]['addend_va'], 16) != 0x2180ff or strict_int(rel_new[0x63f8998]['addend_va'], 16) != 0x464716:
         raise ValueError('historical name relocation mismatch')
     old_prefix = get(old, old_secs, 0x13cd410, 54)
     new_prefix = get(new, new_secs, 0x1564870, 54)
