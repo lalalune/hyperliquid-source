@@ -366,6 +366,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xAC, 0xAD):
+        # LODS/LODSB (Intel SDM Vol. 2): load AL/eAX from [RSI], RSI +=/-= width.
+        return finish("lods", w=1 if byte == 0xAC else width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1033,6 +1036,11 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "lods":
+            value = self.memory.read(self.regs[6], width)
+            self.regs[0] = (self.regs[0] & ~((1 << (8 * width)) - 1)) | value
+            step = -width if getattr(self, "df", False) else width
+            self.regs[6] = (self.regs[6] + step) & ((1 << 64) - 1)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
