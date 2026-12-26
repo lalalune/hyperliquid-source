@@ -2,11 +2,13 @@
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ITEMS = ROOT / "research/work-items"
+l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 from bole_rate115 import load_image
 from byte_progress import compare, load_registry
@@ -17,7 +19,7 @@ class ExchangeThreeBodies(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
-        cls.rows = load_registry(ROOT)["windows"]
+        cls.rows = l1_shared_before(load_registry(ROOT)["windows"])
         cls.chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_bytes()))
 
     def test_three_bodies(self):

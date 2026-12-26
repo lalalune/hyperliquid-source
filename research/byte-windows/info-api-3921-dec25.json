@@ -10,22 +10,41 @@
       "end": 44409992,
       "target_body_sha256": "a06a478320dded82fad631d548b8d2fb966b550a029759bac9617095757dcaf2",
       "source": {
-        "path": "research/work-items/RE-012-i3921-arc-state-read-2a59e90/bodies.bin",
+        "path": "research/work-items/RE-001-i3929-late-windows-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 14030,
         "length": 1528,
-        "body_sha256": "2ba9288c510dbc44fc9ce250e368043a299d7365c4fbf5abd5360103832ba9ea"
+        "body_sha256": "a06a478320dded82fad631d548b8d2fb966b550a029759bac9617095757dcaf2"
       },
       "source_kind": "Independent Rust 1.95.0 probe",
       "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-      "evidence": "research/work-items/RE-012-i3921-arc-state-read-2a59e90/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3921-arc-state-read-2a59e90/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-001-i3929-late-windows-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3921-arc-state-read-2a59e90",
+        "label": "profiled read closure: clone of the shared pointer that the lock protects",
+        "component": "info-api",
+        "target": "node115",
+        "start": 44408464,
+        "end": 44409992,
+        "target_body_sha256": "a06a478320dded82fad631d548b8d2fb966b550a029759bac9617095757dcaf2",
+        "source": {
+          "path": "research/work-items/RE-012-i3921-arc-state-read-2a59e90/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1528,
+          "body_sha256": "2ba9288c510dbc44fc9ce250e368043a299d7365c4fbf5abd5360103832ba9ea"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-012-i3921-arc-state-read-2a59e90/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3921-arc-state-read-2a59e90/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     }
   ]

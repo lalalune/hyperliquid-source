@@ -95,6 +95,8 @@ def measured():
     need([r[:5] for r in M.data_table(b, found[0], M.Cover([]))] == [r[:5] for r in data], '%d addresses in %s are reproduced' % (len(data), ', '.join(M.PARTS)))
     need([r[:4] for r in M.call_table(found[1], found[4], {})] == [r[:4] for r in calls], '%d called or referenced functions are reproduced' % len(calls))
     want = json.loads((I.HERE / 'measure.json').read_text())
+    n = want.pop('windows_with_placed_relocation_fields')
+    need(M.placed(set(starts)) >= n, 'at least %d owned windows are raw-equal only since a packet placed their relocation fields' % n)
     need(M.numbers(unwind, data, calls, M.extras(found, data)) | {'operands': M.operand_numbers(operands)} == want, 'measure.json follows from the four tables and the binary')
     rows = I.read('inventory.tsv')
     need(M.operand_table(b, rows) == operands, 'operands.tsv follows from the operand audit: %d functions with an open data operand' % len(operands))

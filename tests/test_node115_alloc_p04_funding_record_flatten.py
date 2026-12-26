@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/"research/work-items/RE-002-node115-alloc-p04-funding-record-flatten"
 sys.path.insert(0, str(ROOT/"tools"))
 from byte_progress import load_registry  # noqa: E402
+sys.path.insert(0, str(ROOT/"tests"))
+from replaced_rows import unfilled  # noqa: E402
 spec = importlib.util.spec_from_file_location("alloc_p04_funding_record_flatten", PACKET/"rebuild.py")
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -63,7 +65,7 @@ class AllocP04FundingRecordFlatten(unittest.TestCase):
             self.assertEqual((found[0]["start"], found[0]["end"]), (start, end))
             dep = "rust-core" if start == 0x3d73d00 else "rust-alloc"
             self.assertEqual((found[0]["component"], found[0]["dependency"]), ("exchange", dep))
-            self.assertIn(PACKET.name, found[0]["evidence"])
+            self.assertIn(PACKET.name, unfilled(found[0])["evidence"])
 
 
 if __name__ == "__main__":

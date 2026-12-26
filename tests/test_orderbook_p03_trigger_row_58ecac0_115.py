@@ -10,6 +10,8 @@ PACKET = REPO / "research/work-items/RE-006-node115-orderbook-p03-trigger-row-58
 sys.path.insert(0, str(REPO / "tools"))
 import byte_progress
 import elf_index
+sys.path.insert(0, str(REPO / "tests"))
+from replaced_rows import unfilled
 
 START, SIZE = 0x58ECAC0, 1569
 ID = "node115-fp-orderbook-p03-trigger-row-58ecac0"
@@ -65,7 +67,7 @@ class TriggerRow115(unittest.TestCase):
         self.assertEqual([(w["id"], w["start"], w["end"], w["component"]) for w in hits],
                          [(ID, START, START + SIZE, "orderbook")])
         self.assertNotIn("comparison_mode", hits[0])
-        self.assertEqual(hits[0]["source"]["body_sha256"], self.rec["source_body_sha256"])
+        self.assertEqual(unfilled(hits[0])["source"]["body_sha256"], self.rec["source_body_sha256"])
 
 
 if __name__ == "__main__":

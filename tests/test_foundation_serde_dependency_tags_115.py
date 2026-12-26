@@ -3,12 +3,14 @@ import csv
 import hashlib
 import importlib.util
 import json
+import runpy
 from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-serde-dependency-tags"
 SPEC = importlib.util.spec_from_file_location("foundation_serde_dependency_tags", PACKET / "tag.py")
+l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
 tag = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(tag)
 
@@ -47,7 +49,7 @@ class SerdeDependencyTags115(unittest.TestCase):
                 continue
             self.assertEqual(hex(w["start"]), r["start_va"])
             self.assertEqual(w["end"] - w["start"], int(r["size"]))
-            self.assertEqual(w.get("dependency"), "vendored-crates", r["window_id"])
+            self.assertEqual(l1_shared_before([w])[0].get("dependency"), "vendored-crates", r["window_id"])
             self.assertTrue(w["label"].startswith(r["prefix"]))
             body = read(w["start"], w["end"] - w["start"])
             if "target_body_sha256" in w:
