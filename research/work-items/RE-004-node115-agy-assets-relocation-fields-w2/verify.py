@@ -256,6 +256,31 @@ def validate_operand_and_dest(img: NodeImage, start: int, sb: bytes, tb: bytes, 
     return out, extra_positions
 
 
+def audit_window(img: NodeImage, start: int, sb: bytes, tb: bytes, rels: list) -> tuple:
+    """Place audited relocation fields from tb into sb; reject any other diff."""
+    check(len(sb) == len(tb), f"window length mismatch {len(sb)} != {len(tb)}")
+    placed = bytearray(sb)
+    masked = set()
+    fields = []
+    relax_count = 0
+    for rel in rels:
+        f, extra_pos = validate_operand_and_dest(img, start, sb, tb, rel)
+        off = rel["offset"]
+        for i in extra_pos + list(range(off, off + 4)):
+            check(i not in masked, f"overlapping reloc/relax byte at +{i}")
+            masked.add(i)
+            placed[i] = tb[i]
+        if extra_pos:
+            relax_count += 1
+        fields.append(f)
+    for i in range(len(sb)):
+        if i not in masked:
+            check(sb[i] == tb[i], f"non-relocation diff at +{i}")
+    placed_bytes = bytes(placed)
+    check(placed_bytes == tb, "placed bytes != target")
+    return placed_bytes, fields, relax_count
+
+
 def build_all(img: NodeImage) -> tuple:
     pre = json.loads((HERE / "pre_promotion.json").read_text())
     check(pre["target_sha256"] == TARGET_SHA256, "pre_promotion target sha mismatch")
@@ -272,27 +297,11 @@ def build_all(img: NodeImage) -> tuple:
         check(sha256_bytes(tb) == entry["target_body_sha256"], f"{wid} target sha mismatch")
         rels = load_relocations(entry)
 
-        placed = bytearray(sb)
-        masked = set()
-        fields = []
-        for rel in rels:
-            f, extra_pos = validate_operand_and_dest(img, start, sb, tb, rel)
-            off = rel["offset"]
-            for i in extra_pos + list(range(off, off + 4)):
-                check(i not in masked, f"{wid} overlapping reloc/relax byte at +{i}")
-                masked.add(i)
-                placed[i] = tb[i]
-            if extra_pos:
-                relax_count += 1
-            fields.append(f)
+        placed_bytes, fields, win_relax = audit_window(img, start, sb, tb, rels)
+        relax_count += win_relax
+        for f in fields:
             k = f"{f['kind']}:{f['section']}"
             kind_sec[k] = kind_sec.get(k, 0) + 1
-
-        for i in range(size):
-            if i not in masked:
-                check(sb[i] == tb[i], f"{wid} non-relocation diff at +{i}")
-        placed_bytes = bytes(placed)
-        check(placed_bytes == tb, f"{wid} placed bytes != target")
 
         p_off = len(blob)
         blob.extend(placed_bytes)
@@ -345,15 +354,21 @@ def run_controls(img: NodeImage, blob: bytes, doc: dict) -> dict:
 
     b0 = blob[w_plt["placed_offset"]:w_plt["placed_offset"] + w_plt["size"]]
     tb0 = img.read_text(w_plt["start"], w_plt["size"])
-    bad = bytearray(b0); bad[0] ^= 1
-    check(bytes(bad) != tb0, "control 1 failed")
+    pre_by_id0 = {e["id"]: e for e in json.loads((HERE / "pre_promotion.json").read_text())["windows"]}
+    sb0 = load_source_bytes(pre_by_id0[w_plt["id"]])
+    rels0 = load_relocations(pre_by_id0[w_plt["id"]])
+    masked0 = {i for r in rels0 for i in range(r["offset"], r["offset"] + 4)}
+    non_rel0 = next(i for i in range(w_plt["size"]) if i not in masked0)
+    bad = bytearray(sb0); bad[non_rel0] ^= 1
+    must_reject(lambda: audit_window(img, w_plt["start"], bytes(bad), tb0, rels0), "non-reloc flip in source")
 
-    ro = w_plt["fields"][0]["offset"]
-    bad2 = bytearray(b0); bad2[ro] ^= 1
-    check(bytes(bad2) != tb0, "control 2 failed")
+    shifted = [dict(r) for r in rels0]
+    shifted[0]["offset"] += 1
+    must_reject(lambda: audit_window(img, w_plt["start"], sb0, tb0, shifted), "reloc offset shift +1")
 
-    check(b0 != img.read_text(w_plt["start"] + 1, w_plt["size"]), "control 3 failed")
-    check(b0[:-1] != tb0, "control 4 failed")
+    must_reject(lambda: audit_window(img, w_plt["start"] + 1, sb0,
+                                     img.read_text(w_plt["start"] + 1, w_plt["size"]), rels0), "VA shift +1")
+    must_reject(lambda: audit_window(img, w_plt["start"], sb0[:-1], tb0, rels0), "truncated source")
 
     f_plt = next(f for f in w_plt["fields"] if f["kind"] == 4 and f["section"] == ".text")
     bad_tb = bytearray(tb0)
