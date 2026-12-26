@@ -109,7 +109,7 @@ class TestWave20RmpSerdeA115(unittest.TestCase):
 
     def test_manifest(self):
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
-        self.assertGreater(len(lines), 5)
+        self.assertEqual({line.split(None, 1)[1].lstrip("*") for line in lines if line.strip()}, {'bodies.bin', 'census.py', 'families.json', 'harness/bin_a/Cargo.toml', 'harness/bin_a/src/main.rs', 'harness/bin_ps2/Cargo.toml', 'harness/bin_ps2/src/combos.rs', 'harness/bin_ps2/src/main.rs', 'harness/bin_ps/Cargo.toml', 'harness/bin_ps/src/bulk.rs', 'harness/bin_ps/src/combos.rs', 'harness/bin_ps/src/main.rs', 'harness/bin_ps/src/pairstore.rs', 'harness/bin_vec/Cargo.toml', 'harness/bin_vec/src/bulk.rs', 'harness/bin_vec/src/main.rs', 'harness/bin_vec/src/unk.rs', 'harness/bin_vec/src/vecs.rs', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/lib_a/Cargo.toml', 'harness/lib_a/src/lib.rs', 'licenses.json', 'README.md', 'windows.json'})
         for line in lines:
             digest, rel = line.split(None, 1)
             rel = rel.lstrip('*')
