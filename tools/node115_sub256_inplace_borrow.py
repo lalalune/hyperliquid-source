@@ -26,6 +26,46 @@ SOURCE_BASE = '8fd8db680ec4bfef40996e5616bce3d5156d0b86'
 U64, U256 = 1 << 64, 1 << 256
 
 
+def _exact_packet_path(value, name="output"):
+    """Return value as an exact packet directory Path or refuse it.
+
+    generate() used to take its packet directory on trust: the
+    Path(...) coercion shape accepts any os.PathLike (whose
+    __fspath__ can point anywhere), a tab/newline-bearing string and
+    a '..' escape string, and the direct-mkdir shape honours a Path
+    subclass with a redirected mkdir and writes into tab-bearing or
+    '..' paths -- the evidence packet lands at a fabricated location
+    as if it were the packet directory.  Only a concrete pathlib
+    Path with clean parts is accepted here, returned unchanged so
+    well-formed packets are written byte-for-byte as before;
+    anything else is refused with ValueError before any read, mkdir
+    or write.
+    """
+    kind = type(value)
+    if kind.__module__ != "pathlib" or kind.__name__ not in (
+            "PosixPath", "WindowsPath"):
+        raise ValueError(
+            "exact packet path refuses %s %s: %r (generate requires a "
+            "concrete pathlib Path, not a string, bytes, bool/int or "
+            "a PathLike/Path subclass that can redirect the packet)"
+            % (name, kind.__name__, value))
+    parts = value.parts
+    if not parts:
+        raise ValueError(
+            "exact packet path refuses empty %s: %r" % (name, value))
+    for part in parts:
+        if part == "..":
+            raise ValueError(
+                "exact packet path refuses '..' escape in %s: %r"
+                % (name, value))
+        for ch in part:
+            code = ord(ch)
+            if code < 0x20 or code == 0x7F or 0xD800 <= code <= 0xDFFF:
+                raise ValueError(
+                    "exact packet path refuses control/surrogate "
+                    "character U+%04X in %s: %r" % (code, name, value))
+    return value
+
 def demand(ok, message):
     # A non-bool condition (1, 'false') passed unchecked, and a
     # non-str message was accepted as the failure text.
@@ -478,9 +518,9 @@ def readme_counts(record):
 
 def generate(binary, out):
     # Map one image rather than copying a 100 MB capture for each check.
+    out = _exact_packet_path(out, 'out')
     with Path(binary).open('rb') as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = collect(data)
-    out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'records.json').write_bytes(encoded(record))
     return record
