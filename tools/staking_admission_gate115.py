@@ -349,6 +349,15 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xF1:
+        # INT1 (Intel SDM Vol. 2): single-byte interrupt 1, like INT3.
+        return finish("int1")
+    if byte in (0x37, 0x3F, 0x27, 0x2F, 0xCE, 0xD6):
+        # AAA/AAS/DAA/DAS/INTO/SALC are invalid in 64-bit mode
+        # (Intel SDM Vol. 2): decode the byte so the evaluator traps
+        # with #UD instead of reporting an undecodable opcode.
+        return finish({0x37: "aaa", 0x3F: "aas", 0x27: "daa",
+                       0x2F: "das", 0xCE: "into", 0xD6: "salc"}[byte])
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -998,6 +1007,10 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "int1":
+            raise Halt("int1 at %#x" % row.va)
+        elif op in ("aaa", "aas", "daa", "das", "into", "salc"):
+            raise Halt("%s (#UD in 64-bit mode) at %#x" % (op, row.va))
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
