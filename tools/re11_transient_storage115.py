@@ -19,6 +19,13 @@ executed) and compares every case with one pure-Python reconstruction, including
 and both probes.  Negative controls show that wrong reconstructions and corrupted code bytes are
 detected.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -1415,7 +1422,7 @@ def static_evidence(image):
             "target_section_has_file_bytes": image.section_of(image.word(SEED_GOT))[0] is not None}
     checks = {}
     for va, hx, what in CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
@@ -1562,7 +1569,7 @@ def generate(out):
         ev = got.get("events", [])
         write = "-"
         if ev:
-            key, value = (int.from_bytes(bytes.fromhex(x), "little") for x in ev[0][3:5])
+            key, value = (int.from_bytes(strict_fromhex(x), "little") for x in ev[0][3:5])
             write = f"{ev[0][1]}:key={wtag(key)}:value={wtag(value)}"
         if "error" in got:
             res = got["error"]
