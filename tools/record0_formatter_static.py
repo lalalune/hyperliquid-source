@@ -58,6 +58,8 @@ def read(data,va,n):
 
 def relocations(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    if sec['type']!=4 or sec['size']%24:
+        raise ValueError('invalid .rela.dyn section')
     by_offset={}
     fmt_hits=[]
     write_hits=[]
