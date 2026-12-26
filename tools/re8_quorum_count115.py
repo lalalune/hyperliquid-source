@@ -7,6 +7,22 @@ call log. No disassembler output is parsed and the binary is never executed. Sta
 
     python3 tools/re8_quorum_count115.py --out <dir>
 """
+
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
 import argparse
 import bisect
 import collections
@@ -1384,14 +1400,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
+            bound = strict_float(1 << (8 * row.width - 1))
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
-            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+            self.set_low(row.a[1], to_bits(strict_float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
@@ -2116,13 +2132,13 @@ def spec_quorum(world, shape_a, shape_b, flaw=None):
         total = len(world["B"])
     if flaw == "total_32_bit":
         total &= MASK[4]
-    left, right = float(signed), fraction * float(total)
+    left, right = strict_float(signed), fraction * strict_float(total)
     if flaw == "float32_total":
-        right = fraction * struct.unpack("<f", struct.pack("<f", float(total)))[0]
+        right = fraction * struct.unpack("<f", struct.pack("<f", strict_float(total)))[0]
     if flaw == "at_least":
         return int(left >= right), tuple(log)
     if flaw == "fraction_of_signers":
-        left, right = float(total), fraction * float(len(signers))
+        left, right = strict_float(total), fraction * strict_float(len(signers))
     return int(left > right), tuple(log)
 
 
@@ -2203,7 +2219,7 @@ def all_cases():
     for big in (1 << 53, (1 << 53) + 1, 1 << 60, (1 << 60) + 3, (1 << 64) - 1, 10 ** 19, (1 << 63) + 513):
         for signed in (1, 3, 6, 7):
             for tweak in range(-2, 3):
-                value = (signed - 0.5 + 0.5 * (tweak // 2 + 1)) / float(big)
+                value = (signed - 0.5 + 0.5 * (tweak // 2 + 1)) / strict_float(big)
                 bits = to_bits(value) + (tweak if tweak in (-1, 1) else 0)
                 serial += 1
                 yield "u64_rounding", make_world(serial, signed, 1, 9, bits, big)
