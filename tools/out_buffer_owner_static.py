@@ -100,6 +100,8 @@ def read(data,va,n):
 
 def relocations(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    if sec['type']!=4 or sec['size']%24:
+        raise ValueError('invalid .rela.dyn section')
     by_offset={}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         by_offset.setdefault(a,[]).append((i&0xffffffff,i>>32,v))
