@@ -118,7 +118,10 @@ class Insn:
             setattr(self, k, kw.get(k))
 
 
-GROUP1 = {0: 'add', 1: 'or', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
+# Group-1 /2 is ADC, the carry-in sibling of the modelled
+# SBB /3: both were missing from this table, so every ADC
+# immediate form was refused as an unsupported group-1 form.
+GROUP1 = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
 
 
 def decode(image, va):
@@ -190,11 +193,11 @@ def decode(image, va):
         return v
 
     kw = dict(va=va, w=w, size=size)
-    if not two and op in (0x01, 0x03, 0x09, 0x0b, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x89, 0x8b, 0x88, 0x8d):
+    if not two and op in (0x01, 0x03, 0x09, 0x0b, 0x11, 0x13, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x89, 0x8b, 0x88, 0x8d):
         reg, rm, _ = modrm()
-        names = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor',
+        names = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x11: 'adc', 0x13: 'adc', 0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor',
                  0x39: 'cmp', 0x3b: 'cmp', 0x85: 'test', 0x89: 'mov', 0x8b: 'mov', 0x88: 'mov', 0x8d: 'lea'}
-        to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d)
+        to_reg = op in (0x03, 0x0b, 0x13, 0x2b, 0x33, 0x3b, 0x8b, 0x8d)
         if op == 0x88:
             kw['size'] = 1
             if not rex and 4 <= reg <= 7:
@@ -440,7 +443,7 @@ class Machine:
             nxt = pc + ins.length
             op, size = ins.op, ins.size
             m = (1 << (8 * size)) - 1
-            if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
+            if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb', 'adc'):
                 if ins.ext == 'imm':
                     a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
@@ -460,6 +463,13 @@ class Machine:
                     c = int(self.cf)
                     r = (a - b - c) & m
                     self.setflags(r, size, a < b + c)
+                    self.put(dst, r, size)
+                elif op == 'adc':
+                    # ADC adds the incoming CF as well; CF out is
+                    # the unsigned overflow of a + b + CF, ZF from
+                    # the truncated result, like ADD/SBB above.
+                    r = a + b + int(self.cf)
+                    self.setflags(r, size, r > m)
                     self.put(dst, r, size)
                 elif op == 'test':
                     self.setflags(a & b, size)
