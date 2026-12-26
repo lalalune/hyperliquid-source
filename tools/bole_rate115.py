@@ -301,6 +301,14 @@ def decode(read, va):
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
+    if byte == 0xA9:
+        # TEST accumulator, imm16/32: the width sibling of A8.  66h
+        # takes imm16 against AX, bare takes imm32 against EAX, and
+        # REX.W sign-extends the imm32 against RAX (immediate() is
+        # signed and get() masks to the operand width).  Like every
+        # TEST form it writes nothing and clears CF/OF.
+        value = immediate(2 if width == 2 else 4)
+        return finish("test", ("r", RAX), ("i", value), width)
     if 0xB0 <= byte <= 0xB7:
         reg = (byte & 7) | ((rex & 1) << 3)
         value = immediate(1)

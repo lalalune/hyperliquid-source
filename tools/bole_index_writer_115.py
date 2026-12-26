@@ -314,6 +314,14 @@ def decode(read, va):
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
+    if byte == 0xA9:
+        # TEST accumulator, imm16/32: the width sibling of A8.  66h
+        # takes imm16 against AX, bare takes imm32 against EAX, and
+        # REX.W sign-extends the imm32 against RAX (immediate() is
+        # signed and get() masks to the operand width).  Like every
+        # TEST form it writes nothing and clears CF/OF.
+        value = immediate(2 if width == 2 else 4)
+        return finish("test", ("r", RAX), ("i", value), width)
     if byte in (0xA0, 0xA1, 0xA2, 0xA3) and not (rep or repne):
         # MOV moffs: an 8-byte absolute address, no ModRM.  A0/A2 are
         # the byte forms whatever 66h/REX.W say; A1/A3 follow operand
