@@ -120,7 +120,25 @@ def check(x, rows, twins):
     return bad
 
 
+EXPECTED_TWINS_EXACT = ['address\tsize\tregistered_as\twindow_id\torder_module\tvariant_of', '0x54c5f30\t1383\tassets\tnode115-spot-quote-scales-54c5f30\tl1::exchange\t0x2bec9d0', '0x54c64a0\t1383\tassets\tnode115-spot-quote-scales-54c64a0\tl1::exchange\t0x2bec9d0', '0x54c6f10\t3067\tfees\tnode115-node115-fees-reassess-54c6f10\tl1::exchange\t0x2bed270', '0x54c7b10\t3067\tfees\tnode115-node115-fees-reassess-54c7b10\tl1::exchange\t0x2bed270', '0x54e46c0\t2541\tassets\tnode115-fp-i3908-p02v-54e46c0\tl1::exchange\t0x2bfc4e0', '0x54e50b0\t2541\tassets\tnode115-fp-i3908-p02v-54e50b0\tl1::exchange\t0x2bfc4e0', '0x55c2510\t2204\tassets\tnode115-fp-orderbook-p03-spot-deploy-genesis-55c2510\tl1::exchange\t0x2c52480', '0x55c2db0\t2246\tassets\tnode115-fp-orderbook-p03-spot-deploy-genesis-55c2db0\tl1::exchange\t0x2c52480', '0x55c4cc0\t2148\tassets\tnode115-fp-orderbook-p03-spot-register-55c4cc0\tl1::exchange\t0x2c53850 0x55c5530', '0x55c86c0\t1439\tassets\tnode115-fp-orderbook-p03-usdc-evm-contract-55c86c0\tl1::exchange\t0x2c552f0 0x55c8120']
+
+def twins_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_TWINS_EXACT else 'twins.tsv'
+
+EXPECTED_RULINGS_SHA256 = '52961246ab615bd418037c634791731bfe27ed419d1477510e20530686d1ec63'
+
+def rulings_exact_mismatch(data):
+    return None if __import__('hashlib').sha256(data).hexdigest() == EXPECTED_RULINGS_SHA256 else 'rulings.tsv'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if twins_exact_mismatch((_packet / 'twins.tsv').read_text().splitlines()):
+        raise SystemExit('twins.tsv exact mismatch')
+    if rulings_exact_mismatch((_packet / 'rulings.tsv').read_bytes()):
+        raise SystemExit('rulings.tsv exact mismatch')
+
 def main():
+    _exact_packet_check()
     x, rows, twins = Facts(), table('rulings.tsv'), table('twins.tsv')
     bad = check(x, rows, twins)
     print('target sha256', hashlib.sha256(x.image.data).hexdigest())
