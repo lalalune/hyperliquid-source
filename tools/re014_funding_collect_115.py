@@ -19,6 +19,52 @@ No objdump or readelf output is parsed and the binary is never executed. Standar
     python3 tools/re014_funding_collect_115.py --out <dir>
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import collections
 import hashlib
@@ -484,7 +530,7 @@ class Harness:
             elif index == "split":
                 outcome = ("panic", "split", len(self.case.ids), self.case.total >> 1)
             else:
-                outcome = ("panic", self.locs[entry].get(int(parts[2], 16), "other"), int(index), int(parts[1]))
+                outcome = ("panic", self.locs[entry].get(strict_int(parts[2], 16), "other"), strict_int(index), strict_int(parts[1]))
         except (Halt, EvidenceError, IndexError, KeyError, ValueError, OverflowError, struct.error) as problem:
             self.last_halt = str(problem)
             return ("halt", type(problem).__name__), []
@@ -773,7 +819,7 @@ def division_rows(image):
         edges = [0, 1, 9999, 10000, 10001, MASK[8], MASK[8] - 1, 1 << 63, (MASK[8] // 10000) * 10000, (MASK[8] // 10000) * 10000 - 1]
         agree = all((x * magic >> 64) >> 11 == x // 10000 for x in edges)
         rows.append(("%#x" % entry, "%#x" % (start + magics[0][0]), "%#x" % magic, "%#x" % (start + shifts[0]),
-                     "%#x" % (start + mults[0]), slack, int(exact), int(agree)))
+                     "%#x" % (start + mults[0]), slack, strict_int(exact), strict_int(agree)))
     return rows
 
 
@@ -855,12 +901,12 @@ def render(result):
     tsv("bridge-calls.tsv", ("function", "first_direct_call", "second_direct_call"),
         [("%#x" % entry, "%#x" % harness.targets[entry][0], "%#x" % harness.targets[entry][1]) for entry in BRIDGES])
     tsv("outcomes.tsv", ("function", "outcome", "non_empty_slice", "cases"),
-        [("%#x" % e, o, int(n), c) for (e, o, n), c in sorted(stats["kinds"].items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2]))])
+        [("%#x" % e, o, strict_int(n), c) for (e, o, n), c in sorted(stats["kinds"].items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2]))])
     tsv("cases-sample.tsv", ("index", "name", "function", "slice_length", "outcome", "digest"), result["sample"])
     tsv("variants.tsv", ("wrong_reading", "cases_refused"), sorted(result["caught"].items()))
-    tsv("structural-controls.tsv", ("control", "detected", "how"), [(n, int(d), h) for n, d, h in result["controls"]])
+    tsv("structural-controls.tsv", ("control", "detected", "how"), [(n, strict_int(d), h) for n, d, h in result["controls"]])
     tsv("mutants.tsv", ("function", "address", "kind", "edited_byte_at", "old", "new", "killed", "first_case"),
-        [("%#x" % e, "%#x" % va, kind, "%#x" % at, old, new, int(k), first) for e, va, kind, at, old, new, k, first in result["mutants"]])
+        [("%#x" % e, "%#x" % va, kind, "%#x" % at, old, new, strict_int(k), first) for e, va, kind, at, old, new, k, first in result["mutants"]])
     detected = sum(1 for n in result["caught"].values() if n) + sum(1 for _, d, _ in result["controls"] if d)
     total_controls = len(result["caught"]) + len(result["controls"])
     killed = sum(1 for row in result["mutants"] if row[6])
