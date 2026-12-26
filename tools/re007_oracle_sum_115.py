@@ -374,6 +374,22 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0x77, 0x0E):
+        two = window[pos]; pos += 1
+        return finish("emms" if two == 0x77 else "femms", w=8)
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] == 0x0F:
+        pos += 1
+        reg, rm = modrm(True)
+        suffix = immediate(1) & 0xFF
+        return finish({0x0C: "pi2fw", 0x0D: "pi2fd", 0x1C: "pf2iw",
+                       0x1D: "pf2id", 0x8A: "pfnacc", 0x8E: "pfpnacc",
+                       0x90: "pfcmpge", 0x94: "pfmin", 0x96: "pfrcp",
+                       0x97: "pfrsqrt", 0x9A: "pfsub", 0x9E: "pfadd",
+                       0xA0: "pfcmpgt", 0xA4: "pfmax", 0xA6: "pfrcpit1",
+                       0xA7: "pfrsqit1", 0xAA: "pfsubr", 0xAE: "pfmul",
+                       0xB0: "pfcmpeq", 0xB4: "pfmacc", 0xB6: "pfrcpit2",
+                       0xBB: "pswapd", 0xBF: "pavgusb"}.get(suffix, "threednow"),
+                      ("x", reg), rm, 8, target=suffix)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1045,6 +1061,14 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("emms", "femms"):
+            pass
+        elif op in ("pi2fw", "pi2fd", "pf2iw", "pf2id", "pfnacc", "pfpnacc",
+                    "pfcmpge", "pfmin", "pfrcp", "pfrsqrt", "pfsub", "pfadd",
+                    "pfcmpgt", "pfmax", "pfrcpit1", "pfrsqit1", "pfsubr",
+                    "pfmul", "pfcmpeq", "pfmacc", "pfrcpit2", "pswapd",
+                    "pavgusb", "threednow"):
+            raise Halt("unmodelled %s at %#x" % (op, row.va))
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
