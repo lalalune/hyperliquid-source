@@ -378,6 +378,14 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0xD8, 0xD9, 0xDC, 0xDD, 0xE8, 0xE9, 0xEC, 0xED, 0xF8, 0xF9, 0xFA, 0xFC, 0xFD, 0xFE):
+        two = window[pos]; pos += 1
+        reg, rm = modrm(True)
+        return finish({0xD8: "psubusbmm", 0xD9: "psubuswmm", 0xDC: "paddusbmm",
+                       0xDD: "padduswmm", 0xE8: "psubsbmm", 0xE9: "psubswmm",
+                       0xEC: "paddsbmm", 0xED: "paddswmm", 0xF8: "psubbmm",
+                       0xF9: "psubwmm", 0xFA: "psubdmm", 0xFC: "paddbmm",
+                       0xFD: "paddwmm", 0xFE: "padddmm"}[two], ("x", reg), rm, 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1106,6 +1114,28 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op.endswith("mm") and op[:-2] in ("psubusb", "psubusw", "paddusb",
+                "paddusw", "psubsb", "psubsw", "paddsb", "paddsw", "psubb",
+                "psubw", "psubd", "paddb", "paddw", "paddd"):
+
+            source = self.xmm[row.b[1]] & 0xFFFFFFFFFFFFFFFF if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+            _name = op[:-2]
+            _bits = {"b": 8, "w": 16, "d": 32}[_name[-1]]
+            _dst = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+            _out = 0
+            for _i in range(64 // _bits):
+                _x = (_dst >> (_bits * _i)) & ((1 << _bits) - 1)
+                _y = (source >> (_bits * _i)) & ((1 << _bits) - 1)
+                if ("sb" in _name or "sw" in _name) and "usb" not in _name and "usw" not in _name:
+                    _x -= (1 << _bits) if _x >> (_bits - 1) else 0
+                    _y -= (1 << _bits) if _y >> (_bits - 1) else 0
+                _v = _x + _y if _name.startswith("padd") else _x - _y
+                if "usb" in _name or "usw" in _name:
+                    _v = min(max(_v, 0), (1 << _bits) - 1)
+                elif "sb" in _name or "sw" in _name:
+                    _v = min(max(_v, -(1 << (_bits - 1))), (1 << (_bits - 1)) - 1)
+                _out |= (_v & ((1 << _bits) - 1)) << (_bits * _i)
+            self.xmm[row.a[1]] = _out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
