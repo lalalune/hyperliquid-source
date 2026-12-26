@@ -281,7 +281,25 @@ def toolchain():
     return [line for line in text.splitlines() if line.split(':')[0] in ('release', 'commit-hash', 'LLVM version')]
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'release: 1.95.0', 'LLVM version: 22.1.2', 'deps: cargo +1.95.0 build --release --locked --offline -j2 --manifest-path research/work-items/RE-001-node115-foundation-registration-retry/Cargo.toml', 'build a (draw.rs, draw codegen-units 1, relocation-model pie): 269 bytes', '0x5a70e20 thread_rng u32 draw: 269 bytes, 227 raw equal, 52 relocation bytes in 13 fields, relocation-qualified True; 8/8 controls rejected', 'build b (draw.rs, draw codegen-units 1, relocation-model pie): 269 bytes', '0x5a70e20 thread_rng u32 draw: 269 bytes, 227 raw equal, 52 relocation bytes in 13 fields, relocation-qualified True; 8/8 controls rejected', 'variant draw.rs, draw codegen-units 16, relocation-model pie: 272 bytes', 'ValueError: 26RESEEDING_RNG_FORK_COUNTER resolves to -0x6bcda88b', 'variant draw.rs, draw codegen-units 1, relocation-model pic: 260 bytes', 'ValueError: one TLS, counter and location symbol', 'variant variant_random.rs, draw codegen-units 1, relocation-model pie: 269 bytes', '0x5a70e20 thread_rng u32 draw: 269 bytes, 227 raw equal, 52 relocation bytes in 13 fields, relocation-qualified True; 8/8 controls rejected', 'variant variant_named.rs, draw codegen-units 1, relocation-model pie: 269 bytes', '0x5a70e20 thread_rng u32 draw: 269 bytes, 227 raw equal, 52 relocation bytes in 13 fields, relocation-qualified True; 8/8 controls rejected', 'variant variant_drop.rs, draw codegen-units 1, relocation-model pie: 274 bytes', 'ValueError: TLS slot field']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+EXPECTED_VARIANT_RANDOM_RS_EXACT = ['// Same draw through rand::random::<u32>(); expected to give the same bytes as draw.rs.', '#[inline(never)]', 'pub fn random_u32() -> u32 {', '    rand::random()', '}']
+
+def variant_random_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VARIANT_RANDOM_RS_EXACT else 'variant_random.rs'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
+    if variant_random_rs_exact_mismatch(open(_exact_dir / 'variant_random.rs').read().splitlines()):
+        raise AssertionError('variant_random.rs exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--objects', help='build.sh output directory to extract and compare')
     parser.add_argument('--write', action='store_true', help='regenerate rebuilt.bin and records.json')
