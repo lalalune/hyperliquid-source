@@ -376,6 +376,54 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0x54:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vandpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x54:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vandpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and not window[pos] & 4 and window[pos] & 3 == 0 and window[pos + 1] == 0x55:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vandnps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0x55:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vandnps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0x55:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vandnpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x55:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vandnpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0x56:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vorpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x56:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vorpd", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1493,22 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vandpd", "vandnps", "vandnpd", "vorpd"):
+            # AVX packed logical ops (Intel SDM): vandpd
+            # (VEX.128.66.0F.WIG 54), vandnps (VEX.128.0F.WIG 55),
+            # vandnpd (VEX.128.66.0F.WIG 55) and vorpd
+            # (VEX.128.66.0F.WIG 56); src1 is VEX.vvvv (cc).
+            # Bitwise over the full 128 bits; the andn forms
+            # complement src1 before ANDing with src2.
+            left_vec = self.xmm[row.cc]
+            right_vec = self.vector(row.b)
+            if op == "vandpd":
+                result = left_vec & right_vec
+            elif op in ("vandnps", "vandnpd"):
+                result = (~left_vec & ((1 << 128) - 1)) & right_vec
+            else:
+                result = left_vec | right_vec
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
