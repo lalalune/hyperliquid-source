@@ -338,7 +338,7 @@ def file_offset(secs, va, size, data_length):
 
 def relative_relocations(data, sec):
     """Read ELF64 RELA records from a section returned by the shared parser."""
-    demand(sec['type'] != 8 and sec['size'] % 24 == 0
+    demand(sec['type'] == 4 and sec['size'] % 24 == 0
            and sec['offset'] >= 0 and sec['offset'] + sec['size'] <= len(data),
            'truncated .rela.dyn')
     result, seen = {}, set()
@@ -380,7 +380,7 @@ class Image:
 
     def _relocations(self):
         rows = [s for s in self.sections if s['name'] == '.rela.dyn']
-        demand(len(rows) == 1 and rows[0]['type'] != 8, 'missing or duplicate .rela.dyn')
+        demand(len(rows) == 1 and rows[0]['type'] == 4, 'missing or duplicate .rela.dyn')
         return relative_relocations(self.data, rows[0])
 
     def relative_string(self, slot):
