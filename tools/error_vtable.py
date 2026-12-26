@@ -94,6 +94,13 @@ never references it); the two are connected by the shared
 encoding and the shared drop body, and the method's tag-0
 arm dereferences statics of exactly the 0x6400488 layout.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -378,7 +385,7 @@ def bodies(data, fdes):
 def run_pins(data, role):
     start = BODIES[role]
     for rel, want, _ in PINS.get(role, []):
-        got = read(data, start + rel, len(bytes.fromhex(want)))
+        got = read(data, start + rel, len(strict_fromhex(want)))
         require(got.hex() == want,
                 f'{role} pin at {start + rel:#x} changed')
 
