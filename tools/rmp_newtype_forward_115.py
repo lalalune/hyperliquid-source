@@ -118,10 +118,13 @@ class Image:
 
     def read(self, va, size):
         _require_fields(self, 'mapped', 'data')
-        name, off = self.section_of(va)
-        if name is None:
-            fail(f"read outside file-backed sections at {va:#x}")
-        return self.data[off:off + size]
+        for addr, off0, size0, _name in self.mapped:
+            if addr <= va < addr + size0:
+                if size <= 0 or va + size > addr + size0:
+                    fail(f"read overruns section at {va:#x}")
+                off = off0 + va - addr
+                return self.data[off:off + size]
+        fail(f"read outside file-backed sections at {va:#x}")
 
     def word(self, va):
         """A relocated 8-byte word: the RELATIVE addend if present, else file bytes."""
