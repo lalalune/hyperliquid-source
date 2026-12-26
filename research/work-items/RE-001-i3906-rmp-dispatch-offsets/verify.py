@@ -17,6 +17,18 @@ from elf_index import sections
 from packet_files import unchanged
 
 
+
+EXPECTED_OFFLINE_EXACT = ['0x3001720 0x40 0x32718d0 0x655da4 [31, 31, 83, 83, 83, 62, 62]', '0x3005000 0x40 0x32d5210 0x656204 [31, 31, 83, 83, 83, 62, 62]', '0x3033ad0 0x10 0x30aad80 0x6599a0 [31, 31, 83, 83, 83, 62, 62]', 'registered 3 252 218 216']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+_exact_packet_check()
+
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
