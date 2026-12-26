@@ -208,7 +208,7 @@ def generate(target, out):
     with open(target, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
         records = inspect(data)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'records.json').write_text(json.dumps(records, indent=2) + '\n', encoding='utf-8')
+    (out / 'records.json').write_text(json.dumps(records, indent=2) + '\n', encoding='utf-8', newline="\n")
     return records
 
 
