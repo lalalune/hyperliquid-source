@@ -282,6 +282,13 @@ zero (the binary leaves them uninitialized). ``make verify`` /
 upstream.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -693,7 +700,7 @@ def run_case(inputs):
     if group == "bindings":
         # Caller-independence: the ctor result depends only on
         # (host_id, env_id), never on which of the 11 callers runs it.
-        host_id = bytes.fromhex(inputs["host_id_hex"]) \
+        host_id = strict_fromhex(inputs["host_id_hex"]) \
             if inputs.get("host_id_hex") else DEFAULT_HOST_ID
         result = construct_db_options(host_id=host_id,
                                       env_id=inputs.get("env_id", 0))
@@ -719,7 +726,7 @@ def run_case(inputs):
                     "bytes_hex": result["image"][off:off + size].hex()}
         raise ValueError("unknown probe %r" % probe)
     if group == "host_id":
-        host_id = bytes.fromhex(inputs["host_id_hex"])
+        host_id = strict_fromhex(inputs["host_id_hex"])
         result = construct_db_options(host_id=host_id,
                                       env_id=inputs.get("env_id", 0))
         return {
@@ -730,7 +737,7 @@ def run_case(inputs):
         }
     if group == "throw":
         host_id = None if inputs.get("host_id_null") else \
-            bytes.fromhex(inputs["host_id_hex"])
+            strict_fromhex(inputs["host_id_hex"])
         try:
             construct_db_options(host_id=host_id,
                                  env_id=inputs.get("env_id", 0),
