@@ -379,6 +379,28 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x06 and window[pos + 2] == 0x08 and window[pos + 3] == 0x52 and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # AVX512 BF16 dot product (EVEX.128.66.0F38.W0
+        # 52 /r vdpbf16ps): EVEX.vvvv (carried in cc)
+        # holds the first BF16 pair source and r/m the
+        # second; the old destination accumulates.
+        # Only the unmasked 128-bit form is modelled:
+        # L'L=00, b=0, aaa=0, z=0, and R'/V' set (with X
+        # set for a register r/m) so every vector
+        # register stays in xmm0-15; anything else
+        # falls through to EvidenceError.  A memory
+        # operand uses the EVEX compressed disp8 scaled
+        # by 16.
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        return finish("vdpbf16ps", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1434,6 +1456,60 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vdpbf16ps"):
+            # AVX512 BF16 vdpbf16ps, 128-bit
+            # (EVEX.128.66.0F38.W0 52 /r): each dword
+            # lane of the old destination accumulates
+            # the dot product of the BF16 pair in
+            # EVEX.vvvv (row.cc) with the BF16 pair in
+            # the r/m operand.  The high pair product
+            # is accumulated first and the low pair
+            # product second, each step rounded once
+            # to single precision (checked against
+            # native hardware, where this order
+            # differs from a single fused sum).  A NaN
+            # source is returned quieted (EVEX.vvvv
+            # pair first, then r/m pair, then the old
+            # destination); an invalid operation such
+            # as inf times zero or inf plus -inf gives
+            # the indefinite QNaN.
+            first_vec = self.xmm[row.cc]
+            second_vec = self.vector(row.b)
+            dest_vec = self.xmm[row.a[1]]
+            def bf16_lane(half):
+                return struct.unpack("<f", struct.pack("<I", half << 16))[0]
+            def round32(value):
+                try:
+                    return struct.unpack("<f", struct.pack("<f", value))[0]
+                except OverflowError:
+                    return math.copysign(math.inf, value)
+            value = 0
+            for lane in range(4):
+                shift = lane * 32
+                dest = (dest_vec >> shift) & 0xFFFFFFFF
+                first = (first_vec >> shift) & 0xFFFFFFFF
+                second = (second_vec >> shift) & 0xFFFFFFFF
+                halves = [first & 0xFFFF, first >> 16,
+                          second & 0xFFFF, second >> 16]
+                nan = None
+                for half in halves:
+                    if half & 0x7F80 == 0x7F80 and half & 0x7F:
+                        nan = (half << 16) | 0x400000
+                        break
+                if nan is None and dest & 0x7F800000 == 0x7F800000 and dest & 0x7FFFFF:
+                    nan = dest | 0x400000
+                if nan is not None:
+                    result = nan
+                else:
+                    acc = struct.unpack("<f", struct.pack("<I", dest))[0]
+                    acc = round32(acc + bf16_lane(halves[1]) * bf16_lane(halves[3]))
+                    acc = round32(acc + bf16_lane(halves[0]) * bf16_lane(halves[2]))
+                    if acc != acc:
+                        result = 0xFFC00000
+                    else:
+                        result = struct.unpack("<I", struct.pack("<f", acc))[0]
+                value |= result << shift
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
