@@ -122,6 +122,23 @@ See the [prior tree](../RE-002-node115-thinlto-constant-references/README.md),
 [reserve peer](../RE-002-node115-sysroot-peer-relocations/README.md)
 comparisons.
 
+## History heights collector
+
+Both trackers call a collector at +0x16cd. The [original Rust
+probe](../RE-009-node115-abci-history-heights/README.md) supplies the
+834-byte body and eight fields. For each signed PC-relative displacement
+in the #115 witness at 0x2366e20, recover the destination by adding the
+address after the field. Subtract the corresponding address at 0x2376960.
+This assumes the two copies share destinations. It uses the first copy's
+linked fields, so this is a replay of linked evidence.
+
+Four fields reproduce [wave 3](../RE-009-i3923-abci-relocations-wave3/evidence.md)
+exactly. Placing the other four at offsets 101, 304, 564 and 712 brings
+0x2376960 from 820 to 834 matching bytes. Only after constructing the body
+does the verifier compare it to the second copy. The registry preserves
+both prior candidates. All 14 additional bytes belong to rust-alloc under
+ABCI. The mismatches in the tracker bodies remain open.
+
 ## Build and controls
 
 [build.py](build.py) copies the existing offline harness to temporary

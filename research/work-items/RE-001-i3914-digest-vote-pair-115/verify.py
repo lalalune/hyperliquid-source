@@ -358,6 +358,46 @@ def place_clones(target, body, fields, definitions):
     return dict(records=records, definitions=definitions, peer=names[0x24F49F0]), bytes(blob)
 
 
+def finish_history(raw, fields, wave, remaining, witness):
+    source, dest = VARIABLE[0x16CD]
+    require(len(raw) == len(wave) == len(witness) == 834, "history extent")
+    require([r["offset"] for r in fields] == [101, 295, 304, 564, 712, 792, 822, 830]
+            and remaining == [fields[i] for i in (0, 2, 3, 4)], "history fields")
+    before, after = bytearray(raw), bytearray(raw)
+    for field in fields:
+        off = field["offset"]
+        require(field["width"] == 4 and field["addend"] == -4 and field["kind"] in (4, 9)
+                and raw[off:off+4] == bytes(4), "history relocation")
+        target = source + off + 4 + int.from_bytes(witness[off:off+4], "little", signed=True)
+        disp = (target - (dest + off + 4)).to_bytes(4, "little", signed=True)
+        after[off:off+4] = disp
+        if field not in remaining:
+            before[off:off+4] = disp
+    require(before == wave, "history prior placement")
+    return bytes(after)
+
+
+def history(target):
+    source, dest = VARIABLE[0x16CD]
+    old = HERE.parent / "RE-009-node115-abci-history-heights"
+    prior = HERE.parent / "RE-009-i3923-abci-relocations-wave3"
+    model = json.loads((old / "census.json").read_bytes())["models"][0]
+    record = json.loads((prior / "comparison.json").read_bytes())["records"][61]
+    require(record["start"] == dest and record["source_length"] == model["length"] == 834
+            and model["offset"] == 0, "history inputs")
+    raw = (old / "bodies.bin").read_bytes()[:834]
+    at = record["source_offset"]
+    wave = (prior / "placed.bin").read_bytes()[at:at+834]
+    require(sha256(raw).hexdigest() == model["sha256"]
+            and sha256(wave).hexdigest() == record["source_body_sha256"], "history evidence")
+    for va in (source, dest):
+        require(target.fdes[va]["end"] == va + 834, "history FDE")
+    witness = target.body(source, 834)
+    placed = finish_history(raw, model["relocations"], wave, record["relocations"], witness)
+    require(placed == target.body(dest, 834), "history target")
+    return placed
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
@@ -388,6 +428,7 @@ def main():
     clone_info, clone_data = place_clones(target, body, fields, clones)
     files["clones.json"] = (json.dumps(clone_info, indent=2, sort_keys=True) + "\n").encode()
     files["clones.bin"] = clone_data
+    files["history.bin"] = history(target)
     if args.stdout:
         require(args.rebuild, "rebuild required")
         print(json.dumps({k: b.hex() for k, b in files.items()}))

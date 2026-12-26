@@ -106151,23 +106151,15 @@
       "target_body_sha256": "33b965c1eeba56d02ab29fcf53efc064c1ef437123a78a1cfb7e0f3f56991f67",
       "label": "Vec of borrowed history heights in the live ABCI vote handler (0x2376960)",
       "boundary_basis": "Complete indexed #115 FDE and Rust STT_FUNC with matching CFA program",
-      "source_kind": "Rust 1.95.0 alloc on an independent taken height iterator",
+      "source_kind": "History heights Rust collector with all eight references placed from the other digest tracker collector",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-i3914-digest-vote-pair-115/history.bin",
         "encoding": "binary",
-        "offset": 46563,
+        "offset": 0,
         "length": 834,
-        "body_sha256": "7b3b2b5e9cfb6af2112440a7afedfef542fa42af63e8fb05b742d621fcad0f37"
+        "body_sha256": "33b965c1eeba56d02ab29fcf53efc064c1ef437123a78a1cfb7e0f3f56991f67"
       },
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          61,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-i3914-digest-vote-pair-115/history.bin",
       "prior_candidate": {
         "id": "node115-abci-history-heights-2376960",
         "component": "abci",
@@ -106180,20 +106172,48 @@
         "boundary_basis": "Complete indexed #115 FDE and Rust STT_FUNC with matching CFA program",
         "source_kind": "Rust 1.95.0 alloc on an independent taken height iterator",
         "source": {
-          "path": "research/work-items/RE-009-node115-abci-history-heights/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 46563,
           "length": 834,
-          "body_sha256": "99f767148263bb59651052bb3512b490c5344093f03a2f638e1e6f3248737ce0"
+          "body_sha256": "7b3b2b5e9cfb6af2112440a7afedfef542fa42af63e8fb05b742d621fcad0f37"
         },
-        "evidence": "research/work-items/RE-009-node115-abci-history-heights/census.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-abci-history-heights/census.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
-            "models",
-            0,
+            "records",
+            61,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-abci-history-heights-2376960",
+          "component": "abci",
+          "dependency": "rust-alloc",
+          "target": "node115",
+          "start": 37185888,
+          "end": 37186722,
+          "target_body_sha256": "33b965c1eeba56d02ab29fcf53efc064c1ef437123a78a1cfb7e0f3f56991f67",
+          "label": "Vec of borrowed history heights in the live ABCI vote handler (0x2376960)",
+          "boundary_basis": "Complete indexed #115 FDE and Rust STT_FUNC with matching CFA program",
+          "source_kind": "Rust 1.95.0 alloc on an independent taken height iterator",
+          "source": {
+            "path": "research/work-items/RE-009-node115-abci-history-heights/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 834,
+            "body_sha256": "99f767148263bb59651052bb3512b490c5344093f03a2f638e1e6f3248737ce0"
+          },
+          "evidence": "research/work-items/RE-009-node115-abci-history-heights/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-abci-history-heights/census.json",
+            "pointer": [
+              "models",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },

@@ -156,6 +156,32 @@ class VoteInsertPair(unittest.TestCase):
             self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
             self.assertEqual(row["dependency"], "rust-alloc")
 
+    def test_history(self):
+        import byte_progress
+        from hashlib import sha256
+        placed = v.history(self.t)
+        self.assertEqual(placed, (PACKET / "history.bin").read_bytes())
+        row, = [w for w in byte_progress.load_registry(ROOT)["windows"]
+                if w["target"] == "node115" and w["start"] == 0x2376960]
+        self.assertEqual(row["source"]["body_sha256"], sha256(placed).hexdigest())
+        self.assertEqual(row["dependency"], "rust-alloc")
+        self.assertEqual(row["component"], "abci")
+        self.assertNotIn("relocations", row)
+        self.assertEqual(row["prior_candidate"]["relocations"]["pointer"], ["records", 61, "relocations"])
+
+    def test_history_witness(self):
+        from unittest.mock import Mock
+        t = Mock(wraps=self.t, fdes=self.t.fdes)
+        for off, diagnostic in ((101, "history target"), (295, "history prior placement")):
+            def change(va, size):
+                b = bytearray(self.t.body(va, size))
+                if va == 0x2366E20:
+                    b[off] ^= 1
+                return bytes(b)
+            t.body.side_effect = change
+            with self.assertRaisesRegex(ValueError, diagnostic):
+                v.history(t)
+
     def test_registry(self):
         import byte_progress
         windows = byte_progress.load_registry(ROOT)["windows"]
