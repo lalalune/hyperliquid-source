@@ -15,6 +15,7 @@ EXTENTS = [(0x59D0C90, 0x59D0D82, "rust-alloc"), (0x2B7EE50, 0x2B7F05E, "rust-co
 
 class SysrootWave1Tests(unittest.TestCase):
     def test_manifest_and_windows(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'bodies.bin', 'harness/chain.rs', 'harness/into_iter.rs', 'harness/jem_shim.rs', 'harness/packet.rs', 'offline.log', 'README.md', 'records.json', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
