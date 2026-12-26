@@ -1,0 +1,26 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3923-abci-blp-mode-dispatch-5609df0/harness/Cargo.toml
+   Compiling abci_blp_mode_dispatch_5609df0 v0.1.0 (/tmp/neon_774/repo/research/work-items/RE-001-i3923-abci-blp-mode-dispatch-5609df0/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/main.rs (/tmp/neon_774/cargo_test_774/debug/deps/abci_blp_mode_dispatch_5609df0-11d9ba9cdac73e78)
+
+running 5 tests
+test tests::copy_account_addr_preserves_bytes ... ok
+test tests::dispatch_returns_ok_zero_when_book_match_is_none ... ok
+test tests::exchange_state_offsets_match_binary ... ok
+test tests::match_outcome_and_result_sizes_match_binary ... ok
+test tests::taker_request_layout_matches_binary ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-001-i3923-abci-blp-mode-dispatch-5609df0/verify.py --check --controls --rebuild
+OK: 0x5609df0..0x5609fa1 (433 B) verified against a6e2897cd051... (raw_equal=416/433, non_reloc=413/413, relocation_qualified=True, 5/5 external witnesses [3 direct E8 calls + 2 GOT memcpy@GLIBC_2.14 calls], 7 direct callers across 3 FDEs)
+OK: 7/7 single-byte tamper controls rejected:
+  - prologue_sub_rsp_0x3b8: Byte mismatch in prologue, token spill, PxCtx init, mode-price E8 call opcode at +0x0..+0x46
+  - mode_price_call_disp: Witness disp at +0x46 (insn +0x45, direct call 0x57cbe30 (node115-i3908-spot-available-by-mode-57cbe30)) resolved to 0x57cbe31, expected 0x57cbe30
+  - book_match_call_disp: Witness disp at +0xd5 (insn +0xd4, direct call 0x5492440 (FDE 106638, book-match step)) resolved to 0x549243f, expected 0x5492440
+  - memcpy_got_disp_1: Witness disp at +0x10c (insn +0x10a, GOT slot 0x64df508 (memcpy@GLIBC_2.14, first 0x10f-byte outcome copy)) resolved to 0x64df509, expected 0x64df508
+  - memcpy_got_disp_2: Witness disp at +0x147 (insn +0x145, GOT slot 0x64df508 (memcpy@GLIBC_2.14, second 0x10f-byte outcome copy)) resolved to 0x64df507, expected 0x64df508
+  - settle_call_disp: Witness disp at +0x183 (insn +0x182, direct call 0x55a05d0 (node115-node115-exchange-health-check-55a05d0)) resolved to 0x55a05cf, expected 0x55a05d0
+  - compiled_ok_tag_0x1a2: relocation_qualified dropped to False (equal_non_reloc=412/413)

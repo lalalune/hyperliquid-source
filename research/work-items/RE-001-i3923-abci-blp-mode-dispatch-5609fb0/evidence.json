@@ -1,0 +1,235 @@
+{
+  "work_item": "RE-001-i3923-abci-blp-mode-dispatch-5609fb0",
+  "issue": "#3923",
+  "related_issues": [
+    "#3908",
+    "#3925"
+  ],
+  "prior_work_cited": [
+    "RE-008-blp-mode-call-115",
+    "RE-001-i3925-vaults-mode-order"
+  ],
+  "component": "abci",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x5609fb0",
+    "va_end": "0x560a161",
+    "file_offset": "0x5608fb0",
+    "bytes": 433,
+    "body_sha256": "5b23a89bba537eed46d967ad3afde6bcbaaa108fe158a0b9f617eae09a7ff77d",
+    "fde_index": 107383,
+    "fde_va": "0xf8704c",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_call_count": 7,
+    "direct_call_sites": [
+      "0x54d7c26",
+      "0x5581946",
+      "0x5581a37",
+      "0x5581ac0",
+      "0x5581b7d",
+      "0x55887d1",
+      "0x55888a9"
+    ],
+    "tail_call_count": 0,
+    "rela_dyn_ref_count": 0,
+    "caller_fdes": [
+      {
+        "fde_index": 106790,
+        "va_start": "0x54d57b0",
+        "va_end": "0x54db474",
+        "bytes": 23748,
+        "registered_window_id": null
+      },
+      {
+        "fde_index": 107112,
+        "va_start": "0x55817e0",
+        "va_end": "0x5581caa",
+        "bytes": 1226,
+        "registered_window_id": null
+      },
+      {
+        "fde_index": 107117,
+        "va_start": "0x5588670",
+        "va_end": "0x5588931",
+        "bytes": 705,
+        "registered_window_id": "node115-dcopy-5588670"
+      }
+    ]
+  },
+  "got_witnesses": {
+    "memcpy": {
+      "slot_va": "0x64df508",
+      "rela_type": "R_X86_64_GLOB_DAT",
+      "dynsym": "memcpy"
+    }
+  },
+  "callee_witnesses": {
+    "resolve_mode_price": {
+      "va_start": "0x57cbe30",
+      "va_end": "0x57cc17a",
+      "bytes": 842,
+      "fde_index": 109657,
+      "registered_window_id": "node115-i3908-spot-available-by-mode-57cbe30"
+    },
+    "execute_book_match": {
+      "va_start": "0x5492440",
+      "va_end": "0x5493013",
+      "bytes": 3027,
+      "fde_index": 106638,
+      "registered_window_id": null
+    },
+    "settle_mode_outcome": {
+      "va_start": "0x55a03c0",
+      "va_end": "0x55a05c3",
+      "bytes": 515,
+      "fde_index": 107165,
+      "registered_window_id": "node115-node115-exchange-health-check-55a03c0"
+    }
+  },
+  "external_witnesses": [
+    {
+      "offset": 70,
+      "insn_offset": 69,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x57cbe30",
+      "role": "direct call 0x57cbe30 (node115-i3908-spot-available-by-mode-57cbe30)"
+    },
+    {
+      "offset": 213,
+      "insn_offset": 212,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x5492440",
+      "role": "direct call 0x5492440 (FDE 106638, book-match step)"
+    },
+    {
+      "offset": 268,
+      "insn_offset": 266,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64df508",
+      "role": "GOT slot 0x64df508 (memcpy@GLIBC_2.14, first 0x10f-byte outcome copy)"
+    },
+    {
+      "offset": 327,
+      "insn_offset": 325,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64df508",
+      "role": "GOT slot 0x64df508 (memcpy@GLIBC_2.14, second 0x10f-byte outcome copy)"
+    },
+    {
+      "offset": 387,
+      "insn_offset": 386,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x55a03c0",
+      "role": "direct call 0x55a03c0 (node115-node115-exchange-health-check-55a03c0)"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/src/main.rs"
+    ],
+    "main_sha256": "32e30f5713fed9c1ea2f974050809d792a8142222508cdd3fd94ddd2e89a31d8",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "54f8c6319b8ad5244f8197ce6e01e0879f5109c5159778fdc899e23c24e10ea6",
+    "symbol": "_ZN30abci_blp_mode_dispatch_5609fb020dispatch_blp_mode_op17hHASH_REDACTED_E",
+    "bytes": 433,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 70,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN30abci_blp_mode_dispatch_5609fb018resolve_mode_price17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 213,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN30abci_blp_mode_dispatch_5609fb018execute_book_match17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 268,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "memcpy"
+      },
+      {
+        "offset": 327,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "memcpy"
+      },
+      {
+        "offset": 387,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN30abci_blp_mode_dispatch_5609fb019settle_mode_outcome17hHASH_REDACTED_E"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 433,
+    "raw_equal_bytes": 416,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 413,
+    "equal_non_relocation_bytes": 413,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      70,
+      71,
+      72,
+      213,
+      214,
+      215,
+      216,
+      268,
+      269,
+      270,
+      327,
+      328,
+      329,
+      387,
+      388,
+      389,
+      390
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Exact 433/433 B extent and 413/413 non-relocation byte match (416/433 raw-equal, relocation_qualified=True) across all five 4-byte RIP-relative relocation slots (3 direct E8 calls + 2 GOT memcpy@GLIBC_2.14 calls). Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). Twin of 0x5609df0 (identical non-relocation body, differing only in settle callee 0x55a03c0 vs 0x55a05d0). No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+}
