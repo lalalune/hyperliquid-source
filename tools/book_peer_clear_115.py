@@ -658,6 +658,11 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x17 and opsize and not rep and not repne:
+                # PTEST (66 0F38 17): logical AND of the two 128-bit
+                # operands into EFLAGS only; operands unchanged.
+                reg, rm = modrm(True)
+                return finish("ptest", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and repne and not rep:
                 # CRC32 (F2 0F38 F0/F1): the destination is always
                 # r32, or r64 with REX.W; cc carries the source width
@@ -1653,6 +1658,14 @@ class Machine:
             pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
                     (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
             self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
+        elif op == "ptest":
+            # ZF = (dest & src) == 0, CF = (~dest & src) == 0;
+            # OF/SF/AF/PF cleared. Neither operand is written.
+            dest = self.xmm[row.a[1]]
+            source = self.vector(row.b)
+            self.zf = dest & source == 0
+            self.cf = ~dest & source & ((1 << 128) - 1) == 0
+            self.of = self.sf = self.pf = self.af = False
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
