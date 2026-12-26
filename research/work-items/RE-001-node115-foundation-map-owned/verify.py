@@ -75,7 +75,25 @@ def bindings(im, addr, chosen, build, section):
     return links
 
 
+EXPECTED_OWNED_EXACT = ['#![forbid(unsafe_code)]', '#![allow(dead_code)]', 'use node115_base::l1_map::OccupiedEntry;', 'use std::{hint::black_box, ptr::drop_in_place, sync::Arc};', '#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', '', '#[repr(C)]', 'pub struct Value {', '    header: [u64; 2],', '    group: Group,', '}', 'pub struct Group {', '    shared: Arc<Vec<u8>>,', '    items: Batch,', '    tail: u64,', '}', 'struct Batch {', '    items: Vec<Item>,', '    tail: [u64; 4],', '}', '#[repr(C)]', 'pub struct Item {', '    header: [u64; 2],', '    payload: Payload,', '}', 'pub struct Payload {', '    rows: Vec<Payload>,', '    extra: [u64; 40],', '}', 'pub fn retain() {', '    black_box(OccupiedEntry::<[u64; 4], Value>::insert as *const ());', '    black_box(drop_in_place::<Group> as *const ());', '    black_box(drop_in_place::<Vec<Item>> as *const ());', '    black_box(drop_in_place::<Payload> as *const ());', '}']
+
+def owned_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OWNED_EXACT else 'owned.rs'
+
+EXPECTED_VALIDATION_EXACT = ['Compiler replay c', '0x24252e0 occupied replacement with cleanup 220/242 raw', '0x2438380 shared pointer and batch drop 176/210 raw', '0x2439d30 batch drop 170/194 raw', '0x5a8e7c0 Arc slow drop 51/57 raw', 'Checked 5 context changes, 4 opcodes, 23 redirects.', 'Compiler replay d', '0x24252e0 occupied replacement with cleanup 220/242 raw', '0x2438380 shared pointer and batch drop 176/210 raw', '0x2439d30 batch drop 170/194 raw', '0x5a8e7c0 Arc slow drop 51/57 raw', 'Checked 5 context changes, 4 opcodes, 23 redirects.', '     Running tests/map_replacement.rs (work/foundation-wave20-integrated/test-liner/debug/deps/map_replacement-db37b67e6031fcd1)', '', 'running 2 tests', 'test invalid_index_unwinds_only_the_incoming_owners ... ok', 'test replacement_transfers_old_owners_and_keeps_new_ones_in_map ... ok', '', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def validation_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if owned_exact_mismatch(open(_exact_dir / 'owned.rs').read().splitlines()):
+        raise AssertionError('owned.rs exact mismatch')
+    if validation_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     sites = context(im)
     functions, _ = base['inputs'](directory)
     chosen = {}
