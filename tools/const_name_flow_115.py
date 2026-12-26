@@ -510,6 +510,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xE8, 0xE9, 0xEC, 0xED) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xE8: "psubsb", 0xE9: "psubsw", 0xEC: "paddsb", 0xED: "paddsw"}[two], ("x", reg), rm, 16)
         if (two, last == 0x66) in vector and last not in (0xF2, 0xF3):
             reg, rm = modrm(True)
             return finish(vector[(two, last == 0x66)], ("x", reg), rm, 16)
@@ -1435,6 +1438,30 @@ class Machine:
                     | ((right_vec >> 64) & MASK[4]) << 32
                     | ((left_vec >> 96) & MASK[4]) << 64
                     | ((right_vec >> 96) & MASK[4]) << 96)
+        elif op in ("paddsb", "paddsw", "psubsb", "psubsw"):
+            # SSE2 signed-saturating packed add/subtract (66 0F
+            # EC/ED/E8/E9), counterparts of the handled packsswb
+            # saturation: each signed byte/word lane clamps to the
+            # lane range instead of wrapping; flags unchanged.
+            size = 1 if op in ("paddsb", "psubsb") else 2
+            low = -(1 << (8 * size - 1))
+            high = (1 << (8 * size - 1)) - 1
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            lanes = []
+            for index in range(16 // size):
+                shift = 8 * size * index
+                a = (left_vec >> shift) & MASK[size]
+                b = (right_vec >> shift) & MASK[size]
+                if a & SIGN[size]:
+                    a -= 1 << (8 * size)
+                if b & SIGN[size]:
+                    b -= 1 << (8 * size)
+                value = a + b if op.startswith("padd") else a - b
+                lanes.append(min(high, max(low, value)) & MASK[size])
+            self.xmm[row.a[1]] = sum(
+                lane << (8 * size * index)
+                for index, lane in enumerate(lanes))
         elif op in ("punpckhbw", "punpckhwd", "punpckhdq", "punpckhqdq", "packsswb", "packssdw", "packuswb"):
             # SSE2 high-unpack and pack forms (66 0F 68/69/6A/6D
             # and 66 0F 63/6B/67), the counterparts of the handled
