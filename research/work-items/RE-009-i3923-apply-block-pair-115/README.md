@@ -161,9 +161,45 @@ call to the join itself while preserving every definition.
 
 These are separate compiler experiments. In particular, the one-unit
 catch-up caller spans 9,393 bytes and is not registered. The comparison
-does not claim a complete catch-up action graph, the success-path
-collection bodies or a whole unwind match. The opaque error payload's
+does not claim a complete catch-up action graph, complete collection behavior
+or a whole unwind match. The opaque error payload's
 deeper drop behavior remains open. Use --rebuild for the compiler checks.
+
+## Equal-length collection
+
+The direct call at +0x7e in each join leads to a Rust alloc collection
+routine. [collector.py](collector.py) follows that relocation in each
+typed build and checks the corresponding node call. Both complete
+compiler sections are saved without edits. These are dependency extent
+mismatches with no byte credit.
+
+| Join | Node collector | Node bytes | Compiler section | Rust bytes |
+| --- | --- | ---: | --- | ---: |
+| 0x26a1e90 | 0x231b370 | 886 | [catch-up](catchup_collector.bin) | 602 |
+| 0x4e44ef0 | 0x5b30c10 | 787 | [live](live_collector.bin) | 763 |
+
+The length check assumes valid iterator ranges. The verifier follows
+the two end-minus-cursor operations from the incoming iterator at rsi,
+the shifts and multiplications for strides 40 and 24, the unsigned
+minimum and its multiplication by 64. This checks the size expression,
+not the overflow or allocation failure handling.
+
+For one iteration with both inputs present, the checker labels bytes
+relative to the two cursor registers at the loop guards. It follows the
+left fallthrough and the taken right backedge through register transfers,
+stack spills and five output stores. Offsets 0 through 39 come from the
+left row in order and offsets 40 through 63 from the right vector
+descriptor in order. The three cursors advance 40, 24 and 64 bytes.
+The tests swap two vector store sources without changing output coverage
+and change the allocation shift. Both controls must fail on both node
+bodies and both compiler sections.
+
+This is a local data-flow check. It assumes disjoint buffers and the
+observed cursor roles. It does not connect each initial cursor to a
+caller allocation, verify all loop iterations or cover exhausted-input
+and unwind behavior. The two compiler sections still have different
+cleanup code from the node. See the collectors in [typed.json](typed.json)
+for instruction offsets, symbols and compiler relocation records.
 
 ## Limits and reproduction
 

@@ -1,4 +1,4 @@
-"""Structural controls for the two #115 apply_block compilations."""
+"""Structural controls for the three #115 apply_block compilations."""
 import copy
 import importlib.util
 import json
@@ -10,6 +10,11 @@ PACKET = ROOT / "research/work-items/RE-009-i3923-apply-block-pair-115"
 spec = importlib.util.spec_from_file_location("apply_block_pair", PACKET / "verify.py")
 v = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v)
+
+
+collector_spec = importlib.util.spec_from_file_location("pair_collector", PACKET / "collector.py")
+collector = importlib.util.module_from_spec(collector_spec)
+collector_spec.loader.exec_module(collector)
 
 
 class ApplyBlockPair(unittest.TestCase):
@@ -230,6 +235,53 @@ class ApplyBlockPair(unittest.TestCase):
             nested = [r for r in rows if r[0] <= 0xb5 < r[0] + r[1]]
             self.assertEqual(len(nested), 1)
             self.assertEqual(nested[0][2:], (0xda, 1) if label == "live" else (0, 0))
+
+    def collector_cases(self):
+        data = json.loads((PACKET / "typed.json").read_bytes())["collectors"]
+        for label, info in data.items():
+            raw = self.target.body(info["start"], info["end"] - info["start"])
+            obj = (PACKET / (label + "_collector.bin")).read_bytes()
+            self.assertEqual(v.digest(raw), info["target_sha256"])
+            self.assertEqual(v.digest(obj), info["source_sha256"])
+            self.assertNotEqual(len(raw), len(obj))
+            yield raw, info["target"]
+            yield obj, info["compiler"]
+
+    def test_collector_stores(self):
+        for body, record in self.collector_cases():
+            self.assertEqual(collector.trace(body), record)
+            self.assertEqual(sorted((offset, width) for _, offset, width in record["stores"]),
+                             [(0, 16), (16, 16), (32, 8), (40, 8), (48, 16)])
+
+    def test_collector_scale(self):
+        for body, record in self.collector_cases():
+            bad = bytearray(body)
+            pc = record["scale"]
+            self.assertEqual(bad[pc+3], 6)
+            bad[pc+3] = 5
+            with self.assertRaisesRegex(ValueError, "allocation scale"):
+                collector.trace(bytes(bad))
+
+    def test_collector_store_sources(self):
+        for body, record in self.collector_cases():
+            # Exchange the two vector register operands while preserving store coverage.
+            vector = [pc for pc, off, _ in record["stores"] if off in (0, 16)]
+            bad = bytearray(body)
+            for pc in vector:
+                self.assertEqual(bad[pc:pc+2], bytes([15, 17]))
+                bad[pc+2] ^= 8
+            with self.assertRaisesRegex(ValueError, "row origins"):
+                collector.trace(bytes(bad))
+
+    def test_collector_window_bounds(self):
+        import byte_progress
+        windows = byte_progress.load_registry(ROOT)["windows"]
+        for entry in json.loads((PACKET / "typed.json").read_bytes())["collectors"].values():
+            row, = [w for w in windows if w["target"] == "node115"
+                    and w["start"] < entry["end"] and w["end"] > entry["start"]]
+            self.assertEqual((row["dependency"], row["comparison_mode"]), ("rust-alloc", "extent-mismatch"))
+            self.assertEqual(row["source"]["body_sha256"], entry["source_sha256"])
+            self.assertNotIn("relocations", row)
 
     def test_registry(self):
         import byte_progress

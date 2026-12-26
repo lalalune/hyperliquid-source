@@ -60,6 +60,48 @@
       "start": 94397952,
       "target": "node115",
       "target_body_sha256": "72ae4b6f83000868dd11ffa25ebb6737f1a8437a3b8b0e3198f923a6616645fc"
+    },
+    {
+      "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+      "comparison_mode": "extent-mismatch",
+      "component": "abci",
+      "dependency": "rust-alloc",
+      "end": 36812518,
+      "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/typed.json",
+      "id": "node115-i3923-join-collector-231b370",
+      "label": "Action join collector catchup (0x231b370)",
+      "source": {
+        "body_sha256": "9c604a3f8f59f12570d7895f4bf9a3e594c5f88b194b7a72562caaafe8142b21",
+        "encoding": "binary",
+        "length": 602,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3923-apply-block-pair-115/catchup_collector.bin"
+      },
+      "source_kind": "Rust 1.95.0 alloc Vec collection from zip_equal",
+      "start": 36811632,
+      "target": "node115",
+      "target_body_sha256": "96734418d8187d4ab1a85bd33b931524d135e80967f5fbc1d6c0ce0269e842cd"
+    },
+    {
+      "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+      "comparison_mode": "extent-mismatch",
+      "component": "abci",
+      "dependency": "rust-alloc",
+      "end": 95620899,
+      "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/typed.json",
+      "id": "node115-i3923-join-collector-5b30c10",
+      "label": "Action join collector live (0x5b30c10)",
+      "source": {
+        "body_sha256": "b16e06925d6cf5b7ac891330ccf94b8148e402c7784014f9808ba8fa2d66200a",
+        "encoding": "binary",
+        "length": 763,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3923-apply-block-pair-115/live_collector.bin"
+      },
+      "source_kind": "Rust 1.95.0 alloc Vec collection from zip_equal",
+      "start": 95620112,
+      "target": "node115",
+      "target_body_sha256": "f1a5e073b1202a6aff4e0e067a251c8c1abb92fe1bf167316a6ff6499e7d6eda"
     }
   ]
 }

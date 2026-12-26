@@ -327,6 +327,252 @@
       }
     }
   },
+  "collectors": {
+    "catchup": {
+      "call": 40509198,
+      "comparison_mode": "extent-mismatch",
+      "compiler": {
+        "left": 425,
+        "right": 502,
+        "scale": 92,
+        "size": 602,
+        "stores": [
+          [
+            389,
+            32,
+            8
+          ],
+          [
+            393,
+            16,
+            16
+          ],
+          [
+            397,
+            0,
+            16
+          ],
+          [
+            401,
+            40,
+            8
+          ],
+          [
+            413,
+            48,
+            16
+          ]
+        ]
+      },
+      "end": 36812518,
+      "fields": [
+        [
+          127,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+        ],
+        [
+          145,
+          9,
+          -4,
+          "_RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2"
+        ],
+        [
+          154,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          535,
+          4,
+          -4,
+          "_ZN4core3ptr249drop_in_place$LT$core..iter..adapters..zip..Zip$LT$alloc..vec..into_iter..IntoIter$LT$apply..Indexed$GT$$C$alloc..vec..into_iter..IntoIter$LT$alloc..vec..Vec$LT$core..result..Result$LT$apply..row_type..Row$C$alloc..string..String$GT$$GT$$GT$$GT$$GT$17h8a590be257a0e6e0E"
+        ],
+        [
+          590,
+          4,
+          -4,
+          "_ZN4core3ptr249drop_in_place$LT$core..iter..adapters..zip..Zip$LT$alloc..vec..into_iter..IntoIter$LT$apply..Indexed$GT$$C$alloc..vec..into_iter..IntoIter$LT$alloc..vec..Vec$LT$core..result..Result$LT$apply..row_type..Row$C$alloc..string..String$GT$$GT$$GT$$GT$$GT$17h8a590be257a0e6e0E"
+        ],
+        [
+          598,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ]
+      ],
+      "source_sha256": "9c604a3f8f59f12570d7895f4bf9a3e594c5f88b194b7a72562caaafe8142b21",
+      "start": 36811632,
+      "symbol": "_ZN5alloc3vec16in_place_collect108_$LT$impl$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$9from_iter17h25419838afc67a6dE",
+      "target": {
+        "left": 392,
+        "right": 462,
+        "scale": 104,
+        "size": 886,
+        "stores": [
+          [
+            353,
+            32,
+            8
+          ],
+          [
+            357,
+            16,
+            16
+          ],
+          [
+            361,
+            0,
+            16
+          ],
+          [
+            365,
+            40,
+            8
+          ],
+          [
+            377,
+            48,
+            16
+          ]
+        ]
+      },
+      "target_sha256": "96734418d8187d4ab1a85bd33b931524d135e80967f5fbc1d6c0ce0269e842cd"
+    },
+    "live": {
+      "call": 82071406,
+      "comparison_mode": "extent-mismatch",
+      "compiler": {
+        "left": 348,
+        "right": 418,
+        "scale": 104,
+        "size": 763,
+        "stores": [
+          [
+            309,
+            32,
+            8
+          ],
+          [
+            313,
+            16,
+            16
+          ],
+          [
+            317,
+            0,
+            16
+          ],
+          [
+            321,
+            40,
+            8
+          ],
+          [
+            333,
+            48,
+            16
+          ]
+        ]
+      },
+      "end": 95620899,
+      "fields": [
+        [
+          139,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+        ],
+        [
+          168,
+          9,
+          -4,
+          "_RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2"
+        ],
+        [
+          177,
+          9,
+          -4,
+          "_rjem_malloc"
+        ],
+        [
+          512,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          612,
+          4,
+          -4,
+          "_ZN4core3ptr93drop_in_place$LT$core..result..Result$LT$apply..row_type..Row$C$alloc..string..String$GT$$GT$17h5982cdeaef521807E.llvm.13814542983408052535"
+        ],
+        [
+          653,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          686,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          751,
+          4,
+          -4,
+          "_ZN4core3ptr249drop_in_place$LT$core..iter..adapters..zip..Zip$LT$alloc..vec..into_iter..IntoIter$LT$apply..Indexed$GT$$C$alloc..vec..into_iter..IntoIter$LT$alloc..vec..Vec$LT$core..result..Result$LT$apply..row_type..Row$C$alloc..string..String$GT$$GT$$GT$$GT$$GT$17h8a590be257a0e6e0E"
+        ],
+        [
+          759,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ]
+      ],
+      "source_sha256": "b16e06925d6cf5b7ac891330ccf94b8148e402c7784014f9808ba8fa2d66200a",
+      "start": 95620112,
+      "symbol": "_ZN5alloc3vec16in_place_collect108_$LT$impl$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$9from_iter17h25419838afc67a6dE",
+      "target": {
+        "left": 384,
+        "right": 458,
+        "scale": 104,
+        "size": 787,
+        "stores": [
+          [
+            345,
+            32,
+            8
+          ],
+          [
+            349,
+            16,
+            16
+          ],
+          [
+            353,
+            0,
+            16
+          ],
+          [
+            357,
+            40,
+            8
+          ],
+          [
+            369,
+            48,
+            16
+          ]
+        ]
+      },
+      "target_sha256": "f1a5e073b1202a6aff4e0e067a251c8c1abb92fe1bf167316a6ff6499e7d6eda"
+    }
+  },
   "failure_paths": {
     "catchup": {
       "callers": {

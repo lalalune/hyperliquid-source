@@ -327,7 +327,8 @@ def main():
     files["records.json"] = (json.dumps(doc, sort_keys=True, indent=2) + "\n").encode()
     if args.rebuild:
         import typed
-        extra = typed.rebuild(sys.modules[__name__], target)
+        extra, sections = typed.rebuild(sys.modules[__name__], target)
+        files.update(sections)
         files["typed.json"] = (json.dumps(extra, sort_keys=True, indent=2) + "\n").encode()
     if args.stdout:
         require(args.rebuild, "rebuild required")

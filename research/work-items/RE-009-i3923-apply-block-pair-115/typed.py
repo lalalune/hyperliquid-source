@@ -88,7 +88,7 @@ def compile_objects(verify, catchup=False):
             for aliases, section, offset, size in obj.functions():
                 for name in aliases:
                     if name not in verify.LAYOUTS and not any(k in name for k in (
-                            "9zip_equal17h", "vec..Vec$LT$T$C$A$GT$$u20$as", "Result$LT$apply..row_type..Row", "vec..into_iter..IntoIter")):
+                            "3vec16in_place_collect", "9zip_equal17h", "vec..Vec$LT$T$C$A$GT$$u20$as", "Result$LT$apply..row_type..Row", "vec..into_iter..IntoIter")):
                         continue
                     sec = elf.get_section(section)
                     body = sec.data()
@@ -233,7 +233,11 @@ def rebuild(verify, target):
             verify.require(str(exc).startswith(("call roles", "merged row cleanup")), "unexpected control failure")
         else:
             raise ValueError("misbound action cleanup accepted")
+    import collector
+
     paths = {}
+    sections = {}
+    collectors = {}
     for catchup, label in ((False, "live"), (True, "catchup")):
         build = compile_objects(verify, True) if catchup else functions
         path = failure_path(verify, target, build, catchup)
@@ -249,6 +253,12 @@ def rebuild(verify, target):
             verify.require(str(exc) == "join cleanup definition", "unexpected join failure")
         else:
             raise ValueError("redirected join cleanup accepted")
+        measured, body = collector.compare(verify, target, build, catchup)
+        verify.require((measured, body) == collector.compare(verify, target, repeat, catchup),
+                       "unstable collector")
+        sections[label + "_collector.bin"] = body
+        collectors[label] = measured
         paths[label] = path
+    result["collectors"] = collectors
     result["failure_paths"] = paths
-    return result
+    return result, sections
