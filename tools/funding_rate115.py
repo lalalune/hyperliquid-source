@@ -171,9 +171,11 @@ def decode(read, va):
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
-            rep = True
+            # F2/F3 are one prefix group: only the last one is effective,
+            # so F2 F3 selects the F3 (single-precision) form.
+            rep, repne = True, False
         elif byte == 0xF2:
-            repne = True
+            rep, repne = False, True
         elif byte != 0x2E:
             break
         pos += 1
