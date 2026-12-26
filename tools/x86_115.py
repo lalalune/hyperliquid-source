@@ -578,6 +578,12 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three in (0x08, 0x09, 0x0A) and opsize and not (rep or repne):
+                # PSIGNB/W/D (66 0F38 08/09/0A): lane-wise sign apply.
+                # Without 66 these are the MMX forms, which stay refused.
+                reg, rm = modrm(True)
+                return finish({0x08: "psignb", 0x09: "psignw", 0x0A: "psignd"}[three],
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1709,6 +1715,19 @@ class Machine:
                     lane = ((lane - (1 << 32) if lane & SIGN[4] else lane) >> row.b[1]) & MASK[4]
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
+        elif op in ("psignb", "psignw", "psignd"):
+            size = {"psignb": 1, "psignw": 2, "psignd": 4}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = 0
+            for shift in range(0, 128, 8 * size):
+                lane = (left >> shift) & MASK[size]
+                sign = (right >> shift) & MASK[size]
+                if sign == 0:
+                    lane = 0
+                elif sign & SIGN[size]:
+                    lane = -lane & MASK[size]
+                value |= lane << shift
+            self.xmm[row.a[1]] = value
         elif op == "pandn":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] ^ ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "psrlq":
