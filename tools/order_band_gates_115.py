@@ -334,6 +334,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xF1:
+        # INT1 (Intel SDM Vol. 2): ICE breakpoint trap.
+        return finish("int1")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +842,8 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op == "int1":
+            raise Halt("int1 at %#x" % row.va)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
