@@ -39,6 +39,13 @@ are hash- and pin-pinned only; the lookup callee (1,541 B)
 and its helper (247 B) are exported in full.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import re
@@ -904,7 +911,7 @@ def check_pins(data):
                        int(OWNERS[role][0], 16))
         for va, expected, _ in rows:
             rel = va - int(OWNERS[role][0], 16)
-            got = body[rel:rel + len(bytes.fromhex(expected))]
+            got = body[rel:rel + len(strict_fromhex(expected))]
             check(got.hex() == expected,
                   f'gate pin mismatch {role} at {va:#x}')
         records[role] = {hex(va): expected
@@ -915,11 +922,11 @@ def check_pins(data):
                        int(OWNERS[role][0], 16))
         for va, expected, _ in rows:
             rel = va - int(OWNERS[role][0], 16)
-            got = body[rel:rel + len(bytes.fromhex(expected))]
+            got = body[rel:rel + len(strict_fromhex(expected))]
             check(got.hex() == expected,
                   f'emb pin mismatch {role} at {va:#x}')
     for va, expected, _ in LOOKUP_PINS + HELPER_PINS:
-        got = read(va, data, len(bytes.fromhex(expected)))[1]
+        got = read(va, data, len(strict_fromhex(expected)))[1]
         check(got.hex() == expected, f'pin mismatch at {va:#x}')
     return records
 
