@@ -366,6 +366,12 @@ def decode_one(code, i, va):
         if b2 == 0x5c and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
+        if b2 in (0x7c, 0x7d) and mand in (0x66, 0xf2):
+            # SSE3 horizontal add/subtract: F2 is packed single,
+            # 66 packed double; bare/F3 are not these instructions.
+            reg, rm = modrm(128, True)
+            name = ('hadd' if b2 == 0x7c else 'hsub') + ('pd' if mand == 0x66 else 'ps')
+            return done(name, (('x', reg | rr << 3), rm), 128)
         if b2 == 0x15 and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('unpckhpd', (('x', reg | rr << 3), rm), 128)
@@ -736,6 +742,29 @@ class Machine:
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [f2b(b2f(d[0]) - b2f(s[0])), f2b(b2f(d[1]) - b2f(s[1]))]
+        elif op in ('haddps', 'hsubps', 'haddpd', 'hsubpd'):
+            # Low lanes combine the destination's adjacent lanes,
+            # high lanes the source's; flags are untouched and an
+            # m128 source must be aligned (xrd128 refuses otherwise).
+            d = list(self.xmm[ops[0][1]])
+            s = self.xrd128(ops[1])
+            sub = op.startswith('hsub')
+            if op.endswith('pd'):
+                pairs = [(b2f(d[0]), b2f(d[1])), (b2f(s[0]), b2f(s[1]))]
+                self.xmm[ops[0][1]] = [f2b(a - b if sub else a + b) for a, b in pairs]
+            else:
+                lanes = struct.unpack('<4f', self.xb(ops[0])) + struct.unpack(
+                    '<4f', s[0].to_bytes(8, 'little') + s[1].to_bytes(8, 'little'))
+                out = []
+                for a, b in ((lanes[0], lanes[1]), (lanes[2], lanes[3]),
+                             (lanes[4], lanes[5]), (lanes[6], lanes[7])):
+                    try:
+                        out.append(struct.pack('<f', a - b if sub else a + b))
+                    except OverflowError:
+                        out.append(struct.pack('<f', math.copysign(math.inf, a)))
+                r = b''.join(out)
+                self.xmm[ops[0][1]] = [int.from_bytes(r[:8], 'little'),
+                                       int.from_bytes(r[8:], 'little')]
         elif op == 'unpckhpd':
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
