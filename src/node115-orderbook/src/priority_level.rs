@@ -151,7 +151,19 @@ impl PriorityLevelQueue {
     /// Only insertion eligibility changes, never slab links or resting quantities.
     pub fn expire_priority(&mut self, slab: &OrderSlab, now_ms: u64, window_seconds: f64) {
         let millis = (window_seconds * 1000.0).round();
-        let delay = if millis.is_finite() { millis as u64 } else { 0 };
+        // A supplied zero window still expires immediately, but a huge
+        // or infinite window must expire nothing: `window * 1000.0`
+        // overflowing to infinity used to fall through to a zero delay
+        // and expire every priority order at once. A negative or NaN
+        // window is not a duration either, so it also expires nothing
+        // instead of saturating to zero.
+        let delay = if window_seconds == 0.0 {
+            0
+        } else if window_seconds > 0.0 && millis.is_finite() {
+            millis as u64
+        } else {
+            u64::MAX
+        };
         let due = |start: u64| start.saturating_add(delay) <= now_ms;
 
         // 0x23fea43 and 0x23ff380: an invalid first slot alone does not reset
