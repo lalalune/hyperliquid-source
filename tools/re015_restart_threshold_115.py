@@ -6,6 +6,13 @@ This is a bounded static collector, not an x86 decoder. Selected instruction
 windows are fixed contracts; branch displacements, relocations, FDEs and LSDA
 call sites are decoded directly from the authenticated ELF bytes.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -277,7 +284,7 @@ def window_rows(data, secs, fdes):
 
 def decode_transfer(data, secs, spec):
     role, site, expected_target, expected_hex = spec
-    expected = bytes.fromhex(expected_hex)
+    expected = strict_fromhex(expected_hex)
     raw = va_bytes(data, secs, site, len(expected), executable=True)
     if raw != expected:
         raise ValueError('transfer encoding changed')
