@@ -260,8 +260,12 @@ def read(data, va, n):
 
 
 def raw_section_headers(data):
+    if len(data) < 64:
+        raise ValueError('ELF header is truncated')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
+    if entsize < 64 or shoff < 0 or shoff + count * entsize > len(data):
+        raise ValueError('section header table is truncated')
     rows = []
     for i in range(count):
         vals = struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * entsize)
@@ -283,8 +287,15 @@ def relocations(data):
     for s in headers:
         if s['type'] != 4 or not s['entsize']:
             continue
+        if s['entsize'] < 24 or s['size'] % s['entsize'] or \
+                s['offset'] < 0 or s['offset'] + s['size'] > len(data):
+            raise ValueError('relocation section is truncated')
         dynsym = headers[s['link']]
         strtab = headers[dynsym['link']]
+        if dynsym['offset'] < 0 or strtab['offset'] < 0 or \
+                dynsym['offset'] + dynsym['size'] > len(data) or \
+                strtab['offset'] + strtab['size'] > len(data):
+            raise ValueError('.dynsym/strtab section is truncated')
         for j in range(s['size'] // s['entsize']):
             r_off, r_info, r_add = struct.unpack_from(
                 '<QQq', data, s['offset'] + j * s['entsize'])
@@ -581,6 +592,8 @@ def text_census(data, fdes):
     text = next(s for s in sections(data) if s['name'] == '.text')
     tb, tl = text['address'], text['size']
     raw = data[text['offset']:text['offset'] + tl]
+    if len(raw) != tl:
+        raise ValueError('.text section is truncated')
     starts = sorted(fdes)
 
     cell_refs = _rip_refs(raw, tb, CELLS_LO, CELLS_HI, fdes, starts)
@@ -651,6 +664,8 @@ def data_census(data, rel):
         if s['name'] == '.text' or s['name'].startswith('.rela'):
             continue
         blob = data[s['offset']:s['offset'] + s['size']]
+        if len(blob) != s['size']:
+            raise ValueError(f"{s['name']} section is truncated")
         for i in range(0, len(blob) - 7, 8):
             v = struct.unpack_from('<Q', blob, i)[0]
             if v in CELLS:
