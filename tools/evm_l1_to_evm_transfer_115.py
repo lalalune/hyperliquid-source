@@ -941,7 +941,7 @@ class Machine:
                 fail(f"unsupported 0f6e form at {va:#x}")
             self.xmm[f["reg"]] = self.get(f["rm"], 32, f, va)
         elif op in (0x0f60, 0x0f76, 0x0ffb, 0x0f70, 0x0fc6):
-            if not (f["p66"] or (op == 0x0f70 and f["f2"])):
+            if not (f["p66"] or (op == 0x0f70 and (f["f2"] or f["rep"]))):
                 fail(f"unsupported SSE form {op:#x} at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
@@ -965,6 +965,10 @@ class Machine:
                 imm = f["imm"]
                 words = [(b >> (16 * i)) & 0xffff for i in range(4)]
                 res = sum(words[(imm >> (2 * i)) & 3] << (16 * i) for i in range(4)) | (b >> 64) << 64
+            elif op == 0x0f70 and f["rep"]:  # pshufhw: shuffle high words, copy low qword
+                imm = f["imm"]
+                words = [(b >> (64 + 16 * i)) & 0xffff for i in range(4)]
+                res = (b & M64) | sum(words[(imm >> (2 * i)) & 3] << (64 + 16 * i) for i in range(4))
             elif op == 0x0f70:  # pshufd
                 imm = f["imm"]
                 dw = [(b >> (32 * i)) & 0xffffffff for i in range(4)]
