@@ -111,7 +111,19 @@ def va_to_off(segments, va):
     fail("address %#x not in a file-backed segment" % va)
 
 
+EXPECTED_README_MD_SHA256 = 'c361d4779051df6bfb1e5b75fa141e32eecc78d1d5ad69356a3b8ea714fe0e9b'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     data = BINARY.read_bytes()
     segments = load_segments(data)
     records = json.loads((PACKET / "records.json").read_text())
