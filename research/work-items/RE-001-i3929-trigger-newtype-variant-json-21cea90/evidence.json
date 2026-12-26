@@ -1,0 +1,247 @@
+{
+  "work_item": "RE-001-i3929-trigger-newtype-variant-json-21cea90",
+  "issue": "#3929",
+  "related_issues": [
+    "#3923",
+    "#3924",
+    "#3912",
+    "#3906"
+  ],
+  "component": "foundation",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x21cea90",
+    "va_end": "0x21cebea",
+    "file_offset": "0x21cda90",
+    "bytes": 346,
+    "body_sha256": "5d730c79d6f97b9a90a4aac057b09b614a237a3df13bbe160663809cae9998ff",
+    "fde_index": 15318,
+    "fde_va": "0xcee9dc",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_call_count": 1,
+    "direct_call_sites": [
+      "0x1ff3296"
+    ],
+    "tail_call_count": 0,
+    "rela_dyn_ref_count": 0,
+    "caller_fdes": [
+      {
+        "fde_index": 14531,
+        "va_start": "0x1ff30a0",
+        "va_end": "0x1ff3417",
+        "bytes": 887,
+        "registered_window_id": "node115-deps-wave-operations-1ff30a0"
+      }
+    ]
+  },
+  "data_witnesses": {
+    "expected_str_slot_va": "0x642aea8",
+    "expected_str_va": "0x5e5235",
+    "expected_str": "newtype variant",
+    "expected_vtable_va": "0x64278d8",
+    "expected_vtable_size": 16,
+    "expected_vtable_align": 8
+  },
+  "callee_witnesses": {
+    "deserialize_trigger_raw_json": {
+      "va_start": "0x2068600",
+      "va_end": "0x2069370",
+      "bytes": 3440,
+      "fde_index": 14758,
+      "registered_window_id": "node115-deps-wave-operations-2068600"
+    },
+    "parse_px": {
+      "va_start": "0x3be4ba0",
+      "va_end": "0x3be502b",
+      "bytes": 1163,
+      "fde_index": 66402,
+      "registered_window_id": "node115-orderbook-sz-text-3be4ba0"
+    },
+    "json_custom_l1err": {
+      "va_start": "0x2e325b0",
+      "va_end": "0x2e32694",
+      "bytes": 228,
+      "fde_index": 41700,
+      "registered_window_id": "node115-aw-twap-custom-2e325b0"
+    },
+    "json_invalid_type": {
+      "va_start": "0x5c54bd0",
+      "va_end": "0x5c54c2e",
+      "bytes": 94,
+      "fde_index": 121401,
+      "registered_window_id": "node115-rmp-json-w13-5c54bd0"
+    }
+  },
+  "external_witnesses": [
+    {
+      "offset": 27,
+      "insn_offset": 26,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2068600",
+      "role": "direct call 0x2068600 (node115-deps-wave-operations-2068600, TriggerRaw::deserialize JSON)"
+    },
+    {
+      "offset": 104,
+      "insn_offset": 102,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64e4d00",
+      "role": "GOT 0x64e4d00 -> 0x3be4ba0 (node115-orderbook-sz-text-3be4ba0, parse_px)"
+    },
+    {
+      "offset": 299,
+      "insn_offset": 298,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x2e325b0",
+      "role": "direct call 0x2e325b0 (node115-aw-twap-custom-2e325b0, JsonError::custom::<L1Error>)"
+    },
+    {
+      "offset": 319,
+      "insn_offset": 316,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x642aea8",
+      "role": ".data.rel.ro 0x642aea8 -> .rodata 0x5e5235 (&\"newtype variant\", len 15)"
+    },
+    {
+      "offset": 326,
+      "insn_offset": 323,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64278d8",
+      "role": ".data.rel.ro 0x64278d8 (&str as Expected vtable, size 16, align 8)"
+    },
+    {
+      "offset": 337,
+      "insn_offset": 335,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64e0900",
+      "role": "GOT 0x64e0900 -> 0x5c54bd0 (node115-rmp-json-w13-5c54bd0, JsonError::invalid_type)"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/ext/src/lib.rs",
+      "harness/src/lib.rs"
+    ],
+    "ext_lib_sha256": "2b980f2c37c5f590b75e50653b91ead85355d42bcc6dbcddcc53b58c2f597ba5",
+    "lib_sha256": "93bc0c45a8ae7cee1d142292163b1be29e685d19dd017f9c92fd46680818a9ea",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "8221c19c568237c137019e3f4ce7dc75617e27b2c2a4435046b3a67be1ce94ed",
+    "symbol": "_ZN36trigger_newtype_variant_json_21cea9022target_newtype_variant17hHASH_REDACTED_E",
+    "bytes": 346,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--lib",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 27,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN36trigger_newtype_variant_json_21cea9023deserialize_trigger_raw17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 104,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3ext8parse_px17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 299,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text.unlikely._ZN36trigger_newtype_variant_json_21cea9011json_custom17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 319,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.HASH_REDACTED.2"
+      },
+      {
+        "offset": 326,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.HASH_REDACTED.3"
+      },
+      {
+        "offset": 337,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3ext9JsonError12invalid_type17hHASH_REDACTED_E"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 323,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 322,
+    "equal_non_relocation_bytes": 322,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      27,
+      28,
+      29,
+      30,
+      104,
+      105,
+      106,
+      107,
+      299,
+      300,
+      301,
+      319,
+      320,
+      321,
+      322,
+      326,
+      327,
+      328,
+      329,
+      337,
+      338,
+      339,
+      340
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Exact 346/346 B extent and 322/322 non-relocation byte match (323/346 raw-equal, relocation_qualified=True) across all six 4-byte RIP-relative relocation slots. Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+}
