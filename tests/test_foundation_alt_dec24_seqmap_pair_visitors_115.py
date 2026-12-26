@@ -19,7 +19,7 @@ class AltDec24SeqmapPairVisitors(unittest.TestCase):
 
     def test_shard_and_tables(self):
         census = json.loads((PACKET / "census.json").read_bytes())
-        self.assertEqual(json.loads(verify.SHARD.read_bytes()), verify.shard(census))
+        verify.check_shard(census)
         self.assertEqual([w["start"] for w in census["windows"]], sorted(verify.MAPS))
         self.assertTrue(all(set(w["builds"]) <= set(verify.BUILDS) for w in census["windows"]))
 
