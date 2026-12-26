@@ -420,6 +420,17 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
+        if two == 0x50 and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskps memory operand at %#x" % va)
+            return finish("movmskps", ("r", reg), rm, 4)
+        if two == 0xC5 and opsize:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("pextrw memory operand at %#x" % va)
+            value = immediate(1) & 7
+            return finish("pextrw", ("r", reg), rm, 4, target=value)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
             if reg & 7 != 2:
@@ -1534,6 +1545,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "movmskps":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(int(bool(value >> (32 * lane + 31) & 1)) << lane for lane in range(4)))
+        elif op == "pextrw":
+            self.put(row.a, 4, (self.xmm[row.b[1]] >> (16 * (row.target & 7))) & 0xFFFF)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
