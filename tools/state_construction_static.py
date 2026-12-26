@@ -179,6 +179,8 @@ def require(condition, message):
 
 def relocations(data):
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    if sec['type'] != 4 or sec['size'] % 24:
+        raise ValueError('invalid .rela.dyn section')
     by_offset = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
         r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, off)
