@@ -575,7 +575,7 @@ def body_stores(text):
         m = _LINE.match(line)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = int(m.group(1), 16), m.group(2).strip(" \t\r\n")
         mm = _STORE_REG.match(ins)
         if mm:
             out.append((va, 'reg', mm.group(2), mm.group(3),
