@@ -413,6 +413,13 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and window[pos] == 0xF6 and opsize != rep and not repne:
+            # ADCX (66 0F 38 F6) / ADOX (F3 0F 38 F6): the prefix is
+            # mandatory, not an operand size; width is 4, or 8 with
+            # REX.W. The F2 form and mixed 66+F3 stay undecodable.
+            pos += 1
+            reg, rm = modrm()
+            return finish("adcx" if opsize else "adox", ("r", reg), rm, 8 if wide else 4)
         if two == 0xC6 and not opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -918,6 +925,17 @@ class Machine:
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
+        elif op in ("adcx", "adox"):
+            # ADCX adds CF and writes back only CF; ADOX adds OF and
+            # writes back only OF. SF/ZF/PF and the other carry flag
+            # are preserved, unlike ADC which rewrites them all.
+            total = (self.get(row.a, width) + self.get(row.b, width)
+                     + int(self.cf if op == "adcx" else self.of))
+            self.put(row.a, width, total)
+            if op == "adcx":
+                self.cf = total > MASK[width]
+            else:
+                self.of = total > MASK[width]
         elif op in ("and", "or", "xor", "test"):
             left, right = self.get(row.a, width), self.get(row.b, width)
             result = left & right if op in ("and", "test") else left | right if op == "or" else left ^ right
