@@ -19,6 +19,13 @@ binary-wide census starts from a raw byte scan of .text (a superset
 of every instruction-boundary reference) and validates each candidate
 against the decoded rows of its containing FDE.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import hashlib
 import json
 import re
@@ -112,7 +119,7 @@ def _decode(data, secs, start, end):
         raw = re.sub(r'\s', '', match.group(2))
         text = (match.group(3) or '').strip().split('#')[0].rstrip()
         if not text and last is not None \
-                and addr == last + len(bytes.fromhex(rows[last][0])):
+                and addr == last + len(strict_fromhex(rows[last][0])):
             rows[last] = (rows[last][0] + raw, rows[last][1])
         else:
             rows[addr] = (raw, text)
@@ -121,7 +128,7 @@ def _decode(data, secs, start, end):
     for addr in sorted(rows):
         if addr != cursor:
             raise AssertionError(f'decode gap at {addr:#x} != {cursor:#x}')
-        cursor += len(bytes.fromhex(rows[addr][0]))
+        cursor += len(strict_fromhex(rows[addr][0]))
     if cursor != end:
         raise AssertionError(f'decode ends at {cursor:#x} != {end:#x}')
     return rows
@@ -250,7 +257,7 @@ def _slot_refs_all(rows):
     out = {}
     for addr in sorted(rows):
         raw, _text = rows[addr]
-        blob = bytes.fromhex(raw)
+        blob = strict_fromhex(raw)
         if raw.startswith('ff15') and len(blob) == 6:
             out[addr] = ('call', addr + 6 + struct.unpack('<i', blob[2:6])[0])
         elif raw.startswith('ff25') and len(blob) == 6:
@@ -267,7 +274,7 @@ def _direct_calls(rows):
         raw, text = rows[addr]
         if text.startswith('call') and raw.startswith('e8'):
             out[_hx(addr)] = _hx(
-                addr + 5 + struct.unpack('<i', bytes.fromhex(raw[2:10]))[0])
+                addr + 5 + struct.unpack('<i', strict_fromhex(raw[2:10]))[0])
     return out
 
 
@@ -415,7 +422,7 @@ def _raw_slot_scan(data, secs, slot):
 
 def _lea_target(rows, addr):
     raw, _text = rows[addr]
-    blob = bytes.fromhex(raw)
+    blob = strict_fromhex(raw)
     return addr + len(blob) + struct.unpack_from('<i', blob, 3)[0]
 
 
