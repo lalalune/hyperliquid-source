@@ -640,6 +640,13 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38:
+            three = window[pos]
+            pos += 1
+            if three == 0x00 and opsize and not rep and not repne:
+                reg, rm = modrm(True)
+                return finish("pshufb", ("x", reg), rm, 16)
+            raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1472,6 +1479,16 @@ class Machine:
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
             self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
+        elif op == "pshufb":
+            # SSSE3 PSHUFB (66 0F38 00): the destination holds the
+            # data bytes and the source is the control mask; a mask
+            # byte with its high bit set zeroes the result byte,
+            # otherwise its low nibble selects a data byte.
+            data = self.xmm[row.a[1]].to_bytes(16, "little")
+            mask = self.vector(row.b).to_bytes(16, "little")
+            self.xmm[row.a[1]] = int.from_bytes(
+                bytes(0 if control & 0x80 else data[control & 0x0F]
+                      for control in mask), "little")
         elif op in ("pcmpeqb", "pcmpeqd"):
             size = 1 if op == "pcmpeqb" else 4
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
