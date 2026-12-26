@@ -82,7 +82,18 @@ def check_facts(image, relocations, packet, decoder):
             raise ValueError("unknown fact kind")
 
 
+EXPECTED_VERIFICATION_JSON_EXACT = {'issue': None, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'selected_windows': 8, 'selected_bytes': 2905, 'selected_instructions': 711, 'semantic_facts': 753, 'semantic_corruptions_rejected': ['wrong edge 0x446be01', 'wrong edge 0x446be78', 'wrong edge 0x4716c76', 'wrong edge 0x4717280', 'wrong edge 0x3bebb05', 'cap offset', 'mode3 not4', 'wrong zero selector register', 'unsigned fold range gate reversed', 'difference adds', 'reserve wrongfield', 'negative difference admitted', 'reserve adds', 'base wrongfield', 'wrong row stride', 'tagone ratherthanzero', 'key modulus altered', 'oracle wrongfield', 'net subtracts', 'requirement overflow reversed', 'magnitude overflow reversed', 'requirement output wrongfield', 'size wrongfield', 'product overflow reversed', 'cap chooses max', 'account rowstride', 'reserve rowstride', 'defaultbase offset', 'skipfold', 'wrong row helper'], 'scope': 'selected static windows, not full component or runtime equivalence'}
+
+def verification_json_exact_mismatch(value):
+    return None if value == EXPECTED_VERIFICATION_JSON_EXACT else 'verification.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if verification_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'verification.json'))):
+        raise AssertionError('verification.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     args = parser.parse_args()
