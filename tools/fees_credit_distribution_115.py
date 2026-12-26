@@ -13,6 +13,52 @@ writes evidence.json, instructions.tsv, vectors.tsv, controls.tsv and measure.js
 used: no objdump, readelf or other external program runs, so the results cannot depend on a binutils version.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import bisect
 import hashlib
@@ -753,7 +799,7 @@ class Machine:
             x = b2f(self.xrd64(ops[1]))
             bits = ins.width
             big = math.isnan(x) or math.isinf(x) or not -(2.0 ** (bits - 1)) <= x < 2.0 ** (bits - 1)
-            self.wr(ops[0], 1 << (bits - 1) if big else int(x) & ((1 << bits) - 1))
+            self.wr(ops[0], 1 << (bits - 1) if big else strict_int(x) & ((1 << bits) - 1))
         else:
             raise Unmodelled(f'{ins.va:#x}: {op}')
 
@@ -809,7 +855,7 @@ class Machine:
                 elif ins.width == 32:
                     self.wr(ops[0], self.rd(ops[0]))
             elif op.startswith('set'):
-                self.wr(ops[0], int(self.cond(op[3:])))
+                self.wr(ops[0], strict_int(self.cond(op[3:])))
             elif op == 'lea':
                 self.wr(ops[0], self.ea(ops[1]))
             elif op == 'movzx':
@@ -1197,7 +1243,7 @@ def u64_of_double(prod):
         return 0
     if prod > b2f(0x43efffffffffffff):
         return U64
-    return int(prod)
+    return strict_int(prod)
 
 
 SPEC = {'cutoff': 1.01, 'divisor': 100000.0, 'skip_over': True, 'sub_hooks': 2, 'order': 'LS', 'gate': 1,
@@ -1557,7 +1603,7 @@ def truncate_to_i64(x):
     """cvttsd2si r64, xmm: the indefinite value 0x8000000000000000 for NaN and out-of-range input."""
     if math.isnan(x) or math.isinf(x) or not -(2.0 ** 63) <= x < 2.0 ** 63:
         return 1 << 63
-    return int(x) & U64
+    return strict_int(x) & U64
 
 
 def double_to_u64(p):
@@ -1916,7 +1962,7 @@ def write(out, result, img, insns, rows, ctl):
     lines = ['va\tsize\tbytes\tdecoded'] + [f'{i.va:#x}\t{i.size}\t{i.raw.hex()}\t{show(i)}' for i in insns]
     (out / 'instructions.tsv').write_text('\n'.join(lines) + '\n')
     head = 'index\tgroup\tfn\tkey\tsecondary_total\tfractions\tstatus\thooks\tcell_touches\tfinal_cells_sha12'
-    keep = [r for r in rows if int(r.split('\t')[0]) % 7 in (0, 3)]
+    keep = [r for r in rows if strict_int(r.split('\t')[0]) % 7 in (0, 3)]
     (out / 'vectors.tsv').write_text('\n'.join([head] + keep) + '\n')
     lines = ['control\toutcome'] + [f'{n}\t{o}' for n, o in ctl]
     (out / 'controls.tsv').write_text('\n'.join(lines) + '\n')
