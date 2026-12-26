@@ -61,6 +61,52 @@ same assembly inside big3 and the three s1 caller giants; the
 only shared code is the memcpy slot and the two predicate bodies
 the 0x118 helpers all call.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import re
@@ -3309,7 +3355,7 @@ def _decode(data, secs, start, end):
     for line in out.splitlines():
         match = _LINE_RE.match(line)
         if match:
-            rows[int(match.group(1), 16)] = (
+            rows[strict_int(match.group(1), 16)] = (
                 re.sub(r'\s', '', match.group(2)),
                 match.group(3).strip().split('#')[0].rstrip())
     return rows
@@ -3488,9 +3534,9 @@ def _stores(rows):
         match = _MEMFULL_RE.match(ops[-1])
         if not match:
             continue
-        disp = int(match.group(1), 16) if match.group(1) else 0
+        disp = strict_int(match.group(1), 16) if match.group(1) else 0
         if match.group(1) and match.group(1).startswith('-'):
-            disp = -int(match.group(1)[1:], 16)
+            disp = -strict_int(match.group(1)[1:], 16)
         base = _REG64.get(match.group(2), match.group(2))
         out.append((addr, disp, base,
                     _store_width(mnem, base_mnem, ops[0]), text))
@@ -3533,7 +3579,7 @@ def _binding_before(rows, reg, before, window=8):
         lea = _MEMFULL_RE.match(src)
         if mnem == 'lea' and lea and _REG64.get(lea.group(2)) == 'rsp' \
                 and not lea.group(3):
-            disp = int(lea.group(1), 16) if lea.group(1) else 0
+            disp = strict_int(lea.group(1), 16) if lea.group(1) else 0
             found[dst_reg] = ('stack', disp)
         elif src.startswith('%'):
             src_reg = _REG64.get(src[1:])
@@ -3544,7 +3590,7 @@ def _binding_before(rows, reg, before, window=8):
             else:
                 found[dst_reg] = ('reg', src_reg)
         elif src.startswith('$'):
-            found[dst_reg] = ('imm', int(src[1:], 16))
+            found[dst_reg] = ('imm', strict_int(src[1:], 16))
         else:
             found.pop(dst_reg, None)
     got = found.get(reg)
@@ -3660,7 +3706,7 @@ def _e8_sites_in(rows, target):
         if mnem != 'call' or not ops:
             continue
         try:
-            got = int(ops[0], 16)
+            got = strict_int(ops[0], 16)
         except ValueError:
             continue
         if got == target:
@@ -3996,7 +4042,7 @@ def analyze(data):
         mnem, ops = _split_ops(rows[addr][1])
         if mnem == 'call' and ops:
             try:
-                e8_targets_jc23.add(int(ops[0], 16))
+                e8_targets_jc23.add(strict_int(ops[0], 16))
             except ValueError:
                 pass
     if any(0x2bb0000 <= t < 0x2bc0000 for t in e8_targets_jc23):
@@ -4301,8 +4347,8 @@ def _frames(data):
         if ' FDE ' not in line:
             continue
         match = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
-        if match and (int(match.group(1), 16),
-                      int(match.group(2), 16)) in retained:
+        if match and (strict_int(match.group(1), 16),
+                      strict_int(match.group(2), 16)) in retained:
             lines.append(line)
     if len(lines) != len(retained):
         raise AssertionError(
