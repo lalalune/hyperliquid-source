@@ -1115,7 +1115,7 @@ def tsv(header, rows):
 def write_lines(path, lines):
     if type(lines) is not list:
         raise ValueError('write_lines requires exact list lines')
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def first_name(first):
