@@ -13,6 +13,52 @@ programs, the binary is never executed) and compares every case with one pure-Py
 reconstruction.  Negative controls show that wrong reconstructions and corrupted code
 bytes are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -1191,7 +1237,7 @@ def cases(driver):
 def describe(c):
     code = "none" if c["code"] is None else f"{c['code'][0]}/{c['code'][1]}"
     return (f"{c.get('entry', 'start')}\t{c['skip_code']}\t{code}\t{c['skip_nonce']}\t{c['tx_nonce']:#x}\t{c['nonce']:#x}\t"
-            f"{c['payer'][0]:#x}\t{int(c['payer'][1] != c['balance'])}\t{c['flags']:#04x}\t"
+            f"{c['payer'][0]:#x}\t{strict_int(c['payer'][1] != c['balance'])}\t{c['flags']:#04x}\t"
             f"{c['kind']}\t{c['cap']}/{c['len']}")
 
 
@@ -1234,7 +1280,7 @@ def static_evidence(image):
         if [t for _, t in tags] != [2, 3, 2, 6]:
             fail(f"driver {name} journal tag immediates changed")
         payer_calls = [c for c in calls if c[1] == f"{PAYER:#x}"]
-        if len(payer_calls) != 1 or int(payer_calls[0][0], 16) != spec["probe"]:
+        if len(payer_calls) != 1 or strict_int(payer_calls[0][0], 16) != spec["probe"]:
             fail(f"driver {name} payer call edge changed")
         out["drivers"][name] = {
             "fde": [f"{start:#x}", f"{end:#x}"], "start": f"{spec['start']:#x}",
@@ -1302,12 +1348,12 @@ def controls(image):
         for driver in DRIVERS:
             _, bad, _ = evaluate(image, driver, mut=frozenset([name]), stop_on_first=True)
             hits.append(bad)
-        rows.append(("model", name, "both", int(any(hits))))
+        rows.append(("model", name, "both", strict_int(any(hits))))
     for driver, va, byte, what in BYTE_MUTANTS:
         if image.code(va, 1)[0] == byte:
             fail(f"byte mutant at {va:#x} does not change the byte")
         _, bad, _ = evaluate(image, driver, override={va: byte}, stop_on_first=True)
-        rows.append(("code", f"{va:#x}={byte:#04x} {what}", driver, int(bad > 0)))
+        rows.append(("code", f"{va:#x}={byte:#04x} {what}", driver, strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -1356,7 +1402,7 @@ def generate(out):
         for va, f in rows:
             run = va in seen[driver]
             hit += run
-            lines.append(f"{driver}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
+            lines.append(f"{driver}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{strict_int(run)}")
         covered[driver] = [hit, len(rows)]
     (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
     ctl = controls(image)
