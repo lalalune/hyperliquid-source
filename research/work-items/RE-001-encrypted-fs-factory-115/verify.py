@@ -50,7 +50,25 @@ def read_va(data: bytes, secs, va: int, n: int) -> bytes:
     raise ValueError(f"no section contains {va:#x}")
 
 
+EXPECTED_MAPS_EXACT = ['map\tkey\tkey_source\tinsert_site\tatexit_site\tpack_record+0xa8\tflags_record+0xb0\toffset_record+0x00\tentries', '0x6505300\tprovider\tliteral 0x4453a1\t0x5ff7e23\t0x5ff7e5b\t0x100000016\t0x400\t0x0\t1', '0x65051e0\ttarget\timmediates 0x67726174 + 0x7465\t0x5feb9cd\t0x5feba18\t0x100000016\t0x2400\t0x0\t1']
+
+def maps_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_MAPS_EXACT else 'maps.tsv'
+
+EXPECTED_FN_5FEF930_OBJDUMP_EXACT = ['', 'work/hl-node-115.bin:     file format elf64-x86-64', '', '', 'Disassembly of section .text:', '', '0000000005fef930 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x2a7500>:', ' 5fef930:\tf3 0f 1e fa          \tendbr64', ' 5fef934:\t48 8d 05 d3 4d 45 fa \tlea    -0x5bab22d(%rip),%rax        # 44470e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5903d22>', ' 5fef93b:\tc3                   \tret']
+
+def fn_5fef930_objdump_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FN_5FEF930_OBJDUMP_EXACT else 'fn-5fef930.objdump.txt'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if maps_exact_mismatch(open(_exact_dir / 'maps.tsv').read().splitlines()):
+        raise AssertionError('maps.tsv exact mismatch')
+    if fn_5fef930_objdump_exact_mismatch(open(_exact_dir / 'fn-5fef930.objdump.txt').read().splitlines()):
+        raise AssertionError('fn-5fef930.objdump.txt exact mismatch')
     sys.path.insert(0, str(ROOT / "tools"))
     from fde_extents import eh_frame_records
     from encrypted_fs_factory_115 import create_encrypted_fs  # noqa: F401
