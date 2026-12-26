@@ -29,10 +29,26 @@ class AbciFunctionInventory115Test(unittest.TestCase):
         totals = json.loads((PKT / "summary.json").read_text())["by_rule"]["node-runtime lead-decision"]
         self.assertEqual((totals["functions"], totals["bytes"]), (2, 21799))
 
+    def test_state_setup_and_startup_have_one_owner(self) -> None:
+        runtime = PKT.parent / "RE-012-node115-node-runtime-function-inventory"
+        owners = {}
+        for packet, name in ((PKT, "abci"), (runtime, "node-runtime")):
+            with (packet / "inventory.tsv").open() as table:
+                for row in csv.DictReader(table, delimiter="\t"):
+                    if row["set"] in ("A", "B", "C", "M"):
+                        va = int(row["start_va"], 16)
+                        self.assertNotIn(va, owners, hex(va))
+                        owners[va] = name
+        self.assertEqual(owners[0x548ce30], "abci")
+        for va in (0x2ae41e0, 0x2cde430):
+            self.assertEqual(owners[va], "node-runtime")
+
     def test_progress_denominator_matches_inventory(self) -> None:
         total = json.loads((PKT / "summary.json").read_text())["total_function_windows"]
         row = json.loads((ROOT / "research/progress.json").read_text())["components"]["abci"]
         self.assertEqual(row["total_function_windows"], total["functions"])
+        self.assertEqual(row["raw_equal_bodies"], total["raw_equal"])
+        self.assertEqual(row["normalized_only_bodies"], total["normalized_only"])
         self.assertLessEqual(row["raw_equal_bodies"] + row["normalized_only_bodies"], total["functions"])
         self.assertFalse(row["gates"]["identity"])
 
