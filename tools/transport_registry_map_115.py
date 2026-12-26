@@ -365,6 +365,29 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos] & 0x60 == 0x60 and window[pos + 1] in (0x7E, 0xFE) and window[pos + 2] == 0x08 and window[pos + 3] in (0x28, 0x38) and window[pos + 4] >> 6 == 3:
+        # EVEX 128-bit mask-to-vector forms, map 0F38:
+        # vpmovm2b/vpmovm2w (F3 0F38 28 /r, W=0/1) and
+        # vpmovm2d/vpmovm2q (F3 0F38 38 /r, W=0/1), each
+        # xmm, k.  ModRM.reg is the destination xmm (EVEX.R
+        # extends it; R' must be set so it stays in
+        # xmm0-15) and r/m is the source mask register
+        # k0-7, carried in b as ("k", n) (EVEX.X/B must be
+        # set so it cannot extend past k7; mod=11 only, a
+        # mask register has no memory form).  Only the
+        # unmasked 128-bit form is modelled: L'L=00, b=0,
+        # aaa=0, z=0, V'=1 (exact P2 match) and vvvv=1111
+        # (exact P1 match); anything else falls through
+        # to EvidenceError.
+        op = {(0x28, 0x7E): "vpmovm2b",
+              (0x28, 0xFE): "vpmovm2w",
+              (0x38, 0x7E): "vpmovm2d",
+              (0x38, 0xFE): "vpmovm2q"}[(window[pos + 3],
+                                         window[pos + 1])]
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 4
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), ("k", rm[1]), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1426,6 +1449,30 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovm2b", "vpmovm2w", "vpmovm2d", "vpmovm2q"):
+            # EVEX 128-bit mask-to-vector forms.  The
+            # machine has no mask-register state yet, so
+            # self.k (k0-7, zero-initialised like xmm) is
+            # created on first use, the same convention
+            # as the vpmovb2m-family mask writes.
+            # vpmovm2b/w/d/q: destination element i
+            # (byte/word/dword/qword) is all ones when
+            # bit i of the source mask in row.b is set,
+            # else zero.  Native-verified (mask 0x8001
+            # byte form, 0x81 word, 0x9 dword, 0x2 qword).
+            k = getattr(self, "k", None)
+            if k is None:
+                k = self.k = [0] * 8
+            bits, count = {"vpmovm2b": (8, 16),
+                            "vpmovm2w": (16, 8),
+                            "vpmovm2d": (32, 4),
+                            "vpmovm2q": (64, 2)}[op]
+            mask = k[row.b[1]]
+            result = 0
+            for i in range(count):
+                if mask >> i & 1:
+                    result |= ((1 << bits) - 1) << (bits * i)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
