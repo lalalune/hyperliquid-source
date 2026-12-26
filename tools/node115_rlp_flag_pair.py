@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """Static Node115 flag/two-word evidence, never executes the capture."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -54,7 +100,7 @@ def gnu_rows(text):
                 raise ValueError("Malformed GNU byte row")
             raw=bytes.fromhex(parts[1])
             if not raw: raise ValueError("Empty GNU instruction")
-            rows.append((int(parts[0].strip()[:-1],16),raw.hex()))
+            rows.append((strict_int(parts[0].strip()[:-1], 16),raw.hex()))
     return rows
 
 def relocations(data):
@@ -97,7 +143,7 @@ def facts(data):
                     if s<=address<e),None)
         if owner is None: raise ValueError("Caller outside declared owners")
         rows=decoded(data,secs,owner["start"],owner["end"])
-        ins=next((r for r in rows if int(r["address"],16)==address),None)
+        ins=next((r for r in rows if strict_int(r["address"], 16)==address),None)
         if ins is None or ins["mnemonic"]!="call" or ins["operands"]!=hex(target):
             raise ValueError("Unqualified direct call")
     literal=b"invalid bool value, must be 0 or 1"
@@ -115,7 +161,7 @@ def verify(data, packet=PACKET):
         stored=json.loads((packet/(label+".capstone.json")).read_text())
         if stored!=expected: raise ValueError("Capstone rows changed: "+label)
         native=gnu_rows((packet/(label+".objdump")).read_text(encoding="utf-8"))
-        if native!=[(int(r["address"],16),r["bytes"]) for r in expected]:
+        if native!=[(strict_int(r["address"], 16),r["bytes"]) for r in expected]:
             raise ValueError("Independent GNU partition mismatch: "+label)
         total+=len(expected)
     recorded=json.loads((packet/"records.json").read_text())
