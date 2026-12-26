@@ -185,7 +185,7 @@ def base_operands(raw, base, disp):
     over-reports and never misses: a real operand must contain these bytes.
     """
     hits = []
-    for i in range(len(raw) - 6):
+    for i in range(len(raw) - 5):
         m = raw[i]
         if base == 3:
             if m & 0xC7 in (0x43, 0x83):
@@ -282,7 +282,7 @@ def bind(data, fdes):
             raise ValueError(f'getter {getter:#x} call census changed')
         for call in calls:
             _, window = read_va(data, call + 5, 0x30)
-            at = next((i for i in range(len(window) - 6) if window[i:i + 2] == b'\xff\x15' and
+            at = next((i for i in range(len(window) - 5) if window[i:i + 2] == b'\xff\x15' and
                        call + 5 + i + 6 + struct.unpack_from('<i', window, i + 2)[0] == 0x64e1010), None)
             if at is None:
                 raise ValueError(f'no record call after {call:#x}')
