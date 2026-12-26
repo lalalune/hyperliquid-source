@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """RE-012 static common output-option producer, bound exclusively to node115."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -94,8 +101,8 @@ class Image:
 
 def validate_anchors(image, spec):
     for anchor in spec['anchors']:
-        require(image.read(int(anchor['va'], 16), len(bytes.fromhex(anchor['hex'])))
-                == bytes.fromhex(anchor['hex']), 'anchor: ' + anchor['label'])
+        require(image.read(int(anchor['va'], 16), len(strict_fromhex(anchor['hex'])))
+                == strict_fromhex(anchor['hex']), 'anchor: ' + anchor['label'])
 
 
 def splice(chunks, size):
