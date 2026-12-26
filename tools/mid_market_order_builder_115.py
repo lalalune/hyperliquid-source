@@ -500,7 +500,8 @@ def decode(read, va):
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
-                  (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq"}
+                  (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0xE0, True): "pavgb",
+                  (0xE3, True): "pavgw"}
         if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
@@ -960,6 +961,15 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
+        elif op in ("pavgb", "pavgw"):
+            # SSE2 PAVGB/PAVGW (66 0F E0/E3): unsigned rounded average
+            # of each byte/word lane, (a + b + 1) >> 1; EFLAGS intact.
+            size = 1 if op == "pavgb" else 2
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                ((((left >> shift) & MASK[size]) +
+                  ((right >> shift) & MASK[size]) + 1) >> 1) << shift
+                for shift in range(0, 128, 8 * size))
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
