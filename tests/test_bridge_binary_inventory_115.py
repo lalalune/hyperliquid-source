@@ -23,6 +23,7 @@ class BridgeBinaryInventory115Test(unittest.TestCase):
         cls.counted = [r for r in cls.rows if r["decision"] == "bridge" or (r["decision"] == "undecided" and r["owner_on_main"] == "bridge")]
 
     def test_manifest(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'anchors.tsv', 'checks.py', 'decisions.tsv', 'features.py', 'inventory.py', 'inventory.tsv', 'offline.log', 'open.tsv', 'rules.py', 'scan.py', 'spec.py', 'summary.json'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
