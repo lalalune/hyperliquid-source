@@ -555,6 +555,24 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and not rep:
+            three = window[pos]
+            if three in (0xF0, 0xF1):
+                if ("crc32", "movbe",) and (("crc32" in ("crc32", "movbe",)) if repne else ("movbe" in ("crc32", "movbe",))):
+                    pos += 1
+                    reg, rm = modrm()
+                    if repne:
+                        if three == 0xF0 and opsize:
+                            raise EvidenceError("crc32 byte form with 66 at %#x" % va)
+                        if three == 0xF0 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                            rm = ("h", rm[1] - 4)
+                        return finish("crc32", ("r", reg), rm, 8 if wide else 4,
+                                      cc=1 if three == 0xF0 else width)
+                    if rm[0] != "m":
+                        raise EvidenceError("movbe register operand at %#x" % va)
+                    if three == 0xF0:
+                        return finish("movbe", ("r", reg), rm, width)
+                    return finish("movbe", rm, ("r", reg), width)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1429,6 +1447,27 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("crc32", "movbe"):
+            # CRC32 (F2 0F 38 F0/F1) and MOVBE (0F 38 F0/F1):
+            # crc32 accumulates the reflected Castagnoli CRC of
+            # the source (byte for F0, 16/32/64-bit for F1 by
+            # 66/REX.W, carried in cc) into the low 32 bits of
+            # the destination, zero-extended for an r64
+            # destination; flags are unaffected. movbe loads
+            # (F0) or stores (F1) a 16/32/64-bit memory operand
+            # byte-swapped.
+            if op == "crc32":
+                crc = self.get(row.a, 4)
+                source = self.get(row.b, row.cc)
+                for index in range(row.cc):
+                    crc ^= source >> (8 * index) & 0xFF
+                    for _ in range(8):
+                        crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
+                self.put(row.a, row.width, crc)
+            else:
+                swapped = int.from_bytes(
+                    self.get(row.b, row.width).to_bytes(row.width, "little"), "big")
+                self.put(row.a, row.width, swapped)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
