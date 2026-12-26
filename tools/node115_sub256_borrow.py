@@ -5,6 +5,52 @@ The decoders deliberately support only the operand forms used in this packet.
 They reject unknown instructions, truncated operands and unconsumed bytes.
 No captured code, native disassembler or instruction emulator is invoked.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -316,7 +362,7 @@ def model(left, right, bits=256):
     require(type(bits) is int and 1 <= bits <= 256
             and type(left) is int and type(right) is int and 0 <= left < 1 << bits
             and 0 <= right < 1 << bits, 'model inputs outside unsigned domain')
-    return (left - right) % (1 << bits), int(left < right)
+    return (left - right) % (1 << bits), strict_int(left < right)
 
 
 def instruction_equations(rows, left, right):
@@ -333,7 +379,7 @@ def instruction_equations(rows, left, right):
             mask = (1 << width) - 1
             a, b = (left >> shift) & mask, (right >> shift) & mask
             difference = a - b - (borrow if row['mnemonic'] == 'sbb' else 0)
-            borrow = int(difference < 0)
+            borrow = strict_int(difference < 0)
             result |= (difference & mask) << shift
     flag = next(r['mnemonic'] for r in rows if r['mnemonic'] in ('setb', 'setae'))
     return result, borrow if flag == 'setb' else 1 - borrow
