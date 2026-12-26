@@ -381,9 +381,10 @@ def decode_one(code, i, va):
         if b2 == 0x14 and mand == 0:
             reg, rm = modrm(128, True)
             return done('unpcklps', (('x', reg | rr << 3), rm), 128)
-        if b2 == 0x62 and mand == 0x66:
+        if b2 in (0x62, 0x6a) and mand == 0x66:
             reg, rm = modrm(128, True)
-            return done('punpckldq', (('x', reg | rr << 3), rm), 128)
+            return done('punpckldq' if b2 == 0x62 else 'punpckhdq',
+                        (('x', reg | rr << 3), rm), 128)
         if b2 == 0x6e and mand == 0x66 and w:
             reg, rm = modrm(64)
             return done('movq', (('x', reg | rr << 3), rm), 64)
@@ -752,6 +753,13 @@ class Machine:
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[0] & 0xffffffff | (s[0] & 0xffffffff) << 32,
                                    d[0] >> 32 | (s[0] >> 32) << 32]
+        elif op == 'punpckhdq':
+            # Interleave the high two dwords, destination first:
+            # dest[127:64] dwords with source[127:64] dwords; no flags.
+            d = self.xmm[ops[0][1]]
+            s = self.xrd128(ops[1])
+            self.xmm[ops[0][1]] = [d[1] & 0xffffffff | (s[1] & 0xffffffff) << 32,
+                                   d[1] >> 32 | (s[1] >> 32) << 32]
         elif op == 'subpd':
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
