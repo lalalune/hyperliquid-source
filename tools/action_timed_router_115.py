@@ -201,7 +201,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 
 
 def decode(read, va):
@@ -1055,6 +1055,28 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("rcl", "rcr"):
+            # Rotate through CF (Intel SDM Vol. 2): operand and CF form
+            # one bits+1 ring; count is masked like the other shifts.
+            bits = 8 * width
+            count = self.get(row.b, 1) & (63 if width == 8 else 31)
+            value = self.get(row.a, width)
+            rotate = count % (bits + 1)
+            ring = value | int(self.cf) << bits
+            if rotate:
+                if op == "rcl":
+                    ring = (ring << rotate | ring >> (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1)
+                else:
+                    ring = (ring >> rotate | ring << (bits + 1 - rotate)) & ((1 << (bits + 1)) - 1)
+            result = ring & MASK[width]
+            self.put(row.a, width, result)
+            if count:
+                self.cf = bool(ring >> bits & 1)
+                if count == 1:
+                    if op == "rcl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    else:
+                        self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
