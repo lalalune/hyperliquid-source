@@ -547,7 +547,7 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
-        if (two, opsize) in vector:
+        if (two, opsize) in vector and not rep and not repne:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
@@ -628,7 +628,7 @@ def decode(read, va):
         if two == 0x12 and not opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("movhlps" if rm[0] == "x" else "movlps", ("x", reg), rm, 8)
-        if two == 0x7E and opsize and not wide:
+        if two == 0x7E and opsize and not wide and not rep:
             reg, rm = modrm()
             return finish("movdout", rm, ("x", reg), 4)
         if two == 0x7E and rep:
