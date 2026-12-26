@@ -567,6 +567,27 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 4 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("xsave", rm, w=4)
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 5 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("xrstor", rm, w=4)
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 6 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("xsaveopt", rm, w=4)
+        if two == 0xC7 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 4 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("xsavec", rm, w=4)
+        if two == 0xC7 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 5 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("xsaves", rm, w=4)
+        if two == 0xC7 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 3 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("xrstors", rm, w=4)
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] == 0xD1:
+            pos += 1
+            return finish("xsetbv", w=1)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1478,6 +1499,34 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("xsave", "xrstor", "xsaveopt", "xsavec", "xsaves", "xrstors", "xsetbv"):
+            # XSAVE family (0F AE /4-/6, 0F C7 /3-/5) and
+            # xsetbv (0F 01 D1): the legacy region is written
+            # like fxsave (MXCSR at +24, XMM0-15 at +160) with
+            # the XSAVE header at +512 (XSTATE_BV = x87|SSE,
+            # XCOMP_BV = 0); restores read XMM and MXCSR back.
+            # xsetbv records XCR0 from EDX:EAX when ECX is 0.
+            if op == "xsetbv":
+                if self.regs[RCX] & MASK[4] == 0:
+                    self.xcr0 = ((self.regs[RDX] & MASK[4]) << 32
+                                 | self.regs[RAX] & MASK[4])
+            elif op in ("xrstor", "xrstors"):
+                base = self.address(row.a)
+                self.mxcsr = self.memory.read(base + 24, 4) & 0xFFFF
+                for i in range(16):
+                    self.xmm[i] = self.memory.read(
+                        base + 160 + 16 * i, 16)
+            else:
+                base = self.address(row.a)
+                for off in range(0, 576, 8):
+                    self.memory.write(base + off, 8, 0)
+                self.memory.write(base + 24, 4,
+                                  getattr(self, "mxcsr", 0x1F80))
+                self.memory.write(base + 28, 4, 0xFFBF)
+                for i in range(16):
+                    self.memory.write(base + 160 + 16 * i, 16,
+                                      self.xmm[i])
+                self.memory.write(base + 512, 8, 0x3)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
