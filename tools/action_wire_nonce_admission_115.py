@@ -10,6 +10,52 @@ which carries the insertion position. The binary is never run: a concrete x86-64
 the original bytes of the body and of its four callees (ring search, evict fold, 24-byte ring search,
 B-tree search), and an independent model predicts the record for every case.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import bisect
 import hashlib
 import math
@@ -939,7 +985,7 @@ class Machine:
         elif op == "pop":
             self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -1082,7 +1128,7 @@ class Machine:
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1353,7 +1399,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -1619,7 +1665,7 @@ class Machine:
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
@@ -2459,7 +2505,7 @@ def run_direct(machine, item):
     machine.run(FOLD, {RDI: iter_at, RSI: probe_at, RDX: SEC})
     ret = machine.regs[RAX] & 0xFF
     hit = any(v in set(sec[1]) for v in ring[:count])
-    return ret in (0, 1, 2) and (ret & 1) == int(hit), machine.seen
+    return ret in (0, 1, 2) and (ret & 1) == strict_int(hit), machine.seen
 
 
 def build_ring24(mem, keys, cap, head):
@@ -2806,7 +2852,7 @@ def prove(image, cases, patch_cases, direct=None, direct_patch=None, wrap=None, 
         if index < 40 or classes[key] == index:
             sample.append((index, len(case[0]), case[1], case[2], case[3], sec[0] if sec else "-", len(sec[1]) if sec else 0, case[5], case[6], case[7],
                            case[8], case[9], "%#x" % got[0], got[1] if got[0] in (TAG_OK, TAG_LOW, TAG_HIGH, TAG_DUP) else "-",
-                           got[2] if got[0] in (TAG_OK, TAG_LOW, TAG_HIGH) else "-", int(used)))
+                           got[2] if got[0] in (TAG_OK, TAG_LOW, TAG_HIGH) else "-", strict_int(used)))
         for name, change in MUTANTS:
             if name in detected:
                 continue
@@ -3085,7 +3131,7 @@ def main():
         cov.append((label, "%#x" % begin, end - begin, len(rows), ran))
     tsv(out / "coverage.tsv", ["function", "start", "bytes", "instructions", "executed_in_corpus"], cov)
     tsv(out / "kinds.tsv", ["tag", "secondary", "fold_ran", "cases"],
-        [("%#x" % k[0], k[1], int(k[2]), v) for k, v in sorted(r["kinds"].items())])
+        [("%#x" % k[0], k[1], strict_int(k[2]), v) for k, v in sorted(r["kinds"].items())])
     summary = {"entry": "%#x" % ENTRY, "functions": {label: "%#x" % va for va, label in FUNCTIONS + EXTRA_FUNCTIONS}, "cases": r["total"],
                "tag_counts": {"%#x" % k: v for k, v in sorted(r["tag_counts"].items())}, "cases_where_fold_ran": r["fold_runs"], "callee_cases": r["direct"], "front_cases": {"%#x" % k if isinstance(k, int) else k: v for k, v in r["front"]["tags"].items()}, "lookup_cases": r["lookup"]["total"], "hasher_cases": r["lookup"]["hashes"], "front_layouts": {"%#x" % k: ["%#x" % x for x in v] for k, v in sorted(r["front"]["layouts"].items())}, "wrapper_cases": {"%#x" % k if isinstance(k, int) else k: v for k, v in r["wrap"]["tags"].items()},
                "binary_sha256": SHA256}
