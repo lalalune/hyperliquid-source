@@ -526,7 +526,8 @@ def decode(read, va):
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x64, True): "pcmpgtb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
-                  (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd"}
+                  (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd",
+                  (0x58, False): "addps", (0x59, False): "mulps", (0x5E, False): "divps"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1510,6 +1511,40 @@ class Machine:
         elif op == "psrlq":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
+        elif op in ("addps", "mulps", "divps"):
+            # Packed single precision: four independent 32-bit lanes,
+            # mirroring the scalar addss/mulss/divss NaN rules per lane
+            # (first NaN operand wins and is quieted; a fresh NaN is
+            # the indefinite 0xFFC00000).
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for shift in (0, 32, 64, 96):
+                one_bits = (left >> shift) & MASK[4]
+                two_bits = (right >> shift) & MASK[4]
+                nan_bits = None
+                for bits in (one_bits, two_bits):
+                    if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                        nan_bits = bits | (1 << 22)
+                        break
+                if nan_bits is not None:
+                    lanes.append(nan_bits)
+                    continue
+                one = struct.unpack("<f", struct.pack("<I", one_bits))[0]
+                two = struct.unpack("<f", struct.pack("<I", two_bits))[0]
+                if op == "addps":
+                    result = one + two
+                elif op == "mulps":
+                    result = one * two
+                else:
+                    result = one / two if two else float("nan") if one == 0 or one != one else float("-inf") if (one_bits ^ two_bits) & 0x80000000 else float("inf")
+                if result != result:
+                    lanes.append(0xFFC00000)
+                else:
+                    try:
+                        lanes.append(struct.unpack("<I", struct.pack("<f", result))[0])
+                    except OverflowError:
+                        lanes.append(0xFF800000 if result < 0 else 0x7F800000)
+            self.xmm[row.a[1]] = sum(lane << (32 * index) for index, lane in enumerate(lanes))
         elif op in ("addpd", "divpd", "mulpd", "maxpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
