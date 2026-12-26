@@ -78,9 +78,12 @@ def shape(im, f):
 
 
 def check():
-    im = Image()
     with (HERE / 'agreed-vaults-moves.tsv').open() as fh:
-        rows = {int(r['start_va'], 16): r for r in csv.DictReader(fh, delimiter='\t', quoting=csv.QUOTE_NONE)}
+        listed = list(csv.DictReader(fh, delimiter='\t', quoting=csv.QUOTE_NONE))
+    if len(listed) != 25 or len({r['start_va'] for r in listed}) != 25 or len({r['window_id'] for r in listed}) != 25:
+        raise SystemExit('FAIL  agreed-vaults-moves.tsv does not hold 25 rows with distinct starts and window ids')
+    rows = {int(r['start_va'], 16): r for r in listed}
+    im = Image()
     into = {*OPTION, *VISIT, *ENUM, *JSON, *RMP}
     need({a for a, r in rows.items() if r['new_component'] == 'vaults'} == into and len(into) == 22
          and {a for a, r in rows.items() if r['new_component'] == 'action-wire'} == set(CHILD)
