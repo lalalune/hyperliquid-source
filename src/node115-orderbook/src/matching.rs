@@ -490,10 +490,30 @@ impl Book {
     }
 
     pub fn restore_reduce_only_orders(&mut self, user: UserAddress, orders: VecDeque<(u64, Option<Sz>)>) {
+        // Restoring the detached queue must not drop entries queued
+        // while it was detached: a reduce-only order that rested in
+        // the meantime would fall out of every later reconciliation
+        // pass and could stay larger than the position it reduces.
+        // The restored entries are the older ones, so they keep their
+        // FIFO place ahead of the newer entries; an OID already in the
+        // restored queue is not queued twice. Restoring an empty
+        // detached queue changes nothing.
         if orders.is_empty() {
-            self.reduce_only_orders.remove(&user);
-        } else {
-            self.reduce_only_orders.insert(user, orders);
+            return;
+        }
+        match self.reduce_only_orders.get_mut(&user) {
+            None => {
+                self.reduce_only_orders.insert(user, orders);
+            }
+            Some(existing) => {
+                let mut merged = orders;
+                for entry in existing.drain(..) {
+                    if !merged.iter().any(|&(oid, _)| oid == entry.0) {
+                        merged.push_back(entry);
+                    }
+                }
+                *existing = merged;
+            }
         }
     }
 
