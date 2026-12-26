@@ -957,7 +957,7 @@ def generate(out_dir):
     for a in sorted(sweeps):
         for va, f in sweeps[a]:
             dec.append((f"{a:#x}", f"{va:#x}", f["bytes"].hex(), int(va in executed.get(a, set()))))
-    (out / "decoded-instructions.tsv").write_text(tsv(dec))
+    (out / "decoded-instructions.tsv").write_text(tsv(dec), encoding="utf-8", newline="\n")
 
     fr = [("address", "end", "bytes", "kind", "key_len", "stride", "value_offset", "reserve_slot", "reserve_target", "instructions",
            "executed", "body_sha256", "role")]
@@ -971,7 +971,7 @@ def generate(out_dir):
     fr.append((f"{INSTALL:#x}", f"{hi:#x}", hi - lo, "install", 32, "0x28", "0x20", "0x64e6c98", f"{image.word(0x64e6c98):#x}",
                len(sweeps[INSTALL]), sum(1 for v in executed[INSTALL] if lo <= v < hi), hashlib.sha256(image.code(lo, hi - lo)).hexdigest(),
                "code-object install into the account (code-hash cache)"))
-    (out / "functions.tsv").write_text(tsv(fr))
+    (out / "functions.tsv").write_text(tsv(fr), encoding="utf-8", newline="\n")
 
     cs = [("function", "site", "kind", "target_or_slot", "resolution", "contract")]
     for a in sorted(sweeps):
@@ -982,16 +982,16 @@ def generate(out_dir):
                         CONTRACTS["drop"] if r[3] == f"{ARC_DROP_GOT:#x}" else
                         "unwind resume in a landing pad; never reached" if r[3] == "0x63f0a50" else CONTRACTS["reserve"])
             cs.append(r + (contract,))
-    (out / "callee-sites.tsv").write_text(tsv(cs))
+    (out / "callee-sites.tsv").write_text(tsv(cs), encoding="utf-8", newline="\n")
 
     ch = [("function", "case", "kind", "buckets", "items", "growth_left", "hash_or_key", "outcome", "callee_events", "steps",
            "match")] + cases
-    (out / "cases.tsv").write_text(tsv(ch))
+    (out / "cases.tsv").write_text(tsv(ch), encoding="utf-8", newline="\n")
     oc_rows = [("family", "key_len", "stride", "outcome", "cases")] + [
         (k[0], k[1], f"{k[2]:#x}", k[3], v) for k, v in sorted(classes.items())]
-    (out / "outcome-classes.tsv").write_text(tsv(oc_rows))
-    (out / "negative-controls.tsv").write_text(tsv([("function", "control", "name", "result", "first_case_or_address")] + controls))
-    (out / "survivors.tsv").write_text(tsv([("function", "kind", "instruction", "patched_address", "new_byte")] + survivors))
+    (out / "outcome-classes.tsv").write_text(tsv(oc_rows), encoding="utf-8", newline="\n")
+    (out / "negative-controls.tsv").write_text(tsv([("function", "control", "name", "result", "first_case_or_address")] + controls), encoding="utf-8", newline="\n")
+    (out / "survivors.tsv").write_text(tsv([("function", "kind", "instruction", "patched_address", "new_byte")] + survivors), encoding="utf-8", newline="\n")
     consts = {
         "input_sha256": SHA256,
         "seed_got_slot": f"{SEED_GOT:#x}", "seed_got_target": f"{image.word(SEED_GOT):#x}",
@@ -1004,17 +1004,17 @@ def generate(out_dir):
         "mutants": {"map": MAP_MUT, "install": INSTALL_MUT},
         "control_cases": {"map": CONTROL_CASES, "install": INSTALL_CONTROL_CASES},
     }
-    (out / "constants.json").write_text(json.dumps(consts, indent=1, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     summary.update({"cases": n_cases, "mismatches": n_bad, "negative_controls": n_ctl, "negative_detected": n_det,
                     "survivors": len(survivors),
                     "evaluated_instructions": sum(v["steps"] for v in summary["functions"].values())})
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": n_cases, "negative_controls": n_ctl, "negative_detected": n_det,
-                                                  "mismatches": n_bad}, indent=1, sort_keys=True) + "\n")
+                                                  "mismatches": n_bad}, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     names = sorted(p.name for p in out.iterdir() if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
     if (out / "README.md").exists():
         names.append("README.md")
-    (out / "MANIFEST.sha256").write_text("".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in names))
+    (out / "MANIFEST.sha256").write_text("".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in names), encoding="utf-8", newline="\n")
     print(f"cases {n_cases} mismatches {n_bad} controls {n_det}/{n_ctl} survivors {len(survivors)}")
     if n_bad or n_det != n_ctl:
         raise SystemExit(1)
