@@ -34,6 +34,36 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_FRAME_ROWS = (
+    '003488a4 0000000000000028 003488a8 FDE cie=00000000 pc=0000000005d497e0..0000000005d498b5',
+    '007329f4 000000000000003c 000027c8 FDE cie=00730230 pc=0000000005d50470..0000000005d506a8',
+    '007335f0 0000000000000040 000033c4 FDE cie=00730230 pc=0000000005d60090..0000000005d60388',
+    '00734ca4 0000000000000048 00004a78 FDE cie=00730230 pc=0000000005d78b40..0000000005d7a806',
+)
+EXPECTED_RELOCATION_ROWS = (
+    'No R_X86_64_RELATIVE slot and no stored qword for 0x5d497e0: the',
+    'routine is reached only by code (6 direct calls, 0 tail jumps),',
+    'never by data. Checked with readelf -rW (no line names 5d497e0)',
+    'and a raw scan of work/hl-node-115.bin for the little-endian',
+    'qword 0x5d497e0 (absent). See verify.py checks 6 and 7.',
+)
+
+
+def retained_mismatch(frames_text, relocations_text):
+    """Name of the retained file that differs, or None.
+
+    verify.py checked the routine FDE and relocations only
+    against fresh readelf output and never opened the packet's
+    frames.txt or relocations.txt, so either retained file could
+    claim different ranges/records and still verify.
+    """
+    if tuple(frames_text.splitlines()) != EXPECTED_FRAME_ROWS:
+        return "frames.txt"
+    if tuple(relocations_text.splitlines()) != EXPECTED_RELOCATION_ROWS:
+        return "relocations.txt"
+    return None
+
+
 # 1. Target digest.
 artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text())
 want = next(f["sha256"] for f in artifacts["files"]
@@ -79,6 +109,11 @@ frames = subprocess.run(
     capture_output=True, text=True).stdout
 if "pc=0000000005d497e0..0000000005d498b5" not in frames:
     fail("routine FDE not found")
+
+bad = retained_mismatch((HERE / "frames.txt").read_text(),
+                        (HERE / "relocations.txt").read_text())
+if bad:
+    fail(f"retained {bad} rows mismatch")
 
 # 6. Census reproduction.
 census = subprocess.run(
