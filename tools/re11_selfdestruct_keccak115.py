@@ -44,6 +44,68 @@ BUCKET = 0xa8
 
 
 # ---------------------------------------------------------------- decoder / evaluator extension
+def _exact_json_value(value, path="$"):
+    """Return value as an exact JSON value or refuse it.
+
+    Evidence packets must not silently rewrite what the analysis
+    produced: json.dumps by default emits the invalid JSON tokens
+    NaN/Infinity, coerces non-string dict keys to strings (so 1 and
+    True collide and one entry silently overwrites the other), and
+    passes lone-surrogate escapes through to the packet file.  Only
+    exact JSON values are accepted here; anything else is refused
+    before any packet text is produced.
+    """
+    kind = type(value)
+    if value is None or kind is bool or kind is int:
+        return value
+    if kind is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError(
+                "exact JSON packet refuses non-finite float at %s: %r"
+                % (path, value))
+        return value
+    if kind is str:
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            raise ValueError(
+                "exact JSON packet refuses lone surrogate at %s" % path)
+        return value
+    if kind is list or kind is tuple:
+        return [_exact_json_value(item, "%s[%d]" % (path, index))
+                for index, item in enumerate(value)]
+    if kind is dict:
+        exact = {}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError(
+                    "exact JSON packet refuses non-string key at %s: %r "
+                    "(json.dumps would coerce it and colliding keys "
+                    "would silently overwrite each other)" % (path, key))
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in key):
+                raise ValueError(
+                    "exact JSON packet refuses lone-surrogate key at %s"
+                    % path)
+            exact[key] = _exact_json_value(item, "%s.%s" % (path, key))
+        return exact
+    raise ValueError(
+        "exact JSON packet refuses %s at %s: %r (it has no exact JSON "
+        "form and must not be stringified into the packet)"
+        % (kind.__name__, path, value))
+
+
+def _exact_json_text(value, **kwargs):
+    """json.dumps for evidence packets, with exactness enforced first.
+
+    Well-formed packets render byte-for-byte as json.dumps rendered
+    them; fabricated values are refused with ValueError instead of
+    being written as invalid or lossy JSON.  A default= stringifier
+    is dropped: after exact validation it could only mask a value
+    that should have been refused.
+    """
+    kwargs.pop("default", None)
+    kwargs["allow_nan"] = False
+    return json.dumps(_exact_json_value(value), **kwargs)
+
+
 def decode(code, va):
     """base decoder plus POR (0f eb) and MOVMSKPS (0f 50), which share the ModRM shape of PAND / PMOVMSKB."""
     p = 0
@@ -1250,12 +1312,12 @@ def generate(out):
               "balance_bucket": {"stride": BUCKET, "key": "0x0", "balance": "0x40", "flags": "0xa4"},
               "journal_entry": {"stride": "0x58", "kinds": {"1": "destruct", "2": "touch", "4": "balance-only transfer"}},
               "results": {"success": 3, "static_call": 0x28, "underflow": 0x2c, "out_of_gas": 0x20, "invalid": 0x24}}
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(_exact_json_text(consts, indent=2, sort_keys=True) + "\n")
     detected = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": count, "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": len(classes), "negative_controls": {"total": len(ctl), "detected": detected}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
-    (out / "measure.json").write_text(json.dumps({"cases": count, "negative_controls": len(ctl),
+    (out / "summary.json").write_text(_exact_json_text(summary, indent=2, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(_exact_json_text({"cases": count, "negative_controls": len(ctl),
                                                    "negative_detected": detected, "mismatches": bad},
                                                   indent=2, sort_keys=True) + "\n")
     return summary
