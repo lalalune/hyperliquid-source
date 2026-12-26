@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """RE-012: static Node115 declaration/validator producer record; never run the ELF."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -32,7 +39,7 @@ def read_va(blob, secs, address, size):
 
 def instruction(blob, secs, spec, address, exact=True):
     row = spec['witnesses'][address]
-    original = bytes.fromhex(row['bytes'])
+    original = strict_fromhex(row['bytes'])
     actual = read_va(blob, secs, int(address, 16), len(original))
     prefix = 2 if original[:2] == b'\xff\x15' else 3
     require(actual == original if exact else actual[:prefix] == original[:prefix],
@@ -73,14 +80,14 @@ def derive_commands(blob, secs, spec):
         for w in c['writes']:
             instruction(blob, secs, spec, w['site'])
             raw = instruction(blob, secs, spec, w['source'])
-            width = len(bytes.fromhex(w['bytes']))
+            width = len(strict_fromhex(w['bytes']))
             if w['sourceRIPTarget'] is not None:
                 require(len(raw) == 7, 'literal load extent')
                 target = int(w['source'], 16) + 7 + struct.unpack('<i', raw[-4:])[0]
                 value = read_va(blob, secs, target, width)
             else:
                 value = raw[-width:]
-            require(value == bytes.fromhex(w['bytes']), 'literal data')
+            require(value == strict_fromhex(w['bytes']), 'literal data')
             offset = w['offset']
             require(0 <= offset <= len(data) - width, 'literal store extent')
             data[offset:offset + width] = value
