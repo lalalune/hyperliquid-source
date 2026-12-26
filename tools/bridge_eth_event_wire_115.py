@@ -601,6 +601,14 @@ def decode(read, va):
                 return finish("crc32", ("r", reg), rm,
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
+            if three in (0x04, 0x0B) and opsize and not rep and not repne:
+                # PMADDUBSW (66 0F38 04) and PMULHRSW (66 0F38 0B),
+                # the SSSE3 multiply forms beside handled CRC32 in
+                # this escape and packsswb (66 0F 63): xmm/m128
+                # source, xmm destination. Bare/F2/F3 stay rejected.
+                reg, rm = modrm(True)
+                return finish("pmaddubsw" if three == 0x04 else "pmulhrsw",
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
@@ -1392,6 +1400,37 @@ class Machine:
                     | ((right_vec >> 64) & MASK[4]) << 32
                     | ((left_vec >> 96) & MASK[4]) << 64
                     | ((right_vec >> 96) & MASK[4]) << 96)
+        elif op in ("pmaddubsw", "pmulhrsw"):
+            # SSSE3 pmaddubsw (66 0F38 04): each destination byte
+            # pair is unsigned, the matching source byte pair is
+            # signed; the two products sum and saturate to int16.
+            # pmulhrsw (66 0F38 0B): signed word lanes multiply,
+            # keep bits 30..15 with rounding, ((a*b >> 14) + 1) >> 1.
+            # Flags and the source operand are untouched.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            lanes = []
+            for index in range(8):
+                if op == "pmaddubsw":
+                    total = 0
+                    for half in range(2):
+                        shift = 16 * index + 8 * half
+                        a_byte = (left_vec >> shift) & 0xFF
+                        b_byte = (right_vec >> shift) & 0xFF
+                        if b_byte & 0x80:
+                            b_byte -= 0x100
+                        total += a_byte * b_byte
+                    lanes.append(min(0x7FFF, max(-0x8000, total)) & 0xFFFF)
+                else:
+                    pair = []
+                    for value in (left_vec, right_vec):
+                        lane = (value >> (16 * index)) & 0xFFFF
+                        if lane & 0x8000:
+                            lane -= 0x10000
+                        pair.append(lane)
+                    lanes.append((((pair[0] * pair[1]) >> 14) + 1) >> 1 & 0xFFFF)
+            self.xmm[row.a[1]] = sum(
+                lane << (16 * index) for index, lane in enumerate(lanes))
         elif op in ("punpckhbw", "punpckhwd", "punpckhdq", "punpckhqdq", "packsswb", "packssdw", "packuswb"):
             # SSE2 high-unpack and pack forms (66 0F 68/69/6A/6D
             # and 66 0F 63/6B/67), the counterparts of the handled
