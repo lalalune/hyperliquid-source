@@ -193,6 +193,58 @@ import ctypes
 import ctypes.util
 import hashlib
 import json
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_loads(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return _exact_json_read_check(json.loads(
+        text, object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 import random
 import struct
 import subprocess
@@ -1005,7 +1057,7 @@ def _read_census():
     _require_fields('ROOT', 'json')
     global _CENSUS_CACHE
     if _CENSUS_CACHE is None:
-        _CENSUS_CACHE = json.load(open(
+        _CENSUS_CACHE = _exact_json_load(open(
             ROOT / "research" / "work-items" / "RE-002-node115-vendor-census"
             / "census.json"))["records"]
     return _CENSUS_CACHE
@@ -1186,8 +1238,8 @@ def replay_case(case):
     (ok, detail)."""
     _require_fields('_replay_binding', '_run_scenario', 'json')
     group = case["group"]
-    param = json.loads(case["param"])
-    expected = json.loads(case["expected"])
+    param = _exact_json_loads(case["param"])
+    expected = _exact_json_loads(case["expected"])
     if group in ("header_parse", "crc", "decompress"):
         actual = _run_scenario(param)
         if actual != expected:
