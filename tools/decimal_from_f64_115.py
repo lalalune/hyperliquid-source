@@ -106,6 +106,37 @@ class Machine(cpu.Machine):
                 self.store(at, 8, int.from_bytes(self.xmm[reg][:8], "little"))
                 self.store(at + 8, 8, int.from_bytes(self.xmm[reg][8:], "little"))
             return
+        if len(key) == 2 and key[1] == 0xf4 and insn.wide16 and not insn.rep:
+            # pmuludq xmm, xmm/m128 (66 0f f4): each qword lane multiplies
+            # the unsigned low dwords of destination and source into a
+            # full 64-bit product; high dwords are ignored and no flags
+            # are touched.  Plain 0f f4 is the 64-bit MMX form and F2/F3
+            # is #UD, so both fall through to the shared refusal.  The
+            # m128 form faults on a misaligned operand, like the other
+            # legacy-SSE forms in this evaluator.
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if src is None or self.xmm[reg] is None:
+                # An unknown operand makes the destination unknown, as
+                # the shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
+            dest = struct.unpack("<QQ", self.xmm[reg])
+            other = struct.unpack("<QQ", src)
+            self.xmm[reg] = struct.pack(
+                "<QQ",
+                (dest[0] & 0xFFFFFFFF) * (other[0] & 0xFFFFFFFF),
+                (dest[1] & 0xFFFFFFFF) * (other[1] & 0xFFFFFFFF),
+            )
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
 
