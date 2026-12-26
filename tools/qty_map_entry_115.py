@@ -551,6 +551,15 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x0D:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("blendpd", ("x", reg), rm, 16, target=value)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x37:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pcmpgtq", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1525,6 +1534,31 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("blendpd", "pcmpgtq"):
+            # SSE4.1 blendpd (66 0F 3A 0D imm8): each double
+            # lane comes from the source when its imm8 bit is
+            # set, else stays. SSE4.2 pcmpgtq (66 0F 38 37):
+            # signed quadword greater-than, all-ones lane when
+            # the destination lane exceeds the source lane.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "blendpd":
+                imm = row.target & 0xFF
+                self.xmm[row.a[1]] = sum(
+                    ((right if (imm >> i) & 1 else left)
+                     >> (64 * i) & MASK[8]) << (64 * i)
+                    for i in range(2))
+            else:
+                lanes = []
+                for i in range(2):
+                    a = (left >> (64 * i)) & MASK[8]
+                    b = (right >> (64 * i)) & MASK[8]
+                    if a & (1 << 63):
+                        a -= 1 << 64
+                    if b & (1 << 63):
+                        b -= 1 << 64
+                    lanes.append(MASK[8] if a > b else 0)
+                self.xmm[row.a[1]] = sum(
+                    lane << (64 * i) for i, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
