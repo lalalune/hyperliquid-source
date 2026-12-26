@@ -627,6 +627,13 @@ def decode(read, va):
             if immediate(1) != 0:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
+        if two == 0xC2 and not opsize and not repne:
+            # CMPPS (0F C2) / CMPSS (F3 0F C2): imm8[2:0] is the
+            # predicate; the 66 CMPPD and F2 CMPEQSD forms above keep
+            # their existing handling.
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("cmpss" if rep else "cmpps", ("x", reg), rm, 16, target=value & 7)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, 8)
@@ -1783,6 +1790,23 @@ class Machine:
                 if (one <= two) if row.target == 2 else not one < two:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op in ("cmpps", "cmpss"):
+            def lane(left_bits, right_bits):
+                one = struct.unpack("<f", struct.pack("<I", left_bits))[0]
+                two = struct.unpack("<f", struct.pack("<I", right_bits))[0]
+                unordered = one != one or two != two
+                return (one == two, one < two, one <= two, unordered,
+                        one != two, not one < two, not one <= two,
+                        not unordered)[row.target]
+            if op == "cmpss":
+                source = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.get(row.b, 4)
+                result = MASK[4] if lane(self.xmm[row.a[1]] & MASK[4], source) else 0
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result
+            else:
+                left, right = self.xmm[row.a[1]], self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    (MASK[4] if lane((left >> shift) & MASK[4], (right >> shift) & MASK[4]) else 0) << shift
+                    for shift in (0, 32, 64, 96))
         elif op == "cmpeqsd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             self.set_low(row.a[1], MASK[8] if left == right else 0)
