@@ -340,6 +340,59 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] in (0x6f, 0x7f) and window[pos] >> 3 & 15 == 15:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        if opcode == 0x6F:
+            return finish("vmovdqa", ("x", reg), rm, 16)
+        return finish("vmovdqa", rm, ("x", reg), 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 2 and window[pos + 1] in (0x6f, 0x7f) and window[pos] >> 3 & 15 == 15:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        if opcode == 0x6F:
+            return finish("vmovdqu", ("x", reg), rm, 16)
+        return finish("vmovdqu", rm, ("x", reg), 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0xef:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpxor", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0xfe:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpaddd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0xfa:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpsubd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0xdb:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpand", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 4 and window[pos] & 3 == 1 and window[pos + 1] == 0xeb:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        opcode = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpor", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1444,6 +1497,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vmovdqa", "vmovdqu", "vpxor", "vpaddd", "vpsubd", "vpand", "vpor"):
+            # AVX 128-bit VEX forms (C5, L=0): vmovdqa/vmovdqu
+            # move a full xmm register; vpxor/vpand/vpor combine
+            # the vvvv source with the r/m source bitwise, and
+            # vpaddd/vpsubd add/subtract per 32-bit lane. The
+            # destination is the reg field (Intel SDM).
+            if op in ("vmovdqa", "vmovdqu"):
+                if row.a[0] == "x":
+                    self.xmm[row.a[1]] = self.xmm[row.b[1]]                         if row.b[0] == "x" else self.memory.read(
+                            self.address(row.b), 16)
+                else:
+                    self.memory.write(self.address(row.a), 16,
+                                      self.xmm[row.b[1]])
+            else:
+                left = self.xmm[row.cc]
+                right = self.xmm[row.b[1]] if row.b[0] == "x"                     else self.memory.read(self.address(row.b), 16)
+                if op == "vpxor":
+                    value = left ^ right
+                elif op == "vpand":
+                    value = left & right
+                elif op == "vpor":
+                    value = left | right
+                else:
+                    value = 0
+                    for lane in range(4):
+                        a = left >> (32 * lane) & MASK[4]
+                        b = right >> (32 * lane) & MASK[4]
+                        lane_value = (a + b if op == "vpaddd"
+                                      else a - b) & MASK[4]
+                        value |= lane_value << (32 * lane)
+                self.xmm[row.a[1]] = value & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
