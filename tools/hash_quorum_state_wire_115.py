@@ -316,6 +316,20 @@ def decode(image, va):
         # PUSH RAX (8-byte slot), not PUSH AX.
         kw.update(op='push', reg=(op - 0x50) | (rex_b << 3),
                       size=2 if opsize16 and not w else 8)
+    elif not two and op in (0x68, 0x6a) and not rep_f2:
+        # PUSH imm (68 imm16/32, 6A imm8): the immediate sibling of
+        # the modelled PUSH r (50+rd).  The imm8/imm32 forms are
+        # sign-extended to the operand size (66h = 16-bit slot with
+        # an imm16 for 68; REX.W overrides 66h back to the 64-bit
+        # slot with an imm32); EFLAGS are not affected.
+        push_size = 2 if opsize16 and not w else 8
+        if op == 0x6a:
+            v = sx(imm(1), 8)
+        elif push_size == 2:
+            v = sx(imm(2), 16)
+        else:
+            v = sx(imm(4), 32)
+        kw.update(op='push_imm', imm=v, size=push_size)
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                       size=2 if opsize16 and not w else 8)
@@ -537,6 +551,9 @@ class Machine:
                 value = self.regs[ins.reg]
                 self.regs[4] -= size
                 self.store(self.regs[4], value, size)
+            elif op == 'push_imm':
+                self.regs[4] -= size
+                self.store(self.regs[4], ins.imm, size)
             elif op == 'pop':
                 # POP RSP ends with the popped value (a 16-bit pop
                 # preserves the destination's upper bits via put).
