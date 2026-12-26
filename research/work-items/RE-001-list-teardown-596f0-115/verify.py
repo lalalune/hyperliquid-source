@@ -44,12 +44,29 @@ EXPECTED_SITES = {
 }
 
 
+EXPECTED_CALLERS_EXACT = ['site\tkind\tcaller_fde', '0x5d84879\tcall\t0x5d8479c..0x5d85475', '0x5d8496c\tcall\t0x5d8479c..0x5d85475', '0x5d88258\tcall\t0x5d878f0..0x5d887b0']
+
+
+def callers_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_EXACT else 'callers.tsv'
+
+EXPECTED_RECORDS_EXACT = {'artifact_digest': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'artifact_provenance': 'provenance/artifacts.json entry artifacts/node/115/hl-node', 'assumptions': ['Field labels (holder offsets, node size, next offset) describe observed pointer arithmetic only, not confirmed source-level types.', 'Sized-delete sizes are the second argument observed at each PLT call site.', 'The begin == holder+0x30 comparison is recorded as an observed branch condition; calling that address inline storage is an inference, not a pinned fact.', 'The list is treated as a well-formed null-terminated chain; a cyclic or corrupt chain is not modelled.'], 'behavior': 'List teardown followed by a buffer clear: drain the linked list at holder+0x10 (nodes are 0x18 bytes, next pointer at +0x00, next loaded before each sized delete of 0x18 through the _ZdlPvm PLT at 0x63f0d80), then memset the buffer at holder+0x00 with size [holder+0x08] * 8, zero holder+0x10 and holder+0x18, and return plainly when the reloaded begin equals holder+0x30, otherwise tail-jump to the sized-delete PLT freeing (begin, [holder+0x08] * 8). Writes nothing else to the holder, never frees the holder itself, never clears holder+0x00 or holder+0x08, performs no canary check.', 'buffer_phase': {'begin': '+0x00', 'clear_size': '[holder+0x08] * 8', 'count': '+0x08', 'exit_condition': 'reloaded begin == holder+0x30 returns plainly, otherwise tail-jump sized delete', 'free_size': '[holder+0x08] * 8', 'memset': '(begin, 0, [holder+0x08] * 8) via the memset PLT at 0x63f0a90', 'zeroed_slots': ['+0x10', '+0x18']}, 'consumers': {'caller_fdes': 2, 'direct_calls': 3, 'note': 'Reached only by code, never by data. See callers.tsv for the site list.', 'relocations': 0, 'stored_qwords': 0, 'tail_jumps': 0}, 'frame': {'end': '0x5d59777', 'exits': [{'condition': 'reloaded begin equals holder+0x30', 'kind': 'return', 'target': None}, {'condition': 'reloaded begin differs from holder+0x30', 'kind': 'tail_jump', 'target': 'sized-delete PLT 0x63f0d80'}], 'pushes': ['rbp', 'rbx'], 'size_bytes': 135, 'stack_reserve': 8, 'start': '0x5d596f0'}, 'holder': {'begin': '+0x00', 'buffer_count': '+0x08', 'inline_candidate': '+0x30', 'list_head': '+0x10', 'zeroed_slot': '+0x18'}, 'list_phase': {'delete_size': '0x18', 'head': '+0x10', 'next_loaded': 'before each delete call', 'next_offset': '+0x00', 'node_size': '0x18'}, 'task_id': 'RE-001'}
+
+
+def records_exact_mismatch(records):
+    return None if records == EXPECTED_RECORDS_EXACT else 'records.json'
+
+
 def fail(msg):
     print(f"FAIL: {msg}")
     sys.exit(1)
 
 
 def main():
+    if callers_exact_mismatch((PACKET / 'callers.tsv').read_text().splitlines()):
+        fail('callers.tsv exact mismatch')
+    if records_exact_mismatch(json.loads((PACKET / 'records.json').read_text())):
+        fail('records.json exact mismatch')
     data = BIN.read_bytes()
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
