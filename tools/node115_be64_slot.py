@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Reproduce a bounded, static node #115 instruction and caller record."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -53,7 +60,7 @@ def decode(body, start=START):
     _require_fields('FORMS')
     rows, pos = [], 0
     for encoded, meaning in FORMS:
-        pattern = bytes.fromhex(encoded)
+        pattern = strict_fromhex(encoded)
         actual = body[pos:pos + len(pattern)]
         if actual != pattern:
             raise ValueError('unsupported or changed instruction at offset %#x' % pos)
