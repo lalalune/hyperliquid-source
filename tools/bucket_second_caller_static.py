@@ -60,6 +60,13 @@ addends; panic Location statics are read as raw qwords
 plus their RELATIVE addend.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import bisect
 import hashlib
 import json
@@ -633,7 +640,7 @@ def locations_census(data):
 def pins_census(data):
     records = {}
     for site, want in PINS.items():
-        raw = read(site, data, len(bytes.fromhex(want)))
+        raw = read(site, data, len(strict_fromhex(want)))
         check(raw.hex() == want, f'pin drift at {site:#x}')
         records[hex(site)] = want
     return records
