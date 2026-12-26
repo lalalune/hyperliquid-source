@@ -228,6 +228,10 @@ def decode(code, va):
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
+        if op == 0x8d and form["rm"][0] != "m":
+            # LEA r, r/m requires a memory operand: mod=3 is #UD, not a
+            # register move (objdump decodes 48 8d c0 as lea (bad),%rax).
+            fail(f"lea with a register operand at {va:#x}")
     elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac):
         p = modrm(p)
         form["imm"] = code[p]
