@@ -25,6 +25,22 @@ Nothing here is inferred from symbol names, comments or upstream sources, and
 no behaviour of the captured code is executed or claimed.
 '''
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import hashlib
 import json
 import struct
@@ -475,7 +491,7 @@ def load_evidence(path=EVIDENCE):
         # decodes to inf, smuggling the same non-finite value past
         # reject_constant that the NaN/Infinity constants are refused for.
         from math import isfinite
-        value = float(text)
+        value = strict_float(text)
         if not isfinite(value):
             raise AssertionError('evidence holds non-finite number %s' % text)
         return value
