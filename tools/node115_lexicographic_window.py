@@ -190,7 +190,7 @@ def main():
     args=p.parse_args()
     records=analyze(args.binary)
     args.out.mkdir(parents=True,exist_ok=True)
-    (args.out/'records.json').write_text(json.dumps(records,indent=2)+'\n',encoding='utf-8')
+    (args.out/'records.json').write_text(json.dumps(records,indent=2)+'\n',encoding='utf-8', newline="\n")
 
 if __name__ == '__main__':
     main()
