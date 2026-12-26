@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Bind one node #115 hyperliquidChain map value to its codec tag byte source."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import importlib.util
@@ -133,11 +140,11 @@ def extract(data, authenticate=True):
 
     observed = {}
     for va, hx in TEXT.items():
-        raw = read_va(va, len(bytes.fromhex(hx)), '.text')
+        raw = read_va(va, len(strict_fromhex(hx)), '.text')
         if raw.hex() != hx:
             raise ValueError(f'{va:#x}: instruction bytes changed ({raw.hex()})')
         observed[va] = raw
-    flow = read_va(VALUE_FLOW[0], len(bytes.fromhex(VALUE_FLOW_HEX)), '.text')
+    flow = read_va(VALUE_FLOW[0], len(strict_fromhex(VALUE_FLOW_HEX)), '.text')
     if flow.hex() != VALUE_FLOW_HEX:
         raise ValueError('value-source-to-call instruction span changed')
     key_path_edges = []
@@ -152,7 +159,7 @@ def extract(data, authenticate=True):
                                'target': branch_target})
     capacity_paths = []
     for start, spec in CAPACITY_PATHS.items():
-        path_bytes = read_va(start, len(bytes.fromhex(spec['bytes'])), '.text')
+        path_bytes = read_va(start, len(strict_fromhex(spec['bytes'])), '.text')
         if path_bytes.hex() != spec['bytes']:
             raise ValueError(f'{start:#x}: capacity-fallback instruction span changed')
         save_offset = spec['save_rsi'] - start
