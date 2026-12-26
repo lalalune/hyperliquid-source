@@ -234,7 +234,7 @@ def decode(code, va):
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
-                0x0f6e, 0x0f7e, 0x30, 0x32, 0x0f60, 0x0f76, 0x0faf, 0x0f6c, 0x0ffb, 0x0fa5, 0x0fad, 0x0fa3, 0x0fbd, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
+                0x0f6e, 0x0f7e, 0x30, 0x32, 0x0f60, 0x0f76, 0x0faf, 0x0f6c, 0x0f6d, 0x0ffb, 0x0fa5, 0x0fad, 0x0fa3, 0x0fbd, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
     elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac, 0x0fba):
         p = modrm(p)
@@ -966,12 +966,13 @@ class Machine:
             res = prod & ((1 << size) - 1)
             self.set_reg(f["reg"], size, res, f)
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
-        elif op == 0x0f6c:  # punpcklqdq
+        elif op in (0x0f6c, 0x0f6d):  # punpcklqdq / punpckhqdq
             if not f["p66"] or f["rm"][0] != "r":
-                fail(f"unsupported 0f6c form at {va:#x}")
-            self.xmm[f["reg"]] = (self.xmm[f["reg"]] & M64) | (self.xmm[f["rm"][1]] & M64) << 64
+                fail(f"unsupported {op:#x} form at {va:#x}")
+            shift = 64 if op == 0x0f6d else 0
+            self.xmm[f["reg"]] = ((self.xmm[f["reg"]] >> shift) & M64) | ((self.xmm[f["rm"][1]] >> shift) & M64) << 64
         elif op in (0x0f60, 0x0f76, 0x0ffb, 0x0f70, 0x0fc6):
-            if not (f["p66"] or (op == 0x0f70 and f["f2"])):
+            if not (f["p66"] or (op == 0x0f70 and (f["f2"] or f["rep"]))):
                 fail(f"unsupported SSE form {op:#x} at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
@@ -995,6 +996,10 @@ class Machine:
                 imm = f["imm"]
                 words = [(b >> (16 * i)) & 0xffff for i in range(4)]
                 res = sum(words[(imm >> (2 * i)) & 3] << (16 * i) for i in range(4)) | (b >> 64) << 64
+            elif op == 0x0f70 and f["rep"]:  # pshufhw
+                imm = f["imm"]
+                words = [(b >> (16 * (i + 4))) & 0xffff for i in range(4)]
+                res = (b & M64) | sum(words[(imm >> (2 * i)) & 3] << (16 * i) for i in range(4)) << 64
             elif op == 0x0f70:  # pshufd
                 imm = f["imm"]
                 dw = [(b >> (32 * i)) & 0xffffffff for i in range(4)]
