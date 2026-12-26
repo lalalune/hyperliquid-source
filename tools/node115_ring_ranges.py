@@ -412,7 +412,7 @@ def generate(binary, out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'records.json').write_bytes(records_bytes(record))
-    (out / 'README.md').write_text(render_readme(record), encoding='utf-8')
+    (out / 'README.md').write_text(render_readme(record), encoding='utf-8', newline="\n")
     return record
 
 
