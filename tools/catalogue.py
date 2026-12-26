@@ -1,5 +1,21 @@
 #!/usr/bin/env python3
 """Generate node #115 scope and evidence tables from authenticated inputs."""
+
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
 import argparse
 import bisect
 import csv
@@ -657,7 +673,7 @@ def _reject_constant(name):
 
 
 def _finite_float(text):
-    value = float(text)
+    value = strict_float(text)
     if value != value or value in (float('inf'), float('-inf')):
         raise ValueError(f'Non-finite number in catalogue input: {text}')
     return value
