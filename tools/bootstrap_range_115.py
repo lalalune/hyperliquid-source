@@ -37,6 +37,17 @@ class Machine(cpu.Machine):
   if type(r) is not int or not 0<=r<16:raise ValueError('bootstrap115 register')
   self.bounds(a,n,True);return super().spill(a,r,n)
  def call(self,*args):raise ValueError('no bootstrap115 helper execution')
+ def two_byte(self,insn,key,bits,rexr,here):
+  if key==(0x0f,0xdf) and insn.wide16 and not insn.rep:  # pandn xmm,xmm/m128: dst=~dst&src
+   reg=((self.image.data[insn.modrm]>>3)&7)|rexr;operand=self.operand(insn)
+   if operand[0]=='r':src=self.xmm[operand[1]]
+   else:
+    at=self.address(operand);lo,hi=self.load(at,8),self.load(at+8,8)
+    src=None if lo is None or hi is None else struct.pack('<QQ',lo,hi)
+   dst=self.xmm[reg]
+   self.xmm[reg]=None if src is None or dst is None else bytes(~d&s for d,s in zip(dst,src))
+   return
+  return super().two_byte(insn,key,bits,rexr,here)
 def put(m,a,v):
  # Same exact spellings as qword(): bool/subclass values wrote a
  # qword no exact input named, into whatever object was passed.

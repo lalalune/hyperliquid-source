@@ -394,6 +394,18 @@ class Machine(cpu.Machine):
                 unordered = d0 != d0 or s0 != s0
                 self.flags = [d0 < s0 or unordered, d0 == s0 or unordered, False, False, unordered]  # ucomisd PF=1 iff unordered
             return True
+        if two == 0xDF and packed66 and not insn.rep:  # pandn xmm, xmm/m128: dst = ~dst & src
+            operand = self.operand(insn)
+            self.pc = insn.va + insn.size
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            dst = self.xmm[reg]
+            self.xmm[reg] = None if src is None or dst is None else bytes(~d & s for d, s in zip(dst, src))
+            return True
         return False
 
     def bytes_at(self, at, n):
