@@ -382,6 +382,23 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xF4 and not opsize and not rep and not repne:
+        return finish("hlt", w=8)
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in \
+            (0xA2, 0x31, 0x05, 0x07, 0x32, 0x30, 0x37, 0x08, 0x09):
+        two = window[pos]
+        pos += 1
+        name = {0xA2: "cpuid", 0x31: "rdtsc", 0x05: "syscall", 0x07: "sysret",
+                0x32: "rdmsr", 0x30: "wrmsr", 0x37: "getsec", 0x08: "invd",
+                0x09: "wbinvd"}[two]
+        return finish(name, w=8)
+    if (byte == 0x0F and not opsize and not rep and not repne and window[pos] == 0x01
+            and window[pos + 1] in (0xF8, 0xF9, 0xD0, 0xD1)):
+        sub = window[pos + 1]
+        pos += 2
+        name = {0xF8: "swapgs", 0xF9: "rdtscp", 0xD0: "xgetbv",
+                0xD1: "xsetbv"}[sub]
+        return finish(name, w=8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1095,6 +1112,10 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("cpuid", "rdtsc", "rdtscp", "syscall", "sysret", "swapgs",
+                    "rdmsr", "wrmsr", "xgetbv", "xsetbv", "getsec", "invd",
+                    "wbinvd", "hlt"):
+            raise Halt("unmodelled operation %s at %#x" % (op, row.va))
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
