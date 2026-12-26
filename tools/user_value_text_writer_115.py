@@ -285,7 +285,45 @@ def bind(data):
     }
 
 
+
+def _exact_evidence(value, _active=()):
+    # Evidence is the plain JSON shape bind returns: exact dicts
+    # with exact UTF-8 text keys, exact lists, and exact
+    # str/int/bool/None leaves. Anything else (tuple, int key,
+    # float/NaN, bytes, subclass, lone-surrogate text) would be
+    # silently rewritten by json.dumps or emitted as invalid
+    # JSON. Track only containers on the current path so a
+    # shared acyclic sub-record still renders in each place.
+    if type(value) is dict:
+        if id(value) in _active:
+            raise ValueError('render requires exact evidence values')
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('render requires exact text keys')
+            try:
+                key.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 text keys') from None
+            _exact_evidence(item, _active + (id(value),))
+    elif type(value) is list:
+        if id(value) in _active:
+            raise ValueError('render requires exact evidence values')
+        for item in value:
+            _exact_evidence(item, _active + (id(value),))
+    elif type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text values') from None
+    elif type(value) is not int and type(value) is not bool \
+            and value is not None:
+        raise ValueError('render requires exact evidence values')
+
+
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+    _exact_evidence(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
