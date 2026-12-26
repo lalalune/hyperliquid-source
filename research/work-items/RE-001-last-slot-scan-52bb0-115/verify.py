@@ -44,6 +44,17 @@ EXPECTED_RELOCS = {
 }
 
 
+def retained_mismatch(callers_text, relocations_text):
+    """First retained census file that is not exactly as recorded, else
+    None. callers.tsv and relocations.txt used to never be read."""
+    if callers_text.splitlines() != ["site\tkind\tcaller_fde",
+            "0x5ded3c7\tcall\t0x5decc70..0x5dedffa"]:
+        return "callers.tsv"
+    if relocations_text.strip() != "none":
+        return "relocations.txt"
+    return None
+
+
 def fail(msg):
     print(f"FAIL: {msg}")
     sys.exit(1)
@@ -150,6 +161,10 @@ def main():
         if hits != expected:
             fail(f"relocation mismatch for {target:#x}: {hits} != {expected}")
         print(f"relocations for {target:#x}: {len(hits)}, as recorded")
+    bad = retained_mismatch((PACKET / "callers.tsv").read_text(),
+                            (PACKET / "relocations.txt").read_text())
+    if bad is not None:
+        fail(f"{bad} does not match the recorded census")
     # 7. records.json is semantic-only
     records = json.loads((PACKET / "records.json").read_text())
     blob = json.dumps(records)
@@ -160,6 +175,10 @@ def main():
         fail("records.json routine address mismatch")
     if records["consumers"]["direct_calls"] != 1:
         fail("records.json caller count mismatch")
+    if records["consumers"]["call_sites"] != [{
+            "caller_fde": "0x5decc70..0x5dedffa", "kind": "call",
+            "site": "0x5ded3c7"}]:
+        fail("records.json call site list mismatch")
     if records["consumers"]["tail_jumps"] != 0:
         fail("records.json tail-jump count mismatch")
     # 8. model spot checks + every test_* function
