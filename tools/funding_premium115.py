@@ -411,6 +411,12 @@ def decode(read, va):
             if opsize:
                 return finish("sqrtpd", ("x", reg), rm, 16)
             return finish("sqrtps", ("x", reg), rm, 16)
+        if two == 0xC2 and repne:
+            reg, rm = modrm(True)
+            value = immediate(1)
+            if value != 0:
+                raise EvidenceError("unsupported compare predicate at %#x" % va)
+            return finish("cmpeqsd", ("x", reg), rm, 8)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -555,6 +561,9 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
+        if two == 0xBC and not rep:
+            reg, rm = modrm()
+            return finish("bsf", ("r", reg), rm, width)
         if two == 0xBC and rep:
             reg, rm = modrm()
             return finish("tzcnt", ("r", reg), rm, width)
@@ -1495,6 +1504,13 @@ class Machine:
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
+        elif op == "bsf":
+            # BSF defines ZF (set iff the source is zero); a zero source
+            # leaves the destination unchanged, mirroring BSR in these tools.
+            source = self.get(row.b, row.width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, row.width, (source & -source).bit_length() - 1)
         elif op == "tzcnt":
             source = self.get(row.b, row.width)
             count = (source & -source).bit_length() - 1 if source else row.width * 8
@@ -1521,6 +1537,9 @@ class Machine:
             first = (left >> (64 * (row.target & 1))) & MASK[8]
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
+        elif op == "cmpeqsd":
+            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+            self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "cmppd":
             if row.target not in (2, 5):
                 raise Halt("unmodelled compare predicate at %#x" % row.va)
