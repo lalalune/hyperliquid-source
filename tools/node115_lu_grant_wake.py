@@ -16,6 +16,13 @@ objdump-boundary census exactly).
 Usage: python3 tools/node115_lu_grant_wake.py [binary-path]
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import struct
@@ -249,7 +256,7 @@ def verify(data=None):
 
     # packet references
     hex_text = (PACKET / "fde35f0.hex").read_text()
-    if bytes.fromhex("".join(hex_text.split())) != fde:
+    if strict_fromhex("".join(hex_text.split())) != fde:
         raise ValueError("Body reference changed")
     record = json.loads((PACKET / "records.json").read_text())
     fde_rec = record["fde"]
