@@ -499,6 +499,15 @@ def decode(read, va):
         if two == 0x6C and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
+        if two == 0x63 and not opsize and not rep and not repne:
+            # PACKSSWB mm, mm/m64 (bare 0F 63): the MMX form of the
+            # 66 0F 63 XMM instruction below. MM registers are the
+            # low 64 bits of the vector registers, so REX.R/REX.B
+            # do not extend either register field.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("x", rm[1] & 7)
+            return finish("packsswbmm", ("x", reg & 7), rm, 8)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq"}
         if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
@@ -1417,7 +1426,7 @@ class Machine:
                     | ((right_vec >> 64) & MASK[4]) << 32
                     | ((left_vec >> 96) & MASK[4]) << 64
                     | ((right_vec >> 96) & MASK[4]) << 96)
-        elif op in ("punpckhbw", "punpckhwd", "punpckhdq", "punpckhqdq", "packsswb", "packssdw", "packuswb"):
+        elif op in ("punpckhbw", "punpckhwd", "punpckhdq", "punpckhqdq", "packsswb", "packsswbmm", "packssdw", "packuswb"):
             # SSE2 high-unpack and pack forms (66 0F 68/69/6A/6D
             # and 66 0F 63/6B/67), the counterparts of the handled
             # punpcklbw/punpckldq/punpcklqdq: unpack interleaves
@@ -1425,8 +1434,17 @@ class Machine:
             # saturates each signed lane of destination (low half)
             # and source (high half) to the narrower width,
             # signed for packsswb/packssdw, unsigned for packuswb.
-            left_vec = self.xmm[row.a[1]]
-            right_vec = self.vector(row.b)
+            if op == "packsswbmm":
+                # MMX form: only the low 64 bits of each operand
+                # take part, a memory source is exactly 8 bytes,
+                # and the result clears the upper half.
+                left_vec = self.xmm[row.a[1]] & MASK[8]
+                right_vec = (self.memory.read(self.address(row.b), 8)
+                             if row.b[0] == "m"
+                             else self.xmm[row.b[1]]) & MASK[8]
+            else:
+                left_vec = self.xmm[row.a[1]]
+                right_vec = self.vector(row.b)
             if op in ("punpckhbw", "punpckhwd", "punpckhdq"):
                 size = {"punpckhbw": 1, "punpckhwd": 2, "punpckhdq": 4}[op]
                 count = 8 // size
@@ -1446,7 +1464,7 @@ class Machine:
                 high = (1 << (8 * dst_size - 1)) - 1 if op != "packuswb" else 255
                 lanes = []
                 for value in (left_vec, right_vec):
-                    for index in range(16 // src_size):
+                    for index in range(row.width // src_size):
                         lane = (value >> (8 * src_size * index)) & MASK[src_size]
                         if lane & SIGN[src_size]:
                             lane -= 1 << (8 * src_size)
