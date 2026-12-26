@@ -135,7 +135,18 @@ def verify_manifest():
             raise AssertionError(f"manifest digest mismatch: {name}")
 
 
+EXPECTED_WINDOW_SHA256 = 'bc1a8d27b8869df99fc958131e09d72e0fa5965bb02bc35b17e6a0121ef318e6'
+
+def window_exact_mismatch(data):
+    return None if __import__('hashlib').sha256(data).hexdigest() == EXPECTED_WINDOW_SHA256 else 'window.txt'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if window_exact_mismatch((_packet / 'window.txt').read_bytes()):
+        raise SystemExit('window.txt exact mismatch')
+
 def main():
+    _exact_packet_check()
     if TARGET.stat().st_size != TARGET_SIZE or sha256(TARGET) != TARGET_SHA256:
         raise SystemExit("target identity mismatch")
     address, offset, size = text_section()
