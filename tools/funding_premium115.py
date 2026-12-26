@@ -291,9 +291,13 @@ def decode(read, va):
         if reg == RAX:
             return finish("nop")
         return finish("xchg", ("r", RAX), ("r", reg), width)
-    if byte == 0x6A:
-        value = immediate(1)
-        return finish("pushi", ("i", value), w=8)
+    if byte in (0x68, 0x6A):
+        # PUSH imm32/imm8, sign-extended to the operand size. 66h
+        # narrows the 0x68 immediate to imm16 and the stack slot to
+        # 16 bits; REX.W keeps the 64-bit slot (imm32 for 0x68).
+        w = 2 if opsize and not wide else 8
+        value = immediate(1 if byte == 0x6A else 2 if w == 2 else 4)
+        return finish("pushi", ("i", value), w=w)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte in (0xF5, 0xF8, 0xF9):
@@ -883,7 +887,7 @@ class Machine:
         elif op == "pushm":
             self.push(self.get(row.a, 8))
         elif op == "pushi":
-            self.push(row.a[1] & MASK[8])
+            self.push(row.a[1] & MASK[width], width)
         elif op in ("btsr", "btr", "btc"):
             raw = self.get(row.b, width)
             if row.a[0] == "m" and row.b[0] == "r":
