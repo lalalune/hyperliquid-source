@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Trace the node #115 d1 action-method dispatch and its signing-wrapper handoff."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -161,8 +168,8 @@ def extract(data, *, expected_digest=TARGET_SHA256):
 
     observed = {}
     for va, expected_hex in WITNESSES.items():
-        raw = data[file_offset(data, text, va, len(bytes.fromhex(expected_hex))):
-                   file_offset(data, text, va, len(bytes.fromhex(expected_hex))) + len(bytes.fromhex(expected_hex))]
+        raw = data[file_offset(data, text, va, len(strict_fromhex(expected_hex))):
+                   file_offset(data, text, va, len(strict_fromhex(expected_hex))) + len(strict_fromhex(expected_hex))]
         require(raw.hex() == expected_hex, f'instruction witness mismatch at {va:#x}: {raw.hex()}')
         observed[hex(va)] = raw.hex()
 
