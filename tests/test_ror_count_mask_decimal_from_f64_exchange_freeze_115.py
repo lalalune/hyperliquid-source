@@ -54,15 +54,11 @@ class RorCountMaskTests(unittest.TestCase):
         m = self.make(exchange)
         self.assertEqual(m.shift(1, 0x0123_4567_89AB_CDEF, 68, 64),
                          0xF012_3456_789A_BCDE)
-        # Masked count 0 is a no-op with the flags untouched.
-        for count in (0, 64):
-            m = self.make(exchange)
-            self.assertEqual(m.shift(1, 0x0123_4567_89AB_CDEF, count, 64),
-                             0x0123_4567_89AB_CDEF)
-            self.assertEqual(m.flags, [False, True, False, False, True])
-        # A masked count outside the selected domain still refuses,
-        # as does a negative count spelling.
-        for count in (65, 66, -61):
+        # The selected domain stays exactly {3,4} after masking, so
+        # a masked count of 0 (spelled 0/64) still refuses, as do
+        # other masked counts outside the domain and a negative
+        # count spelling.
+        for count in (0, 64, 65, 66, -61):
             m = self.make(exchange)
             with self.assertRaises(ValueError):
                 m.shift(1, 0x0123_4567_89AB_CDEF, count, 64)
