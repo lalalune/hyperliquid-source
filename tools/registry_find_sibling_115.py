@@ -518,7 +518,7 @@ class OptionsMap:
         """0x5d5b300: destroy both strings of every node,
         sized-delete each 0x50-byte node, zero the buckets,
         the first node and the element count."""
-        for node in self._nodes():
+        for node in list(self._nodes()):
             node.key = None
             node.value = None
             node.next = None
@@ -929,7 +929,7 @@ def name_lookup(key, table, out_holder):
     node = _lookup_walk(prefix, table)
     if node is None:
         return None
-    if node.kind not in (0x13, 0x15, 0x16):
+    if node.kind & 0xFFFFFFFF not in (0x13, 0x15, 0x16):
         return None
     suffix = key[pos + 1:]
     move_assign(out_holder, suffix)
@@ -1097,6 +1097,19 @@ def entry(out, value, delegate, desc, name5, key6, arg7,
     has_val = (int(value.has_value) & 0xFF) != 0
     if b1_set:
         local.has_value = 0
+    try:
+        return _entry_dispatch(out, local, node, delegate, desc,
+                               name5, key6, arg7, base, memory,
+                               default_name, b1_set, has_val)
+    finally:
+        # The common cleanup (0x609aaea): the local value copy's
+        # shared control is released on every exit path.
+        local.destroy()
+
+
+def _entry_dispatch(out, local, node, delegate, desc, name5, key6,
+                    arg7, base, memory, default_name, b1_set,
+                    has_val):
     if not b1_set and has_val:
         if node is not None:
             result = _dot_id_variant2(out, local, node, name5,
@@ -1111,9 +1124,6 @@ def entry(out, value, delegate, desc, name5, key6, arg7,
         result = _name_dispatch(out, local, node, delegate,
                                 desc, name5, key6, arg7, base,
                                 memory, default_name)
-    # The common cleanup (0x609aaea): the local value copy's
-    # shared control is released on every exit path.
-    local.destroy()
     return result
 
 
