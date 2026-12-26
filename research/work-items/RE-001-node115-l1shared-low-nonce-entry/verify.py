@@ -131,7 +131,18 @@ def replay(saved, fresh):
     require(dict(saved, fields=renamed) == fresh, "record drift")
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['python3 -B research/work-items/RE-001-node115-l1shared-low-nonce-entry/verify.py --write', "RE-001-node115-l1shared-low-nonce-entry rustc 1.95.0 (59807616e 2026-04-14) a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ['cargo', '+1.95.0', 'rustc', '--bin', 'nonce_lookup', '--offline', '--locked', '--release', '--', '-Ccodegen-units=4', '-Clink-arg=-Wl,--emit-relocs'] {'indexmap': '2.7.1', 'hashbrown': '0.15.2'} /home/ubuntu/hl/code_Mainnet/z_vendor", 'linked .text f417920ea4b8ae00aa12335dcb4bb5c3dc12e8219d93e5014ea72ea7f34c3575', 'linked .text f417920ea4b8ae00aa12335dcb4bb5c3dc12e8219d93e5014ea72ea7f34c3575', "{'bytes': 313, 'raw_equal_bytes': 286, 'relocation_bytes': 28, 'non_relocation_bytes': 285, 'equal_non_relocation_bytes': 285, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [37, 38, 39, 111, 112, 113, 114, 229, 230, 231, 232, 284, 285, 286, 287, 293, 294, 295, 296, 300, 301, 302, 303, 309, 310, 311, 312], 'non_relocation_difference_offsets': []} rejected 633", "both Locations {'path': '/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs', 'count': 68, 'line': 202, 'column': 26, 'compiled_string': 112207, 'target_string': 4503366}", 'empty CARGO_HOME cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-l1shared-low-nonce-lookup/probe/Cargo.toml', '', 'running 2 tests', 'test creates_only_missing_rows ... ok', 'test nonce_keys_are_raw_addresses ... ok', '', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
