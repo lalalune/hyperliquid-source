@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-update-class-entry-50983d0",
+      "label": "serde_json 1.0.154 SerializeMap::serialize_entry over str and the Normal or Fallback update_class enum (0x50983d0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 84509648,
+      "end": 84510192,
+      "target_body_sha256": "29feae164b00ddfb410ee4fbea7239aa21534a5b9fd0b0b9ff331300ea856923",
+      "source": {
+        "path": "research/work-items/RE-002-node115-update-class-entry/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 544,
+        "body_sha256": "0b5c3c975f0c052ef32b491ebe28815e5fd72575c03938e69ebb67bdf0a5bf13"
+      },
+      "source_kind": "Rust 1.95.0 serde_core and serde_json compact entry, out-of-line escape helper, two codegen units",
+      "boundary_basis": "Complete node #115 .text FDE and full STT_FUNC with matching unwind and exception data, unlinked",
+      "evidence": "research/work-items/RE-002-node115-update-class-entry/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-update-class-entry/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
