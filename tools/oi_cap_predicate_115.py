@@ -66,6 +66,68 @@ POISON = 0xA5A5A5A5A5A5A5A5
 STEP_LIMIT = 400000
 MUTANT_STEP_LIMIT = 100000
 
+def _exact_json_value(value, path="$"):
+    """Return value as an exact JSON value or refuse it.
+
+    Evidence packets must not silently rewrite what the analysis
+    produced: json.dumps by default emits the invalid JSON tokens
+    NaN/Infinity, coerces non-string dict keys to strings (so 1 and
+    True collide and one entry silently overwrites the other), and
+    passes lone-surrogate escapes through to the packet file.  Only
+    exact JSON values are accepted here; anything else is refused
+    before any packet text is produced.
+    """
+    kind = type(value)
+    if value is None or kind is bool or kind is int:
+        return value
+    if kind is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError(
+                "exact JSON packet refuses non-finite float at %s: %r"
+                % (path, value))
+        return value
+    if kind is str:
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            raise ValueError(
+                "exact JSON packet refuses lone surrogate at %s" % path)
+        return value
+    if kind is list or kind is tuple:
+        return [_exact_json_value(item, "%s[%d]" % (path, index))
+                for index, item in enumerate(value)]
+    if kind is dict:
+        exact = {}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError(
+                    "exact JSON packet refuses non-string key at %s: %r "
+                    "(json.dumps would coerce it and colliding keys "
+                    "would silently overwrite each other)" % (path, key))
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in key):
+                raise ValueError(
+                    "exact JSON packet refuses lone-surrogate key at %s"
+                    % path)
+            exact[key] = _exact_json_value(item, "%s.%s" % (path, key))
+        return exact
+    raise ValueError(
+        "exact JSON packet refuses %s at %s: %r (it has no exact JSON "
+        "form and must not be stringified into the packet)"
+        % (kind.__name__, path, value))
+
+
+def _exact_json_text(value, **kwargs):
+    """json.dumps for evidence packets, with exactness enforced first.
+
+    Well-formed packets render byte-for-byte as json.dumps rendered
+    them; fabricated values are refused with ValueError instead of
+    being written as invalid or lossy JSON.  A default= stringifier
+    is dropped: after exact validation it could only mask a value
+    that should have been refused.
+    """
+    kwargs.pop("default", None)
+    kwargs["allow_nan"] = False
+    return json.dumps(_exact_json_value(value), **kwargs)
+
+
 class EvidenceError(Exception):
     pass
 
@@ -2568,7 +2630,7 @@ def render(image, state):
     if any(type(row) is not dict or type(row.get("va")) is not int or type(row.get("kind")) is not str or type(row.get("result")) is not str for row in state["results"]):
         raise ValueError("render requires an exact analysis state")
     evidence, sites = evidence_for(image, state)
-    files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True) + "\n").replace("\x40", "[at]")}
+    files = {"evidence.json": (_exact_json_text(evidence, indent=2, sort_keys=True) + "\n").replace("\x40", "[at]")}
     lines = ["target\tsite\tcall\tcaller_fde\tcaller_fde_end"] + ["%#x\t%#x\t%s\t%#x\t%#x" % row for row in sites]
     files["call_sites.tsv"] = "\n".join(lines) + "\n"
     files["cases.tsv"] = "\n".join(["index\tlabel\toutcome"] + state["samples"]) + "\n"
@@ -2577,7 +2639,7 @@ def render(image, state):
     lines = ["control\tdetected"] + ["%s\t%s" % (name, "yes" if ok else "no") for name, ok in state["controls"]]
     files["controls.tsv"] = "\n".join(lines) + "\n"
     tally = evidence["mutations"]
-    files["measure.json"] = json.dumps({"cases": state["cases"], "negative_controls": len(state["controls"]), "negative_detected": sum(1 for _, ok in state["controls"] if ok),
+    files["measure.json"] = _exact_json_text({"cases": state["cases"], "negative_controls": len(state["controls"]), "negative_detected": sum(1 for _, ok in state["controls"] if ok),
                                         "mutants_killed": tally["killed"], "mutants_survived": tally["survived"], "mutants_unreached": tally["unreached"]}, indent=2, sort_keys=True) + "\n"
     return files
 
