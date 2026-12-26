@@ -18,6 +18,52 @@ external programs; the binary is never executed; imports, allocators and out-of-
 stubs named in each part) and compares every case with a pure-Python reconstruction.  Negative controls show
 that wrong reconstructions, corrupted code bytes and out-of-range inputs are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -1596,12 +1642,12 @@ def rd_controls(image, cases):
     rows = []
     for name in RD_MODEL_MUTANTS:
         _, bad, _ = rd_evaluate(image, mut=frozenset([name]), stop_on_first=True, cases=cases)
-        rows.append(("model", name, int(bad > 0)))
+        rows.append(("model", name, strict_int(bad > 0)))
     for va, byte, what in RD_BYTE_MUTANTS:
         if image.code(va, 1)[0] == byte:
             fail(f"byte mutant at {va:#x} does not change the byte")
         _, bad, _ = rd_evaluate(image, override={va: byte}, stop_on_first=True, cases=cases)
-        rows.append(("code", f"{va:#x}={byte:#04x} {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x}={byte:#04x} {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -1685,7 +1731,7 @@ def rd_generate(out):
         for va, f in insns:
             if f is None:
                 continue
-            run = int(va in m.seen)
+            run = strict_int(va in m.seen)
             hit += run
             total += 1
             lines.append(f"{start:#x}\t{va:#x}\t{f['bytes'].hex()}\t{run}")
@@ -2855,7 +2901,7 @@ def lg_compare(c, want, got):
     if want["log"] is None:
         return got["log"] is None and got.get("unchanged", False) and rec["grew"] == 0
     return (got["log"] == want["log"] and got["old_ok"] and got["cap_ok"] and got["topics"] == want["topics"]
-            and got["data"] == want.get("data", b"") and rec["grew"] == int(want["grew"]))
+            and got["data"] == want.get("data", b"") and rec["grew"] == strict_int(want["grew"]))
 
 
 # ---------------------------------------------------------------- cases
@@ -2979,7 +3025,7 @@ def lg_make_case(s, idx):
             "host": bytes(host), "params": bytes(params), "memobj": bytes(memobj), "buf": buf, "logs": logs,
             "per_byte": per_byte, "per_topic": per_topic, "resize_ret": resize_ret, "null_alloc": null_alloc,
             "odd": odd, "log_cap": log_cap, "log_len": log_len, "len": length,
-            "len_nonzero": int(length != 0 and len_w <= M64)}
+            "len_nonzero": strict_int(length != 0 and len_w <= M64)}
 
 
 def lg_all_cases(image):
@@ -3201,12 +3247,12 @@ def lg_controls(image, cases):
     rows = []
     for name in LG_MODEL_MUTANTS:
         _, bad, _ = lg_evaluate(image, mut=frozenset([name]), stop_on_first=True, cases=cases)
-        rows.append(("model", name, int(bad > 0)))
+        rows.append(("model", name, strict_int(bad > 0)))
     for va, byte, what in LG_BYTE_MUTANTS:
         if image.code(va, 1)[0] == byte:
             fail(f"byte mutant at {va:#x} does not change the byte")
         _, bad, _ = lg_evaluate(image, override={va: byte}, stop_on_first=True, cases=cases)
-        rows.append(("code", f"{va:#x}={byte:#04x} {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x}={byte:#04x} {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -3279,12 +3325,12 @@ def lg_generate(out):
     covered = {}
     for start, insns in sorted(decoded.items()):
         hit = total = 0
-        pad = int(consts["functions"][f"{start:#x}"]["landing_pad_start"], 16)
+        pad = strict_int(consts["functions"][f"{start:#x}"]["landing_pad_start"], 16)
         dead = lg_after_noreturn(insns)
         for va, f in insns:
             if f is None:
                 continue
-            run = int(va in m.seen)
+            run = strict_int(va in m.seen)
             if va < pad and va not in dead:
                 hit += run
                 total += 1
