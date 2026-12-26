@@ -65,7 +65,7 @@ class TestGlobalConstants115(unittest.TestCase):
             for line in (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if line.strip()
         ]
-        self.assertGreaterEqual(len(manifest_lines), 2)
+        self.assertEqual({line.split("  ", 1)[1] for line in manifest_lines}, {'README.md', 'evidence.json'})
         for line in manifest_lines:
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET_DIR / rel).read_bytes()).hexdigest()
