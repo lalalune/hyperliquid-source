@@ -620,20 +620,20 @@ def generate(out):
                         f"{'yes' if ok else 'NO'}")
         if case["id"] < 2400:
             cases.append(case)
-    (out / "cases.tsv").write_text("\n".join(rows) + "\n")
+    (out / "cases.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
     (out / "outcome-classes.tsv").write_text(
-        "class\tcases\n" + "".join(f"{key}\t{classes[key]}\n" for key in sorted(classes)))
-    (out / "constants.json").write_text(json.dumps(k, indent=2, sort_keys=True) + "\n")
+        "class\tcases\n" + "".join(f"{key}\t{classes[key]}\n" for key in sorted(classes)), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(k, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     ctl = controls(image, cases)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\tfirst_case\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\tfirst_case\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
     total = sum(classes.values())
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad, "outcome_digest": digest.hexdigest(),
                "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps(
         {"cases": total, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)},
-        indent=2, sort_keys=True) + "\n")
+        indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
