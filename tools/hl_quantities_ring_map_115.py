@@ -368,6 +368,20 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x9F:
+        return finish("lahf", w=8)
+    if byte == 0x9E:
+        return finish("sahf", w=8)
+    if byte == 0x9C:
+        return finish("pushf", w=2 if opsize and not wide else 8)
+    if byte == 0x9D:
+        return finish("popf", w=2 if opsize and not wide else 8)
+    if byte == 0xC8:
+        size = immediate(2) & 0xFFFF
+        level = immediate(1) & 31
+        return finish("enter", ("i", size), w=8, target=level)
+    if byte == 0xC9:
+        return finish("leave", w=8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1440,6 +1454,56 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("lahf", "sahf", "pushf", "popf", "enter", "leave"):
+            # One-byte flag/frame forms: LAHF/SAHF (9F/9E),
+            # PUSHF/POPF (9C/9D) and ENTER/LEAVE (C8/C9). The
+            # flag image uses the architectural bit positions
+            # (CF/PF/AF/ZF/SF/DF/OF plus the reserved bit 1);
+            # ENTER builds the nested frame display for its
+            # level and LEAVE tears the frame down.
+            if op == "lahf":
+                value = (int(self.sf) << 7 | int(self.zf) << 6
+                         | int(getattr(self, "af", False)) << 4
+                         | int(self.pf) << 2 | 2 | int(self.cf))
+                self.regs[0] = (self.regs[0] & ~0xFF00
+                                | value << 8)
+            elif op == "sahf":
+                value = self.regs[0] >> 8 & 0xFF
+                self.sf = bool(value & 0x80)
+                self.zf = bool(value & 0x40)
+                self.af = bool(value & 0x10)
+                self.pf = bool(value & 0x04)
+                self.cf = bool(value & 0x01)
+            elif op == "pushf":
+                value = (int(self.cf) | 2 | int(self.pf) << 2
+                         | int(getattr(self, "af", False)) << 4
+                         | int(self.zf) << 6 | int(self.sf) << 7
+                         | int(getattr(self, "df", False)) << 10
+                         | int(self.of) << 11)
+                self.push(value, row.width)
+            elif op == "popf":
+                value = self.pop(row.width)
+                self.cf = bool(value & 0x001)
+                self.pf = bool(value & 0x004)
+                self.af = bool(value & 0x010)
+                self.zf = bool(value & 0x040)
+                self.sf = bool(value & 0x080)
+                self.df = bool(value & 0x400)
+                self.of = bool(value & 0x800)
+            elif op == "enter":
+                level = row.target & 31
+                self.push(self.regs[5])
+                frame = self.regs[4]
+                for i in range(1, level):
+                    self.push(self.memory.read(
+                        (self.regs[5] - 8 * i) & MASK[8], 8))
+                if level:
+                    self.push(frame)
+                self.regs[5] = frame
+                self.regs[4] = (self.regs[4] - row.a[1]) & MASK[8]
+            else:  # leave
+                self.regs[4] = self.regs[5]
+                self.regs[5] = self.pop()
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
