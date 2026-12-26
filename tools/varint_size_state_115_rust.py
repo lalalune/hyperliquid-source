@@ -39,9 +39,9 @@ def build(rustc, output):
     subprocess.run([sys.executable, str(ROOT / 'tools/varint_size_state_115_freeze.py'), str(replay)], check=True)
     for file in ('owners.json', 'native-controls.json'):
         need((replay / file).read_bytes() == (PACKET / file).read_bytes(), 'native evidence differs: ' + file)
-    freeze = json.loads((PACKET / 'FREEZE.json').read_text())
+    freeze = json.loads((PACKET / 'FREEZE.json').read_text(encoding="utf-8"))
     need(not freeze['new115_source_exists'], 'expected pre115source freeze')
-    current = json.loads((replay / 'FREEZE.json').read_text())
+    current = json.loads((replay / 'FREEZE.json').read_text(encoding="utf-8"))
     for field in freeze:
         if field != 'new115_source_exists':
             need(current[field] == freeze[field], 'freeze differs: ' + field)
@@ -65,14 +65,14 @@ def build(rustc, output):
                  '--extern', f'node115_varint_size_state={lib}', '-o', exe])
         need(p.returncode == 0, p.stderr)
         p = run([exe], input=inputs.decode()); need(p.returncode == 0, p.stderr)
-        (folder / 'stdout.tsv').write_text(p.stdout)
+        (folder / 'stdout.tsv').write_text(p.stdout, encoding="utf-8", newline="\n")
         return lib, p.stdout.encode()
 
     def smoke(source, folder):
         exe = folder / 'smoke'
         p = run([rustc, '--edition=2021', '--test', '-D', 'warnings', source, '-o', exe])
         need(p.returncode == 0, p.stderr)
-        p = run([exe]); (folder / 'smoke-output.txt').write_text(p.stdout + p.stderr)
+        p = run([exe]); (folder / 'smoke-output.txt').write_text(p.stdout + p.stderr, encoding="utf-8", newline="\n")
         return p.returncode
 
     profiles = {}
@@ -81,7 +81,7 @@ def build(rustc, output):
         need(answer == expected, 'compiled Rust differs')
         need(smoke(COMPONENT / 'lib.rs', folder) == 0, 'native smoke failed')
         profiles[str(opt)] = {'rows': freeze['rows'], 'match': True, 'stdout_sha256': sha(answer)}
-    source = (COMPONENT / 'lib.rs').read_text(); controls = []
+    source = (COMPONENT / 'lib.rs').read_text(encoding="utf-8"); controls = []
     for name, before, after in [
         ('marker-precommit', '    *counter = marked;', '    // omit marker precommit'),
         ('payload-charge', 'marked.checked_add(length - 1)', 'marked.checked_add(length)'),
@@ -89,7 +89,7 @@ def build(rustc, output):
         ('threshold', 'value < 251', 'value < 250')]:
         need(source.count(before) == 1, 'compiled mutation binding')
         folder = output / ('mutant-' + name); folder.mkdir()
-        changed = folder / 'lib.rs'; changed.write_text(source.replace(before, after))
+        changed = folder / 'lib.rs'; changed.write_text(source.replace(before, after), encoding="utf-8", newline="\n")
         (folder / 'target-smoke.tsv').write_bytes((COMPONENT / 'target-smoke.tsv').read_bytes())
         _, answer = compile_library(changed, folder / 'build', 3)
         actual = answer.splitlines(); wanted = expected.splitlines()
@@ -103,7 +103,7 @@ def build(rustc, output):
     report = {'freeze_commit': 'a45e9f33', 'profiles': profiles, 'compiled_mutants': controls,
               'raw_own_rlib_equal': True, 'source_sha256': sha(source.encode()), 'rlib_sha256': sha(raw),
               'rustc': version, 'commands': commands, 'captured_process_executed': False, 'helper_calls': 0}
-    (output / 'build-result.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'build-result.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8", newline="\n")
     print(json.dumps({k: report[k] for k in ('profiles', 'compiled_mutants', 'raw_own_rlib_equal')}))
 
 
