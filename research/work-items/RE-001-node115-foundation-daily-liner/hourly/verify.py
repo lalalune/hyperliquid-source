@@ -207,7 +207,25 @@ def verify(im, doc, raw, fde, sites, removal_fde, removal_sites):
     return controls(raw, target, masks)
 
 
+EXPECTED_OFFLINE_EXACT = ['RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', "0x1546000..0x1546373 {'bytes': 883, 'raw_equal_bytes': 778, 'relocation_bytes': 112, 'non_relocation_bytes': 771, 'equal_non_relocation_bytes': 771, 'raw_equal': False, 'relocation_qualified': True}", '28 bindings, 64 LSDA bytes, nine regions, two error methods, three imports', "rejected mutations {'fixed': 771, 'redirected': 112}", 'unit return 868 vs 883, is_ok_and 915 vs 883', "0x1502b80..0x1502d92 {'bytes': 530, 'raw_equal_bytes': 429, 'relocation_bytes': 108, 'non_relocation_bytes': 422, 'equal_non_relocation_bytes': 422, 'raw_equal': False, 'relocation_qualified': True}", '27 references, seven additional bindings, 48 LSDA bytes, six regions, existing window', 'removal controls 446 and 533 vs 530, 530 with mismatches at 358, 370, 507', 'argument initializer 2448 vs 2364', 'cases 35 instructions 4958 distinct 288']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+EXPECTED_CALENDAR_EXACT = ['#![forbid(unsafe_code)]', '//! UTC adapter and imports for the private unlink helper in daily_liner.rs.', 'use chrono::{DateTime, Utc};', 'use node115_base::{build_mode, daily_liner::is_file, limited_display};', 'use std::fs;', '', '#[inline(never)]', 'pub fn calendar_hour(now: &DateTime<Utc>) -> u8 {', '    node115_base::time::calendar_hour(&now.naive_utc())', '}']
+
+def calendar_exact_mismatch(value):
+    return None if list(value) == EXPECTED_CALENDAR_EXACT else 'calendar.rs'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+    if calendar_exact_mismatch((_packet / 'calendar.rs').read_text().splitlines()):
+        raise SystemExit('calendar.rs exact mismatch')
+
 def main():
+    _exact_packet_check()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--builds", type=Path, nargs=7,
                         metavar=("A", "B", "UNIT", "PREDICATE", "DIRECT", "UNADDRESSED", "LOCAL"))
