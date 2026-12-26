@@ -328,6 +328,19 @@ impl PriorityLevelQueue {
         ))
     }
 
+    /// The slot must be linked into this queue. A middle slot of another
+    /// queue passes the slab's local neighbour checks (its predecessor
+    /// and successor really point at it), yet unlinking it here would
+    /// rewrite the other queue's chain while decrementing this level's
+    /// totals and dropping this queue's index entry for its OID.
+    fn ensure_slot_linked(&self, slab: &OrderSlab, slot: SlabIndex) -> Result<(), SlabError> {
+        if slab.level_slots(&self.level).contains(&slot) {
+            Ok(())
+        } else {
+            Err(SlabError::MissingNeighbour(slot))
+        }
+    }
+
     /// Cancel on a selected level with the resting order's priority tag.
     /// At #115 0x23cf954 expiry still sees the occupied slot and live key.
     /// Unlinking first would turn a due key into a stale ring entry and
@@ -352,6 +365,7 @@ impl PriorityLevelQueue {
         if (order.limit_px.raw() as i64) < 0 {
             return Err(SlabError::NegativePriceKey);
         }
+        self.ensure_slot_linked(slab, slot)?;
         self.expire_priority(slab, time_millis(now), window_seconds);
         self.remove_order(slab, slot, priority, asset, book_total, diffs, sink)
     }
@@ -373,6 +387,9 @@ impl PriorityLevelQueue {
         diffs: &mut Vec<LevelDiffEvent>,
         sink: &mut impl OverflowSink,
     ) -> Result<Option<UnlinkResult>, SlabError> {
+        if slab.get(slot).is_some() {
+            self.ensure_slot_linked(slab, slot)?;
+        }
         let Some(res) = slab.unlink(slot, Some(&mut self.level), book_total, sink)? else {
             return Ok(None);
         };
