@@ -356,6 +356,34 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x0F and window[pos] == 0x01 and window[pos + 1] == 0xE8 and not (opsize or rep or repne or rex):
+        # SERIALIZE (0F 01 E8): serializes instruction execution;
+        # no register, flag or memory state changes.
+        pos += 2
+        return finish("serialize", w=8)
+    if byte == 0x0F and window[pos] == 0x38 and window[pos + 1] in (0xF8, 0xF9):
+        # Direct-store / enqueue forms: MOVDIRI m32/64, r32/64
+        # (0F 38 F9, REX.W selects 64-bit), MOVDIR64B r64, m512
+        # (66 0F 38 F8), ENQCMD r64, m512 (F2 0F 38 F8) and
+        # ENQCMDS r64, m512 (F3 0F 38 F8). For the F8 forms the
+        # register holds the 64-byte destination address and the
+        # ModRM operand is the 64-byte memory source.
+        opcode = window[pos + 1]
+        pos += 2
+        if opcode == 0xF9:
+            if opsize or rep or repne:
+                raise EvidenceError("prefixed movdiri at %#x" % va)
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movdiri register operand at %#x" % va)
+            return finish("movdiri", rm, ("r", reg), 8 if wide else 4)
+        kinds = [opsize, repne, rep]
+        if kinds.count(True) != 1:
+            raise EvidenceError("unsupported 0F38 F8 prefix at %#x" % va)
+        reg, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("movdir64b/enqcmd register operand at %#x" % va)
+        return finish("movdir64b" if opsize else "enqcmd" if repne else "enqcmds", ("r", reg), rm, 8)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -1443,6 +1471,25 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("movdiri", "movdir64b", "enqcmd", "enqcmds", "serialize"):
+            # SERIALIZE is ordering only. MOVDIRI is a direct store
+            # (cache bypass does not change the stored value).
+            # MOVDIR64B copies the 64-byte source to the 64-byte
+            # aligned destination address in the register. ENQCMD/
+            # ENQCMDS enqueue to a device whose success (and ZF)
+            # this emulator does not model, so halt explicitly
+            # rather than silently claiming an enqueue happened.
+            if op == "serialize":
+                pass
+            elif op == "movdiri":
+                self.memory.write(self.address(row.a), row.width, self.regs[row.b[1]] & MASK[row.width])
+            elif op == "movdir64b":
+                dest = self.regs[row.a[1]] & MASK[8]
+                if dest % 64:
+                    raise Halt("movdir64b unaligned destination at %#x" % row.va)
+                self.memory.write(dest, 64, self.memory.read(self.address(row.b), 64))
+            else:
+                raise Halt("unmodelled %s device enqueue at %#x" % (op, row.va))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
