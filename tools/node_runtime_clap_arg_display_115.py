@@ -375,6 +375,40 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x9C == 0x90 and window[pos] & 3 == 3 and window[pos + 1] & 7 == 5 and window[pos + 2] == 0x08 and window[pos + 3] in (0x1E, 0x1F, 0x3E, 0x3F) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # VPCMP EVEX imm8 forms, 128-bit (EVEX.128.66.
+        # 0F3A: 3F W0 vpcmpb, 3F W1 vpcmpw, 1F W0
+        # vpcmpd, 1F W1 vpcmpq, 3E W0 vpcmpub, 3E W1
+        # vpcmpuw, 1E W0 vpcmpud, 1E W1 vpcmpuq, /r ib).
+        # The destination is a k mask register in
+        # ModRM.reg (R and R' must be set, so k0-7),
+        # EVEX.vvvv is the first vector source (carried
+        # in cc, V' set so xmm0-15), r/m is the second
+        # source and imm8 is the comparison predicate
+        # (carried in target).  Only the unmasked
+        # 128-bit form is modelled: L'L=00, b=0, aaa=0,
+        # z=0 and pp=66, with X set for a register r/m
+        # so the source stays in xmm0-15; anything else
+        # (ymm/zmm widths, broadcast, writemask) falls
+        # through to EvidenceError.  A memory source
+        # uses the EVEX compressed disp8 scaled by 16,
+        # applied below.
+        op = {(0x3F, 0): "vpcmpb", (0x3F, 1): "vpcmpw",
+              (0x1F, 0): "vpcmpd", (0x1F, 1): "vpcmpq",
+              (0x3E, 0): "vpcmpub", (0x3E, 1): "vpcmpuw",
+              (0x1E, 0): "vpcmpud",
+              (0x1E, 1): "vpcmpuq"}[(window[pos + 3],
+                                     window[pos + 1] >> 7)]
+        src1 = (~window[pos + 1] >> 3) & 0xF
+        rex = ((2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        return finish(op, ("k", reg), rm, 16, cc=src1,
+                      target=immediate(1) & 0xFF)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1453,6 +1487,14 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpcmpb", "vpcmpw", "vpcmpd", "vpcmpq", "vpcmpub", "vpcmpuw", "vpcmpud", "vpcmpuq"):
+            # VPCMP writes its per-element comparison
+            # result to a k mask register, and
+            # this emulator has no k-mask state at
+            # all, so execution halts instead of
+            # silently pretending success (and never
+            # as a no-op that drops the result).
+            raise Halt("%s at %#x" % (op, row.va))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
