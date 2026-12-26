@@ -53,6 +53,13 @@ XXH3_64bits(b"", 0) = 0x2d06800538d394c2 and XXH3_64bits(b"a", 0) =
 secret / seed 0.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -345,10 +352,10 @@ def verify():
     cases = generate_cases()
     mismatches = 0
     for case in cases:
-        data = bytes.fromhex(case["input_hex"])
+        data = strict_fromhex(case["input_hex"])
         if case["function"] == "withSecret":
-            got = xxh3_with_secret(data, bytes.fromhex(case["secret_hex"]))
-            ref = ref_with_secret(data, bytes.fromhex(case["secret_hex"]))
+            got = xxh3_with_secret(data, strict_fromhex(case["secret_hex"]))
+            ref = ref_with_secret(data, strict_fromhex(case["secret_hex"]))
         else:
             seed = int(case["seed_hex"], 16)
             got = xxh3_with_seed(data, seed)
@@ -389,9 +396,9 @@ def main():
         cases = generate_cases()
         mismatches = 0
         for case in cases:
-            data = bytes.fromhex(case["input_hex"])
+            data = strict_fromhex(case["input_hex"])
             if case["function"] == "withSecret":
-                ref = ref_with_secret(data, bytes.fromhex(case["secret_hex"]))
+                ref = ref_with_secret(data, strict_fromhex(case["secret_hex"]))
             else:
                 ref = ref_with_seed(data, int(case["seed_hex"], 16))
             if ("%016x" % ref) != case["expected_hex"]:
