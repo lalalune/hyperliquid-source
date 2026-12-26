@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,300 | 113,184 | 29,021 |
-| Padding difference | 31 | 2,604 | 1,079 |
-| Open | 61 | 4,564 | 2,697 |
+| Equal | 2,308 | 113,640 | 29,186 |
+| Padding difference | 32 | 2,676 | 1,112 |
+| Open | 52 | 4,036 | 2,499 |
 
-The remaining 92 rows are selected by `--remaining`. A matching
+The remaining 84 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -64,6 +64,32 @@ Every selected extent must match a target FDE and the registered body digest.
 7. [waves.py](waves.py) recompiles three underlying storage and ABCI
    probes and checks 12 frames from the first-party consolidation packets.
    [waves.json](waves.json) contains the compiler-side records.
+
+8. [boundaries.py](boundaries.py) compares nine objects at the root,
+   history and execution boundaries. Eight are exact. The publication
+   helper at `0x5942b40` differs in frame padding only.
+
+### Root, history and execution helpers
+
+The three [root bridges](../RE-009-node115-abci-hash-batch-identity/README.md)
+at `0x2bb37c0`, `0x548d8c0` and `0x548dad0` share a 515-byte compiler body.
+The two [history functions](../RE-009-node115-abci-end-block-history/README.md)
+at `0x5a03fa0` and `0x5a046f0` have identical unlinked bytes. Their recorded
+Rust symbols select the corresponding objects before comparison.
+All five frame records match at their respective addresses.
+
+The [execution probe](../RE-009-node115-abci-execution-edges/README.md)
+adds both publisher closures, the block depth destructor and the
+publication helper. The verifier checks the allowed TLS relaxation
+on the 24-byte destructor. It rechecks every original body slice and
+target digest, including the helper with the padding difference.
+
+The build uses the existing vendored dependencies from waves.py
+in a temporary Cargo home and a disposable copy of the root harness.
+The execution probe shares that build's allocator and anyhow 1.0.86.
+The historical maintenance workspace requested anyhow 1.0.105.
+Only objects that reproduce the stored compiler body digest qualify.
+The source packets, their locks and the registered windows are untouched.
 
 ### Replaying the consolidated functions
 
@@ -174,14 +200,15 @@ p=research/work-items/RE-009-i3923-abci-unwind-ledger
 python3 -B "$p/rebuild.py"
 python3 -B "$p/writers.py"
 python3 -B "$p/waves.py"
+python3 -B "$p/boundaries.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
-The first three commands compare rebuilt objects with frames.json,
-writers.json and waves.json. The fourth compares the live registry and evidence with the committed table.
+The first four commands compare rebuilt objects with frames.json,
+writers.json, waves.json and boundaries.json. The fifth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
-For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py and waves.py to refresh the corresponding records, then
+For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py and boundaries.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new
 evidence and regenerate the manifest.

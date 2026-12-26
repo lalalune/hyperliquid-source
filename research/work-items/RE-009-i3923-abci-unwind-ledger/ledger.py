@@ -209,10 +209,13 @@ def writer_result(compiled, frame):
 
 
 def check_wave(target, row, original, blob):
-    va = row["start"]
-    size = original["bytes"]
     require(original["component"] == "abci" and original["source_packet"] == row["packet"],
             "wave source packet")
+    return check_slice(target, row, original, blob, original["bytes"])
+
+
+def check_slice(target, row, original, blob, size):
+    va = row["start"]
     require(va == original["start"] and row["end"] == original["end"] == va + size
             and target.fdes[va]["end"] == row["end"], "wave extent")
     offset = original["source_offset"]
@@ -248,6 +251,24 @@ def wave_frames(target):
         seen.add(va)
         original, blob = inputs[row["wave"], va]
         yield va, check_wave(target, row, original, blob), f"waves.json#{i}"
+
+
+def boundary_frames(target):
+    doc = bp.loads_evidence((HERE / "boundaries.json").read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "boundary target")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        name, va = row["packet"], row["start"]
+        require(name in ("RE-009-node115-abci-execution-edges", "RE-009-node115-abci-hash-batch-identity",
+                         "RE-009-node115-abci-end-block-history"), "boundary packet")
+        require(va not in seen, "duplicate boundary")
+        seen.add(va)
+        source = bp.loads_evidence((ITEMS / name / "compiled.json").read_bytes())
+        require(source["target_sha256"] == uc.SHA256, "boundary source")
+        original, = [r for r in source["records"] if r["start"] == va]
+        blob = (ITEMS / name / "bodies.bin").read_bytes()
+        verdict = check_slice(target, row, original, blob, original["end"] - va)
+        yield va, verdict, f"boundaries.json#{i}"
 
 
 def writer_frames(target):
@@ -375,7 +396,8 @@ def reconcile(target, windows, sources):
     for i, row in enumerate(hst["records"]):
         check_placed(target, row)
         choices[row["start"]] = [("equal", f"{HST}#{i}/unwind")]
-    for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target)):
+    for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
+                                 *boundary_frames(target)):
         choices.setdefault(va, []).append((verdict, pointer))
     seen = set()
     for row in sources:

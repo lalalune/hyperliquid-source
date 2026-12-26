@@ -216,3 +216,29 @@ class AbciUnwindLedger(unittest.TestCase):
                 ledger.check_wave(self.target, row, original, altered)
             bad = dict(row, compiled=dict(row["compiled"], cie="00"))
             self.assertEqual(ledger.check_wave(self.target, bad, original, blob), "different")
+
+    def test_root_history_and_execution_frames(self):
+        expected = {
+            0x2BB37C0: "equal", 0x548D8C0: "equal", 0x548DAD0: "equal",
+            0x5A03FA0: "equal", 0x5A046F0: "equal",
+            0x150D9B0: "equal", 0x2A8DF90: "equal", 0x2C7CBA0: "equal",
+            0x5942B40: "padding",
+        }
+        results = {va: status for va, status, _ in ledger.boundary_frames(self.target)}
+        self.assertEqual(results, expected)
+        recorded = {int(row["start"], 16): row["result"] for row in self.rows}
+        for va, status in results.items():
+            self.assertEqual(recorded[va], status)
+
+    def test_independent_target_checks_for_shared_code(self):
+        records = json.loads((PACKET / "boundaries.json").read_bytes())["records"]
+        root = [r for r in records if r["packet"].endswith("hash-batch-identity")]
+        self.assertEqual(len(root), 3)
+        self.assertEqual(len({r["source_body_sha256"] for r in root}), 1)
+        self.assertEqual(len({r["target_body_sha256"] for r in root}), 3)
+        for r in records:
+            want = self.target.frame(r["start"])
+            for field, value in (("range", want["range"] + 1), ("cie", "00")):
+                with self.subTest(start=hex(r["start"]), field=field):
+                    changed = dict(r["compiled"], **{field: value})
+                    self.assertEqual(ledger.writer_result(changed, want), "different")
