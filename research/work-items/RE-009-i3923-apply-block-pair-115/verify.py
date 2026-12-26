@@ -326,6 +326,9 @@ def main():
     files = {k + ".bin": v[0] for k, v in compiled.items()}
     files["records.json"] = (json.dumps(doc, sort_keys=True, indent=2) + "\n").encode()
     if args.rebuild:
+        import worker_probe
+        worker = worker_probe.rebuild(sys.modules[__name__], target)
+        files["worker.json"] = (json.dumps(worker, sort_keys=True, indent=2) + "\n").encode()
         import typed
         extra, sections = typed.rebuild(sys.modules[__name__], target)
         files.update(sections)

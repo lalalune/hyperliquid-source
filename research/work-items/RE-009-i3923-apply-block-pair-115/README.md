@@ -201,6 +201,54 @@ and unwind behavior. The two compiler sections still have different
 cleanup code from the node. See the collectors in [typed.json](typed.json)
 for instruction offsets, symbols and compiler relocation records.
 
+## Calling the catch-up end worker
+
+The [joint build](worker_probe.py) replaces the catch-up end declaration
+with the [applied-height worker](../RE-009-node115-abci-applied-height/README.md).
+It shares the compact State layout and the three vectors of End instead
+of the old stand-in result. The worker's epoch, history and staking
+fields occupy former gaps at +0x80, +0x590 and +0xd88. The generated
+source restricts catch-up to the compact layout. It uses the prior
+worker's allocator, error model, limited writer, Chrono dependency and
+compiler flags. This is a separate build from the main projection.
+
+| Observation | Node | Joint Rust object |
+| --- | ---: | ---: |
+| Catch-up size | 8,204 | 7,982 |
+| Worker call relative to catch-up | +0xced | +0xce4 |
+| Worker size | 2,125 | 2,125 |
+| Worker instructions | 425 | 418 |
+| Producer call relative to worker | +0x50b | +0x510 |
+| Producer output relative to rsp | +0x68 | +0x60 |
+| Conditional release relative to worker | +0x685 | +0x68e |
+
+At 0x2d242fd the node passes the mode-2 comparison in dl and selects
+rsp+0x1a0 for the result. The direct call reaches 0x22ed900. The
+compiler selects the same stack offset and its E8 field names the
+worker in the same build. In both versions the height load at state
++0x28 follows the producer call. The diagnostic buffer is released
+only for a signed positive capacity. The earlier standalone build
+tested the zero and niche words separately.
+
+The verifier tracks two straight-line copies. The worker moves 72
+bytes from its producer slot into the output register's buffer.
+Catch-up copies those words from rsp+0x1a0 to result offsets 48
+through 119. The proof checks the register operands and byte origins
+in each copy. It assumes the buffers and saved registers remain valid
+across intervening calls.
+
+[worker.json](worker.json) pairs the 42 relocation roles with the
+prior target destinations. Each row gives node offset, node destination
+or slot, compiler offset, field offset, type and addend. The comparison
+uses the End drop symbol for the previous Round role. Only 356 byte
+positions agree across the complete unplaced worker and node body,
+without masking. Neither this body nor its caller gets a new window.
+
+The call and return contract supports an end-of-block role for this
+worker. Its sysroot-only location evidence and the absence of a
+source-level owner leave the component assignment open. This check
+does not establish whole-worker identity or identical cleanup paths.
+
 ## Limits and reproduction
 
 Field names and the extern Rust signatures are projections. Payload
@@ -221,7 +269,8 @@ python3 -B tools/run_tests.py tests --only tests/test_abci_apply_block_pair_115.
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
 
-The rebuild reuses the maintenance thread allocator projection and
+The worker rebuild also uses the locked offline Chrono graph from
+node115-base. The main build uses the maintenance thread allocator and
 checks two clean object builds, including the relocation tables.
 Controls change a callee, swap split roles, alter hoisted pointer
 relocations, remove an edge, change timing arguments and move the

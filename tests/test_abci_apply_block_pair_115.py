@@ -17,6 +17,11 @@ collector = importlib.util.module_from_spec(collector_spec)
 collector_spec.loader.exec_module(collector)
 
 
+worker_spec = importlib.util.spec_from_file_location("worker_probe", PACKET / "worker_probe.py")
+worker = importlib.util.module_from_spec(worker_spec)
+worker_spec.loader.exec_module(worker)
+
+
 class ApplyBlockPair(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -282,6 +287,36 @@ class ApplyBlockPair(unittest.TestCase):
             self.assertEqual((row["dependency"], row["comparison_mode"]), ("rust-alloc", "extent-mismatch"))
             self.assertEqual(row["source"]["body_sha256"], entry["source_sha256"])
             self.assertNotIn("relocations", row)
+
+    def test_worker_handoff(self):
+        data = json.loads((PACKET / "worker.json").read_bytes())
+        caller = self.target.body(worker.CALLER, 8204)
+        code = self.target.body(worker.START, 2125)
+        self.assertEqual(worker.inspect(caller, code, True), data["native"])
+        self.assertEqual(data["target_sha256"], v.digest(code))
+        self.assertEqual(data["model"]["size"], len(code))
+        self.assertEqual(data["equal_positions"], 356)
+        self.assertNotEqual(data["model"]["instructions"], data["native"]["instructions"])
+        self.assertEqual(len(data["bindings"]), 42)
+        instructions = worker.decode(code)
+        for pc, dest, *_ in data["bindings"]:
+            inst = instructions[pc]
+            self.assertEqual(worker.START + pc + inst.size + int.from_bytes(inst.bytes[-4:], "little", signed=True),
+                             dest)
+
+    def test_worker_rejects_wrong_call_and_stores(self):
+        caller = self.target.body(worker.CALLER, 8204)
+        code = self.target.body(worker.START, 2125)
+        for pc, label in ((0xcee, "worker destination"), (0x193c, "return origin")):
+            bad = bytearray(caller)
+            bad[pc] ^= 1
+            with self.assertRaisesRegex(ValueError, label):
+                worker.inspect(bytes(bad), code, True)
+        for pc, label in ((0x679, "capacity guard"), (0x699, "return origin")):
+            bad = bytearray(code)
+            bad[pc] ^= 1
+            with self.assertRaisesRegex(ValueError, label):
+                worker.inspect(caller, bytes(bad), True)
 
     def test_registry(self):
         import byte_progress
