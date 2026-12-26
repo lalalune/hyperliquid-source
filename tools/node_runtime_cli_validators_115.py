@@ -1199,8 +1199,8 @@ def main():
     crow = ['# function\tjcc_address\tnot_taken\ttaken']
     for a in sorted(cov):
         crow.append('%s\t%#x\t%d\t%d' % (owner(a), a, cov[a][0], cov[a][1]))
-    (out / 'branch-coverage.tsv').write_text('\n'.join(crow) + '\n')
-    (out / 'replay-sample.tsv').write_text('\n'.join(tsv) + '\n')
+    (out / 'branch-coverage.tsv').write_text('\n'.join(crow) + '\n', encoding="utf-8", newline="\n")
+    (out / 'replay-sample.tsv').write_text('\n'.join(tsv) + '\n', encoding="utf-8", newline="\n")
     # negative controls
     neg = det = 0
     rows = ['# kind\tlabel\ttarget\tdetected']
@@ -1240,13 +1240,13 @@ def main():
             ok = 1
         det += ok
         rows.append('range-or-input\t%s\t-\t%d' % (label, ok))
-    (out / 'negative-controls.tsv').write_text('\n'.join(rows) + '\n')
+    (out / 'negative-controls.tsv').write_text('\n'.join(rows) + '\n', encoding="utf-8", newline="\n")
     fde = fde_checks(img)
-    (out / 'function-extents.tsv').write_text('# name\tstart\tfde_end\n' + ''.join('%s\t%#x\t%#x\n' % r for r in fde))
+    (out / 'function-extents.tsv').write_text('# name\tstart\tfde_end\n' + ''.join('%s\t%#x\t%#x\n' % r for r in fde), encoding="utf-8", newline="\n")
     summary['functions'] = {n: {'start': hex(s), 'end': hex(e)} for n, s, e in fde}
     measure = {'cases': cases, 'negative_controls': neg, 'negative_detected': det, 'mismatches': bad}
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     print(json.dumps(measure))
     return 0 if bad == 0 and det == neg else 1
 
