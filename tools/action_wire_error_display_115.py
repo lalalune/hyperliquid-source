@@ -911,7 +911,7 @@ def main(argv=None):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (out / name).write_text(text)
+        (out / name).write_text(text, encoding="utf-8", newline="\n")
     print('cases', cases, 'controls', len(ctl), 'detected', sum(1 for c in ctl if c[3]))
 
 
