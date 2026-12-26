@@ -253,12 +253,12 @@ VERIFY_SCRIPT = '#!/usr/bin/env python3\n"""Fail closed on packet file additions
 
 def emit(out, record):
     out.mkdir(parents=True, exist_ok=True)
-    (out/'records.json').write_text(json.dumps(record,indent=2)+'\n')
-    (out/'README.md').write_text(readme(record))
-    (out/'verify.py').write_text(VERIFY_SCRIPT)
+    (out/'records.json').write_text(json.dumps(record,indent=2)+'\n', encoding="utf-8", newline="\n")
+    (out/'README.md').write_text(readme(record), encoding="utf-8", newline="\n")
+    (out/'verify.py').write_text(VERIFY_SCRIPT, encoding="utf-8", newline="\n")
     names = ('README.md','records.json','verify.py')
     manifest = ''.join(f"{hashlib.sha256((out/n).read_bytes()).hexdigest()}  {n}\n" for n in names)
-    (out/'MANIFEST.sha256').write_text(manifest)
+    (out/'MANIFEST.sha256').write_text(manifest, encoding="utf-8", newline="\n")
 
 
 def main():
