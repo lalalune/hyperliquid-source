@@ -162,6 +162,35 @@ def sse_arith(op, left_bits, right_bits):
     return INDEFINITE if result != result else to_bits(result)
 
 
+def aes_sbox(byte):
+    """AES S-box from its definition: GF(2^8) inverse (0 maps to 0) plus
+    the affine transform, so no 256-entry table is carried."""
+    inverse = 0
+    if byte:
+        # Fermat: a^254 is the multiplicative inverse in GF(2^8)/0x11b.
+        result, base, exponent = 1, byte, 254
+        while exponent:
+            if exponent & 1:
+                result = _gf_mul(result, base)
+            base = _gf_mul(base, base)
+            exponent >>= 1
+        inverse = result
+    value = inverse
+    for shift in (1, 2, 3, 4):
+        value ^= ((inverse << shift) | (inverse >> (8 - shift))) & 0xFF
+    return (value ^ 0x63) & 0xFF
+
+
+def _gf_mul(left, right):
+    result = 0
+    while right:
+        if right & 1:
+            result ^= left
+        left = ((left << 1) ^ 0x11B) & 0xFF if left & 0x80 else left << 1
+        right >>= 1
+    return result
+
+
 def to_float(bits):
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
@@ -556,6 +585,14 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0x3A and opsize and not (rep or repne):
+            three = window[pos]
+            pos += 1
+            if three != 0xDF:
+                raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("aeskeygenassist", ("x", reg), rm, 16, target=value)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1788,6 +1825,17 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "aeskeygenassist":
+            source = self.vector(row.b).to_bytes(16, "little")
+            out = bytearray(16)
+            for half in (0, 8):
+                word = source[half + 4:half + 8]
+                out[half:half + 4] = bytes(aes_sbox(byte) for byte in word)
+                rotated = word[1:] + word[:1]
+                assist = bytearray(aes_sbox(byte) for byte in rotated)
+                assist[0] ^= row.target
+                out[half + 4:half + 8] = assist
+            self.xmm[row.a[1]] = int.from_bytes(out, "little")
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
