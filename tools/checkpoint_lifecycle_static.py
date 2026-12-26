@@ -163,10 +163,10 @@ def generate(target, output):
         version = subprocess.run(['objdump', '--version'], check=True, capture_output=True, text=True).stdout.splitlines()[0]
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
-    (output / 'native-tools.txt').write_text(version + '\n')
+    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8", newline="\n")
+    (output / 'native-tools.txt').write_text(version + '\n', encoding="utf-8", newline="\n")
     for name, raw in exports.items():
-        (output / name).write_text(raw)
+        (output / name).write_text(raw, encoding="utf-8", newline="\n")
     return report
 
 
