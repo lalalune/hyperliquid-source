@@ -251,18 +251,23 @@ def run_once(elf: bytes, meta: tuple, specs: dict[str, object]) -> tuple[dict[st
         live = reg_by_span.get((start, end))
         require(live is not None, f"Window 0x{start:x}..0x{end:x} missing from live registry")
         replacements: list[dict] = []
+        best = None
         for cand in replaced_rows.chain(live):
             if cand.get("evidence") == f"research/work-items/{PACKET_ID}/comparison.json":
                 replacements.append(cand)
                 continue
             b = read_source_bytes(cand, ln)
             if len(b) == ln:
-                buf = bytearray(b)
-                for po in pred_offsets:
-                    buf[po : po + 4] = b"\x00\x00\x00\x00"
-                if sha256_bytes(bytes(buf)) == expected_msha:
-                    return cand, b, load_relocs(cand), replacements
+                cand_relocs = load_relocs(cand)
+                if pred_offsets.issubset({int(r["offset"]) for r in cand_relocs}):
+                    buf = bytearray(b)
+                    for po in pred_offsets:
+                        buf[po : po + 4] = b"\x00\x00\x00\x00"
+                    if sha256_bytes(bytes(buf)) == expected_msha:
+                        best = (cand, b, cand_relocs, list(replacements))
             replacements.append(cand)
+        if best is not None:
+            return best
         raise RuntimeError(f"Could not resolve base window for 0x{start:x}..0x{end:x} matching masked_source_sha256")
 
     staged: list[tuple[dict, bytes, bytes, list[dict], list[dict], list[dict]]] = []
