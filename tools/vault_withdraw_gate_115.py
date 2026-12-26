@@ -450,6 +450,9 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if two in (0xE4, 0xE5, 0xF4, 0xF5, 0xF6) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xE4: "pmulhuw", 0xE5: "pmulhw", 0xF4: "pmuludq", 0xF5: "pmaddwd", 0xF6: "psadbw"}[two], ("x", reg), rm, 16)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -1422,6 +1425,32 @@ class Machine:
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op in ("pmulhuw", "pmulhw", "pmuludq", "pmaddwd", "psadbw"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def lanes(value, bits, signed=False):
+                out = []
+                for at in range(0, 128, bits):
+                    lane = (value >> at) & ((1 << bits) - 1)
+                    if signed and lane >> (bits - 1):
+                        lane -= 1 << bits
+                    out.append(lane)
+                return out
+            if op in ("pmulhuw", "pmulhw"):
+                signed = op == "pmulhw"
+                values = [(x * y) >> 16 for x, y in zip(lanes(left, 16, signed), lanes(right, 16, signed))]
+                self.xmm[row.a[1]] = sum((v & 0xFFFF) << (16 * i) for i, v in enumerate(values))
+            elif op == "pmuludq":
+                values = [lanes(left, 32)[i] * lanes(right, 32)[i] for i in (0, 2)]
+                self.xmm[row.a[1]] = values[0] | values[1] << 64
+            elif op == "pmaddwd":
+                a, b = lanes(left, 16, True), lanes(right, 16, True)
+                values = [a[i] * b[i] + a[i + 1] * b[i + 1] for i in range(0, 8, 2)]
+                self.xmm[row.a[1]] = sum((v & MASK[4]) << (32 * i) for i, v in enumerate(values))
+            else:  # psadbw
+                a, b = lanes(left, 8), lanes(right, 8)
+                low = sum(abs(a[i] - b[i]) for i in range(8))
+                high = sum(abs(a[i] - b[i]) for i in range(8, 16))
+                self.xmm[row.a[1]] = low | high << 64
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
