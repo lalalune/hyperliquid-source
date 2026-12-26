@@ -340,6 +340,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x77, 0x7F) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # AVX512F two-source float permute, 128-bit only
+        # (EVEX.128.66.0F38 77 vpermi2ps (W=0) / vpermi2pd
+        # (W=1), 7F vpermt2ps (W=0) / vpermt2pd (W=1)):
+        # the ModRM reg field is the destination xmm
+        # (row.a), EVEX.vvvv is the second source (carried
+        # in row.target) and the r/m operand is the third
+        # source (row.b), an xmm register or 16 memory
+        # bytes.  Only the unmasked form is modelled:
+        # L'L=00, b=0, aaa=0 (no writemask), z=0, and
+        # R'/V' set (with X set for a register r/m) so
+        # every vector register stays in xmm0-15; masked,
+        # zeroing, broadcast and wider forms fall through
+        # to EvidenceError, as this model has no k
+        # registers.  A memory source uses the EVEX
+        # compressed disp8 scaled by 16, applied below.
+        op = {(0x77, 0): "vpermi2ps", (0x77, 0x80): "vpermi2pd",
+              (0x7F, 0): "vpermt2ps",
+              (0x7F, 0x80): "vpermt2pd"}[(window[pos + 3],
+                                          window[pos + 1] & 0x80)]
+        src2 = (~(window[pos + 1] >> 3)) & 0x0F
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        return finish(op, ("x", reg), rm, 16, target=src2)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1444,6 +1474,39 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpermi2ps", "vpermi2pd", "vpermt2ps", "vpermt2pd"):
+            # AVX512F two-source float permute, 128-bit
+            # (EVEX.128.66.0F38 77/7F): the element size is
+            # 4 bytes for ps (4 lanes) and 8 for pd (2
+            # lanes).  For vpermt2ps/pd the indices are the
+            # destination register's old elements and the
+            # table is src2 (row.target) followed by src3
+            # (row.b); for vpermi2ps/pd the indices are in
+            # src2 and the table is the destination's old
+            # value followed by src3.  Only the low index
+            # bits that address the concatenated table are
+            # used (3 bits for ps, 2 for pd); the rest of
+            # each index element is ignored.  The result
+            # replaces the whole xmm destination; this
+            # decode only admits the unmasked form, so no
+            # writemask merging or zeroing applies.
+            size = 4 if op.endswith("ps") else 8
+            lanes = 16 // size
+            dest_old = self.xmm[row.a[1]]
+            src2 = self.xmm[row.target]
+            src3 = self.vector(row.b)
+            if op.startswith("vpermt2"):
+                indices, table = dest_old, (src2, src3)
+            else:
+                indices, table = src2, (dest_old, src3)
+            mask = (1 << (size * 8)) - 1
+            value = 0
+            for lane in range(lanes):
+                index = (indices >> (lane * size * 8)) & (2 * lanes - 1)
+                picked = table[index // lanes]
+                element = (picked >> ((index % lanes) * size * 8)) & mask
+                value |= element << (lane * size * 8)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
