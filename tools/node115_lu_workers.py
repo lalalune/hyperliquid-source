@@ -169,6 +169,8 @@ def section_headers(data):
         raise ValueError('section_headers requires exact bytes data')
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3A)
+    if e_shentsize < 64 or not 0 <= e_shstrndx < e_shnum:
+        raise ValueError('truncated section header table')
     sections = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
@@ -178,14 +180,25 @@ def section_headers(data):
     str_off = e_shoff + e_shstrndx * e_shentsize
     _, _, _, _, shstr_off, shstr_size = struct.unpack_from(
         "<IIQQQQ", data, str_off)
+    if shstr_off < 0 or shstr_off + shstr_size > len(data):
+        raise ValueError('truncated .shstrtab section')
     shstr = data[shstr_off:shstr_off + shstr_size]
 
     def name_of(idx):
-        end = shstr.index(b"\x00", idx)
+        if idx >= len(shstr):
+            raise ValueError('section name outside .shstrtab')
+        end = shstr.find(b"\0", idx)
+        if end < 0:
+            raise ValueError('unterminated section name in .shstrtab')
         return shstr[idx:end].decode()
 
-    return {name_of(n): (typ, addr, offset, size)
-            for (n, typ, addr, offset, size) in sections}
+    out = {}
+    for (n, typ, addr, offset, size) in sections:
+        name = name_of(n)
+        if name in out:
+            raise ValueError(f'duplicate section {name}')
+        out[name] = (typ, addr, offset, size)
+    return out
 
 
 def census(data):
