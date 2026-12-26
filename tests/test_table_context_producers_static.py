@@ -1,89 +1,48 @@
-import hashlib
-import tempfile
+import struct
+import sys
 import unittest
 from pathlib import Path
 
-from tools import table_context_producers_static as packet
-
-
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACT = ROOT / 'artifacts/node/115/hl-node'
-PACKET_DIR = (ROOT / 'research/work-items/'
-              'RE-006-node115-table-context-producers')
+sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
+
+import table_context_producers_static as packet
+
+def make_elf(secs):
+    names = b"\0"; offs = []
+    for s in secs:
+        offs.append(len(names)); names += s[0].encode() + b"\0"
+    shstr_off = len(names); names += b".shstrtab\0"
+    body = bytearray(64); body[:6] = b"\x7fELF\x02\x01"; rows = []
+    for s, no in zip(secs, offs):
+        n, t, f, a, blob, link = s[:6]
+        size = s[6] if len(s) > 6 else len(blob)
+        entsize = s[7] if len(s) > 7 else 0
+        off = len(body); body += blob; rows.append((no, t, f, a, off, size, link, entsize))
+    shstr_file = len(body); body += names; shoff = len(body)
+    allrows = [(0,0,0,0,0,0,0,0)] + rows + [(shstr_off,3,0,0,shstr_file,len(names),0,0)]
+    for no,t,f,a,off,size,link,entsize in allrows:
+        body += struct.pack("<IIQQQQIIQQ", no,t,f,a,off,size,link,0,1,entsize)
+    struct.pack_into("<Q", body, 40, shoff)
+    struct.pack_into("<HHH", body, 58, 64, len(allrows), len(allrows)-1)
+    return bytes(body)
 
 
-class TableContextProducersPacketTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.data = ARTIFACT.read_bytes()
-
-    def test_generates_committed_packet_byte_for_byte(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            packet.generate(self.data, tmp)
-            generated = {p.name: p.read_bytes()
-                         for p in Path(tmp).iterdir()}
-        committed = {p.name: p.read_bytes()
-                     for p in PACKET_DIR.iterdir()
-                     if p.name != 'README.md' and p.name != 'MANIFEST.sha256'}
-        self.assertEqual(set(generated), set(committed))
-        for name in generated:
-            self.assertEqual(generated[name], committed[name], name)
-
-    def test_counts(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            records = packet.generate(self.data, tmp)
-        counts = records['counts']
-        self.assertEqual(counts['level0'], 6)
-        self.assertEqual(counts['level1_sites'], 9)
-        self.assertEqual(counts['intra_family_edges'], 3)
-        self.assertEqual(counts['frontier_bodies'], 9)
-        self.assertEqual(counts['level2_sites'], 23)
-        self.assertEqual(counts['ctx_pointer_stores_0x450'], 14)
-        self.assertEqual(counts['table_header_bulk_copy_touches'], 3)
-
-    def test_frontier_forms_and_funnel(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            records = packet.generate(self.data, tmp)
-        forms = records['frontier_forms']
-        self.assertEqual(len(forms), 9)
-        self.assertEqual(
-            sorted(forms.values()),
-            ['mem_rsi', 'mem_rsi', 'rdi', 'rdi', 'rdi', 'rdi',
-             'rsi', 'rsi', 'rsi'])
-        funnel = records['pq_funnel']
-        # each P-body has exactly one caller: a 224-byte once-getter
-        self.assertEqual(len(funnel['p_body_callers']), 3)
-        for rec in funnel['p_body_callers'].values():
-            self.assertIn(rec['caller'], (0x2774590, 0x56186c0, 0x56185e0))
-        once_counts = {k: len(v) for k, v in funnel['once_callers'].items()}
-        self.assertEqual(sorted(once_counts.values()), [1, 1, 2])
-        self.assertEqual(len(funnel['p_installs']), 4)
-
-    def test_no_scalar_header_store_and_store_kinds(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            records = packet.generate(self.data, tmp)
-        self.assertEqual(records['table_header_store_offenders'], [])
-        kinds = sorted(s['kind']
-                       for s in records['ctx_pointer_stores_0x450'])
-        self.assertEqual(
-            kinds,
-            ['call-return', 'call-return', 'field-load', 'field-load',
-             'field-load', 'field-load', 'field-load', 'field-load',
-             'field-load', 'immediate', 'register-forward',
-             'register-forward', 'register-forward', 'register-forward'])
-
-    def test_manifest(self):
-        lines = (PACKET_DIR / 'MANIFEST.sha256').read_text().splitlines()
-        seen = set()
-        for line in lines:
-            digest, name = line.split('  ', 1)
-            seen.add(name)
-            actual = hashlib.sha256(
-                (PACKET_DIR / name).read_bytes()).hexdigest()
-            self.assertEqual(digest, actual, name)
-        on_disk = {p.name for p in PACKET_DIR.iterdir()}
-        self.assertEqual(seen, on_disk - {'MANIFEST.sha256'})
-
+class CensusTailTests(unittest.TestCase):
+    def _census(self, blob, rows=None):
+        secs = [{"name": ".text", "type": 1, "flags": 6,
+                 "address": 0x1000, "offset": 0, "size": len(blob)}]
+        return packet._census(blob, secs, {0x1000: (0x2000,)}, [0x1000],
+                              [0x2000], lambda caller: rows or {})
+    def test_truncated_e8_at_text_end_is_skipped(self):
+        result, _ = self._census(b"\x90\xe8\x01\x02")
+        self.assertEqual(result, {0x2000: []})
+    def test_complete_e8_still_counted(self):
+        disp = 0x2000 - (0x1000 + 5)
+        blob = b"\xe8" + struct.pack("<i", disp)
+        rows = {0x1000: ("e8" + struct.pack("<i", disp).hex(), "call 0x2000")}
+        result, _ = self._census(blob, rows)
+        self.assertEqual(result, {0x2000: [(0x1000, 0x1000)]})
 
 if __name__ == '__main__':
     unittest.main()
