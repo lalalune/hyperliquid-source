@@ -10,6 +10,13 @@ edges stubbed. A separately written specification predicts every result, and eve
 flipped to show the run can tell. No objdump or readelf output is parsed, and the binary is never executed. Standard library only.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import bisect
 import collections
@@ -1905,7 +1912,7 @@ class Harness:
     def reachable(self, base, nodes, kept):
         out = set(nodes)
         for user in kept:
-            out.update(self.owned[base].get(bytes.fromhex(user), ()))
+            out.update(self.owned[base].get(strict_fromhex(user), ()))
         return out
 
     def set_threads(self, w):
@@ -2159,7 +2166,7 @@ def anchor_rows(image):
     rows = []
     for function, meaning, wanted in ANCHORS:
         begin, body = function_bytes(image, function)
-        needle = bytes.fromhex(wanted)
+        needle = strict_fromhex(wanted)
         at = body.find(needle)
         if at < 0:
             raise EvidenceError("anchor bytes %s missing in function %#x" % (wanted, function))
@@ -2400,7 +2407,7 @@ def patch_controls(image, cases):
     picks = []
     for function, meaning, wanted in ANCHORS:
         begin, body = function_bytes(image, function)
-        at = body.find(bytes.fromhex(wanted))
+        at = body.find(strict_fromhex(wanted))
         picks.append((meaning + " at %#x" % (begin + at), begin + at, len(wanted) // 2))
     results = []
     for label, va, size in picks:
