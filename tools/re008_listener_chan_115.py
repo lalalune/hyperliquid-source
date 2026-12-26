@@ -559,6 +559,34 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x28:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmuldq", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x17:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("ptest", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x2B:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("packusdw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x41:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("phminposuw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x14:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pblendvb", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x15:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("blendvps", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x16:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("blendvpd", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1433,6 +1461,47 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmuldq", "ptest", "packusdw", "phminposuw", "pblendvb", "blendvps", "blendvpd"):
+            # SSE4.1 pmuldq/ptest/packusdw/phminposuw and the
+            # xmm0-masked blends (66 0F 38 28 pmuldq, 17 ptest,
+            # 2B packusdw, 41 phminposuw, 14 pblendvb,
+            # 15 blendvps, 16 blendvpd).
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "pmuldq":
+                def _sd(value, i):
+                    lane = (value >> (64 * i)) & MASK[4]
+                    return lane - (1 << 32) if lane & SIGN[4] else lane
+                self.xmm[row.a[1]] = sum(
+                    ((_sd(left, i) * _sd(right, i)) & MASK[8])
+                    << (64 * i) for i in range(2))
+            elif op == "ptest":
+                self.zf = (left & right) == 0
+                self.cf = ((~left) & right) == 0
+                self.sf = self.of = self.af = self.pf = False
+            elif op == "packusdw":
+                def _sat(value, i):
+                    lane = (value >> (32 * i)) & MASK[4]
+                    if lane & SIGN[4]:
+                        lane -= 1 << 32
+                    return max(0, min(0xFFFF, lane))
+                lanes = ([_sat(left, i) for i in range(4)]
+                         + [_sat(right, i) for i in range(4)])
+                self.xmm[row.a[1]] = sum(
+                    lane << (16 * i) for i, lane in enumerate(lanes))
+            elif op == "phminposuw":
+                words = [(right >> (16 * i)) & 0xFFFF
+                         for i in range(8)]
+                smallest = min(words)
+                self.xmm[row.a[1]] = smallest | (words.index(smallest) << 16)
+            else:
+                size = {"pblendvb": 8, "blendvps": 32,
+                         "blendvpd": 64}[op]
+                mask = (1 << size) - 1
+                implicit = self.xmm[0]
+                self.xmm[row.a[1]] = sum(
+                    (((right if (implicit >> (size * i + size - 1)) & 1
+                       else left) >> (size * i)) & mask)
+                    << (size * i) for i in range(128 // size))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
