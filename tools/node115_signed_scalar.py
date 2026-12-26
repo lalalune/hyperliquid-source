@@ -1,4 +1,11 @@
 """Bind one Node115 signed-scalar family to native bytes; never execute the capture."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -107,7 +114,7 @@ def capstone_rows(text):
     for line in text.splitlines():
         fields = line.split("\t")
         need(len(fields) == 4, "Capstone row fields")
-        rows.append((int(fields[0], 16), bytes.fromhex(fields[1])))
+        rows.append((int(fields[0], 16), strict_fromhex(fields[1])))
     return rows
 
 
@@ -117,7 +124,7 @@ def gnu_rows(text):
     for line in text.splitlines():
         match = re.match(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)\s*(\S.*)?$", line)
         if match:
-            rows.append((int(match[1], 16), bytes.fromhex(match[2])))
+            rows.append((int(match[1], 16), strict_fromhex(match[2])))
     return rows
 
 
