@@ -232,11 +232,19 @@ def decode(read, va):
                 index = None
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
-                base = None
+                # mod=00, base=5 is "no base, disp32" only when REX.B is clear;
+                # with REX.B set the base is r13, the same way r/m=101 becomes
+                # r13 + disp32 instead of RIP-relative below.
+                base = 13 if rex & 1 else None
                 disp = struct.unpack_from("<i", window, pos)[0]
                 pos += 4
                 return reg, ("m", base, index, scale, disp, False)
         elif rm == 5 and mod == 0:
+            if rex & 1:
+                # REX.B extends the disp32-only ModRM base to r13, not RIP.
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return reg, ("m", 13, index, scale, disp, False)
             rip = True
         else:
             base = rm | ((rex & 1) << 3)
