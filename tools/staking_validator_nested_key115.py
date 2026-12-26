@@ -353,6 +353,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x8F:
+        # POP r/m (Intel SDM Vol. 2): only /0 is defined.
+        reg, rm = modrm()
+        if reg & 7:
+            raise EvidenceError("pop group reg field at %#x" % va)
+        return finish("poprm", rm, w=2 if opsize and not wide else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1063,6 +1069,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "poprm":
+            self.put(row.a, width, self.pop(width))
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
