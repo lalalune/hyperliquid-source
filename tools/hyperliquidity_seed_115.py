@@ -13,6 +13,7 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import random
 import struct
 import sys
@@ -121,7 +122,7 @@ class Machine(cpu.Machine):
         two = key[1] if len(key) == 2 else None
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         mand, bad_prefix = _mandatory_prefix(insn, data)
-        if two in (0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x7e, 0x2e, 0x2c, 0x57, 0x28, 0x76, 0x60) and bad_prefix:
+        if two in (0x58, 0x59, 0x5c, 0x5d, 0x5e, 0x5f, 0x10, 0x7e, 0x2e, 0x2c, 0x57, 0x28, 0x76, 0x60) and bad_prefix:
             raise cpu.ToolError("lock/address-size prefix on SSE form at %#x" % here)
         if two in (0x59, 0x5c, 0x5d, 0x5f) and mand == 0xf2:
             left, right = struct.unpack("<d", self.xmm[reg][:8])[0], self.xd(self.operand(insn))
@@ -134,6 +135,32 @@ class Machine(cpu.Machine):
             else:
                 res = left if left < right else right
             self.xmm[reg] = struct.pack("<d", res) + self.xmm[reg][8:]
+            return
+        if two in (0x58, 0x59, 0x5e) and mand != 0x66 and not (two == 0x59 and mand == 0xf2):
+            raise cpu.ToolError("mandatory-prefix %#x form of 0f %#x not modelled at %#x" % (mand, two, here))
+        if two in (0x58, 0x59, 0x5E) and mand == 0x66:
+            # 66 0F 58/59/5E /r ADDPD/MULPD/DIVPD xmm1, xmm2/m128:
+            # each double lane is computed independently (the scalar
+            # F2 forms above touch only the low lane).  An unaligned
+            # m128 source faults in x128() before the destination
+            # moves; division by zero gives the IEEE inf/NaN lane,
+            # not a Python exception; EFLAGS are untouched.
+            dest, src = self.xmm[reg], self.x128(self.operand(insn))
+            if dest is None or src is None:
+                self.xmm[reg] = None
+                return
+            a, b = struct.unpack("<dd", dest), struct.unpack("<dd", src)
+            def lane(x, y):
+                if two == 0x58:
+                    return x + y
+                if two == 0x59:
+                    return x * y
+                if y == 0.0:
+                    if x == 0.0 or x != x:
+                        return math.nan
+                    return math.copysign(math.inf, x) * math.copysign(1.0, y)
+                return x / y
+            self.xmm[reg] = struct.pack("<dd", lane(a[0], b[0]), lane(a[1], b[1]))
             return
         if two == 0x10 and mand == 0xf2:
             # F2 0F 10 /r MOVSD xmm1, xmm2/m64: the register form merges
