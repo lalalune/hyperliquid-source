@@ -477,7 +477,7 @@ class Cpu:
                 self.put(dst, size, res)
         elif name == 'shd':
             left, dst, src, cnt, size = ops
-            n = self.get(cnt, 8) & (63 if size == 64 else 31)
+            n = self.get(cnt, 8) & 31  # SHLD/SHRD mask the count to 5 bits at every width
             if n:
                 d, s = self.get(dst, size), self.get(src, size)
                 if left:
