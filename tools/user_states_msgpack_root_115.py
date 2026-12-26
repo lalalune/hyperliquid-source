@@ -133,6 +133,8 @@ def read_va(data, va, size):
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError('truncated section: read window escapes image')
     return data[off:off + size]
 
 
@@ -196,8 +198,9 @@ def names(data):
 
 def relocations(data):
     secs = [s for s in sections(data) if s['name'] == '.rela.dyn' and s['type'] == 4]
-    if len(secs) != 1 or secs[0]['size'] % 24:
-        raise ValueError('unsupported dynamic relocation section')
+    if len(secs) != 1 or secs[0]['size'] % 24 or secs[0]['offset'] < 0 \
+            or secs[0]['offset'] + secs[0]['size'] > len(data):
+        raise ValueError('unsupported dynamic relocation section: truncated')
     body = data[secs[0]['offset']:secs[0]['offset'] + secs[0]['size']]
     found = {}
     for off, info, addend in struct.iter_unpack('<QQq', body):
