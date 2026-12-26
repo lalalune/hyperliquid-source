@@ -154,6 +154,22 @@ def supported_node(version):
             (major, minor, patch) >= (26, 12, 1))
 
 
+def _nvm_node_candidates(home=None):
+    """nvm-installed Node executables, newest version first.
+
+    Directory names sort lexicographically, so v24.22.9 would be
+    preferred over v24.22.10 -- the same trap doctor's Ghidra
+    discovery orders numerically. Order by the parsed canonical
+    version instead; non-canonical directory names go last.
+    """
+    base = (Path.home() if home is None else Path(home)) / '.nvm/versions/node'
+    def key(path):
+        name = path.parent.parent.name
+        parsed = _canonical_version(name[1:]) if name.startswith('v') else None
+        return (parsed is not None, parsed or (0, 0, 0), name)
+    return [str(path) for path in sorted(base.glob('*/bin/node'), key=key, reverse=True)]
+
+
 def find_node():
     explicit = os.environ.get('REA_NODE')
     if explicit:
@@ -173,7 +189,7 @@ def find_node():
         # entry already contains a supported runtime. Keep PATH order.
         candidates += [shutil.which('node', path=directory) for directory in os.get_exec_path()]
         candidates += ['/opt/homebrew/bin/node', '/usr/local/bin/node']
-        candidates += [str(p) for p in sorted((Path.home() / '.nvm/versions/node').glob('*/bin/node'), reverse=True)]
+        candidates += _nvm_node_candidates()
     for item in dict.fromkeys(c for c in candidates if c):
         try:
             result = subprocess.run([item, '--version'], capture_output=True, text=True, timeout=5, encoding='utf-8')

@@ -1,0 +1,28 @@
+$ bash research/work-items/RE-010-i3912-operation-variant-operands/build.sh OUT   # rustc 1.95.0, one run; cargo output left out
+rustc 1.95.0 (59807616e 2026-04-14)
+capture u4: 64 objects, 139 windows, 526 functions
+capture u2: 45 objects, 123 windows, 414 functions
+capture u8: 92 objects, 139 windows, 522 functions
+capture u32: 148 objects, 139 windows, 536 functions
+$ python3 research/work-items/RE-010-i3912-operation-variant-operands/operands.py --check --self-test
+other function body: 354 x fn _ZN4core3ptr60drop_in_place$LT$deps_operations..vote..VoteGlobalAction$GT$
+other function body: 32 x fn _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct
+unwind equal: 139
+windows: 139
+below code, differs: 3917
+below code, equal but for names, folders or the allocator: 60
+below code, equal: 1006
+code, allocator stand-in: 571
+code, equal: 4983
+code, other function body: 386
+data, equal: 2453
+changed byte refused: 838
+changed last byte refused: 838
+changed text refused: 679
+changed word refused: 948
+former name refused: 254
+missing operand refused: 1
+moved jump table entry refused: 135
+other method refused: 801
+second operand on a differing function counted: 2
+exit 0

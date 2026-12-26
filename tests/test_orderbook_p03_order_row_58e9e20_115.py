@@ -10,6 +10,8 @@ PACKET = REPO / "research/work-items/RE-006-node115-orderbook-p03-order-row-58e9
 sys.path.insert(0, str(REPO / "tools"))
 import byte_progress
 import elf_index
+sys.path.insert(0, str(REPO / "tests"))
+from replaced_rows import unfilled
 
 SIZE = 2729
 IDS = {0x58E9E20: "node115-fp-orderbook-p03-order-row-58e9e20", 0x58EA8D0: "node115-fp-orderbook-p03-order-row-58ea8d0"}
@@ -81,7 +83,7 @@ class OrderRow115(unittest.TestCase):
             self.assertEqual([(w["id"], w["start"], w["end"], w["component"]) for w in hits],
                              [(IDS[rec["start"]], rec["start"], rec["end"], "orderbook")])
             self.assertNotIn("comparison_mode", hits[0])
-            self.assertEqual(hits[0]["source"]["body_sha256"], rec["source_body_sha256"])
+            self.assertEqual(unfilled(hits[0])["source"]["body_sha256"], rec["source_body_sha256"])
 
 
 if __name__ == "__main__":

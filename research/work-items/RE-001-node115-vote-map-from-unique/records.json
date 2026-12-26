@@ -1,0 +1,1682 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x2d9b800",
+   "end": "0x2d9dc82",
+   "label": "L1Map from_unique of vote rows: sorts the rows by VoteGlobalAction, gives nothing when two keys are equal, otherwise builds the ring or the tree",
+   "symbol": "from_unique_rows",
+   "component": "foundation",
+   "bytes": 9346,
+   "raw_equal": 9087,
+   "fields": [
+    {
+     "offset": 97,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h805e6fb6ecab6622E",
+     "target": "0x23aaa10"
+    },
+    {
+     "offset": 146,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hb112193b54b6e045E",
+     "target": "0x24d7b60"
+    },
+    {
+     "offset": 247,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h9f45b8a18c7d782bE",
+     "target": "0x26cf250"
+    },
+    {
+     "offset": 375,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata._ZN9vote_maps16from_unique_rows17h8d12b560ef078f75E",
+     "place": true,
+     "target": "0x615474",
+     "table": [
+      1284,
+      259,
+      2868,
+      1284,
+      259,
+      1284,
+      1873,
+      3008,
+      2291,
+      388,
+      1821,
+      259,
+      1674,
+      259,
+      1847,
+      259,
+      2842,
+      3316,
+      9180,
+      2265,
+      3151,
+      3177,
+      3631,
+      388,
+      1284,
+      436,
+      3203,
+      436,
+      436,
+      388,
+      3342,
+      259,
+      2047,
+      2678,
+      3460,
+      1539,
+      1700,
+      436,
+      2803,
+      2463,
+      9180,
+      3770,
+      3034,
+      3707,
+      259,
+      259,
+      259,
+      388,
+      436,
+      956,
+      259,
+      259,
+      2724,
+      388,
+      1214,
+      597,
+      436,
+      388,
+      388,
+      259,
+      259,
+      597,
+      388,
+      388,
+      1311,
+      497,
+      497,
+      497,
+      497,
+      388,
+      1648,
+      2317,
+      3850,
+      388,
+      388,
+      2343,
+      388,
+      1002,
+      410,
+      9180,
+      1401,
+      4309,
+      410,
+      410,
+      3827,
+      4309,
+      2932,
+      3954,
+      1187,
+      2894,
+      2621,
+      410,
+      3920,
+      1439,
+      831,
+      4309,
+      689,
+      4309,
+      4309,
+      4159,
+      805,
+      4239,
+      3897,
+      410,
+      561,
+      1166,
+      561,
+      921,
+      1187,
+      2021,
+      4366,
+      410,
+      410
+     ]
+    },
+    {
+     "offset": 672,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 822,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hd36cb766605a30b6E",
+     "target": "0x2e3a3b0"
+    },
+    {
+     "offset": 912,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN81_$LT$vote_maps..action..ValidatorL1VoteAction$u20$as$u20$core..cmp..PartialEq$GT$2eq17he8c2babb619d8ad0E",
+     "place": true,
+     "target": "0x2e46e50"
+    },
+    {
+     "offset": 1041,
+     "kind": 2,
+     "addend": 448,
+     "symbol": ".rodata._ZN9vote_maps16from_unique_rows17h8d12b560ef078f75E",
+     "place": true,
+     "target": "0x615638",
+     "table": [
+      388,
+      1054,
+      1214,
+      6563,
+      388,
+      388,
+      388,
+      1284,
+      6422,
+      388,
+      388,
+      259,
+      259,
+      259,
+      6506,
+      259,
+      6395,
+      1166
+     ]
+    },
+    {
+     "offset": 1500,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 1579,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 1665,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h07a9045c3835160bE",
+     "target": "0x2e396f0"
+    },
+    {
+     "offset": 1691,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hf12880a67f06d477E",
+     "target": "0x2e3af20"
+    },
+    {
+     "offset": 1761,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN63_$LT$A$u20$as$u20$core..slice..cmp..SlicePartialEq$LT$B$GT$$GT$17equal_same_length17h90942e39072bd174E",
+     "target": "0x24e6b20"
+    },
+    {
+     "offset": 1812,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN63_$LT$A$u20$as$u20$core..slice..cmp..SlicePartialEq$LT$B$GT$$GT$17equal_same_length17h90942e39072bd174E",
+     "target": "0x24e6b20"
+    },
+    {
+     "offset": 1838,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN98_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h9d221e80e0b29f2fE",
+     "target": "0x246d0a0"
+    },
+    {
+     "offset": 1864,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hf12880a67f06d477E",
+     "target": "0x2e3af20"
+    },
+    {
+     "offset": 1913,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 2038,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7fa48624fb2a7e8cE",
+     "target": "0x2e3abe0"
+    },
+    {
+     "offset": 2282,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8cf87604904fa358E",
+     "target": "0x2e3b720"
+    },
+    {
+     "offset": 2308,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7e3db653e1121d5dE",
+     "target": "0x2e3ad90"
+    },
+    {
+     "offset": 2334,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h07a9045c3835160bE",
+     "target": "0x2e396f0"
+    },
+    {
+     "offset": 2424,
+     "kind": 2,
+     "addend": 520,
+     "symbol": ".rodata._ZN9vote_maps16from_unique_rows17h8d12b560ef078f75E",
+     "place": true,
+     "target": "0x615680",
+     "table": [
+      5604,
+      2437,
+      5644,
+      9180,
+      9180,
+      2437
+     ]
+    },
+    {
+     "offset": 2764,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 2859,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h0fa55bdfd8992ab8E",
+     "target": "0x2e39ba0"
+    },
+    {
+     "offset": 2885,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h320c36afde14e355E",
+     "target": "0x2e3b8d0"
+    },
+    {
+     "offset": 3025,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h2adbf5fd68efc7bfE",
+     "target": "0x2e3a220"
+    },
+    {
+     "offset": 3096,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 3168,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8cf87604904fa358E",
+     "target": "0x2e3b720"
+    },
+    {
+     "offset": 3194,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8cf87604904fa358E",
+     "target": "0x2e3b720"
+    },
+    {
+     "offset": 3333,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h419869407083300bE",
+     "target": "0x2e3a560"
+    },
+    {
+     "offset": 3521,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 3573,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 3844,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN82_$LT$vote_maps..action..OutcomeDeployOperation$u20$as$u20$core..cmp..PartialEq$GT$2eq17h6c82a23083c440ccE",
+     "place": true,
+     "target": "0x2e46010"
+    },
+    {
+     "offset": 3914,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7fa48624fb2a7e8cE",
+     "target": "0x2e3abe0"
+    },
+    {
+     "offset": 3937,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h419869407083300bE",
+     "target": "0x2e3a560"
+    },
+    {
+     "offset": 4349,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 4494,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 4560,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 4881,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 4995,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5389,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5441,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5587,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5661,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hba65f12bbf6d99a5E",
+     "target": "0x2e39880"
+    },
+    {
+     "offset": 5775,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5841,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5960,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 6138,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 6332,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 6497,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN70_$LT$vote_maps..action..BoleAmount$u20$as$u20$core..cmp..PartialEq$GT$2eq17h20a8ae402e6f6187E",
+     "place": true,
+     "target": "0x2e33410"
+    },
+    {
+     "offset": 6839,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 6895,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h54113a93e265a0baE",
+     "target": "0x2e3b0b0"
+    },
+    {
+     "offset": 6924,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h2744eb22bb8cefc5E",
+     "target": "0x2e39550"
+    },
+    {
+     "offset": 7094,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 7290,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 7356,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 7469,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 7765,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN69_$LT$vote_maps..action..RateCurve$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7b2e47b5ddf5adfdE",
+     "place": true,
+     "target": "0x2e35bf0"
+    },
+    {
+     "offset": 7873,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 7945,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 9163,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 9200,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8a9d33f7981bdefeE",
+     "target": "0x23283a0"
+    },
+    {
+     "offset": 9230,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 9252,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6stable14driftsort_main17hbbd401c959098c68E",
+     "target": "0x37027b0",
+     "slot": "0x64e8190"
+    },
+    {
+     "offset": 9286,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 9294,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 9307,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr212drop_in_place$LT$alloc..vec..Vec$LT$$LP$vote_maps..action..VoteGlobalAction$C$$LP$vote_maps..l1_map..L1Map$LT$vote_maps..Bytes$LT$20_usize$GT$$C$u64$GT$$C$vote_maps..l1_map..L1Map$LT$u64$C$u64$GT$$RP$$RP$$GT$$GT$17h6bca4c2f9f869212E",
+     "place": true,
+     "target": "0x2dee310"
+    },
+    {
+     "offset": 9315,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    },
+    {
+     "offset": 9328,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr236drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$$LP$vote_maps..action..VoteGlobalAction$C$$LP$vote_maps..l1_map..L1Map$LT$vote_maps..Bytes$LT$20_usize$GT$$C$u64$GT$$C$vote_maps..l1_map..L1Map$LT$u64$C$u64$GT$$RP$$RP$$GT$$GT$17h48caeb6d0dbf0693E",
+     "place": true,
+     "target": "0x2df04a0"
+    },
+    {
+     "offset": 9336,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 9342,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202c30e38410e30420e28420e20420e18420e10410e08410ea001",
+   "lsda": "ff9b41013a008a0100008a010ce74800e60115d24800b506db2fd44800ec4708ad4800974811d24800a8482f0000d74808e14801ea480afc4801f4480e00007f0000000000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "6a5eba58abf2aa0576f62ea1f949d705977289961b0e5f544a6614e2858dcd14",
+   "body_sha256": "bbdb520b9ea5e07961f01536d3dfa42ce43aadc4251ba4f7fb47fbe8ad2302fa",
+   "source_offset": 0
+  },
+  {
+   "address": "0x3cc0bb0",
+   "end": "0x3cc3032",
+   "label": "L1Map from_unique of vote rows: sorts the rows by VoteGlobalAction, gives nothing when two keys are equal, otherwise builds the ring or the tree (second copy)",
+   "symbol": "from_unique_rows",
+   "component": "foundation",
+   "bytes": 9346,
+   "raw_equal": 9092,
+   "fields": [
+    {
+     "offset": 97,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h805e6fb6ecab6622E",
+     "target": "0x387ba10"
+    },
+    {
+     "offset": 146,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hb112193b54b6e045E",
+     "target": "0x4563390"
+    },
+    {
+     "offset": 247,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h9f45b8a18c7d782bE",
+     "target": "0x43754c0"
+    },
+    {
+     "offset": 375,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata._ZN9vote_maps16from_unique_rows17h8d12b560ef078f75E",
+     "place": true,
+     "target": "0x7b87b4",
+     "table": [
+      1284,
+      259,
+      2868,
+      1284,
+      259,
+      1284,
+      1873,
+      3008,
+      2291,
+      388,
+      1821,
+      259,
+      1674,
+      259,
+      1847,
+      259,
+      2842,
+      3316,
+      9180,
+      2265,
+      3151,
+      3177,
+      3631,
+      388,
+      1284,
+      436,
+      3203,
+      436,
+      436,
+      388,
+      3342,
+      259,
+      2047,
+      2678,
+      3460,
+      1539,
+      1700,
+      436,
+      2803,
+      2463,
+      9180,
+      3770,
+      3034,
+      3707,
+      259,
+      259,
+      259,
+      388,
+      436,
+      956,
+      259,
+      259,
+      2724,
+      388,
+      1214,
+      597,
+      436,
+      388,
+      388,
+      259,
+      259,
+      597,
+      388,
+      388,
+      1311,
+      497,
+      497,
+      497,
+      497,
+      388,
+      1648,
+      2317,
+      3850,
+      388,
+      388,
+      2343,
+      388,
+      1002,
+      410,
+      9180,
+      1401,
+      4309,
+      410,
+      410,
+      3827,
+      4309,
+      2932,
+      3954,
+      1187,
+      2894,
+      2621,
+      410,
+      3920,
+      1439,
+      831,
+      4309,
+      689,
+      4309,
+      4309,
+      4159,
+      805,
+      4239,
+      3897,
+      410,
+      561,
+      1166,
+      561,
+      921,
+      1187,
+      2021,
+      4366,
+      410,
+      410
+     ]
+    },
+    {
+     "offset": 672,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 822,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hd36cb766605a30b6E",
+     "target": "0x3d24870"
+    },
+    {
+     "offset": 912,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN81_$LT$vote_maps..action..ValidatorL1VoteAction$u20$as$u20$core..cmp..PartialEq$GT$2eq17he8c2babb619d8ad0E",
+     "place": true,
+     "target": "0x3d2e3e0"
+    },
+    {
+     "offset": 1041,
+     "kind": 2,
+     "addend": 448,
+     "symbol": ".rodata._ZN9vote_maps16from_unique_rows17h8d12b560ef078f75E",
+     "place": true,
+     "target": "0x7b8978",
+     "table": [
+      388,
+      1054,
+      1214,
+      6563,
+      388,
+      388,
+      388,
+      1284,
+      6422,
+      388,
+      388,
+      259,
+      259,
+      259,
+      6506,
+      259,
+      6395,
+      1166
+     ]
+    },
+    {
+     "offset": 1500,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 1579,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 1665,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h07a9045c3835160bE",
+     "target": "0x3d229a0"
+    },
+    {
+     "offset": 1691,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hf12880a67f06d477E",
+     "target": "0x3d224e0"
+    },
+    {
+     "offset": 1761,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN63_$LT$A$u20$as$u20$core..slice..cmp..SlicePartialEq$LT$B$GT$$GT$17equal_same_length17h90942e39072bd174E",
+     "target": "0x4302500"
+    },
+    {
+     "offset": 1812,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN63_$LT$A$u20$as$u20$core..slice..cmp..SlicePartialEq$LT$B$GT$$GT$17equal_same_length17h90942e39072bd174E",
+     "target": "0x4302500"
+    },
+    {
+     "offset": 1838,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN98_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h9d221e80e0b29f2fE",
+     "target": "0x392c3b0"
+    },
+    {
+     "offset": 1864,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hf12880a67f06d477E",
+     "target": "0x3d224e0"
+    },
+    {
+     "offset": 1913,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 2038,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7fa48624fb2a7e8cE",
+     "target": "0x3d22e80"
+    },
+    {
+     "offset": 2282,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8cf87604904fa358E",
+     "target": "0x3d23b60"
+    },
+    {
+     "offset": 2308,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7e3db653e1121d5dE",
+     "target": "0x3d23380"
+    },
+    {
+     "offset": 2334,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h07a9045c3835160bE",
+     "target": "0x3d229a0"
+    },
+    {
+     "offset": 2424,
+     "kind": 2,
+     "addend": 520,
+     "symbol": ".rodata._ZN9vote_maps16from_unique_rows17h8d12b560ef078f75E",
+     "place": true,
+     "target": "0x7b89c0",
+     "table": [
+      5604,
+      2437,
+      5644,
+      9180,
+      9180,
+      2437
+     ]
+    },
+    {
+     "offset": 2764,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 2859,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h0fa55bdfd8992ab8E",
+     "target": "0x3d23ea0"
+    },
+    {
+     "offset": 2885,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h320c36afde14e355E",
+     "target": "0x3d23510"
+    },
+    {
+     "offset": 3025,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h2adbf5fd68efc7bfE",
+     "target": "0x3d24060"
+    },
+    {
+     "offset": 3096,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 3168,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8cf87604904fa358E",
+     "target": "0x3d23b60"
+    },
+    {
+     "offset": 3194,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8cf87604904fa358E",
+     "target": "0x3d23b60"
+    },
+    {
+     "offset": 3333,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h419869407083300bE",
+     "target": "0x3d22b30"
+    },
+    {
+     "offset": 3521,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 3573,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 3844,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN82_$LT$vote_maps..action..OutcomeDeployOperation$u20$as$u20$core..cmp..PartialEq$GT$2eq17h6c82a23083c440ccE",
+     "place": true,
+     "target": "0x3d2a730"
+    },
+    {
+     "offset": 3914,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7fa48624fb2a7e8cE",
+     "target": "0x3d22e80"
+    },
+    {
+     "offset": 3937,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h419869407083300bE",
+     "target": "0x3d22b30"
+    },
+    {
+     "offset": 4349,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 4494,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 4560,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 4881,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 4995,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5389,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5441,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5587,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5661,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hba65f12bbf6d99a5E",
+     "target": "0x3d23d10"
+    },
+    {
+     "offset": 5775,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5841,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 5960,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 6138,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 6332,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 6497,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN70_$LT$vote_maps..action..BoleAmount$u20$as$u20$core..cmp..PartialEq$GT$2eq17h20a8ae402e6f6187E",
+     "place": true,
+     "target": "0x3d19580"
+    },
+    {
+     "offset": 6839,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 6895,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h54113a93e265a0baE",
+     "target": "0x3d239c0"
+    },
+    {
+     "offset": 6924,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h2744eb22bb8cefc5E",
+     "target": "0x3d23030"
+    },
+    {
+     "offset": 7094,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 7290,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 7356,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 7469,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 7765,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN69_$LT$vote_maps..action..RateCurve$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7b2e47b5ddf5adfdE",
+     "place": true,
+     "target": "0x3d1c860"
+    },
+    {
+     "offset": 7873,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 7945,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 9163,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "target": "bcmp",
+     "slot": "0x64df9f8"
+    },
+    {
+     "offset": 9200,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8a9d33f7981bdefeE",
+     "target": "0x3da6fb0"
+    },
+    {
+     "offset": 9230,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 9252,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6stable14driftsort_main17hbbd401c959098c68E",
+     "target": "0x37027b0",
+     "slot": "0x64e8190"
+    },
+    {
+     "offset": 9286,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 9294,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 9307,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr212drop_in_place$LT$alloc..vec..Vec$LT$$LP$vote_maps..action..VoteGlobalAction$C$$LP$vote_maps..l1_map..L1Map$LT$vote_maps..Bytes$LT$20_usize$GT$$C$u64$GT$$C$vote_maps..l1_map..L1Map$LT$u64$C$u64$GT$$RP$$RP$$GT$$GT$17h6bca4c2f9f869212E",
+     "place": true,
+     "target": "0x3d022d0"
+    },
+    {
+     "offset": 9315,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    },
+    {
+     "offset": 9328,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr236drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$$LP$vote_maps..action..VoteGlobalAction$C$$LP$vote_maps..l1_map..L1Map$LT$vote_maps..Bytes$LT$20_usize$GT$$C$u64$GT$$C$vote_maps..l1_map..L1Map$LT$u64$C$u64$GT$$RP$$RP$$GT$$GT$17h48caeb6d0dbf0693E",
+     "place": true,
+     "target": "0x3d04340"
+    },
+    {
+     "offset": 9336,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 9342,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202c30e38410e30420e28420e20420e18420e10410e08410ea001",
+   "lsda": "ff9b41013a008a0100008a010ce74800e60115d24800b506db2fd44800ec4708ad4800974811d24800a8482f0000d74808e14801ea480afc4801f4480e00007f0000000000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "1eadd5a7e47dc1c7f75a682a5fdec4afeb695f89058b8db739260dcb04ab0a54",
+   "body_sha256": "bbdb520b9ea5e07961f01536d3dfa42ce43aadc4251ba4f7fb47fbe8ad2302fa",
+   "source_offset": 9346
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h805e6fb6ecab6622E",
+   "target": "0x23aaa10",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h805e6fb6ecab6622E",
+   "target": "0x387ba10",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN4core3ptr212drop_in_place$LT$alloc..vec..Vec$LT$$LP$vote_maps..action..VoteGlobalAction$C$$LP$vote_maps..l1_map..L1Map$LT$vote_maps..Bytes$LT$20_usize$GT$$C$u64$GT$$C$vote_maps..l1_map..L1Map$LT$u64$C$u64$GT$$RP$$RP$$GT$$GT$17h6bca4c2f9f869212E",
+   "target": "0x2dee310",
+   "basis": "different body: 194 bytes built, 241 in the node"
+  },
+  {
+   "symbol": "_ZN4core3ptr212drop_in_place$LT$alloc..vec..Vec$LT$$LP$vote_maps..action..VoteGlobalAction$C$$LP$vote_maps..l1_map..L1Map$LT$vote_maps..Bytes$LT$20_usize$GT$$C$u64$GT$$C$vote_maps..l1_map..L1Map$LT$u64$C$u64$GT$$RP$$RP$$GT$$GT$17h6bca4c2f9f869212E",
+   "target": "0x3d022d0",
+   "basis": "different body: 194 bytes built, 241 in the node"
+  },
+  {
+   "symbol": "_ZN4core3ptr236drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$$LP$vote_maps..action..VoteGlobalAction$C$$LP$vote_maps..l1_map..L1Map$LT$vote_maps..Bytes$LT$20_usize$GT$$C$u64$GT$$C$vote_maps..l1_map..L1Map$LT$u64$C$u64$GT$$RP$$RP$$GT$$GT$17h48caeb6d0dbf0693E",
+   "target": "0x2df04a0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN4core3ptr236drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$$LP$vote_maps..action..VoteGlobalAction$C$$LP$vote_maps..l1_map..L1Map$LT$vote_maps..Bytes$LT$20_usize$GT$$C$u64$GT$$C$vote_maps..l1_map..L1Map$LT$u64$C$u64$GT$$RP$$RP$$GT$$GT$17h48caeb6d0dbf0693E",
+   "target": "0x3d04340",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h9f45b8a18c7d782bE",
+   "target": "0x26cf250",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h9f45b8a18c7d782bE",
+   "target": "0x43754c0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN4core5slice4sort6stable14driftsort_main17hbbd401c959098c68E",
+   "target": "0x37027b0",
+   "basis": "same length, 76 fixed bytes differ"
+  },
+  {
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hb112193b54b6e045E",
+   "target": "0x24d7b60",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hb112193b54b6e045E",
+   "target": "0x4563390",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN63_$LT$A$u20$as$u20$core..slice..cmp..SlicePartialEq$LT$B$GT$$GT$17equal_same_length17h90942e39072bd174E",
+   "target": "0x24e6b20",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN63_$LT$A$u20$as$u20$core..slice..cmp..SlicePartialEq$LT$B$GT$$GT$17equal_same_length17h90942e39072bd174E",
+   "target": "0x4302500",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN69_$LT$vote_maps..action..RateCurve$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7b2e47b5ddf5adfdE",
+   "target": "0x2e35bf0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN69_$LT$vote_maps..action..RateCurve$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7b2e47b5ddf5adfdE",
+   "target": "0x3d1c860",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8a9d33f7981bdefeE",
+   "target": "0x23283a0",
+   "basis": "different body: 119 bytes built, 151 in the node"
+  },
+  {
+   "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8a9d33f7981bdefeE",
+   "target": "0x3da6fb0",
+   "basis": "different body: 119 bytes built, 151 in the node"
+  },
+  {
+   "symbol": "_ZN70_$LT$vote_maps..action..BoleAmount$u20$as$u20$core..cmp..PartialEq$GT$2eq17h20a8ae402e6f6187E",
+   "target": "0x2e33410",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN70_$LT$vote_maps..action..BoleAmount$u20$as$u20$core..cmp..PartialEq$GT$2eq17h20a8ae402e6f6187E",
+   "target": "0x3d19580",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h07a9045c3835160bE",
+   "target": "0x2e396f0",
+   "basis": "different body: 794 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h07a9045c3835160bE",
+   "target": "0x3d229a0",
+   "basis": "different body: 794 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h0fa55bdfd8992ab8E",
+   "target": "0x2e39ba0",
+   "basis": "different body: 862 bytes built, 436 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h0fa55bdfd8992ab8E",
+   "target": "0x3d23ea0",
+   "basis": "different body: 862 bytes built, 436 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h2744eb22bb8cefc5E",
+   "target": "0x2e39550",
+   "basis": "different body: 1018 bytes built, 401 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h2744eb22bb8cefc5E",
+   "target": "0x3d23030",
+   "basis": "different body: 1018 bytes built, 401 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h2adbf5fd68efc7bfE",
+   "target": "0x2e3a220",
+   "basis": "different body: 801 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h2adbf5fd68efc7bfE",
+   "target": "0x3d24060",
+   "basis": "different body: 801 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h320c36afde14e355E",
+   "target": "0x2e3b8d0",
+   "basis": "different body: 811 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h320c36afde14e355E",
+   "target": "0x3d23510",
+   "basis": "different body: 811 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h419869407083300bE",
+   "target": "0x2e3a560",
+   "basis": "different body: 862 bytes built, 425 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h419869407083300bE",
+   "target": "0x3d22b30",
+   "basis": "different body: 862 bytes built, 425 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h54113a93e265a0baE",
+   "target": "0x2e3b0b0",
+   "basis": "different body: 1066 bytes built, 407 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h54113a93e265a0baE",
+   "target": "0x3d239c0",
+   "basis": "different body: 1066 bytes built, 407 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7e3db653e1121d5dE",
+   "target": "0x2e3ad90",
+   "basis": "different body: 812 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7e3db653e1121d5dE",
+   "target": "0x3d23380",
+   "basis": "different body: 812 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7fa48624fb2a7e8cE",
+   "target": "0x2e3abe0",
+   "basis": "different body: 922 bytes built, 425 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h7fa48624fb2a7e8cE",
+   "target": "0x3d22e80",
+   "basis": "different body: 922 bytes built, 425 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8cf87604904fa358E",
+   "target": "0x2e3b720",
+   "basis": "different body: 865 bytes built, 425 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h8cf87604904fa358E",
+   "target": "0x3d23b60",
+   "basis": "different body: 865 bytes built, 425 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hba65f12bbf6d99a5E",
+   "target": "0x2e39880",
+   "basis": "different body: 830 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hba65f12bbf6d99a5E",
+   "target": "0x3d23d10",
+   "basis": "different body: 830 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hd36cb766605a30b6E",
+   "target": "0x2e3a3b0",
+   "basis": "different body: 922 bytes built, 425 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hd36cb766605a30b6E",
+   "target": "0x3d24870",
+   "basis": "different body: 922 bytes built, 425 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hf12880a67f06d477E",
+   "target": "0x2e3af20",
+   "basis": "different body: 812 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN78_$LT$vote_maps..l1_map..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17hf12880a67f06d477E",
+   "target": "0x3d224e0",
+   "basis": "different body: 812 bytes built, 399 in the node"
+  },
+  {
+   "symbol": "_ZN81_$LT$vote_maps..action..ValidatorL1VoteAction$u20$as$u20$core..cmp..PartialEq$GT$2eq17he8c2babb619d8ad0E",
+   "target": "0x2e46e50",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN81_$LT$vote_maps..action..ValidatorL1VoteAction$u20$as$u20$core..cmp..PartialEq$GT$2eq17he8c2babb619d8ad0E",
+   "target": "0x3d2e3e0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN82_$LT$vote_maps..action..OutcomeDeployOperation$u20$as$u20$core..cmp..PartialEq$GT$2eq17h6c82a23083c440ccE",
+   "target": "0x2e46010",
+   "basis": "different body: 1104 bytes built, 1241 in the node"
+  },
+  {
+   "symbol": "_ZN82_$LT$vote_maps..action..OutcomeDeployOperation$u20$as$u20$core..cmp..PartialEq$GT$2eq17h6c82a23083c440ccE",
+   "target": "0x3d2a730",
+   "basis": "different body: 1104 bytes built, 1093 in the node"
+  },
+  {
+   "symbol": "_ZN98_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h9d221e80e0b29f2fE",
+   "target": "0x246d0a0",
+   "basis": "different body: 933 bytes built, 1001 in the node"
+  },
+  {
+   "symbol": "_ZN98_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h9d221e80e0b29f2fE",
+   "target": "0x392c3b0",
+   "basis": "different body: 933 bytes built, 1001 in the node"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  },
+  {
+   "symbol": "bcmp",
+   "target": "bcmp",
+   "basis": "import"
+  }
+ ]
+}
