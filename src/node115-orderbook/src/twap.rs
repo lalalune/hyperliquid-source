@@ -94,13 +94,24 @@ impl TwapEngine {
     pub fn drain_due(&mut self, now: twap_adv::Moment) -> Vec<(UserAddress, u64)> {
         let mut due = Vec::new();
         while let Some(&std::cmp::Reverse(key)) = self.tracker.queue.peek() {
-            let live = self.tracker.users.get(&key.user)
-                .is_some_and(|orders| orders.contains_key(&key.order_id));
+            // A heap entry is live only if it names the order's current
+            // due moment. Cancelling leaves its entry in the heap, so a
+            // later TWAP reusing the same (user, id) would otherwise
+            // resurrect the stale entry and drain (then execute) before
+            // its own due time, and again at its real due time. A
+            // repeated start likewise queues a second entry for one
+            // order, which must drain once, not twice.
+            let live = self
+                .tracker
+                .users
+                .get(&key.user)
+                .and_then(|orders| orders.get(&key.order_id))
+                .is_some_and(|order| order.due.fields() == (key.days, key.seconds, key.nanos));
             if live && (key.days, key.seconds, key.nanos) > now.fields() {
                 break;
             }
             self.tracker.queue.pop();
-            if live {
+            if live && !due.contains(&(key.user, key.order_id)) {
                 due.push((key.user, key.order_id));
             }
         }
