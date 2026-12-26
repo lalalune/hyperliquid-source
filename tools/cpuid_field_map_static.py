@@ -768,15 +768,23 @@ def native_censuses(ins):
 def call_census(data):
     import struct
     text = next(s for s in sections(data) if s["name"] == ".text")
+    if text["type"] != 1:
+        raise ValueError(".text section is not SHT_PROGBITS")
     body = data[text["offset"]:text["offset"] + text["size"]]
     base = text["address"]
     sites = []
     index = body.find(b"\xe8")
     while index != -1:
+        if index + 5 > len(body):
+            break
         if base + index + 5 + struct.unpack_from("<i", body, index + 1)[0] == XCR0_LEAF[0]:
             sites.append(base + index)
         index = body.find(b"\xe8", index + 1)
     sec = next(s for s in sections(data) if s["name"] == ".rela.dyn")
+    if sec["type"] != 4:
+        raise ValueError(".rela.dyn section is not SHT_RELA")
+    if sec["size"] % 24:
+        raise ValueError("truncated .rela.dyn section")
     rela_hits = 0
     for a, i, v in struct.iter_unpack("<QQq", data[sec["offset"]:sec["offset"] + sec["size"]]):
         if v == XCR0_LEAF[0]:
