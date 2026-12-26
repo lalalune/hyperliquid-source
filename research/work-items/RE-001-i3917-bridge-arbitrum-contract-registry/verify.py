@@ -316,7 +316,19 @@ def compare(view, image, key, out, start, end, nrel):
     return rec
 
 
+EXPECTED_OFFLINE_SHA256 = '1a0aaece2f6cf772b3387fa926fe4548b0e97a2d1674dddc9da5da95c05229d0'
+
+def offline_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
