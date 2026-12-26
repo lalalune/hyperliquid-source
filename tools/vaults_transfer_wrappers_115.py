@@ -360,6 +360,52 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    # Key Locker: encodekey128/256 (F3 0F 38 FA/FB /r,
+    # r32,r32), loadiwkey (F3 0F 38 DC /r, mod=11) and
+    # aesenc/dec128/256kl (F3 0F 38 DC/ DD/DE/DF /r,
+    # memory handle; DC is shared with loadiwkey).
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0x38 and window[pos + 1] == 0xfa:
+        pos += 2
+        reg, rm = modrm()
+        if rm[0] != "r":
+            raise EvidenceError("encodekey128 memory operand at %#x" % va)
+        return finish("encodekey128", ("r", reg), rm, 4)
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0x38 and window[pos + 1] == 0xfb:
+        pos += 2
+        reg, rm = modrm()
+        if rm[0] != "r":
+            raise EvidenceError("encodekey256 memory operand at %#x" % va)
+        return finish("encodekey256", ("r", reg), rm, 4)
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0x38 and window[pos + 1] == 0xdc and window[pos + 2] >> 6 == 3:
+        pos += 2
+        reg, rm = modrm(vector=True)
+        if rm[0] != "x":
+            raise EvidenceError("loadiwkey memory operand at %#x" % va)
+        return finish("loadiwkey", ("x", reg), rm, 16)
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0x38 and window[pos + 1] == 0xdc and window[pos + 2] >> 6 != 3:
+        pos += 2
+        reg, rm = modrm(vector=True)
+        if rm[0] != "m":
+            raise EvidenceError("aesenc128kl register operand at %#x" % va)
+        return finish("aesenc128kl", ("x", reg), rm, 16)
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0x38 and window[pos + 1] == 0xdd:
+        pos += 2
+        reg, rm = modrm(vector=True)
+        if rm[0] != "m":
+            raise EvidenceError("aesdec128kl register operand at %#x" % va)
+        return finish("aesdec128kl", ("x", reg), rm, 16)
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0x38 and window[pos + 1] == 0xde:
+        pos += 2
+        reg, rm = modrm(vector=True)
+        if rm[0] != "m":
+            raise EvidenceError("aesenc256kl register operand at %#x" % va)
+        return finish("aesenc256kl", ("x", reg), rm, 16)
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0x38 and window[pos + 1] == 0xdf:
+        pos += 2
+        reg, rm = modrm(vector=True)
+        if rm[0] != "m":
+            raise EvidenceError("aesdec256kl register operand at %#x" % va)
+        return finish("aesdec256kl", ("x", reg), rm, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1417,6 +1463,13 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("encodekey128", "encodekey256", "loadiwkey", "aesenc128kl", "aesdec128kl", "aesenc256kl", "aesdec256kl"):
+            # Key Locker wraps keys under an internal wrapping
+            # key and uses implicit XMM0-6 handle state that
+            # this emulator does not have, so execution halts
+            # instead of silently pretending a key was wrapped
+            # or a block was transformed.
+            raise Halt("%s at %#x" % (op, row.va))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
