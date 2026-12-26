@@ -561,6 +561,26 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x00:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pshufb", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x01:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("phaddw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x02:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("phaddd", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x05:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("phsubw", ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x06:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("phsubd", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1489,6 +1509,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pshufb", "phaddw", "phaddd", "phsubw", "phsubd"):
+            # SSSE3 horizontal add/subtract and byte shuffle
+            # (66 0F 38 00 pshufb, 01 phaddw, 02 phaddd,
+            # 05 phsubw, 06 phsubd): the low half of a
+            # horizontal result combines adjacent lanes of the
+            # destination, the high half lanes of the source;
+            # pshufb selects destination bytes by the low
+            # nibble of each source byte, zeroing on a set
+            # high bit.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "pshufb":
+                self.xmm[row.a[1]] = sum(
+                    (0 if (right >> (8 * i)) & 0x80 else
+                     (left >> (8 * ((right >> (8 * i)) & 0x0F)))
+                     & 0xFF) << (8 * i) for i in range(16))
+            else:
+                size = 16 if op in ("phaddw", "phsubw") else 32
+                lanes = 128 // size
+                mask = (1 << size) - 1
+                sign = 1 if op in ("phaddw", "phaddd") else -1
+                def _s(value, i):
+                    lane = (value >> (size * i)) & mask
+                    return (lane - (1 << size)
+                            if lane >> (size - 1) else lane)
+                out = []
+                for value in (left, right):
+                    for i in range(0, lanes, 2):
+                        out.append((_s(value, i)
+                                    + sign * _s(value, i + 1)) & mask)
+                self.xmm[row.a[1]] = sum(
+                    v << (size * i) for i, v in enumerate(out))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
