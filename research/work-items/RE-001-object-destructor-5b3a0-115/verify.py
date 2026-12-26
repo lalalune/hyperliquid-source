@@ -43,6 +43,15 @@ EXPECTED_SITES = {
 }
 
 
+def callers_mismatch(tsv_text, expected_rows):
+    """First callers.tsv line not exactly as recorded (header included),
+    else None. Only the site substring used to be checked."""
+    lines = tsv_text.splitlines()
+    if lines != expected_rows:
+        return lines
+    return None
+
+
 def fail(msg):
     print(f"FAIL: {msg}")
     sys.exit(1)
@@ -124,10 +133,9 @@ def main():
             if f"{va:x}:" not in site_text or f"{target:x}" not in site_text:
                 fail(f"caller_sites.txt missing window for 0x{va:x}")
     tsv = (PACKET / "callers.tsv").read_text()
-    for sites in EXPECTED_SITES.values():
-        for va, _kind in sites:
-            if f"{va:#x}" not in tsv:
-                fail(f"callers.tsv missing site 0x{va:x}")
+    if callers_mismatch(tsv, ["site\tkind\tcaller_fde",
+            "0x5d8489f\tcall\t0x5d8479c..0x5d85475"]) is not None:
+        fail("callers.tsv rows do not match the recorded sites")
     # 6. census + relocations + stored qwords
     for target, expected in EXPECTED_SITES.items():
         cands = []
@@ -176,6 +184,11 @@ def main():
         fail("records.json digest mismatch")
     if records["consumers"]["direct_calls"] != 1:
         fail("records.json consumer count mismatch")
+    if [{k: s[k] for k in ("site", "kind", "caller_fde")}
+            for s in records["consumers"]["sites"]] != [{
+            "site": "0x5d8489f", "kind": "call",
+            "caller_fde": "0x5d8479c..0x5d85475"}]:
+        fail("records.json site list mismatch")
     if len(records["consumers"]["sites"]) != 1:
         fail("records.json site list mismatch")
     # 8. model spot checks + test functions
