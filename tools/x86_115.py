@@ -559,6 +559,12 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three in (0x14, 0x15) and opsize and not rep and not repne:
+                # SSE4.1 BLENDVPS/BLENDVPD (66 0F 38 14/15): sign bit of each
+                # lane of the implicit mask register XMM0 picks the source
+                reg, rm = modrm(True)
+                return finish("blendvps" if three == 0x14 else "blendvpd",
+                              ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1797,14 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("blendvps", "blendvpd"):
+            size = 4 if op == "blendvps" else 8
+            left, right, masks = self.xmm[row.a[1]], self.vector(row.b), self.xmm[0]
+            value = 0
+            for shift in range(0, 128, 8 * size):
+                pick = right if (masks >> (shift + 8 * size - 1)) & 1 else left
+                value |= ((pick >> shift) & MASK[size]) << shift
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
