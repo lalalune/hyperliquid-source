@@ -1,4 +1,16 @@
 """Bind aux to the pretty null writer."""
+
+EXPECTED_OFFLINE_EXACT = ['0x5084ac0 aux 0x5670ba0 0x92a5cb', 'registered 1 193 172 169']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
+_exact_packet_check()
 import csv
 import shutil
 import os
