@@ -1,5 +1,6 @@
 """Validated-frame tests for the REA stdio reader, over real pipes."""
 import io
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -85,6 +86,27 @@ class ValidatedFrameTests(unittest.TestCase):
             reader.join()
             child.stdout.close()
             child.stdin.close()
+
+    def test_non_utf8_frame_encodings_refused(self):
+        # The pipe carries UTF-8 JSON lines. json.loads(bytes) sniffs
+        # UTF-16/32 from the null pattern, so a UTF-16BE/32BE frame
+        # (whose terminator still ends in a lone 0x0a for readline)
+        # and a UTF-8 BOM frame were accepted as if they were the
+        # UTF-8 spelling. Refuse them like other invalid UTF-8.
+        frame = json.dumps({'jsonrpc': '2.0', 'id': 1, 'result': 42})
+        for raw in (frame.encode('utf-16-be') + b'\x00\n',
+                    frame.encode('utf-32-be') + b'\x00\x00\x00\n',
+                    frame.encode('utf-8-sig') + b'\n'):
+            with self.subTest(raw=raw[:8]):
+                with self.assertRaisesRegex(RuntimeError, 'invalid JSON frame'):
+                    receive(raw)
+
+    def test_deeply_nested_frame_is_a_runtime_error(self):
+        # Every malformed shape is the reader's RuntimeError; a frame
+        # nested past the parser recursion limit leaked RecursionError.
+        raw = b'{"id":1,"result":' + b'[' * 100000 + b']' * 100000 + b'}\n'
+        with self.assertRaisesRegex(RuntimeError, 'invalid JSON frame'):
+            receive(raw)
 
 
 if __name__ == '__main__':

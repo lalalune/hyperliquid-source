@@ -67,10 +67,18 @@ def _parse_frame(line):
     leaked UnicodeDecodeError/JSONDecodeError.
     """
     try:
-        value = json.loads(line, object_pairs_hook=_unique_object,
+        # Decode UTF-8 explicitly: json.loads(bytes) sniffs UTF-16/32
+        # from the null pattern (and strips a UTF-8 BOM), so a frame
+        # in one of those encodings -- UTF-16BE/32BE terminators still
+        # end in a lone 0x0a for readline -- was accepted on a pipe
+        # that carries UTF-8 JSON lines. A BOM is not JSON text either.
+        text = line.decode('utf-8')
+        value = json.loads(text, object_pairs_hook=_unique_object,
                            parse_constant=_reject_constant,
                            parse_float=_finite_float)
-    except (ValueError, UnicodeDecodeError) as error:
+    except (ValueError, UnicodeDecodeError, RecursionError) as error:
+        # RecursionError: a frame nested past the parser limit is a
+        # malformed frame, not a reader crash.
         raise RuntimeError(f'REA stdio server sent an invalid JSON frame: {error}') from error
     if not isinstance(value, dict):
         raise RuntimeError('REA stdio server sent a non-object JSON frame')
