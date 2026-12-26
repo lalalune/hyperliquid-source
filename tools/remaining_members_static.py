@@ -18,6 +18,52 @@ the artifact first, so a flipped byte fails the specific check that
 covers it; ``generate`` authenticates the artifact, then regenerates
 the packet records byte for byte.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import re
@@ -98,7 +144,7 @@ def _decode(data, secs, start, end):
     for line in out.splitlines():
         match = _LINE_RE.match(line)
         if match:
-            rows[int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
+            rows[strict_int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
                                              match.group(3).strip())
     return rows
 
@@ -145,27 +191,27 @@ def _scale_factor(text, current):
     if match:
         if match.group(2) != current:
             raise AssertionError(f'scale instruction {text!r} leaves the value chain')
-        return 1 << int(match.group(1), 16), current
+        return 1 << strict_int(match.group(1), 16), current
     match = re.match(r'imul\s+\$0x([0-9a-f]+),%(\w+)$', text)
     if match:
         if match.group(2) != current:
             raise AssertionError(f'scale instruction {text!r} leaves the value chain')
-        return int(match.group(1), 16), current
+        return strict_int(match.group(1), 16), current
     match = re.match(r'imul\s+\$0x([0-9a-f]+),%(\w+),%(\w+)$', text)
     if match:
         if match.group(2) != current:
             raise AssertionError(f'scale instruction {text!r} leaves the value chain')
-        return int(match.group(1), 16), match.group(3)
+        return strict_int(match.group(1), 16), match.group(3)
     match = re.match(r'lea\s+\(%(\w+),%\w+,(\d+)\),%(\w+)$', text)
     if match:
         if match.group(1) != current:
             raise AssertionError(f'scale instruction {text!r} leaves the value chain')
-        return int(match.group(2)) + 1, match.group(3)
+        return strict_int(match.group(2)) + 1, match.group(3)
     match = re.match(r'lea\s+0x0\(,%(\w+),(\d+)\),%(\w+)$', text)
     if match:
         if match.group(1) != current:
             raise AssertionError(f'scale instruction {text!r} leaves the value chain')
-        return int(match.group(2)), match.group(3)
+        return strict_int(match.group(2)), match.group(3)
     raise AssertionError(f'unhandled scale instruction {text!r}')
 
 
@@ -190,7 +236,7 @@ def _flag_jump(rows, flag, fde_end):
         if mnemonic.startswith('j'):
             parts = text.split()
             if len(parts) == 2 and parts[1].startswith('0x'):
-                return addr, mnemonic, int(parts[1], 16)
+                return addr, mnemonic, strict_int(parts[1], 16)
             break
         if mnemonic not in ('mov', 'lea', 'nop', 'data16'):
             break
@@ -250,7 +296,7 @@ def analyze(data):
             parts = text.split()
             if parts and (parts[0].startswith('j') or parts[0].startswith('loop')):
                 if len(parts) == 2 and re.fullmatch(r'0x[0-9a-f]+', parts[1]):
-                    if not start <= int(parts[1], 16) < end:
+                    if not start <= strict_int(parts[1], 16) < end:
                         raise AssertionError(
                             f'{slug} branch at {address:#x} leaves the body')
         layout = info['layout']
@@ -363,7 +409,7 @@ def analyze(data):
             for _a, (_r, text) in rows.items():
                 parts = text.split()
                 if len(parts) == 2 and parts[0] == 'call' and parts[1].startswith('0x'):
-                    if int(parts[1], 16) in FALLBACK_SET:
+                    if strict_int(parts[1], 16) in FALLBACK_SET:
                         raise AssertionError(
                             f'site {site:#x} caller uses a family fallback after all')
         if info['class'] == 'flag_only':
@@ -395,7 +441,7 @@ def analyze(data):
                 match = re.match(r'lea\s+\(%(\w+),%(\w+),(\d+)\),%(\w+)$', add_text)
                 if not match or match.group(2) != current:
                     raise AssertionError(f'site {site:#x} node add differs')
-                stride *= int(match.group(3))
+                stride *= strict_int(match.group(3))
                 if cons['node'] is None:
                     raise AssertionError(f'site {site:#x} lea add lacks a node load')
                 node_text = rows[cons['node']][1]
@@ -418,7 +464,7 @@ def analyze(data):
     # --- whole-FDE slot census ---
     for key, expected in SLOT_CENSUS.items():
         caller_hex, base_hex = key.split('|')
-        caller, base = int(caller_hex, 16), int(base_hex, 16)
+        caller, base = strict_int(caller_hex, 16), strict_int(base_hex, 16)
         rows = caller_rows[caller]
         actual = {field: _slot_reads(rows, base + FIELD_OFFSETS[field])
                   for field in FIELDS}
@@ -427,7 +473,7 @@ def analyze(data):
 
     # --- height attribution ---
     for key, reads in HEIGHT_READS.items():
-        caller = int(key.split('|')[0], 16)
+        caller = strict_int(key.split('|')[0], 16)
         rows = caller_rows[caller]
         if sorted(reads) != SLOT_CENSUS[key]['height']:
             raise AssertionError(f'height attribution does not cover unit {key}')
@@ -587,7 +633,7 @@ def _frames(data):
         if ' FDE ' not in line:
             continue
         match = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
-        if match and (int(match.group(1), 16), int(match.group(2), 16)) in retained:
+        if match and (strict_int(match.group(1), 16), strict_int(match.group(2), 16)) in retained:
             lines.append(line)
     if len(lines) != len(retained):
         raise AssertionError(f'frames cover {len(lines)} of {len(retained)} FDEs')
