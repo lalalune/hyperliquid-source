@@ -8,6 +8,52 @@ Pure Python models of the observed behaviour are then compared with the replay
 on generated inputs.  The target binary is never executed; every callee outside
 the four bodies is a documented stub (see HOOKS).
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -168,9 +214,9 @@ class Emu:
     def szp(self, r, size):
         m = (1 << (8 * size)) - 1
         r &= m
-        self.zf = int(r == 0)
+        self.zf = strict_int(r == 0)
         self.sf = (r >> (8 * size - 1)) & 1
-        self.pf = int(bin(r & 255).count('1') % 2 == 0)
+        self.pf = strict_int(bin(r & 255).count('1') % 2 == 0)
 
     def alu(self, op, a, b, size):
         m = (1 << (8 * size)) - 1
@@ -178,13 +224,13 @@ class Emu:
         if op in (0, 2):
             c = self.cf if op == 2 else 0
             r = a + b + c
-            self.cf = int(r > m)
-            self.of = int(bool(~(a ^ b) & (a ^ r) & sb))
+            self.cf = strict_int(r > m)
+            self.of = strict_int(bool(~(a ^ b) & (a ^ r) & sb))
         elif op in (5, 7, 3):
             c = self.cf if op == 3 else 0
             r = a - b - c
-            self.cf = int(a < b + c)
-            self.of = int(bool((a ^ b) & (a ^ r) & sb))
+            self.cf = strict_int(a < b + c)
+            self.of = strict_int(bool((a ^ b) & (a ^ r) & sb))
         else:
             r = {1: a | b, 4: a & b, 6: a ^ b}[op]
             self.cf = self.of = 0
@@ -400,7 +446,7 @@ class Emu:
         if 0x70 <= op <= 0x7f:
             rel = struct.unpack('<b', self.fetch(p, 1))[0]
             self.ip = p + 1
-            taken = int(bool(COND[op & 15](self)))
+            taken = strict_int(bool(COND[op & 15](self)))
             if self.cov is not None:
                 self.cov.setdefault(at, [0, 0])[taken] += 1
             if taken:
@@ -555,13 +601,13 @@ class Emu:
                 res = ~cur & m
             elif kind == 3:
                 res = (-cur) & m
-                self.cf = int(cur != 0)
+                self.cf = strict_int(cur != 0)
                 self.szp(res, size)
-                self.of = int(cur == 1 << (8 * size - 1))
+                self.of = strict_int(cur == 1 << (8 * size - 1))
             elif kind == 4 and size == 8:
                 prod = R[0] * cur
                 R[0], R[2] = prod & M64, prod >> 64
-                self.cf = self.of = int(R[2] != 0)
+                self.cf = self.of = strict_int(R[2] != 0)
                 return
             else:
                 raise Unsupported('f7 kind %d' % kind)
@@ -606,7 +652,7 @@ class Emu:
         if 0x80 <= op <= 0x8f:
             rel = struct.unpack('<i', self.fetch(p, 4))[0]
             self.ip = p + 4
-            taken = int(bool(COND[op & 15](self)))
+            taken = strict_int(bool(COND[op & 15](self)))
             if self.cov is not None:
                 self.cov.setdefault(at, [0, 0])[taken] += 1
             if taken:
@@ -616,7 +662,7 @@ class Emu:
             n, mod, reg, rm = self.modrm(p, rex, None)
             end = p + n
             self.ip = end
-            v = int(bool(COND[op & 15](self)))
+            v = strict_int(bool(COND[op & 15](self)))
             if rm[0] == 'r':
                 self.setr(rm[1], 1, rex, v)
             else:
@@ -758,7 +804,7 @@ def wrapper_cases(rng, count):
     fmts = [b'', b'bad address', b'y' * 300, b'\x00\xff']
     for i in range(count):
         t = rng.choice(texts) if i % 2 else bytes(rng.randrange(256) for _ in range(rng.randrange(0, 90)))
-        yield (t, rng.choice([0, 0, 24, 48]), rng.random() < 0.6, rng.choice(fmts), int(rng.random() < 0.1))
+        yield (t, rng.choice([0, 0, 24, 48]), rng.random() < 0.6, rng.choice(fmts), strict_int(rng.random() < 0.1))
 
 
 def compare_wrapper(img, name, count, seed, patches=None, stop_on_diff=False, model=None):
@@ -772,7 +818,7 @@ def compare_wrapper(img, name, count, seed, patches=None, stop_on_diff=False, mo
         except (Unsupported, ValueError, struct.error):
             ok = want is None
         total += 1
-        bad += int(not ok)
+        bad += strict_int(not ok)
         if bad and stop_on_diff:
             break
     return total, bad
@@ -819,7 +865,7 @@ def parse_ipv4(s):
             return False
         if len(q) > 1 and q[0] == 48:
             return False
-        if int(q) > 255:
+        if strict_int(q) > 255:
             return False
     return True
 
@@ -981,7 +1027,7 @@ def wrong_models():
 
     def u64_max_minus_one(s):
         t = s[1:] if s[:1] == b'+' else s
-        return ('err', 'big') if t.isdigit() and int(t) == M64 else model_u64(s)
+        return ('err', 'big') if t.isdigit() and strict_int(t) == M64 else model_u64(s)
 
     def u64_no_plus(s):
         return model_u64(s) if s[:1] != b'+' else ('err', 'digit')
@@ -989,7 +1035,7 @@ def wrong_models():
     def u64_signed(s):
         r = model_u64(s)
         t = s[1:] if s[:1] == b'+' else s
-        return ('err', 'big') if r == ('ok',) and t.isdigit() and int(t) > 2 ** 63 - 1 else r
+        return ('err', 'big') if r == ('ok',) and t.isdigit() and strict_int(t) > 2 ** 63 - 1 else r
 
     def u64_empty_digit(s):
         return ('err', 'digit') if not s else model_u64(s)
@@ -1021,7 +1067,7 @@ def wrong_models():
 
     def ip_leading_zero(s):
         parts = s.split(b'.')
-        if len(s) <= 15 and len(parts) == 4 and all(p.isdigit() and len(p) <= 3 and int(p) <= 255 for p in parts):
+        if len(s) <= 15 and len(parts) == 4 and all(p.isdigit() and len(p) <= 3 and strict_int(p) <= 255 for p in parts):
             return ('ok',)
         return ('err', 'ip')
 
@@ -1208,14 +1254,14 @@ def main():
         sub = random.Random(DEFAULT_SEED + 1)
         t, b, _ = compare(img, name, wrong, GENS[name](sub, 900), stop_on_diff=True)
         neg += 1
-        det += int(b > 0)
-        rows.append('wrong-model\t%s\t%s\t%d' % (label, name, int(b > 0)))
+        det += strict_int(b > 0)
+        rows.append('wrong-model\t%s\t%s\t%d' % (label, name, strict_int(b > 0)))
     for label, name, patch in byte_mutations(img):
         sub = random.Random(DEFAULT_SEED + 2)
         t, b, _ = compare(img, name, model_dispatch(name), GENS[name](sub, 900), patch, stop_on_diff=True)
         neg += 1
-        det += int(b > 0)
-        rows.append('byte-damage\t%s\t%s\t%d' % (label, name, int(b > 0)))
+        det += strict_int(b > 0)
+        rows.append('byte-damage\t%s\t%s\t%d' % (label, name, strict_int(b > 0)))
     for name in ('addr_val', 'addr_sig'):
         t, b = compare_wrapper(img, name, 1500, DEFAULT_SEED + 3)
         cases += t
@@ -1224,13 +1270,13 @@ def main():
     for name, label, wrong in wrapper_wrong_models():
         t, b = compare_wrapper(img, name, 400, DEFAULT_SEED + 4, stop_on_diff=True, model=wrong)
         neg += 1
-        det += int(b > 0)
-        rows.append('wrong-model\t%s\t%s\t%d' % (label, name, int(b > 0)))
+        det += strict_int(b > 0)
+        rows.append('wrong-model\t%s\t%s\t%d' % (label, name, strict_int(b > 0)))
     for label, name, patch in wrapper_mutations():
         t, b = compare_wrapper(img, name, 400, DEFAULT_SEED + 5, patch, stop_on_diff=True)
         neg += 1
-        det += int(b > 0)
-        rows.append('byte-damage\t%s\t%s\t%d' % (label, name, int(b > 0)))
+        det += strict_int(b > 0)
+        rows.append('byte-damage\t%s\t%s\t%d' % (label, name, strict_int(b > 0)))
     for label, fn in damage_cases(img):
         neg += 1
         try:
