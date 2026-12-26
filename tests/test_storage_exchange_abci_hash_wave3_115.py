@@ -11,7 +11,7 @@ PACKET_DIR = REPO_ROOT / "research" / "work-items" / "RE-009-i3910-storage-excha
 class TestStorageExchangeAbciHashWave3(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         manifest = (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
-        self.assertGreaterEqual(len(manifest), 8)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()}, {'README.md', 'app.rs', 'base_crate.rs', 'bodies.bin', 'exchange_abci_hash.rs', 'jem_shim.rs', 'offline.log', 'rebuild.py', 'records.json'})
         for line in manifest:
             digest, name = line.split("  ", 1)
             actual = hashlib.sha256((PACKET_DIR / name).read_bytes()).hexdigest()
