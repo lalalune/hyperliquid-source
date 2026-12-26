@@ -54,6 +54,8 @@ def calls(function, callee):
 
 def main():
     rows = list(csv.DictReader((HERE / "table.tsv").open(), delimiter="\t"))
+    need(len(rows) == 54, ("row count", len(rows)))
+    need(len({r["address"] for r in rows}) == len(rows), "duplicate address row")
     travelling = (ROOT / "research/work-items/RE-001-node115-ownership-rules/travelling-lines.tsv").read_text()
     sites = refused = 0
     for row in rows:
