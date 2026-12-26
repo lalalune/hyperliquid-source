@@ -801,6 +801,13 @@ class Machine:
     def condition(self, code):
         if code in (10, 11) and self.pf is None:
             raise Halt("parity flag read after an instruction that leaves PF undefined")
+        needed = {0: ("of",), 1: ("cf",), 2: ("zf",), 3: ("cf", "zf"),
+                  4: ("sf",), 5: ("pf",), 6: ("sf", "of"),
+                  7: ("zf", "sf", "of")}[code >> 1]
+        for flag in needed:
+            if getattr(self, flag) is None:
+                raise Halt("%s flag read after an instruction that leaves %s undefined"
+                           % (flag.upper(), flag.upper()))
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -1081,6 +1088,15 @@ class Machine:
         elif op in ("shl", "shr", "sar", "rol", "ror", "rcl", "rcr"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
+            if count:
+                # Rotates define only CF (and OF for a 1-bit count);
+                # SF/ZF/PF are undefined. Shifts define CF/SF/ZF/PF
+                # but OF only for a 1-bit count. Poison the undefined
+                # flags so condition()/pushf refuse stale values.
+                if op in ("rol", "ror", "rcl", "rcr"):
+                    self.sf = self.zf = self.pf = None
+                if count != 1:
+                    self.of = None
             if count == 0:
                 self.put(row.a, width, value)  # flags stay; a 32-bit register's upper half clears
                 return row.next
@@ -1120,6 +1136,8 @@ class Machine:
             if count:
                 bits = 8 * width
                 self.set_logic(result, width)
+                if count != 1:
+                    self.of = None  # set_logic cleared it; OF is undefined here
                 if op == "shl":
                     self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
                 elif count <= bits:
@@ -1207,6 +1225,8 @@ class Machine:
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
+            if None in (self.cf, self.pf, self.zf, self.sf, self.of):
+                raise Halt("pushf after an instruction that leaves a status flag undefined at %#x" % row.va)
             value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
                      | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
                      | int(self.of) << 11)
