@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **76/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17411 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17414 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -59,7 +59,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 134,271/135,313 | 99.22993% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,309/17,411 | 99.41% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,312/17,414 | 99.41% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -129190,7 +129190,7 @@ Of 135,313 node #115 unwind-index entries, 134,271 start at the address of a com
 | [serde_core Serializer::collect_seq (default body) into serde's buffered Content over L1Map<ReferenceOracleScalar, UnvalidatedReferenceOracleConfigChange>, the `s` map of VoteGlobalAction TT; keys written as the unit variants usdtUsdcPx / nativePx (0x5028680)](../research/work-items/RE-010-i3912-tt-scalar-map-writers-115/records.json) | `0x5028680..0x5028c23` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 1,325/1,443 (91.82%) |
 | [Exchange global vote: clear a passed round of a special action, second copy (0x53d6b30)](../research/work-items/RE-010-node115-exchange-vote-clear-53d6b30/census.json) | `0x53d6b30..0x53d6c4c` | Independent Rust 1.95.0 harness | 228/284 (80.28%) |
 | [serde_json Value::serialize into a Vec<u8> JSON serializer (0x159ce70)](../research/work-items/RE-002-i11389-vendor-wave9/records.json) | `0x159ce70..0x159d51e` | published-crate rebuild (serde_json 1.0.154 with preserve_order, rustc 1.95.0 ThinLTO, codegen-units 6 for the harness crate) | 1,594/1,710 (93.22%) |
-| [serde_json Value::serialize into a Vec<u8> JSON serializer (0x173edc0)](../research/work-items/RE-002-i11389-vendor-wave9/records.json) | `0x173edc0..0x173f53f` | rustc 1.95.0 ThinLTO vendored crate section | 1,805/1,919 (94.06%) |
+| [serde_json 1.0.154 Value::serialize<&mut Serializer<&mut Vec<u8>>> CGU variant 2 (0x173edc0, 1,919 B)](../research/work-items/RE-002-i11389-vendor-wave9/records.json) | `0x173edc0..0x173f53f` | rustc 1.95.0 ThinLTO vendored crate section | 1,805/1,919 (94.06%) |
 | [Prune vote rounds below the cutoff and return removed rounds (0x28ad910)](../research/work-items/RE-001-i3914-round-prune-115/records.json) | `0x28ad910..0x28ae256` | Rust 1.95.0 round prune on 96-byte rows, 35 measured relocation placements | 2,374/2,374 (100.00%) |
 | [Digest vote insertion (0x28aeac0)](../research/work-items/RE-001-i3914-digest-vote-pair-115/traversal.json) | `0x28aeac0..0x28b02a9` | Rust 1.95.0 generic vote tracker, 48 measured #115 relocation placements, exact after placement | 6,121/6,121 (100.00%) |
 | [Digest vote insertion (0x28b2f10)](../research/work-items/RE-001-i3914-digest-vote-pair-115/traversal.json) | `0x28b2f10..0x28b46f9` | Rust 1.95.0 generic vote tracker, 48 measured #115 relocation placements, exact after placement | 6,121/6,121 (100.00%) |
