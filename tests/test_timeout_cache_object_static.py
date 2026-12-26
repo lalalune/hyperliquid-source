@@ -142,6 +142,7 @@ class TimeoutCacheObjectPacketTests(unittest.TestCase):
     def test_manifest(self):
         import hashlib
         manifest = (PACKET / 'MANIFEST.sha256').read_text()
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in manifest.splitlines() if line.strip()}, {'README.md', 'convert.objdump.txt', 'draincb.objdump.txt', 'drop_err.objdump.txt', 'frames.txt', 'getobj.objdump.txt', 'lookup.objdump.txt', 'notify.objdump.txt', 'once_entry.objdump.txt', 'once_globals.objdump.txt', 'pair_ctor.objdump.txt', 'records.json', 'refresh.objdump.txt', 'release_weak.objdump.txt', 'runclosure.objdump.txt'})
         listed = {}
         for line in manifest.splitlines():
             digest, name = line.split('  ', 1)
