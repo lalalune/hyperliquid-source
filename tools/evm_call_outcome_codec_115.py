@@ -316,6 +316,14 @@ def decode(image, va):
     elif two and op in (0x0f74, 0x0fdb) and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='pcmpeqb' if op == 0x0f74 else 'pand', reg=reg, rm=rm, size=16)
+    elif two and op in (0x0f64, 0x0f65, 0x0f66) and opsize16:
+        # PCMPGTB/W/D xmm, xmm/m128 (66 0F 64/65/66): signed lane
+        # compare, the greater-than siblings of PCMPEQB above.  The
+        # unprefixed MMX forms stay unsupported and F3 forms are
+        # already refused by the rep check above.
+        reg, rm, _ = modrm()
+        kw.update(op={0x0f64: 'pcmpgtb', 0x0f65: 'pcmpgtw',
+                      0x0f66: 'pcmpgtd'}[op], reg=reg, rm=rm, size=16)
     elif two and op == 0x0fe4:
         # PMULHUW xmm, xmm/m128 (66 0F E4): unsigned 16-bit lanes,
         # high half of each product.  The unprefixed MMX form and the
@@ -538,6 +546,18 @@ class Machine:
                 for k in range(16):
                     if (a >> (8 * k)) & 0xff == (b >> (8 * k)) & 0xff:
                         r |= 0xff << (8 * k)
+                self.xmm[ins.reg] = r
+            elif op in ('pcmpgtb', 'pcmpgtw', 'pcmpgtd'):
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('%s misaligned m128 source at 0x%x' % (op, pc))
+                bits = {'pcmpgtb': 8, 'pcmpgtw': 16, 'pcmpgtd': 32}[op]
+                a, b = self.xmm[ins.reg], self.xget(ins.rm)
+                r = 0
+                for k in range(128 // bits):
+                    lane_a = sx((a >> (bits * k)) & ((1 << bits) - 1), bits)
+                    lane_b = sx((b >> (bits * k)) & ((1 << bits) - 1), bits)
+                    if lane_a > lane_b:
+                        r |= ((1 << bits) - 1) << (bits * k)
                 self.xmm[ins.reg] = r
             elif op == 'pand':
                 self.xmm[ins.reg] &= self.xget(ins.rm)
