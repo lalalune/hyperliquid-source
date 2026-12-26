@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Bind node #115 EVM JSON byte serialization to its exact hex/JSON helpers."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -148,7 +155,7 @@ def extract(data, *, expected_digest=TARGET_SHA256):
                 f'FDE mismatch at {start:#x}: observed {fdes.get(start)!r}, expected {end:#x}')
     instructions = {}
     for va, expected in TEXT_WITNESSES.items():
-        raw = read_at(data, text, va, len(bytes.fromhex(expected)))
+        raw = read_at(data, text, va, len(strict_fromhex(expected)))
         require(raw.hex() == expected, f'instruction witness mismatch at {va:#x}: {raw.hex()}')
         instructions[hex(va)] = raw.hex()
     literals = {}
