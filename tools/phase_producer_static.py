@@ -75,6 +75,13 @@ Answers, all static and re-derived by analyze() below:
 This is not a call graph, a type recovery or a field naming.
 Captured code is never executed.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import bisect
 import hashlib
 import json
@@ -868,7 +875,7 @@ def check_pins(data):
         _, body = read(int(OWNERS[role][0], 16), data,
                        int(OWNERS[role][1], 16) - int(OWNERS[role][0], 16))
         for rel, expected, _ in rows:
-            got = body[rel:rel + len(bytes.fromhex(expected))]
+            got = body[rel:rel + len(strict_fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at +{rel:#x}')
         if role in EXPORTED:
