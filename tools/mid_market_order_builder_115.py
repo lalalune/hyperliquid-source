@@ -423,10 +423,14 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x70 and (opsize or repne or rep):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+            # PSHUFLW (F2) shuffles the low words, PSHUFHW (F3) the
+            # high words, PSHUFD (66) the dwords; bare is MMX PSHUFW.
+            return finish("pshuflw" if repne else
+                          "pshufhw" if rep and not opsize else "pshufd",
+                          ("x", reg), rm, 16, target=value)
         if two == 0xC6 and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -921,6 +925,11 @@ class Machine:
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
             low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
             self.xmm[row.a[1]] = source >> 64 << 64 | low
+        elif op == "pshufhw":
+            source = self.vector(row.b)
+            words = [(source >> (64 + 16 * index)) & 0xFFFF for index in range(4)]
+            high = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = source & MASK[8] | high << 64
         elif op == "pshufd":
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
