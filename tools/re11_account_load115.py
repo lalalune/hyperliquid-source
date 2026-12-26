@@ -1222,7 +1222,7 @@ def generate(out, per_variant=6000, probe=800):
     consts, decoded, calls = static_evidence(image)
     machines = new_machines(image)
     classes, steps_total, n, bad = {}, 0, 0, 0
-    with open(out / "cases.tsv", "w") as fh:
+    with open(out / "cases.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("variant\tcase\tkind\tinput\tclass\tcallee_events\tresult\tsteps\tmatch\n")
         every = (c for src in (all_cases(image, per_variant), prep_cases(image)) for c in src)
         for c, want, got, ok in run_stream(image, machines=machines, cases=every):
@@ -1234,7 +1234,7 @@ def generate(out, per_variant=6000, probe=800):
             classes[tagname] = classes.get(tagname, 0) + 1
             fh.write(case_line(c, want, got, ok) + "\n")
     seen = {key: machines[key].seen for key in (False, True, "prep")}
-    (out / "outcome-classes.tsv").write_text("class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    (out / "outcome-classes.tsv").write_text("class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     lines = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
     for start, rows in sorted(decoded.items()):
@@ -1248,23 +1248,23 @@ def generate(out, per_variant=6000, probe=800):
             total += 1
             lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
         covered[f"{start:#x}"] = [hit, total]
-    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (out / "callee-sites.tsv").write_text(
-        "function\tsite\tkind\ttarget\tcontract\n" + "".join(f"{s:#x}\t{v:#x}\t{k}\t{t}\t{nm}\n" for s, v, k, t, nm in calls))
+        "function\tsite\tkind\ttarget\tcontract\n" + "".join(f"{s:#x}\t{v:#x}\t{k}\t{t}\t{nm}\n" for s, v, k, t, nm in calls), encoding="utf-8", newline="\n")
     ctl, unexecuted = controls(image, decoded, seen, probe)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join(f"{a}\t{b}\t{d}\n" for a, b, d, _ in ctl))
+        "kind\tcontrol\tdetected\n" + "".join(f"{a}\t{b}\t{d}\n" for a, b, d, _ in ctl), encoding="utf-8", newline="\n")
     (out / "unexecuted-mutants.tsv").write_text(
-        "function\tsite\tkind\n" + "".join(f"{s:#x}\t{v:#x}\t{k}\n" for s, v, k in unexecuted))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "function\tsite\tkind\n" + "".join(f"{s:#x}\t{v:#x}\t{k}\n" for s, v, k in unexecuted), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     detected = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": n, "mismatches": bad, "machine_steps": steps_total,
                "covered_instructions": covered, "outcome_classes": classes,
                "negative_controls": {"total": len(ctl), "detected": detected},
                "unexecuted_mutant_sites": len(unexecuted)}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps(
-        {"cases": n, "negative_controls": len(ctl), "negative_detected": detected, "mismatches": bad}, sort_keys=True) + "\n")
+        {"cases": n, "negative_controls": len(ctl), "negative_detected": detected, "mismatches": bad}, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
