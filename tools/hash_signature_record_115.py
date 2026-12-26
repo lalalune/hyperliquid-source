@@ -731,7 +731,7 @@ def generate(out_dir):
     files["calls.tsv"] = "\n".join(call_lines) + "\n"
     files["summary.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
     for name, text in files.items():
-        (out_dir / name).write_text(text)
+        (out_dir / name).write_text(text, encoding="utf-8", newline="\n")
     return summary
 
 
