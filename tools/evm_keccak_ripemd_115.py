@@ -585,6 +585,17 @@ def decode(read, va):
             if opsize:
                 return finish("sqrtpd", ("x", reg), rm, 16)
             return finish("sqrtps", ("x", reg), rm, 16)
+        if two in (0x52, 0x53) and not opsize and not repne:
+            # RSQRTPS/RCPPS (0F 52/53) and RSQRTSS/RCPSS (F3 0F
+            # 52/53): the reciprocal siblings of SQRTPS/SQRTSS.
+            # The 66 and F2 forms are not assigned and stay
+            # undecodable.
+            reg, rm = modrm(True)
+            if rep:
+                return finish("rsqrtss" if two == 0x52 else "rcpss",
+                              ("x", reg), rm, 4)
+            return finish("rsqrtps" if two == 0x52 else "rcpps",
+                          ("x", reg), rm, 16)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             if immediate(1) != 0:
@@ -1619,6 +1630,42 @@ class Machine:
             else:
                 src = self.vector(row.b)
                 self.xmm[row.a[1]] = sum(sqrt_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane) for lane in range(4))
+        elif op in ("rsqrtps", "rcpps", "rsqrtss", "rcpss"):
+            # Approximate reciprocals: scalar forms change only
+            # the low lane and preserve the rest of the
+            # destination; packed forms work lane by lane. The
+            # exact reciprocal rounded to single precision is
+            # well inside the architectural maximum relative
+            # error of 1.5 * 2**-12. Zero and infinity swap with
+            # their sign kept, a negative rsqrt operand gives
+            # the indefinite QNaN, and a signalling NaN is
+            # quieted, per Intel SDM.
+            def recip_lane(bits):
+                value = struct.unpack("<f", struct.pack(
+                    "<I", bits & MASK[4]))[0]
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return bits | (1 << 22)
+                if op.startswith("rsqrt"):
+                    if value < 0:
+                        return 0xFFC00000
+                    if value == 0:
+                        return (bits & (1 << 31)) | 0x7F800000
+                    result = 1.0 / math.sqrt(value)
+                else:
+                    if value == 0:
+                        return (bits & (1 << 31)) | 0x7F800000
+                    result = 1.0 / value
+                try:
+                    return struct.unpack(
+                        "<I", struct.pack("<f", result))[0]
+                except OverflowError:
+                    return (bits & (1 << 31)) | 0x7F800000
+            if op.endswith("ss"):
+                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | recip_lane(src)
+            else:
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(recip_lane((src >> (32 * lane)) & MASK[4]) << (32 * lane) for lane in range(4))
         elif op == "cmpeqsd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             self.set_low(row.a[1], MASK[8] if left == right else 0)
