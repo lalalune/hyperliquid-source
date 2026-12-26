@@ -440,7 +440,7 @@ def decode(read, va):
             return finish("sqrtps", ("x", reg), rm, 16)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
-            value = immediate(1) & 0xFF
+            value = immediate(1) & 7  # only imm8[2:0] is the predicate
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
@@ -1259,7 +1259,10 @@ class Machine:
                 result = left if left < right else right
             else:
                 result = left if left > right else right
-            self.set_low(row.a[1], to_bits(result))
+            bits = to_bits(result)
+            if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                bits |= 1 << 51  # an SNaN second operand returns as a QNaN
+            self.set_low(row.a[1], bits)
         elif op in ("sqrtsd", "sqrtss", "sqrtpd", "sqrtps"):
             # Square roots: scalar forms change only the low lane and
             # preserve the rest of the destination; packed forms work
@@ -1305,9 +1308,12 @@ class Machine:
             if nan_bits is not None and op not in ("minss", "maxss"):
                 result_bits = nan_bits
             elif op in ("minss", "maxss"):
-                # The second operand is returned unchanged unless the first one wins, also for a NaN or two zeros.
+                # The second operand wins unless the first one does, also for a NaN or two zeros;
+                # an SNaN second operand is returned quieted to a QNaN.
                 left, right = f32(left_bits), f32(src)
                 result_bits = left_bits if (left < right if op == "minss" else left > right) else src
+                if (result_bits >> 23) & 0xFF == 0xFF and result_bits & ((1 << 23) - 1):
+                    result_bits |= 1 << 22
             else:
                 left, right = f32(left_bits), f32(src)
                 if op == "addss":
