@@ -16,6 +16,52 @@ counters, checked Arc increments, replacing the account's code pointer).  No ext
 run and the binary is never executed.  Negative controls show that wrong models and corrupted
 code bytes are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -253,7 +299,7 @@ def model_map(kind, keylen, stride, val, hdr, tbl, key, g, nb, mut=frozenset()):
     if kind == "get":
         return (0 if idx is None else ctrl_at - idx * stride - stride + val), hdr, out, ev
     if kind == "contains":
-        return int(idx is not None), hdr, out, ev
+        return strict_int(idx is not None), hdr, out, ev
     if idx is not None:
         put(out, 0, 8, 0)
         put(out, 8, 8, ctrl_at - idx * stride)
@@ -870,7 +916,7 @@ def generate(out_dir):
             steps += res.get("steps", 0)
             h = hash_key(c["key"], c["seed"], c["g"])
             cases.append((f"{addr:#x}", n, c["kind"], c["nb"], c["items"], c["growth"], f"{h:016x}", oc,
-                          ";".join(f"{e[0]}" for e in res.get("ev", [])) or "-", res.get("steps", 0), int(ok)))
+                          ";".join(f"{e[0]}" for e in res.get("ev", [])) or "-", res.get("steps", 0), strict_int(ok)))
         n_cases += total
         for mu in muts:
             if mu in caught:
@@ -896,7 +942,7 @@ def generate(out_dir):
         classes[("install", 32, 40, oc)] = classes.get(("install", 32, 40, oc), 0) + 1
         steps += res.get("steps", 0)
         cases.append((f"{INSTALL:#x}", n, c["kind"], c["nb"], c["items"], c["growth"], c["key"][:8].hex(), oc,
-                      ";".join(e[0] for e in res.get("ev", [])) or "-", res.get("steps", 0), int(ok)))
+                      ";".join(e[0] for e in res.get("ev", [])) or "-", res.get("steps", 0), strict_int(ok)))
     n_cases += CASES_INSTALL
     for mu in INSTALL_MUT:
         if mu in caught:
@@ -956,7 +1002,7 @@ def generate(out_dir):
     dec = [("function", "address", "bytes", "executed")]
     for a in sorted(sweeps):
         for va, f in sweeps[a]:
-            dec.append((f"{a:#x}", f"{va:#x}", f["bytes"].hex(), int(va in executed.get(a, set()))))
+            dec.append((f"{a:#x}", f"{va:#x}", f["bytes"].hex(), strict_int(va in executed.get(a, set()))))
     (out / "decoded-instructions.tsv").write_text(tsv(dec))
 
     fr = [("address", "end", "bytes", "kind", "key_len", "stride", "value_offset", "reserve_slot", "reserve_target", "instructions",
