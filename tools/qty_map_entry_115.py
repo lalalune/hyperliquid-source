@@ -374,6 +374,66 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0xDC, 0xDD, 0xDE, 0xDF):
+        # VAES AES round, EVEX.128 unmasked (EVEX.128.66.0F38:
+        # DC vaesenc, DD vaesenclast, DE vaesdec, DF
+        # vaesdeclast): dest in ModRM reg (EVEX.R/R'), state
+        # source in EVEX.vvvv/V' (cc), round key in r/m.
+        # Only aaa=0, z=0, b=0, L'L=00 (P2 exactly 0x08) is
+        # accepted; writemask/zeroing/broadcast, 256/512-bit
+        # lengths and registers above xmm15 raise
+        # EvidenceError (no k registers modelled).  EVEX.W
+        # is ignored by the encoding.  Disp8 scaled by 16.
+        op = {0xDC: "vaesenc", 0xDD: "vaesenclast",
+              0xDE: "vaesdec", 0xDF: "vaesdeclast"}[window[pos + 3]]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vaes register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vaes register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", dest), operand, 16, cc=src)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1525,6 +1585,99 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vaesenc", "vaesenclast", "vaesdec", "vaesdeclast"):
+            # VAES AES round, EVEX.128 unmasked (EVEX.128.66.
+            # 0F38 DC-DF): state is the vvvv source (row.cc),
+            # round key is r/m (row.b), dest row.a.  vaesenc:
+            # SubBytes+ShiftRows+MixColumns, vaesenclast:
+            # SubBytes+ShiftRows, vaesdec: InvShiftRows+
+            # InvSubBytes+InvMixColumns, vaesdeclast:
+            # InvShiftRows+InvSubBytes; all XOR the round key
+            # last.  S-box derived from the GF(2^8) inverse
+            # plus the AES affine transform.  Native-verified
+            # against EVEX execution and the legacy AES-NI
+            # intrinsics (state 03 14 25.. key 07 26 45..:
+            # vaesenc ad58f8c2.., vaesenclast 7c4ed429..,
+            # vaesdec 2b911b4d.., vaesdeclast d28459e3..).
+            def _gf_mul(_a, _b):
+                _r = 0
+                while _b:
+                    if _b & 1:
+                        _r ^= _a
+                    _a = (((_a << 1) ^ 0x1B) & 0xFF
+                          if _a & 0x80 else _a << 1)
+                    _b >>= 1
+                return _r
+            _sbox = []
+            for _x in range(256):
+                _inv = 0
+                if _x:
+                    _inv, _base, _exp = 1, _x, 254
+                    while _exp:
+                        if _exp & 1:
+                            _inv = _gf_mul(_inv, _base)
+                        _base = _gf_mul(_base, _base)
+                        _exp >>= 1
+                _s = _inv
+                for _i in range(1, 5):
+                    _s ^= ((_inv << _i) | (_inv >> (8 - _i))) & 0xFF
+                _sbox.append((_s ^ 0x63) & 0xFF)
+            _state = list((self.xmm[row.cc] & ((1 << 128) - 1))
+                          .to_bytes(16, "little"))
+            _key = (self.vector(row.b) & ((1 << 128) - 1))                 .to_bytes(16, "little")
+            if op in ("vaesenc", "vaesenclast"):
+                _state = [_sbox[_b] for _b in _state]
+                _state = [_state[_r + 4 * ((_c + _r) & 3)]
+                          for _c in range(4) for _r in range(4)]
+                if op == "vaesenc":
+                    _out = [0] * 16
+                    for _c in range(4):
+                        _a = _state[4 * _c:4 * _c + 4]
+                        _out[4 * _c] = (_gf_mul(_a[0], 2)
+                                        ^ _gf_mul(_a[1], 3)
+                                        ^ _a[2] ^ _a[3])
+                        _out[4 * _c + 1] = (_a[0]
+                                            ^ _gf_mul(_a[1], 2)
+                                            ^ _gf_mul(_a[2], 3)
+                                            ^ _a[3])
+                        _out[4 * _c + 2] = (_a[0] ^ _a[1]
+                                            ^ _gf_mul(_a[2], 2)
+                                            ^ _gf_mul(_a[3], 3))
+                        _out[4 * _c + 3] = (_gf_mul(_a[0], 3)
+                                            ^ _a[1] ^ _a[2]
+                                            ^ _gf_mul(_a[3], 2))
+                    _state = _out
+            else:
+                _inv_sbox = [0] * 256
+                for _i, _v in enumerate(_sbox):
+                    _inv_sbox[_v] = _i
+                _state = [_state[_r + 4 * ((_c - _r) & 3)]
+                          for _c in range(4) for _r in range(4)]
+                _state = [_inv_sbox[_b] for _b in _state]
+                if op == "vaesdec":
+                    _out = [0] * 16
+                    for _c in range(4):
+                        _a = _state[4 * _c:4 * _c + 4]
+                        _out[4 * _c] = (_gf_mul(_a[0], 14)
+                                        ^ _gf_mul(_a[1], 11)
+                                        ^ _gf_mul(_a[2], 13)
+                                        ^ _gf_mul(_a[3], 9))
+                        _out[4 * _c + 1] = (_gf_mul(_a[0], 9)
+                                            ^ _gf_mul(_a[1], 14)
+                                            ^ _gf_mul(_a[2], 11)
+                                            ^ _gf_mul(_a[3], 13))
+                        _out[4 * _c + 2] = (_gf_mul(_a[0], 13)
+                                            ^ _gf_mul(_a[1], 9)
+                                            ^ _gf_mul(_a[2], 14)
+                                            ^ _gf_mul(_a[3], 11))
+                        _out[4 * _c + 3] = (_gf_mul(_a[0], 11)
+                                            ^ _gf_mul(_a[1], 13)
+                                            ^ _gf_mul(_a[2], 9)
+                                            ^ _gf_mul(_a[3], 14))
+                    _state = _out
+            self.xmm[row.a[1]] = int.from_bytes(
+                bytes(_x ^ _y for _x, _y in zip(_state, _key)),
+                "little")
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
