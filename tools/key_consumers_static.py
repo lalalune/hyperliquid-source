@@ -39,6 +39,52 @@ are hash- and pin-pinned only; the lookup callee (1,541 B)
 and its helper (247 B) are exported in full.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import re
@@ -579,7 +625,7 @@ def owners(data):
     extents = {(f['start'], f['end']): f for f in fdes}
     records = {}
     for role, (start, end, digest) in OWNERS.items():
-        start, end = int(start, 16), int(end, 16)
+        start, end = strict_int(start, 16), strict_int(end, 16)
         check((start, end) in extents, f'missing FDE {role}')
         offset, body = read(start, data, end - start)
         check(sha(body) == digest, f'body hash mismatch {role}')
@@ -587,7 +633,7 @@ def owners(data):
             fva = extents[(start, end)][kind]
             size = struct.unpack('<I', read(fva, data, 4)[1])[0] + 4
             want = FRAMES[role][kind]
-            check(int(want['va'], 16) == fva and
+            check(strict_int(want['va'], 16) == fva and
                   read(fva, data, size)[1].hex() == want['bytes_hex'],
                   f'frame mismatch {role} {kind}')
         records[role] = {
@@ -611,14 +657,14 @@ def frame_lines(data):
         Path(name).unlink()
     wanted = []
     for start, end, _ in OWNERS.values():
-        needle = (f'pc={int(start, 16):016x}..{int(end, 16):016x}')
+        needle = (f'pc={strict_int(start, 16):016x}..{strict_int(end, 16):016x}')
         wanted += [ln for ln in text.splitlines() if needle in ln]
     check(len(wanted) == len(OWNERS), 'owner frame lines missing')
     return [line + '\n' for line in wanted]
 
 
 def objdump_text(data, role):
-    start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
+    start, end = strict_int(OWNERS[role][0], 16), strict_int(OWNERS[role][1], 16)
     offset, body = read(start, data, end - start)
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin', delete=False) as tmp:
@@ -677,7 +723,7 @@ def classify_accesses(text, regs):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = strict_int(m.group(1), 16), m.group(2).strip()
         if ' ' not in ins:
             continue
         mnem, ops = ins.split(None, 1)
@@ -749,7 +795,7 @@ def rip_map(data, role):
         m = _ALIGNED.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = strict_int(m.group(1), 16), m.group(2).strip()
         rm = _RIP.search(ins)
         if rm:
             if ins.startswith('call'):
@@ -758,11 +804,11 @@ def rip_map(data, role):
                 kind = 'lea'
             else:
                 kind = 'use'
-            rip[hex(va)] = (kind, hex(int(rm.group(1), 16)))
+            rip[hex(va)] = (kind, hex(strict_int(rm.group(1), 16)))
             continue
         dm = _DIRECT.match(ins)
         if dm:
-            direct[hex(va)] = hex(int(dm.group(1), 16))
+            direct[hex(va)] = hex(strict_int(dm.group(1), 16))
     return rip, direct
 
 
@@ -865,8 +911,8 @@ def gate_call_census(data):
                        text_sec['size'])
     body = bytes(data[off:off + size])
     records = {}
-    for role, target in (('gate_c', int(OWNERS['gate_c'][0], 16)),
-                         ('gate_a', int(OWNERS['gate_a'][0], 16))):
+    for role, target in (('gate_c', strict_int(OWNERS['gate_c'][0], 16)),
+                         ('gate_a', strict_int(OWNERS['gate_a'][0], 16))):
         sites = []
         for opcode in (b'\xe8', b'\xe9'):
             i = body.find(opcode)
@@ -880,7 +926,7 @@ def gate_call_census(data):
               f'{role} caller census mismatch: {sites}')
         records[role] = sites
     entries = rela_entries(data)
-    gates = {int(OWNERS['gate_c'][0], 16), int(OWNERS['gate_a'][0], 16)}
+    gates = {strict_int(OWNERS['gate_c'][0], 16), strict_int(OWNERS['gate_a'][0], 16)}
     naming = [hex(off) for off, (_, _, add) in entries.items()
               if add in gates]
     check(naming == [], f'relocation names a gate: {naming}')
@@ -899,22 +945,22 @@ def key_slot_census(data):
 def check_pins(data):
     records = {}
     for role, rows in GATE_KEY_PINS.items():
-        _, body = read(int(OWNERS[role][0], 16), data,
-                       int(OWNERS[role][1], 16) -
-                       int(OWNERS[role][0], 16))
+        _, body = read(strict_int(OWNERS[role][0], 16), data,
+                       strict_int(OWNERS[role][1], 16) -
+                       strict_int(OWNERS[role][0], 16))
         for va, expected, _ in rows:
-            rel = va - int(OWNERS[role][0], 16)
+            rel = va - strict_int(OWNERS[role][0], 16)
             got = body[rel:rel + len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'gate pin mismatch {role} at {va:#x}')
         records[role] = {hex(va): expected
                          for va, expected, _ in rows}
     for role, rows in EMB_PINS.items():
-        _, body = read(int(OWNERS[role][0], 16), data,
-                       int(OWNERS[role][1], 16) -
-                       int(OWNERS[role][0], 16))
+        _, body = read(strict_int(OWNERS[role][0], 16), data,
+                       strict_int(OWNERS[role][1], 16) -
+                       strict_int(OWNERS[role][0], 16))
         for va, expected, _ in rows:
-            rel = va - int(OWNERS[role][0], 16)
+            rel = va - strict_int(OWNERS[role][0], 16)
             got = body[rel:rel + len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'emb pin mismatch {role} at {va:#x}')
@@ -963,7 +1009,7 @@ def lookup_analysis(data):
     check(shaped == {}, f'key_lookup argument census: {shaped}')
     # The tag jump table, read through the section table
     # (.rodata is identity-mapped; read() resolves it).
-    base = int(JUMP_TABLE['base'], 16)
+    base = strict_int(JUMP_TABLE['base'], 16)
     raw = read(base, data, 32)[1]
     entries = {}
     for i in range(8):
@@ -994,18 +1040,18 @@ def helper_analysis(data):
 
 
 def globals_census(data):
-    gva = int(KEY_GLOBAL, 16)
+    gva = strict_int(KEY_GLOBAL, 16)
     check(section_name(gva, data) == '.data',
           'key global not in .data')
     fields = {}
     for off in KEY_GLOBAL_FIELDS:
         val = struct.unpack(
-            '<Q', read(gva + int(off, 16), data, 8)[1])[0]
+            '<Q', read(gva + strict_int(off, 16), data, 8)[1])[0]
         check(val == 0, f'key global field {off} nonzero: {val:#x}')
         fields[off] = hex(val)
     lazy = struct.unpack('<I', read(gva + 0x1C0, data, 4)[1])[0]
     check(lazy == 3, f'key global lazy dword mismatch: {lazy:#x}')
-    cva = int(CRIT_GLOBAL, 16)
+    cva = strict_int(CRIT_GLOBAL, 16)
     check(section_name(cva, data) == '.data',
           'crit global not in .data')
     qwords = {}
@@ -1033,9 +1079,8 @@ def strings_census(data):
         records[name] = {'va': hex(va),
                          'section': section_name(va, data),
                          'bytes': size, 'value': got}
-    va = int(CRIT_MESSAGE['va'], 16)
-    raw = read(va, data, int(CRIT_MESSAGE['descriptor_length'],
-                             16))[1]
+    va = strict_int(CRIT_MESSAGE['va'], 16)
+    raw = read(va, data, strict_int(CRIT_MESSAGE['descriptor_length'], 16))[1]
     prefix = raw[:CRIT_MESSAGE['prefix_bytes']].decode('ascii')
     check(prefix == CRIT_MESSAGE['prefix'],
           f'crit message prefix mismatch: {prefix!r}')
