@@ -32,7 +32,7 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
             for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()
             if line.strip()
         ]
-        self.assertGreaterEqual(len(manifest_lines), 8)
+        self.assertEqual({line.split("  ", 1)[1] for line in manifest_lines}, {'README.md', 'bodies.bin', 'census.json', 'census.py', 'extra/Cargo.lock', 'extra/Cargo.toml', 'hyper1416/Cargo.lock', 'hyper1416/Cargo.toml', 'licenses.json'})
         for line in manifest_lines:
             digest, rel_path = line.split('  ', 1)
             actual = hashlib.sha256((PACKET / rel_path).read_bytes()).hexdigest()
