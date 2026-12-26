@@ -62,6 +62,52 @@ research/work-items/RE-005-node115-shared-debug-vtables/.
 
 from __future__ import annotations
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import re
@@ -438,7 +484,7 @@ def classify(data: bytes, text: dict, fdes: dict, rel: dict,
               0x2D: "rbp", 0x35: "rsi", 0x3D: "rdi"}
     lea_reg = regmap.get(modrm)
     if lea_reg and rex in (0x4C, 0x4D):
-        lea_reg = "r" + str(8 + int(lea_reg[1:])) if lea_reg[1:].isdigit() \
+        lea_reg = "r" + str(8 + strict_int(lea_reg[1:])) if lea_reg[1:].isdigit() \
             else {"rax": "r8", "rcx": "r9", "rdx": "r10", "rbx": "r11",
                   "rbp": "r13", "rsi": "r14", "rdi": "r15"}[lea_reg]
     entry: dict = {"site": hx(site),
@@ -661,14 +707,14 @@ def analyze(data: bytes) -> dict:
         for s in sites:
             kind_totals[s["kind"]] = kind_totals.get(s["kind"], 0) + 1
             if s["kind"] == "panic":
-                wmsg, wfile, wline = EXPECTED_PANICS[int(s["site"], 16)]
+                wmsg, wfile, wline = EXPECTED_PANICS[strict_int(s["site"], 16)]
                 require(s["message"] == wmsg
                         and s["location"] == {"file": wfile,
                                               "line": wline},
                         f"panic args at {s['site']} drifted")
             if s["kind"] == "field_accessor":
                 require(s["field_offset"]
-                        == EXPECTED_FIELD_OFFSETS[int(s["site"], 16)],
+                        == EXPECTED_FIELD_OFFSETS[strict_int(s["site"], 16)],
                         f"field offset at {s['site']} drifted")
         if drop not in drop_records:
             dlen2 = fdes[drop]["bytes"]
@@ -813,7 +859,7 @@ def objdump(data: bytes, start: int, size: int) -> bytes:
 def export_bodies(data: bytes, records: dict) -> dict[str, tuple[int, int]]:
     out: dict[str, tuple[int, int]] = {}
     for d in records["drops"]:
-        start = int(d["start"], 16)
+        start = strict_int(d["start"], 16)
         out[f"drop_{start:x}"] = (start, d["bytes"])
     out["method_stub"] = (METHOD_STUB, 6)
     out["method_body"] = (METHOD_BODY, records["method"]["body_bytes"])
