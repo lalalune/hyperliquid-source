@@ -211,6 +211,9 @@ def _slot_call(data, site, slot, label):
 
 def _relocations(data):
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    if s['size'] % 24 or s['offset'] < 0 \
+            or s['offset'] + s['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
@@ -311,6 +314,8 @@ def field_census(data):
 def direct_call_census(data):
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
+    if len(raw) != sec['size']:
+        raise ValueError('.text section is truncated')
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
     by_start = {f['start']: f for f in fs}
