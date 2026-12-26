@@ -1106,7 +1106,7 @@ class Machine:
             self.put(row.a, width, count)
         elif op in ("shld", "shrd", "shrdi"):
             bits = 8 * width
-            count = (self.regs[RCX] if op == "shrd" else row.target) & (63 if width == 8 else 31)
+            count = (self.regs[RCX] if op == "shrd" else row.target) & 31  # SHLD/SHRD mask the count to 5 bits at every width
             if count:
                 high, low = self.get(row.a, width), self.get(row.b, width)
                 if op == "shld":
