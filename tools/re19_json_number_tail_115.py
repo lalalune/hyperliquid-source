@@ -2191,7 +2191,7 @@ def patch_candidates(image, rows):
 
 
 def tsv(path, header, lines):
-    with open(path, "w", newline="\n") as handle:
+    with open(path, "w", newline="\n", encoding="utf-8") as handle:
         handle.write("\t".join(header) + "\n")
         for line in lines:
             handle.write("\t".join(str(x) for x in line) + "\n")
@@ -2641,16 +2641,16 @@ def main():
                  "table_is_powers_of_ten": all(env["table"][i] == float("1e%d" % i) for i in range(len(env["table"]))),
                  "sign_mask": "%#x" % env["sign"], "magic_a": env["magic_a"].hex(), "magic_b": env["magic_b"].hex(),
                  "accumulator_limit": "%#x" % LIMIT, "scale_threshold": "%#x" % TABLE_LEN}
-    (out / "constants.json").write_text(json.dumps(constants, indent=1, sort_keys=True) + "\n")
+    (out / "constants.json").write_text(json.dumps(constants, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     rows = r["rows"]
     summary = {"entry": "%#x" % ENTRY, "finish_entry": "%#x" % FINISH, "body_bytes": rows[-1].next - rows[0].va, "instructions": len(rows),
                "executed": sum(1 for row in rows if row.va in r["union"]), "cases": r["total"], "full_function_cases": r["full"],
                "fragment_cases": r["frag"], "peek_entry": "%#x" % PEEK, "peek_cases": p["total"], "peek_instructions": len(p["rows"]),
                "peek_executed": sum(1 for row in p["rows"] if row.va in p["union"]), "binary_sha256": SHA256}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     measure = {"cases": r["total"] + p["total"], "negative_controls": r["negative"] + p["negative"], "negative_detected": r["found"] + p["found"],
                "equivalent": len(r["equivalent"]) + len(p["equivalent"])}
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(measure, sort_keys=True))
 
 
