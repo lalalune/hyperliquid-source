@@ -1085,6 +1085,60 @@ def layout_frames(target, doc):
     require(seen == {va for _, starts in LAYOUTS.values() for va in starts}, "layout coverage")
 
 
+TAIL_INPUTS = {
+    0x141A250: ("RE-009-node115-abci-root-reducer", "census.json"),
+    0x2357040: ("RE-009-i3923-signer-remap-collectors-115", None),
+    0x2D275D0: ("RE-009-node115-abci-catchup-constructor", "census.json"),
+    0x2DBE650: ("RE-009-node115-abci-history-insert-frame", "matched.json"),
+    0x3CDBA10: ("RE-009-node115-abci-history-insert-frame", "matched.json"),
+    0x36C6100: ("RE-009-i3923-abci-dec24-lthash-tables", "records.json"),
+    0x37146B0: ("RE-009-node115-abci-field-loops", "census.json"),
+    0x3B82F10: ("RE-009-node115-abci-locus-enum-map", "records.json"),
+    0x3D5DCA0: ("RE-009-node115-abci-maintenance-identity", None),
+    0x4D98C40: ("RE-009-node115-abci-maintenance-identity", None),
+    0x3D68D40: ("RE-002-node115-elf-root-lists", None),
+    0x41F9720: ("RE-009-i3923-abci-dec25-weighted-median", "records.json"),
+    0x5942B40: ("RE-009-node115-abci-execution-edges", "compiled.json"),
+}
+
+
+def tail_source(target, va):
+    packet, name = TAIL_INPUTS[va]
+    folder = ITEMS / packet
+    if va == 0x2357040:
+        return pending_source(va)
+    if va in (0x3D5DCA0, 0x4D98C40):
+        return worker_source(va)
+    if va == 0x3D68D40:
+        return reader_source(folder, va)
+    doc = bp.loads_evidence((folder / name).read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "tail source target")
+    if name == "matched.json":
+        blob = (folder / "matched.bin").read_bytes()
+        require(doc["start"] == 0x2DBE650 and len(blob) == doc["source_length"] == 1279, "history body")
+        return dict(doc, start=va, end=va + len(blob), source_offset=0,
+                    target_body_sha256=hashlib.sha256(target.body(va, len(blob))).hexdigest()), blob
+    row, = [r for r in doc["records"] if r["start"] == va]
+    return row, (folder / "bodies.bin").read_bytes()
+
+
+def tail_frames(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "tail target")
+    seen = set()
+    builds = {}
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va in TAIL_INPUTS and va not in seen and TAIL_INPUTS[va][0] == row["packet"], "tail address")
+        seen.add(va)
+        source, blob = tail_source(target, va)
+        digest = source["source_body_sha256"]
+        require(builds.setdefault(digest, row["compiled"]) == row["compiled"], "tail copy conflict")
+        verdict = check_slice(target, row, source, blob, row["end"] - va)
+        require(verdict == "equal", "tail frame difference")
+        yield va, verdict, f"tail.json#{i}"
+    require(seen == TAIL_INPUTS.keys(), "tail coverage")
+
+
 def reconcile(target, windows, sources):
     check_blocking(target, bp.loads_evidence((HERE / "blocking.json").read_bytes()))
     imported = registry.import_ledgers(target)
@@ -1097,6 +1151,7 @@ def reconcile(target, windows, sources):
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
                                  *boundary_frames(target), *reader_frames(target),
                                  *pending_frames(target), *other_frames(target),
+                                 *tail_frames(target, bp.loads_evidence((HERE / "tail.json").read_bytes())),
                                  *layout_frames(target, bp.loads_evidence((HERE / "layouts.json").read_bytes())),
                                  *final_frames(target, bp.loads_evidence((HERE / "remaining.json").read_bytes())),
                                  *aligned_frames(target, bp.loads_evidence((HERE / "alignment.json").read_bytes())),

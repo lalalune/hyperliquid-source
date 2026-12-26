@@ -9,7 +9,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x1419d40	0x1419deb	node115-fp-abci-low-root-1419d40	equal	RE-002-node115-unwind-comparison/results.tsv	40	33	f8bea62b664c1085
 0x1419df0	0x141a018	node115-abci-leaf-constructor-1419df0	equal	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv	60	25	06bb83b690dd6cf0
 0x141a020	0x141a248	node115-abci-leaf-constructor-141a020	equal	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv	60	25	06bb83b690dd6cf0
-0x141a250	0x141a8bf	node115-abci-root-reducer-141a250	padding	RE-009-node115-abci-root-reducer/census.json#0/model_unwind	84	105	bac6d246e362ab9b
+0x141a250	0x141a8bf	node115-abci-root-reducer-141a250	equal	tail.json#12	84	105	bac6d246e362ab9b
 0x141a8c0	0x141a9f7	node115-fp-abci-low-root-141a8c0	equal	RE-002-node115-unwind-comparison/results.tsv	56	53	50ef6c5cc4f7b30b
 0x141b1e0	0x141b3a3	node115-fp-abci-low-root-timestamp-141b1e0	equal	RE-002-i11364-sweep-unwind-data-windows/records.tsv	48	53	9d8eb18377c11389
 0x141b3b0	0x141b3b6	node115-abci-leaf-forward2-141b3b0	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	20	0	fc7f9980b330e3a1
@@ -143,7 +143,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x2312020	0x23120f1	node115-fp-abci-reduction-row-drop-2312020	equal	RE-002-i11364-unwind-sweep-w3/results.tsv	104	25	2d6b401f790f16ef
 0x23303f0	0x233043d	node115-fp-elf-root-ctor-23303f0	equal	RE-002-i11364-build-variants/results.tsv	28	0	28fcdf58dfc1d5a1
 0x2330440	0x2330445	node115-abci-two-maps-2330440	equal	RE-009-node115-abci-two-maps/census.json#1/model_unwind	20	0	51cfac5a925e1887
-0x2357040	0x2357a05	node115-i3923-signer-remap-2357040	padding	pending.json#1	84	77	b72554663e071911
+0x2357040	0x2357a05	node115-i3923-signer-remap-2357040	equal	tail.json#11	84	77	b72554663e071911
 0x2392310	0x23924eb	node115-dcopy-2392310	equal	RE-009-node115-abci-two-maps/census.json#0/model_unwind	68	0	661b5eb7ab584d3b
 0x23924f0	0x23924fc	node115-xcopy-23924f0	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	20	0	46fd1fca0424c70b
 0x239b320	0x239bb2b	node115-node115-abci-pending-steps-239b320	equal	RE-002-i11364-elf-layout-data-w6-buildsh-unwinds/records.tsv	84	57	4f87af5da47c0634
@@ -441,7 +441,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x2d181b0	0x2d182f8	node115-residual-oracle-snapshot-2d181b0	equal	writers.json#5	60	0	73bf68380d1fa515
 0x2d1d600	0x2d1d876	node115-i3923-hyperliquidity-ensure-orders-2d1d600	equal	orders.json#2	80	0	bacd796598073dae
 0x2d21860	0x2d21b6d	node115-fp-i3923-abci-w9-2d21860	equal	RE-002-node115-unwind-comparison/results.tsv	80	0	d580d50554fc0372
-0x2d275d0	0x2d27712	node115-fp-abci-catchup-constructor-2d275d0	padding	RE-009-node115-abci-catchup-constructor/census.json#0/compiler_frame	76	41	c97498e74887d89a
+0x2d275d0	0x2d27712	node115-fp-abci-catchup-constructor-2d275d0	equal	tail.json#2	76	41	c97498e74887d89a
 0x2d293a0	0x2d2969e	node115-fp-i3923-abci-w9-2d293a0	equal	RE-002-node115-unwind-comparison/results.tsv	68	0	aef92d955da73867
 0x2d48220	0x2d48234	node115-fp-abci-state-diagnostic-quoted-2d48220	equal	RE-002-node115-unwind-comparison/results.tsv	20	0	e17a48677c63e84d
 0x2d4ede0	0x2d4f0a0	node115-residual-funding-guard-2d4ede0	equal	RE-002-i11364-unwind-sweep-w3/results.tsv	76	0	d70bde6bc469632b
@@ -479,7 +479,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x2d56e50	0x2d56f39	node115-fp-i3923-abci-l1map-w2-2d56e50	equal	RE-002-node115-unwind-comparison/results.tsv	32	0	e8994099b3435378
 0x2d57d40	0x2d57e1e	node115-dcopy-2d57d40	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	32	0	b5aac4467705955f
 0x2dafd30	0x2dafe59	node115-xcopy-2dafd30	equal	copies.tsv#0x2dafd30	56	26	c320580f8a3b2766
-0x2dbe650	0x2dbeb4f	node115-fp-abci-history-insert-frame-2dbe650	padding	RE-009-node115-abci-history-insert-frame/matched.json#unwind	84	73	3e2a609fe6f46148
+0x2dbe650	0x2dbeb4f	node115-fp-abci-history-insert-frame-2dbe650	equal	tail.json#0	84	73	3e2a609fe6f46148
 0x2dcdfa0	0x2dce367	node115-dcopy-2dcdfa0	equal	RE-002-i11364-elf-layout-data-w6-buildsh-unwinds/records.tsv	76	32	dcc0f6e167a4a6a9
 0x2dce720	0x2dceae7	node115-dcopy-2dce720	equal	RE-002-i11364-elf-layout-data-w6-buildsh-unwinds/records.tsv	76	32	dcc0f6e167a4a6a9
 0x2def990	0x2defac5	node115-fde-comptwin-2def990	equal	RE-002-node115-unwind-comparison/results.tsv	84	37	7bf4d13a7cbe6ba3
@@ -573,7 +573,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x3690ec0	0x3691241	node115-dcopy-3690ec0	equal	RE-002-node115-unwind-comparison/results.tsv	80	0	4381f9b6beff639f
 0x36c5b50	0x36c5ce5	node115-abci-lthash-rmp-36c5b50	equal	workers.json#3	68	0	108bd6de87091f18
 0x36c5fa0	0x36c6053	node115-json2-rest-36c5fa0	equal	workers.json#1	72	0	114c325cc9a433fe
-0x36c6100	0x36c628e	node115-abci-3923-dec24-lthash-36c6100	padding	frames.json#5	60	31	dee6b22dbb80d1de
+0x36c6100	0x36c628e	node115-abci-3923-dec24-lthash-36c6100	equal	tail.json#8	60	31	dee6b22dbb80d1de
 0x36c6550	0x36c684f	node115-dcopy-36c6550	equal	RE-002-node115-unwind-comparison/results.tsv	72	0	d3fd4390fe21bb9f
 0x36cc890	0x36ccb2f	node115-dcopy-36cc890	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	68	0	54bdf2c31f58d224
 0x36cd050	0x36cd069	node115-fp-w3-exp-009-enum-quorumstatus-36cd050	equal	RE-002-node115-unwind-comparison/results.tsv	20	0	8486b952c4d74ca7
@@ -591,7 +591,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x3714510	0x371455d	node115-fp-elf-root-ctor-3714510	equal	RE-002-i11364-build-variants/results.tsv	28	0	28fcdf58dfc1d5a1
 0x3714560	0x37145c5	node115-fp-elf-root-visit-3714560	equal	RE-002-node115-unwind-comparison/results.tsv	24	0	cfa23c0e7982b4af
 0x37145d0	0x37146a1	node115-fp-elf-root-enum-37145d0	equal	RE-002-i11364-build-variants/results.tsv	32	0	bbbec251ec68cd32
-0x37146b0	0x3714c6b	node115-abci-field-loops-37146b0	padding	RE-009-node115-abci-field-loops/census.json#2/model_unwind	84	21	102737d2fcd08320
+0x37146b0	0x3714c6b	node115-abci-field-loops-37146b0	equal	tail.json#3	84	21	102737d2fcd08320
 0x3714c70	0x3714c76	node115-abci-leaf-forward2-3714c70	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	20	0	fc7f9980b330e3a1
 0x3714c80	0x3714c86	node115-abci-leaf-forward2-3714c80	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	20	0	fc7f9980b330e3a1
 0x3714c90	0x3714cf5	node115-fp-elf-root-visit-3714c90	equal	RE-002-node115-unwind-comparison/results.tsv	24	0	cfa23c0e7982b4af
@@ -705,7 +705,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x3b6a530	0x3b6a5a9	node115-fp-elf-root-ctor-3b6a530	equal	RE-002-i11364-build-variants/results.tsv	32	0	a6a521a7b548a620
 0x3b6a5b0	0x3b6a75c	node115-fp-elf-root-enum-3b6a5b0	equal	RE-002-i11364-build-variants/results.tsv	32	0	3f458efa4f8fabd5
 0x3b82eb0	0x3b82f09	node115-fp-elf-root-ctor-3b82eb0	equal	RE-002-i11364-build-variants/results.tsv	32	0	89d4a59699cfaad2
-0x3b82f10	0x3b83126	node115-abci-locus-3b82f10	padding	RE-009-node115-abci-locus-enum-map/records.json#0/compiler_frame	52	43	624736072f97d153
+0x3b82f10	0x3b83126	node115-abci-locus-3b82f10	equal	tail.json#4	52	43	624736072f97d153
 0x3b83130	0x3b83136	node115-abci-leaf-forward2-3b83130	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	20	0	fc7f9980b330e3a1
 0x3b83140	0x3b83146	node115-abci-leaf-forward2-3b83140	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	20	0	fc7f9980b330e3a1
 0x3b83200	0x3b83272	node115-fp-elf-root-ctor-3b83200	equal	RE-002-i11364-build-variants/results.tsv	32	0	fa7f9fec096b870e
@@ -909,7 +909,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x3c6c8c0	0x3c6cc77	node115-fp-elf-root-map-3c6c8c0	equal	RE-002-i11364-unwind-sweep-w3/results.tsv	84	37	98548c8b6bef3083
 0x3c6cc80	0x3c6d037	node115-fp-elf-root-map-3c6cc80	equal	RE-002-i11364-unwind-sweep-w3/results.tsv	84	37	98548c8b6bef3083
 0x3c6e8a0	0x3c6e97e	node115-dcopy-3c6e8a0	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	32	0	b5aac4467705955f
-0x3cdba10	0x3cdbf0f	node115-dcopy-3cdba10	padding	RE-009-node115-abci-history-insert-frame/matched.json#unwind	84	73	3e2a609fe6f46148
+0x3cdba10	0x3cdbf0f	node115-dcopy-3cdba10	equal	tail.json#1	84	73	3e2a609fe6f46148
 0x3cfcd00	0x3cfcdcc	node115-dcopy-3cfcd00	equal	RE-002-node115-unwind-comparison/results.tsv	72	13	cf9f4ecbd5d3dc25
 0x3d0c310	0x3d0c43b	node115-xcopy-3d0c310	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	76	15	f3a47119b0b9ff0c
 0x3d0cbb0	0x3d0d183	node115-xcopy-3d0cbb0	equal	RE-002-i11364-elf-layout-data-w6-buildsh-unwinds/records.tsv	136	125	0be6dd3ec4e461c9
@@ -1116,7 +1116,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x3d3eaa0	0x3d3eaed	node115-fp-elf-root-ctor-3d3eaa0	equal	RE-002-i11364-build-variants/results.tsv	28	0	28fcdf58dfc1d5a1
 0x3d3eaf0	0x3d3eb78	node115-fp-elf-root-enum-3d3eaf0	equal	RE-002-i11364-build-variants/results.tsv	24	0	cbdc3504d289af56
 0x3d3eb80	0x3d3ec08	node115-fp-elf-root-enum-3d3eb80	equal	RE-002-i11364-build-variants/results.tsv	24	0	cbdc3504d289af56
-0x3d5dca0	0x3d5dfb0	node115-fp-abci-evm-checkpoint-select-3d5dca0	padding	workers.json#4	84	28	db8e3207028efa71
+0x3d5dca0	0x3d5dfb0	node115-fp-abci-evm-checkpoint-select-3d5dca0	equal	tail.json#6	84	28	db8e3207028efa71
 0x3d5e820	0x3d5e94a	node115-abci-leaf-forward-3d5e820	equal	RE-002-i11364-sweep-unwind-data-windows/records.tsv	52	15	d43a26051b91fbe8
 0x3d5e950	0x3d5e956	node115-abci-leaf-forward-3d5e950	equal	RE-002-i11364-build-variants/results.tsv	20	0	fc7f9980b330e3a1
 0x3d66060	0x3d661fe	node115-fp-elf-root-enum-3d66060	equal	remaining.json#6	56	50	3b90c81b318df02c
@@ -1141,7 +1141,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x3d68850	0x3d689e2	node115-fp-elf-root-list-3d68850	equal	RE-002-i11364-unwind-sweep-w3/results.tsv	84	21	773f560bfc2ab944
 0x3d689f0	0x3d68b88	node115-fp-i3923-root-list-w2-3d689f0	equal	RE-002-i11364-unwind-sweep-w3/results.tsv	84	21	5272639e8f038940
 0x3d68b90	0x3d68d40	node115-fp-i3923-root-list-w2-3d68b90	equal	RE-002-i11364-elf-layout-data-w6-buildsh-unwinds/records.tsv	84	26	e30c5e8645dedb78
-0x3d68d40	0x3d68ed8	node115-fp-elf-root-list-3d68d40	padding	readers.json#3	84	21	5272639e8f038940
+0x3d68d40	0x3d68ed8	node115-fp-elf-root-list-3d68d40	equal	tail.json#5	84	21	5272639e8f038940
 0x3d68ee0	0x3d69072	node115-fp-i3923-root-list-w2-3d68ee0	equal	RE-002-i11364-unwind-sweep-w3/results.tsv	84	21	773f560bfc2ab944
 0x3d69080	0x3d69212	node115-fp-elf-root-list-3d69080	equal	RE-002-i11364-unwind-sweep-w3/results.tsv	84	21	773f560bfc2ab944
 0x3d69220	0x3d693b2	node115-xcopy-3d69220	equal	RE-002-i11364-unwind-sweep-w3/results.tsv	84	21	773f560bfc2ab944
@@ -1276,7 +1276,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x41f9590	0x41f9660	node115-fp-elf-root-enum-41f9590	equal	RE-002-i11364-build-variants/results.tsv	48	28	d89dad489ddec383
 0x41f9660	0x41f96ad	node115-fp-elf-root-ctor-41f9660	equal	RE-002-i11364-build-variants/results.tsv	28	0	28fcdf58dfc1d5a1
 0x41f96b0	0x41f9715	node115-fp-elf-root-visit-41f96b0	equal	RE-002-node115-unwind-comparison/results.tsv	24	0	cfa23c0e7982b4af
-0x41f9720	0x41f9b14	node115-abci-3923-dec25-weighted-median-41f9720	padding	frames.json#9	84	61	60bbc39d895ee811
+0x41f9720	0x41f9b14	node115-abci-3923-dec25-weighted-median-41f9720	equal	tail.json#9	84	61	60bbc39d895ee811
 0x41f9b20	0x41f9b79	node115-fp-elf-root-ctor-41f9b20	equal	RE-002-i11364-build-variants/results.tsv	32	0	89d4a59699cfaad2
 0x41f9b80	0x41f9c6b	node115-fp-elf-root-visit-41f9b80	equal	RE-002-node115-unwind-comparison/results.tsv	28	0	76ad5462ea791e4b
 0x41f9c70	0x41f9cb9	node115-fp-elf-root-ctor-41f9c70	equal	RE-002-i11364-build-variants/results.tsv	28	0	28ea01e817446885
@@ -1986,7 +1986,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x4d933e0	0x4d935e6	node115-fp-abci-high-exchange-maps-4d933e0	equal	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv	76	0	3b2247b096bf6d65
 0x4d935f0	0x4d9374f	node115-fp-abci-high-exchange-maps-4d935f0	equal	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv	76	0	3a68d16c5f18ceea
 0x4d95850	0x4d95d0f	node115-dcopy-4d95850	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	80	0	0c31a0296cc53516
-0x4d98c40	0x4d98f80	node115-fp-abci-evm-maintenance-dispatch-4d98c40	padding	workers.json#5	76	85	57656be40c528f98
+0x4d98c40	0x4d98f80	node115-fp-abci-evm-maintenance-dispatch-4d98c40	equal	tail.json#7	76	85	57656be40c528f98
 0x4d99190	0x4d99275	node115-fp-abci-state-decode-thread-4d99190	equal	threads.json#1	56	14	20af3c8a15e8d8d8
 0x4d9ab80	0x4d9ac5d	node115-fp-w4-4d9ab80	equal	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv	48	0	4228b16a1f820f1e
 0x4d9c630	0x4d9c649	node115-fp-dbg-w1-abci-4d9c630	equal	RE-002-node115-unwind-comparison/results.tsv	20	0	8486b952c4d74ca7
@@ -2295,7 +2295,7 @@ start	end	id	result	evidence	fde_bytes	lsda_bytes	target_record
 0x5940170	0x594040f	node115-fp-i3923-abci-large-w5-5940170	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	68	0	54bdf2c31f58d224
 0x5942450	0x5942469	node115-fp-w3-exp-259-unit-struct-noophardquorumpolicy-5942450	equal	RE-002-node115-unwind-comparison/results.tsv	20	0	8486b952c4d74ca7
 0x5942870	0x59429d1	node115-fp-abci-state-data-path-5942870	equal	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv	64	20	d947825a23c05fd2
-0x5942b40	0x5942bfa	node115-fp-abci-replay-visor-state-write-5942b40	padding	boundaries.json#6	72	33	58a0357d0cda4ff3
+0x5942b40	0x5942bfa	node115-fp-abci-replay-visor-state-write-5942b40	equal	tail.json#10	72	33	58a0357d0cda4ff3
 0x59471e0	0x59472c2	node115-xcopy-59471e0	equal	RE-002-i11364-unwind-sweep-w1/results.tsv	104	25	f1d6343da55ec15b
 0x5951270	0x595159f	node115-abci-check-drop-5951270	equal	RE-002-i11364-elf-layout-data-w6-buildsh-unwinds/records.tsv	136	38	917cbe0b52d01d00
 0x59675e0	0x59676bd	node115-fp-w4-59675e0	equal	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv	48	0	4228b16a1f820f1e

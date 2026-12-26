@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,379 | 119,344 | 32,105 |
-| Padding difference | 13 | 1,008 | 692 |
+| Equal | 2,392 | 120,352 | 32,797 |
+| Padding difference | 0 | 0 | 0 |
 | Open | 0 | 0 | 0 |
 
-The remaining 13 rows are selected by `--remaining`. A matching
+All registered rows match exactly. The `--remaining` report contains only its header. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -134,8 +134,8 @@ Every selected extent must match a target FDE and the registered body digest.
     the staking build. The status drop and LtHash serializer probes
     retain their original source layout and codegen unit counts.
     The checkpoint collector and maintenance dispatcher both have
-    four additional trailing DW_CFA_nop bytes in the object. Both
-    remain padding differences.
+    four additional trailing DW_CFA_nop bytes in this build. Both
+    have exact records from the alternate build in tail.json.
 
 The worker replay uses the vendored Rust sources offline. Temporary
 manifests select available dependencies, including anyhow 1.0.86,
@@ -159,7 +159,8 @@ documented four-byte fields in those probes. Each new compiler object
 must match that result and the relocation offsets and kinds. Object
 addends are -4. Linked section addends can include an additional
 symbol offset. The [frames](state.json) come from the new objects.
-Both periodic comparisons differ only in trailing frame padding.
+Both original periodic comparisons differ only in trailing frame padding.
+The alternative layouts below give exact comparisons.
 
 19. [lines.py](lines.py) uses the retained quorum serializer probe.
     Its temporary workspace resolves the eight registry dependencies
@@ -227,8 +228,35 @@ in this registry snapshot. This includes 2,392 frame records
 (120,352 bytes), 686 parsed exception tables (32,797 bytes) and
 2,392 search entries (19,136 bytes). These totals describe covered
 intervals, not bytes newly added by this PR. They exclude the shared
-CIEs and unregistered functions. The 13 remaining padding differences
-still count separately from exact compiler matches.
+CIEs and unregistered functions. All 13 earlier padding differences now have exact alternate builds.
+
+### Exact records for the last thirteen starts
+
+[tail.py](tail.py) retains neighboring functions in temporary copies
+of eleven probes. The [records](tail.json) cover thirteen starts.
+The original objects remain padding controls. Each alternate build
+must reproduce the original unlinked code digest, the complete
+target extent and the code outside relocation fields. The ledger
+also checks call sites, the full CFA program including all padding,
+the CIE, personality and exception table. The two history insert
+addresses must use the same compiler frame.
+
+| Probe | Change in the compile-only copy |
+| --- | --- |
+| History insert | Retain a height helper in the L1 map module with 256 codegen units |
+| Catch-up constructor, locus enum map and large list visitor | Retain one height helper in each driver |
+| Field loops, LtHash tables and weighted median | Export a neighboring height helper in each library |
+| Maintenance collector and dispatcher | Retain three height helpers in each driver |
+| Replay publication | Retain two height helpers |
+| Signer remap | Retain a height helper in the `other` module |
+| Root reduction | Retain a height helper in the producer crate |
+
+The maintenance, replay publication and root reduction builds use
+the repository's jem_abi interface. The root reduction reuses the
+linked digest probe's vendored BLAKE3 dependency. All comparisons
+are static. Compiler output is never padded or trimmed for an exact
+verdict. This closes the registered unwind comparison only. It does
+not establish the complete component inventory or runtime behavior.
 
 ### Visitor, reduction and queue layouts
 
@@ -398,8 +426,8 @@ The three profiles cover `0x2200060`, `0x2263480`, `0x417a2c0`,
 
 The [list visitor](../RE-002-node115-elf-root-lists/README.md) at
 `0x3d68d40` matches the 408-byte body in the large payload build.
-The difference consists of four frame padding bytes. The ledger does
-not count this as exact.
+The original build differs in four frame padding bytes. The alternate
+list build in tail.json supplies the exact result.
 
 ### Root, history and execution helpers
 
@@ -520,7 +548,7 @@ Each start counts once. An exact comparison takes precedence over a
 padding difference or other mismatch. Open means no complete record was
 found in these sources. FDE and LSDA sizes follow the shared checker.
 They do not include shared CIE or search-table bytes and are not a claim
-of unique file coverage. No registry, byte total or gate changes.
+of unique file coverage. The data and code placements are listed separately above. No acceptance gate changes.
 
 ## Reproduce
 
@@ -549,6 +577,7 @@ python3 -B "$p/checkpoint.py"
 python3 -B "$p/alignment.py"
 python3 -B "$p/remaining.py"
 python3 -B "$p/layouts.py"
+python3 -B "$p/tail.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B "$p/placement.py"
@@ -556,7 +585,7 @@ python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
 The first fifteen commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth verifies the exact placement. The eighteenth verifies the alternative layouts. The nineteenth verifies the nine remaining compiler records. The twentieth verifies the visitor, reduction and queue layouts. The twenty-first compares the live registry and evidence with the committed table.
+writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth verifies the exact placement. The eighteenth verifies the alternative layouts. The nineteenth verifies the nine remaining compiler records. The twentieth verifies the visitor, reduction and queue layouts. The twenty-first checks the last thirteen frames. The twenty-second compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
 For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py, threads.py, replies.py, spot.py, sequences.py, workers.py, state.py, lines.py and digest.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new

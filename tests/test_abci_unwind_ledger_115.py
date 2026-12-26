@@ -68,10 +68,8 @@ class AbciUnwindLedger(unittest.TestCase):
             have = r["compiled"]
             expected = "padding" if r["start"] in padding else "equal"
             self.assertEqual(ledger.classify(have, want), expected)
-            # The original nine padding cases stay pinned above. Seven have a second exact layout.
-            resolved = {0x24856A0, 0x450E130, 0x450E540, 0x450EB50, 0x57B9970, 0x22A00C0, 0x5ABA6E0}
-            best = "equal" if r["start"] in resolved else expected
-            self.assertEqual(results[hex(r["start"])], best)
+            # Preserve the original padding controls even after all nine have exact alternate builds.
+            self.assertEqual(results[hex(r["start"])], "equal")
             with self.assertRaisesRegex(ValueError, "unlinked"):
                 ledger.classify(dict(have, start=r["start"]), want)
             for change in (dict(range=have["range"] + 1), dict(cie="00"), dict(lsda="00"),
@@ -230,8 +228,11 @@ class AbciUnwindLedger(unittest.TestCase):
         results = {va: status for va, status, _ in ledger.boundary_frames(self.target)}
         self.assertEqual(results, expected)
         recorded = {int(row["start"], 16): row["result"] for row in self.rows}
-        for va, status in results.items():
-            self.assertEqual(recorded[va], status)
+        # The original publication probe above remains a padding control.
+        for va in results:
+            self.assertEqual(recorded[va], "equal")
+        publication, = [r for r in self.rows if r["start"] == "0x5942b40"]
+        self.assertTrue(publication["evidence"].startswith("tail.json#"))
 
     def test_independent_target_checks_for_shared_code(self):
         records = json.loads((PACKET / "boundaries.json").read_bytes())["records"]
@@ -255,7 +256,9 @@ class AbciUnwindLedger(unittest.TestCase):
         self.assertEqual(len(self.target.frame(0x5649680)["lsda"]), 157)
         self.assertEqual(len(self.target.frame(0x417A2C0)["lsda"]), 153)
         recorded = {int(row["start"], 16): row["result"] for row in self.rows}
-        self.assertEqual({va: recorded[va] for va in expected}, expected)
+        self.assertEqual({va: recorded[va] for va in expected}, dict.fromkeys(expected, "equal"))
+        visitor, = [r for r in self.rows if r["start"] == "0x3d68d40"]
+        self.assertTrue(visitor["evidence"].startswith("tail.json#"))
 
     def test_sequence_sources_and_exception_tables(self):
         rows = json.loads((PACKET / "readers.json").read_bytes())["records"]
@@ -727,3 +730,37 @@ class AbciUnwindLedger(unittest.TestCase):
                 edited = dict(row, **{field: "00" * 32})
                 with self.subTest(start=row["start"], field=field), self.assertRaisesRegex(ValueError, message):
                     list(ledger.layout_frames(self.target, dict(doc, records=[edited])))
+
+    def test_all_registered_frames_have_exact_evidence(self):
+        self.assertEqual(len(self.rows), 2392)
+        self.assertEqual({r["result"] for r in self.rows}, {"equal"})
+        self.assertTrue(all(r["evidence"] != "-" for r in self.rows))
+        doc = json.loads((PACKET / "tail.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.tail_frames(self.target, doc)}
+        self.assertEqual(len(results), 13)
+        self.assertEqual(set(results.values()), {"equal"})
+
+    def test_final_layout_controls(self):
+        doc = json.loads((PACKET / "tail.json").read_bytes())
+        rows = doc["records"]
+        for edited, reason in [(rows[:-1], "coverage"), (rows + rows[:1], "address"),
+                               ([dict(rows[0], packet="wrong")], "address")]:
+            with self.assertRaisesRegex(ValueError, reason):
+                list(ledger.tail_frames(self.target, dict(doc, records=edited)))
+        for row in rows:
+            frame = row["compiled"]
+            padded = dict(frame, cfa=frame["cfa"] + "00000000")
+            for change, message in [({"compiled": padded}, "frame difference"),
+                                    ({"source_body_sha256": "00" * 32}, "compiler body"),
+                                    ({"target_body_sha256": "00" * 32}, "target body")]:
+                with self.subTest(va=hex(row["start"]), reason=message), self.assertRaisesRegex(ValueError, message):
+                    edited = dict(row, **change)
+                    list(ledger.tail_frames(self.target, dict(doc, records=[edited])))
+
+    def test_history_layout_consistency(self):
+        doc = json.loads((PACKET / "tail.json").read_bytes())
+        first, second = [r for r in doc["records"] if r["start"] in (0x2DBE650, 0x3CDBA10)]
+        self.assertEqual(first["compiled"], second["compiled"])
+        changed = dict(second, compiled=dict(second["compiled"], cfa="00"))
+        with self.assertRaisesRegex(ValueError, "tail copy conflict"):
+            list(ledger.tail_frames(self.target, dict(doc, records=[first, changed])))
