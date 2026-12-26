@@ -105,6 +105,27 @@ def collect(node, out):
             collect(it, out)
 
 
+def direct_entry_census(data, lo, hi, targets):
+    """Raw E8/E9 direct-entry census over data[lo:hi] (va = off + 0x1000).
+
+    A 5-byte rel32 transfer starting at hi - 5 ends exactly at hi and
+    is in range, so the last start scanned is hi - 5 (range stop
+    hi - 4); range(lo, hi - 5) stopped one start earlier and could
+    miss a call/jump in the final five bytes, reporting a false
+    empty census for its target.
+    """
+    inv = {v: k for k, v in targets.items()}
+    found = {k: {"E8": [], "E9": []} for k in targets}
+    for off in range(lo, hi - 4):
+        byte = data[off]
+        if byte in (0xE8, 0xE9):
+            rel = struct.unpack_from("<i", data, off + 1)[0]
+            tgt = off + 0x1000 + 5 + rel
+            if tgt in inv:
+                found[inv[tgt]]["E8" if byte == 0xE8 else "E9"].append(off + 0x1000)
+    return found
+
+
 def main():
     global ok, ROOT, PACKET, BIN, RECORDS
     ap = argparse.ArgumentParser()
@@ -180,15 +201,7 @@ def main():
         "prof.log_stop": 0x63777C0, "thread.prof.active": 0x636DE60,
         "tls_slow": 0x63EF8E0, "completion": 0x6368E40,
     }
-    inv = {v: k for k, v in targets.items()}
-    found = {k: {"E8": [], "E9": []} for k in targets}
-    for off in range(lo, hi - 5):
-        byte = data[off]
-        if byte in (0xE8, 0xE9):
-            rel = struct.unpack_from("<i", data, off + 1)[0]
-            tgt = va_of(off) + 5 + rel
-            if tgt in inv:
-                found[inv[tgt]]["E8" if byte == 0xE8 else "E9"].append(va_of(off))
+    found = direct_entry_census(data, lo, hi, targets)
     cen = rec["census"]
     for leaf, entry in cen["leaf_handler_direct_entries"].items():
         dkey = {"experimental.hooks.install": "hooks.install",
