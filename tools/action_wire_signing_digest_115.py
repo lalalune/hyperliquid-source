@@ -207,7 +207,7 @@ SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    pos, rex, opsize, rep, repne, lock = 0, 0, False, False, False, False
     while True:
         byte = window[pos]
         if byte == 0x66:
@@ -217,7 +217,7 @@ def decode(read, va):
         elif byte == 0xF2:
             repne = True
         elif byte == 0xF0:
-            pass
+            lock = True
         elif byte != 0x2E:
             break
         pos += 1
@@ -275,6 +275,20 @@ def decode(read, va):
         return value
 
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
+        # LOCK (F0) is only defined for read-modify-write instructions
+        # with a memory destination (Intel SDM, LOCK prefix): ADD, ADC,
+        # AND, OR, SBB, SUB, XOR, XCHG, XADD, CMPXCHG, BTS/BTR/BTC
+        # (immediate and register forms), INC, DEC, NOT and NEG. Any
+        # other use -- a register destination, MOV, CMP/TEST, plain BT
+        # (0F A3, decoded here as "btr"), branches, SSE, ... -- raises
+        # #UD, so refuse it instead of silently dropping the prefix
+        # and executing the instruction as if it were unlocked.
+        if lock and not (op in ("add", "or", "adc", "sbb", "and", "sub",
+                                "xor", "xchg", "xadd", "cmpxchg", "btsr",
+                                "btsi", "btri", "btci", "inc", "dec",
+                                "not", "neg")
+                         and a is not None and a[0] == "m"):
+            raise EvidenceError("lock prefix on %s at %#x" % (op, va))
         size = pos
         if (width if w is None else w) == 1 and not rex:
             if op != "mov" and any(operand and operand[0] == "r" and 4 <= operand[1] <= 7 for operand in (a, b)):
