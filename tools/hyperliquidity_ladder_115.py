@@ -134,7 +134,17 @@ class Machine(cpu.Machine):
             res = {0x58: lambda: left + right, 0x59: lambda: left * right, 0x5c: lambda: left - right,
                    0x5d: lambda: left if left < right else right,
                    0x5f: lambda: left if left > right else right}[two]()
-            self.xmm[reg] = struct.pack("<d", res) + dest[8:]
+            packed = struct.pack("<d", res)
+            if two in (0x5D, 0x5F):
+                # MINSD/MAXSD return the second operand when the
+                # comparison is unordered; a signalling NaN there is
+                # quieted (bit 51 set), sign and payload kept.  A NaN
+                # result only arises that way: a NaN first operand
+                # yields the second operand instead.
+                bits = struct.unpack("<Q", packed)[0]
+                if bits & 0x7FF0000000000000 == 0x7FF0000000000000 and bits & 0x000FFFFFFFFFFFFF:
+                    packed = struct.pack("<Q", bits | (1 << 51))
+            self.xmm[reg] = packed + dest[8:]
             return
         if two == 0x10 and mand == 0xF2:
             # F2 0F 10 /r MOVSD xmm1, xmm2/m64: the register form merges
