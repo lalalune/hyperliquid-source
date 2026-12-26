@@ -374,6 +374,90 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 3 and window[pos + 1] == 0x7c:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vhaddps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 3 and window[pos + 2] == 0x7c:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vhaddps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0x7c:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vhaddpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x7c:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vhaddpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 3 and window[pos + 1] == 0x7d:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vhsubps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 3 and window[pos + 2] == 0x7d:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vhsubps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0x7d:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vhsubpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x7d:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vhsubpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 3 and window[pos + 1] == 0xd0:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vaddsubps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 3 and window[pos + 2] == 0xd0:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vaddsubps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xd0:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vaddsubpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xd0:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vaddsubpd", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1525,6 +1609,60 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vhaddps", "vhaddpd", "vhsubps", "vhsubpd", "vaddsubps", "vaddsubpd"):
+            # AVX 128-bit horizontal add/sub and addsub (VEX.128
+            # map 1: vhaddps F2 0F 7C, vhaddpd 66 0F 7C,
+            # vhsubps F2 0F 7D, vhsubpd 66 0F 7D, vaddsubps
+            # F2 0F D0, vaddsubpd 66 0F D0): the first source is
+            # vvvv, the second source is xmm/memory. Horizontal
+            # forms pair adjacent lanes within each source:
+            # vhaddps dest = [a0+a1, a2+a3, b0+b1, b2+b3] (and
+            # vhsubps with subtraction), vhaddpd dest =
+            # [a0+a1, b0+b1] (vhsubpd likewise). Addsub forms
+            # alternate signs across matching lanes:
+            # vaddsubps dest = [a0-b0, a1+b1, a2-b2, a3+b3],
+            # vaddsubpd dest = [a0-b0, a1+b1]. NaN handling
+            # follows the module float model: the first NaN
+            # operand wins and is quieted, a fresh NaN (e.g.
+            # inf-inf) is the indefinite value.
+            def arith32(op32, left_bits, right_bits):
+                for bits in (left_bits, right_bits):
+                    if (bits >> 23) & 0xFF == 0xFF and bits & 0x7FFFFF:
+                        return bits | (1 << 22)
+                left = struct.unpack("<f", struct.pack("<I", left_bits & MASK[4]))[0]
+                right = struct.unpack("<f", struct.pack("<I", right_bits & MASK[4]))[0]
+                result = left + right if op32 == "add" else left - right
+                if result != result:
+                    return 0xFFC00000
+                return struct.unpack("<I", struct.pack("<f", result))[0]
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            if op in ("vhaddps", "vhsubps"):
+                kind = "add" if op == "vhaddps" else "sub"
+                a = [(first >> (32 * i)) & MASK[4] for i in range(4)]
+                b = [(second >> (32 * i)) & MASK[4] for i in range(4)]
+                lanes = [arith32(kind, a[0], a[1]), arith32(kind, a[2], a[3]),
+                         arith32(kind, b[0], b[1]), arith32(kind, b[2], b[3])]
+                self.xmm[row.a[1]] = sum(lane << (32 * i)
+                                         for i, lane in enumerate(lanes))
+            elif op in ("vhaddpd", "vhsubpd"):
+                kind = "add" if op == "vhaddpd" else "sub"
+                self.xmm[row.a[1]] = (
+                    sse_arith(kind, first & MASK[8], (first >> 64) & MASK[8])
+                    | sse_arith(kind, second & MASK[8],
+                                (second >> 64) & MASK[8]) << 64)
+            elif op == "vaddsubps":
+                lanes = [arith32("sub" if i % 2 == 0 else "add",
+                                 (first >> (32 * i)) & MASK[4],
+                                 (second >> (32 * i)) & MASK[4])
+                         for i in range(4)]
+                self.xmm[row.a[1]] = sum(lane << (32 * i)
+                                         for i, lane in enumerate(lanes))
+            else:  # vaddsubpd
+                self.xmm[row.a[1]] = (
+                    sse_arith("sub", first & MASK[8], second & MASK[8])
+                    | sse_arith("add", (first >> 64) & MASK[8],
+                                (second >> 64) & MASK[8]) << 64)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
