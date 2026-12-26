@@ -619,6 +619,13 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two == 0xF0 and repne and not opsize:
+            # F2 0F F0 LDDQU xmm, m128: an unaligned 16-byte load with no
+            # alignment fault; the register form is not an encoding.
+            reg, rm = modrm(True)
+            if rm[0] != "m":
+                raise EvidenceError("lddqu register operand at %#x" % va)
+            return finish("lddqu", ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1251,6 +1258,8 @@ class Machine:
                 if op == "sar" and count == 1:
                     self.unsupported_flags.discard("of")  # the defined value is already zero
             self.put(row.a, width, result)
+        elif op == "lddqu":
+            self.xmm[row.a[1]] = self.vector(row.b)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
