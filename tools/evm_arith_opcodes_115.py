@@ -70,6 +70,11 @@ def decode(code, va):
     stripped = bytes(b for b in code[:p] if b not in (0x26, 0x36, 0x3e)) + bytes(code[p:])
     if len(stripped) != len(code):
         form = decode(stripped, va)
+        # The stripped decode computed any branch/call target from
+        # the shorter length; the true next instruction is that many
+        # bytes later, so shift the target by the stripped count.
+        if isinstance(form.get("target"), int):
+            form["target"] += len(code) - len(stripped)
         form["len"] += len(code) - len(stripped)
         form["bytes"] = bytes(code[:form["len"]])
         return form
