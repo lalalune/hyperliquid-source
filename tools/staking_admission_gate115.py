@@ -346,7 +346,7 @@ def decode(read, va):
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
-        return finish("ret")
+        return finish("ret", w=2 if opsize and not wide else 8)
     if byte == 0xCC:
         return finish("int3")
     if byte in (0xC6, 0xC7):
@@ -382,9 +382,9 @@ def decode(read, va):
         if kind in (0, 1):
             return finish("inc" if kind == 0 else "dec", rm, w=w)
         if byte == 0xFF and kind == 2:
-            return finish("calli", rm, w=8)
+            return finish("calli", rm, w=2 if opsize and not wide else 8)
         if byte == 0xFF and kind == 4:
-            return finish("jmpi", rm, w=8)
+            return finish("jmpi", rm, w=2 if opsize and not wide else 8)
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
@@ -805,13 +805,13 @@ class Machine:
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
-    def push(self, value):
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+    def push(self, value, width=8):
+        self.regs[RSP] -= width
+        self.memory.write(self.regs[RSP], width, value)
 
-    def pop(self):
-        value = self.memory.read(self.regs[RSP], 8)
-        self.regs[RSP] += 8
+    def pop(self, width=8):
+        value = self.memory.read(self.regs[RSP], width)
+        self.regs[RSP] += width
         return value
 
     def stub(self, hook):
@@ -910,7 +910,7 @@ class Machine:
         elif op == "jmp":
             return row.target
         elif op == "jmpi":
-            target = self.get(row.a, 8)
+            target = self.get(row.a, width)
             hook = self.slots.get(target)
             if hook:
                 self.stub(hook)
@@ -987,9 +987,9 @@ class Machine:
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "calli":
-            target = self.get(row.a, 8)
+            target = self.get(row.a, width)
             if target in self.real:
-                self.push(row.next)
+                self.push(row.next, width)
                 return target
             hook = self.slots.get(target)
             if not hook:
@@ -999,7 +999,7 @@ class Machine:
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
         elif op == "ret":
-            return self.pop()
+            return self.pop(width)
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
