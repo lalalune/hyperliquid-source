@@ -959,13 +959,13 @@ def generate(binary, output):
                        if needle in ln]
         require(len(wanted) == len(OWNERS),
                 'owner frame lines missing')
-        (output / 'frames.txt').write_text('\n'.join(wanted) + '\n')
+        (output / 'frames.txt').write_text('\n'.join(wanted) + '\n', encoding="utf-8", newline="\n")
         exps = exports(data)
         for role, asm in exps.items():
             (output / f'{role}.objdump.txt').write_bytes(
              asm.encode('utf-8'))
     (output / 'records.json').write_text(
-     json.dumps(payload, indent=1, sort_keys=True) + '\n')
+     json.dumps(payload, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     return payload
 
 
