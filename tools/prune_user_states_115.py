@@ -473,7 +473,7 @@ def decode(read, va):
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
-                  (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
+                  (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0xEC, True): "paddsb", (0xED, True): "paddsw", (0xDC, True): "paddusb", (0xDD, True): "paddusw", (0xE8, True): "psubsb", (0xE9, True): "psubsw", (0xD8, True): "psubusb", (0xD9, True): "psubusw", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd", (0x14, True): "unpcklpd", (0x60, True): "punpcklbw", (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0xDB, True): "andpd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
@@ -982,6 +982,29 @@ class Machine:
             else:
                 self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) - ((right >> shift) & MASK[size])) & MASK[size]) << shift
                                          for shift in range(0, 128, 8 * size))
+        elif op in ("paddsb", "paddsw", "paddusb", "paddusw",
+                    "psubsb", "psubsw", "psubusb", "psubusw"):
+            # SSE2 saturating packed add/subtract (66 0F DC/DD/EC/ED
+            # add, D8/D9/E8/E9 subtract): byte/word lanes clamp to the
+            # signed range for the s forms and to zero..max for the
+            # unsigned forms instead of wrapping like paddw/psubw.
+            size = 1 if op.endswith("b") else 2
+            bits = 8 * size
+            low = -(1 << (bits - 1)) if op[4] == "s" else 0
+            high = ((1 << (bits - 1)) - 1 if op[4] == "s"
+                    else (1 << bits) - 1)
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for shift in range(0, 128, bits):
+                a = (left >> shift) & MASK[size]
+                b = (right >> shift) & MASK[size]
+                if low:
+                    a -= (1 << bits) if a & SIGN[size] else 0
+                    b -= (1 << bits) if b & SIGN[size] else 0
+                value = a + b if op.startswith("padd") else a - b
+                lanes.append((min(high, max(low, value)) & MASK[size])
+                             << shift)
+            self.xmm[row.a[1]] = sum(lanes)
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
