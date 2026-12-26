@@ -182,8 +182,11 @@ def census(data, fdes, starts):
     out = {}
     for start in starts:
         lo, hi = extent(fdes, start)
+        if lo < base or hi < lo or hi - base > len(code):
+            raise ValueError('truncated function extent outside .text')
         seg = code[lo - base:hi - base]
-        f64 = [m.start() for m in re.finditer(rb'\xf2[\x40-\x4f]?\x0f\x10[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', seg)]
+        f64 = [m.start() for m in re.finditer(rb'\xf2[\x40-\x4f]?\x0f\x10[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', seg)
+               if m.end() + 4 <= len(seg)]
         inserts = [i for i in range(len(seg) - 4) if seg[i] == 0xe8
                    and lo + i + 5 + struct.unpack_from('<i', seg, i + 1)[0] in MAP_INSERTS]
         out[hex(start)] = {'extent': [hex(lo), hex(hi)], 'f64_rip_loads': len(f64), 'map_insert_calls': len(inserts)}
@@ -193,6 +196,8 @@ def census(data, fdes, starts):
 def slot_calls_in(data, fdes, start):
     base, code = text(data)
     lo, hi = extent(fdes, start)
+    if lo < base or hi < lo or hi - base > len(code):
+        raise ValueError('truncated function extent outside .text')
     seg = code[lo - base:hi - base]
     return sorted({lo + m.start() + 6 + struct.unpack_from('<i', seg, m.start() + 2)[0]
                    for m in re.finditer(rb'\xff\x15', seg) if m.start() + 6 <= len(seg)})
