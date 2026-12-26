@@ -937,7 +937,7 @@ def generate(out):
     classes = {}
     digest = hashlib.sha256()
     machine = TraceMachine(image)
-    with open(out / "cases.tsv", "w") as fh:
+    with open(out / "cases.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("case\ttarget\tinput\toutcome\tevents\tresult\tmatch\n")
 
         def sink(i, c, want, got, ok):
@@ -948,7 +948,7 @@ def generate(out):
             digest.update(("%d|%s|%s\n" % (i, oc, res)).encode())
 
         total, bad, m = evaluate(image, all_cases(), machine=machine, sink=sink)
-    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    (out / "outcome-classes.tsv").write_text("outcome\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     lines = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
     for start, insns in sorted(decoded.items()):
@@ -958,30 +958,30 @@ def generate(out):
             hit += run
             lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
         covered[f"{start:#x}"] = [hit, len(insns)]
-    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     lines = ["function\tstart\tend\tlength\trole"]
     for t in TARGETS:
         s, e = rows[t[1]]
         lines.append(f"{t[0]}\t{s:#x}\t{e:#x}\t{e - s}\t{ROLES[t[0]]}")
-    (out / "functions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "functions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     ctl_cases = []
     for t in TARGETS:
         st = Stream("ctl-" + t[0])
         ctl_cases += [make_case(st, t) for _ in range(150)]
     ctl, equivalents = controls(image, ctl_cases, decoded)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
     (out / "equivalent-mutants.tsv").write_text(
-        "mutant\taddress\treason\n" + "".join("\t".join(r) + "\n" for r in equivalents))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "mutant\taddress\treason\n" + "".join("\t".join(r) + "\n" for r in equivalents), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     detected = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad, "covered_instructions": covered,
                "outcome_classes": classes, "case_digest": digest.hexdigest(),
                "negative_controls": {"total": len(ctl), "detected": detected, "equivalent": len(equivalents)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps(
         {"cases": total, "negative_controls": len(ctl), "negative_detected": detected,
-         "equivalent": len(equivalents)}, indent=2, sort_keys=True) + "\n")
+         "equivalent": len(equivalents)}, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
