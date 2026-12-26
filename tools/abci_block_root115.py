@@ -4,6 +4,13 @@
 The x86 recognizers deliberately accept only the fixed forms in this packet.
 This is static analysis: it does not execute the input or invoke other tools.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import bisect
 import csv
@@ -824,7 +831,7 @@ def upper_projection(image):
     ]
     rows, values = [], {}
     for label, va, prefix_hex, length in specs:
-        prefix = bytes.fromhex(prefix_hex)
+        prefix = strict_fromhex(prefix_hex)
         raw = image.read(va, len(prefix) + length, executable=True)
         need(raw.startswith(prefix), 'projection instruction changed: ' + label)
         value = int.from_bytes(raw[len(prefix):], 'little') if length else 0
