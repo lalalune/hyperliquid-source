@@ -2,10 +2,28 @@ import unittest
 import re015_signed_action_rmp_115 as m
 
 
+class _Img:
+    """Fixture image mapped at `va`; code(a, n) is addressed.
+
+    The previous fixture ignored `a` and always returned the
+    first bytes, so a Machine fetch from the wrong PC still
+    received the intended instruction and the XCHG assertions
+    passed.
+    """
+
+    def __init__(self, code, va):
+        self._code, self._va = code, va
+
+    def code(self, a, n):
+        if not self._va <= a or a + n > self._va + len(self._code):
+            raise ValueError(f"fetch outside fixture image: {a:#x}+{n}")
+        return self._code[a - self._va:a - self._va + n]
+
+
 def _run_one(insn_bytes, rax, r8):
     va = 0x1000
-    code = insn_bytes + bytes([0xc3])
-    img = type("_Img", (), {"code": staticmethod(lambda a, n: code.ljust(n, bytes([0x90]))[:n])})()
+    code = (insn_bytes + bytes([0xc3])).ljust(16, bytes([0x90]))
+    img = _Img(code, va)
     mach = m.Machine(img)
     mach.regs[0] = rax
     mach.regs[8] = r8
