@@ -872,7 +872,7 @@ def render(result):
         'visitor-cases.tsv': tsv(('input_hex', 'length') + tuple('0x%x' % v for v in VISITORS_TAGGED + VISITORS_RESULT) + ('reconstruction', 'verdict'), result['visitor']),
         'paths.tsv': tsv(('function', 'steps', 'status', 'inputs'), result['paths']),
         'negative-controls.tsv': tsv(('family', 'wrong_reconstruction', 'mismatching_cases', 'cases'), result['negatives']),
-        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True) + '\n',
+        'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True, allow_nan=False) + '\n',
     }
 
 
