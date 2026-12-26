@@ -128,6 +128,8 @@ def va_offset(segs, va):
 def relocations(data, secs, name):
     sec = next(s for s in secs if s['name'] == name)
     out = []
+    if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError(sec['name'] + ' section is truncated')
     for p in range(sec['offset'], sec['offset'] + sec['size'], 24):
         r_off, r_info, r_add = struct.unpack_from('<QQq', data, p)
         out.append({'offset': r_off, 'type': r_info & 0xffffffff,
@@ -161,6 +163,8 @@ def disp_candidates(data, sec, target):
     target with 0..8 trailing bytes: va + 4 + k + disp == target."""
     base_va, off, size = sec['address'], sec['offset'], sec['size']
     blob = data[off:off + size]
+    if len(blob) != size:
+        raise ValueError(sec['name'] + ' section is truncated')
     b = np.frombuffer(blob, dtype=np.uint8)
     n = len(b) - 3
     disp = (b[:n].astype(np.int64) | (b[1:n + 1].astype(np.int64) << 8) |
@@ -361,6 +365,8 @@ def raw_direct_counts(data, secs, wanted):
     on a wanted start (counts only, unverified)."""
     text = next(s for s in secs if s['name'] == '.text')
     base, off, size = text['address'], text['offset'], text['size']
+    if off < 0 or off + size > len(data):
+        raise ValueError('.text section is truncated')
     counts = {w: 0 for w in wanted}
     for op in (0xE8, 0xE9):
         idx, limit = off, off + size - 5
