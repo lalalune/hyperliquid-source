@@ -124,12 +124,12 @@ def gnu_rows(text):
 def verify(binary, packet=PACKET):
     blob = Path(binary).read_bytes()
     records = analyze(blob)
-    need(json.loads((packet / "records.json").read_text()) == records, "records differ")
+    need(json.loads((packet / "records.json").read_text(encoding="utf-8")) == records, "records differ")
     _, read = image(blob)
     counts = []
     for start, size, _ in FUNCTIONS:
-        cap = capstone_rows((packet / f"{start:x}.capstone.tsv").read_text())
-        gnu = gnu_rows((packet / f"{start:x}.objdump").read_text())
+        cap = capstone_rows((packet / f"{start:x}.capstone.tsv").read_text(encoding="utf-8"))
+        gnu = gnu_rows((packet / f"{start:x}.objdump").read_text(encoding="utf-8"))
         verify_rows(read(start, size), start, cap)
         verify_rows(read(start, size), start, gnu)
         need(cap == gnu, "independent decoder rows differ")
@@ -155,8 +155,8 @@ def collect(binary, packet, objdump):
                                  str(binary)], capture_output=True, timeout=40)
         need(result.returncode == 0, "GNU disassembler failed")
         (packet / f"{start:x}.objdump").write_bytes(result.stdout)
-        (packet / f"{start:x}.capstone.tsv").write_text(text, encoding="utf-8")
-    (packet / "records.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
+        (packet / f"{start:x}.capstone.tsv").write_text(text, encoding="utf-8", newline="\n")
+    (packet / "records.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8", newline="\n")
     return verify(binary, packet)
 
 
