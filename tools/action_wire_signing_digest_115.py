@@ -2553,7 +2553,7 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
         str(out).encode("utf-8")
     except UnicodeEncodeError:
         raise EvidenceError("emit requires an exact out path")
-    (out / "labels.tsv").write_text("index\tlabel\n" + "".join("%d\t%s\n" % (i, v.decode()) for i, v in enumerate(labels)))
+    (out / "labels.tsv").write_text("index\tlabel\n" + "".join("%d\t%s\n" % (i, v.decode()) for i, v in enumerate(labels)), encoding="utf-8", newline="\n")
     rows = ["action\twrapper\thash_fn\tbuilder\tslot\tstatus\tfield_index\tfield\ttype_kind\trecord_offset\treads"]
     for s in specs:
         if s["status"] != "ok":
@@ -2564,20 +2564,20 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
             rows.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], "%#x" % s["hash"], "%#x" % s["builder"],
                                             "%#x" % s["slot"], s["status"], i, fname, ftype + "/" + kind, "%#x" % offset,
                                             " ".join("%#x/%d" % r for r in reads)))))
-    (out / "layouts.tsv").write_text("\n".join(rows) + "\n")
+    (out / "layouts.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
     (out / "cases.tsv").write_text("action\tmode\tindex\tchain_index\tchain_id\tdigest\tresult\n" +
-                                   "\n".join(lines["cases.tsv"]) + "\n")
+                                   "\n".join(lines["cases.tsv"]) + "\n", encoding="utf-8", newline="\n")
     enc = ["action\twrapper\tcid_offset\tselector_labels\tsteps_zero_record\tencode_type"]
     for s in specs:
         if s["status"] == "ok":
             sel = ";".join("%s=%s" % (k, "|".join(v.decode() for v in vs)) for k, vs in sorted(s["enums"].items()))
             enc.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], "%#x" % s["cid_off"], sel, s["steps"], s["encode"].decode()))))
-    (out / "actions.tsv").write_text("\n".join(enc) + "\n")
+    (out / "actions.tsv").write_text("\n".join(enc) + "\n", encoding="utf-8", newline="\n")
     callees = ["target\tbytes"]
     for t in sorted(rig.real_extra):
         a, b = image.fde(t)
         callees.append("%#x\t%d" % (t, b - a))
-    (out / "callees.tsv").write_text("\n".join(callees) + "\n")
+    (out / "callees.tsv").write_text("\n".join(callees) + "\n", encoding="utf-8", newline="\n")
     ups = ["action\twrapper\tseq\tbytes\tabsorbed_prefix_hex\tkind"]
     sels = ["action\twrapper\tfield\tvalue\tlabel"]
     for s in specs:
@@ -2602,20 +2602,20 @@ def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
         for fname, labs in sorted(s["enums"].items()):
             for value, lab in enumerate(labs):
                 sels.append("\t".join(map(str, (s["name"], "%#x" % s["wrapper"], fname, value, lab.decode()))))
-    (out / "updates.tsv").write_text("\n".join(ups) + "\n")
-    (out / "selectors.tsv").write_text("\n".join(sels) + "\n")
+    (out / "updates.tsv").write_text("\n".join(ups) + "\n", encoding="utf-8", newline="\n")
+    (out / "selectors.tsv").write_text("\n".join(sels) + "\n", encoding="utf-8", newline="\n")
     neg = ["control\tdetail\tresult"]
     for n, d, x in negatives:
         neg.append("%s\t%s\t%s" % (n, d, "equivalent" if x == "equivalent" else ("detected" if x else "MISSED")))
-    (out / "negatives.tsv").write_text("\n".join(neg) + "\n")
-    (out / "equivalent-mutants.tsv").write_text("mutant\taddress\treason\n" + "".join("%s\t%s\t%s\n" % row for row in equivalent))
+    (out / "negatives.tsv").write_text("\n".join(neg) + "\n", encoding="utf-8", newline="\n")
+    (out / "equivalent-mutants.tsv").write_text("mutant\taddress\treason\n" + "".join("%s\t%s\t%s\n" % row for row in equivalent), encoding="utf-8", newline="\n")
     detected = sum(1 for _, _, x in negatives if x is True)
     summary = dict(actions_found=len(specs), actions_resolved=sum(1 for s in specs if s["status"] == "ok"),
                    unresolved=sorted((s.get("name") or "%#x" % s["wrapper"]) + ":" + s["status"] for s in specs if s["status"] != "ok"),
                    labels=[v.decode() for v in labels], **stats)
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps(dict(cases=stats["cases"], negative_controls=len(negatives),
-                                                      negative_detected=detected, equivalent=len(equivalent)), indent=1, sort_keys=True) + "\n")
+                                                      negative_detected=detected, equivalent=len(equivalent)), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(summary, sort_keys=True)[:600])
     print("negatives", detected, "+", len(equivalent), "equivalent /", len(negatives))
 
