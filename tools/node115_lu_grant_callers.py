@@ -25,6 +25,58 @@ Usage: python3 tools/node115_lu_grant_callers.py [binary-path]
 
 import hashlib
 import json
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_loads(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return _exact_json_read_check(json.loads(
+        text, object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 import struct
 import sys
 from pathlib import Path
@@ -202,7 +254,7 @@ def verify(data=None):
     hex_text = (PACKET / "fde52e0.hex").read_text()
     if bytes.fromhex("".join(hex_text.split())) != fde:
         raise ValueError("Body reference changed")
-    record = json.loads((PACKET / "records.json").read_text())
+    record = _exact_json_loads((PACKET / "records.json").read_text())
     fde_rec = record["fde"]
     if (fde_rec["start"] != "0x4fb52e0" or fde_rec["end"] != "0x4fb5435"
             or fde_rec["bytes"] != FDE_BYTES or fde_rec["body_sha256"] != BODY_SHA256
