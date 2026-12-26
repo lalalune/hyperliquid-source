@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import struct
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -48,26 +49,105 @@ def classify(compiled, target):
     return "different"
 
 
+def check_binary_frame(target, row, field):
+    """Compare raw compiler records after resolving only their link-time pointers."""
+    va = row["start"]
+    frame = target.frame(va)
+    fa, ca, la = frame["fde"], frame["cie_va"], frame["lsda_va"]
+    if field == "object_fde":
+        cie = bytes.fromhex(row["cie"])
+        fde = bytearray.fromhex(row["object_fde"])
+        require(la is None, "unexpected LSDA")
+    elif field == "unwind/placed_fde":
+        cie = bytes.fromhex(row["unwind"]["cie"])
+        fde = bytes.fromhex(row["unwind"]["placed_fde"])
+        require(la is None, "unexpected LSDA")
+    elif field == "unwind_and_location":
+        source = row[field]
+        cie = bytes.fromhex(source["placed_cie"])
+        fde = bytes.fromhex(source["placed_fde"])
+        check_table(target, la, frame["lsda"], source["lsda"])
+    else:
+        # Both Rust probes recorded PC32 relocations at CIE+19 and FDE+8,+17.
+        if field == "unwind/source_fde":
+            source = row["unwind"]
+            cie = bytearray.fromhex(source["source_cie"])
+            fde = bytearray.fromhex(source["source_fde"])
+            slot = int(source["personality_slot"], 16)
+            table = source["lsda_hex"]
+        else:
+            require(field == "frame/object_fde", "unrecognized frame")
+            source = row["frame"]
+            cie = bytearray.fromhex(source["object_cie"])
+            fde = bytearray.fromhex(source["object_fde"])
+            slot = source["personality_slot"]
+            table = source["lsda"]
+        require(frame["personality"] == "rust_eh_personality" and
+                cie[19:23] == fde[17:21] == bytes(4), "personality or LSDA field")
+        struct.pack_into("<i", cie, 19, slot - ca - 19)
+        struct.pack_into("<i", fde, 17, la - fa - 17)
+        check_table(target, la, frame["lsda"], table)
+    if isinstance(fde, bytearray):
+        require(fde[8:12] == bytes(4), "object function field")
+        struct.pack_into("<Ii", fde, 4, fa + 4 - ca, va - fa - 8)
+    require(cie == target._record_bytes(ca), "CIE differs")
+    require(fde == target._record_bytes(fa), "FDE differs")
+    return "equal"
+
+
+def check_table(target, address, parsed, raw):
+    table = bytes.fromhex(raw)
+    size = len(parsed)
+    require(len(table) in (size, (size + 3) // 4 * 4), "exception table extent")
+    start = target._offset(".gcc_except_table", address)
+    require(target.data[start:start + len(table)] == table, "exception table differs")
+
+
+def model_result(packet, doc, row, frame):
+    """Select compiler models by their original bytes, before inspecting unwind data."""
+    bodies = (packet.parent / "bodies.bin").read_bytes()
+    results = set()
+    for model in doc["models"]:
+        start, size = model["offset"], model["length"]
+        require(0 <= start < start + size <= len(bodies), "model slice")
+        code = bodies[start:start + size]
+        if hashlib.sha256(code).hexdigest() == row["source_body_sha256"]:
+            require(size == frame["range"], "model extent")
+            results.add(classify(model["unwind"], frame))
+    require(len(results) == 1, "missing or conflicting compiler models")
+    return results.pop()
+
+
+BINARY_FIELDS = {"object_fde", "unwind/placed_fde", "unwind_and_location",
+                 "unwind/source_fde", "frame/object_fde"}
+
+
 def supplement(target, source):
     va = int(source["start"], 16)
     packet = source["packet"]
     path = (ITEMS / packet).resolve()
     require(path.is_relative_to(ITEMS) and path.suffix == ".json", "packet path")
     doc = bp.loads_evidence(path.read_bytes())
-    require(doc["target_sha256"] == uc.SHA256, "packet target")
+    require(doc.get("target_sha256", doc.get("node115", doc.get("sha256"))) == uc.SHA256, "packet target")
     index, field = source["index"], source["field"]
     if index == "-":
         require(packet == "RE-009-i3923-abci-spot-user-writer/records.json" and field == "frame",
                 "unexpected standalone frame")
         row = doc
     else:
-        require(index.isdecimal() and field in COMPILER_FIELDS, "compiler frame path")
+        require(index.isdecimal() and field in COMPILER_FIELDS | BINARY_FIELDS | {"models/unwind"}, "compiler frame path")
         row = doc["records"][int(index)]
     require(row["start"] in (va, hex(va)), "packet address")
     frame = target.frame(va)
     body = target.body(va, frame["range"])
     require(hashlib.sha256(body).hexdigest() == row.get("target_body_sha256", row.get("target_sha256")),
             "packet body")
+    if field in BINARY_FIELDS or field == "models/unwind":
+        require(row["end"] == va + frame["range"], "packet extent")
+    if field in BINARY_FIELDS:
+        return check_binary_frame(target, row, field)
+    if field == "models/unwind":
+        return model_result(path, doc, row, frame)
     compiled = row
     for part in field.split("/"):
         compiled = compiled[part]

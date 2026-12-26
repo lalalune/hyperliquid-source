@@ -42,8 +42,8 @@ class AbciUnwindLedger(unittest.TestCase):
         live = ledger.reconcile(self.target, windows, self.sources)
         for old, new in zip(self.rows, live, strict=True):
             self.assertLessEqual(ledger.RANK[new["result"]], ledger.RANK[old["result"]], old["start"])
-        self.assertEqual(len(self.sources), 43)
-        self.assertEqual(len({row["start"] for row in self.sources}), 40)
+        self.assertEqual(len(self.sources), 66)
+        self.assertEqual(len({row["start"] for row in self.sources}), 63)
         self.assertEqual({row["result"] for row in self.sources if row["start"] == "0x1f3d760"},
                          {"equal", "different"})
 
@@ -97,3 +97,39 @@ class AbciUnwindLedger(unittest.TestCase):
                 altered = dict(row["unwind"], **{field: changed.hex()})
                 with self.assertRaises(ValueError):
                     ledger.check_placed(self.target, dict(row, unwind=altered))
+
+    def test_binary_frame_sources(self):
+        for item in self.sources:
+            field = item["field"]
+            if field not in ledger.BINARY_FIELDS:
+                continue
+            packet = ledger.ITEMS / item["packet"]
+            row = json.loads(packet.read_bytes())["records"][int(item["index"])]
+            self.assertEqual(ledger.check_binary_frame(self.target, row, field), "equal")
+            key, _, name = field.partition("/")
+            outer = row[key] if name or key == "unwind_and_location" else row
+            fde = name or ("placed_fde" if key == "unwind_and_location" else key)
+            cie = next(k for k in ("placed_cie", "source_cie", "object_cie", "cie") if k in outer)
+            changes = [(fde, 8), (fde, -1), (cie, 0)]
+            for table in ("lsda_hex", "lsda"):
+                if table in outer and not outer[table].startswith("0x"):
+                    changes.append((table, 0))
+            for part, offset in changes:
+                with self.subTest(start=item["start"], part=part, offset=offset):
+                    data = bytearray.fromhex(outer[part])
+                    data[offset] ^= 1
+                    changed = {**outer, part: data.hex()}
+                    altered = changed if outer is row else {**row, key: changed}
+                    with self.assertRaises(ValueError):
+                        ledger.check_binary_frame(self.target, altered, field)
+
+    def test_shared_models_require_matching_code(self):
+        for item in self.sources:
+            if item["field"] != "models/unwind":
+                continue
+            packet = ledger.ITEMS / item["packet"]
+            doc = json.loads(packet.read_bytes())
+            row = doc["records"][int(item["index"])]
+            frame = self.target.frame(row["start"])
+            with self.assertRaisesRegex(ValueError, "missing or conflicting"):
+                ledger.model_result(packet, doc, dict(row, source_body_sha256="0" * 64), frame)

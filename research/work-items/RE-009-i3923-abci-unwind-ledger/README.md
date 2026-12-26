@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,236 | 107,928 | 27,329 |
+| Equal | 2,259 | 110,140 | 27,999 |
 | Padding difference | 31 | 2,604 | 1,079 |
-| Open | 125 | 9,820 | 4,389 |
+| Open | 102 | 7,608 | 3,719 |
 
-The remaining 156 rows are selected by `--remaining`. A matching
+The remaining 133 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -27,13 +27,13 @@ Every selected extent must match a target FDE and the registered body digest.
    ledgers, checks their record digests against the target and gives
    2,191 equal, 16 padding and 185 missing results. Its evidence paths
    below research/work-items identify the winning sources.
-2. [supplement.tsv](supplement.tsv) indexes 43 compiler records for 40
-   of the unresolved starts in 31 packets. Each pointer gives the packet,
+2. [supplement.tsv](supplement.tsv) indexes 66 compiler records for 63
+   of the unresolved starts in 47 packets. Each pointer gives the packet,
    zero-based record index (a dash for the top-level spot-user writer)
    and compiler-side field. The checker verifies the target SHA-256 and
    function digest and compares range, CFA program, CIE, personality,
    LSDA and type references. It uses the four-byte padding rule of
-   `tools/unwind_compare_115.py`. This adds 29 exact results for missing
+   `tools/unwind_compare_115.py`. This adds 52 exact results for missing
    starts and resolves two earlier padding differences. For `0x1f3d760`
    the earlier JSON restore build differs in range and LSDA, while the
    state JSON visitor matches. Both observations remain in the supplement.
@@ -52,6 +52,23 @@ Every selected extent must match a target FDE and the registered body digest.
    the target for each of `0x4000c30` and `0x40fd150`. Each parsed
    exception table spans 397 bytes. The trailing three alignment
    bytes are verified but excluded from the totals above.
+
+### Replaying additional compiler records
+
+For the seven `models/unwind` rows, the compiler frame belongs to a
+model shared across one or more addresses. The checker hashes the
+model's slice of bodies.bin and requires the recorded source digest,
+the target extent and a consistent verdict across all matching models.
+It never chooses a model by looking for a matching unwind program.
+
+Fourteen rows preserve complete binary records. Six store an unplaced
+FDE and CIE without an exception table. Three store the placed FDE
+with its CIE. Two sequence writers also preserve their placed exception
+tables. For the root digest and both end-of-block root selectors, the
+checker resolves the function, CIE, LSDA and personality references
+using the original object records. It compares the complete records
+and exception bytes against the authenticated ELF. Packet fields that
+contain only a target frame cannot supply a compiler comparison.
 
 ### Resolving repeated bodies
 
