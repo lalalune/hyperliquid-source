@@ -473,10 +473,17 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x70 and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+            if opsize or repne:
+                return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+            # Bare 0F 70 is PSHUFW: an MMX shuffle of the four 16-bit
+            # words of an mm/m64 source into an mm register, selected
+            # by imm8. MM registers are only 3 bits wide, so REX.R/B
+            # do not extend them (REX still extends a memory base).
+            return finish("pshufw", ("x", reg & 7),
+                          ("x", rm[1] & 7) if rm[0] == "x" else rm, 8, target=value)
         if two == 0xC6 and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -983,6 +990,11 @@ class Machine:
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
             self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
+        elif op == "pshufw":
+            source = self.low(row.b)
+            words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
+            self.set_low(row.a[1], sum(words[(row.target >> (2 * index)) & 3] << (16 * index)
+                                       for index in range(4)))
         elif op == "shufpd":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             first = (left >> (64 * (row.target & 1))) & MASK[8]
