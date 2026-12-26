@@ -330,6 +330,17 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] in (0x48, 0x49):
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        wide_w = bool(window[pos + 1] & 0x80)
+        name = ("vpermil2ps" if window[pos + 2] == 0x48 else "vpermil2pd")
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish(name, ("x", reg), rm, 16, cc=vex_v, target=value | (4 if wide_w else 0))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1364,6 +1375,52 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpermil2ps", "vpermil2pd"):
+            # AMD XOP two-source permutes, VEX.128.66.0F3A form
+            # (vpermil2ps opcode 48, vpermil2pd opcode 49): dest,
+            # src1 (vvvv), src2, src3 selector, m2z. The imm8
+            # (is5) holds the selector/source register in bits
+            # 7:4 and the 2-bit m2z in bits 1:0; decode stores
+            # VEX.W in the reserved target bit 2. With W=0 src2
+            # is the r/m operand and src3 the is5 register; with
+            # W=1 src2 is the is5 register and src3 the r/m
+            # operand. Each selector element (dword for ps,
+            # qword for pd) has a match bit M (bit 3) and a Sel
+            # field (ps bits 2:0, pd bits 2:1) picking an element
+            # of src1 (Sel high bit clear) or src2 (set). m2z
+            # 0X never zeroes; m2z=2 zeroes elements with M=1 and
+            # m2z=3 zeroes elements with M=0 (AMD APM vol. 4).
+            first = self.xmm[row.cc]
+            if row.target & 4:
+                second = self.xmm[(row.target >> 4) & 15]
+                selector = self.vector(row.b)
+            else:
+                second = self.vector(row.b)
+                selector = self.xmm[(row.target >> 4) & 15]
+            m2z = row.target & 3
+            if op == "vpermil2ps":
+                lanes = []
+                for i in range(4):
+                    sel = (selector >> (32 * i)) & 0xF
+                    pick = sel & 7
+                    source = second if pick & 4 else first
+                    value = (source >> (32 * (pick & 3))) & MASK[4]
+                    if m2z >= 2 and bool(sel & 8) == (m2z == 2):
+                        value = 0
+                    lanes.append(value)
+                self.xmm[row.a[1]] = sum(
+                    value << (32 * i) for i, value in enumerate(lanes))
+            else:
+                lanes = []
+                for i in range(2):
+                    sel = (selector >> (64 * i)) & 0xF
+                    pick = (sel >> 1) & 3
+                    source = second if pick & 2 else first
+                    value = (source >> (64 * (pick & 1))) & MASK[8]
+                    if m2z >= 2 and bool(sel & 8) == (m2z == 2):
+                        value = 0
+                    lanes.append(value)
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
