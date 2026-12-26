@@ -51,6 +51,25 @@ class Machine(cpu.Machine):
    dest=struct.unpack('<QQ',self.xmm[reg]);other=struct.unpack('<QQ',src)
    self.xmm[reg]=struct.pack('<QQ',(dest[0]&0xFFFFFFFF)*(other[0]&0xFFFFFFFF),(dest[1]&0xFFFFFFFF)*(other[1]&0xFFFFFFFF))
    return
+  if len(key)==2 and key[1]==0xfb and insn.wide16 and not insn.rep:
+   # psubq xmm,xmm/m128: each qword lane subtracts the source lane
+   # from the destination lane modulo 2**64; no flags are touched.
+   # Plain 0F FB is the 64-bit MMX form and F2/F3 is #UD, so both
+   # fall through to the shared refusal.  Memory reads stay inside
+   # the bounds-checked prelude fields and must be 16-byte aligned.
+   reg=((self.image.data[insn.modrm]>>3)&7)|rexr
+   operand=self.operand(insn)
+   if operand[0]=='r':src=self.xmm[operand[1]]
+   else:
+    at=self.address(operand)
+    if at%16:raise cpu.ToolError(f'unaligned 16-byte operand {at:#x}')
+    lo,hi=self.load(at,8),self.load(at+8,8)
+    src=None if lo is None or hi is None else struct.pack('<QQ',lo,hi)
+   if src is None or self.xmm[reg] is None:
+    self.xmm[reg]=None;return
+   dest=struct.unpack('<QQ',self.xmm[reg]);other=struct.unpack('<QQ',src)
+   self.xmm[reg]=struct.pack('<QQ',(dest[0]-other[0])&cpu.U64,(dest[1]-other[1])&cpu.U64)
+   return
   return super().two_byte(insn,key,bits,rexr,here)
  def bounds(self,a,n,write=False):
   # Bounds are over exact native addresses/sizes and one of the

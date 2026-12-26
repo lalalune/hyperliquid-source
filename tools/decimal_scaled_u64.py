@@ -924,6 +924,30 @@ class Machine:
                     self.store(at, 8, low)
                     self.store(at + 8, 8, high)
             return
+        if two == 0xfb and insn.wide16 and not insn.rep:
+            # psubq xmm, xmm/m128: each qword lane subtracts the source
+            # lane from the destination lane modulo 2**64; no flags
+            # are touched.  Plain 0F FB is the 64-bit MMX form and
+            # F2/F3 66 0F FB is #UD, so both keep the refusal below.
+            # The m128 source must be 16-byte aligned.
+            reg = ((data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x}")
+                low, high = self.load(at, 8), self.load(at + 8, 8)
+                src = None if low is None or high is None else struct.pack("<QQ", low, high)
+            if src is None or self.xmm[reg] is None:
+                self.xmm[reg] = None
+                return
+            dest = struct.unpack("<QQ", self.xmm[reg])
+            other = struct.unpack("<QQ", src)
+            self.xmm[reg] = struct.pack(
+                "<QQ", (dest[0] - other[0]) & U64, (dest[1] - other[1]) & U64)
+            return
         fail(f"instruction {key} at {here:#x} is not modelled")
 
 
