@@ -374,6 +374,45 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and (0x10 <= window[pos + 3] <= 0x15 or 0x20 <= window[pos + 3] <= 0x25) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # AVX512F/BW saturating down-convert, 128-bit source
+        # (EVEX.128.66.0F38 10 vpmovuswb, 11 vpmovusdb,
+        # 12 vpmovusqb, 13 vpmovusdw, 14 vpmovusqw,
+        # 15 vpmovusqd, 20 vpmovswb, 21 vpmovsdb,
+        # 22 vpmovsqb, 23 vpmovsdw, 24 vpmovsqw,
+        # 25 vpmovsqd; W=0, EVEX.vvvv=1111): the ModRM reg
+        # field is the xmm source (row.b) and the r/m
+        # operand is the destination (row.a), an xmm
+        # register or a memory store of 8/4/2/8/4/8 bytes
+        # respectively for wb/db/qb/dw/qw/qd.  Only the
+        # unmasked form is modelled: L'L=00, b=0, aaa=0
+        # (no writemask), z=0, and R'/V' set (with X set
+        # for a register r/m) so every vector register
+        # stays in xmm0-15; anything else falls through to
+        # EvidenceError.  A memory destination uses the
+        # EVEX compressed disp8 scaled by the stored size,
+        # applied below.
+        op = (("vpmovuswb", "vpmovusdb", "vpmovusqb",
+               "vpmovusdw", "vpmovusqw", "vpmovusqd")
+              if window[pos + 3] < 0x20 else
+              ("vpmovswb", "vpmovsdb", "vpmovsqb",
+               "vpmovsdw", "vpmovsqw",
+               "vpmovsqd"))[window[pos + 3] & 0x0F]
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            scale = {"vpmovswb": 8, "vpmovsdb": 4,
+                     "vpmovsqb": 2, "vpmovsdw": 8,
+                     "vpmovsqw": 4, "vpmovsqd": 8,
+                     "vpmovuswb": 8, "vpmovusdb": 4,
+                     "vpmovusqb": 2, "vpmovusdw": 8,
+                     "vpmovusqw": 4, "vpmovusqd": 8}[op]
+            rm = rm[:4] + (rm[4] * scale,) + rm[5:]
+        return finish(op, rm, ("x", reg), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1489,6 +1528,60 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovuswb", "vpmovusdb", "vpmovusqb", "vpmovusdw", "vpmovusqw", "vpmovusqd", "vpmovswb", "vpmovsdb", "vpmovsqb", "vpmovsdw", "vpmovsqw", "vpmovsqd"):
+            # AVX512F/BW saturating down-convert, 128-bit
+            # source (EVEX.128.66.0F38 10-15 unsigned
+            # saturation, 20-25 signed saturation): each
+            # source element in the xmm register row.b is
+            # saturated to the destination width (wb 8 words
+            # to 8 bytes, db 4 dwords to 4 bytes, qb
+            # 2 qwords to 2 bytes, dw 4 dwords to 4 words,
+            # qw 2 qwords to 2 words, qd 2 qwords to
+            # 2 dwords) and packed in order.  The vpmovs*
+            # forms clamp the signed source value to the
+            # signed destination range; the vpmovus* forms
+            # apply unsigned saturation, clamping to the
+            # unsigned destination maximum (so a negative
+            # source element, a large unsigned value at the
+            # wider width, saturates to all-ones, verified
+            # natively).  A register destination row.a
+            # receives the packed result zero-extended to
+            # 128 bits; a memory destination stores only
+            # the packed bytes.
+            src_bytes, dst_bytes, count, unsigned = {
+                "vpmovswb": (2, 1, 8, False),
+                "vpmovsdb": (4, 1, 4, False),
+                "vpmovsqb": (8, 1, 2, False),
+                "vpmovsdw": (4, 2, 4, False),
+                "vpmovsqw": (8, 2, 2, False),
+                "vpmovsqd": (8, 4, 2, False),
+                "vpmovuswb": (2, 1, 8, True),
+                "vpmovusdb": (4, 1, 4, True),
+                "vpmovusqb": (8, 1, 2, True),
+                "vpmovusdw": (4, 2, 4, True),
+                "vpmovusqw": (8, 2, 2, True),
+                "vpmovusqd": (8, 4, 2, True)}[op]
+            source = self.xmm[row.b[1]]
+            dst_bits = dst_bytes * 8
+            mask = (1 << dst_bits) - 1
+            value = 0
+            for lane in range(count):
+                elem = ((source >> (lane * src_bytes * 8))
+                        & ((1 << (src_bytes * 8)) - 1))
+                if unsigned:
+                    elem = min(elem, mask)
+                else:
+                    if elem >> (src_bytes * 8 - 1):
+                        elem -= 1 << (src_bytes * 8)
+                    elem = max(-(1 << (dst_bits - 1)),
+                               min(elem,
+                                   (1 << (dst_bits - 1)) - 1))
+                value |= (elem & mask) << (lane * dst_bits)
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = value
+            else:
+                self.memory.write(self.address(row.a),
+                                  dst_bytes * count, value)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
