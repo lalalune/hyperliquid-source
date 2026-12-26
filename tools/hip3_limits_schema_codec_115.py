@@ -289,6 +289,16 @@ def decode(image, va):
     elif two and op == 0x0fd4 and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='paddq', reg=reg, rm=rm, size=16)
+    elif two and op == 0x0f38 and opsize16 and raw[i] == 0x2a:
+        # MOVNTDQA xmm, m128 (66 0F 38 2A): non-temporal aligned
+        # packed-integer load, the load sibling of the modelled
+        # MOVAPS/MOVUPS loads.  The 66h prefix is mandatory (bare
+        # 0F 38 2A is #UD) and there is no register form.
+        i += 1
+        reg, rm, _ = modrm()
+        if rm[0] != 'mem':
+            raise Reject('register movntdqa at 0x%x' % va)
+        kw.update(op='movntdqa', reg=reg, rm=rm, size=16)
     elif two and op == 0x0f57 and not opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg' or rm[1] != reg:
@@ -515,6 +525,13 @@ class Machine:
                     | ((((a >> 64) + (b >> 64)) & MASK) << 64))
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
+            elif op == 'movntdqa':
+                # MOVNTDQA faults #GP on an unaligned m128 source,
+                # like MOVAPS; EFLAGS and memory are untouched.
+                addr = self.ea(ins.rm)
+                if addr % 16:
+                    raise Reject('misaligned movntdqa at 0x%x' % pc)
+                self.xmm[ins.reg] = self.load(addr, 16)
             elif op == 'movups_load':
                 # 0f 28 MOVAPS xmm, xmm/m128 (ext='aligned') faults
                 # #GP on an unaligned m128 source, exactly as the
