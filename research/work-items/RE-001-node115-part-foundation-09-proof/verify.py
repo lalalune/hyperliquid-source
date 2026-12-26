@@ -15,6 +15,18 @@ sys.path.insert(0, 'tools')
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+EXPECTED_TESTS_EXACT = ['debug', 'test ascii_step_peels_or_scans_to_first_high_bit ... ok', 'test lone_lead_after_ascii_matches_scalar_rejection_kind ... ok', 'test resume_after_multibyte_then_reject_or_truncate_across_pair ... ok', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test accepts_empty_ascii_and_valid_multibyte_boundaries ... ok', 'test distinguishes_truncated_eof_from_bad_continuation_error_len ... ok', 'test rejects_invalid_lead_bytes_and_overlong_and_surrogates ... ok', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'release', 'test ascii_step_peels_or_scans_to_first_high_bit ... ok', 'test lone_lead_after_ascii_matches_scalar_rejection_kind ... ok', 'test resume_after_multibyte_then_reject_or_truncate_across_pair ... ok', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test accepts_empty_ascii_and_valid_multibyte_boundaries ... ok', 'test distinguishes_truncated_eof_from_bad_continuation_error_len ... ok', 'test rejects_invalid_lead_bytes_and_overlong_and_surrogates ... ok', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def tests_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_TESTS_EXACT else 'tests.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if tests_exact_mismatch(open(_exact_dir / 'tests.log').read().splitlines()):
+    raise AssertionError('tests.log exact mismatch')
+
+
 if not __debug__:
     raise RuntimeError('Run without -O')
 source = Path('src/node115-utf8-admission')
