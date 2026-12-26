@@ -421,7 +421,7 @@ def write_cases(path):
         else:
             lines.append("decode_header\t" + data.hex() + "\t" +
                          ("OK" if want else "ERR"))
-    Path(path).write_text("\n".join(lines) + "\n")
+    Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return len(lines) - 1
 
 
