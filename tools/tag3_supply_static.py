@@ -576,6 +576,8 @@ def read(data, va, size):
             continue
         start = section['address']
         if start <= va < start + section['size']:
+            if size <= 0 or va + size > start + section['size']:
+                raise ValueError(f'read overruns section at {va:#x}')
             off = section['offset'] + va - start
             return data[off:off + size]
     raise KeyError(hex(va))
