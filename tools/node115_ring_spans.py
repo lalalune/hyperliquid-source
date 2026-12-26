@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Static, digest-bound RE-001 ring-span leaf evidence. Python 3.10+, stdlib only."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -58,7 +65,7 @@ def decode(body):
     need(len(body) == SIZE, 'body extent changed')
     rows, pos, branches = [], 0, []
     for raw, text in OPS:
-        expected = bytes.fromhex(raw)
+        expected = strict_fromhex(raw)
         actual = body[pos:pos+len(expected)]
         need(actual == expected, 'unsupported or changed instruction at %#x' % (START+pos))
         if actual[0] in (0x74, 0x77, 0xeb):
@@ -157,7 +164,7 @@ def collect(m):
             p+=1
     candidates.sort(key=lambda row:row['site'])
     need(len(candidates)==1 and candidates[0]['site']==0x3c15671, 'rel32 census changed')
-    decode_call(bytes.fromhex(candidates[0]['bytes']),0x3c15671,START)
+    decode_call(strict_fromhex(candidates[0]['bytes']),0x3c15671,START)
     # Independently bind the selected parent FDE and the local call setup.
     parent=0x3c154d0
     l,r=0,n
