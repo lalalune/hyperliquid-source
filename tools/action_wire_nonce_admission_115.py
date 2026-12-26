@@ -361,6 +361,32 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x0F and pos < len(window) and window[pos] in (0x78, 0x79) and not rep and opsize != repne:
+        # SSE4a EXTRQ/INSERTQ (AMD APM vol. 4): EXTRQ is 66 0F 78 /0 ib ib
+        # (length, index; dest in r/m) or 66 0F 79 /r (length/index in
+        # SRC bits 5:0/13:8); INSERTQ is F2 0F 78 /r ib ib or F2 0F 79 /r
+        # (length/index in SRC bits 69:64/77:72).  Register operands only;
+        # cc carries the immediate length (-1 for the register form) and
+        # target the immediate index.  No-prefix 0F 78/79 (VMREAD/VMWRITE)
+        # stay undecodable.
+        two = window[pos]
+        pos += 1
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("extrq/insertq memory operand at %#x" % va)
+        if opsize:
+            if two == 0x78:
+                if reg & 7:
+                    raise EvidenceError("extrq /0 form at %#x" % va)
+                length = immediate(1) & 0xFF
+                return finish("extrq", rm, None, 16, cc=length,
+                              target=immediate(1) & 0xFF)
+            return finish("extrq", ("x", reg), rm, 16, cc=-1)
+        if two == 0x78:
+            length = immediate(1) & 0xFF
+            return finish("insertq", ("x", reg), rm, 16, cc=length,
+                          target=immediate(1) & 0xFF)
+        return finish("insertq", ("x", reg), rm, 16, cc=-1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1446,6 +1472,39 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("extrq", "insertq"):
+            # SSE4a bit-field extract/insert on the low quadword
+            # (AMD APM vol. 4).  Only the low six bits of length
+            # and index are used; a length of 0 means 64.  EXTRQ
+            # zero-extends the extracted field; INSERTQ replaces
+            # the destination field with the low length bits of
+            # SRC, leaving other low-quadword bits unchanged.
+            # The high quadword is undefined in the APM; it is
+            # zeroed here, matching Zen behaviour.
+            dest = self.xmm[row.a[1]] & MASK[8]
+            if op == "extrq":
+                if row.cc is not None and row.cc >= 0:
+                    length, index = row.cc, row.target
+                else:
+                    spec = self.xmm[row.b[1]]
+                    length, index = spec & 0x3F, (spec >> 8) & 0x3F
+                length = (length & 0x3F) or 64
+                index &= 0x3F
+                ones = MASK[8] if length == 64 else (1 << length) - 1
+                self.xmm[row.a[1]] = (dest >> index) & ones
+            else:
+                source = self.xmm[row.b[1]]
+                if row.cc is not None and row.cc >= 0:
+                    length, index = row.cc, row.target
+                else:
+                    length = (source >> 64) & 0x3F
+                    index = (source >> 72) & 0x3F
+                length = (length & 0x3F) or 64
+                index &= 0x3F
+                ones = MASK[8] if length == 64 else (1 << length) - 1
+                mask = (ones << index) & MASK[8]
+                self.xmm[row.a[1]] = ((dest & ~mask)
+                                      | (((source & MASK[8]) & ones) << index) & mask)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
