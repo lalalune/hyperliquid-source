@@ -381,6 +381,18 @@ def decode_one(code, i, va):
         if b2 == 0x14 and mand == 0:
             reg, rm = modrm(128, True)
             return done('unpcklps', (('x', reg | rr << 3), rm), 128)
+        if b2 == 0x12 and mand in (0xf2, 0xf3):
+            # F2 0F 12 MOVDDUP (m64 source) / F3 0F 12 MOVSLDUP
+            # (m128 source); the bare form is MOVLPS/MOVHLPS and
+            # the 66 form is not an instruction.
+            reg, rm = modrm(64 if mand == 0xf2 else 128, True)
+            return done('movddup' if mand == 0xf2 else 'movsldup',
+                        (('x', reg | rr << 3), rm), 128)
+        if b2 == 0x16 and mand == 0xf3:
+            # F3 0F 16 MOVSHDUP; the bare form is MOVHPS/MOVLHPS
+            # and the 66/F2 forms are not instructions.
+            reg, rm = modrm(128, True)
+            return done('movshdup', (('x', reg | rr << 3), rm), 128)
         if b2 == 0x62 and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('punpckldq', (('x', reg | rr << 3), rm), 128)
@@ -760,6 +772,23 @@ class Machine:
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[1], s[1]]
+        elif op == 'movddup':
+            # Duplicate the source low qword into both halves; the
+            # m64 memory form needs no alignment. Flags untouched.
+            lo = self.xrd64(ops[1])
+            self.xmm[ops[0][1]] = [lo, lo]
+        elif op in ('movsldup', 'movshdup'):
+            # Duplicate each even (movsldup) or odd (movshdup)
+            # dword; the m128 memory form needs no 16-byte
+            # alignment, unlike the aligned packed loads.
+            if ops[1][0] == 'x':
+                s = list(self.xmm[ops[1][1]])
+            else:
+                a = self.ea(ops[1])
+                s = [self.load(a, 8), self.load(a + 8, 8)]
+            k = 0 if op == 'movsldup' else 32
+            self.xmm[ops[0][1]] = [((q >> k) & 0xffffffff) * 0x100000001
+                                   for q in s]
         elif op in ('addsd', 'subsd', 'divsd', 'mulsd'):
             a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
             if op == 'divsd':
