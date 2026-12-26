@@ -100,6 +100,8 @@ def read_va(data, va, size):
     if len(hits) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = hits[0]['offset'] + va - hits[0]['address']
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError('truncated section: read window escapes image')
     return data[off:off + size]
 
 
@@ -120,8 +122,9 @@ def relocation(data, slot):
         raise ValueError('relocation needs exact bytes and int slot')
     slot &= MASK64
     rela = [s for s in sections(data) if s['name'] == '.rela.dyn']
-    if len(rela) != 1 or rela[0]['size'] % 24:
-        raise ValueError('invalid relocation table')
+    if len(rela) != 1 or rela[0]['size'] % 24 or rela[0]['offset'] < 0 \
+            or rela[0]['offset'] + rela[0]['size'] > len(data):
+        raise ValueError('invalid relocation table: truncated')
     hits = []
     for off in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
         where, info, addend = struct.unpack_from('<QQq', data, off)
