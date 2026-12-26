@@ -705,7 +705,18 @@ def outcome(image, patches, cases, synthetic_split):
     return res
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', '  0x2a8ccc0..0x2a8d335  1653 B f1c051a79b042471 executed 342/383', '  0x29f97e0..0x29f9b67   903 B edde2fc798742e6f executed 154/200', '  0x24e5f90..0x24e61af   543 B 17758cb497475233 executed 128/144', '  0x2e22350..0x2e223e8   152 B 2f1d9d9f36f5eeae executed 33/46', '  0x2a34bd0..0x2a34d14   324 B 0054ce273d0558a1 executed 86/90', '  0x26f61e0..0x26f6352   370 B 8701204327b6b7bb executed 19/94', '  0x26f07b0..0x26f0b41   913 B c8ab09af4359cd58 executed 140/225', '  0x5bbd780..0x5bbd791    17 B 6f06233e8fc7b357 executed 3/3', 'vectors cases 228 bridge 220 synthetic 8 rows 4609 set_entries 4148 duplicates_dropped 152 joins 2294 cold_injections 565 lazy_key_inits 22 panics 5 model agreement all', 'mutants caught 10 of 10', '  length sum reads node +0x10 -> +0x08 at 0x2a8cdc2            218', '  KEYS k0 incq -> decq at 0x2a8cdfc                            223', '  extend reserve (n+1)>>1 -> (n+1)<<1 at 0x2a8cf9d             160', '  hash tail word +0x10 -> +0x0c at 0x2a8cff8                   214', '  hash length byte 0x14 -> 0x15 at 0x2a8cf01                   214', '  SipHash finalisation 0xff -> 0xfe at 0x2a8d0ea               214', '  key stride 0x14 -> 0x10 at 0x2a8d1a2                         214', '  list append next +0x18 -> +0x20 at 0x29f9a72                 170', '  insert key tail compare +0x10 -> +0x0c at 0x26f086d          37', '  mirror control byte +0x10 -> +0x00 at 0x26f0942              214', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s', 'rust_mutants.sh: caught 9 of 9']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     write = "--write" in sys.argv
     image = load_image()
     record, bodies, empty = facts(image)
