@@ -374,6 +374,29 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xdb and not opsize and not rep and not repne and window[pos] == 0xe3:
+        pos += 1
+        return finish("fninit", w=1)
+    if byte == 0xdb and not opsize and not rep and not repne and window[pos] == 0xe2:
+        pos += 1
+        return finish("fnclex", w=1)
+    if byte == 0xd9 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 5 and window[pos] >> 6 != 3:
+        reg, rm = modrm()
+        return finish("fldcw", rm, w=2)
+    if byte == 0xd9 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 7 and window[pos] >> 6 != 3:
+        reg, rm = modrm()
+        return finish("fnstcw", rm, w=2)
+    if byte == 0xdd and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 7 and window[pos] >> 6 != 3:
+        reg, rm = modrm()
+        return finish("fnstsw", rm, w=2)
+    if byte == 0xDF and not opsize and not rep and not repne and window[pos] == 0xE0:
+        pos += 1
+        return finish("fnstsw", ("r", RAX), w=2)
+    if byte == 0x9B and not opsize and not rep and not repne:
+        return finish("fwait", w=1)
+    if byte == 0xd9 and not opsize and not rep and not repne and window[pos] == 0xd0:
+        pos += 1
+        return finish("fnop", w=1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1525,6 +1548,27 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("fninit", "fnclex", "fldcw", "fnstcw", "fnstsw", "fwait", "fnop"):
+            # x87 control forms: the control and status words
+            # are kept on the machine (reset control 0x037F,
+            # status clear). fninit resets both, fnclex clears
+            # the exception flags in the status word, fldcw /
+            # fnstcw move the control word, fnstsw stores the
+            # status word to AX or memory, fwait and fnop are
+            # no-ops (no pending x87 exception is modelled).
+            if op == "fninit":
+                self.x87_cw = 0x037F
+                self.x87_sw = 0
+            elif op == "fnclex":
+                self.x87_sw = getattr(self, "x87_sw", 0) & ~0x80FF
+            elif op == "fldcw":
+                self.x87_cw = self.memory.read(
+                    self.address(row.a), 2)
+            elif op == "fnstcw":
+                self.memory.write(self.address(row.a), 2,
+                                  getattr(self, "x87_cw", 0x037F))
+            elif op == "fnstsw":
+                self.put(row.a, 2, getattr(self, "x87_sw", 0))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
