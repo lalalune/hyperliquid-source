@@ -282,10 +282,21 @@ def build_artifacts() -> tuple[bytes, dict]:
 
 def check_manifest() -> None:
     lines = [ln.strip() for ln in MANIFEST_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    require(len(lines) == 6, "Expected 6 entries in MANIFEST.sha256, got %d" % len(lines))
+    listed = {}
     for ln in lines:
-        digest, fname = ln.split(None, 1)
-        fname = fname.strip()
+        parts = ln.split(None, 1)
+        require(len(parts) == 2, "Malformed MANIFEST.sha256 line: %s" % ln)
+        digest, fname = parts[0], parts[1].strip()
+        require(fname not in listed, "Duplicate MANIFEST.sha256 entry: %s" % fname)
+        listed[fname] = digest
+    packet_files = {
+        p.relative_to(PACKET_DIR).as_posix()
+        for p in PACKET_DIR.rglob("*")
+        if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
+    }
+    require(set(listed) == packet_files,
+            "MANIFEST.sha256 file set mismatch: listed %s, packet %s" % (sorted(listed), sorted(packet_files)))
+    for fname, digest in listed.items():
         p = PACKET_DIR / fname
         require(p.is_file(), "Manifest entry missing: %s" % fname)
         actual = sha256_bytes(p.read_bytes())
