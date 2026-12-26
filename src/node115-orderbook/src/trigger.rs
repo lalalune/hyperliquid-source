@@ -114,7 +114,22 @@ impl TriggerBook {
     }
 
     pub fn insert(&mut self, order: TriggerOrder) -> Option<TriggerOrder> {
-        self.orders.insert(order.oid, order)
+        let oid = order.oid;
+        let new_peer = order.peer_oid;
+        let replaced = self.orders.insert(oid, order);
+        // Replacing a linked order must not leave its old peer pointing at
+        // this OID: the replacement never agreed to that OCO pairing, yet
+        // the old peer firing would cancel it as its peer. Keep the link
+        // only when the replacement itself names the same peer.
+        if let Some(old_peer) = replaced.as_ref().and_then(|old| old.peer_oid)
+            && old_peer != oid
+            && new_peer != Some(old_peer)
+            && let Some(peer) = self.orders.get_mut(&old_peer)
+            && peer.peer_oid == Some(oid)
+        {
+            peer.peer_oid = None;
+        }
+        replaced
     }
 
     pub fn get(&self, oid: u64) -> Option<&TriggerOrder> {
