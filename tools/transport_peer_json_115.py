@@ -546,6 +546,19 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xC6 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0x70 and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pshufhw", ("x", reg), rm, 16, target=value)
+        if two == 0x50 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskps memory operand at %#x" % va)
+            return finish("movmskps", ("r", reg), rm, 4)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1438,6 +1451,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("shufps", "pshufhw", "movmskps"):
+            # Packed-single logic (0F 54/55/56), unpckhps (0F 15),
+            # shufps (0F C6 imm8), pshufhw (F3 0F 70 imm8) and
+            # movmskps (0F 50): bitwise and/andn/or over the full
+            # 128 bits, unpckhps interleaves the high two dwords,
+            # shufps takes two dwords from the destination then
+            # two from the source per imm8, pshufhw shuffles the
+            # high four words leaving the low half of the source
+            # in place, and movmskps collects the four lane sign
+            # bits into a GPR.
+            if op == "movmskps":
+                value = self.xmm[row.b[1]]
+                self.put(row.a, 4, sum(
+                    (value >> (32 * lane + 31) & 1) << lane
+                    for lane in range(4)))
+            elif op == "andps":
+                self.xmm[row.a[1]] &= self.vector(row.b)
+            elif op == "andnps":
+                self.xmm[row.a[1]] = (
+                    (~self.xmm[row.a[1]] & ((1 << 128) - 1))
+                    & self.vector(row.b))
+            elif op == "orps":
+                self.xmm[row.a[1]] |= self.vector(row.b)
+            elif op == "unpckhps":
+                left, right = self.xmm[row.a[1]], self.vector(row.b)
+                self.xmm[row.a[1]] = (
+                    (left >> 64 & MASK[4]) | (right >> 64 & MASK[4]) << 32
+                    | (left >> 96 & MASK[4]) << 64
+                    | (right >> 96 & MASK[4]) << 96)
+            elif op == "shufps":
+                left, right = self.xmm[row.a[1]], self.vector(row.b)
+                lanes = [left >> (32 * (row.target & 3)) & MASK[4],
+                         left >> (32 * (row.target >> 2 & 3)) & MASK[4],
+                         right >> (32 * (row.target >> 4 & 3)) & MASK[4],
+                         right >> (32 * (row.target >> 6 & 3)) & MASK[4]]
+                self.xmm[row.a[1]] = sum(
+                    lane << (32 * index) for index, lane in enumerate(lanes))
+            else:  # pshufhw
+                source = self.vector(row.b)
+                words = [source >> (16 * (4 + index)) & 0xFFFF
+                         for index in range(4)]
+                high = sum(words[row.target >> (2 * index) & 3]
+                           << (16 * index) for index in range(4))
+                self.xmm[row.a[1]] = source & MASK[8] | high << 64
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
