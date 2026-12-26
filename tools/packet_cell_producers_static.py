@@ -561,7 +561,10 @@ _LEA = re.compile(rb'[\x48\x49\x4c\x4d]\x8d[\x05\x0d\x15\x1d'
 
 def _text(data):
     sec = next(s for s in sections(data) if s['name'] == '.text')
-    return sec, data[sec['offset']:sec['offset'] + sec['size']]
+    raw = data[sec['offset']:sec['offset'] + sec['size']]
+    if len(raw) != sec['size']:
+        raise ValueError('.text section is truncated')
+    return sec, raw
 
 
 def idiom_census(data):
