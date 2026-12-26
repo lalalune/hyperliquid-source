@@ -14,7 +14,25 @@ def binding_check(im):
    c.require(a not in seen,'duplicate binding');seen[a]=(i,t)
  for a,t in c.BINDINGS.items():c.require(seen.get(a)==(8,t),'changed binding: '+hex(a))
 
+EXPECTED_TOOLS_JSON_EXACT = {'capstone': '5.0.7', 'llvm-objdump': 'LLVM version 23.1.4', 'objdump': 'GNU objdump (GNU Binutils) 2.45', 'python': '3.14.5', 'readelf': 'GNU readelf (GNU Binutils) 2.45'}
+
+def tools_json_exact_mismatch(value):
+    return None if value == EXPECTED_TOOLS_JSON_EXACT else 'tools.json'
+
+EXPECTED_QUALIFICATION_JSON_EXACT = {'captured_code_executed_or_emulated': False, 'exported_bytes': 213, 'exported_instructions': 64, 'full_fdes': 1, 'identity_controls_rejected': 2, 'import_writer_mutations_rejected': ['close'], 'instruction_corruptions_rejected': ['drain_and_sentinel', 'owned_and_fd', 'unwind'], 'relocation_addend_corruptions_rejected': ['0x64df4a0'], 'retained_records_equal': True, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'}
+
+def qualification_json_exact_mismatch(value):
+    return None if value == EXPECTED_QUALIFICATION_JSON_EXACT else 'qualification.json'
+
+
 def verify():
+ from pathlib import Path as _ExactPath
+ import json as _exact_json
+ _exact_dir = _ExactPath(__file__).resolve().parent
+ if tools_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'tools.json'))):
+     raise AssertionError('tools.json exact mismatch')
+ if qualification_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'qualification.json'))):
+     raise AssertionError('qualification.json exact mismatch')
  raw=c.TARGET.read_bytes();im=c.Image(raw);record,exports=c.collect(raw,True)
  for name,text in exports.items():c.require(text==(c.PACKET/name).read_text(),'native export differs '+name)
  c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
