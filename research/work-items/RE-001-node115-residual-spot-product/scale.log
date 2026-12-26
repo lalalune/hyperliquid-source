@@ -1,0 +1,48 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 caller [0x2bfd360,0x2c0045a)
+0x2bfec7c 4c69f258010000 imul r14, rdx, 0x158
+rejected 0x2bfec7c
+0x2bfecca 0fb69341010000 movzx edx, byte ptr [rbx + 0x141]
+rejected 0x2bfecca
+0x2bfecd1 84d2 test dl, dl
+rejected 0x2bfecd1
+0x2bfecd3 0f88c3020000 js 0x2bfef9c
+rejected 0x2bfecd3
+0x2bfed1e 0f8584000000 jne 0x2bfeda8
+rejected 0x2bfed1e
+0x2bfedac 440fb6fa movzx r15d, dl
+rejected 0x2bfedac
+0x2bfee18 400aac24c0000000 or bpl, byte ptr [rsp + 0xc0]
+rejected 0x2bfee18
+0x2bfee29 400f95c5 setne bpl
+rejected 0x2bfee29
+0x2bfee2d 4008dd or bpl, bl
+rejected 0x2bfee2d
+0x2bfee8b 0a9c24c0000000 or bl, byte ptr [rsp + 0xc0]
+rejected 0x2bfee8b
+0x2bfeec6 4080fd01 cmp bpl, 1
+rejected 0x2bfeec6
+0x2bfef46 0f85fe000000 jne 0x2bff04a
+rejected 0x2bfef46
+0x2bfef9e f6d8 neg al
+rejected 0x2bfef9e
+0x2bfeff6 48ba0000c16ff2862300 movabs rdx, 0x2386f26fc10000
+rejected 0x2bfeff6
+0x2bff006 0f90c2 seto dl
+rejected 0x2bff006
+0x2bff02d 48f7f1 div rcx
+rejected 0x2bff02d
+0x2bff03c f7f1 div ecx
+rejected 0x2bff03c
+0x2bff044 0f845b010000 je 0x2bff1a5
+rejected 0x2bff044
+all 256 byte values, 1509 boundary pairs
+-128 0 -> None
+-20 0 -> None
+-19 10000000000000000000 -> 1
+-1 9 -> None
+0 18446744073709551615 -> 18446744073709551615
+64 1 -> 10000000000000000000000000000000000000000000000000000000000000000
+77 1 -> 100000000000000000000000000000000000000000000000000000000000000000000000000000
+77 2 -> None
+78 0 -> None
+127 1 -> None
