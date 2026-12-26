@@ -3266,7 +3266,7 @@ def generate(output):
         "reached_instructions": sum(row.va in reached for body in bodies.values() for row in body[2]),
         "case_stream_sha256": stream_digest.hexdigest(),
     }
-    (output / "measure.json").write_text(json.dumps(metrics, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (output / "measure.json").write_text(json.dumps(metrics, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     if detected_count != control_count:
         raise EvidenceError("one or more created negative controls were not detected")
     return metrics
