@@ -168,7 +168,18 @@ def run(crate, image, binds, tmp):
     return body, rows, jt_body, table_rows(data, secs, jt_name)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 -B research/work-items/RE-001-i3917-bridge-request-dispatcher/verify.py', '{', ' "function": {', '  "bytes": 3088,', '  "raw_equal_bytes": 3088,', '  "relocation_bytes": 0,', '  "non_relocation_bytes": 3088,', '  "equal_non_relocation_bytes": 3088,', '  "raw_equal": true,', '  "relocation_qualified": true,', '  "raw_difference_offsets": [],', '  "non_relocation_difference_offsets": []', ' },', ' "relocations": 59,', ' "shifts_rejected": 118,', ' "jump_table_equal": true,', ' "negative_control": {', '  "source": "control/probe.rs",', '  "length": 3088,', '  "relocations": 59,', '  "differing_bytes": 74,', '  "first_difference": "0x452681a",', '  "placed_sha256": "9926f254d1c6349ff8bd377f1b3a87a54d8e2046a0cdaec30d9f31ddacd3703e"', ' }', '}', 'exit=0', '', '$ diff probe/probe.rs control/probe.rs', '117,120c117,123', '<             Req::RequestWithdrawal { user: ref u, destination: ref d, usd, nonce } => {', '<                 let (u, d) = (u.clone(), d.clone());', '<                 abi_hash(("requestWithdrawal".to_string(), u, d, usd, nonce))', '<             }', '---', '>             Req::RequestWithdrawal { ref user, ref destination, usd, nonce } => abi_hash((', '>                 "requestWithdrawal".to_string(),', '>                 user.clone(),', '>                 destination.clone(),', '>                 usd,', '>                 nonce,', '>             )),', '', '$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
