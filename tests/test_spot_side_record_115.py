@@ -12,6 +12,7 @@ PKT = ROOT / "research/work-items/RE-006-i3915-spot-side-record"
 
 class TestSpotSideRecord(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'cases.json', 'harness/.cargo/config.toml', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/jemalloc.rs', 'harness/src/lib.rs', 'harness/src/main.rs', 'harness/src/record.rs', 'harness/src/state.rs', 'offline.log', 'records.json', 'verify.py'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), want, rel)
