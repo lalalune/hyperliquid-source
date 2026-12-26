@@ -398,10 +398,25 @@ impl Book {
     }
 
     /// Drop the user states at book `+0xe8`, once no order is left (`0x58f4bf8`).
-    /// The queues of reduce-only orders are part of them.
+    /// The queues of reduce-only orders are part of them, but a queue entry
+    /// naming a still-resting reduce-only order is kept: clearing it while
+    /// the order rests would strand that order outside every later
+    /// reconciliation pass, which only resizes orders it can find queued.
     pub fn forget_owners(&mut self) {
         self.owners.clear();
-        self.reduce_only_orders.clear();
+        let resting: Vec<(UserAddress, u64)> = self
+            .reduce_only_orders
+            .iter()
+            .flat_map(|(&user, queue)| queue.iter().map(move |&(oid, _)| (user, oid)))
+            .filter(|&(user, oid)| {
+                self.get_order(oid)
+                    .is_some_and(|order| order.user == user && order.reduce_only)
+            })
+            .collect();
+        self.reduce_only_orders.retain(|user, queue| {
+            queue.retain(|&(oid, _)| resting.contains(&(*user, oid)));
+            !queue.is_empty()
+        });
     }
 
     /// Whether `user` has an entry in the user states at book `+0xe8`.
