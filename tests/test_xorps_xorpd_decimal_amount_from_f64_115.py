@@ -1,0 +1,118 @@
+"""XORPS/XORPD (0F 57, 66 0F 57) in both decimal tools (#115).
+
+Both evaluators executed the bitwise siblings ``0f 54 c1`` (andps
+%xmm1,%xmm0) and ``0f 56 c1`` (orps %xmm1,%xmm0) in register and
+memory forms, but XORPS/XORPD only worked as a self-xor: ``0f 57 c1``
+(xorps %xmm1,%xmm0), ``66 0f 57 c1`` (xorpd %xmm1,%xmm0) and the
+memory forms raised "xor of two xmm registers" from the shared
+evaluator.  The fix extends the identical andps/orps arm in both
+tools to 0F 57: the 66h prefix only selects the lane width, the
+operation is bitwise over all 128 bits, memory operands must be
+16-byte aligned like andps/orps, F2/F3 prefixes stay rejected, and
+a self-xor still yields zero even for an unknown register.
+Each tool runs in its own subprocess with stubbed shared imports.
+"""
+import pathlib
+import subprocess
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+TOOLS = ("decimal_amount_scaler_115", "decimal_from_f64_115")
+VAL = 0x112233445566778899AABBCCDDEEFF00
+MEM = 0x10000000
+
+# (hex, rcx offset, mode, expected xmm0, xmm8, xmm9) as ints or None.
+# mode 0: xmm0=VAL^0xff, xmm1=VAL, xmm8=VAL, xmm9=0, mem16 at MEM=VAL.
+# mode 1: xmm0 unknown.  mode 2: xmm1 unknown.
+CASES = [
+    ("0f54c1", 0, 0, (VAL ^ 0xFF) & VAL, VAL, 0),   # sibling andps
+    ("0f56c1", 0, 0, (VAL ^ 0xFF) | VAL, VAL, 0),   # sibling orps
+    ("0f57c1", 0, 0, 0xFF, VAL, 0),                 # xorps %xmm1,%xmm0
+    ("660f57c1", 0, 0, 0xFF, VAL, 0),               # xorpd %xmm1,%xmm0
+    ("0f5701", 0, 0, 0xFF, VAL, 0),                 # xorps (%rcx),%xmm0
+    ("660f5701", 0, 0, 0xFF, VAL, 0),               # xorpd (%rcx),%xmm0
+    ("0f57c0", 0, 0, 0, VAL, 0),                    # xorps %xmm0,%xmm0
+    ("0f57c0", 0, 1, 0, VAL, 0),                    # self-xor of unknown
+    ("0f57c1", 0, 2, None, VAL, 0),                 # unknown source
+    ("440f57c1", 0, 0, VAL ^ 0xFF, 0, 0),        # xorps %xmm1,%xmm8
+    ("450f57c8", 0, 0, VAL ^ 0xFF, VAL, VAL),       # xorps %xmm8,%xmm9
+]
+REJECTS = [
+    ("0f5701", 1, 0),    # xorps memory operand misaligned
+    ("660f5701", 1, 0),  # xorpd memory operand misaligned
+    ("f30f57c1", 0, 0),  # F3 prefix is #UD here
+    ("f20f57c1", 0, 0),  # F2 prefix is #UD here
+]
+
+SNIPPET = """
+import sys, types
+sys.path.insert(0, {tools!r})
+sys.modules['fde_extents'] = types.ModuleType('fde_extents')
+import decimal_scaled_u64 as cpu
+import {mod} as m
+VAL = {val}
+MEM = {mem}
+for hx, off, mode in {cases!r}:
+    code = bytes.fromhex(hx) + b'\\xc3' + b'\\x90' * 12
+    class Img:
+        data = code
+        cache = {{}}
+        def fetch(self, va):
+            return cpu.decode(self.data, va - 0x1000, va)
+        def read_only(self, va):
+            return None
+    try:
+        mach = m.Machine(Img())
+        mach.pending, mach.touches, mach.first_bad, mach.stats = {{}}, 0, {{}}, {{}}
+        for i, b in enumerate(VAL.to_bytes(16, 'little')):
+            mach.mem[MEM + i] = b
+        mach.set_reg(1, MEM + off)
+        mach.set_reg(4, MEM + 0x100)
+        for i, b in enumerate(cpu.RETURN_MARK.to_bytes(8, 'little')):
+            mach.mem[MEM + 0x100 + i] = b
+        mach.xmm[0] = None if mode == 1 else (VAL ^ 0xff).to_bytes(16, 'little')
+        mach.xmm[1] = None if mode == 2 else VAL.to_bytes(16, 'little')
+        mach.xmm[8] = VAL.to_bytes(16, 'little')
+        mach.xmm[9] = bytes(16)
+        try:
+            mach.run(0x1000)
+        except cpu.Done:
+            pass
+        def show(x):
+            return 'None' if x is None else hex(int.from_bytes(x, 'little'))
+        print(hx, off, mode, show(mach.xmm[0]), show(mach.xmm[8]), show(mach.xmm[9]))
+    except Exception as e:
+        print(hx, off, mode, 'ERR', e)
+"""
+
+
+def run_tool(mod, cases):
+    out = subprocess.run(
+        [sys.executable, "-c", SNIPPET.format(
+            tools=str(ROOT / "tools"), mod=mod, val=VAL, mem=MEM, cases=cases)],
+        capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    return [line.split() for line in out.stdout.strip().splitlines()]
+
+
+class XorpsXorpdDecimalTest(unittest.TestCase):
+    def test_cases(self):
+        for mod in TOOLS:
+            rows = run_tool(mod, [(hx, off, mode) for hx, off, mode, *_ in CASES])
+            self.assertEqual(len(rows), len(CASES), (mod, rows))
+            for row, (hx, off, mode, x0, x8, x9) in zip(rows, CASES):
+                want = [hx, str(off), str(mode)] + [
+                    "None" if v is None else hex(v) for v in (x0, x8, x9)]
+                self.assertEqual(row, want, mod)
+
+    def test_rejects(self):
+        for mod in TOOLS:
+            rows = run_tool(mod, REJECTS)
+            self.assertEqual(len(rows), len(REJECTS), (mod, rows))
+            for row in rows:
+                self.assertEqual(row[3], "ERR", (mod, row))
+
+
+if __name__ == "__main__":
+    unittest.main()
