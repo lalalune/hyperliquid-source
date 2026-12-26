@@ -242,7 +242,7 @@ def parent_wiring(data,key,spec):
     _,body=read(data,a,b-a)
     caller_start=CALLERS[spec['caller']]['fde'][0]
     found=[];index=body.find(b'\xe8')
-    while index!=-1:
+    while index!=-1 and index+5<=len(body):
         if a+index+5+struct.unpack_from('<i',body,index+1)[0]==caller_start:
             found.append(a+index)
         index=body.find(b'\xe8',index+1)
