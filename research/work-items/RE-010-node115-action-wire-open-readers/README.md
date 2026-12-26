@@ -1,0 +1,69 @@
+# RE-010 #3912 · Two readers that are not matched yet: 0x20f00b0 and 0x46c6460
+
+Component `action-wire`. Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses. The node is read as data and
+never run; nothing that is built is run. rustc 1.95.0, no added passes, no flags for code generation, no edited library.
+
+**Neither function is a match. No window is registered, no owner is changed and nothing here counts for a gate.** The packet keeps the
+nearest compiled body of each, its true distance, and what was tried.
+
+| Node function | Bytes, node / built | Bytes that differ outside the relocation fields | Unwind record |
+| --- | --- | --- | --- |
+| 0x20f00b0, reader of `MultiSigPayload` from buffered content | 4,570 / 4,570 | 70 of 4,166, from +4223 to +4497 | exception table differs, the rest is equal |
+| 0x46c6460, JSON reader of the change of the gas auctions | 743 / 743 | 24 of 663, from +552 to +576 | equal |
+
+Destinations of the relocation fields are not bound here; that is for a match. [results.json](results.json) has every offset.
+
+## Evidence for the owner
+
+- 0x20f00b0 is reached only from 0x2109050, a registered `action-wire` reader. Its texts name `MultiSigPayload` and the fields
+  `multiSigUser`, `outerSigner` and `action`.
+- 0x46c6460 passes the type name `GasAuctionChangeParams` (0x7db576, 22 bytes) with four field names to 0x3fd9320, which is registered under
+  `action-wire`.
+
+## What separates them, and the next step
+
+**0x20f00b0.** All of the code is there; one cleanup pad (34 bytes: drop the unboxed `Action`, then leave) and the
+`panic_in_cleanup` call behind it stand one place too early. In the node they follow the pad of the field loop. The registered copies
+0x39b8f20 and 0x5707dd0 come from other unit layouts of the same harness. Built with [multisig/build.sh](multisig/build.sh) from
+`src/node115-alt-trading-action-deserialize` as it is on main, serde_json 1.0.152 and [multisig/main.rs](multisig/main.rs), which adds readers
+of a list of delayed actions as further users.
+
+| Tried | Body |
+| --- | --- |
+| 4 units | this one |
+| 3 units | none of this size |
+| 4 units, `Action` in a module of its own (two forms) | none of this size |
+| 4 units, serde_json 1.0.154, `multiSigUser` as `Unvalidated<Address>` | the same 70 bytes |
+
+Next: layouts with 5 to 8, 16 and 24 units with this `main.rs`; or the second user of `Box<Action>`'s reader that the node has beside this copy.
+
+**0x46c6460.** Only the last block differs: the node writes the result in the order tag, first word, +0x10 (16 bytes), +0x20; the build
+writes +0x20, +0x10, tag, first word. Built with [gas/build.sh](gas/build.sh), 16 units.
+
+| Tried | Body |
+| --- | --- |
+| 4, 8, 16, 64, 256 units; serde_json 1.0.152 and 1.0.154 | the same 24 bytes |
+| parameters as plain integers, as transparent or `Copy` wrappers, in another field order, without `deny_unknown_fields` | the same 24 bytes |
+| generic enum over the parameters; a second user; a type with `Drop` beside it | the same 24 bytes |
+| enum with the variants in the other order | 760 bytes |
+| enum built from another wire type | 824 bytes |
+| hand-written visitor, three forms | 747, 760 and 792 bytes |
+
+In the first copy of the same value, some blocks earlier, node and build agree. Next: a form in which the copy into the result is one
+move of the whole value (LLVM splits such a copy in the node's order).
+
+The variants come from single scratch builds that are not kept.
+
+## Reproduce
+
+```sh
+P=research/work-items/RE-010-node115-action-wire-open-readers
+bash $P/gas/build.sh work/gas-a; bash $P/multisig/build.sh work/ms-a      # about 20 seconds and 4 minutes
+python3 -B $P/compare.py --objects gas=work/gas-a/objects multisig=work/ms-a/objects
+python3 -B $P/compare.py --check
+python3 -B -m unittest tests.test_action_wire_open_readers_115
+```
+
+[offline.log](offline.log) is the output on macOS arm64 for `x86_64-unknown-linux-gnu`; `gas` was built twice, `multisig` once with this script.
+Type and field names other than those named by the node's texts are descriptive.

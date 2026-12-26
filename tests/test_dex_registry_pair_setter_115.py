@@ -7,6 +7,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
+
 PACKET = ROOT / "research/work-items/RE-007-i3920-dex-pair-target-collect"
 
 
@@ -42,7 +45,10 @@ class PairSetter(unittest.TestCase):
         for start in superseded:
             hits = [w for w in reg if w["start"] == start]
             self.assertEqual(len(hits), 1, hex(start))
-            self.assertIn("RE-007-node115-dex-registry-set-price-pair", hits[0]["evidence"])
+            packet = "RE-007-node115-dex-registry-set-price-pair"
+            original, = packet_rows(ROOT, hits, packet)
+            self.assertEqual(original["start"], start)
+            self.assertIn(packet, original["evidence"])
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@ import collections
 import csv
 import hashlib
 import json
+import runpy
 import sys
 import unittest
 from pathlib import Path
@@ -73,7 +74,30 @@ class L1SharedBinaryInventory115Test(unittest.TestCase):
         for r in rows("moves.tsv"):
             self.assertIn(r["strength"], ("strong", "probable"), r["start"])
             touches = bool({r["owner_on_main"].split("/")[0], r["proposed"].split("/")[0]} & peer)
-            self.assertEqual(r["scope"], "agreed" if r["start"] in agreed else "peer" if touches else "now", r["start"])
+            self.assertEqual(r["scope"], "agreed" if r["start"] in agreed else "peer" if touches else "waits" if "QuorumStatus" in r["evidence"] else "now", r["start"])
+
+    def test_recorded_moves_can_be_undone(self) -> None:
+        moved, log = rows("moved.tsv"), {}
+        with (ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv").open() as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                log.setdefault(r["window_id"], []).append(r)
+        before = runpy.run_path(str(PKT / "l1_shared_moves.py"))["before"]
+        owner = lambda o: dict(zip(("component", "dependency"), o.split("/")))  # noqa: E731
+        by = {r["start"]: r for r in self.rows}
+        for r in moved:
+            self.assertIn(r["strength"], ("strong", "probable"))
+            self.assertNotEqual(r["old_owner"], r["new_owner"])
+            new = r["new_owner"].partition("/")
+            self.assertIn((r["start"], new[0], new[2]), [(e["start_va"], e["new_component"], e["new_dependency"]) for e in log[r["window_id"]]])
+            decision = by[r["start"]]["decision"]
+            self.assertEqual("l1-shared" if decision == "owned" else decision.partition(":")[2], r["new_owner"], r["start"])
+            w = {"id": r["window_id"], **owner(r["new_owner"])}
+            self.assertEqual(before([w]), [{"id": r["window_id"], **owner(r["old_owner"])}])
+            layered = before([{**w, "prior_candidate": {**w, "start": 1}}])[0]
+            self.assertEqual(layered["prior_candidate"], {"id": r["window_id"], **owner(r["old_owner"]), "start": 1})
+            other = {"id": r["window_id"], "component": "staking"}
+            self.assertIs(before([other])[0], other)
+        self.assertEqual(len({r["start"] for r in moved}), len(moved))
 
     def test_measured_tables_add_up(self) -> None:
         unwind = rows("unwind.tsv")

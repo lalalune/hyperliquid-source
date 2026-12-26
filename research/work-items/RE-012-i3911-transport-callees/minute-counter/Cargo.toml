@@ -1,0 +1,38 @@
+[workspace]
+members = ["env"]
+resolver = "2"
+
+[package]
+name = "minute-counter"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+guardenv = { path = "env" }
+node115-base = { path = "../../../../src/node115-base" }
+parking_lot = "=0.12.3"
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.52.3", features = ["rt", "rt-multi-thread"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+tokio = { path = "../../../../src/node115-db/vendor/tokio-1.52.3" }
+tikv-jemalloc-sys = { path = "../../../../research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

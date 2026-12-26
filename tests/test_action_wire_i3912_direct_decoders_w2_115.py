@@ -2,12 +2,15 @@
 import hashlib
 import json
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "research/work-items/RE-010-i3912-direct-action-decoders-wave2"
 SHARD = ROOT / "research/byte-windows/action-wire-i3912-direct-decoders-w2.json"
+sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402  owners before the moves of moved-windows.tsv
 
 
 class TestActionWireI3912Wave6(unittest.TestCase):
@@ -27,7 +30,7 @@ class TestActionWireI3912Wave6(unittest.TestCase):
             cwd=ROOT, capture_output=True, text=True, check=True,
         )
         self.assertIn("controls=5/5", res.stdout)
-        ws = json.loads(SHARD.read_text())["windows"]
+        ws = restore(json.loads(SHARD.read_text())["windows"])
         self.assertGreaterEqual(len(ws), 69)
         self.assertGreaterEqual(sum(w["end"] - w["start"] for w in ws), 28801)
         for w in ws:

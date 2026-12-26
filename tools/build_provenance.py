@@ -21,7 +21,14 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'research/work-items/RE-002-build-provenance'
 TARGETS = {'115': 'artifacts/node/115/hl-node',
            'visor': 'artifacts/visor/captured/hl-visor'}
-VERSION = rb'(\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?(?:\+[A-Za-z0-9.]+)?)'
+# Canonical semver only: leading zeros (01.44.2) and empty prerelease or
+# build identifiers (1.0.0-alpha..1, 1.0.0-alpha.) are not versions a
+# registry/vendor directory can carry, so they must not become facts.
+_SEMVER = (r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'
+           r'(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)'
+           r'(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?'
+           r'(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?')
+VERSION = ('(' + _SEMVER + ')').encode()
 CRATE = rb'([A-Za-z0-9_][A-Za-z0-9_.-]*?)'
 
 
@@ -293,7 +300,11 @@ def derive(data):
         f.exact('dynamic.runpath', [name(v, 'DT_RPATH' if t == 15 else 'DT_RUNPATH') for t, v in tags if t in (15, 29)],
                 by_name['.dynamic']['offset'])
         names = section_bytes(data, by_name['.dynstr']).decode('ascii', 'replace').split('\0')
-        f.exact('dynamic.hardening_imports', sorted({n for n in names if re.fullmatch(r'__stack_chk_fail|__[a-z]+_chk', n)}),
+        # Fortify imports carry underscores/digits inside the stem
+        # (__fgets_unlocked_chk, __getlogin_r_chk) and the failure
+        # handler is __chk_fail; a [a-z]+ stem silently dropped them.
+        f.exact('dynamic.hardening_imports', sorted({n for n in names if re.fullmatch(
+            r'__(?:stack_chk_fail|chk_fail|[a-z0-9]+(?:_[a-z0-9]+)*_chk)', n)}),
                 by_name['.dynstr']['offset'])
         versions = collections.defaultdict(list)
         # Only a canonical dotted version counts: a stray dynstr string
@@ -320,7 +331,7 @@ def derive(data):
     for (name,), (off, n) in grouped(data, rb'z_forks/([A-Za-z0-9_.-]+)/').items():
         f.exact('crate.z_forks_dir', name, off, n)
     for (name,), (off, n) in grouped(data, rb'z_vendor/([A-Za-z0-9_.-]+)/').items():
-        m = re.fullmatch(r'(.+?)-(\d+\.\d+\.\d+.*)', name)
+        m = re.fullmatch(r'(.+?)-(' + _SEMVER + r')', name)
         value = {'dir': name, 'version_in_path': m.group(2) if m else None}
         f.exact('crate.z_vendor_dir', value, off, n)
     for (name, ver), (off, n) in grouped(data, rb'/rust/deps/' + CRATE + b'-' + VERSION + b'/').items():

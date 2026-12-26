@@ -145,7 +145,12 @@ class Image:
         lo, hi = np.searchsorted(self.slots, (got["address"], got["address"] + got["size"]))
         for slot, info, addend in zip(self.slots[lo:hi].tolist(), self.info[lo:hi].tolist(), self.addends[lo:hi].tolist()):
             kind = info & 0xffffffff
-            self.got[slot] = addend if kind == 8 else "import:" + self.dynsym[info >> 32] if kind == 6 else "relocation type %d" % kind
+            # RELATIVE and IRELATIVE (37) addends are the target/resolver address;
+            # DTPMOD64/DTPOFF64/TPOFF64 (16/17/18) are TLS module/offset values,
+            # not imports. Only GLOB_DAT (6) names an imported symbol.
+            self.got[slot] = (addend if kind in (8, 37) else "import:" + self.dynsym[info >> 32] if kind == 6
+                              else "tls:%d:%d" % (kind, addend - (1 << 64) if addend >= 1 << 63 else addend) if kind in (16, 17, 18)
+                              else "relocation type %d" % kind)
         for slot, value in self.got.items():
             self.got_of[value].add(slot)
         self.plt, self.plt_of = {}, {}

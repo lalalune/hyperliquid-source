@@ -120,6 +120,12 @@ def decode(code, addr):
     if b == 0xf3:
         rep = True
         b = byte()
+    opsize16 = False
+    if b == 0x66:
+        # 66h is modelled only for CBW/CWD (98h/99h) below; every
+        # other 66h form stays outside the subset.
+        opsize16 = True
+        b = byte()
     rex = 0
     if 0x40 <= b <= 0x4f:
         rex = b
@@ -187,6 +193,14 @@ def decode(code, addr):
         raise Fault('unsupported rep prefix at 0x%x' % addr)
     elif b == 0xc3:
         op, args, text = 'ret', (), 'ret'
+    elif b in (0x98, 0x99):
+        # CBW/CWDE/CDQE (98h) sign-extend the accumulator from half
+        # width; CWD/CDQ/CQO (99h) sign-fill rdx from it. Operand
+        # size follows 66h/REX.W (REX.W wins), flags unchanged.
+        w = 64 if rex & 8 else 16 if opsize16 else 32
+        name = {16: 'cbw', 32: 'cwde', 64: 'cdqe'}[w] if b == 0x98 else \
+            {16: 'cwd', 32: 'cdq', 64: 'cqo'}[w]
+        op, args, text = ('cbw' if b == 0x98 else 'cwd'), (w,), name
     elif b < 0x40 and (b & 7) in (1, 3) and (b >> 3) <= 7:
         mod, reg, rm = modrm()
         name = ALU[b >> 3]
@@ -272,6 +286,8 @@ def decode(code, addr):
         op, args, text = 'jmp', (tgt,), 'jmp %#x' % tgt
     else:
         raise Fault('unsupported opcode %#x at 0x%x' % (b, addr))
+    if opsize16 and op not in ('cbw', 'cwd'):
+        raise Fault('unsupported 66h form at 0x%x' % addr)
     return Decoded(addr, pos - start, text, op, args)
 
 
@@ -382,6 +398,21 @@ class Cpu:
         op, a = d.op, d.args
         if op == 'nop':
             pass
+        elif op == 'cbw':
+            w = a[0]
+            src = w // 2
+            val = _sx(self.regs[0] & ((1 << src) - 1), src)
+            if w == 16:
+                self.regs[0] = (self.regs[0] & ~0xffff) | (val & 0xffff)
+            else:
+                self.setreg(0, w, val)
+        elif op == 'cwd':
+            w = a[0]
+            val = -1 if self.regs[0] >> (w - 1) & 1 else 0
+            if w == 16:
+                self.regs[2] = (self.regs[2] & ~0xffff) | (val & 0xffff)
+            else:
+                self.setreg(2, w, val)
         elif op == 'alu':
             name, form, rm, x, w = a
             if form == 'rm_r':

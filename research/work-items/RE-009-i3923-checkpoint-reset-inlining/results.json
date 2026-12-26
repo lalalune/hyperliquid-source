@@ -1,0 +1,213 @@
+{
+  "target": {
+    "size": 1033,
+    "instructions": 231,
+    "body_sha256": "cf60e97bab0d2aa5e4a948071e08336a582cec9f214f372f7188c8571b2d50d4",
+    "calls": {
+      "exit": [
+        972
+      ],
+      "worker": [
+        1013
+      ]
+    }
+  },
+  "builds": [
+    {
+      "limit": 100,
+      "size": 910,
+      "instructions": 206,
+      "body_sha256": "fdd8ae56bcc5f173ff52457cbd4f55b1ce6f39f9283370b429dedbdb831b8195",
+      "calls": {
+        "worker": [
+          683,
+          890
+        ],
+        "exit": [
+          674,
+          849
+        ]
+      },
+      "decisions": {
+        "worker": [
+          {
+            "cost": 100,
+            "threshold": 100,
+            "inlined": false
+          },
+          {
+            "cost": 100,
+            "threshold": 100,
+            "inlined": false
+          }
+        ],
+        "exit": [
+          {
+            "cost": 110,
+            "threshold": 45,
+            "inlined": false
+          },
+          {
+            "cost": 110,
+            "threshold": 100,
+            "inlined": false
+          }
+        ]
+      }
+    },
+    {
+      "limit": 101,
+      "size": 1036,
+      "instructions": 236,
+      "body_sha256": "54a15ad9e7589ca9ded030303e760dc85f144afaa8a74bfa309e2b2dfacb9e4a",
+      "calls": {
+        "worker": [],
+        "exit": [
+          682,
+          920
+        ]
+      },
+      "decisions": {
+        "worker": [
+          {
+            "cost": 100,
+            "threshold": 101,
+            "inlined": true
+          },
+          {
+            "cost": 100,
+            "threshold": 101,
+            "inlined": true
+          }
+        ],
+        "exit": [
+          {
+            "cost": 110,
+            "threshold": 45,
+            "inlined": false
+          },
+          {
+            "cost": 110,
+            "threshold": 101,
+            "inlined": false
+          }
+        ]
+      }
+    },
+    {
+      "limit": 110,
+      "size": 1036,
+      "instructions": 236,
+      "body_sha256": "54a15ad9e7589ca9ded030303e760dc85f144afaa8a74bfa309e2b2dfacb9e4a",
+      "calls": {
+        "worker": [],
+        "exit": [
+          682,
+          920
+        ]
+      },
+      "decisions": {
+        "worker": [
+          {
+            "cost": 100,
+            "threshold": 110,
+            "inlined": true
+          },
+          {
+            "cost": 100,
+            "threshold": 110,
+            "inlined": true
+          }
+        ],
+        "exit": [
+          {
+            "cost": 110,
+            "threshold": 45,
+            "inlined": false
+          },
+          {
+            "cost": 110,
+            "threshold": 110,
+            "inlined": false
+          }
+        ]
+      }
+    },
+    {
+      "limit": 111,
+      "size": 1093,
+      "instructions": 248,
+      "body_sha256": "7adb2b0448f81161a78d515ca3b2a06e66a47205855c2f2cf945a71b58b0779d",
+      "calls": {
+        "worker": [],
+        "exit": [
+          977
+        ]
+      },
+      "decisions": {
+        "worker": [
+          {
+            "cost": 100,
+            "threshold": 111,
+            "inlined": true
+          },
+          {
+            "cost": 100,
+            "threshold": 111,
+            "inlined": true
+          }
+        ],
+        "exit": [
+          {
+            "cost": 110,
+            "threshold": 45,
+            "inlined": false
+          },
+          {
+            "cost": 110,
+            "threshold": 111,
+            "inlined": true
+          }
+        ]
+      }
+    },
+    {
+      "limit": 120,
+      "size": 1093,
+      "instructions": 248,
+      "body_sha256": "7adb2b0448f81161a78d515ca3b2a06e66a47205855c2f2cf945a71b58b0779d",
+      "calls": {
+        "worker": [],
+        "exit": [
+          977
+        ]
+      },
+      "decisions": {
+        "worker": [
+          {
+            "cost": 100,
+            "threshold": 120,
+            "inlined": true
+          },
+          {
+            "cost": 100,
+            "threshold": 120,
+            "inlined": true
+          }
+        ],
+        "exit": [
+          {
+            "cost": 110,
+            "threshold": 45,
+            "inlined": false
+          },
+          {
+            "cost": 110,
+            "threshold": 120,
+            "inlined": true
+          }
+        ]
+      }
+    }
+  ]
+}

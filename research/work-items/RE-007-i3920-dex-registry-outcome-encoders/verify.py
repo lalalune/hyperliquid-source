@@ -21,7 +21,8 @@ import capstone
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
+from replaced_rows import packet_rows  # noqa: E402
 import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
@@ -269,12 +270,11 @@ def summary(doc):
 
 
 def check_registry(doc):
-    windows = {w["id"]: w for w in bp.load_registry(ROOT)["windows"]}
+    ids = {r["id"] for r in doc["records"]}
+    live = [w for w in bp.load_registry(ROOT)["windows"] if w["id"] in ids]
+    windows = {w["id"]: w for w in packet_rows(ROOT, live, HERE.name)}
     for r in doc["records"]:
         w = windows.get(r["id"])
-        # A later packet may have filled the relocation fields of this body; its row keeps the row it filled.
-        while w and w["source"]["body_sha256"] != r["source_body_sha256"] and re.search(r"-relocations-(final|wave\d+)/", w["evidence"]):
-            w = w["prior_candidate"]
         require(w is not None and w["start"] == r["start"] and w["end"] == r["end"]
                 and w["source"]["body_sha256"] == r["source_body_sha256"], (r["id"], "registry"))
     print(f"PASS {len(doc['records'])} registered windows agree with records.json")
