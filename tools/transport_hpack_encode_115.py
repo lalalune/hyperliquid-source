@@ -554,6 +554,22 @@ def decode(read, va):
         if two in (0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xC5 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pextrw", ("r", reg), rm, 4, target=value)
+        if two == 0x38 and not opsize and not rep and not repne and window[pos] == 0xF0:
+            pos += 1
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movbe register operand at %#x" % va)
+            return finish("movbe", ("r", reg), rm, width)
+        if two == 0x38 and not opsize and not rep and not repne and window[pos] == 0xF1:
+            pos += 1
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movbe register operand at %#x" % va)
+            return finish("movbest", rm, ("r", reg), width)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1445,6 +1461,30 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pextrw", "movbe", "movbest"):
+            # movbe load (0F 38 F0) and store (0F 38 F1)
+            # byte-swap between register and memory; pextrw
+            # (66 0F C5 imm8) extracts one word lane of the
+            # source into the destination register, zero
+            # extended.
+            if op == "pextrw":
+                lane = (self.vector(row.b)
+                        >> (16 * (row.target & 7))) & 0xFFFF
+                self.put(row.a, 4, lane)
+            else:
+                width = row.width
+                if op == "movbe":
+                    value = self.memory.read(
+                        self.address(row.b), width)
+                else:
+                    value = self.get(row.b, width)
+                swapped = int.from_bytes(
+                    value.to_bytes(width, "little"), "big")
+                if op == "movbe":
+                    self.put(row.a, width, swapped)
+                else:
+                    self.memory.write(
+                        self.address(row.a), width, swapped)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
