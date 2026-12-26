@@ -255,7 +255,9 @@ def move_assign(dst, src):
         # is written on this arm and must be the modelled one.
         src_inline = _check_inline_buf(src)
         new_size = _qword("size", _slot(src, "size"))
-        new_cap = _qword("capacity", _slot(src, "capacity"))
+        raw_cap = _slot(src, "capacity")
+        new_cap = (None if src_kind == "null" and raw_cap is None
+                   else _qword("capacity", raw_cap))
         if src_kind == "heap":
             # The destination takes the buffer, size and
             # capacity as one triple: a size past the capacity,
