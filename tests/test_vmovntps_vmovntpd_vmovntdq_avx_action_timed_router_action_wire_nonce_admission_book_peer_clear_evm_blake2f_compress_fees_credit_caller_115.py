@@ -1,0 +1,96 @@
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import action_timed_router_115  # noqa: E402
+import action_wire_nonce_admission_115  # noqa: E402
+import book_peer_clear_115  # noqa: E402
+import evm_blake2f_compress115  # noqa: E402
+import fees_credit_caller_115  # noqa: E402
+
+MODS = (action_timed_router_115, action_wire_nonce_admission_115, book_peer_clear_115, evm_blake2f_compress115, fees_credit_caller_115,)
+
+class FakeMemory:
+    def __init__(self):
+        self.mem = {}
+    def write(self, addr, count, value):
+        for i in range(count):
+            self.mem[addr + i] = (value >> (8 * i)) & 0xFF
+    def read(self, addr, count):
+        return int.from_bytes(bytes(self.mem.get(addr + i, 0)
+                                    for i in range(count)), "little")
+    def bytes_at(self, addr, count):
+        return bytes(self.mem.get(addr + i, 0) for i in range(count))
+
+
+def dec(mod, raw):
+    data = bytes(raw).ljust(16, b"\x90")
+    return mod.decode(lambda va, n: data[va:va + n], 0)
+
+
+def run(mod, raw, xmm, regs=None):
+    machine = mod.Machine.__new__(mod.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.memory = FakeMemory()
+    machine.intercepts = {}
+    machine.cf = machine.zf = machine.sf = machine.of = False
+    machine.pf = machine.af = False
+    for index, value in xmm.items():
+        machine.xmm[index] = value
+    for index, value in (regs or {}).items():
+        machine.regs[index] = value
+    machine.step(dec(mod, raw))
+    return machine
+
+
+# vmovntps/vmovntpd/vmovntdq [rax], xmm0 (C5 and C4 VEX forms)
+CASES = {"vmovntps": [0xC5, 0xF8, 0x2B, 0x00],
+         "vmovntpd": [0xC5, 0xF9, 0x2B, 0x00],
+         "vmovntdq": [0xC5, 0xF9, 0xE7, 0x00],
+         "vmovntps_c4": [0xC4, 0xE1, 0x78, 0x2B, 0x00],
+         "vmovntpd_c4": [0xC4, 0xE1, 0x79, 0x2B, 0x00],
+         "vmovntdq_c4": [0xC4, 0xE1, 0x79, 0xE7, 0x00]}
+
+A = 0x4444444433333333 << 64 | 0x2222222211111111
+
+
+def run_mem(mod, raw, xmm):
+    machine = mod.Machine.__new__(mod.Machine)
+    machine.regs = [0] * 16
+    machine.xmm = [0] * 16
+    machine.memory = FakeMemory()
+    machine.intercepts = {}
+    machine.cf = machine.zf = machine.sf = machine.of = False
+    machine.pf = machine.af = False
+    machine.regs[0] = 0x1000
+    machine.memory.write(0x1000, 16, 0xFF)
+    for index, value in xmm.items():
+        machine.xmm[index] = value
+    machine.step(dec(mod, raw))
+    return machine
+
+
+class DecodeTests(unittest.TestCase):
+    def test_decode(self):
+        for name, raw in CASES.items():
+            for mod in MODS:
+                with self.subTest(mod=mod.__name__, case=name):
+                    row = dec(mod, raw)
+                    self.assertEqual(row.op, name.removesuffix("_c4"))
+                    self.assertEqual(row.b, ("x", 0))
+                    self.assertNotEqual(row.a[0], "x")
+
+    def test_execute(self):
+        for mod in MODS:
+            with self.subTest(mod=mod.__name__):
+                for name, raw in CASES.items():
+                    m = run_mem(mod, raw, {0: A})
+                    self.assertEqual(m.memory.read(0x1000, 16), A, name)
+                    self.assertEqual(m.xmm[0], A, name)
+
+if __name__ == "__main__":
+    unittest.main()
