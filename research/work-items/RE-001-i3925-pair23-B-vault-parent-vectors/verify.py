@@ -265,7 +265,15 @@ def checks(image):
     return coverage, rows, mutated
 
 
+EXPECTED_VERIFICATION_SHA256 = '9eec6be41843ca600ee3a0dbfa34a10bd87a8e5a197d522e4db92cec5f3643da'
+
+def verification_exact_mismatch(content):
+    return None if hashlib.sha256(content).hexdigest() == EXPECTED_VERIFICATION_SHA256 else 'verification.json'
+
 def main():
+    _packet_exact = Path(__file__).resolve().parent
+    require(not verification_exact_mismatch((_packet_exact / 'verification.json').read_bytes()), 'verification.json exact mismatch')
+
     image = x.load_image(expected=TARGET)
     coverage, rows, mutations = checks(image)
     sections = json.loads((BASE/"verification.json").read_text())["sections"]
