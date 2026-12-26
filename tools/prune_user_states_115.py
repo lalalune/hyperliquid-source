@@ -400,6 +400,13 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x00:
+            # PSHUFB (66 0F 38 00): the source bytes are shuffle
+            # control; a set high bit zeroes the result byte, else
+            # the low nibble selects a destination byte.
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pshufb", ("x", reg), rm, 16)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1545,6 +1552,12 @@ class Machine:
                 if hit:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op == "pshufb":
+            data = self.xmm[row.a[1]].to_bytes(16, "little")
+            control = self.vector(row.b).to_bytes(16, "little")
+            self.xmm[row.a[1]] = int.from_bytes(
+                bytes(0 if byte & 0x80 else data[byte & 0x0F]
+                      for byte in control), "little")
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
