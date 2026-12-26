@@ -159,7 +159,7 @@ def bind(data, fdes):
     }
 
 
-def _exact_evidence(value, _seen=None):
+def _exact_evidence(value, _seen=None, _depth=0):
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int key, float/NaN, bytes, subclass) would
@@ -168,6 +168,12 @@ def _exact_evidence(value, _seen=None):
     # never reaches json.dumps and dies with a raw RecursionError
     # instead of this refusal. Track containers on the current path
     # only, so a shared (acyclic) subdict still renders twice.
+    # Depth is capped like periodic_state_path_115.render: evidence
+    # nested thousands deep is acyclic yet recursing into it (and
+    # json.dumps after it) dies with a raw RecursionError instead
+    # of this refusal.
+    if _depth > 200:
+        raise ValueError('render requires exact evidence values')
     if type(value) in (dict, list):
         if _seen is None:
             _seen = set()
@@ -183,10 +189,10 @@ def _exact_evidence(value, _seen=None):
                         key.encode('utf-8')
                     except UnicodeEncodeError:
                         raise ValueError('render requires UTF-8 text keys')
-                    _exact_evidence(item, _seen)
+                    _exact_evidence(item, _seen, _depth + 1)
             else:
                 for item in value:
-                    _exact_evidence(item, _seen)
+                    _exact_evidence(item, _seen, _depth + 1)
         finally:
             _seen.discard(id(value))
     elif type(value) is str:
