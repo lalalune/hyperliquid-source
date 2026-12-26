@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-drop-json-rejection-2f08cc0",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 49319104,
+      "end": 49319356,
+      "label": "core::ptr::drop_in_place for the JSON rejection model at 0x2f08cc0",
+      "source_kind": "Rust 1.95.0 with two GOTPCREL and one PLT32 placements",
+      "boundary_basis": "Full STT_FUNC and FDE at 0x2f08cc0. Direct calls from 0x2f074ca and 0x2f07532. Equal LSDA, CFA differs by four trailing nops.",
+      "target_body_sha256": "66b149fc4c9e90310af9008666fd72cca2d1b62441f08254aa056cffc67a8927",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-json-rejection-drop/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 252,
+        "body_sha256": "66b149fc4c9e90310af9008666fd72cca2d1b62441f08254aa056cffc67a8927"
+      },
+      "evidence": "research/work-items/RE-002-i11390-json-rejection-drop/records.json"
+    }
+  ]
+}
