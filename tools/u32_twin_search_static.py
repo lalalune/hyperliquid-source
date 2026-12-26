@@ -334,7 +334,7 @@ def _decode(sections_, data, start, end):
     try:
         out = subprocess.check_output(
             ['objdump', '-D', '-b', 'binary', '-m', 'i386:x86-64',
-             f'--adjust-vma={start:#x}', path], text=True)
+             f'--adjust-vma={start:#x}', path], text=True, encoding="utf-8")
     finally:
         Path(path).unlink()
     _foundation_decode(out, start, end, body)
@@ -664,7 +664,7 @@ def _frames(data):
         handle.write(data)
         path = handle.name
     try:
-        out = subprocess.check_output(['readelf', '-wf', path], text=True)
+        out = subprocess.check_output(['readelf', '-wf', path], text=True, encoding="utf-8")
     finally:
         Path(path).unlink()
     ranges = [(U32TWIN_START, U32TWIN_END)] + [v[0] for v in BOUNDARIES.values()]
@@ -688,7 +688,7 @@ def _u32_twin_export(data):
         out = subprocess.check_output(
             ['objdump', '-d', '-M', 'intel', '--insn-width=16',
              f'--start-address={U32TWIN_START:#x}',
-             f'--stop-address={U32TWIN_END:#x}', path], text=True)
+             f'--stop-address={U32TWIN_END:#x}', path], text=True, encoding="utf-8")
     finally:
         Path(path).unlink()
     if f'{U32TWIN_START:x}:' not in out:
