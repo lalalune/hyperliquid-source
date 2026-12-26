@@ -1,4 +1,11 @@
 """Static checksum bindings and interpretation of only newly compiled own Rust."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
@@ -67,12 +74,12 @@ class NativeFormula:
         self.avalanche=[self.imm(0x61daa37,'69c0'),self.imm(0x61daa44,'69c0')]
 
     def imm(self,va,prefix):
-        prefix=bytes.fromhex(prefix);raw=self.image.read(va,len(prefix)+4)
+        prefix=strict_fromhex(prefix);raw=self.image.read(va,len(prefix)+4)
         if raw[:len(prefix)]!=prefix:raise ValueError('Native immediate form changed')
         return int.from_bytes(raw[len(prefix):],'little')
 
     def byte(self,va,prefix):
-        prefix=bytes.fromhex(prefix);raw=self.image.read(va,len(prefix)+1)
+        prefix=strict_fromhex(prefix);raw=self.image.read(va,len(prefix)+1)
         if raw[:len(prefix)]!=prefix:raise ValueError('Native byte operand form changed')
         return raw[-1]
 
@@ -177,7 +184,7 @@ def native_record(data,listing=None):
     selected={0x616bcbe:'4080ff02',0x616bcc8:'4883c408',0x616bccc:'4889de',
               0x616bccf:'4889ef',0x616bcd2:'31d2',0x616bcd4:'5b5d'}
     for va,text in selected.items():
-        raw=bytes.fromhex(text)
+        raw=strict_fromhex(text)
         if im.read(va,len(raw))!=raw:raise ValueError('Selected wrapper transfer changed')
     jump=im.read(0x616bcd6,5)
     if jump[0]!=0xe9 or 0x616bcdb+struct.unpack_from('<i',jump,1)[0]!=oracle.START:
