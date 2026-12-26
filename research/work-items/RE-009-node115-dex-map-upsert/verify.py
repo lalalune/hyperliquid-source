@@ -96,7 +96,10 @@ def check_fde_rows(data: bytes, retained: str | None = None) -> None:
     rows = set((FDE_RECORD.read_text() if retained is None else retained).splitlines())
     retained_expected = {f"{start:#x}\t{end:#x}\t{size}\t{section}"
                          for start, end, size, section in expected}
-    if not retained_expected <= rows:
+    # Exact set, not a subset: an extra (bogus or duplicated-away) row in
+    # fde.tsv is a false retained record, not harmless padding. The header
+    # is the one allowed extra line.
+    if rows != retained_expected | {"start_va\tend_va\tsize\tsection"}:
         raise ValueError("retained FDE rows do not match the ELF-derived extents")
 
 
