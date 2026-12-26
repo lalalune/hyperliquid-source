@@ -412,6 +412,14 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and window[pos] in (0xC8, 0xC9, 0xCA) and not (opsize or rep or repne):
+            # SHA1NEXTE/SHA1MSG1/SHA1MSG2 (0F 38 C8/C9/CA): no
+            # mandatory prefix; a 66/F2/F3 prefix is #UD, so those
+            # forms stay undecodable below.
+            name = {0xC8: "sha1nexte", 0xC9: "sha1msg1", 0xCA: "sha1msg2"}[window[pos]]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish(name, ("x", reg), rm, 16)
         if two == 0xC6 and not opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1418,6 +1426,28 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("sha1nexte", "sha1msg1", "sha1msg2"):
+            # SHA1NEXTE/SHA1MSG1/SHA1MSG2 (0F 38 C8/C9/CA), dword
+            # lanes low to high: NEXTE copies the source lanes and
+            # adds ROTL30 of the old destination top lane into the
+            # top lane; MSG1 xors the destination with the source
+            # high half then its own low half; MSG2 xors each lane
+            # with the previous source lane, rotates left by one,
+            # and the bottom lane also xors the new top lane before
+            # its rotation.  The m128 source may be unaligned.
+            def rotl(value, count):
+                return ((value << count) | (value >> (32 - count))) & MASK[4]
+            dst = [(self.xmm[row.a[1]] >> (32 * i)) & MASK[4] for i in range(4)]
+            src = [(self.vector(row.b) >> (32 * i)) & MASK[4] for i in range(4)]
+            if op == "sha1nexte":
+                out = src[:3] + [(rotl(dst[3], 30) + src[3]) & MASK[4]]
+            elif op == "sha1msg1":
+                out = [dst[0] ^ src[2], dst[1] ^ src[3], dst[2] ^ dst[0], dst[3] ^ dst[1]]
+            else:
+                out = [0, rotl(dst[1] ^ src[0], 1), rotl(dst[2] ^ src[1], 1),
+                       rotl(dst[3] ^ src[2], 1)]
+                out[0] = rotl(dst[0] ^ out[3], 1)
+            self.xmm[row.a[1]] = sum(lane << (32 * i) for i, lane in enumerate(out))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
