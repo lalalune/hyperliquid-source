@@ -727,7 +727,7 @@ def run_all(out_dir=None, probe_step=11):
     per = {}
     controls = []
     chain = {b: hashlib.sha256() for b in "ABC"}
-    rows = open(out_dir / "cases.tsv", "w") if out_dir else None
+    rows = open(out_dir / "cases.tsv", "w", encoding="utf-8") if out_dir else None
     if rows:
         rows.write("body\tindex\tpath_hex\tname_hex\tctag\ttag\tscenario\tparent_rc\twrite_rc\tret\tcalls\tdigest\n")
     for body in "ABC":
@@ -776,7 +776,7 @@ def main(argv):
     image, total, bad, per, controls, rows, chain = run_all(out)
     rows.close()
     detected = [c for c in controls if c[2]]
-    with open(out / "controls.tsv", "w") as f:
+    with open(out / "controls.tsv", "w", encoding="utf-8") as f:
         f.write("body\tcontrol\tdetected\n")
         for body, name, det in controls:
             f.write("%s\t%s\t%d\n" % (body, name, int(det)))
