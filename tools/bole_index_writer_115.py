@@ -356,6 +356,54 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] >> 7 == 1 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x98:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmadd132pd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] >> 7 == 1 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xa8:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmadd213pd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] >> 7 == 1 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xb8:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmadd231pd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] >> 7 == 1 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x9a:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmsub132pd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] >> 7 == 1 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xaa:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmsub213pd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and window[pos + 1] >> 7 == 1 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xba:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vfmsub231pd", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -1443,6 +1491,33 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vfmadd132pd", "vfmadd213pd", "vfmadd231pd", "vfmsub132pd", "vfmsub213pd", "vfmsub231pd"):
+            # FMA3 128-bit packed double (VEX.66.0F38.W1, L=0):
+            # 132 forms compute dest * rm +/- vvvv, 213 forms
+            # vvvv * dest +/- rm, and 231 forms vvvv * rm +/-
+            # dest, per 64-bit lane (Intel SDM). The destination
+            # is the reg field; vvvv is the second source.
+            dest = self.xmm[row.a[1]]
+            second = self.xmm[row.cc]
+            third = self.xmm[row.b[1]] if row.b[0] == "x"                 else self.memory.read(self.address(row.b), 16)
+            value = 0
+            for lane in range(2):
+                d = struct.unpack("<d", struct.pack(
+                    "<Q", dest >> (64 * lane) & MASK[8]))[0]
+                v = struct.unpack("<d", struct.pack(
+                    "<Q", second >> (64 * lane) & MASK[8]))[0]
+                r = struct.unpack("<d", struct.pack(
+                    "<Q", third >> (64 * lane) & MASK[8]))[0]
+                if op in ("vfmadd132pd", "vfmsub132pd"):
+                    result = d * r + v if "add" in op else d * r - v
+                elif op in ("vfmadd213pd", "vfmsub213pd"):
+                    result = v * d + r if "add" in op else v * d - r
+                else:
+                    result = v * r + d if "add" in op else v * r - d
+                bits = struct.unpack(
+                    "<Q", struct.pack("<d", result))[0]
+                value |= bits << (64 * lane)
+            self.xmm[row.a[1]] = value & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
