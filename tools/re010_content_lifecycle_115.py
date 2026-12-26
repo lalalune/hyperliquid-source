@@ -1832,7 +1832,7 @@ def generate(out_dir, data=None):
     files = {'cases': rows, 'utf8': urows, 'functions': func_rows, 'calls': call_rows, 'lsda': lsda_rows,
              'coverage': cov_rows, 'tables': table_rows, 'mutants': mut_rows}
     for name, rs in files.items():
-        (out / f'{name}.tsv').write_text('\n'.join(rs) + '\n')
+        (out / f'{name}.tsv').write_text('\n'.join(rs) + '\n', encoding="utf-8", newline="\n")
     covered = sum(1 for s in prog.fns.values() for i in s.insns if i.va in w.cov)
     allins = sum(len(s.insns) for s in prog.fns.values())
     summary = {'sha256': SHA256, 'cases': total, 'mismatches': mismatches, 'negative_controls': len(controls),
@@ -1840,10 +1840,10 @@ def generate(out_dir, data=None):
                'instructions_covered': f'{covered}/{allins}', 'outcomes': dict(sorted(outcomes.items())),
                'results_sha256': digest.hexdigest(), 'utf8_cases': len(uc),
                'case_rows': len(rows) - 1, 'utf8_rows': len(urows) - 1}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     measure = {'cases': total, 'negative_controls': len(controls), 'negative_detected': summary['negative_detected'],
                'mismatches': mismatches}
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
+    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     return summary
 
 
