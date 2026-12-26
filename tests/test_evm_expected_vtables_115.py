@@ -13,6 +13,7 @@ SHARD = ROOT / "research/data-windows/fp-evm-expected-vtables.json"
 
 class EvmExpectedVtables115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/src/main.rs', 'discover.py', 'nodes.tsv', 'offline.log', 'ours.elf', 'rebuild.log', 'records.json', 'vtables.bin', 'vtables.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
