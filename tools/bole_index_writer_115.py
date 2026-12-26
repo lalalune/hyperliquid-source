@@ -176,7 +176,7 @@ SHIFTS = {0: "rol", 4: "shl", 5: "shr", 7: "sar"}
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne, last = 0, 0, False, False, False, None
+    pos, rex, opsize, rep, repne, last, lock = 0, 0, False, False, False, None, False
     while True:
         byte = window[pos]
         if byte == 0x66:
@@ -185,7 +185,9 @@ def decode(read, va):
             rep, last = True, byte
         elif byte == 0xF2:
             repne, last = True, byte
-        elif byte not in (0x2E, 0xF0):
+        elif byte == 0xF0:
+            lock = True
+        elif byte != 0x2E:
             break
         pos += 1
     if 0x40 <= window[pos] <= 0x4F:
@@ -244,6 +246,11 @@ def decode(read, va):
         return value
 
     def finish(op, a=None, b=None, w=None, cc=None, target=None):
+        if lock and not (a and a[0] == "m" and (op in ("add", "or", "adc", "sbb", "and", "sub", "xor", "inc", "dec", "neg", "not", "xchg", "xadd", "cmpxchg", "cmpxchg8b") or op.startswith(("bts", "btr", "btc")))):
+            # LOCK is only encodable on read-modify-write memory forms;
+            # anything else (lock nop/mov, register destination, ...)
+            # raises #UD on native x86-64.
+            raise EvidenceError("lock prefix on non-lockable form at %#x" % va)
         size = pos
         if (width if w is None else w) == 1 and not rex:
             for operand in (a, b):
