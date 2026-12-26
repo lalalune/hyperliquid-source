@@ -1018,7 +1018,7 @@ class Machine:
             # address is computed after rsp is incremented, and
             # POP rsp itself keeps the popped value.
             value = self.memory.read(self.regs[RSP], width)
-            self.regs[RSP] += width
+            self.regs[RSP] = (self.regs[RSP] + width) & MASK[8]
             self.put(row.a, width, value)
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])

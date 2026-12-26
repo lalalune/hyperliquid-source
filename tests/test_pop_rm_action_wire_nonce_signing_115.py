@@ -69,6 +69,19 @@ class PopRmTests(unittest.TestCase):
                              0xAABBCCDDEEFF7788)
             self.assertEqual(emu.regs[RSP], mod.STACK_TOP - 0xFE)
 
+    def test_rsp_wraps_at_64_bits(self):
+        # pop qword [rax] with rsp = 2**64 - 4: rsp += 8 wraps to 4,
+        # it must not grow past 64 bits to 2**64 + 4.
+        for mod in MODULES:
+            emu = mod.Machine(None)
+            emu.regs[RSP] = (1 << 64) - 4
+            emu.regs[RAX] = mod.HEAP_BASE
+            emu.memory.statics[(1 << 64) - 4] = 0x1122334455667788
+            emu.step(decode(mod, bytes.fromhex("8f00")))
+            self.assertEqual(emu.regs[RSP], 4)
+            self.assertEqual(emu.memory.read(mod.HEAP_BASE, 8),
+                             0x1122334455667788)
+
 
 if __name__ == "__main__":
     unittest.main()
