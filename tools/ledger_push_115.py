@@ -333,10 +333,16 @@ def decode_one(code, i, va):
             names = {0x60: 'punpcklbw', 0x64: 'pcmpgtb', 0x66: 'pcmpgtd', 0x74: 'pcmpeqb',
                      0x76: 'pcmpeqd', 0xd5: 'pmullw', 0xdb: 'pand', 0xeb: 'por', 0xef: 'pxor', 0xfb: 'psubq'}
             return done(names[b2], (('x', reg | rr << 3), rm), 128)
-        if b2 == 0x70 and mand in (0x66, 0xf2):
+        if b2 == 0x70 and mand in (0x66, 0xf2, 0xf3):
+            # 66/F2/F3 0F 70 /r ib PSHUFD/PSHUFLW/PSHUFHW: the
+            # mandatory prefix selects dword, low-word or high-word
+            # shuffle; the unprefixed form is MMX PSHUFW and stays
+            # unlisted, as do lock/address-size prefixes (not in the
+            # prefix loop above).
             reg, rm = modrm(128, True)
             v = imm(1)
-            return done('pshufd' if mand == 0x66 else 'pshuflw', (('x', reg | rr << 3), rm, ('i', v[1] & 0xff)), 128)
+            return done({0x66: 'pshufd', 0xf2: 'pshuflw', 0xf3: 'pshufhw'}[mand],
+                        (('x', reg | rr << 3), rm, ('i', v[1] & 0xff)), 128)
         if b2 == 0xd7 and mand == 0x66:
             reg, rm = modrm(128, True)
             if rm[0] != 'x':
@@ -791,7 +797,7 @@ class Machine:
                 self.xmm[ops[0][1]] = [self.rd(ops[1]) & 0xffffffff, 0]
             else:
                 self.wr(ops[0], self.xmm[ops[1][1]][0] & 0xffffffff)
-        elif op in ('pcmpeqb', 'pcmpeqd', 'pcmpgtb', 'pcmpgtd', 'pand', 'pmullw', 'por', 'pxor', 'psubq', 'punpcklbw', 'pshufd', 'pshuflw', 'pmovmskb'):
+        elif op in ('pcmpeqb', 'pcmpeqd', 'pcmpgtb', 'pcmpgtd', 'pand', 'pmullw', 'por', 'pxor', 'psubq', 'punpcklbw', 'pshufd', 'pshuflw', 'pshufhw', 'pmovmskb'):
             d = self.xb(ops[1]) if op == 'pmovmskb' else self.xb(ops[0])
             s = self.xb(ops[1])
             if op == 'pcmpeqb':
@@ -833,6 +839,14 @@ class Machine:
             elif op == 'pshuflw':
                 sel = ops[2][1]
                 r = b''.join(s[2 * (sel >> 2 * k & 3):2 * (sel >> 2 * k & 3) + 2] for k in range(4)) + s[8:]
+            elif op == 'pshufhw':
+                # Low qword copied from the source; the high four
+                # words are shuffled from the source high words by
+                # the imm8 selectors.  No flags are affected, and an
+                # unaligned m128 source faults in xb/xrd128 first.
+                sel = ops[2][1]
+                r = s[:8] + b''.join(s[8 + 2 * (sel >> 2 * k & 3):10 + 2 * (sel >> 2 * k & 3)]
+                                     for k in range(4))
             else:
                 self.wr(ops[0], sum(1 << i for i in range(16) if s[i] & 0x80))
                 return
