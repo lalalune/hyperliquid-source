@@ -101,8 +101,14 @@ def read(data, va, n):
 
 def relocations(data):
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    if sec['type'] != 4 or sec['size'] % 24:
+        raise ValueError('invalid .rela.dyn section')
     out = {}
+    seen = set()
     for off, info, add in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        if off in seen:
+            raise ValueError(f'duplicate relocation offset {off:#x}')
+        seen.add(off)
         if info & 0xffffffff == 8:
             out[off] = add
     return out
