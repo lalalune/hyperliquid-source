@@ -662,8 +662,8 @@ def parse_lsda(data, lsda_va, func_start):
         ln, p = _enc_read(raw, p, cs_enc, 0)
         lp, p = _enc_read(raw, p, cs_enc, 0)
         act, p = _uleb(raw, p)
-        entries.append({'start': hex(func_start + st),
-                        'end': hex(func_start + st + ln),
+        entries.append({'start': hex(lpbase + st),
+                        'end': hex(lpbase + st + ln),
                         'landing_pad': hex(lpbase + lp) if lp else None,
                         'action': act})
     check(p == cs_end, 'LSDA call-site table length mismatch')
