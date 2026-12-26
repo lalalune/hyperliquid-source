@@ -2653,7 +2653,7 @@ def generate(out, full=False, workers=2):
                "listing_sample": "full" if full else f"header + every {SAMPLE_EVERY}th row"}
     totals = [0, 0, 0, 0]
     for (slug, _), part in zip(PARTS, results):
-        (out / f"{slug}-summary.json").unlink()
+        (out / f"{slug}-summary.json").unlink(missing_ok=True)
         row = part_totals(part)
         totals = [a + b for a, b in zip(totals, row)]
         summary["parts"][slug] = dict(part, **{"mismatches": row[1],
