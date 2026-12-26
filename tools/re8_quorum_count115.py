@@ -347,6 +347,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] in (0x55, 0x14):
+        two = window[pos]; pos += 1
+        reg, rm = modrm(True)
+        return finish("andnpd" if two == 0x55 else "unpcklpd", ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1030,6 +1034,14 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("andnpd", "unpcklpd"):
+
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            _dst = self.xmm[row.a[1]]
+            if op == "andnpd":
+                self.xmm[row.a[1]] = (~_dst) & source & ((1 << 128) - 1)
+            else:
+                self.xmm[row.a[1]] = (_dst & 0xFFFFFFFFFFFFFFFF) | ((source & 0xFFFFFFFFFFFFFFFF) << 64)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
