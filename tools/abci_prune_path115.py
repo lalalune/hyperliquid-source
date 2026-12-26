@@ -413,19 +413,28 @@ def decode_edge(data, secs, va, kind):
             raw = read_va(data, secs, va, 6, True)
         else:
             require(0x70 <= raw[0] <= 0x7f, 'unsupported branch')
-            return raw, va + 2 + struct.unpack('<b', raw[1:])[0]
+            target = va + 2 + struct.unpack('<b', raw[1:])[0]
+            require(0 <= target < (1 << 64),
+                    'transfer target outside u64 address space')
+            return raw, target
     elif kind == 'jump':
         first = read_va(data, secs, va, 1, True)
         if first == b'\xe9':
             raw = read_va(data, secs, va, 5, True)
         elif first == b'\xeb':
             raw = read_va(data, secs, va, 2, True)
-            return raw, va + 2 + struct.unpack('<b', raw[1:])[0]
+            target = va + 2 + struct.unpack('<b', raw[1:])[0]
+            require(0 <= target < (1 << 64),
+                    'transfer target outside u64 address space')
+            return raw, target
         else:
             raise ValueError('unsupported jump')
     else:
         raise ValueError('unsupported transfer kind')
-    return raw, va + len(raw) + struct.unpack('<i', raw[-4:])[0]
+    target = va + len(raw) + struct.unpack('<i', raw[-4:])[0]
+    require(0 <= target < (1 << 64),
+            'transfer target outside u64 address space')
+    return raw, target
 
 
 def selected_edges(data, secs, specs=None, windows=None):
