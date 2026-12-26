@@ -77,6 +77,13 @@ system libxxhash 0.8.2 oracle (3,000 random cases, lengths 0..128,
 reference, and the oracle is not an input to the generator.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -452,7 +459,7 @@ def verify():
     cases = generate_cases()
     mismatches = 0
     for case in cases:
-        data = bytes.fromhex(case["input_hex"])
+        data = strict_fromhex(case["input_hex"])
         if case["function"] == "128bits":
             got = xxh3_128bits(data)
             ref = ref_128bits(data)
@@ -494,7 +501,7 @@ def main():
         cases = generate_cases()
         mismatches = 0
         for case in cases:
-            data = bytes.fromhex(case["input_hex"])
+            data = strict_fromhex(case["input_hex"])
             if case["function"] == "128bits":
                 ref = ref_128bits(data)
             else:
