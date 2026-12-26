@@ -545,7 +545,11 @@ def decode(read, va):
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
-                  (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd"}
+                  (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
+                  (0xFC, True): "paddb",
+                  (0xFD, True): "paddw",
+                  (0xF8, True): "psubb",
+                  (0xF9, True): "psubw"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1596,6 +1600,17 @@ class Machine:
             pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
                     (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
             self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
+        elif op in ("paddb", "paddw", "psubb", "psubw"):
+            bits = 8 if op.endswith("b") else 16
+            lane = (1 << bits) - 1
+            adding = op.startswith("padd")
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, bits):
+                lv, rv = (left >> at) & lane, (right >> at) & lane
+                result = (lv + rv if adding else lv - rv) & lane
+                lanes |= result << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
