@@ -606,6 +606,13 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0x2B and not rep and not repne:
+            # MOVNTPS (0F 2B) / MOVNTPD (66 0F 2B): non-temporal
+            # 16-byte stores, memory-only like MOVNTI.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntps register operand at %#x" % va)
+            return finish("movntpd" if opsize else "movntps", rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x75, True): "pcmpeqw", (0x76, True): "pcmpeqd",
@@ -1788,6 +1795,11 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("movntps", "movntpd"):
+            addr = self.address(row.a)
+            if addr % 16:
+                raise Halt("unaligned %s at %#x" % (op, row.va))
+            self.memory.put_bytes(addr, self.xmm[row.b[1]].to_bytes(16, "little"))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
