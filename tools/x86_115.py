@@ -559,6 +559,14 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0xF9 and not (opsize or rep or repne):
+                # MOVDIRI m32/m64, r32/r64: a direct-store hint only; the
+                # stored value and flags are exactly MOV's. Memory-only,
+                # no 16-bit form (66 is not an operand-size override here).
+                reg, rm = modrm()
+                if rm[0] != "m":
+                    raise EvidenceError("movdiri register operand at %#x" % va)
+                return finish("movdiri", rm, ("r", reg), 8 if wide else 4)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -995,7 +1003,7 @@ class Machine:
     def step(self, row):
         op = row.op
         width = row.width
-        if op in ("mov", "movnti"):
+        if op in ("mov", "movnti", "movdiri"):
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
