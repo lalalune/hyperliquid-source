@@ -12,6 +12,13 @@ return value must equal the model's.
 
 Usage: python3 tools/state_export_route115.py --out research/work-items/<dir>
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -31,7 +38,7 @@ U64 = (1 << 64) - 1
 COPIES = (0x422ed40, 0x422f030, 0x50dd6e0, 0x50dd9d0, 0x50de010,
           0x50deb30, 0x50dee20, 0x50df110, 0x26a4e10, 0x26a55a0)
 COPY_SIZE = 0x2e4
-PROLOGUE = bytes.fromhex("5541574156415541545348 81ec98000000".replace(" ", ""))
+PROLOGUE = strict_fromhex("5541574156415541545348 81ec98000000".replace(" ", ""))
 PUSH_BYTES = 6 * 8
 FRAME = 0x98
 ROLES = ("components", "ext_eq", "rmp_serialize", "alloc", "json_serialize", "parent_check",
