@@ -260,13 +260,15 @@ def decode(code, va):
         p += 1
     elif op in (0x81, 0xc7):
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        n = 2 if opsize == 16 else 4
+        form["imm"] = int.from_bytes(code[p:p + n], "little", signed=True)
+        p += n
     elif op == 0xf7:
         p = modrm(p)
         if form["reg"] & 7 in (0, 1):
-            form["imm"] = struct.unpack_from("<i", code, p)[0]
-            p += 4
+            n = 2 if opsize == 16 else 4
+            form["imm"] = int.from_bytes(code[p:p + n], "little", signed=True)
+            p += n
     elif op == 0xa8:
         form["imm"] = code[p]
         p += 1
