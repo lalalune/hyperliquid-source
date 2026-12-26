@@ -24,7 +24,7 @@ class ConstantsStaticConfigConsumersTests(unittest.TestCase):
 
     def test_manifest_sha256_complete(self) -> None:
         lines = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
-        self.assertGreaterEqual(len(lines), 5)
+        self.assertEqual({line.split("  ", 1)[1] for line in lines if line.strip()}, {'README.md', 'lib.rs', 'rebuild.py', 'linked-code.bin', 'linked-comparison.json', 'offline.log'})
         for line in lines:
             if not line.strip():
                 continue
