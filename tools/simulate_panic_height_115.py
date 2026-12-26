@@ -155,9 +155,9 @@ def immediate_compares(data, disp):
             modrm = code[k + 1]
             if modrm >> 6 != 2 or (modrm >> 3) & 7 != 7 or ((modrm & 7) == 4) != sib:
                 continue
-            rex = code[k - 1] if 0x40 <= code[k - 1] <= 0x4f else 0
+            rex = code[k - 1] if k >= 1 and 0x40 <= code[k - 1] <= 0x4f else 0
             b = ((code[k + 2] if sib else modrm) & 7) | ((rex & 1) << 3)
-            if b == 4:
+            if b == 4 or d + 4 >= len(code):
                 continue
             imm = code[d + 4]
             counts[imm] = counts.get(imm, 0) + 1
