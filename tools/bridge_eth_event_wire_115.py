@@ -500,6 +500,12 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
+        if two in (0xD1, 0xE1, 0xF1, 0xD2, 0xE2, 0xF2, 0xD3, 0xF3) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xD1: "psrlw", 0xE1: "psraw", 0xF1: "psllw",
+                           0xD2: "psrld", 0xE2: "psrad", 0xF2: "pslld",
+                           0xD3: "psrlq", 0xF3: "psllq"}[two],
+                          ("x", reg), rm, 16)
         if two == 0x17 and not rep and not repne:
             reg, rm = modrm(True)
             if rm[0] == "x":
@@ -1506,9 +1512,6 @@ class Machine:
             self.put(row.a, row.width, count)
         elif op == "punpcklqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
-        elif op == "psrlq":
-            value = self.xmm[row.a[1]]
-            self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
         elif op in ("addpd", "divpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
@@ -1533,14 +1536,29 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
-        elif op in ("psllw", "psrlw", "psraw"):
+        elif op in ("psllw", "psrlw", "psraw", "pslld", "psrld", "psrad",
+                    "psllq", "psrlq"):
+            # Packed shift: the imm8 group forms carry ("i", count);
+            # the register forms (66 0F D1/E1/F1/D2/E2/F2/D3/F3) take
+            # the count from the low qword of the xmm/m128 source.
+            # Capture value and count before writing so a self-source
+            # (psrlw xmm1, xmm1) shifts by its own low qword. A count
+            # at or past the lane width zeroes logical shifts and
+            # sign-fills arithmetic ones; flags are untouched.
+            bits = {"w": 16, "d": 32, "q": 64}[op[-1]]
+            count = row.b[1] if row.b[0] == "i" else self.vector(row.b) & MASK[8]
             value, lanes = self.xmm[row.a[1]], 0
-            for shift in range(0, 128, 16):
-                lane = (value >> shift) & 0xFFFF
-                if op == "psraw":
-                    lane = ((lane - (1 << 16) if lane & 0x8000 else lane) >> row.b[1]) & 0xFFFF
+            for shift in range(0, 128, bits):
+                lane = (value >> shift) & ((1 << bits) - 1)
+                if op[2] == "a":
+                    lane = ((lane - (1 << bits) if lane >> (bits - 1) else lane)
+                            >> count) & ((1 << bits) - 1)
+                elif count >= bits:
+                    lane = 0
+                elif op[2] == "l":
+                    lane = lane << count & ((1 << bits) - 1)
                 else:
-                    lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
+                    lane >>= count
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
         elif op == "pinsrw":
