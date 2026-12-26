@@ -333,6 +333,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC8 and not opsize and not rep and not repne:
+        frame = immediate(2) & 0xFFFF
+        level = immediate(1) & 0x1F
+        return finish("enter", ("i", frame), ("i", level), 8)
+    if byte == 0xC9 and not opsize and not rep and not repne:
+        return finish("leave", w=8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -898,6 +904,13 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "enter":
+            self.push(self.regs[5])
+            self.regs[5] = self.regs[4]
+            self.regs[4] = (self.regs[4] - row.a[1]) & MASK[8]
+        elif op == "leave":
+            self.regs[4] = self.regs[5]
+            self.regs[5] = self.pop()
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
