@@ -285,6 +285,13 @@ bytes the ctor never writes are modelled as zero (the binary leaves
 them uninitialized). ``make verify`` / ``test`` / ``catalogue-check``
 in a tooled environment is still owed upstream.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import hashlib
 import json
 import os
@@ -901,7 +908,7 @@ def run_case(inputs):
                     "destroyed": err.destroyed}
         return {"error": None, "destroyed": None}
     if group == "bindings":
-        host_id = bytes.fromhex(inputs["host_id_hex"]) \
+        host_id = strict_fromhex(inputs["host_id_hex"]) \
             if inputs.get("host_id_hex") else DEFAULT_HOST_ID
         src = _source_with_overrides(
             {"db_host_id": host_id, "env": inputs.get("env_id", 0)})
@@ -1033,7 +1040,7 @@ def write_cases():
 def _unjsonable(value):
     _require_fields('_unjsonable')
     if isinstance(value, dict) and set(value) == {"bytes_hex"}:
-        return bytes.fromhex(value["bytes_hex"])
+        return strict_fromhex(value["bytes_hex"])
     if isinstance(value, dict):
         return {k: _unjsonable(v) for k, v in value.items()}
     if isinstance(value, list):
