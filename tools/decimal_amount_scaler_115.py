@@ -47,6 +47,39 @@ class Machine(cpu.Machine):
     """Shared evaluator plus pand, pshufd, movd, andps/orps and the helper taps."""
 
     def two_byte(self, insn, key, bits, rexr, here):
+        if len(key) == 2 and key[1] in (0xfd, 0xf9) and insn.wide16:
+            # paddw/psubw (66 0f fd/f9): eight wrapping 16-bit lanes,
+            # no flags touched.  F2/F3 prefixes are #UD here; the
+            # no-66h MMX forms fall through, unmodelled (this
+            # evaluator carries no mm state).  REX.W is ignored
+            # natively; REX.R/REX.B extend the xmm operands.
+            if insn.rep:
+                raise cpu.ToolError(f"prefixed paddw/psubw at {here:#x} is not modelled")
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                # The m128 form faults on a misaligned operand, like
+                # the other legacy-SSE forms in this evaluator.
+                if at % 16:
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if src is None or self.xmm[reg] is None:
+                # An unknown operand makes the destination unknown, as
+                # the shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
+            dst = struct.unpack("<8H", self.xmm[reg])
+            add = struct.unpack("<8H", src)
+            if key[1] == 0xfd:
+                lanes = [(a + b) & 0xFFFF for a, b in zip(dst, add)]
+            else:
+                lanes = [(a - b) & 0xFFFF for a, b in zip(dst, add)]
+            self.xmm[reg] = struct.pack("<8H", *lanes)
+            return
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
             # prefix only selects the lane width, the operation is bitwise
