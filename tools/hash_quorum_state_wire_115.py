@@ -279,6 +279,18 @@ def decode(image, va):
         rel = sx(imm(1), 8)
         kw.update(op={0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0xeb: 'jmp'}[op])
         kw['target'] = va + i + rel
+    elif not two and op in (0xe0, 0xe1, 0xe2, 0xe3):
+        # LOOPNE/LOOPE/LOOP/JRCXZ rel8: the RCX-counted siblings of
+        # the rel8 Jcc forms above.  Only the plain 64-bit form is
+        # modelled -- 66h/REX/REP-prefixed forms and the 67h
+        # address-size form (ECX/CX count, undecodable here) stay
+        # refused rather than counted at the wrong width.
+        if opsize16 or rex or rep_f2:
+            raise Reject('prefixed loop/jrcxz at 0x%x' % va)
+        rel = sx(imm(1), 8)
+        kw.update(op={0xe0: 'loopne', 0xe1: 'loope', 0xe2: 'loop',
+                       0xe3: 'jrcxz'}[op], size=8)
+        kw['target'] = va + i + rel
     elif two and op in (0x0f84, 0x0f85, 0x0f82, 0x0f83, 0x0f86, 0x0f87):
         if opsize16 and not w:
             # 66h near Jcc takes a rel16 operand, not rel32; reading
@@ -527,6 +539,19 @@ class Machine:
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja'):
                 take = {'je': self.zf, 'jne': not self.zf, 'jb': self.cf, 'jae': not self.cf,
                         'jbe': self.cf or self.zf, 'ja': not (self.cf or self.zf)}[op]
+                if take:
+                    nxt = ins.target
+            elif op in ('loop', 'loope', 'loopne', 'jrcxz'):
+                # LOOP/LOOPE/LOOPNE decrement RCX first (wrapping at
+                # 64 bits) and branch while it stays nonzero, with
+                # LOOPE/LOOPNE also testing ZF; JRCXZ branches on
+                # RCX == 0 without decrementing.  Flags unchanged.
+                if op == 'jrcxz':
+                    take = self.regs[1] == 0
+                else:
+                    self.regs[1] = (self.regs[1] - 1) & MASK
+                    take = self.regs[1] != 0 and (
+                        op == 'loop' or self.zf == (op == 'loope'))
                 if take:
                     nxt = ins.target
             elif op == 'jmp':
