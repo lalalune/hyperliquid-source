@@ -22,6 +22,52 @@ their libc contract; panic helpers are boundaries named by the message text they
 programs, the binary is never executed) and compares every case with one pure-Python reconstruction.
 Negative controls show that wrong reconstructions, corrupted code bytes and bad inputs are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -2311,17 +2357,17 @@ def ex_power(b, e, mut=frozenset()):
 def ex_apply(op, a, b, mut=frozenset()):
     """EVM result of opcode `op`; a = stack top, b = the word below it (None for unary)."""
     if op == 0x10:
-        return int(b < a) if "lt_swapped" in mut else int(a < b)
+        return strict_int(b < a) if "lt_swapped" in mut else strict_int(a < b)
     if op == 0x11:
-        return int(a > b)
+        return strict_int(a > b)
     if op == 0x12:
-        return int(a < b) if "slt_unsigned" in mut else int(signed(a) < signed(b))
+        return strict_int(a < b) if "slt_unsigned" in mut else strict_int(signed(a) < signed(b))
     if op == 0x13:
-        return int(signed(a) > signed(b))
+        return strict_int(signed(a) > signed(b))
     if op == 0x14:
-        return int(a & M64 == b & M64) if "eq_low_limb" in mut else int(a == b)
+        return strict_int(a & M64 == b & M64) if "eq_low_limb" in mut else strict_int(a == b)
     if op == 0x15:
-        return int(a & M64 == 0) if "iszero_low_limb" in mut else int(a == 0)
+        return strict_int(a & M64 == 0) if "iszero_low_limb" in mut else strict_int(a == 0)
     if op == 0x16:
         return a & b
     if op == 0x17:
@@ -2913,13 +2959,13 @@ def controls(fam, image, cases):
     for entry in fam.model_mutants:
         label, name, grp = (entry, entry, None) if isinstance(entry, str) else entry
         _, bad, _ = evaluate(fam, image, mut=frozenset([name]), stop_on_first=True, cases=group_cases(cases, grp))
-        rows.append((fam.key, "model", label, int(bad > 0)))
+        rows.append((fam.key, "model", label, strict_int(bad > 0)))
     for va, byte, what, *grp in fam.byte_mutants:
         if image.code(va, 1)[0] == byte:
             fail(f"byte mutant at {va:#x} does not change the byte")
         sub = group_cases(cases, grp[0] if grp else None)
         _, bad, _ = evaluate(fam, image, override={va: byte}, stop_on_first=True, cases=sub)
-        rows.append((fam.key, "code", f"{va:#x}={byte:#04x} {what}", int(bad > 0)))
+        rows.append((fam.key, "code", f"{va:#x}={byte:#04x} {what}", strict_int(bad > 0)))
     return rows
 
 
