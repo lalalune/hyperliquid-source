@@ -286,6 +286,19 @@ def decode(image, va):
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='setne', rm=rm, size=1)
+    elif two and op == 0x0fd7:
+        # PMOVMSKB (66 0F D7 /r): move the sign bit of each of the 16
+        # bytes of an XMM register into the low 16 bits of a general
+        # register.  The 66 prefix is mandatory (without it 0F D7 is
+        # the MMX MOVMSKB), the source is register-only (mod=3; a
+        # memory operand is #UD), and the destination is r32 (zero-
+        # extended) or r64 with REX.W.  Flags are unchanged.
+        if not opsize16:
+            raise Reject('pmovmskb without a 66 prefix at 0x%x' % va)
+        reg, rm, _ = modrm()
+        if rm[0] != 'reg':
+            raise Reject('pmovmskb of a memory operand at 0x%x' % va)
+        kw.update(op='pmovmskb', reg=reg, rm=rm, size=8 if w else 4)
     elif two and op in (0x0f10, 0x0f11) and not opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f10 else 'movups_store', reg=reg, rm=rm, size=16)
@@ -464,6 +477,10 @@ class Machine:
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
+            elif op == 'pmovmskb':
+                v = self.xmm[ins.rm[1]]
+                bits = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
+                self.put(('reg', ins.reg), bits, size)
             elif op == 'shl':
                 a, n = self.get(ins.rm, 1), ins.imm & 31
                 r = (a << n) & 0xff

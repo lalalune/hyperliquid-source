@@ -293,6 +293,21 @@ def decode(image, va):
         reg, rm, _ = modrm()
         kw.update(mn='movaps' if op in (0x0f28, 0x0f29) else 'movups', size=16,
                   a=('x', reg) if op in (0x0f10, 0x0f28) else rm, b=rm if op in (0x0f10, 0x0f28) else ('x', reg))
+    elif two and op == 0x0fd7:
+        # PMOVMSKB (66 0F D7 /r): move the sign bit of each of the 16
+        # bytes of an XMM register into the low 16 bits of a general
+        # register.  The 66 prefix is mandatory (without it 0F D7 is
+        # the MMX MOVMSKB; an F3 prefix is #UD), the source is
+        # register-only (mod=3; a memory operand is #UD), and the
+        # destination is r32 (zero-extended) or r64 with REX.W.
+        # Flags are unchanged.
+        if not p66 or rep:
+            raise Reject('pmovmskb without a lone 66 prefix at 0x%x' % va)
+        reg, rm, _ = modrm()
+        if rm[0] != 'r':
+            raise Reject('pmovmskb of a memory operand at 0x%x' % va)
+        kw.update(mn='pmovmskb', size=8 if w else 4,
+                  a=('r', reg), b=('x', rm[1]))
     elif two and op == 0x0ffe:
         if not p66 or rep:
             raise Reject('paddd without a lone 66 prefix at 0x%x' % va)
@@ -551,6 +566,10 @@ class Machine:
                 self.xmm[ins.a[1]] = sum(
                     (((a >> (32 * i)) & 0xffffffff) + ((b >> (32 * i)) & 0xffffffff) & 0xffffffff) << (32 * i)
                     for i in range(4))
+            elif mn == 'pmovmskb':
+                v = self.xmm[ins.b[1]]
+                bits = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
+                self.put(ins.a, bits, size)
             elif mn == 'push':
                 val = self.regs[ins.a[1]]
                 self.regs[4] = (self.regs[4] - size) & MASK
