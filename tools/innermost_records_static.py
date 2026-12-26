@@ -1992,7 +1992,7 @@ def _decode(data, secs, start, end):
             continue
         addr = int(match.group(1), 16)
         raw = re.sub(r'\s', '', match.group(2))
-        text = (match.group(3) or '').strip().split('#')[0].rstrip()
+        text = (match.group(3) or '').strip(" \t\r\n").split('#')[0].rstrip(" \t\r\n")
         if not text and last is not None \
                 and addr == last + len(bytes.fromhex(rows[last][0])):
             rows[last] = (rows[last][0] + raw, rows[last][1])
@@ -2136,12 +2136,12 @@ def _split_ops(text):
         elif ch == ')':
             depth -= 1
         if ch == ',' and depth == 0:
-            ops.append(cur.strip())
+            ops.append(cur.strip(" \t\r\n"))
             cur = ''
         else:
             cur += ch
-    if cur.strip():
-        ops.append(cur.strip())
+    if cur.strip(" \t\r\n"):
+        ops.append(cur.strip(" \t\r\n"))
     return parts[0], ops
 
 
