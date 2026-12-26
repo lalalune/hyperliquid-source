@@ -53,7 +53,25 @@ def structural(b):
     stop=start+struct.unpack_from('<I',b,fe+12)[0]
     require((start,stop)==(START,END) and start<=XREF<stop,'decoded FDE extent')
     return {'source_file_offset':sf,'location_file_offset':loc,'relocation_file_offset':ro,'instruction_file_offset':xf,'fde_file_offset':fe,'cie_file_offset':ci,'start':start,'end':stop,'xref':XREF,'location':LOCATION,'source':SOURCE.decode(),'line':27,'column':18}
+EXPECTED_REPLAY_JSON_EXACT = {'source_file_offset': 4397431, 'location_file_offset': 105093920, 'relocation_file_offset': 371832, 'instruction_file_offset': 42186460, 'fde_file_offset': 14004988, 'cie_file_offset': 13266648, 'start': 42190512, 'end': 42190696, 'xref': 42190556, 'location': 105102112, 'source': 'l1/src/action/vault_transfer.rs', 'line': 27, 'column': 18, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'target_size': 105896032, 'objdump_command': ['objdump', '-d', '-Mintel', '--start-address=0x283c6b0', '--stop-address=0x283c768', 'artifacts/node/115/hl-node'], 'observed_bindings': 1, 'denominator': 1, 'limitations': 'Coordinates only; no helper semantics, ownership, equivalence or completed gate. No target execution.'}
+
+def replay_json_exact_mismatch(value):
+    return None if value == EXPECTED_REPLAY_JSON_EXACT else 'replay.json'
+
+EXPECTED_SCOPED_TESTS_TXT_EXACT = ['test_cie_version_corruption (test_node115_vault_diagnostic_coordinates.Coordinates.test_cie_version_corruption) ... ok', 'test_digest_and_native_alignment (test_node115_vault_diagnostic_coordinates.Coordinates.test_digest_and_native_alignment) ... ok', 'test_fde_range_corruption (test_node115_vault_diagnostic_coordinates.Coordinates.test_fde_range_corruption) ... ok', 'test_fde_start_corruption (test_node115_vault_diagnostic_coordinates.Coordinates.test_fde_start_corruption) ... ok', 'test_lea_destination_corruption (test_node115_vault_diagnostic_coordinates.Coordinates.test_lea_destination_corruption) ... ok', 'test_lea_opcode_corruption (test_node115_vault_diagnostic_coordinates.Coordinates.test_lea_opcode_corruption) ... ok', 'test_location_line_corruption (test_node115_vault_diagnostic_coordinates.Coordinates.test_location_line_corruption) ... ok', 'test_relocation_type_corruption (test_node115_vault_diagnostic_coordinates.Coordinates.test_relocation_type_corruption) ... ok', 'test_source_corruption (test_node115_vault_diagnostic_coordinates.Coordinates.test_source_corruption) ... ok', '', '----------------------------------------------------------------------', 'Ran 9 tests in 1.213s', '', 'OK']
+
+def scoped_tests_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_SCOPED_TESTS_TXT_EXACT else 'scoped-tests.txt'
+
+
 def verify(path=TARGET):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if replay_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'replay.json'))):
+        raise AssertionError('replay.json exact mismatch')
+    if scoped_tests_txt_exact_mismatch(open(_exact_dir / 'scoped-tests.txt').read().splitlines()):
+        raise AssertionError('scoped-tests.txt exact mismatch')
     b=path.read_bytes();require(len(b)==105896032 and hashlib.sha256(b).hexdigest()==DIGEST,'target size/SHA256')
     result=structural(b)
     command=['objdump','-d','-Mintel','--start-address='+hex(START),'--stop-address='+hex(END),str(path)]
