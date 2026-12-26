@@ -559,6 +559,14 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0xDB: "aesimc", 0xDC: "aesenc", 0xDD: "aesenclast",
+                    0xDE: "aesdec", 0xDF: "aesdeclast"}.get(three)
+            if name in ("aesimc", "aesenc", "aesenclast", "aesdec", "aesdeclast"):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish(name, ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1433,6 +1441,77 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("aesimc", "aesenc", "aesenclast", "aesdec", "aesdeclast"):
+            # AES-NI round forms (66 0F 38 DB-DF): aesimc applies
+            # InvMixColumns to the source; aesenc/aesenclast apply
+            # SubBytes + ShiftRows (plus MixColumns except in the
+            # last round) to the destination and XOR the source
+            # round key; aesdec/aesdeclast apply InvShiftRows +
+            # InvSubBytes (plus InvMixColumns except in the last
+            # round) and XOR the source. State byte i is row i % 4,
+            # column i // 4. The S-box is computed in GF(2^8)
+            # (multiplicative inverse plus the AES affine map)
+            # rather than tabled.
+            def gf_mul(a, b):
+                result = 0
+                while b:
+                    if b & 1:
+                        result ^= a
+                    a = ((a << 1) ^ 0x1B) & 0xFF if a & 0x80 else a << 1
+                    b >>= 1
+                return result
+            def gf_inv(a):
+                result, base, exp = 1, a, 254
+                while exp:
+                    if exp & 1:
+                        result = gf_mul(result, base)
+                    base = gf_mul(base, base)
+                    exp >>= 1
+                return result if a else 0
+            def sbox(a):
+                inv = gf_inv(a)
+                value = inv
+                for shift in range(1, 5):
+                    value ^= ((inv << shift) | (inv >> (8 - shift))) & 0xFF
+                return (value ^ 0x63) & 0xFF
+            def inv_sbox(a):
+                value = (((a << 1) | (a >> 7)) ^ ((a << 3) | (a >> 5))
+                         ^ ((a << 6) | (a >> 2)) ^ 0x05) & 0xFF
+                return gf_inv(value)
+            def shift_rows(state, inverse):
+                out = [0] * 16
+                for row in range(4):
+                    for col in range(4):
+                        src_col = (col - row) % 4 if inverse else (col + row) % 4
+                        out[col * 4 + row] = state[src_col * 4 + row]
+                return out
+            def mix_columns(state, inverse):
+                coeffs = [14, 11, 13, 9] if inverse else [2, 3, 1, 1]
+                out = [0] * 16
+                for col in range(4):
+                    column = state[col * 4:col * 4 + 4]
+                    for row in range(4):
+                        value = 0
+                        for k in range(4):
+                            value ^= gf_mul(coeffs[(k - row) % 4], column[k])
+                        out[col * 4 + row] = value
+                return out
+            source = self.vector(row.b)
+            if op == "aesimc":
+                state = mix_columns(list(source.to_bytes(16, "little")), True)
+                self.xmm[row.a[1]] = int.from_bytes(bytes(state), "little")
+            elif op in ("aesenc", "aesenclast"):
+                state = [sbox(b) for b in shift_rows(
+                    list(self.xmm[row.a[1]].to_bytes(16, "little")), False)]
+                if op == "aesenc":
+                    state = mix_columns(state, False)
+                self.xmm[row.a[1]] = int.from_bytes(bytes(state), "little") ^ source
+            else:
+                state = [inv_sbox(b) for b in shift_rows(
+                    list(self.xmm[row.a[1]].to_bytes(16, "little")), True)]
+                if op == "aesdec":
+                    state = mix_columns(state, True)
+                self.xmm[row.a[1]] = int.from_bytes(bytes(state), "little") ^ source
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
