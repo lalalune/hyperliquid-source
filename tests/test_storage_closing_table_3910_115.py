@@ -12,7 +12,7 @@ PACKET = ROOT / 'research/work-items/RE-009-i3910-storage-closing-table'
 class StorageClosingTable(unittest.TestCase):
     def test_manifest(self):
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
-        self.assertEqual(len(rows), 5)
+        self.assertEqual({name for _, name in rows}, {'README.md', 'offline.log', 'open.json', 'table.json', 'verify.py'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
