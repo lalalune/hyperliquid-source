@@ -619,7 +619,11 @@ def unlink_order(elements, counter, head, index, argument, quantity, level,
     the inputs only as far as the selected stop.
     """
     length = len(elements)
-    if index >= length or _u64(elements[index], 0) == VACANT_TAG:
+    # The native index is a qword: a negative spelling is a huge
+    # index at/past the slab length (vacant), never Python's
+    # wrap-to-last-element indexing.
+    if type(index) is not int or not 0 <= index < length \
+            or _u64(elements[index], 0) == VACANT_TAG:
         return 'vacant', {}
     saved = bytearray(elements[index])
     _set_u64(elements[index], 0, VACANT_TAG)
