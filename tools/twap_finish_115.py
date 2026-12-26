@@ -500,6 +500,27 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x10, 0x14, 0x15):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x10: "pblendvb", 0x14: "blendvps", 0x15: "blendvpd"}[three], ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x44:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pclmulqdq", ("x", reg), rm, 16, target=value)
+        if two == 0xF0 and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("lddqu register operand at %#x" % va)
+            return finish("lddqu", ("x", reg), rm, 16)
+        if two == 0x12 and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            return finish("movddup", ("x", reg), rm, 16)
+        if two in (0x12, 0x16) and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("movsldup" if two == 0x12 else "movshdup", ("x", reg), rm, 16)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -1597,6 +1618,38 @@ class Machine:
                 if hit:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op in ("pblendvb", "blendvps", "blendvpd", "pclmulqdq", "lddqu", "movddup", "movsldup", "movshdup"):
+            dest = self.xmm[row.a[1]]
+            if op in ("pblendvb", "blendvps", "blendvpd"):
+                # Implicit mask in xmm0: sign bit of each lane selects
+                # the source lane. All operands captured first.
+                mask, src = self.xmm[0], self.vector(row.b)
+                size = {"pblendvb": 1, "blendvps": 4, "blendvpd": 8}[op]
+                result = dest
+                for i in range(16 // size):
+                    if mask >> (8 * size * (i + 1) - 1) & 1:
+                        result = result & ~(MASK[size] << (8 * size * i)) | ((src >> (8 * size * i)) & MASK[size]) << (8 * size * i)
+                self.xmm[row.a[1]] = result
+            elif op == "pclmulqdq":
+                src = self.vector(row.b)
+                one = (dest >> (64 if row.target & 1 else 0)) & MASK[8]
+                two = (src >> (64 if row.target & 0x10 else 0)) & MASK[8]
+                result = 0
+                while two:
+                    if two & 1:
+                        result ^= one
+                    one <<= 1
+                    two >>= 1
+                self.xmm[row.a[1]] = result & ((1 << 128) - 1)
+            elif op == "lddqu":
+                self.xmm[row.a[1]] = self.vector(row.b)
+            elif op == "movddup":
+                low = self.xmm[row.b[1]] & MASK[8] if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+                self.xmm[row.a[1]] = low | low << 64
+            else:
+                src = self.vector(row.b)
+                offset = 0 if op == "movsldup" else 32
+                self.xmm[row.a[1]] = sum(((src >> (64 * i + offset)) & MASK[4]) << (64 * i + 32 * j) for i in range(2) for j in range(2))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
