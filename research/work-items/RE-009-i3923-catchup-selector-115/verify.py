@@ -1,4 +1,4 @@
-"""Offline structural comparison for the catch-up selector. No aligned byte credit."""
+"""Offline structural comparison for the catch-up selector. No identity claim."""
 import argparse
 
 import hashlib
@@ -21,7 +21,7 @@ TREE = 0x239A3D0
 NATIVE = {0x2BB37C0: "raw", 0x22ED1F0: "save", 0x452AAB0: "link", 0x2C7D760: "visor",
           TREE: "back", STEPS[0]: "step", STEPS[1]: "step", 0x2DD1B80: "split", 0x2DD0B50: "split"}
 COMPILED = {"3raw17h": "raw", "4save17h": "save", "11link_digest17h": "link",
-            "5visor17h": "visor", "btree..map..Iter": "back", "6engine4step17h": "step",
+            "5visor17h": "visor", "btree..map..Iter": "back", "6engine4step17h": "step", "6l1iter": "step",
             "9split_off17h": "split"}
 ORDER = ["raw", *(["back"] * 5), *(["step"] * 45), "split", "save", "link", "visor",
          *(["back"] * 4), *(["step"] * 46), "split"]
@@ -322,9 +322,9 @@ def encode(doc):
     return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()
 
 
-def pack(functions, sites):
+def pack(functions, sites=None):
     name, = [k for k in functions if "8selector17h" in k]
-    return {k: dict(fields=fields, body=body.hex() if k != name else None, **({"sites": sites} if k == name else {}))
+    return {k: dict(fields=fields, body=body.hex() if k != name else None, **({"sites": sites} if k == name and sites is not None else {}))
             for k, (body, fields) in functions.items()}
 
 
@@ -430,6 +430,42 @@ def controls(build, reference):
     return answer
 
 
+def copy_sites(code):
+    # Both ring and tree arms form the Option<V> payload destination at rsp+1.
+    # Check the two common 32-byte copies before the replacement stores.
+    slots = [i.address for i in code if (i.mnemonic, i.op_str) == ("lea", "rcx, [rsp + 1]")]
+    pattern = ["xmm0, xmmword ptr [rax]", "xmm1, xmmword ptr [rax + 0x10]",
+               "xmmword ptr [rcx + 0x10], xmm1", "xmmword ptr [rcx], xmm0"]
+    copies = [code[j].address for j in range(len(code) - 3)
+              if all(i.mnemonic == "movups" and i.op_str == op for i, op in zip(code[j:j + 4], pattern))]
+    require(len(slots) == 4 and len(copies) == 2, "occupied value copies")
+    return dict(slots=slots, copies=copies)
+
+
+def natural_record(target, functions):
+    (body, fields), = [v for k, v in functions.items() if "8selector17h" in k]
+    require(len(body) == END - VA, "natural selector extent")
+    compiled = analyze(body, fields)
+    validate(compiled, False)
+    require([g["near"] for g in compiled["iterators"]] == [45, 46], "natural branches")
+    helpers = helper_checks(target, functions, compiled)
+    raw = target.body(VA, END - VA)
+    equal = sum(a == b for a, b in zip(body, raw, strict=True))
+    require(equal < len(body), "recheck selector identity")
+    return dict(compiler=compiled, helpers=helpers, target_sha256=sha(raw), raw_equal_bytes=equal,
+                target_copies=copy_sites(decode(raw, VA)), compiler_copies=copy_sites(decode(body, 0)),
+                comparison_mode="offset-aligned", objects=pack(functions)), body
+
+
+def natural_build(build, control):
+    options = dict(propagate=control["thread"], split=True, natural=True)
+    names = control["inline_drops"]
+    functions = build.compile_case(inline_drops=names, **options)
+    require(functions == build.compile_case(inline_drops=names, **options), "natural rebuild")
+    short = build.compile_case(inline_drops=names, keep=49, **options)
+    return functions, signature(short)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
@@ -440,12 +476,20 @@ def main():
         functions, sites = build.compile_with_sites()
         require((functions, sites) == build.compile_with_sites(), "nondeterministic objects")
         variants = controls(build, functions)
+        natural, variants["natural_short"] = natural_build(build, variants["inline_drop"])
     else:
         functions, sites = load_saved()
         variants = json.loads((HERE / "controls.json").read_bytes())
+        objects = json.loads((HERE / "natural.json").read_bytes())["objects"]
+        key, = [k for k in objects if "8selector17h" in k]
+        require(objects[key]["body"] is None, "natural body stored separately")
+        objects[key]["body"] = (HERE / "nth_back.bin").read_bytes().hex()
+        natural = unpack(objects)
+    require(variants["natural_short"]["steps"] == [44, 45], "natural rank control")
+    measured, aligned = natural_record(uc.load_target(), natural)
     require(not signature(functions)["separate_map_inserts"], "out-of-line map insert")
     doc, body = report(uc.load_target(), functions, sites)
-    files = {"selector.bin": body, "drop.bin": drop_record(functions)[0], "objects.json": encode(pack(functions, sites)), "records.json": encode(doc),
+    files = {"natural.json": encode(measured), "nth_back.bin": aligned, "selector.bin": body, "drop.bin": drop_record(functions)[0], "objects.json": encode(pack(functions, sites)), "records.json": encode(doc),
              "controls.json": encode(variants)}
     if args.stdout:
         require(args.rebuild, "rebuild required")
@@ -453,6 +497,7 @@ def main():
         return
     for name, data in files.items():
         require(data == (HERE / name).read_bytes(), "changed " + name)
+    print("nth_back: 8099 bytes, raw equal", measured["raw_equal_bytes"], "without masks")
     print(f"0x{VA:x}: {len(body)} vs {END-VA} bytes, 45 + 46 iterator calls, two 74-byte helpers, five cleanup pairs, 59/59 drop bytes, extent mismatch")
 
 

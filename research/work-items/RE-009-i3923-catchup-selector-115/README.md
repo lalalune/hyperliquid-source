@@ -4,11 +4,47 @@ Component `abci`, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Reference commit `e558ef9e57044b574eaedf34351c5647cdc0fb97`.
 
-**Partial result.** Can the existing selector and both history records compile
-as one function with the call structure seen during catch-up? The compact
-model reproduces the selected effects and the iterator checks. Its full
-function is 63 bytes shorter than the node. This is an extent mismatch.
-There is no shared relocation mask, aligned byte credit or gate change.
+**Unmatched.** The [registered selector](nth_back.bin) and the complete
+node function both span 8,099 bytes. Only 764 bytes agree at equal
+offsets and 7,335 differ. The first difference is at +0x11. This is a
+raw comparison of the entire ET_REL function against the node FDE.
+No masks, trimming, padding or gate changes. Equal lengths alone say
+little about identity.
+
+## Deriving the iterator runs
+
+The registered build uses one call to `self.0.iter().nth_back(49)` per
+history instead of expanding 50 Rust steps by hand. The iterator's
+next_back implementation has no forced inlining annotation. Insert uses
+an inline hint and entry retains its always-inline annotation. The
+compiler experiments on map drops, thread release and separate assignments
+below supply the remaining settings. No inline step counts are supplied
+to this version of record.
+
+| Complete body | Bytes | Instructions | Calls | Raw tree / helper | Linked tree / helper |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Node | 8,099 | 1,688 | 170 | 5 / 45 | 4 / 46 |
+| nth_back(49) | 8,099 | 1,699 | 170 | 5 / 45 | 4 / 46 |
+| nth_back(48) | 8,066 | 1,691 | 168 | 5 / 44 | 4 / 45 |
+
+Each of the 91 helper calls in the registered build has a near missing-item
+branch with one exit per map. The two actual DoubleEndedIterator methods
+match the 74-byte node helpers after binding each tree branch. The
+[record](natural.json) retains the compiler relocations and all helper
+bytes. It also records four addresses of the rsp+1 payload slot and two
+32-byte old-value copies shared by the occupied ring and tree paths.
+These copies were absent in the earlier always-inline insert build.
+
+The full call-site classification and six replacement checks below
+belong to separate experiments. The registered build still differs
+in register allocation, unwind paths and instruction order. The 170/170
+classification result does not transfer to this build.
+
+## Explicit-step controls
+
+The following measurements use the original expanded Rust model.
+Its ordinary selector is 63 bytes shorter than the node. No second
+window is counted for any control.
 
 ## Observations
 
@@ -145,7 +181,7 @@ That function is already registered under rust-alloc.
 Inlining also moves the two missing-item exits to +0xcb7 and +0x1a46.
 Even the final checks at the ends of the two runs now require long
 branches. The experiment accounts for the branch widths, but it adds
-103 bytes relative to the node. Only the ordinary build is registered.
+103 bytes relative to the node. This control remains unregistered.
 The additional build is checked by --rebuild.
 
 ## Comparing cleanup classifications for every call
@@ -213,7 +249,7 @@ fail the expected call-order check.
 bodies, fields and selector call-site table. Only numeric ThinLTO suffixes on anonymous constants
 are removed from labels. No instruction bytes are changed. The
 [comparison](records.json) uses target VAs and compiler section offsets.
-[controls.json](controls.json) records the seven alternate builds.
+[controls.json](controls.json) records the alternate builds and adjacent rank.
 
 The selector has 91 six-byte conditional exits at the iterator calls.
 The probe has 81 six-byte and ten two-byte exits. The 40-byte difference
@@ -238,5 +274,5 @@ Direct rustc builds use edition 2024, optimization level 3, overflow
 checks, 16 codegen units, ThinLTO, PIE, an import limit of 60
 and an inlining threshold of 200.
 No Cargo resolution or network access is needed. The rebuild compares
-two clean compiler outputs, then checks all seven controls. Neither
+two clean compiler outputs, then checks the alternate builds and adjacent rank. Neither
 the captured ELF nor any compiler output is executed.

@@ -20,7 +20,7 @@ class CatchupSelector(unittest.TestCase):
         cls.functions, cls.sites = v.load_saved()
         cls.saved = json.loads((PACKET / "records.json").read_bytes())
 
-    def test_complete_extents_no_aligned_credit(self):
+    def test_expanded_control_has_unequal_extents(self):
         observed, body = v.report(self.target, self.functions, self.sites)
         self.assertEqual(self.saved, observed)
         self.assertEqual(observed["comparison_mode"], "extent-mismatch")
@@ -179,11 +179,36 @@ class CatchupSelector(unittest.TestCase):
                 if r["target"] == "node115" and r["start"] < v.END and v.VA < r["end"]]
         row, = rows
         self.assertEqual((row["start"], row["end"], row["component"]), (v.VA, v.END, "abci"))
-        self.assertEqual(row["comparison_mode"], "extent-mismatch")
+        natural = json.loads((PACKET / "natural.json").read_bytes())
+        self.assertEqual(row["comparison_mode"], "offset-aligned")
         self.assertFalse(row.get("relocations"))
-        self.assertEqual(row["source"]["body_sha256"], self.saved["compiler"]["sha256"])
-        self.assertEqual(row["source"]["length"], self.saved["compiler"]["size"])
-        self.assertEqual(row["target_body_sha256"], self.saved["target"]["sha256"])
+        self.assertEqual(row["source"]["body_sha256"], natural["compiler"]["sha256"])
+        self.assertEqual(row["source"]["length"], v.END - v.VA)
+        self.assertEqual(row["target_body_sha256"], natural["target_sha256"])
+
+    def test_natural_history(self):
+        natural = json.loads((PACKET / "natural.json").read_bytes())
+        model = natural["compiler"]
+        self.assertEqual((model["size"], model["instructions"], model["calls"]), (8099, 1699, 170))
+        self.assertEqual([g["near"] for g in model["iterators"]], [45, 46])
+        self.assertTrue(all("6l1iter" in g["destination"] for g in model["iterators"]))
+        control = json.loads((PACKET / "controls.json").read_bytes())["natural_short"]
+        self.assertEqual(control["steps"], [44, 45])
+        body = (PACKET / "nth_back.bin").read_bytes()
+        raw = self.target.body(v.VA, v.END - v.VA)
+        self.assertEqual(sum(a == b for a, b in zip(raw, body, strict=True)), 764)
+        self.assertEqual(natural["raw_equal_bytes"], 764)
+        self.assertEqual(v.sha(body), model["sha256"])
+
+    def test_occupied_value_copies(self):
+        body = (PACKET / "nth_back.bin").read_bytes()
+        sites = v.copy_sites(v.decode(body, 0))
+        self.assertEqual(len(sites["slots"]), 4)
+        for pc in sites["copies"]:
+            bad = bytearray(body)
+            bad[pc:pc + 3] = bytes([0x90] * 3)
+            with self.assertRaisesRegex(ValueError, "occupied value copies"):
+                v.copy_sites(v.decode(bytes(bad), 0))
 
     def test_option_placement(self):
         body, fields = self.functions[self.saved["drop"]["symbol"]]

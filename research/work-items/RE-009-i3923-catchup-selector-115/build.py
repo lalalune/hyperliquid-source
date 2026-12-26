@@ -24,13 +24,7 @@ def replace(text, old, new):
     return text.replace(old, new)
 
 
-def sources(raw=5, linked=4, keep=50, inline=True, optional=True):
-    """Project the observed history split. The counts are inputs, not inferred from compilation."""
-    base = (SELECTOR / "end_root.rs").read_text()
-    base = replace(base, "    black_box(selector::<0xb70>(unsafe { get_b() }, expanded_summary));", "")
-    if optional:
-        base = replace(base, "drop_in_place::<Payload>", "drop_in_place::<Option<Payload>>")
-    hist = HISTORY.read_text().split("mod l1_map;")[1].split("fn main()")[0]
+def expanded_history(hist, raw, linked, keep):
     hist = replace(hist, "#[inline(never)]\n    pub fn record(", "#[inline(always)]\n    pub fn record<const N: usize>(")
     hist = replace(hist, "impl<D> History<D> {", """
 #[inline(never)]
@@ -49,17 +43,37 @@ impl<D> History<D> {""")
         steps.append("let " + binding + " = match " + op + " { Some((k,_)) => *k, None => return };")
     hist = replace(hist, "let k = match self.0.iter().rev().nth(49) { Some((k, _)) => *k, None => return };",
                    "\n".join(steps))
+    return hist
+
+
+def sources(raw=5, linked=4, keep=50, inline=True, optional=True, natural=False):
+    """Project the observed history split. The counts are inputs, not inferred from compilation."""
+    base = (SELECTOR / "end_root.rs").read_text()
+    base = replace(base, "    black_box(selector::<0xb70>(unsafe { get_b() }, expanded_summary));", "")
+    if optional:
+        base = replace(base, "drop_in_place::<Payload>", "drop_in_place::<Option<Payload>>")
+    hist = HISTORY.read_text().split("mod l1_map;")[1].split("fn main()")[0]
+    if natural:
+        hist = replace(hist, "#[inline(never)]\n    pub fn record(", "#[inline(always)]\n    pub fn record(")
+        hist = replace(hist, "self.0.iter().rev().nth(49)", f"self.0.iter().nth_back({keep - 1})")
+        raw_call = linked_call = "record"
+    else:
+        hist = expanded_history(hist, raw, linked, keep)
+        raw_call, linked_call = f"record::<{raw}>", f"record::<{linked}>"
     base = replace(base, "use up::*;", "use up::*;\nmod l1_map;\n" + hist)
     base = replace(base, "linked: [u64; 4],", "linked: engine::History<Linked>,")
     base = replace(base, "history: [u64; 4],", "history: engine::History<Raw>,")
     base = replace(base, "add_raw(&mut engine.history, height, &raw);",
-                   f"engine.history.record::<{raw}>(height, Raw(raw.0));")
+                   f"engine.history.{raw_call}(height, Raw(raw.0));")
     base = replace(base, "add_link(&mut engine.linked, height, &linked);",
-                   f"engine.linked.record::<{linked}>(height, Linked(linked.0));")
+                   f"engine.linked.{linked_call}(height, Linked(linked.0));")
     model = MAP.read_text()
     if inline:
         for signature in ("    pub fn insert(&mut self, key: K, value: V) -> Option<V> {", "    pub fn entry("):
             model = replace(model, signature, "    #[inline(always)]\n" + signature)
+    if natural:
+        model = replace(model, "#[inline(always)]\n    pub fn insert(&mut self, key:",
+                        "#[inline]\n    pub fn insert(&mut self, key:")
     return base, model
 
 
@@ -109,7 +123,7 @@ def extract(paths, extra=()):
         symbols = obj.get_section_by_name(".symtab")
         for sym in symbols.iter_symbols():
             name = sym.name
-            if not sym["st_size"] or not any(k in name for k in (*extra, "8selector17h", "6engine4step17h", "option..Option$LT$end_root..Payload")):
+            if not sym["st_size"] or not any(k in name for k in (*extra, "6l1iter", "8selector17h", "6engine4step17h", "option..Option$LT$end_root..Payload")):
                 continue
             sec = obj.get_section(sym["st_shndx"])
             body = sec.data()
