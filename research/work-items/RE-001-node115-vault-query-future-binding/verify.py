@@ -162,7 +162,25 @@ def controls(data):
     return results
 
 
+EXPECTED_FDES_GNU_TXT_EXACT = ['004b81c0 000000000000004c 00121a98 FDE cie=0039672c pc=000000000297f560..000000000297f70d', '  Augmentation data:     2f 80 0e ff', '  DW_CFA_advance_loc: 1 to 000000000297f561', '  DW_CFA_def_cfa_offset: 16', '  DW_CFA_advance_loc: 2 to 000000000297f563', '  DW_CFA_def_cfa_offset: 24', '  DW_CFA_advance_loc: 2 to 000000000297f565', '  DW_CFA_def_cfa_offset: 32', '  DW_CFA_advance_loc: 2 to 000000000297f567', '  DW_CFA_def_cfa_offset: 40', '  DW_CFA_advance_loc: 2 to 000000000297f569', '  DW_CFA_def_cfa_offset: 48', '  DW_CFA_advance_loc: 1 to 000000000297f56a', '  DW_CFA_def_cfa_offset: 56', '  DW_CFA_advance_loc: 4 to 000000000297f56e', '  DW_CFA_def_cfa_offset: 112', '  DW_CFA_offset: r3 (rbx) at cfa-56', '  DW_CFA_offset: r12 (r12) at cfa-48', '  DW_CFA_offset: r13 (r13) at cfa-40', '  DW_CFA_offset: r14 (r14) at cfa-32', '  DW_CFA_offset: r15 (r15) at cfa-24', '  DW_CFA_offset: r6 (rbp) at cfa-16', '  DW_CFA_advance_loc2: 256 to 000000000297f66e', '  DW_CFA_def_cfa_offset: 56', '  DW_CFA_advance_loc: 1 to 000000000297f66f', '  DW_CFA_def_cfa_offset: 48', '  DW_CFA_advance_loc: 2 to 000000000297f671', '  DW_CFA_def_cfa_offset: 40', '  DW_CFA_advance_loc: 2 to 000000000297f673', '  DW_CFA_def_cfa_offset: 32', '  DW_CFA_advance_loc: 2 to 000000000297f675', '  DW_CFA_def_cfa_offset: 24', '  DW_CFA_advance_loc: 2 to 000000000297f677', '  DW_CFA_def_cfa_offset: 16', '  DW_CFA_advance_loc: 1 to 000000000297f678', '  DW_CFA_def_cfa_offset: 8', '  DW_CFA_advance_loc: 1 to 000000000297f679', '  DW_CFA_def_cfa_offset: 112']
+
+def fdes_gnu_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FDES_GNU_TXT_EXACT else 'fdes.gnu.txt'
+
+EXPECTED_HISTORY_AUDIT_JSON_EXACT = {'checked_at_utc': '2026-11-22T07:14:36Z', 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'issue': {'number': 3921, 'url': 'https://github.com/lalalune/hyperliquid-source/issues/3921', 'state': 'OPEN', 'assignees': [], 'first_step': 'Close one position or vault-summary request from actual dispatch through coherent state snapshot and complete serialized response, including async error and cancellation paths.'}, 'open_pull_request_audit': {'count': 132, 'method': 'gh api --paginate repos/lalalune/hyperliquid-source/pulls?state=open&per_page=100; filter every returned PR body for 297f560, 2979c10, 29b1d20, 64430f0, small_vault_summaries_get, and vault query future', 'result': 'No open PR body matched any query term.'}, 'all_state_search': {'queries': ['297f560', '2979c10', '29b1d20', '64430f0', 'small_vault_summaries_get', 'vault summary async'], 'result': 'The address and async-phrase queries returned no PR. small_vault_summaries_get returned merged PR #1759 only; its body is node #94 query internals, not this node #115 poll envelope. GitHub search is a secondary check; exact open bodies were scanned directly.'}, 'related_existing_work': [{'path': 'research/work-items/RE-001-node115-vault-summary-refresh-trigger/README.md', 'relationship': 'Owns the vault summary refresh trigger and final query call context. This packet reuses that caller record and claims only the poll-vtable binding/state envelope.'}, {'path': 'research/work-items/RE-001-node115-loc-edge-2979c48/README.md', 'relationship': "Owns the inner poll FDE's source-location/call edge at 0x2979c48..0x2979c61. This packet references its target address and does not claim or export that FDE."}, {'path': 'research/work-items/RE-001-statisticsimpl-vtable-115/dispatch.tsv', 'relationship': "Lists a shared vtable slot-0x18 dispatch to 0x297f560. It is a dispatch census, not a claim of this vault caller's async result behavior."}, {'path': 'research/work-items/RE-001-tablecache-tombstone-consumers-115/dispatch.tsv', 'relationship': 'Lists slot-0x18 calls into 0x297f560 among generic dispatch context; no vault query result-state claim.'}, {'path': 'https://github.com/lalalune/hyperliquid-source/pull/1759', 'relationship': 'Merged node #94 record-selection/query internals; it is used only as historical context, not evidence for node #115.'}], 'limits': 'Repository-wide grep and open PR body scan found related address/context references; these do not prove no related closed PR exists. PR #1759 is node #94 and does not claim this node #115 poll envelope.'}
+
+def history_audit_json_exact_mismatch(value):
+    return None if value == EXPECTED_HISTORY_AUDIT_JSON_EXACT else 'history-audit.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if fdes_gnu_txt_exact_mismatch(open(_exact_dir / 'fdes.gnu.txt').read().splitlines()):
+        raise AssertionError('fdes.gnu.txt exact mismatch')
+    if history_audit_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'history-audit.json'))):
+        raise AssertionError('history-audit.json exact mismatch')
     data = TARGET.read_bytes()
     result = observe(data)
     (PACKET / 'state-table.json').write_text(json.dumps(result['state_table'], indent=2) + '\n')
