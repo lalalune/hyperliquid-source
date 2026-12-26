@@ -2152,7 +2152,7 @@ def generate(out, scale=1.0):
         "all_cases_sha256": digest.hexdigest(),
         "per_group": dict(sorted(by.items())),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
