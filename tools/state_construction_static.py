@@ -63,6 +63,13 @@ constructed states above: the wrappers 0x2dd2980 / 0x4de6210
 load the twin address in rdx and forward their own entry state
 unchanged, and the forwarders above them do the same.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -215,7 +222,7 @@ def body_of(data, role):
 def run_pins(data, role, pins):
     base, body = body_of(data, role)
     for rel, hexs, message in pins:
-        pin(body, rel, bytes.fromhex(hexs), f'{role} {message}')
+        pin(body, rel, strict_fromhex(hexs), f'{role} {message}')
     return base, body
 
 
@@ -778,8 +785,8 @@ def view_semantics(data):
 
 def top_caller_semantics(data):
     def span(va, hexs, message):
-        _, raw = read(data, va, len(bytes.fromhex(hexs)))
-        require(raw == bytes.fromhex(hexs), f'{message} changed')
+        _, raw = read(data, va, len(strict_fromhex(hexs)))
+        require(raw == strict_fromhex(hexs), f'{message} changed')
 
     def target(va, expected, message):
         _, raw = read(data, va, 5)
