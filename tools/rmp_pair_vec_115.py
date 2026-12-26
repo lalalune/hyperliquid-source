@@ -1677,8 +1677,9 @@ def imm_sites(image, ext, va, limit=16):
             continue
         if f["op"] in (0x83, 0x80, 0xc6, 0xc1):
             sites.append((va, f"imm8@{v:#x}", v + f["len"] - 1, 0x01))
-        elif f["op"] in (0xc7, 0x81) and f.get("size") != 64 or f["op"] in range(0xb8, 0xc0) and f.get("size") != 64:
-            sites.append((va, f"imm32@{v:#x}", v + f["len"] - 4, 0x01))
+        elif (f["op"] in (0xc7, 0x81) or f["op"] in range(0xb8, 0xc0)) and f.get("size") != 64:
+            w = 2 if f.get("size") == 16 else 4
+            sites.append((va, f"imm{8 * w}@{v:#x}", v + f["len"] - w, 0x01))
     return sites[:limit]
 
 
