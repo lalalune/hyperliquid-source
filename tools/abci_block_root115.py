@@ -898,7 +898,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def write_json(path, data):
     _refuse_surrogate_text(data)
-    path.write_text(json.dumps(data, sort_keys=True, indent=2, ensure_ascii=True) + '\n', encoding='ascii')
+    path.write_text(json.dumps(data, sort_keys=True, indent=2, ensure_ascii=True) + '\n', encoding='ascii', newline="\n")
 
 
 def write_tsv(path, rows):
