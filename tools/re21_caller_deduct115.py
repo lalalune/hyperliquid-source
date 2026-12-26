@@ -221,7 +221,7 @@ def decode(code, va):
 
     if 0x50 <= op <= 0x5f:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-    elif op in (0xc3, 0x90, 0x0f0b):
+    elif op in (0xc3, 0x90, 0x0f0b, 0x98, 0x99):
         pass
     elif op in (0x11, 0x13, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
@@ -539,6 +539,20 @@ class Machine:
                 self.set_reg(f["r"], 16, v, f)
             else:
                 self.regs[f["r"]] = self.pop()
+        elif op == 0x98:
+            # CBW/CWDE/CDQE: sign-extend the accumulator from half
+            # the operand width (size is 16/32/64 from 66h/REX.W,
+            # REX.W wins); flags unchanged.
+            src = size // 2
+            val = self.reg(0, src, f)
+            if val >> (src - 1):
+                val -= 1 << src
+            self.set_reg(0, size, val, f)
+        elif op == 0x99:
+            # CWD/CDQ/CQO: sign-fill rdx from the accumulator at
+            # the operand width; flags unchanged.
+            sign = self.reg(0, size, f) >> (size - 1)
+            self.set_reg(2, size, -1 if sign else 0, f)
         elif op == 0xc3:
             return self.pop()
         elif op == 0x90 or op == 0x0f1f:
