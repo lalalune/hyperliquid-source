@@ -550,6 +550,9 @@ def decode(read, va):
         if two in (0xB0, 0xB1):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two in (0xC0, 0xC1):
+            reg, rm = modrm()
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two == 0xB8 and rep and not repne:
             reg, rm = modrm()
             return finish("popcnt", ("r", reg), rm, width)
@@ -1015,6 +1018,12 @@ class Machine:
             self.zf = bool(ah & 0x40)
             self.pf = bool(ah & 0x04)
             self.cf = bool(ah & 0x01)
+        elif op == "xadd":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
