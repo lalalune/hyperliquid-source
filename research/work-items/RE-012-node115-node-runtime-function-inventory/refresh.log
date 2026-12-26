@@ -1,13 +1,15 @@
-Linux x86-64, node #115, registry and catalogue at d6bea739e5834ea27088a9267d4865b8028aaae4
-Captured binaries read as data only. Generated tables compared in a temporary directory.
+Linux x86-64 node #115, base 8b933abf8a7 plus #32743, #31282 and the consensus listener registration.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static input only. The generated inventory and summary were staged under work/ before copying.
+$ python3 -B inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 848,
-   "bytes": 664808,
-   "compared": 845,
-   "raw_equal": 845,
-   "compared_bytes": 657111
+   "functions": 851,
+   "bytes": 669199,
+   "compared": 848,
+   "raw_equal": 848,
+   "compared_bytes": 661502
   },
   "B own-location": {
    "functions": 15,
@@ -24,8 +26,8 @@ Captured binaries read as data only. Generated tables compared in a temporary di
    "compared_bytes": 0
   },
   "B own-location-upward": {
-   "functions": 4,
-   "bytes": 24761,
+   "functions": 3,
+   "bytes": 21102,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -46,21 +48,20 @@ Captured binaries read as data only. Generated tables compared in a temporary di
   }
  },
  "total_function_windows": {
-  "functions": 883,
-  "bytes": 1060076,
-  "compared": 845,
-  "raw_equal": 845,
+  "functions": 885,
+  "bytes": 1060808,
+  "compared": 848,
+  "raw_equal": 848,
   "normalized_only": 0,
-  "compared_bytes": 657111
+  "compared_bytes": 661502
  }
 }
-matched inventory.tsv and summary.json
 $ python3 -B verify.py
 {
- "rows": 885,
+ "rows": 887,
  "counted": {
-  "functions": 883,
-  "bytes": 1060076
+  "functions": 885,
+  "bytes": 1060808
  },
  "failures": [],
  "failure_count": 0,
@@ -72,7 +73,7 @@ $ python3 -B verify.py
  }
 }
 $ python3 -B checks.py
-closure FDEs 99 {'A': 63, 'B': 34, 'absent': 2}
+closure FDEs 99 {'A': 64, 'B': 33, 'absent': 2}
   closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
   closure FDE outside A/B 0x5961a30 1026 absent  ['node/src/visor_time_lock.rs']
 A windows whose owners.tsv proved owner is not node-runtime 15 1712

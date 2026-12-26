@@ -34,27 +34,34 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 848 | 664,808 | 845 (845 raw-equal), 657,111 B |
+| A registered | 851 | 669,199 | 848 (848 raw-equal), 661,502 B |
 | B own-location | 15 | 140,287 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
-| B own-location-upward | 4 | 24,761 | 0 |
+| B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 1 | 1,710 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **883** | **1,060,076** | **845** |
+| **Counted** | **885** | **1,060,808** | **848** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 2 | 41,567 | not counted |
+
+The #3927 refresh on `8b933abf8a7` with the three new node-runtime windows
+adds two cancellation paths, [0x2ac07c0](../RE-012-i3927-two-await-drop/README.md)
+and [0x2ca4090](../RE-012-i3927-async-cleanup/README.md). The [consensus
+listener](../RE-012-i3927-consensus-port-accept/README.md) at 0x2cc02d0 moves
+from B to A. These add 4,391 bytes of placed comparisons. No helper or
+independent link equivalence follows from those placements.
+
+Three registered functions have different rebuilt extents. The 33 B rows
+and the one private callee have no window. Together these 37 functions span
+399,306 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
+remain in B. See [the replay](refresh.log) for binary and ownership checks.
+
+## Earlier inventories
 
 The rerun on `d6bea739e5` (2026-12-26) adds two registered starts, `0x48d0280` and
 `0x5a5ae00`. Eight starts leave the count. Four are registered to action-wire, three
 carry foundation dependency tags, and `0x548ce30` is registered to ABCI. The call
 from `0x5a6bfb0` remains. A registered function can no longer enter as a private callee.
-
-The restore and loader startup pair `0x2ae41e0` and `0x2cde430` stay in B. Three
-registered functions have different rebuilt extents. The 34 B rows and the one
-private callee have no code window. See [the replay](refresh.log) for the current
-rule counts and the binary and owner checks.
-
-## Earlier inventories
 
 The preceding count was 889: 195 raw-equal, 639 equal only outside relocation
 fields, 0 differing and 55 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):

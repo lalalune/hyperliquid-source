@@ -1,25 +1,25 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "counted_functions": 889,
- "distinct_targets": 2392,
+ "counted_functions": 885,
+ "distinct_targets": 2362,
  "by_class": {
   "counted": {
    "targets": 424,
-   "bytes": 486444
+   "bytes": 479906
   },
   "registered": {
-   "targets": 1945,
-   "bytes": 875644
+   "targets": 1926,
+   "bytes": 895819
   },
   "unregistered": {
-   "targets": 23,
-   "bytes": 84065
+   "targets": 12,
+   "bytes": 60321
   }
  },
  "registered_by_component": {
   "abci": {
-   "targets": 36,
-   "bytes": 23594
+   "targets": 37,
+   "bytes": 26295
   },
   "abci/rust-alloc": {
    "targets": 5,
@@ -38,12 +38,12 @@
    "bytes": 1127
   },
   "action-wire": {
-   "targets": 7,
-   "bytes": 15660
+   "targets": 6,
+   "bytes": 19090
   },
   "action-wire/rust-core": {
-   "targets": 3,
-   "bytes": 943
+   "targets": 2,
+   "bytes": 861
   },
   "action-wire/vendored-crates": {
    "targets": 5,
@@ -54,8 +54,8 @@
    "bytes": 296
   },
   "consensus": {
-   "targets": 110,
-   "bytes": 29856
+   "targets": 113,
+   "bytes": 42100
   },
   "consensus/rust-alloc": {
    "targets": 9,
@@ -102,24 +102,24 @@
    "bytes": 750
   },
   "foundation": {
-   "targets": 205,
-   "bytes": 142794
+   "targets": 211,
+   "bytes": 153229
   },
   "foundation/rust-alloc": {
-   "targets": 175,
-   "bytes": 103813
+   "targets": 161,
+   "bytes": 99688
   },
   "foundation/rust-core": {
-   "targets": 438,
-   "bytes": 146377
+   "targets": 414,
+   "bytes": 135911
   },
   "foundation/rust-std": {
-   "targets": 23,
-   "bytes": 9325
+   "targets": 24,
+   "bytes": 9739
   },
   "foundation/vendored-crates": {
-   "targets": 522,
-   "bytes": 227181
+   "targets": 533,
+   "bytes": 233121
   },
   "info-api": {
    "targets": 5,
@@ -134,12 +134,12 @@
    "bytes": 8662
   },
   "node-runtime/rust-core": {
-   "targets": 92,
-   "bytes": 28148
+   "targets": 91,
+   "bytes": 27923
   },
   "node-runtime/vendored-crates": {
-   "targets": 28,
-   "bytes": 19376
+   "targets": 29,
+   "bytes": 19483
   },
   "orderbook": {
    "targets": 3,
@@ -179,7 +179,7 @@
   },
   "transport": {
    "targets": 81,
-   "bytes": 53141
+   "bytes": 53440
   },
   "transport/rust-alloc": {
    "targets": 4,
@@ -194,8 +194,8 @@
    "bytes": 142
   },
   "transport/vendored-crates": {
-   "targets": 8,
-   "bytes": 1074
+   "targets": 7,
+   "bytes": 577
   }
  },
  "unregistered_by_owner": {
@@ -204,26 +204,22 @@
    "bytes": 41567
   },
   "component:consensus (proved)": {
-   "targets": 3,
-   "bytes": 18278
+   "targets": 1,
+   "bytes": 9054
   },
   " (unknown)": {
-   "targets": 11,
-   "bytes": 11712
+   "targets": 7,
+   "bytes": 7429
   },
   "component:foundation (lead)": {
-   "targets": 6,
-   "bytes": 10966
-  },
-  "crate:serde_json (lead)": {
-   "targets": 1,
-   "bytes": 1542
+   "targets": 2,
+   "bytes": 2271
   }
  },
  "unregistered_by_inventory_set": {
   "not listed": {
-   "targets": 21,
-   "bytes": 42498
+   "targets": 10,
+   "bytes": 18754
   },
   "open": {
    "targets": 2,
@@ -231,8 +227,8 @@
   }
  },
  "unregistered_called_from_a_compared_window": {
-  "targets": 13,
-  "bytes": 18106
+  "targets": 9,
+  "bytes": 49266
  },
  "unregistered_largest": [
   [
@@ -244,41 +240,6 @@
    "0x2e1b6b0",
    9054,
    "component:consensus"
-  ],
-  [
-   "0x4dfe6d0",
-   4777,
-   "component:consensus"
-  ],
-  [
-   "0x24b7920",
-   4447,
-   "component:consensus"
-  ],
-  [
-   "0x2af6580",
-   3020,
-   ""
-  ],
-  [
-   "0x4f122c0",
-   2613,
-   "component:foundation"
-  ],
-  [
-   "0x4f18bd0",
-   2602,
-   "component:foundation"
-  ],
-  [
-   "0x4f23720",
-   2579,
-   "component:foundation"
-  ],
-  [
-   "0x50de520",
-   1542,
-   "crate:serde_json"
   ],
   [
    "0x2c85400",
@@ -308,6 +269,26 @@
   [
    "0x2aa1170",
    1042,
+   ""
+  ],
+  [
+   "0x2c8d400",
+   1042,
+   ""
+  ],
+  [
+   "0x5acfd40",
+   969,
+   "component:foundation"
+  ],
+  [
+   "0x230bc90",
+   775,
+   ""
+  ],
+  [
+   "0x5a49fd0",
+   654,
    ""
   ]
  ]
