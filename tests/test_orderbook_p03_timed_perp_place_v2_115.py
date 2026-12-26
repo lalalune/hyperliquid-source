@@ -54,14 +54,14 @@ class TimedPerpPlaceV2115(unittest.TestCase):
         self.assertEqual(diff, {"target_only": ["add rsp, 0x268", "sub rsp, 0x268"],
                                 "built_only": ["add rsp, 0x248", "sub rsp, 0x248"]})
         self.assertTrue(all(r["kind"] in RECORD.PCREL for r in rec["relocations"]))
-        # The registry window now points at the equal-extent v3 packet; this 1,825 B build stays as an earlier
+        # The registry window now points at the complete match; this 1,825 B build stays as an earlier
         # negative result.
         windows = {w["id"]: w for w in byte_progress.load_registry(REPO)["windows"]}
         w = windows[WID]
         self.assertEqual((w["start"], w["end"], w.get("comparison_mode", "offset-aligned"), w["component"]),
                          (rec["start"], rec["end"], "offset-aligned", "exchange"))
         self.assertEqual(w["target_body_sha256"], rec["target_body_sha256"])
-        self.assertIn("timed-perp-place-55f7e00-v3/", w["source"]["path"])
+        self.assertIn("RE-006-node115-timed-place-match/", w["source"]["path"])
 
     def test_single_bit_corruption_controls(self):
         native, body = self.pair()
