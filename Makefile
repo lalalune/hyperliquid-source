@@ -1,7 +1,10 @@
 # scripts/setup.sh installs the pinned test packages in .venv. Use it when it
-# exists, also for the python3 that tests start by name.
+# exists, also for the python3 that tests start by name. PYTHON is recursive,
+# so it picks up a .venv created by an earlier goal in the same invocation
+# (make setup test); the exported PATH is expanded once at parse time, so it
+# must also be prepended when setup is among the goals and will create .venv.
 PYTHON ?= $(if $(wildcard .venv/bin/python3),.venv/bin/python3,python3)
-ifneq ($(wildcard .venv/bin/python3),)
+ifneq ($(or $(wildcard .venv/bin/python3),$(filter setup,$(MAKECMDGOALS))),)
 export PATH := $(CURDIR)/.venv/bin:$(PATH)
 endif
 .PHONY: setup pull fetch verify test reproduce doctor index fde-index visor-index catalogue catalogue-check provenance rea-install rea-doctor rea-mcp rea-smoke rea-mcp-check rea-native-smoke question-ownership-refresh
