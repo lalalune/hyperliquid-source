@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Node115 startup end-height reduction and caller binding, without execution."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -40,7 +47,7 @@ def parameters(data):
     for address, raw in [(0x595b3a4, '4d39ce'), (0x595b3b5, '4d39ce'),
                          (0x595b3d3, '4939ce'), (0x2b41eb8, '493917'),
                          (0x2b41d42, '4883f8'), (0x2b41eb3, '48895424')]:
-        if read(address, len(bytes.fromhex(raw)))[1] != bytes.fromhex(raw):
+        if read(address, len(strict_fromhex(raw)))[1] != strict_fromhex(raw):
             raise ValueError('reduction/caller opcode changed')
     return {'cmov_conditions': [read(a, 1)[1][0] for a in [0x595b3a9, 0x595b3ba, 0x595b3d8]],
             'caller_error_tag': read(0x2b41d45, 1)[1][0],
