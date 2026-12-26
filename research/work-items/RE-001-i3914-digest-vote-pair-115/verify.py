@@ -435,11 +435,21 @@ def compare_traversal(target, raw, fields, frame):
             destinations.append(dest)
             placed[off:off+4] = (dest - pc).to_bytes(4, "little", signed=True)
         diff = [i for i, (a, b) in enumerate(zip(placed, native, strict=True)) if a != b]
-        require(diff == [0x238, 0x239, 0x246], "traversal difference")
+        require(not diff, "traversal difference")
         records.append(dict(start=va, source_offset=len(copies), destinations=destinations,
                             differences=diff, placed_sha256=sha256(placed).hexdigest()))
         copies.extend(placed)
     return dict(sha256=sha256(raw).hexdigest(), fields=fields, unwind=frame, records=records), bytes(copies)
+
+
+def check_control(traversal, control):
+    require(len(control) == len(traversal) == 6121, "control extent")
+    diff = [i for i, (a, b) in enumerate(zip(control, traversal, strict=True)) if a != b]
+    require(diff == [0x238, 0x239, 0x246], "digest-first branch")
+    for raw, op, branch in ((traversal, "cmp", "jne"), (control, "test", "je")):
+        code = decode(raw)
+        sequence(code, 0x238, [op + " dl, 1"])
+        sequence(code, 0x245, [branch + " 0x340"])
 
 
 def main():
@@ -449,7 +459,7 @@ def main():
     args = parser.parse_args()
     if args.rebuild:
         import build
-        (body, fields, definitions, clones), (base, _), (array, _), refined = build.rebuild()
+        (body, fields, definitions, clones), (base, _), (array, _), refined, control = build.rebuild()
         traversal, refs, frame = refined
         frame = json.loads(json.dumps(frame))
         controls = dict(unrestricted=signature(base), array=signature(array))
@@ -465,6 +475,7 @@ def main():
         clones = json.loads((HERE / "clones.json").read_bytes())["definitions"]
         saved = json.loads((HERE / "records.json").read_bytes())
         fields, controls = saved["compiler"]["fields"], saved["controls"]
+        control = (HERE / "digest-first.bin").read_bytes()
         traversal = (HERE / "traversal.bin").read_bytes()
         details = json.loads((HERE / "traversal.json").read_bytes())
         refs, frame = details["fields"], details["unwind"]
@@ -478,6 +489,8 @@ def main():
     files["clones.json"] = (json.dumps(clone_info, indent=2, sort_keys=True) + "\n").encode()
     files["clones.bin"] = clone_data
     files["history.bin"] = history(target)
+    check_control(traversal, control)
+    files["digest-first.bin"] = control
     comparison, linked = compare_traversal(target, traversal, refs, frame)
     files["traversal.bin"] = traversal
     files["traversal.json"] = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode()
@@ -488,7 +501,7 @@ def main():
         return
     for name, raw in files.items():
         require(raw == (HERE / name).read_bytes(), "changed " + name)
-    print("two 6121-byte targets, 6121-byte compiler body, 48 placed fields, matching unwind, three differences each")
+    print("two 6121-byte targets, 6121-byte compiler body, 48 placed fields, matching unwind, both exact after placement")
 
 
 if __name__ == "__main__":

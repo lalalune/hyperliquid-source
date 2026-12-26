@@ -190,8 +190,19 @@ class VoteInsertPair(unittest.TestCase):
         self.assertEqual(linked, (PACKET / "linked.bin").read_bytes())
         for i, body in enumerate(self.raw):
             placed = linked[i*6121:(i+1)*6121]
-            self.assertEqual([j for j in range(6121) if body[j] != placed[j]], [0x238, 0x239, 0x246])
+            self.assertEqual(placed, body)
+            self.assertEqual(info["records"][i]["differences"], [])
             self.assertEqual(len(info["records"][i]["destinations"]), 48)
+
+    def test_digest_first(self):
+        raw = (PACKET / "traversal.bin").read_bytes()
+        control = (PACKET / "digest-first.bin").read_bytes()
+        info = json.loads((PACKET / "traversal.json").read_bytes())
+        v.check_control(raw, control)
+        with self.assertRaisesRegex(ValueError, "digest-first branch"):
+            v.check_control(raw, raw)
+        with self.assertRaisesRegex(ValueError, "traversal difference"):
+            v.compare_traversal(self.t, control, info["fields"], info["unwind"])
 
     def test_traversal_controls(self):
         raw = bytearray((PACKET / "traversal.bin").read_bytes())

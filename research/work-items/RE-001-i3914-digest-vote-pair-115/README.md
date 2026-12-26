@@ -9,23 +9,27 @@ Base `e558ef9e57044b574eaedf34351c5647cdc0fb97`.
 The [open-vote counters](../RE-011-i3917-bridge-open-vote-counts/README.md)
 suggest projecting the records before counting and combining the two
 filter predicates. The revised build also uses the counter's overflowing
-add with a saturating fallback and relaxes the generic digest bound from
-Copy to Clone. The concrete digest type is unchanged. These are source
-hypotheses. This harness still uses stand-ins for external predicates.
+add with a saturating fallback. In the private add_one helper the
+signer is followed by the height and then the digest. The generic
+height bound is Clone instead of Copy. The digest retains Copy.
+The concrete types and public call order are unchanged. These are
+source hypotheses. The harness still uses stand-ins for external predicates.
 
 [traversal.bin](traversal.bin) is the unlinked Rust section. Each copy
 has 6,121 bytes, 1,276 instructions and 44 calls. The [comparison](traversal.json)
 records all 48 compiler relocations (29 PLT32, 15 GOTPCREL, 4 PC32).
 The verifier checks the operand boundaries and uses measured #115
 destinations to fill only those fields in [linked.bin](linked.bin).
-This is target-assisted placement. Both copies have 6,118 equal bytes,
-including 192 bytes placed from the target. All 5,926 other equal bytes
-come from the compiler. Neither copy is relocation-qualified.
+Both functions match byte for byte after target-assisted placement.
+The compiler supplies 5,929 bytes per function. The remaining 192 bytes
+come from the target. Independent destination recovery is still open.
 
-At +0x238 Rust tests the low bit of dl and jumps on zero at +0x245.
-The node compares dl to 1 and jumps on inequality. For the two signer
-tags 0 and 1 these branches agree. They can disagree for other bytes.
-Differences at +0x238, +0x239 and +0x246 remain unmasked in both rows.
+The [digest-first control](digest-first.bin) puts the digest before the
+height and relaxes the digest bound instead. Its relocation and unwind
+records are identical. Only +0x238, +0x239 and +0x246 differ. This control
+tests the low bit of dl and jumps on zero. Both #115 and the height-first
+build compare dl to 1 and jump on inequality. The verifier rejects the
+control as a candidate. No branch bytes are patched or masked.
 
 The verifier compares range, CFA program, normalized CIE, personality,
 LSDA, types and decoded call sites to both frame records. The history
@@ -54,7 +58,7 @@ The earlier 6,103-byte build is retained as a control. The name a537b870 identif
 retained in the Rust driver. It is not a proposed address for this
 comparison. The l1-shared allocation follows its [inventory](../RE-001-node115-l1-shared-binary-inventory/inventory.tsv).
 
-## Observed operands
+## Observed operands in the earlier staging experiment
 
 The node bodies differ at 116 byte positions. All differing instructions
 are direct calls or RIP-relative references. After accounting for their
@@ -163,7 +167,7 @@ exactly. Placing the other four at offsets 101, 304, 564 and 712 brings
 0x2376960 from 820 to 834 matching bytes. Only after constructing the body
 does the verifier compare it to the second copy. The registry preserves
 both prior candidates. All 14 additional bytes belong to rust-alloc under
-ABCI. The mismatches in the tracker bodies remain open.
+ABCI.
 
 ## Build and controls
 
@@ -176,7 +180,8 @@ These are deliberate experimental settings. No node build flags are
 inferred from the result. The array control replaces the chain with an
 array and flatten and must fail the selected staging check even though
 it has the same total call count. Two more clean builds must agree on
-the revised traversal bytes, fields and unwind record.
+the revised traversal bytes, fields and unwind record. A final build
+reproduces the digest-first control.
 
 From the checkout root with work/ present, Rust 1.95.0, Python 3.12,
 Capstone 5.0.7 and pyelftools 0.33 on Linux x86-64:

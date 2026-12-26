@@ -58,7 +58,7 @@ def helper_sections(paths, fields):
     return searches, extra
 
 
-def traversal(text, lib):
+def traversal(text, lib, digest_first):
     # Use the two maps and combined filter from the open-vote counter.
     text = replace(text, "        map.iter()\n            .map(|(_, r)| {",
                    "        map.iter()\n            .map(|(_, r)| r)\n            .map(|r| {")
@@ -70,11 +70,17 @@ def traversal(text, lib):
         None => a.saturating_add(b),
     }""", """let (sum, carry) = a.overflowing_add(b);
     if carry { a.saturating_add(b) } else { sum }""")
-    text = replace(text, "D: Ord + Copy", "D: Ord + Clone")
+    if digest_first:
+        text = replace(text, "D: Ord + Copy", "D: Ord + Clone")
+    else:
+        text = replace(text, "K: Ord + Copy", "K: Ord + Clone")
+        text = replace(text, "signer, digest.clone(), key.clone(),",
+                       "signer, key.clone(), digest.clone(),")
+        text = replace(text, "        d: D,\n        k: K,", "        k: K,\n        d: D,")
     return text, lib
 
 
-def compile_case(iterators=(), array=False, revised=False):
+def compile_case(iterators=(), array=False, revised=False, digest_first=False):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         cwd = Path(tmp) / "harness"
         shutil.copytree(SOURCE, cwd)
@@ -86,7 +92,7 @@ def compile_case(iterators=(), array=False, revised=False):
             text = text[:start] + """        for signer in [x.first.map(Signer::First),x.second.map(Signer::Second)].into_iter().flatten()
 """ + text[end:]
         if revised:
-            text, lib = traversal(text, base.read_text())
+            text, lib = traversal(text, base.read_text(), digest_first)
             base.write_text(lib)
         app.write_text(text)
         base.write_text(replace(base.read_text(), "    fn sat_sum(self)", "    #[inline(always)]\n    fn sat_sum(self)"))
@@ -152,4 +158,7 @@ def rebuild():
     duplicate, _ = compile_case(trees, revised=True)
     if refined != duplicate:
         raise ValueError("different traversal builds")
-    return direct, baseline, array, refined
+    control, _ = compile_case(trees, revised=True, digest_first=True)
+    if control[1:] != refined[1:]:
+        raise ValueError("control relocation or frame drift")
+    return direct, baseline, array, refined, control[0]
