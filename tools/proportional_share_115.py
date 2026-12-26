@@ -73,6 +73,25 @@ def _trunc_double_to_u64(x):
     return int(x)
 
 
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: ``name in obj.__dict__`` plus attribute lookup also
+    # found a str-subclass key hash-equal to total/hi/lo/count/
+    # entries, so the share was computed from a key nobody stored
+    # under the documented name. A respelled field refuses like a
+    # deleted one. Each field is read only where the routine
+    # reads it, so fields on an early-return arm stay unread.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("obj is missing field %r" % name)
+
+
 class ShareObject:
     """Model-level stand-in for the object at 0x5f6ad70's rdi.
 
@@ -110,24 +129,21 @@ def proportional_share(obj):
     # early-return arm stay unread, as before.
     if type(obj) is not ShareObject:
         raise ValueError("obj is not an exact ShareObject")
-    for field in ("total", "hi", "lo", "count", "entries"):
-        if field not in obj.__dict__:
-            raise ValueError("obj is missing field %r" % field)
-    total = _qword(obj.total, "total")
+    total = _qword(_field(obj, "total"), "total")
     if total == 0:
         return 0
-    hi = _qword(obj.hi, "hi")
-    lo = _qword(obj.lo, "lo")
+    hi = _qword(_field(obj, "hi"), "hi")
+    lo = _qword(_field(obj, "lo"), "lo")
     if lo >= hi:
         return 0
     span = (hi - lo) & MASK64
-    count = _s32(obj.count)
+    count = _s32(_field(obj, "count"))
     if count <= 0:
         return span
     # The end pointer is entries + 24 * count. Stop without fetching
     # the next pair, including when the input is a lazy iterable.
     try:
-        entries = iter(obj.entries)
+        entries = iter(_field(obj, "entries"))
     except TypeError:
         raise ValueError("entries must be an iterable of pairs") from None
     total_sum = 0
