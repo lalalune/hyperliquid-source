@@ -59,7 +59,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 71 of 102 | **70%** |
 | Node code matched | 30.4 of 32.9 MB | **93%** |
-| All code matched, including libraries | 78.6 of 83.7 MB | 94% |
+| All code matched, including libraries | 78.7 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 7 of 23 | 30% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -80,7 +80,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,897 of 5,913 | 9,233 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **98%** | 388 of 389 | 500 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,509 of 6,551 | 4,946 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 851 of 859 | 1,556 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 854 of 862 | 1,570 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 271 of 275 | 429 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,031 of 1,048 | 1,201 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **90%** | 2,391 of 2,403 | 1,210 KB |
@@ -92,7 +92,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 611 of 641 | 1,252 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **83%** | 620 of 665 | 947 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,679 of 1,743 | 2,672 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,175 of 1,344 | 3,415 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,176 of 1,345 | 3,416 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **59%** | 749 of 781 | 623 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **53%** | 845 of 925 | 1,230 KB |
 
@@ -110,7 +110,7 @@ The [Linux tests](research/work-items/RE-009-i3910-native-join/) restored a name
 
 ### Node overview
 
-The following module review dates from 2026-12-18, with the Storage row updated on 2026-12-25.
+The following module review dates from 2026-12-18, with Storage updated on 2026-12-25 and Fees and volume on 2026-12-26.
 
 - **Runs offline:** [the node](src/hl-node/README.md) builds from source against a fully vendored Cargo lockfile. It restores its own checkpoints, which are LZ4 and bincode files plus a native RocksDB EVM store. It replays locally built blocks of signed #115 actions after signer recovery and nonce and expiry checks. Separate node processes can sync over loopback using #115's GossipRpc and AbciStream framing. It serves `/health`, about 20 `/info` request types and current-height `/evm` reads.
 - **Not working yet:** it can't join the live network, sync with a real node, sign, or read #115 checkpoints. 9 of its 14 #115 subcommands only validate their arguments. Its state root is local, so it can't be compared with the original's.
@@ -138,9 +138,9 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Order books and matching | 1,185 functions, mostly serializers; core matching has no comparison window | Local order books for replay |
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
-| Fees and volume | 392 functions; 8 size mismatches open | Fee tiers, fill volume, builder fees |
+| [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates |
 | Vaults and subaccounts | 259 functions, mostly serializers; core vault routines only emulated | Vault and sub-account actions, with refusals for positioned vaults |
-| Bridge and withdrawals | 336 of 373 known functions | Deposit and withdrawal votes, `withdraw3` |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |
 | DEX registry | 622 functions; 117 known functions not compared | Main DEX only; HIP-3 actions don't run |
@@ -148,6 +148,15 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Info API | 50% of known code | About 20 `/info` request types from local state |
 | EVM JSON-RPC | 154 functions; the core handler bodies aren't compared | Current-height code, storage, nonce and digest reads |
 | Global configuration | All 45 functions, 38 byte-equal; all four gates passed | Constants and data tables |
+
+The bridge gate and the progress table use different function lists. The table also counts
+[the 12,480-byte block finalizer at `0x5486720`](research/work-items/RE-011-node115-bridge-mapped-inventory/inventory.tsv).
+It calls the event recorder. [ABCI and exchange ownership is still open](research/work-items/RE-009-node115-abci-call-target-closure/).
+The [vote](research/work-items/RE-011-i3917-bridge-owned-vote/),
+[amount](research/work-items/RE-011-i3917-bridge-pretty-amount/) and
+[quorum policy](research/work-items/RE-011-i3917-bridge-quorum-writer/) writer rebuilds
+document which helpers still differ. [Source and placement caveats](research/work-items/RE-011-i3917-bridge-identity-closure/)
+remain relevant to the gate.
 
 </details>
 

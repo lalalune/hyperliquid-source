@@ -126,6 +126,8 @@ def validate_canonical_window(w, relocations):
         if canonical.get(key) != w.get(key):
             raise ValueError(f'Canonical window {key} mismatch in {w["id"]}')
     reference = {'path': alias['path'], 'pointer': alias['pointer'] + ['relocations']}
+    while canonical.get('relocations') != reference and isinstance(canonical.get('prior_candidate'), dict):
+        canonical = canonical['prior_candidate']
     if canonical.get('relocations') != reference:
         raise ValueError(f'Canonical relocation pointer mismatch in {w["id"]}')
     for key in ('path', 'encoding', 'offset', 'body_sha256'):

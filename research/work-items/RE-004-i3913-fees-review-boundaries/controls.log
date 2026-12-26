@@ -1,0 +1,114 @@
+src/node115-fees/src/credit.rs 'SECONDARY_SPLIT_MAX_FRAC: f64 = 1.01' -> 'SECONDARY_SPLIT_MAX_FRAC: f64 = 1.0'
+cargo test --manifest-path src/node115-fees/Cargo.toml --locked --offline --test integration secondary_share_above_one_is_checked_again_after_truncation
+running 1 test
+test secondary_share_above_one_is_checked_again_after_truncation ... FAILED
+
+failures:
+
+---- secondary_share_above_one_is_checked_again_after_truncation stdout ----
+
+thread 'secondary_share_above_one_is_checked_again_after_truncation' (1900134) panicked at tests/integration.rs:80:9:
+assertion `left == right` failed
+  left: {([2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 5): 100}
+ right: {([3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], 5): 100}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    secondary_share_above_one_is_checked_again_after_truncation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+
+running 1 test
+test secondary_share_above_one_is_checked_again_after_truncation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+
+src/node115-fees/src/selection.rs '(0..vip.len())\n        .rev()\n        .find(|&i| total >= vip[i].ntl_cutoff / VIP_CUTOFF_DIVISOR)' -> '(0..vip.len()).take_while(|&i| total >= vip[i].ntl_cutoff / VIP_CUTOFF_DIVISOR).last()'
+cargo test --manifest-path src/node115-fees/Cargo.toml --locked --offline --test tier_selection vip_selection_scans_from_the_end_even_for_unsorted_stored_rows
+running 1 test
+test vip_selection_scans_from_the_end_even_for_unsorted_stored_rows ... FAILED
+
+failures:
+
+---- vip_selection_scans_from_the_end_even_for_unsorted_stored_rows stdout ----
+
+thread 'vip_selection_scans_from_the_end_even_for_unsorted_stored_rows' (1923174) panicked at tests/tier_selection.rs:114:5:
+assertion `left == right` failed
+  left: [0.00045, 0.00015, 0.0007, 0.0004]
+ right: [0.0003, 6e-5, 0.0005, 0.0002]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    vip_selection_scans_from_the_end_even_for_unsorted_stored_rows
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test tier_selection`
+
+running 1 test
+test vip_selection_scans_from_the_end_even_for_unsorted_stored_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+
+src/node115-fee-active-scaling/lib.rs 'self.items >= capacity / 2' -> 'self.items > capacity / 2'
+cargo test --manifest-path src/node115-fee-active-scaling/Cargo.toml --locked --offline --test adversarial_115 reserve_counts_the_pending_insertion_before_comparing_half_capacity
+running 1 test
+test reserve_counts_the_pending_insertion_before_comparing_half_capacity ... FAILED
+
+failures:
+
+---- reserve_counts_the_pending_insertion_before_comparing_half_capacity stdout ----
+
+thread 'reserve_counts_the_pending_insertion_before_comparing_half_capacity' (1928013) panicked at tests/adversarial_115.rs:109:13:
+assertion `left == right` failed
+  left: Ok(7)
+ right: Err(Rehash)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    reserve_counts_the_pending_insertion_before_comparing_half_capacity
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test adversarial_115`
+
+running 1 test
+test reserve_counts_the_pending_insertion_before_comparing_half_capacity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+
+src/hl-node/src/fee_tiers.rs 'self.total_days.range(first..today)' -> 'self.total_days.range(first-1..today)'
+cargo test --manifest-path src/hl-node/Cargo.toml --locked --offline --lib maker_threshold_drops_exchange_volume_on_the_fifteenth_day
+running 1 test
+test fee_tiers::tests::maker_threshold_drops_exchange_volume_on_the_fifteenth_day ... FAILED
+
+failures:
+
+---- fee_tiers::tests::maker_threshold_drops_exchange_volume_on_the_fifteenth_day stdout ----
+
+thread 'fee_tiers::tests::maker_threshold_drops_exchange_volume_on_the_fifteenth_day' (1962188) panicked at src/fee_tiers.rs:436:13:
+assertion `left == right` failed: day 101
+  left: 0.00015
+ right: -1e-5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    fee_tiers::tests::maker_threshold_drops_exchange_volume_on_the_fifteenth_day
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 356 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+running 1 test
+test fee_tiers::tests::maker_threshold_drops_exchange_volume_on_the_fifteenth_day ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 356 filtered out; finished in 0.00s

@@ -1,0 +1,25 @@
+Replace record(stored, "-") with record(source, "-") in a disposable copy of spot_fill_writer_emulation.rs, named spot_record_control_3913.rs.
+cargo test --locked --offline --manifest-path src/node115-fees/Cargo.toml --test spot_record_control_3913 outcome_pass_records_reach_the_spot_ledger
+
+running 1 test
+test outcome_pass_records_reach_the_spot_ledger ... FAILED
+
+failures:
+
+---- outcome_pass_records_reach_the_spot_ledger stdout ----
+
+thread 'outcome_pass_records_reach_the_spot_ledger' (2312137) panicked at tests/spot_record_control_3913.rs:431:9:
+assertion `left == right` failed
+  left: 2
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    outcome_pass_records_reach_the_spot_ledger
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test spot_record_control_3913`
+Original source
+test outcome_pass_records_reach_the_spot_ledger ... ok

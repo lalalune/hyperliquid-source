@@ -1,0 +1,30 @@
+RE-010 #3912 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+start previous_cfa_bytes current_cfa_bytes unchanged_lsda
+0x25f77a0 64 60 True
+0x36ac420 72 68 True
+0x38d91b0 72 68 True
+0x3be5030 72 68 True
+0x421bb70 72 68 True
+0x46de430 64 60 True
+0x4e4c690 64 60 True
+0x5b49490 72 68 True
+step start bytes raw fixed fields object_body_sha256 frame
+adjacent-order 0x36ac420 1762 1687 1674 22 0e1859640d765779599bd8bff7a6d0c72349b9d5475fbe06df12105c97c6c4fc equal
+adjacent-encode 0x3be5030 776 708 704 18 14004e10eae53c412634e7da586eef4e207016e3cd6694d97db9a2de0cc70844 equal
+adjacent-set_global 0x5b49490 687 650 639 12 0c74abc3d2e91647348f535503634803124dbcaf6a490fb60b30c2a63e162db5 equal
+adjacent-envelope 0x38d91b0 1288 1216 1212 19 73f02a28c4c89499411c5d94614ceaec3cb9312617215c378eff56fd82532c41 equal
+adjacent-signer 0x421bb70 1300 1202 1196 26 17689cb7b678be3c0a4da38f8a42415a5e70b22e337993b3a49e8a2d2b773d39 equal
+adjacent-reply 0x25f77a0 586 491 490 24 6af56e7de2f55f3ba076d3cf54696f663ff36cbbd78e67ae5776a17fe4598a26 equal
+adjacent-reply 0x46de430 586 490 490 24 6af56e7de2f55f3ba076d3cf54696f663ff36cbbd78e67ae5776a17fe4598a26 equal
+adjacent-reply 0x4e4c690 586 490 490 24 6af56e7de2f55f3ba076d3cf54696f663ff36cbbd78e67ae5776a17fe4598a26 equal
+start step bytes fixed FDE LSDA verdict
+0x25f77a0 adjacent-reply 586 490 76 44 equal
+0x36ac420 adjacent-order 1762 1674 84 33 equal
+0x38d91b0 adjacent-envelope 1288 1212 84 45 equal
+0x3be5030 adjacent-encode 776 704 84 44 equal
+0x421bb70 adjacent-signer 1300 1196 84 73 equal
+0x46de430 adjacent-reply 586 490 76 44 equal
+0x4e4c690 adjacent-reply 586 490 76 44 equal
+0x5b49490 adjacent-set_global 687 639 84 26 equal
+8/8 equal, 7571 code bytes, 6895 fixed, 648 FDE bytes, 353 LSDA bytes
+32 corruptions detected

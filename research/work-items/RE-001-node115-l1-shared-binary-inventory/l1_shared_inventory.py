@@ -367,8 +367,8 @@ def moves(rows, agreed=None):
         if not o or not to or o == to or r['strength'] == 'weak' or (d != 'owned' and o != 'l1-shared'):
             continue
         peer = {o.split('/')[0], to.split('/')[0]} & spec.PEER
-        waits = any(t in r['evidence'] for t in spec.UNPUBLISHED)
-        scope = 'agreed' if r['start'] in agreed else 'peer' if peer else 'waits' if waits else 'now'
+        waits = any(re.search(r'\b' + re.escape(t) + r'\b', r['evidence']) for t in spec.UNPUBLISHED)
+        scope = 'waits' if waits else 'agreed' if r['start'] in agreed else 'peer' if peer else 'now'
         yield [r['start'], r['bytes'], o, to, scope, r['rule'], r['strength'], r['evidence']]
 
 

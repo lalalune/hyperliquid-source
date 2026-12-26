@@ -27,18 +27,27 @@ impl VolumeHash {
 
     /// 0x4717440 writes the raw address once, without a slice length prefix.
     pub fn address(self, key: &UserAddress) -> u64 {
+        let tail = u32::from_le_bytes(key[16..].try_into().unwrap()) as u64;
+        self.hash_words([
+            u64::from_le_bytes(key[..8].try_into().unwrap()),
+            u64::from_le_bytes(key[8..16].try_into().unwrap()),
+            tail | (20 << 56),
+        ])
+    }
+
+    /// The scale-table key is a single eight-byte asset (0x4717327..0x471733b).
+    pub(super) fn asset(self, asset: u64) -> u64 {
+        self.hash_words([asset, 8 << 56])
+    }
+
+    fn hash_words<const N: usize>(self, words: [u64; N]) -> u64 {
         let mut state = [
             self.0 ^ 0x736f6d6570736575,
             self.1 ^ 0x646f72616e646f6d,
             self.0 ^ 0x6c7967656e657261,
             self.1 ^ 0x7465646279746573,
         ];
-        let tail = u32::from_le_bytes(key[16..].try_into().unwrap()) as u64;
-        for word in [
-            u64::from_le_bytes(key[..8].try_into().unwrap()),
-            u64::from_le_bytes(key[8..16].try_into().unwrap()),
-            tail | (20 << 56),
-        ] {
+        for word in words {
             state[3] ^= word;
             mix(&mut state);
             state[0] ^= word;

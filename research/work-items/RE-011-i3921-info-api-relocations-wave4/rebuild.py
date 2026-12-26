@@ -296,11 +296,13 @@ def run_once(elf: bytes, meta: tuple, specs: dict[str, object]) -> tuple[dict[st
                 continue
             b = read_source_bytes(cand, ln)
             if len(b) == ln:
-                buf = bytearray(b)
-                for po in pred_offsets:
-                    buf[po : po + 4] = b"\x00\x00\x00\x00"
-                if sha256_bytes(bytes(buf)) == expected_msha:
-                    return cand, b, load_relocs(cand), replacements
+                cand_relocs = load_relocs(cand)
+                if pred_offsets.issubset({int(r["offset"]) for r in cand_relocs}):
+                    buf = bytearray(b)
+                    for po in pred_offsets:
+                        buf[po : po + 4] = b"\x00\x00\x00\x00"
+                    if sha256_bytes(bytes(buf)) == expected_msha:
+                        return cand, b, cand_relocs, replacements
             replacements.append(cand)
         raise RuntimeError(f"Could not resolve base window for 0x{start:x}..0x{end:x}")
 

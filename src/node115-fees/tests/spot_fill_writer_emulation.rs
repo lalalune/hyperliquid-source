@@ -378,3 +378,102 @@ fn classified_tokens_credit_both_sides_only_beyond_the_builder_amount() {
     assert_eq!(v_of(below, 1), 0);
     assert_eq!(v_of(above, 1), 1_234_567);
 }
+
+/// 0x3c0e500 keeps the ask quote but rewrites a bid with only the
+/// payable builder amount. These records come from 0x3c16680 via that
+/// outcome pass. The ledger and volume fields are from 0x3c10000.
+#[test]
+fn outcome_pass_records_reach_the_spot_ledger() {
+    const PATH: &str =
+        include_str!("../../../research/work-items/RE-004-i3913-fees-review-boundaries/spot.log");
+    let mut lines = PATH.lines().skip(1);
+    let addresses = [1, 2, 7, 8, 5, 6].map(|n| [n; 20]);
+    let mut cases = 0;
+    while let Some(case) = lines.next() {
+        let side = case.split_whitespace().nth(1).unwrap().parse().unwrap();
+        let source = lines.next().unwrap().strip_prefix("quote ").unwrap();
+        let stored = lines.next().unwrap().strip_prefix("record ").unwrap();
+        assert_eq!(source == stored, side == 1, "{case}");
+        let quote = record(stored, "-");
+        // The credit fixture exports five presence masks and one report
+        // field, six cells (V, U, r, F, T, builder), then the two users'
+        // totals and days followed by the exchange day.
+        let expected: Vec<_> = lines
+            .next()
+            .unwrap()
+            .strip_prefix("ledger ")
+            .unwrap()
+            .split_whitespace()
+            .collect();
+        assert_eq!(expected.len(), 52);
+        let value = |i: usize| expected[i].parse::<u64>().unwrap();
+        let mut fees = FeeUsers::default();
+        let mut spot = SpotVolumes {
+            users: BTreeMap::new(),
+            exchange: DailyVolumes::Ring(VecDeque::new()),
+        };
+        let mut log = Log::default();
+        let date = 0xf6401a;
+        let fill = SpotFill {
+            side,
+            users: [addresses[0], addresses[1]],
+            marker: 1,
+            date,
+            token: 0,
+            classified: true,
+            raw: 10_000_000,
+            scaled: 15_000_000,
+            quote: &quote,
+        };
+        settle_spot_fill(&mut fees, &mut spot, &fill, &mut log);
+        assert_eq!(expected[5], "-");
+        assert!(log.0.is_empty());
+        assert_eq!(fees.users.len(), value(0).count_ones() as usize);
+        assert_eq!(
+            fees.collected_builder_fees.len(),
+            value(1).count_ones() as usize
+        );
+        for (i, user) in addresses.into_iter().enumerate() {
+            let offset = 6 + i * 6;
+            let entry = fees.users.iter().find(|(addr, _)| *addr == user);
+            assert_eq!(entry.is_some(), value(0) & (1 << i) != 0, "{case}");
+            if let Some((_, entry)) = entry {
+                let cell = UserTokenState::from_words([
+                    value(offset),
+                    value(offset + 1),
+                    0,
+                    value(offset + 2),
+                    value(offset + 3),
+                    value(offset + 4),
+                ]);
+                assert_eq!(rows_of(&entry.tokens).1, [(0, cell)], "{case}");
+            }
+            assert_eq!(
+                fees.collected_builder_fees.get(&(user, 0)).copied(),
+                (value(1) & (1 << i) != 0).then(|| value(offset + 5)),
+                "{case}"
+            );
+        }
+        assert_eq!(spot.users.len(), value(2).count_ones() as usize);
+        for (i, address) in addresses[..2].iter().enumerate() {
+            let entry = spot.users.get(address);
+            assert_eq!(entry.is_some(), value(2) & (1 << i) != 0);
+            if let Some(entry) = entry {
+                assert_eq!(
+                    (entry.scaled_total, entry.raw_total),
+                    (value(42 + 2 * i), value(43 + 2 * i))
+                );
+                assert_eq!(
+                    entry.days.get(&date).copied(),
+                    (value(3) & (1 << i) != 0).then(|| (value(46 + 2 * i), value(47 + 2 * i)))
+                );
+            }
+        }
+        assert_eq!(
+            spot.exchange.get(&date).copied(),
+            (value(4) != 0).then(|| (value(50), value(51)))
+        );
+        cases += 1;
+    }
+    assert_eq!(cases, 8);
+}

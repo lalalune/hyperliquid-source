@@ -1,0 +1,33 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3922-margin-band-3671530/harness/Cargo.toml
+   Compiling ext v0.1.0 (<repo>/research/work-items/RE-001-i3922-margin-band-3671530/harness/ext)
+   Compiling margin_band_3671530 v0.1.0 (<repo>/research/work-items/RE-001-i3922-margin-band-3671530/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.28s
+     Running unittests src/main.rs (<target-dir>/debug/deps/margin_band_3671530-5e8dea2ddec5f91f)
+
+running 6 tests
+test tests::first_tier_sets_the_fraction_in_both_representations ... ok
+test tests::deep_tree_uses_the_smallest_key ... ok
+test tests::index_is_reduced_and_missing_rows_use_the_fallback ... ok
+test tests::floor_scale_and_kind_allowance ... ok
+test tests::layout_invariants_match_node115 ... ok
+test tests::unknown_asset_error_has_the_observed_tag_and_payload ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[exit 0]
+
+$ python3 -B research/work-items/RE-001-i3922-margin-band-3671530/verify.py --check --controls --rebuild
+OK: 0x3671530..0x3671719 (489 B) verified against a6e2897cd051... (raw_equal=458/489, non_reloc=457/457, relocation_qualified=True, 8/8 external witnesses, 1 GOT call site)
+OK: offline rebuild reproduced body.hex and all relocations bit-for-bit
+OK: 10/10 single-byte tamper controls rejected:
+  - index_modulus_10000: Byte mismatch in segment_0 at +0x0..+0x63
+  - error_tag_0x64: Byte mismatch in segment_2 at +0x87..+0x129
+  - leverage_offset_0x18: Byte mismatch in segment_4 at +0x135..+0x16f
+  - third_kind_tag_2: Byte mismatch in segment_6 at +0x17b..+0x1b6
+  - floor_offset_0x8: Byte mismatch in segment_6 at +0x17b..+0x1b6
+  - resolver_got_disp: Witness disp at +0x63 (insn +0x61, GOT 0x64e6dc0 -> 0x3c43150 (margin table resolver)) resolved to 0x64e6dbf, expected 0x64e6dc0
+  - error_drop_disp: Witness disp at +0x129 (insn +0x128, direct call 0x36dae30 (error destructor)) resolved to 0x36dae2f, expected 0x36dae30
+  - allowance_constant_disp: Witness disp at +0x1b6 (insn +0x1b2, .rodata 0x459cc0 (f64 0.03), third-kind allowance) resolved to 0x459cc8, expected 0x459cc0
+  - scale_constant_disp: Witness disp at +0x1be (insn +0x1ba, .rodata 0x459538 (f64 0.25), scale) resolved to 0x459540, expected 0x459538
+  - compiled_index_modulus: relocation_qualified=False (equal_non_reloc=456/457)
+[exit 0]

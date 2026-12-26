@@ -21,5 +21,11 @@ def before(windows, _old={}):
     """The same windows in the same order; a window with the exact new owner of its row carries the old owner again, all others are unchanged."""
     if not _old:
         with (Path(__file__).resolve().parent / 'moved.tsv').open() as f:
-            _old.update((r['window_id'], r) for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
-    return [_undo(w, _old[w['id']]) if w.get('id') in _old else w for w in windows]
+            for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+                _old.setdefault(r['window_id'], []).append(r)  # a window can move twice: undo the last move first
+    out = []
+    for w in windows:
+        for r in reversed(_old.get(w.get('id'), ())):
+            w = _undo(w, r)
+        out.append(w)
+    return out

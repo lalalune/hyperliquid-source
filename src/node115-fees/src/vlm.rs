@@ -414,6 +414,18 @@ fn probe_rows<const N: usize>(
     bucket: impl Fn(usize) -> usize,
 ) -> Option<usize> {
     assert!(matches!(N, 0x98 | 0x70 | 0x38));
+    probe_index(hash, controls, count, bucket, |index| {
+        &rows[index][N - 24..N - 4] == key
+    })
+}
+
+fn probe_index(
+    hash: u64,
+    controls: &[u8],
+    count: usize,
+    bucket: impl Fn(usize) -> usize,
+    matches: impl Fn(usize) -> bool,
+) -> Option<usize> {
     assert!(count.is_power_of_two());
     let mask = count - 1;
     let tag = (hash >> 57) as u8;
@@ -423,7 +435,7 @@ fn probe_rows<const N: usize>(
         for (lane, &byte) in group.iter().enumerate() {
             if byte == tag {
                 let index = bucket((start + lane) & mask);
-                if &rows[index][N - 24..N - 4] == key {
+                if matches(index) {
                     return Some(index);
                 }
             }

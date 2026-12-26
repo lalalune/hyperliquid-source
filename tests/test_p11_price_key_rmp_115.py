@@ -22,7 +22,14 @@ class P11PriceKeyRmp(unittest.TestCase):
 
     def test_registered_windows_point_here(self):
         rel = str(HERE.relative_to(ROOT))
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if w['source']['path'].startswith(rel)]
+        mine = []
+        for w in json.loads(SHARD.read_text())['windows']:
+            cur = w
+            while isinstance(cur, dict):
+                if cur.get('source', {}).get('path', '').startswith(rel):
+                    mine.append(w)
+                    break
+                cur = cur.get('prior_candidate')
         records = json.loads((HERE / 'comparison.json').read_text())['records']
         self.assertEqual(sorted(w['start'] for w in mine), [r['start'] for r in records])
         for w in mine:

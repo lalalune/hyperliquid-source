@@ -40,7 +40,7 @@ class AgyAbciBatch1Test(unittest.TestCase):
             [0x5376540, 0x5376F80, 0x28AC490, 0x28ACED0],
         )
         for w in shard_windows:
-            self.assertEqual(w["component"], "abci")
+            self.assertIn(w["component"], ("abci", "l1-shared"))
             self.assertEqual(w["target"], "node115")
             self.assertNotIn("dependency", w)
 

@@ -153,3 +153,97 @@ fn rule_mutants_are_refuted_by_the_vectors() {
         assert!(refuted, "mutant survives: {name}");
     }
 }
+
+fn scale_row(asset: u64, scale: f64, tag: u8) -> [u8; 48] {
+    let mut row = [0; 48];
+    row[..8].copy_from_slice(&scale.to_le_bytes());
+    row[8] = tag;
+    row[40..].copy_from_slice(&asset.to_le_bytes());
+    row
+}
+
+#[test]
+fn scale_table_bypasses_the_index_for_zero_or_one_row() {
+    use node115_fees::vlm::VolumeMap;
+
+    let mut header = [0; 72];
+    let rows = [scale_row(ASSET, 0.5, 2)];
+    let empty = VolumeMap {
+        header: &header,
+        rows: &rows,
+        index_storage: &[],
+    };
+    assert_eq!(empty.fill_scale(ASSET), FillScaleSource::Hip3Table(None));
+    header[16] = 1;
+    let single = VolumeMap {
+        header: &header,
+        rows: &rows,
+        index_storage: &[],
+    };
+    assert_eq!(
+        single.fill_scale(ASSET),
+        FillScaleSource::Hip3Table(Some((0.5, 2)))
+    );
+    assert_eq!(
+        single.fill_scale(ASSET + (1 << 32)),
+        FillScaleSource::Hip3Table(None)
+    );
+}
+
+#[test]
+fn scale_table_reaches_a_second_group_and_checks_the_asset_before_reading() {
+    use node115_fees::vlm::VolumeMap;
+
+    let fixtures =
+        include_str!("../../../research/work-items/RE-004-i3913-fees-review-boundaries/volume.log");
+    let mut cases = 0;
+    for line in fixtures
+        .lines()
+        .filter_map(|line| line.strip_prefix("index "))
+    {
+        let (present, hex) = line.split_once(' ').unwrap();
+        let mut index: Vec<u8> = (0..hex.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+            .collect();
+        assert_eq!(index.len(), 32 * 8 + 48);
+        let mut rows: Vec<_> = (100..127).map(|asset| scale_row(asset, 0.75, 0)).collect();
+        let expected = if present == "1" {
+            rows.push(scale_row(ASSET, 0.25, 0));
+            (925_925, 9_259_259, 231_481)
+        } else {
+            (9_259_259, 9_259_259, 9_259_259)
+        };
+        let mut header = [0; 72];
+        header[16] = rows.len() as u8;
+        header[32] = 31;
+        header[56..64].copy_from_slice(&0x0123_4567_89ab_cdef_u64.to_le_bytes());
+        header[64..].copy_from_slice(&0x0fed_cba9_8765_4321_u64.to_le_bytes());
+        let lookup = |rows: &[[u8; 48]], index_storage: &[u8]| {
+            VolumeMap {
+                header: &header,
+                rows,
+                index_storage,
+            }
+            .fill_scale(ASSET)
+        };
+        assert_eq!(
+            compute_fill_fee_triple_from(NOTIONAL, RATE, lookup(&rows, &index)),
+            expected
+        );
+        if present == "1" {
+            // Same tag, different full-width key. No other row matches.
+            rows[27][47] ^= 1;
+            assert_eq!(lookup(&rows, &index), FillScaleSource::Hip3Table(None));
+            let offset = index[..256]
+                .chunks_exact(8)
+                .position(|word| word == 27u64.to_le_bytes())
+                .unwrap()
+                * 8;
+            index[offset] = 28;
+            assert!(std::panic::catch_unwind(|| lookup(&rows, &index)).is_err());
+        }
+        cases += 1;
+    }
+    assert_eq!(cases, 2);
+}

@@ -421,6 +421,23 @@ mod tests {
     }
 
     #[test]
+    fn maker_threshold_drops_exchange_volume_on_the_fifteenth_day() {
+        let base = [0.00045, 0.00015, 0.0007, 0.0004];
+        let mm = MmRow { maker_fraction_cutoff: 0.75, add: -0.00001 };
+        let mut tiers = FeeTiers::new([base[2], base[3]], vec![], vec![mm], vec![]);
+        let user = [1; 20];
+        tiers.add_volume([2; 20], 86, 1, 0, 7);
+        tiers.add_volume(user, 99, 1, 0, 11);
+        // The maker keeps 11. The exchange total drops from 18 to 11,
+        // so the truncated threshold falls from 13 to 8.
+        for (day, expected) in [(100, base[1]), (101, mm.add)] {
+            tiers.select(base, &[user].into(), &SubAccounts::default(), |_| 0.0, day).unwrap();
+            let reply = tiers.user_fees(base, &user, &[], day).unwrap();
+            assert_eq!(reply.user_add_rate, expected, "day {day}");
+        }
+    }
+
+    #[test]
     fn rates_that_no_longer_apply_go_back_to_the_schedule() {
         let base = [0.5, 0.25, 0.75, 0.0625];
         let mm = MmRow { maker_fraction_cutoff: 0.5, add: -0.125 };

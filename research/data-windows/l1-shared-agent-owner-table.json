@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-agent-owners-7c936d",
+      "target": "node115",
+      "component": "l1-shared",
+      "label": "Named agent cap exceptions compared at 0x3be761e",
+      "section": ".rodata",
+      "address": 8164205,
+      "size": 60,
+      "target_body_sha256": "8f57a4dbef2a137f2e7cabd1c9d27a7b1edcc14a82a81b4e47c24bba2a02854a",
+      "source": {
+        "path": "research/work-items/RE-010-i3914-agent-owner-table/owners.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 60,
+        "body_sha256": "8f57a4dbef2a137f2e7cabd1c9d27a7b1edcc14a82a81b4e47c24bba2a02854a"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO static array of three target-derived address constants",
+      "boundary_basis": "Complete UNLIMITED symbol, six PC32 loads and six separate nonce comparison operands",
+      "evidence": "research/work-items/RE-010-i3914-agent-owner-table/records.json",
+      "relocations": null
+    }
+  ]
+}
