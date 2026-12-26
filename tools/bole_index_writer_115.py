@@ -256,6 +256,21 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        # BZHI (VEX.NDS.LZ.0F38.W0/W1 F5 /r): zero the high bits
+        # of r/m at/above the index in the VEX.vvvv register low
+        # byte into ModRM.reg. Only this VEX form decodes; other
+        # maps/prefixes/L=1 stay undecodable. The index register
+        # rides in target (no third operand slot).
+        vex2, vex3, opcode = window[pos], window[pos + 1], window[pos + 2]
+        if vex2 & 31 != 2 or vex3 & 3 != 0 or vex3 & 4 or opcode != 0xF5:
+            raise EvidenceError("undecodable opcode 0xc4 at %#x" % va)
+        pos += 3
+        rex = (((vex3 & 0x80) >> 4) | ((~vex2 & 0x80) >> 5)
+               | ((~vex2 & 0x40) >> 5) | ((~vex2 & 0x20) >> 5))
+        reg, rm = modrm()
+        return finish("bzhi", ("r", reg), rm, 8 if vex3 & 0x80 else 4,
+                      target=(~vex3 >> 3) & 15)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if 0x58 <= byte <= 0x5F:
@@ -1041,6 +1056,21 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+        elif op == "bzhi":
+            # BZHI: keep source bits below the index low byte;
+            # an index past the operand keeps the whole source.
+            # OF clears, CF records index > bits-1, ZF/SF follow
+            # the result (PF is undefined, left alone). Read both
+            # inputs before writing the destination.
+            index = self.regs[row.target] & 0xFF
+            source = self.get(row.b, width)
+            bits = 8 * width
+            value = source if index >= bits else source & ((1 << index) - 1)
+            self.put(row.a, width, value)
+            self.of = False
+            self.cf = index > bits - 1
+            self.zf = value == 0
+            self.sf = bool(value & SIGN[width])
         elif op == "imul3":
             bits = 8 * width
             left = self.get(row.b, width)
