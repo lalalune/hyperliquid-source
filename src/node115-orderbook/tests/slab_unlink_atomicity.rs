@@ -63,3 +63,31 @@ fn failed_unlink_leaves_slab_level_and_caller_total_unchanged() {
     assert_eq!(total, Sz(50));
     assert_eq!(level.order_count, 1);
 }
+
+#[test]
+fn unlink_with_mismatched_neighbour_backlink_is_rejected_atomically() {
+    let mut slab = OrderSlab::default();
+    let mut level = Level::default();
+    let mut total = Sz::ZERO;
+    let mut sink = RecordingOverflowSink::default();
+    let mut slots = Vec::new();
+    for oid in 1..=4 {
+        slots.push(
+            slab.insert_and_link(make_record(oid, 100, 10), &mut level, None, &mut total, &mut sink)
+                .unwrap(),
+        );
+    }
+    // Corrupt A.next to point at C, skipping B, while B.prev still names A.
+    slab.get_mut(slots[0]).unwrap().next = Some(slots[2]);
+    assert_eq!(
+        slab.unlink(slots[1], Some(&mut level), &mut total, &mut sink),
+        Err(SlabError::MissingNeighbour(slots[0]))
+    );
+    // Nothing was removed or relinked: C stays reachable in the counts and chain.
+    assert_eq!(slab.len(), 4);
+    assert_eq!(total, Sz(40));
+    assert_eq!(level.order_count, 4);
+    assert_eq!(level.head, Some(slots[0]));
+    assert_eq!(slab.get(slots[0]).unwrap().next, Some(slots[2]));
+    assert_eq!(slab.get(slots[2]).unwrap().prev, Some(slots[1]));
+}
