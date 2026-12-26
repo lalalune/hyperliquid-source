@@ -1,4 +1,11 @@
 """Bounded #115 write-progress reconstruction: static original, own Rust only."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 from pathlib import Path
 import hashlib, itertools, json, subprocess, time, struct
 import evm_amount_scale as engine
@@ -34,7 +41,7 @@ def native_record(D):
     im = engine.Image(D)
 
     def exact(pc, h):
-        b = bytes.fromhex(h)
+        b = strict_fromhex(h)
         require(im.read(pc, len(b)) == b, 'Native binding changed')
         return {'va': hex(pc), 'bytes': h}
     checks = [exact(pc, h) for pc, h in [(45592464, 'f048014a10'), (45592584, '4829d1'), (45592593, '4801d0'), (45592626, '41c6042403'), (45592669, '41c6042401')]]
@@ -142,7 +149,7 @@ class NativeStep:
             if strict:
                 require(hashlib.sha256(self.im.read(start, end - start)).hexdigest() == digest, 'Native body changed')
         for va, h in [(45592512, '4885c9'), (45592543, '4885c0'), (45592584, '4829d1'), (45592593, '4801d0'), (45592610, '4885d2'), (45592464, 'f048014a10')]:
-            require(self.im.read(va, len(bytes.fromhex(h))) == bytes.fromhex(h), 'Native or own-code qualification failed')
+            require(self.im.read(va, len(strict_fromhex(h))) == strict_fromhex(h), 'Native or own-code qualification failed')
         require(self.im.read(45592620, 3) == bytes.fromhex('4883f8'), 'Native or own-code qualification failed')
         self.pending = self.im.read(45592623, 1)[0]
         require(self.im.read(45592497, 2) == bytes.fromhex('49be'), 'Native or own-code qualification failed')
