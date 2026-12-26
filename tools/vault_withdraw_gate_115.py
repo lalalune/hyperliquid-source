@@ -2579,7 +2579,7 @@ def direct_callers(image, targets):
     rows = []
     start_text, text = image.text_bytes()
     for target in targets:
-        for at in range(len(text) - 5):
+        for at in range(len(text) - 4):
             if text[at] in (0xE8, 0xE9) and start_text + at + 5 + struct.unpack_from("<i", text, at + 1)[0] == target:
                 owner = bisect.bisect_right(image.starts, start_text + at) - 1
                 rows.append(("%#x" % (start_text + at), "call" if text[at] == 0xE8 else "jmp", "%#x" % target, "%#x" % image.starts[owner]))
