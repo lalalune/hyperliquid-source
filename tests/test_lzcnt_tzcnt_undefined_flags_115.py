@@ -68,6 +68,16 @@ class LzcntTzcntUndefinedFlagsTests(unittest.TestCase):
             self.assertFalse(m.zf)
             self.assertEqual(step_at(mod, m, code, nxt), nxt + 2 + 0x10)
 
+    def test_pushf_after_lzcnt(self):
+        # transport models pushf and must refuse undefined flags;
+        # vault has no pushf path at all (0x9c is undecodable), so
+        # there is no equivalent guard to diverge.
+        m, nxt, code = run(transport, [0xF3, 0x0F, 0xBD, 0xC8, 0x9C])
+        with self.assertRaises(transport.Halt):
+            step_at(transport, m, code, nxt)
+        with self.assertRaises(vault.EvidenceError):
+            vault.decode(lambda va, n: (b"\x9c" + b"\x90" * 16)[va - ENTRY:va - ENTRY + n], ENTRY)
+
 
 if __name__ == "__main__":
     unittest.main()
