@@ -541,6 +541,36 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x2B and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntps register operand at %#x" % va)
+            return finish("movntps", rm, ("x", reg), 16)
+        if two == 0x2B and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntpd register operand at %#x" % va)
+            return finish("movntpd", rm, ("x", reg), 16)
+        if two == 0xE7 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntdq register operand at %#x" % va)
+            return finish("movntdq", rm, ("x", reg), 16)
+        if two == 0x2B and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntss register operand at %#x" % va)
+            return finish("movntss", rm, ("x", reg), 16)
+        if two == 0x2B and repne and not opsize and not rep:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntsd register operand at %#x" % va)
+            return finish("movntsd", rm, ("x", reg), 16)
+        if two == 0xC3 and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if rm[0] == "x" or rm[0] == "r":
+                raise EvidenceError("movnti register operand at %#x" % va)
+            return finish("movnti", rm, ("r", reg), width)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1482,6 +1512,21 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("movntps", "movntpd", "movntdq", "movntss", "movntsd", "movnti"):
+            # Non-temporal stores: movntps (0F 2B), movntpd
+            # (66 0F 2B), movntss (F3 0F 2B), movntsd (F2 0F 2B),
+            # movntdq (66 0F E7) and movnti (0F C3, REX.W for the
+            # 64-bit form). The destination is always memory; the
+            # non-temporal cache hint has no interpreter state in
+            # this model, so the store itself is modelled exactly
+            # (16 bytes, or the low 4/8 bytes for ss/sd).
+            if op == "movnti":
+                self.put(row.a, row.width, self.get(row.b, row.width))
+            else:
+                size = {"movntss": 4, "movntsd": 8}.get(op, 16)
+                self.memory.write(self.address(row.a), size,
+                                  self.xmm[row.b[1]]
+                                  & ((1 << (8 * size)) - 1))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
