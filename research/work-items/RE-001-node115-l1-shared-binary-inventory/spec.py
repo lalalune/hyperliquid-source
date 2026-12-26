@@ -37,3 +37,5 @@ KEYS = {
     'ExtraAgent': [('name', 'address', 'validUntil')], 'MainAgent': [('address', 'validUntil')],
 }
 PEER = {'transport', 'bridge', 'fees', 'action-wire'}  # another session owns these: no move to or from them without its yes
+# Types whose owner follows from rule T3 but whose row in type-owners.tsv still names another owner. Their bodies are not moved.
+UNPUBLISHED = ('QuorumStatus',)

@@ -11,7 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-dex-registry-cooldown-366f170"
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
+from replaced_rows import packet_rows  # noqa: E402
 import byte_progress  # noqa: E402
 
 
@@ -63,9 +64,14 @@ class DexRegistryCooldown115Tests(unittest.TestCase):
             **reg,
             "evidence_sha256": {**reg["evidence_sha256"], **delta["evidence_sha256"]},
         }
-        existing_ids = {w["id"] for w in reg["windows"]}
+        # Stage this packet's input. Check each newer placement before
+        # restoring the row whose relocation count the test measures.
+        ids = {w["id"] for w in delta["windows"]}
+        live = [w for w in reg["windows"] if w["id"] in ids]
+        original = packet_rows(ROOT, live, PACKET.name)
+        existing_ids = {w["id"] for w in live}
         new_wins = [w for w in delta["windows"] if w["id"] not in existing_ids]
-        merged["windows"] = reg["windows"] + new_wins
+        merged["windows"] = [w for w in reg["windows"] if w["id"] not in ids] + original + new_wins
         scratch = ROOT / "work" / "dexreg-cooldown-366f170"
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as td:
@@ -83,7 +89,9 @@ class DexRegistryCooldown115Tests(unittest.TestCase):
 
     def test_registered_windows_match_records(self):
         reg = byte_progress.load_registry(ROOT)
-        by_id = {w["id"]: w for w in reg["windows"]}
+        ids = {rec["id"] for rec in self.doc["records"]}
+        live = [w for w in reg["windows"] if w["id"] in ids]
+        by_id = {w["id"]: w for w in packet_rows(ROOT, live, PACKET.name)}
         for rec in self.doc["records"]:
             win = by_id[rec["id"]]
             self.assertEqual((win["start"], win["end"]), (rec["start"], rec["end"]))

@@ -88,6 +88,7 @@ def main():
     moves = list(csv.DictReader(frozen.open(), delimiter='\t'))
     sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves'))
     from owner_moves import before  # the owners of the day of this review
+    l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
     reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
     shards = {p: json.loads((ROOT / p).read_text()) for p in reg['shards']}
     where = {}
@@ -106,7 +107,7 @@ def main():
         row = {'start_va': m['start_va'], 'window_id': m['window_id'], 'proposed_owner': m['proposed_owner']}
         if not loc:
             rows.append({**row, 'verdict': 'not in registry', 'types': '', 'registered': ''}); continue
-        w, = corrections.restore(before([shards[loc[0]]['windows'][loc[1]]]))
+        w, = corrections.restore(before(l1_shared_before([shards[loc[0]]['windows'][loc[1]]])))
         w = prior.get(w['id'], w)
         row['registered'] = w['component'] + ('/' + w['dependency'] if w.get('dependency') else '')
         target_owner = m['proposed_owner'].split(':', 1)[1]

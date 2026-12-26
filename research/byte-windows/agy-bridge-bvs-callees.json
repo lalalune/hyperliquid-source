@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-agy-bridge-bvs-callee-3968880",
+      "label": "serde 1.0.229 <ContentDeserializer<serde_json::Error> as Deserializer>::deserialize_seq for BTreeSet<ValidatorProfile> (callee of 0x3a346d0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 60196992,
+      "end": 60197889,
+      "target_body_sha256": "4558caaf6d511c65a797baa8aecab797539351d58004cd9c6580a3d9bdcfe5d2",
+      "source": {
+        "path": "research/work-items/RE-011-node115-agy-bridge-bvs-callees/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 897,
+        "body_sha256": "4558caaf6d511c65a797baa8aecab797539351d58004cd9c6580a3d9bdcfe5d2"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json (audited relocation-field placement)",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-011-node115-agy-bridge-bvs-callees/records.json",
+      "prior_candidate": {
+        "id": "node115-agy-bridge-bvs-callee-3968880",
+        "label": "serde 1.0.229 <ContentDeserializer<serde_json::Error> as Deserializer>::deserialize_seq for BTreeSet<ValidatorProfile> (callee of 0x3a346d0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 60196992,
+        "end": 60197889,
+        "target_body_sha256": "4558caaf6d511c65a797baa8aecab797539351d58004cd9c6580a3d9bdcfe5d2",
+        "source": {
+          "path": "research/work-items/RE-011-node115-agy-bridge-bvs-callees/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 897,
+          "body_sha256": "7603e644d9512452a976792d27f27e1dacb8ea3e8a78dffe138e273b7876b143"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-011-node115-agy-bridge-bvs-callees/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-011-node115-agy-bridge-bvs-callees/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-agy-bridge-bvs-callee-396d0a0",
+      "label": "serde 1.0.229 <ContentDeserializer<rmp_serde::decode::Error> as Deserializer>::deserialize_seq for BTreeSet<ValidatorProfile> (callee of 0x3a8a1f0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 60215456,
+      "end": 60216491,
+      "target_body_sha256": "c2d8a1e07adc1f39f6ceb7093d43408bebd1e9d72660f1b1fd1ebc7ac96fa2b5",
+      "source": {
+        "path": "research/work-items/RE-011-node115-agy-bridge-bvs-callees/placed.bin",
+        "encoding": "binary",
+        "offset": 897,
+        "length": 1035,
+        "body_sha256": "c2d8a1e07adc1f39f6ceb7093d43408bebd1e9d72660f1b1fd1ebc7ac96fa2b5"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json (audited relocation-field placement)",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-011-node115-agy-bridge-bvs-callees/records.json",
+      "prior_candidate": {
+        "id": "node115-agy-bridge-bvs-callee-396d0a0",
+        "label": "serde 1.0.229 <ContentDeserializer<rmp_serde::decode::Error> as Deserializer>::deserialize_seq for BTreeSet<ValidatorProfile> (callee of 0x3a8a1f0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 60215456,
+        "end": 60216491,
+        "target_body_sha256": "c2d8a1e07adc1f39f6ceb7093d43408bebd1e9d72660f1b1fd1ebc7ac96fa2b5",
+        "source": {
+          "path": "research/work-items/RE-011-node115-agy-bridge-bvs-callees/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 897,
+          "length": 1035,
+          "body_sha256": "6289adc55ba9e3af3ec8a057b08e89976e1b196cb49fdac7ecf29812f2d2e524"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-011-node115-agy-bridge-bvs-callees/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-011-node115-agy-bridge-bvs-callees/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

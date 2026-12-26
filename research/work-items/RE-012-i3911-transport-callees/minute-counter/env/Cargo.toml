@@ -1,0 +1,13 @@
+[package]
+name = "guardenv"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "../../../../../research/work-items/RE-001-node115-foundation-bucket-run/guardenv.rs"
+
+[dependencies]
+node115-base = { path = "../../../../../src/node115-base" }
+parking_lot = "=0.12.3"

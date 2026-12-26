@@ -1,11 +1,13 @@
 """Recheck the node #115 JSON readers of dex-registry part 1 reproduced by the p05 harness."""
 import json
+import runpy
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
 PKT = ROOT / "research/work-items/RE-007-i3920-p05-second-rematch"
 
 
@@ -24,7 +26,7 @@ class DexRegistryP05SecondRematch(unittest.TestCase):
             self.assertEqual(scope[w["start"]], w["end"])
 
     def test_components(self):
-        shard = json.loads((ROOT / "research/byte-windows/dex-registry-p05-second-rematch.json").read_text())["windows"]
+        shard = l1_shared_before(json.loads((ROOT / "research/byte-windows/dex-registry-p05-second-rematch.json").read_text())["windows"])
         self.assertEqual({w["start"]: (w["component"], w.get("dependency")) for w in shard},
                          {0x3fea760: ("foundation", None), 0x409edc0: ("exchange", None)})
 

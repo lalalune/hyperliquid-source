@@ -83,13 +83,17 @@ def parse_elf_tables(blob: bytes) -> dict:
     glob_dat: dict[str, list[int]] = defaultdict(list)
     rel_by_addend: dict[int, list[int]] = defaultdict(list)
     rd = secs[".rela.dyn"]
+    got = secs[".got"]
     for off in range(rd["offset"], rd["offset"] + rd["size"], 24):
         r_off, r_info, r_add = struct.unpack_from("<QQq", blob, off)
         rtype = r_info & 0xFFFFFFFF
         rsym = r_info >> 32
         if rtype == 6:  # R_X86_64_GLOB_DAT
             glob_dat[dyn_name(rsym)].append(r_off)
-        elif rtype == 8:  # R_X86_64_RELATIVE
+        elif rtype == 8 and got["address"] <= r_off < got["address"] + got["size"]:
+            # RELATIVE slots naming the same callee also occur in vtables and
+            # .init_array; rel_by_addend is used as the GOT-slot table, so it
+            # must hold only slots inside .got.
             rel_by_addend[r_add].append(r_off)
 
     plt_s = secs[".plt"]
