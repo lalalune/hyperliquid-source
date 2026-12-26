@@ -276,9 +276,13 @@ class Elf:
         return None
 
     def read(self, va, n):
-        off = self.va2off(va)
-        check(off is not None, f'unmapped va {va:#x}')
-        return self.data[off:off + n]
+        for p_va, p_off, p_filesz in self.loads:
+            if p_va <= va < p_va + p_filesz:
+                check(n > 0 and va + n <= p_va + p_filesz,
+                      f'read overruns segment at {va:#x}')
+                off = p_off + (va - p_va)
+                return self.data[off:off + n]
+        check(False, f'unmapped va {va:#x}')
 
     def u64(self, va):
         return struct.unpack('<Q', self.read(va, 8))[0]
