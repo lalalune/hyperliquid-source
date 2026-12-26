@@ -81,7 +81,7 @@ MSG_C = {"pc": 0x64a9d28, "mload_range": 0x64af380}
 
 # ---------------------------------------------------------------- evaluator extensions
 _decode = base.decode
-_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7, 0x0ff4: 0x0fef}  # same modrm shape as the stand-in
+_EXTRA = {0x0fa3: 0x0fb6, 0x0fab: 0x0fb6, 0x0fb3: 0x0fb6, 0x0fbb: 0x0fb6, 0x0fba: 0x0f70, 0x0feb: 0x0fef, 0x0f50: 0x0fd7, 0x0ff4: 0x0fef}  # same modrm shape as the stand-in
 
 
 def decode(code, va):
@@ -138,20 +138,48 @@ class Machine(base.Machine):
             a, b = self.get(f["rm"], size, f, va), f["imm"] & ((1 << size) - 1)
             self.put(f["rm"], size, self.flags_sbb(a, b, size), f, va)
             return nxt
-        if op == 0x0fa3:
-            raw = self.reg(f["reg"], size, f)
+        if op in (0x0fa3, 0x0fab, 0x0fb3, 0x0fbb, 0x0fba):
+            # bt/bts/btr/btc: CF = bit before the update, other flags
+            # undefined; bts sets, btr resets, btc complements the bit.
+            if op == 0x0fba:
+                kind = f["reg"] & 7
+                if kind < 4:
+                    fail(f"unsupported 0f ba form at {va:#x}")
+                raw = f["imm"]
+            else:
+                kind = {0x0fa3: 4, 0x0fab: 5, 0x0fb3: 6, 0x0fbb: 7}[op]
+                raw = self.reg(f["reg"], size, f)
             if f["rm"][0] == "r":
                 # Register destination: the bit offset is modulo the
                 # operand size.
+                idx = raw % size
                 a = self.get(f["rm"], size, f, va)
-                self.cf = bool((a >> (raw % size)) & 1)
+                self.cf = bool((a >> idx) & 1)
+                if kind == 5:
+                    a |= 1 << idx
+                elif kind == 6:
+                    a &= ~(1 << idx)
+                elif kind == 7:
+                    a ^= 1 << idx
+                if kind != 4:
+                    self.put(f["rm"], size, a, f, va)
             else:
-                # Memory destination: the offset is a signed bit index
-                # into memory, not reduced modulo the operand size, so
-                # it can address bytes before or after the base operand.
-                off = raw - (1 << size) if raw >> (size - 1) else raw
-                byte = self.load((self.ea(f["rm"], f, va) + (off >> 3)) & M64, 1)
+                # Memory destination: the register offset is a signed
+                # bit index into memory, not reduced modulo the
+                # operand size, so it can address bytes before or
+                # after the base operand; the imm8 offset is unsigned.
+                off = raw if op == 0x0fba else raw - (1 << size) if raw >> (size - 1) else raw
+                at = (self.ea(f["rm"], f, va) + (off >> 3)) & M64
+                byte = self.load(at, 1)
                 self.cf = bool((byte >> (off & 7)) & 1)
+                if kind == 5:
+                    byte |= 1 << (off & 7)
+                elif kind == 6:
+                    byte &= ~(1 << (off & 7))
+                elif kind == 7:
+                    byte ^= 1 << (off & 7)
+                if kind != 4:
+                    self.store(at, 1, byte)
             return nxt
         if op == 0x0feb:
             rm = f["rm"]
