@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Static Node115 Decimal96 scalar relation. Never executes or emulates captures."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -152,7 +159,7 @@ def analyze(data, authenticate=True):
     need(frame is not None and frame['end'] == END, 'actual enclosing FDE mismatch')
     anchors = []
     for va, expected in ANCHORS.items():
-        fileoff, raw = mapped(data, secs, va, len(bytes.fromhex(expected)))
+        fileoff, raw = mapped(data, secs, va, len(strict_fromhex(expected)))
         need(raw.hex() == expected, 'operand/instruction mismatch at '+hex(va))
         anchors.append({'va': hex(va), 'file_offset': hex(fileoff), 'bytes_hex': expected})
     # A real relative relocation in the one .rela.dyn, not the raw
