@@ -130,6 +130,13 @@ pins at every load-bearing site.  Section mapping
 via the section table (tools/elf_index).
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import re
@@ -550,7 +557,7 @@ def disasm_rows(data, start, end):
         match = pattern.match(line)
         if match:
             va = int(match.group(1), 16)
-            raw = bytes.fromhex(match.group(2))
+            raw = strict_fromhex(match.group(2))
             rows[va] = (raw, match.group(3).strip())
     return rows
 
@@ -702,7 +709,7 @@ def analyze(data):
         raise AssertionError(
             f'pointer census drift: {hits}')
     for va, expect_hex in PINS.items():
-        raw = read(data, va, len(bytes.fromhex(expect_hex)))
+        raw = read(data, va, len(strict_fromhex(expect_hex)))
         if raw.hex() != expect_hex:
             raise AssertionError(f'pin drift at {va:#x}')
     return {
