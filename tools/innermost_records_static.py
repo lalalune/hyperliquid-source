@@ -38,6 +38,13 @@ offset is resolved through the section table (``.rodata`` identity,
 ``.text`` delta ``0x1000``, ``.data.rel.ro`` delta ``0x2000``).
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import re
@@ -1994,7 +2001,7 @@ def _decode(data, secs, start, end):
         raw = re.sub(r'\s', '', match.group(2))
         text = (match.group(3) or '').strip().split('#')[0].rstrip()
         if not text and last is not None \
-                and addr == last + len(bytes.fromhex(rows[last][0])):
+                and addr == last + len(strict_fromhex(rows[last][0])):
             rows[last] = (rows[last][0] + raw, rows[last][1])
         else:
             rows[addr] = (raw, text)
@@ -2003,7 +2010,7 @@ def _decode(data, secs, start, end):
     for addr in sorted(rows):
         if addr != cursor:
             raise AssertionError(f'decode gap at {addr:#x} != {cursor:#x}')
-        cursor += len(bytes.fromhex(rows[addr][0]))
+        cursor += len(strict_fromhex(rows[addr][0]))
     if cursor != end:
         raise AssertionError(f'decode ends at {cursor:#x} != {end:#x}')
     return rows
@@ -2201,7 +2208,7 @@ def _slot_refs(rows, slot):
     calls, loads = [], []
     for addr in sorted(rows):
         raw, _text = rows[addr]
-        blob = bytes.fromhex(raw)
+        blob = strict_fromhex(raw)
         if raw.startswith('ff15') and len(blob) == 6:
             if addr + 6 + struct.unpack('<i', blob[2:6])[0] == slot:
                 calls.append(addr)
@@ -2292,7 +2299,7 @@ def _memcpy_census(rows):
 def _e8_target(rows, addr):
     _require_fields('struct')
     raw, _text = rows[addr]
-    return addr + 5 + struct.unpack('<i', bytes.fromhex(raw[2:10]))[0]
+    return addr + 5 + struct.unpack('<i', strict_fromhex(raw[2:10]))[0]
 
 
 def _census(data, secs, ordered, decoded, targets):
@@ -2355,7 +2362,7 @@ def _lea_named(decoded, target_starts):
     for name, rows in decoded.items():
         for addr in sorted(rows):
             raw, text = rows[addr]
-            blob = bytes.fromhex(raw)
+            blob = strict_fromhex(raw)
             if len(blob) == 7 and blob[0] in (0x48, 0x4C) \
                     and blob[1] == 0x8D and (blob[2] & 0xC7) == 0x05:
                 tgt = addr + 7 + struct.unpack('<i', blob[3:7])[0]
