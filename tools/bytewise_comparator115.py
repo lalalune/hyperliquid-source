@@ -116,6 +116,52 @@ No binary is executed by this tool; the models below are checked
 against each other and against the binary's bytes.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import hashlib
 import json
@@ -576,14 +622,14 @@ def generate_cases():
                 (b"\x00\xff", b"\x00\xff"), (b"\x00\xff", b"\x00\xfe")]
     for a, b in eq_fixed:
         add("equal_without_timestamp", a_hex=a.hex(), b_hex=b.hex(),
-            out=int(equal_without_timestamp_model(a, b)))
+            out=strict_int(equal_without_timestamp_model(a, b)))
     while index < 1400:
         la = rng.choice([0, 1, 2, 3, 8])
         a = bytes(rng.randrange(256) for _ in range(la))
         b = a if rng.randrange(2) else bytes(
             rng.randrange(256) for _ in range(rng.choice([la, la + 1])))
         add("equal_without_timestamp", a_hex=a.hex(), b_hex=b.hex(),
-            out=int(equal_without_timestamp_model(a, b)))
+            out=strict_int(equal_without_timestamp_model(a, b)))
 
     # --- find_short_successor: 300 cases. ---
     succ_fixed = [b"", b"\x00", b"\xff", b"\xff\xff", b"\xff\xff\xff",
@@ -662,7 +708,7 @@ def generate_cases():
     for a, b in imm_fixed:
         add("is_same_length_immediate_successor", a_hex=a.hex(),
             b_hex=b.hex(),
-            out=int(is_same_length_immediate_successor_model(a, b)))
+            out=strict_int(is_same_length_immediate_successor_model(a, b)))
     for _ in range(60):
         a, b = _successor_pair(rng)
         add("is_same_length_immediate_successor", a_hex=a.hex(),
@@ -674,7 +720,7 @@ def generate_cases():
         b = bytes(rng.randrange(256) for _ in range(lb))
         add("is_same_length_immediate_successor", a_hex=a.hex(),
             b_hex=b.hex(),
-            out=int(is_same_length_immediate_successor_model(a, b)))
+            out=strict_int(is_same_length_immediate_successor_model(a, b)))
     return cases
 
 
@@ -742,7 +788,7 @@ def verify(binary_path):
                 a, case["flag_a"], b, case["flag_b"])
             want = case["out"]
         elif kind == "equal_without_timestamp":
-            got = int(equal_without_timestamp(a, b))
+            got = strict_int(equal_without_timestamp(a, b))
             want = case["out"]
         elif kind == "find_short_successor":
             got = find_short_successor(a).hex()
@@ -754,7 +800,7 @@ def verify(binary_path):
             got = reverse_find_shortest_separator(a, b).hex()
             want = case["out"]
         elif kind == "is_same_length_immediate_successor":
-            got = int(is_same_length_immediate_successor(a, b))
+            got = strict_int(is_same_length_immediate_successor(a, b))
             want = case["out"]
         else:  # pragma: no cover
             raise ValueError("unknown kind %r" % kind)
@@ -767,8 +813,7 @@ def verify(binary_path):
         "separator_doc_example": find_shortest_separator(
             b"abc", b"abde").hex(),
         "successor_all_ff": find_short_successor(b"\xff\xff").hex(),
-        "immediate_successor": int(
-            is_same_length_immediate_successor(b"\x00\xff", b"\x01\x00")),
+        "immediate_successor": strict_int(is_same_length_immediate_successor(b"\x00\xff", b"\x01\x00")),
     }
     expected = {
         "compare_memcmp_value": -255,
@@ -814,7 +859,7 @@ def main():
                 good = reverse_compare_without_timestamp(
                     a, case["flag_a"], b, case["flag_b"]) == case["out"]
             elif kind == "equal_without_timestamp":
-                good = (int(equal_without_timestamp(a, b))
+                good = (strict_int(equal_without_timestamp(a, b))
                         == case["out"])
             elif kind == "find_short_successor":
                 good = find_short_successor(a).hex() == case["out"]
@@ -824,7 +869,7 @@ def main():
                 good = (reverse_find_shortest_separator(a, b).hex()
                         == case["out"])
             elif kind == "is_same_length_immediate_successor":
-                good = (int(is_same_length_immediate_successor(a, b))
+                good = (strict_int(is_same_length_immediate_successor(a, b))
                         == case["out"])
             else:  # pragma: no cover
                 raise ValueError("unknown kind %r" % kind)
@@ -854,8 +899,7 @@ def main():
                     b"abc", b"abde").hex(),
                 "successor_all_ff": find_short_successor(
                     b"\xff\xff").hex(),
-                "immediate_successor": int(
-                    is_same_length_immediate_successor(
+                "immediate_successor": strict_int(is_same_length_immediate_successor(
                         b"\x00\xff", b"\x01\x00")),
             },
         }
