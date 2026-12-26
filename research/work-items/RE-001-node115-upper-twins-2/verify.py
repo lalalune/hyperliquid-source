@@ -16,6 +16,18 @@ import build  # noqa: E402
 from build import compare, text, sha, sib_source, edge_ok, BIN, DATA_DELTA  # noqa: E402
 import struct  # noqa: E402
 
+EXPECTED_OFFLINE_LOG_EXACT = ['records 207 bytes 9190 bodies 38 2715', 'records 207 bytes 9190 raw_equal 7 sites 323 same_resolved 191 controls rejected 342 / 342']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 doc = json.loads((HERE / "comparison.json").read_text())
 blob = (HERE / "bodies.bin").read_bytes()
 assert doc["target_sha256"] == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
