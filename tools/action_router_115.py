@@ -183,13 +183,16 @@ class Emu:
             sib = self.u8(p)
             p += 1
             base, idx, sc = (sib & 7) | ((rex & 1) << 3), ((sib >> 3) & 7) | ((rex & 2) << 2), sib >> 6
-            if (sib & 7) == 5 and mod == 0:
+            if (sib & 7) == 5 and mod == 0 and not rex & 1:
                 # SIB with no base: disp32 follows (sign-extended).
+                # With REX.B the base field 101 is r13, not no-base.
                 addr = self.s32(p) + (0 if idx == 4 else self.r[idx] << sc)
                 p += 4
             else:
                 addr = self.r[base] + (0 if idx == 4 else self.r[idx] << sc)
-        elif rm == 5 and mod == 0:
+        elif rm == 5 and mod == 0 and not rex & 1:
+            # mod=00 r/m=101 is RIP+disp32 only without REX.B;
+            # with REX.B it is [r13] with no displacement.
             disp = self.s32(p)
             p += 4
             return p, reg, ('m', (p + imm + disp) & M64)

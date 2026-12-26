@@ -189,14 +189,17 @@ class Emu:
             scale, idx, base = 1 << (sib >> 6), (sib >> 3) & 7, sib & 7
             idx |= 8 if rex & 2 else 0
             base |= 8 if rex & 1 else 0
-            if base & 7 == 5 and mod == 0:
+            if (sib & 7) == 5 and mod == 0 and not rex & 1:
                 # SIB with mod=0 and base=101: no base register, a
-                # disp32 follows the SIB byte instead.
+                # disp32 follows the SIB byte instead.  With REX.B
+                # the base field 101 is r13, not no-base.
                 addr = (0 if idx == 4 else self.r[idx] * scale) + struct.unpack_from('<i', d, i)[0]
                 i += 4
                 return reg, ('m', addr & MASK), i
             addr = self.r[base] + (0 if idx == 4 else self.r[idx] * scale)
-        elif rm == 5 and mod == 0:
+        elif rm == 5 and mod == 0 and not rex & 1:
+            # mod=00 r/m=101 is RIP+disp32 only without REX.B;
+            # with REX.B it is [r13] with no displacement.
             disp = struct.unpack_from('<i', d, i)[0]
             i += 4
             return reg, ('m', (self.rip + i + size_imm + disp) & MASK), i
