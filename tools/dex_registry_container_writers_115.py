@@ -1684,7 +1684,7 @@ def build(data, out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for name in sorted(files):
-        (out / name).write_text(files[name])
+        (out / name).write_text(files[name], encoding="utf-8", newline="\n")
     return summary
 
 
