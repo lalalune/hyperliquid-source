@@ -852,5 +852,46 @@ fn distribution_only_charges_a_paid_shortfall_to_leader_net() {
     }
 }
 
+#[test]
+fn distribution_returns_the_rounding_remainder_at_the_delta_map_cutoff() {
+    // RE-010-i3925-vaults-parent-settlement/delta_tree.json. Each group
+    // includes the leader. The vault is the extra key in the delta map.
+    for (count, credit, vault_delta) in [
+        (62u8, 161_290, -9_999_980),
+        (63, 158_730, -9_999_990),
+        (64, 156_250, -10_000_000),
+    ] {
+        let (mut state, mut accounts, ctx) = setup();
+        let mut gate = gate!(state, accounts);
+        let key = create(&mut gate, &ctx, "ABC", "vault test", 200_000_000, Some(FEE)).unwrap();
+        let row = gate.accounts.vaults.rows.get_mut(&key).unwrap();
+        row.commission = 0.0;
+        row.entries.clear();
+        let users: Vec<_> = std::iter::once(USER)
+            .chain((1..count).map(|i| {
+                let mut address = [0u8; 20];
+                address[19] = i;
+                address
+            }))
+            .collect();
+        for &user in &users {
+            row.entries.insert(user, holder(1.0 / f64::from(count), 0));
+        }
+        // Satisfy the outer leader reserve gate. The FDE probe supplies
+        // that gate directly. Zero basis makes the equity scale immaterial.
+        let ledger = &mut gate.accounts.weight_ledger.as_mut().unwrap().accounts;
+        ledger.get_mut(&key).unwrap().base = 10_000_000_000;
+        distribute(&mut gate, &ctx, key, 10_000_001).unwrap();
+        let ledger = &gate.accounts.weight_ledger.as_ref().unwrap().accounts;
+        assert_eq!(ledger[&key].base, 10_000_000_000 + vault_delta);
+        let entries = &gate.accounts.vaults.rows[&key].entries;
+        for user in users {
+            assert_eq!(ledger[&user].base, credit);
+            assert_eq!(entries[&user].net_i64, -credit);
+        }
+        assert_eq!(gate.accounts.vaults.aggregate, 0);
+    }
+}
+
 #[path = "vault/netting.rs"]
 mod netting;

@@ -44,6 +44,7 @@ At the repository root with Python 3.14.10, GNU objdump and rustc 1.95.0 on Linu
 ```sh
 P=research/work-items/RE-010-i3925-vaults-parent-settlement
 python3 -B "$P/replay.py"
+python3 -B "$P/delta_tree.py"
 cargo +1.95.0 test -j2 --locked --offline --manifest-path src/vaults/Cargo.toml
 cargo +1.95.0 test -j2 --locked --offline --manifest-path src/action-dispatch/Cargo.toml --test handler_admission
 (cd "$P" && sha256sum -c MANIFEST.sha256)
@@ -67,5 +68,28 @@ The two walks take supplied amounts and compare order, arithmetic and the zero
 test for closing. These are synthetic states, including out-of-domain weights.
 The replay models the amount, balance, credit, debit, delta map, memcmp, diagnostic
 and runtime calls. It establishes no whole-function byte match or gate change.
-The remaining map question is how the 65th distinct key promotes the distribution
-delta map and reaches the lookup at 0x44aa956.
+
+## Distribution delta map at the promotion threshold
+
+[delta_tree.py](delta_tree.py) removes the four delta map hooks from the parent
+rig. It interprets the actual #115 insertion, entry, promotion and search code.
+The caller creates the map and inserts the vault debit. The fixture supplies
+62, 63 or 64 equally weighted followers, including the leader, at zero commission.
+The script walks the returned keys and signed values at sret+8, checking their
+order, uniqueness, exact membership, follower amounts and total.
+
+| Keys | Representation | Individual credit | Vault delta | Remainder returned |
+| ---: | --- | ---: | ---: | ---: |
+| 63 | ring | 161,290 | −9,999,980 | 21 |
+| 64 | ring | 158,730 | −9,999,990 | 11 |
+| 65 | tree | 156,250 | −10,000,000 | 1 |
+
+The last case reaches the search at 0x44aa956 and 45 PCs absent from the
+earlier distribution coverage. Changing the immediate at 0x3ccf763 promotes one
+key early. Changing the adjustment at 0x44aaaf7 leaves a deficit of twice the
+remainder. Both controls use in-memory mutations. [delta_tree.json](delta_tree.json)
+records FDE hashes, helper visits, new PCs and outcomes. Allocation, buffer
+growth, copying, memcmp and the surrounding ledger calls are modeled. Only a
+single level of internal nodes is checked. The Rust handler test compares the
+ledger, net writes and aggregate across the same three group sizes. It supplies
+additional vault equity for the outer reserve check. See [delta-tree.log](delta-tree.log).
