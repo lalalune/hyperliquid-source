@@ -264,7 +264,19 @@ def fixed(t, root, checked):
     return rows
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '4469999d8bbbc643a233c955ae7d60b620be65ed94acad5ecf996baa444f9dde'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     if not __debug__:
         raise RuntimeError("Assertions required")
     assert len(sys.argv) == 3 and Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
