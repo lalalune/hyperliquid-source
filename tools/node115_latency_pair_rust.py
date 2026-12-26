@@ -1,6 +1,22 @@
 """Authorized offline node115 signed-pair numeric projections and Rust comparison.
 Selected CVTSI2SD widths are corrected locally; no helper or captured process runs.
 """
+
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
 import sys,json,hashlib,struct
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -25,7 +41,7 @@ class Machine(generic.Machine):
    elif raw.startswith(b'\xf2\x0f\x2a'):width=4
    else:raise ValueError('unqualified conversion encoding')
    value=self.get(row.b,width);signed=value-(1<<(width*8)) if value&(1<<(width*8-1)) else value
-   self.set_low(row.a[1],generic.to_bits(float(signed)));return row.next
+   self.set_low(row.a[1],generic.to_bits(strict_float(signed)));return row.next
   return super().step(row)
 class Engine:
  def __init__(self,image):self.m=Machine(image);self.m.memory=Memory(image)
@@ -52,7 +68,7 @@ def model(lane,s,n):
  # (2, True, 0.0, 'x') silently aliased onto a real lane.
  if type(lane) is not int or lane not in (0,1):raise ValueError('lane must be exact int 0 or 1')
  corrected_s,corrected_n=native.corrected_pair(s,n)
- v=max(0.0,float(corrected_s)+float(corrected_n)/1e9)
+ v=max(0.0,strict_float(corrected_s)+strict_float(corrected_n)/1e9)
  return str(generic.to_bits(v)) if lane==0 else f'{generic.to_bits(min(60.0,v))}\t{generic.to_bits(v)}'
 
 import capstone
