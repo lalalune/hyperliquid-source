@@ -486,7 +486,9 @@ class Machine:
     def cond(self, code, va):
         for name in {0: ("of",), 1: ("of",), 2: ("cf",), 3: ("cf",), 4: ("zf",), 5: ("zf",),
                      6: ("cf", "zf"), 7: ("cf", "zf"), 8: ("sf",), 9: ("sf",),
-                     10: ("pf",), 11: ("pf",)}.get(code, ()):
+                     10: ("pf",), 11: ("pf",),
+                     12: ("sf", "of"), 13: ("sf", "of"),
+                     14: ("zf", "sf", "of"), 15: ("zf", "sf", "of")}.get(code, ()):
             if getattr(self, name, None) is None:
                 fail(f"{name} flag read without a defining instruction at {va:#x}")
         if code in (0, 1):

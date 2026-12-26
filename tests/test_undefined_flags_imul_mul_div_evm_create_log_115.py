@@ -74,6 +74,10 @@ class UndefinedFlagsTest(unittest.TestCase):
                 # sete must not consume the compare's stale ZF
                 with self.assertRaises(module.ToolError):
                     run(module, '39c06bc0030f94c0', {0: 5})
+                # setl/setg read poisoned SF after imul: must refuse
+                for tail in ('0f9cc0', '0f9fc0'):
+                    with self.assertRaises(module.ToolError, msg=tail):
+                        run(module, '39c06bc003' + tail, {0: 5})
                 # setb reads the defined CF
                 machine = run(module, '39c06bc0030f92c0', {0: 5})
                 self.assertEqual(machine.regs[0] & 0xFF, 0)
@@ -112,8 +116,10 @@ class UndefinedFlagsTest(unittest.TestCase):
                 self.assertEqual((machine.regs[0], machine.regs[2]), (3, 1))
                 for name in ('cf', 'of', 'zf', 'sf', 'pf'):
                     self.assertIsNone(getattr(machine, name), name)
-                # setb/sete/seto/setp/adc/sbb must not read stale flags
+                # setb/sete/seto/setp/setl/setge/setle/setg/adc/sbb
+                # must not read stale flags (signed cc12-15 included)
                 for tail in ('0f92c0', '0f94c0', '0f90c0', '0f9ac0',
+                             '0f9cc0', '0f9dc0', '0f9ec0', '0f9fc0',
                              '11d0', '19d0'):
                     with self.assertRaises(module.ToolError, msg=tail):
                         run(module, '48f7f1' + tail, {0: 10, 1: 3, 2: 0})
