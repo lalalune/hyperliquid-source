@@ -340,6 +340,30 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and not window[pos] & 0x04 and window[pos] & 0x03 == 0 and window[pos + 1] == 0xC6:
+        rex = 0 if window[pos] & 0x80 else 4
+        vex_v = (~(window[pos] >> 3)) & 0x0F
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vshufps", ("x", reg), rm, 16, cc=vex_v, target=immediate(1) & 0xFF)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 0x03 == 0 and window[pos + 2] == 0xC6:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        vex_v = (~(window[pos + 1] >> 3)) & 0x0F
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vshufps", ("x", reg), rm, 16, cc=vex_v, target=immediate(1) & 0xFF)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and not window[pos] & 0x04 and window[pos] & 0x03 == 1 and window[pos + 1] == 0xC6:
+        rex = 0 if window[pos] & 0x80 else 4
+        vex_v = (~(window[pos] >> 3)) & 0x0F
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vshufpd", ("x", reg), rm, 16, cc=vex_v, target=immediate(1) & 0xFF)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 0x03 == 1 and window[pos + 2] == 0xC6:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        vex_v = (~(window[pos + 1] >> 3)) & 0x0F
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vshufpd", ("x", reg), rm, 16, cc=vex_v, target=immediate(1) & 0xFF)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1444,6 +1468,27 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vshufps", "vshufpd"):
+            # AVX shuffles (Intel SDM): vshufps (VEX.128.0F.WIG
+            # C6 /r ib) and vshufpd (VEX.128.66.0F.WIG C6 /r ib),
+            # three operands with SRC1 in VEX.vvvv (cc).  vshufps
+            # picks destination dwords 0/1 from SRC1 by imm8[1:0]
+            # and imm8[3:2], dwords 2/3 from SRC2 by imm8[5:4]
+            # and imm8[7:6]; vshufpd picks destination qword 0
+            # from SRC1 by imm8[0] and qword 1 from SRC2 by
+            # imm8[1] (remaining imm8 bits ignored).
+            left, right = self.xmm[row.cc], self.vector(row.b)
+            if op == "vshufps":
+                picks = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4],
+                         (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
+                         (right >> (32 * ((row.target >> 4) & 3))) & MASK[4],
+                         (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
+                self.xmm[row.a[1]] = (picks[0] | picks[1] << 32
+                                      | picks[2] << 64 | picks[3] << 96)
+            else:
+                first = (left >> (64 * (row.target & 1))) & MASK[8]
+                second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
+                self.xmm[row.a[1]] = first | second << 64
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
