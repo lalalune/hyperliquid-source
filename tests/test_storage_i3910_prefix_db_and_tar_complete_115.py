@@ -17,7 +17,7 @@ import verify_packets  # noqa: E402
 class TestStorageI3910PrefixDbAndTarComplete115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
         entries = verify_packets.parse_manifest(MANIFEST)
-        self.assertEqual(len(entries), 9)
+        self.assertEqual({rel for _, rel in entries}, {'README.md', 'bodies.bin', 'cgu1.rs', 'cgu16.rs', 'ext.rs', 'jem_shim.rs', 'offline.log', 'rebuild.py', 'records.json'})
         for expected_sha, rel_name in entries:
             target = PACKET_DIR / rel_name
             self.assertTrue(target.is_file(), f"Missing manifest file: {rel_name}")
