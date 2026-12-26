@@ -50,6 +50,7 @@ class RejectionEncodeValidation(unittest.TestCase):
         self.assertEqual([r[1] for r in log[1:]], ["killed"] * 4)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if line.strip()}, {'README.md', 'verify.py', 'comparison.tsv', 'facts.tsv', 'vectors.tsv', 'controls.tsv', 'rust_controls.py', 'rust-controls.log', 'port-collision.log'})
         for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
