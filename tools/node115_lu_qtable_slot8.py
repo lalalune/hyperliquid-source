@@ -50,6 +50,52 @@ exactly.  Importing this module mutates nothing and reads
 nothing.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import os
@@ -494,7 +540,7 @@ def _insn_line(line):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % line)
-    addr = _va(int(addr_text, 16), "instruction address")
+    addr = _va(strict_int(addr_text, 16), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % line)
     return addr, mnemonic, operands or ""
@@ -526,7 +572,7 @@ def _parse_line(l):
     addr_text, byte_text, mnemonic, operands = m.groups()
     if len(addr_text) > 1 and addr_text.startswith("0"):
         raise ValueError("instruction address is not canonical: %r" % l)
-    _va(int(addr_text, 16), "instruction address")
+    _va(strict_int(addr_text, 16), "instruction address")
     if len(byte_text.split(" ")) > 15:
         raise ValueError("instruction byte column overlong: %r" % l)
     return addr_text, byte_text, mnemonic, operands or ""
@@ -548,7 +594,7 @@ def _strict_tuples(lines):
             continue
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
+            addr = _va(strict_int(cont.group(1), 16), "continuation address")
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
@@ -558,7 +604,7 @@ def _strict_tuples(lines):
             expect = addr + nbytes
             continue
         parsed = _parse_line(line)
-        addr = int(parsed[0], 16)
+        addr = strict_int(parsed[0], 16)
         if expect is not None and addr != expect and not (
                 prev_shown == 7 and expect < addr <= expect + 8):
             raise ValueError("instruction addresses do not tile: %r" % line)
@@ -953,7 +999,7 @@ def _instruction_addrs(lines):
             raise ValueError("objdump exhibit line is not an "
                              "instruction: %r" % (line,))
         seen_insn = True
-        out.append(int(parsed[0], 16))
+        out.append(strict_int(parsed[0], 16))
     if not out:
         raise ValueError("objdump exhibit has no instruction")
     return out
@@ -1025,9 +1071,9 @@ def _exhibit_tuples(lines, start, stop, claimed):
             if not strict:
                 raise ValueError("continuation has no instruction")
             addr_text, byte_text, mnemonic, operands = strict[-1]
-            addr = int(addr_text, 16)
+            addr = strict_int(addr_text, 16)
             shown = byte_text.split(" ")
-            cont_addr = int(cont.group(1), 16)
+            cont_addr = strict_int(cont.group(1), 16)
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
             if cont_addr != addr + len(shown):
@@ -1044,7 +1090,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
     expect = start
     rows = []
     for i, (addr_text, byte_text, mn, op) in enumerate(strict):
-        addr = int(addr_text, 16)
+        addr = strict_int(addr_text, 16)
         if addr != expect and not (
                 rows and len(rows[-1][1].split(" ")) == 7
                 and expect < addr <= expect + 8):
@@ -1054,7 +1100,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
             # Previous column was truncated at seven bytes; expand
             # it to the full instruction, verified against the hex.
             p_addr, _p_bytes, p_mn, p_op = rows[-1]
-            full = claimed[int(p_addr, 16) - start:addr - start]
+            full = claimed[strict_int(p_addr, 16) - start:addr - start]
             if len(full) > 15:
                 raise ValueError("instruction overlong at %s" % p_addr)
             rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
@@ -1073,7 +1119,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
         raise ValueError("objdump exhibit does not tile its range")
     if expect != stop:
         p_addr, _p_bytes, p_mn, p_op = rows[-1]
-        full = claimed[int(p_addr, 16) - start:stop - start]
+        full = claimed[strict_int(p_addr, 16) - start:stop - start]
         rows[-1] = (p_addr, " ".join("%02x" % b for b in full),
                     p_mn, p_op)
     return rows
@@ -1119,7 +1165,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
             r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *"
             r"\t\(bad\)\Z", line)
         if bad:
-            addr = int(bad.group(1), 16)
+            addr = strict_int(bad.group(1), 16)
             if not start <= addr < end or (
                     prev_addr is not None and addr <= prev_addr):
                 raise ValueError("objdump (bad) line is not exact: %r"
@@ -1142,7 +1188,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
         if cont:
             if expect is None:
                 raise ValueError("continuation has no instruction")
-            cont_addr = int(cont.group(1), 16)
+            cont_addr = strict_int(cont.group(1), 16)
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
             cont_bytes = bytes.fromhex(
@@ -1161,7 +1207,7 @@ def _parse_body(lines, claimed=None, start=None, end=None):
             raise ValueError("objdump line is not an instruction: %r"
                              % (line,))
         addr_text, byte_text, mnemonic, operands = parsed
-        addr = int(addr_text, 16)
+        addr = strict_int(addr_text, 16)
         if not start <= addr < end:
             raise ValueError("objdump instruction outside the FDE: %r"
                              % (line,))
@@ -1184,13 +1230,13 @@ def _parse_body(lines, claimed=None, start=None, end=None):
                         "direct call byte column is not E8 rel32: %r"
                         % (line,))
                 rel = struct.unpack("<i", shown[1:5])[0]
-                if addr + 5 + rel != int(target_text, 16):
+                if addr + 5 + rel != strict_int(target_text, 16):
                     raise ValueError(
                         "direct call rel32 != operand target: %r"
                         % (line,))
         elif re.fullmatch(r"j\w+", mnemonic) and re.fullmatch(
                 r"[0-9a-f]+", target_text):
-            target = int(target_text, 16)
+            target = strict_int(target_text, 16)
             if shown[0] in (0xE8, 0xE9) and len(shown) >= 5:
                 rel = struct.unpack("<i", shown[1:5])[0]
                 if addr + 5 + rel != target:
@@ -1423,11 +1469,11 @@ def _check_packet(packet):
     records = _validate_records(_read_records(
         _read_file(packet / "records.json", "records.json")))
     _require(records["table"]["address"] == hex(TABLE)
-             and {int(off[1:], 16): int(target, 16)
+             and {strict_int(off[1:], 16): strict_int(target, 16)
                   for off, target in records["table"]["slots"].items()}
              == TABLE_SLOTS,
              "records Q table is not exact")
-    _require({int(slot, 16): int(target, 16)
+    _require({strict_int(slot, 16): strict_int(target, 16)
               for slot, target in records["got"].items()}
              == GOT_EXPECTED,
              "records GOT resolutions are not exact")
@@ -1439,9 +1485,9 @@ def _check_packet(packet):
              and loc["message_len"] == PANIC_MSG_LEN
              and loc["message"] == PANIC_MESSAGE,
              "records panic Location is not exact")
-    _require([int(site, 16) for site in records["census"]["lea_table"]]
+    _require([strict_int(site, 16) for site in records["census"]["lea_table"]]
              == list(CENSUS_LEA)
-             and {key: [int(site, 16) for site in records["census"][key]]
+             and {key: [strict_int(site, 16) for site in records["census"][key]]
                   for key, _t in E8_TARGETS}
              == {key: list(sites) for key, sites in CENSUS_E8.items()},
              "records census is not exact")
@@ -1487,9 +1533,9 @@ def _check_packet(packet):
             if match:
                 shown = bytes.fromhex(byte_text.replace(" ", ""))
                 _require(len(shown) >= 4
-                         and int(addr_text, 16) + len(shown)
+                         and strict_int(addr_text, 16) + len(shown)
                          + struct.unpack("<i", shown[-4:])[0]
-                         == int(match.group(1), 16),
+                         == strict_int(match.group(1), 16),
                          "%s comment target is not exact at %s"
                          % (name, addr_text))
         bodies[name] = claimed
@@ -1509,9 +1555,9 @@ def _got_slots(all_lines, bodies):
             match = re.search(r"# ([0-9a-f]+) <", operands)
             if match:
                 shown = bytes.fromhex(byte_text.replace(" ", ""))
-                slot = int(addr_text, 16) + len(shown) \
+                slot = strict_int(addr_text, 16) + len(shown) \
                     + struct.unpack("<i", shown[-4:])[0]
-                _require(slot == int(match.group(1), 16),
+                _require(slot == strict_int(match.group(1), 16),
                          "GOT comment slot is not exact at %s"
                          % addr_text)
                 slots.add(slot)
