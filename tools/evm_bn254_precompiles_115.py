@@ -937,7 +937,7 @@ def generate(out):
     classes = {}
     digest = hashlib.sha256()
     machine = TraceMachine(image)
-    with open(out / "cases.tsv", "w") as fh:
+    with open(out / "cases.tsv", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("case\ttarget\tinput\toutcome\tevents\tresult\tmatch\n")
 
         def sink(i, c, want, got, ok):
