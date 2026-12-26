@@ -542,6 +542,24 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x01 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 7 and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("invlpg", rm, w=1)
+        if two == 0x09 and not opsize and not rep and not repne:
+            return finish("wbinvd", w=1)
+        if two == 0x08 and not opsize and not rep and not repne:
+            return finish("invd", w=1)
+        if two == 0x06 and not opsize and not rep and not repne:
+            return finish("clts", w=1)
+        if two == 0x01 and window[pos] == 0xC8 and not opsize and not rep and not repne:
+            pos += 1
+            return finish("monitor", w=1)
+        if two == 0x01 and window[pos] == 0xC9 and not opsize and not rep and not repne:
+            pos += 1
+            return finish("mwait", w=1)
+        if two == 0x01 and window[pos] == 0xE8 and not opsize and not rep and not repne:
+            pos += 1
+            return finish("serialize", w=1)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1481,6 +1499,14 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("invlpg", "wbinvd", "invd", "clts", "monitor", "mwait", "serialize"):
+            # TLB/cache maintenance (invlpg 0F 01 /7, wbinvd
+            # 0F 09, invd 0F 08), clts (0F 06), monitor/mwait
+            # (0F 01 C8/C9) and serialize (0F 01 E8): none of
+            # these touch interpreter state in this model (no
+            # TLB or cache is modelled, and the invlpg address
+            # is not dereferenced), so execution is a no-op.
+            pass
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
