@@ -238,13 +238,15 @@ impl OrderSlab {
                 return Err(SlabError::NegativePriceKey);
             }
             if let Some(prev_slot) = rec.prev {
-                if prev_slot == slot || self.get(prev_slot).is_none() {
-                    return Err(SlabError::MissingNeighbour(prev_slot));
+                match self.get(prev_slot) {
+                    Some(prev_rec) if prev_slot != slot && prev_rec.next == Some(slot) => {}
+                    _ => return Err(SlabError::MissingNeighbour(prev_slot)),
                 }
             }
             if let Some(next_slot) = rec.next {
-                if next_slot == slot || self.get(next_slot).is_none() {
-                    return Err(SlabError::MissingNeighbour(next_slot));
+                match self.get(next_slot) {
+                    Some(next_rec) if next_slot != slot && next_rec.prev == Some(slot) => {}
+                    _ => return Err(SlabError::MissingNeighbour(next_slot)),
                 }
             }
         }
