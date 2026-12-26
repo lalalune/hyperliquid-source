@@ -59,7 +59,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 71 of 102 | **70%** |
 | Node code matched | 30.4 of 32.9 MB | **93%** |
-| All code matched, including libraries | 78.6 of 83.7 MB | 94% |
+| All code matched, including libraries | 78.7 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 7 of 23 | 30% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -80,7 +80,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,897 of 5,913 | 9,233 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **98%** | 388 of 389 | 500 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,509 of 6,551 | 4,946 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 851 of 859 | 1,556 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 854 of 862 | 1,570 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 271 of 275 | 429 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,031 of 1,048 | 1,201 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **90%** | 2,391 of 2,403 | 1,210 KB |
@@ -92,7 +92,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 611 of 641 | 1,252 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **83%** | 620 of 665 | 947 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,679 of 1,743 | 2,672 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,175 of 1,344 | 3,415 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,176 of 1,345 | 3,416 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **59%** | 749 of 781 | 623 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **53%** | 845 of 925 | 1,230 KB |
 
