@@ -100,7 +100,7 @@ FIXED = MappingProxyType({
     0x2fc2e6e: 'e85de9ba00',
     0x2fc2e73: '4c8bb424300300',
     0x2fc2fcc: '4c3bb424c00000',
-    0x2fc2feb: 'f20f1005a56049',
+    0x2fc2feb: 'f20f1005a56049fd',
     0x2fc303b: '0f10442468',
     0x2fc3040: '0f1183c0070000',
     0x2fc3047: '488dbb80000000',
