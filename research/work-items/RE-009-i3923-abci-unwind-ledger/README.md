@@ -173,6 +173,38 @@ Both periodic comparisons differ only in trailing frame padding.
     stops before linking. Its [frame](digest.json) and the two
     periodic frames each have four extra trailing DW_CFA_nop bytes.
 
+### Unwind data coverage
+
+[placement.py](placement.py) reconstructs 174 previously uncovered
+data windows for 97 registered ABCI functions. The [placement index](placements.json)
+identifies each compiler record, section, address, extent and offset in
+[unwind.bin](unwind.bin). The data registry pins both files.
+
+| New coverage | Windows | Bytes |
+| --- | ---: | ---: |
+| Complete frame records | 19 | 2,356 |
+| Exception table pointers at FDE + 17 | 47 | 188 |
+| Parsed exception tables | 89 | 4,957 |
+| Frame search table entries | 19 | 152 |
+| Total | 174 | 7,653 |
+
+The replay checks the ledger, subtracts prior registrations in both
+registries and takes payloads only from compiler evidence. A verdict
+hash alone supplies no bytes. For normalized DWARF32 frames the
+compiler range and frame program determine the header and length.
+Link fields use the observed CIE, function and exception table
+addresses. Search entries encode two signed offsets from the header
+base in function address order. Table extents end at the last parsed
+byte, excluding any following alignment.
+
+A padding difference can supply a matching exception table or its
+four-byte pointer, never the whole frame. Each proposed slice must
+equal the node at its declared address. The checker rejects overlaps
+and unsupported partial records. This does not change code coverage
+or unwind verdicts. To refresh just this data registration in a
+scratch checkout, run `python3 -B "$p/placement.py" --write` and
+regenerate the packet manifest.
+
 ### Four alternative object layouts
 
 [alignment.py](alignment.py) rebuilds four functions whose earlier
@@ -196,8 +228,7 @@ The checkpoint Display relocation now names the function in another
 adapter object. Before comparing roles, the replay requires exactly
 one definition of that full symbol at offset zero in the corresponding
 text section. The original placements, registry and earlier controls
-remain unchanged. These comparisons do not register additional data
-windows or change any acceptance gate.
+remain unchanged. The alternative layouts do not change any acceptance gate.
 
 ### Checkpoint placement at 0x452aab0
 
@@ -471,6 +502,7 @@ python3 -B "$p/checkpoint.py"
 python3 -B "$p/alignment.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
+python3 -B "$p/placement.py"
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 

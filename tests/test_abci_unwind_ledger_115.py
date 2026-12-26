@@ -618,3 +618,50 @@ class AbciUnwindLedger(unittest.TestCase):
             compiled = dict(row["compiled"], cfa=row["compiled"]["cfa"] + "00000000")
             with self.assertRaisesRegex(ValueError, "layout control"):
                 list(ledger.aligned_frames(self.target, dict(doc, records=[dict(row, compiled=compiled)])))
+
+    @staticmethod
+    def placement_module():
+        import sys
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location("abci_placement", PACKET / "placement.py")
+        module = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, {"ledger": ledger}):
+            spec.loader.exec_module(module)
+        return module
+
+    def test_unwind_data_placement(self):
+        data = self.placement_module()
+        items = data.generate(self.target, self.rows, data.occupied())
+        self.assertEqual((len(items), len({r[3] for r in items})), (174, 97))
+        self.assertTrue(all(x[1] <= y[0] for x, y in zip(items, items[1:])))
+        for section, count, total in [(data.FRAME, 66, 2544), (data.TABLE, 89, 4957), (data.HEADER, 19, 152)]:
+            lengths = [len(r[-1]) for r in items if r[2] == section]
+            self.assertEqual((len(lengths), sum(lengths)), (count, total))
+        pointers = [r for r in items if r[2] == data.FRAME and len(r[-1]) == 4]
+        self.assertEqual(len(pointers), 47)
+        for address, _, _, va, _, value in pointers:
+            frame = self.target.frame(va)
+            self.assertEqual(address, frame["fde"] + 17)
+            self.assertEqual(address + int.from_bytes(value, "little", signed=True), frame["lsda_va"])
+        files = data.outputs(items)
+        index = json.loads((ROOT / "research/data-windows.json").read_bytes())
+        data.verify(files, index)
+        with self.assertRaisesRegex(ValueError, "unwind shard count"):
+            data.verify(files, dict(index, shards=index["shards"] + [data.SHARD]))
+        with self.assertRaisesRegex(ValueError, "unwind pin"):
+            data.verify(dict(files, **{data.BLOB: files[data.BLOB][1:]}), index)
+
+    def test_registered_interval_subtraction(self):
+        data = self.placement_module()
+        spans = [(4, 10), (12, 15), (15, 20), (25, 30)]
+        self.assertEqual(list(data.gaps(spans, 7, 20)), [(10, 12), (20, 25)])
+        self.assertEqual(list(data.gaps(spans, 12, 8)), [])
+        self.assertEqual(list(data.gaps(spans, 2, 2)), [(2, 4)])
+        self.assertEqual(list(data.gaps(spans, 30, 1)), [(30, 31)])
+
+    def test_hash_only_evidence_cannot_supply_data(self):
+        data = self.placement_module()
+        self.assertIsNone(data.compiler(0x275FE30, "RE-002-i11364-unwind-sweep-w1/results.tsv"))
+        self.assertIsNone(data.compiler(0x415A7E0, "copies.tsv#0x415a7e0"))
+        with self.assertRaisesRegex(ValueError, "local frame origin"):
+            data.compiler(0x275FE30, "frames.json#0")
