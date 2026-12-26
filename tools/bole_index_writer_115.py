@@ -591,6 +591,22 @@ def decode(read, va):
         if two == 0x2A and last == 0xF2:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
+        if two == 0x2A and last == 0xF3:
+            # CVTSI2SS (F3 0F 2A): signed r/m32 (r/m64 with REX.W)
+            # to scalar single; width carries the source width.
+            reg, rm = modrm()
+            return finish("cvtsi2ss", ("x", reg), rm, 8 if wide else 4)
+        if two in (0x2C, 0x2D) and last == 0xF3:
+            # CVTTSS2SI / CVTSS2SI (F3 0F 2C/2D): scalar single to
+            # signed r32 (r64 with REX.W); width is destination.
+            reg, rm = modrm(True)
+            return finish("cvttss2si" if two == 0x2C else "cvtss2si",
+                          ("r", reg), rm, 8 if wide else 4)
+        if two == 0x2D and last == 0xF2:
+            # CVTSD2SI (F2 0F 2D): the rounding counterpart of the
+            # handled CVTTSD2SI above.
+            reg, rm = modrm(True)
+            return finish("cvtsd2si", ("r", reg), rm, 8 if wide else 4)
         if two == 0xC4 and last == 0x66:
             reg, rm = modrm(True)
             value = immediate(1) & 7
@@ -1354,6 +1370,58 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+        elif op == "cvtsi2ss":
+            value = self.get(row.b, row.width)
+            signed = value - (1 << (8 * row.width)) if value & SIGN[row.width] else value
+            # Round the integer straight to binary32 in one step:
+            # float(signed) first would round to binary64, and the
+            # second rounding to binary32 can land one ulp low for
+            # large REX.W sources (double rounding).
+            if signed == 0:
+                bits = 0
+            else:
+                mag = abs(signed)
+                shift = mag.bit_length() - 24
+                if shift > 0:
+                    kept = mag >> shift
+                    rest = mag - (kept << shift)
+                    half = 1 << (shift - 1)
+                    if rest > half or (rest == half and kept & 1):
+                        kept += 1
+                        if kept >> 24:
+                            kept >>= 1
+                            shift += 1
+                else:
+                    kept = mag << -shift
+                bits = (((1 << 31) if signed < 0 else 0)
+                        | ((shift + 23 + 127) << 23)
+                        | (kept & 0x7FFFFF))
+            # Only the low doubleword is written; bits 127:32 stay.
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
+        elif op in ("cvttss2si", "cvtss2si", "cvtsd2si"):
+            if op == "cvtsd2si":
+                value = to_float(self.low(row.b))
+            elif row.b[0] == "x":
+                value = struct.unpack("<f", struct.pack(
+                    "<I", self.xmm[row.b[1]] & MASK[4]))[0]
+            else:
+                value = struct.unpack("<f", struct.pack(
+                    "<I", self.memory.read(self.address(row.b), 4)))[0]
+            bound = float(1 << (8 * row.width - 1))
+            # The 2D forms round to nearest even (the MXCSR default
+            # this model assumes); the 2C form truncates. NaN or a
+            # rounded result outside the signed range yields the
+            # indefinite integer, as in cvttsd2si.
+            if value != value or abs(value) == float("inf"):
+                result = None
+            elif op == "cvttss2si":
+                result = int(value)
+            else:
+                result = round(value)
+            if result is None or not -bound <= result < bound:
+                self.put(row.a, row.width, 1 << (8 * row.width - 1))
+            else:
+                self.put(row.a, row.width, result)
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
