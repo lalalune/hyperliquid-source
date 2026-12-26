@@ -103,7 +103,18 @@ def bindings(im, obj, sec, a, kind, names, found, labels):
     return rows
 
 
+EXPECTED_VALIDATION_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'Offline build a', 'Checked 105 opcode mutations, 508 operand redirects and 8 table mutations.', "New {'bytes': 7860, 'raw_equal_bytes': 6440, 'relocation_bytes': 1548, 'non_relocation_bytes': 6312, 'equal_non_relocation_bytes': 6312, 'windows': 85, 'raw_equal_windows': 0, 'relocation_qualified_windows': 85}", "{'scheduler handle release': 33, 'timer entry release': 30, 'Sleep release': 17, 'timer wait release': 4, 'zero bypass and timer poll': 1}", "Rechecked {'offset-aligned': 15, 'extent-mismatch': 5}", 'Unbound handle candidates 14', 'Unmatched inner polls [(772, 784), (772, 784)]', 'Offline build b', 'Checked 105 opcode mutations, 508 operand redirects and 8 table mutations.', "New {'bytes': 7860, 'raw_equal_bytes': 6440, 'relocation_bytes': 1548, 'non_relocation_bytes': 6312, 'equal_non_relocation_bytes': 6312, 'windows': 85, 'raw_equal_windows': 0, 'relocation_qualified_windows': 85}", "{'scheduler handle release': 33, 'timer entry release': 30, 'Sleep release': 17, 'timer wait release': 4, 'zero bypass and timer poll': 1}", "Rechecked {'offset-aligned': 15, 'extent-mismatch': 5}", 'Unbound handle candidates 14', 'Unmatched inner polls [(772, 784), (772, 784)]']
+
+def validation_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     index, names = inputs(directory)
     found = match(im,index,names)
     handles = {cal['disp'](im,a+102) for a in found['timer']}
