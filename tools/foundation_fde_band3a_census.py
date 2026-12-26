@@ -16,6 +16,52 @@ NaN/Infinity, exact field sets and exact types, records in band order).
 frames.txt, window.txt and MANIFEST.sha256 are likewise exact texts, not
 substring or prefix matches.
 '''
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -126,7 +172,7 @@ def parse_section_headers(output):
             if match is not None:
                 if count is not None:
                     raise AssertionError('missing .text section')
-                count = int(match.group(1))
+                count = strict_int(match.group(1))
                 if str(count) != match.group(1) or count == 0:
                     raise AssertionError('missing .text section')
                 if not _canonical_hex(match.group(2), 1):
@@ -168,13 +214,13 @@ def parse_section_headers(output):
                 if -1 in positions or positions != sorted(positions):
                     raise AssertionError('missing .text section')
                 for number in (link, info, align):
-                    if str(int(number)) != number:
+                    if str(strict_int(number)) != number:
                         raise AssertionError('missing .text section')
-                align_value = int(align)
+                align_value = strict_int(align)
                 if align_value & (align_value - 1):
                     raise AssertionError('missing .text section')
-                values = (stype, int(addr, 16), int(off, 16), int(size, 16),
-                          int(entsize, 16), flags, int(link), int(info),
+                values = (stype, strict_int(addr, 16), strict_int(off, 16), strict_int(size, 16),
+                          strict_int(entsize, 16), flags, strict_int(link), strict_int(info),
                           align_value)
                 if expected_index == 1:
                     if (name != '' or stype != 'NULL' or flags
@@ -251,13 +297,13 @@ def parse_frame_records(output):
             continue
         zero = _ZERO_ROW.match(line)
         if zero is not None:
-            if int(zero.group(1), 16) != expected_offset or not rows:
+            if strict_int(zero.group(1), 16) != expected_offset or not rows:
                 raise AssertionError('malformed FDE stream')
             terminated = True
             continue
         cie = _CIE_ROW.match(line)
         if cie is not None:
-            offset, length = int(cie.group(1), 16), int(cie.group(2), 16)
+            offset, length = strict_int(cie.group(1), 16), strict_int(cie.group(2), 16)
             if (offset != expected_offset or offset % 4 or length < 0x0c
                     or length % 4):
                 raise AssertionError('malformed FDE stream')
@@ -268,9 +314,9 @@ def parse_frame_records(output):
         if match is None:
             raise AssertionError('malformed FDE stream')
         offset, length, cie_pointer, cie_offset, start, end = (
-            int(match.group(1), 16), int(match.group(2), 16),
-            int(match.group(3), 16), int(match.group(4), 16),
-            int(match.group(5), 16), int(match.group(6), 16))
+            strict_int(match.group(1), 16), strict_int(match.group(2), 16),
+            strict_int(match.group(3), 16), strict_int(match.group(4), 16),
+            strict_int(match.group(5), 16), strict_int(match.group(6), 16))
         if (offset != expected_offset or offset % 4 or length < 0x0c
                 or length % 4 or end <= start or start in starts
                 or cie_offset not in cies
@@ -330,10 +376,10 @@ def check_band(rows, address, size):
         previous_end = end
     for start, end, line in rows:
         match = _FDE_ROW.match(line) if isinstance(line, str) else None
-        if (match is None or int(match.group(5), 16) != start
-                or int(match.group(6), 16) != end
-                or int(match.group(3), 16)
-                != int(match.group(1), 16) + 4 - int(match.group(4), 16)):
+        if (match is None or strict_int(match.group(5), 16) != start
+                or strict_int(match.group(6), 16) != end
+                or strict_int(match.group(3), 16)
+                != strict_int(match.group(1), 16) + 4 - strict_int(match.group(4), 16)):
             raise AssertionError('malformed FDE row: %r' % (line,))
     return True
 
@@ -370,7 +416,7 @@ def parse_objdump(output, start, end=None):
                 continue
             symbol = _SYMBOL_ROW.match(line)
             if symbol is not None:
-                if seen_symbol or int(symbol.group(1), 16) != start:
+                if seen_symbol or strict_int(symbol.group(1), 16) != start:
                     raise AssertionError('malformed objdump output')
                 seen_symbol = True
                 continue
@@ -447,9 +493,9 @@ def _validate_record(record):
     for text in (start_text, end_text):
         if (not isinstance(text, str)
                 or re.fullmatch(r'0x[0-9a-f]+', text) is None
-                or hex(int(text, 16)) != text):
+                or hex(strict_int(text, 16)) != text):
             raise AssertionError('fde record mismatch: %r' % (record,))
-    start, end = int(start_text, 16), int(end_text, 16)
+    start, end = strict_int(start_text, 16), strict_int(end_text, 16)
     if not _is_int(size) or end - start != size:
         raise AssertionError('fde byte length mismatch: %r' % (record,))
     if not _is_int(count) or count <= 0 or count > size:
