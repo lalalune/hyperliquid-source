@@ -260,6 +260,27 @@ class Machine(cpu.Machine):
             self.xmm[reg] = None if dest is None or src is None else bytes(
                 b for i in range(8) for b in (dest[i], src[i]))
             return
+        if two in (0xDB, 0xEF):
+            # 66 0F DB PAND / 66 0F EF PXOR xmm, xmm/m128, the
+            # packed-logical siblings of XORPD above.  The bare
+            # forms are MMX and F2/F3 forms are #UD; F0 lock is
+            # #UD and 67h truncates the address operand() cannot
+            # model.  The m128 source must be 16-byte aligned
+            # (x128 faults first); EFLAGS are untouched.
+            if mand != 0x66 or bad_prefix:
+                raise cpu.ToolError("mandatory-prefix %#x form of 0f %#x not modelled at %#x" % (mand, two, here))
+            operand = self.operand(insn)
+            if two == 0xEF and operand == ("r", reg):  # zero whatever it held
+                self.xmm[reg] = bytes(16)
+                return
+            dest, src = self.xmm[reg], self.x128(operand)
+            if dest is None or src is None:
+                self.xmm[reg] = None
+            elif two == 0xDB:
+                self.xmm[reg] = bytes(a & b for a, b in zip(dest, src))
+            else:
+                self.xmm[reg] = bytes(a ^ b for a, b in zip(dest, src))
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
 
