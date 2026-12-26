@@ -22,6 +22,13 @@ their libc contract; panic helpers are boundaries named by the message text they
 programs, the binary is never executed) and compares every case with one pure-Python reconstruction.
 Negative controls show that wrong reconstructions, corrupted code bytes and bad inputs are detected.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -1430,7 +1437,7 @@ def ar_static_evidence(image):
                             "returns": sum(1 for _, fm in decoded[f] if fm is not None and fm["op"] == 0xc3)}
     checks = {}
     for va, hx, what in AR_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
@@ -1777,7 +1784,7 @@ def dv_static_evidence(image):
                              "reached_via": f"RELATIVE GOT slot {DIVREM_SLOT:#x}"}
     checks = {}
     for va, hx, what in DV_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
@@ -2176,7 +2183,7 @@ def md_static_evidence(image):
                             "sha256": hashlib.sha256(image.code(lo, hi - lo)).hexdigest()}
     checks = {}
     for va, hx, what in MD_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
@@ -2686,7 +2693,7 @@ def ex_static_evidence(image):
                             "calls": len(calls)}
     checks = {}
     for va, hx, what in EX_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
