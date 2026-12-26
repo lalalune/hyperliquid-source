@@ -202,9 +202,9 @@ def decode(read, va):
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
-            rep = True
+            rep, repne = True, False
         elif byte == 0xF2:
-            repne = True
+            rep, repne = False, True
         elif byte == 0xF0:
             pass
         elif byte != 0x2E:
@@ -614,7 +614,7 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
-        if two == 0xBC and not repne:
+        if two == 0xBC:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
         if two == 0xB8 and rep and not repne:
