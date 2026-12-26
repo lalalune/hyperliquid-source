@@ -566,6 +566,12 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            if three in (0x1, 0x2, 0x5, 0x6):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish({0x1: "phaddw", 0x2: "phaddd", 0x5: "phsubw", 0x6: "phsubd"}[three], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1496,6 +1502,27 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("phaddw", "phaddd", "phsubw", "phsubd"):
+            # SSSE3 horizontal add/subtract (66 0F 38): phaddw/phsubw
+            # combine adjacent signed word lanes of each source into
+            # the low half (dest) and high half (src); phaddd/phsubd
+            # do the same with dword lanes. Results wrap per lane.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            size = 16 if op in ("phaddw", "phsubw") else 32
+            lanes = 128 // size
+            mask = (1 << size) - 1
+            def lane(vec, i):
+                value = (vec >> (size * i)) & mask
+                return value - (1 << size) if value >> (size - 1) else value
+            result = 0
+            for half, vec in enumerate((left_vec, right_vec)):
+                for i in range(lanes // 2):
+                    a, b = lane(vec, 2 * i), lane(vec, 2 * i + 1)
+                    value = a - b if op in ("phsubw", "phsubd") else a + b
+                    slot = half * (lanes // 2) + i
+                    result |= (value & mask) << (size * slot)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
