@@ -248,6 +248,10 @@ def check_census():
                  % (site, caller, a, b))
 
 
+EXPECTED_RECORDS = {'writes': ['+0x68 drained to zero (phase 2)', '+0x200 reset to +0x1f8 (phase 3)', '+0x00 zeroed when non-zero (phase 4)', '+0x58 reset to +0x50 when different (phase 4)'], 'reads': [{'offset': '0x00', 'role': 'pointer-vector first-chunk element count; added to the second-chunk pointer count for the phase 4 bound, zeroed at the end', 'width': 8}, {'offset': '0x48', 'role': 'pointer-vector first-chunk buffer pointer (phase 4, indices 0..7)', 'width': 8}, {'offset': '0x50', 'role': 'pointer-vector second-chunk begin pointer (phase 4, indices 8 and up; also the reset target for +0x58)', 'width': 8}, {'offset': '0x58', 'role': 'pointer-vector second-chunk end pointer (phase 4 bound; reset to +0x50 at the end)', 'width': 8}, {'offset': '0x68', 'role': 'element-vector first-chunk element count; added to the second-chunk element count for the phase 1 bound, drained to zero by phase 2', 'width': 8}, {'offset': '0x1f0', 'role': 'element-vector first-chunk buffer pointer (phase 1 indices 0..7; phase 2 strings)', 'width': 8}, {'offset': '0x1f8', 'role': 'element-vector second-chunk begin pointer (phase 1 indices 8 and up; phase 3 strings; reset target for +0x200)', 'width': 8}, {'offset': '0x200', 'role': 'element-vector second-chunk end pointer (phase 1 bound; reset to +0x1f8 after phase 3)', 'width': 8}]}
+def records_mismatch(records):
+    return None if {k: records.get(k) for k in EXPECTED_RECORDS} == EXPECTED_RECORDS else "records.json"
+
 def check_records():
     records = json.loads((PACKET / "records.json").read_text())
     if records["task"] != "RE-001":
@@ -278,6 +282,8 @@ def check_records():
         fail("records census jump count mismatch")
     if records["census"]["internal_calls"] != 4:
         fail("records census internal calls mismatch")
+    if records_mismatch(records) is not None:
+        fail("records writes/reads differ")
 
 
 def check_model_tests():
