@@ -1,0 +1,208 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "67154e7dbc066be41fceb2d3a2328d95ddcfc1126d87b916626893a2a6df133a",
+  "compiler": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "--target=x86_64-unknown-linux-gnu",
+    "--crate-type=cdylib",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Clto=thin",
+    "-Cllvm-args=-inline-threshold=225",
+    "-Cllvm-args=-inline-cold-callsite-threshold=10",
+    "-Csave-temps",
+    "context.rs"
+  ],
+  "start": 74788416,
+  "end": 74788713,
+  "symbol": "_ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h9c36ec094345d996E",
+  "fields": [
+    {
+      "offset": 95,
+      "kind": 19,
+      "addend": -4,
+      "width": 4,
+      "symbol": "_RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11RandomState3new4KEYS0s_023___RUST_STD_INTERNAL_VAL",
+      "relaxation": "tlsgd-gd-le"
+    },
+    {
+      "offset": 103,
+      "kind": 4,
+      "addend": -4,
+      "width": 4,
+      "symbol": "__tls_get_addr"
+    },
+    {
+      "offset": 169,
+      "kind": 2,
+      "addend": -4,
+      "width": 4,
+      "symbol": "anon.7be60d26bbf1513612c5120f23b0a8dc.6.llvm.14585624933227254090"
+    },
+    {
+      "offset": 180,
+      "kind": 2,
+      "addend": 12,
+      "width": 4,
+      "symbol": "anon.7be60d26bbf1513612c5120f23b0a8dc.6.llvm.14585624933227254090"
+    },
+    {
+      "offset": 207,
+      "kind": 4,
+      "addend": -4,
+      "width": 4,
+      "symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h47d4233ac274a933E"
+    },
+    {
+      "offset": 223,
+      "kind": 2,
+      "addend": -4,
+      "width": 4,
+      "symbol": "_ZN3std3sys12thread_local6native4lazy7destroy17h89dd7d8b3fb9d5a4E.llvm.14585624933227254090"
+    },
+    {
+      "offset": 232,
+      "kind": 9,
+      "addend": -4,
+      "width": 4,
+      "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register"
+    },
+    {
+      "offset": 256,
+      "kind": 4,
+      "addend": -4,
+      "width": 4,
+      "symbol": "_ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h697642d4ab8d6f52E"
+    },
+    {
+      "offset": 275,
+      "kind": 2,
+      "addend": -4,
+      "width": 4,
+      "symbol": "anon.7be60d26bbf1513612c5120f23b0a8dc.1.llvm.14585624933227254090"
+    },
+    {
+      "offset": 282,
+      "kind": 2,
+      "addend": -4,
+      "width": 4,
+      "symbol": "anon.7be60d26bbf1513612c5120f23b0a8dc.3.llvm.14585624933227254090"
+    },
+    {
+      "offset": 293,
+      "kind": 9,
+      "addend": -4,
+      "width": 4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+    }
+  ],
+  "raw": "4156534883ec384889fb0fb6473885c0741083f8010f84d100000031dbe9ca0000004885f67434488b46080f104630f6060148c7060000000074204889030f104e100f1056200f114b080f1153180f114328c6433801e98100000066488d3d00000000666648e800000000807810000f848200000031c90f100048ff00488b433048894424300f100b0f1053100f105b200f295c24200f295424100f290c2448c703000000000f100d000000000f114b080f100d000000000f114b180f114328c643380180f901750c488d7c2408e800000000eb170fb6c185c07534488d35000000004889dfff15000000004889d84883c4385b415ec34889c731f64989c6e8000000004c89f00fb64b38e967ffffff488d3d00000000488d1500000000be28000000ff1500000000",
+  "raw_sha256": "8db80965259489ad2b91aed7684656f87a26913a29e1ca30094e80ab3f125b68",
+  "placed_sha256": "9f496b3685107b96b1857348ca49c884ed4d6247f615f4f67aa7c675072d8d9c",
+  "tls_offset": -1104,
+  "tls_witness": 74742571,
+  "bindings": [
+    [
+      169,
+      2,
+      -4,
+      "anon.",
+      105469784
+    ],
+    [
+      180,
+      2,
+      12,
+      "anon.",
+      105469784
+    ],
+    [
+      207,
+      4,
+      -4,
+      "hashbrown..raw..RawTable",
+      74720992
+    ],
+    [
+      223,
+      2,
+      -4,
+      "thread_local6native4lazy7destroy",
+      74788832
+    ],
+    [
+      232,
+      9,
+      -4,
+      "destructors10linux_like8register",
+      105776400
+    ],
+    [
+      256,
+      4,
+      -4,
+      "16get_or_init_slow",
+      74788320
+    ],
+    [
+      275,
+      2,
+      -4,
+      "anon.",
+      8256426
+    ],
+    [
+      282,
+      2,
+      -4,
+      "anon.",
+      105469760
+    ],
+    [
+      293,
+      9,
+      -4,
+      "panicking5panic",
+      105772848
+    ]
+  ],
+  "data": {
+    "169": {
+      "raw": "0000000000000000000000000000000000000000000000000000000000000000",
+      "links": {
+        "0": "ffffffffffffffffffffffffffffffff"
+      }
+    },
+    "180": {
+      "raw": "0000000000000000000000000000000000000000000000000000000000000000",
+      "links": {
+        "0": "ffffffffffffffffffffffffffffffff"
+      }
+    },
+    "275": {
+      "raw": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465",
+      "links": {}
+    },
+    "282": {
+      "raw": "00000000000000005f000000000000006200000024000000",
+      "links": {
+        "0": "2f72757374632f353938303736313665316661323534303732346266626163313464373937366437653461333836302f6c6962726172792f7374642f7372632f7379732f7468726561645f6c6f63616c2f6e61746976652f6c617a792e727300"
+      }
+    }
+  },
+  "frame": {
+    "start": null,
+    "range": 297,
+    "cfa": "00420e10410e18440e5083038e0202ec0e18410e10420e08410e5000",
+    "cie": "1400000000000000017a5200017810011b0c070890010000",
+    "personality": null,
+    "lsda": null,
+    "types": null,
+    "sites": null,
+    "filters": null
+  }
+}

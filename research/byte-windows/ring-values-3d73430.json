@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i11390-ring-values-3d73430",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64435248,
+      "end": 64437489,
+      "label": "alloc::vec::Vec::from_iter over the owning L1Map values, called at 0x44771f8 (0x3d73430)",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-ring-values-3d73430/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2241,
+        "body_sha256": "5f169ccb0f534f2d4dcc34f31ada038a97e99b399c6730be8e3a787492fb8425"
+      },
+      "target_body_sha256": "5f169ccb0f534f2d4dcc34f31ada038a97e99b399c6730be8e3a787492fb8425",
+      "source_kind": "Rust 1.95.0 ThinLTO object placed using registered helpers and observed GOT and unwind bindings",
+      "boundary_basis": "Complete Rust function and node FDE, equal CIE, CFA and fourteen LSDA entries.",
+      "evidence": "research/work-items/RE-002-i11390-ring-values-3d73430/records.json",
+      "relocations": null
+    }
+  ]
+}
