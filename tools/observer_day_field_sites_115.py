@@ -157,7 +157,8 @@ def slot_calls(data, slot):
         raise ValueError('slot-call census requires a qword slot address')
     base, code = text(data)
     return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
-            if base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
+            if m.start() + 6 <= len(code)
+            and base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
 
 
 def framer(fdes):
