@@ -3,6 +3,13 @@
 
 from __future__ import annotations
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import csv
 import hashlib
 import io
@@ -72,7 +79,7 @@ def _hex_bytes(name: str, value: str, expected_length: int | None = None) -> byt
         raise ValueError('_hex_bytes name must be UTF-8 text') from None
     if not value or len(value) % 2 or not HEX_FIELD.fullmatch(value):
         raise ValueError(f"malformed {name}")
-    decoded = bytes.fromhex(value)
+    decoded = strict_fromhex(value)
     if expected_length is not None and len(decoded) != expected_length:
         raise ValueError(f"wrong {name} length")
     return decoded
@@ -106,7 +113,7 @@ def verify_windows(data: bytes) -> None:
     if type(data) is not bytes:
         raise ValueError('verify_windows requires exact bytes data')
     for label, offset, expected_hex in WINDOWS:
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         actual = data[offset : offset + len(expected)]
         if actual != expected:
             raise ValueError(f"wrong selected window: {label}")
@@ -163,7 +170,7 @@ def verify_vectors(text: str) -> int:
         if suffix != expected_suffix:
             raise ValueError(f"key suffix mismatch: {case}")
 
-        prefix = bytes.fromhex(PREFIX_HEX)
+        prefix = strict_fromhex(PREFIX_HEX)
         expected_key = _hex_bytes(
             "conditional full key", row["conditional_example_key_hex"]
         )
