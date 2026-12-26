@@ -57,6 +57,19 @@ FRAME_RANGES = (
 LINE_RE = re.compile(r"^\s*([0-9a-f]+):\t([0-9a-f ]+?)(?:\t(.*))?$")
 
 
+def callers_tsv_mismatch(rows, targets):
+    """First callers.tsv row that is malformed, duplicates a site, or
+    names a target outside the census, else None. Rows for unknown
+    targets used to be collected and never compared."""
+    seen = set()
+    for row in rows:
+        parts = row.split("\t")
+        if len(parts) != 4 or parts[1] not in targets or parts[0] in seen:
+            return row
+        seen.add(parts[0])
+    return None
+
+
 def fail(message):
     raise AssertionError(message)
 
@@ -186,6 +199,10 @@ def check_census():
         [sys.executable, str(PACKET / "census.py")],
         capture_output=True, text=True, check=True, cwd=ROOT).stdout
     rows = (PACKET / "callers.tsv").read_text().splitlines()[1:]
+    bad = callers_tsv_mismatch(
+        rows, {"%#x" % target for target in EXPECTED_CALLS})
+    if bad is not None:
+        fail("callers.tsv row outside the census: %s" % bad)
     tsv_calls = {}
     tsv_jumps = {}
     tsv_callers = {}
