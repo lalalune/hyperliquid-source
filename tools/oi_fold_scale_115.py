@@ -1321,8 +1321,14 @@ class Machine:
                 result = left * right
             elif op == "divsd":
                 result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else left + left if left != left else -math.nan
-            elif op == "minsd":
-                result = left if left < right else right
+            elif op in ("minsd", "maxsd"):
+                # The second operand wins unless the first one does, also
+                # for a NaN; a signalling NaN result is quieted.
+                result_bits = self.low(row.a) if (left < right if op == "minsd" else left > right) else self.low(row.b)
+                if (result_bits >> 52) & 0x7FF == 0x7FF and result_bits & ((1 << 52) - 1):
+                    result_bits |= 1 << 51
+                self.set_low(row.a[1], result_bits)
+                return
             else:
                 result = left if left > right else right
             self.set_low(row.a[1], to_bits(result))
@@ -1344,6 +1350,8 @@ class Machine:
                 # The second operand is returned unchanged unless the first one wins, also for a NaN or two zeros.
                 left, right = f32(left_bits), f32(src)
                 result_bits = left_bits if (left < right if op == "minss" else left > right) else src
+                if (result_bits >> 23) & 0xFF == 0xFF and result_bits & ((1 << 23) - 1):
+                    result_bits |= 1 << 22  # quiet a signalling NaN result
             else:
                 left, right = f32(left_bits), f32(src)
                 if op == "addss":
