@@ -272,14 +272,14 @@ def glue_record(data: bytes, fdes: dict, body: int) -> dict:
     # variants free a 24-byte fat-pair cell at +0x38 first, so
     # earlier immediates may name that cell instead.
     sizes = []
-    for i in range(len(raw) - 5):
+    for i in range(len(raw) - 4):
         if raw[i] == 0xBE:
             v = struct.unpack_from("<I", raw, i + 1)[0]
             if 0 < v <= 0x100 and v % 8 == 0:
                 sizes.append(v)
     require(bool(sizes), f"glue at {hx(body)} has no size immediate")
     called = None
-    for i in range(len(raw) - 5):
+    for i in range(len(raw) - 4):
         if raw[i] == 0xE8:
             disp = struct.unpack_from("<i", raw, i + 1)[0]
             called = body + i + 5 + disp
