@@ -360,6 +360,12 @@ def decode(read, va):
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
         return finish("ret")
+    if 0xE0 <= byte <= 0xE3:
+        # LOOPNE/LOOPE/LOOP/JRCXZ (Intel SDM Vol. 2): rel8 branch
+        # on RCX (decremented except JRCXZ) and, for LOOPE/LOOPNE,
+        # ZF. Not decoded, so refused despite RCX/ZF modelling.
+        rel = immediate(1)
+        return finish(("loopne", "loope", "loop", "jrcxz")[byte - 0xE0], target=va + pos + rel)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -997,6 +1003,16 @@ class Machine:
                 self.cf = bool(byte >> (signed & 7) & 1)
             else:
                 self.cf = bool(self.get(row.a, width) >> (self.regs[row.b[1]] & (8 * width - 1)) & 1)
+        elif op in ("loopne", "loope", "loop", "jrcxz"):
+            if op != "jrcxz":
+                self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+            if op == "jrcxz":
+                taken = self.regs[RCX] == 0
+            elif op == "loop":
+                taken = self.regs[RCX] != 0
+            else:
+                taken = self.regs[RCX] != 0 and (op == "loope") == bool(self.zf)
+            return row.target if taken else row.next
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
