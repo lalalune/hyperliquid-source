@@ -456,6 +456,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xF5 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pmaddwd", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1426,6 +1429,17 @@ class Machine:
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
                                      for shift in (0, 32, 64, 96))
+        elif op == "pmaddwd":
+            # PMADDWD: each destination dword is the sum of the two
+            # signed-word products in the corresponding word pair.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def word(value, index):
+                lane = (value >> (16 * index)) & MASK[2]
+                return lane - (1 << 16) if lane & SIGN[2] else lane
+            self.xmm[row.a[1]] = sum(
+                ((word(left, 2 * i) * word(right, 2 * i)
+                  + word(left, 2 * i + 1) * word(right, 2 * i + 1))
+                 & MASK[4]) << (32 * i) for i in range(4))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
