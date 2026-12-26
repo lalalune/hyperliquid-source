@@ -128,6 +128,10 @@ def decode(image, va):
     raw = image.read(va, 16)
     i = 0
     opsize16 = False
+    lock = False
+    if raw[i] == 0xf0:
+        lock = True
+        i += 1
     if raw[i] == 0x66:
         opsize16 = True
         i += 1
@@ -273,6 +277,14 @@ def decode(image, va):
             # touch the wrong register's low byte.
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
+    elif two and op == 0x0fc7:
+        # CMPXCHG8B (0F C7 /1 m64), CMPXCHG16B with REX.W; the
+        # 66h form is refused rather than guessed at, matching
+        # the gas-auction sibling.  Memory operand only.
+        reg, rm, sub = modrm()
+        if sub != 1 or rm[0] != 'mem' or opsize16:
+            raise Reject('unsupported cmpxchg8b form at 0x%x' % va)
+        kw.update(op='cmpxchg8b', rm=rm, size=16 if w else 8)
     elif two and 0x0fc8 <= op <= 0x0fcf:
         # BSWAP r32/r64 (0F C8+rd): the 66h r16 form's result is
         # undefined (Intel SDM), so refuse it; REX.W overrides 66h
@@ -352,6 +364,8 @@ def decode(image, va):
         kw.update(op='ret')
     else:
         raise Reject('unsupported opcode 0x%x at 0x%x' % (op, va))
+    if lock and kw.get('op') != 'cmpxchg8b':
+        raise Reject('lock prefix on non-lockable form at 0x%x' % va)
     kw['length'] = i
     kw['raw'] = bytes(raw[:i])
     if kw.get('rm') and kw['rm'][0] == 'mem' and kw['rm'][5]:
@@ -495,6 +509,26 @@ class Machine:
                 self.put(ins.rm, r, 1)
             elif op == 'setne':
                 self.put(ins.rm, 0 if self.zf else 1, 1)
+            elif op == 'cmpxchg8b':
+                # Compare EDX:EAX (8B) or RDX:RAX (16B) with the
+                # memory operand: on equality store ECX:EBX /
+                # RCX:RBX and set ZF, else load the memory value
+                # into EDX:EAX / RDX:RAX and clear ZF.  The 16B
+                # form faults #GP on a non-16-byte-aligned address.
+                addr = self.ea(ins.rm)
+                if size == 16 and addr % 16:
+                    raise Reject('unaligned cmpxchg16b at 0x%x' % pc)
+                half = 32 if size == 8 else 64
+                mask = (1 << half) - 1
+                current = self.load(addr, size)
+                wanted = (self.regs[2] & mask) << half | (self.regs[0] & mask)
+                self.zf = current == wanted
+                if self.zf:
+                    self.store(addr, (self.regs[1] & mask) << half
+                               | (self.regs[3] & mask), size)
+                else:
+                    self.regs[2] = current >> half
+                    self.regs[0] = current & mask
             elif op == 'bswap':
                 # Byte-reverse the operand; the 32-bit form
                 # zero-extends via put, flags are untouched.
