@@ -356,11 +356,11 @@ def decode(read, va):
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish("mov", rm, ("i", value & MASK[w]), w)
     if byte == 0xE8:
-        rel = immediate(4)
-        return finish("call", target=va + pos + rel)
+        rel = immediate(2 if opsize and not wide else 4)
+        return finish("call", target=(va + pos + rel) & 0xFFFF if opsize and not wide else va + pos + rel)
     if byte == 0xE9:
-        rel = immediate(4)
-        return finish("jmp", target=va + pos + rel)
+        rel = immediate(2 if opsize and not wide else 4)
+        return finish("jmp", target=(va + pos + rel) & 0xFFFF if opsize and not wide else va + pos + rel)
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
@@ -605,8 +605,8 @@ def decode(read, va):
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
         if 0x80 <= two <= 0x8F:
-            rel = immediate(4)
-            return finish("jcc", cc=two & 15, target=va + pos + rel)
+            rel = immediate(2 if opsize and not wide else 4)
+            return finish("jcc", cc=two & 15, target=(va + pos + rel) & 0xFFFF if opsize and not wide else va + pos + rel)
         if 0x90 <= two <= 0x9F:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
