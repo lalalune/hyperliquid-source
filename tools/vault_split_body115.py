@@ -1211,7 +1211,7 @@ def main(argv=None):
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
-        (out / name).write_text(text)
+        (out / name).write_text(text, encoding="utf-8", newline="\n")
     print(files["measure.json"], end="")
     ok = (measure["mismatches"] == 0 and not survivors and measure["negative_detected"] + measure["equivalent"] == measure["negative_controls"]
           and all(row[1] for row in result["controls"]))
