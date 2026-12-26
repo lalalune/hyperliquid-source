@@ -2128,7 +2128,7 @@ def generate(out, per_body=PER_BODY, head_cases=HEAD_CASES):
         "all_cases_sha256": digest.hexdigest(),
         "per_body": dict(sorted(by.items())),
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False) + "\n")
     return summary
 
 
