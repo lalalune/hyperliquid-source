@@ -247,6 +247,74 @@ def signed(val, bits):
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
+def _aes_round(op, dst, src, imm=0):
+    """One AES-NI round (AESENC/AESENCLAST/AESDEC/AESDECLAST/AESIMC/
+    AESKEYGENASSIST) on 128-bit little-endian byte strings: SubBytes /
+    InvSubBytes with ShiftRows / InvShiftRows, MixColumns /
+    InvMixColumns except on the *LAST forms, then XOR the round key.
+    AESIMC is InvMixColumns of the source alone; AESKEYGENASSIST
+    expands SubWord/RotWord of the source dwords 1 and 3 with the
+    Rcon immediate. Flags are untouched."""
+    def gmul(a, b):
+        r = 0
+        while b:
+            if b & 1:
+                r ^= a
+            a = ((a << 1) ^ 0x11B) & 0xFF if a & 0x80 else a << 1
+            b >>= 1
+        return r
+
+    def sbox(a):
+        inv = 0 if a == 0 else next(x for x in range(256) if gmul(a, x) == 1)
+        s = inv
+        for i in range(1, 5):
+            s ^= ((inv << i) | (inv >> (8 - i))) & 0xFF
+        return s ^ 0x63
+
+    box = [sbox(i) for i in range(256)]
+    ibox = [box.index(i) for i in range(256)]
+    d = list(dst.to_bytes(16, "little"))
+    s = list(src.to_bytes(16, "little"))
+
+    def mix(col, coef):
+        return [
+            gmul(coef[0], col[0]) ^ gmul(coef[1], col[1])
+            ^ gmul(coef[2], col[2]) ^ gmul(coef[3], col[3]),
+            gmul(coef[3], col[0]) ^ gmul(coef[0], col[1])
+            ^ gmul(coef[1], col[2]) ^ gmul(coef[2], col[3]),
+            gmul(coef[2], col[0]) ^ gmul(coef[3], col[1])
+            ^ gmul(coef[0], col[2]) ^ gmul(coef[1], col[3]),
+            gmul(coef[1], col[0]) ^ gmul(coef[2], col[1])
+            ^ gmul(coef[3], col[2]) ^ gmul(coef[0], col[3])]
+
+    if op == "aesimc":
+        out = []
+        for c in range(4):
+            out += mix(s[4 * c:4 * c + 4], [14, 11, 13, 9])
+        return int.from_bytes(bytes(out), "little")
+    if op == "aeskeygenassist":
+        out = []
+        for w in (s[4:8], s[12:16]):
+            sub = [box[b] for b in w]
+            rot = sub[1:] + sub[:1]
+            rot[0] ^= imm
+            out += sub + rot
+        return int.from_bytes(bytes(out), "little")
+    enc = op in ("aesenc", "aesenclast")
+    table = box if enc else ibox
+    st = [0] * 16
+    for c in range(4):
+        for r in range(4):
+            st[4 * c + r] = table[d[4 * ((c + r) % 4 if enc else (c - r) % 4) + r]]
+    if op in ("aesenc", "aesdec"):
+        coef = [2, 3, 1, 1] if enc else [14, 11, 13, 9]
+        out = []
+        for c in range(4):
+            out += mix(st[4 * c:4 * c + 4], coef)
+        st = out
+    return int.from_bytes(bytes(x ^ y for x, y in zip(st, s)), "little")
+
+
 def decode_one(code, i, va):
     """Decode the instruction at code[i]; raise EvidenceError on any unlisted encoding."""
     start = i
@@ -317,6 +385,18 @@ def decode_one(code, i, va):
     if b == 0x0f:
         b2 = code[i]
         i += 1
+        if b2 in (0x38, 0x3a) and mand == 0x66:
+            # AES-NI: 66 0f 38 db/dc/dd/de/df and 66 0f 3a df imm8.
+            names = {0xdb: 'aesimc', 0xdc: 'aesenc', 0xdd: 'aesenclast',
+                     0xde: 'aesdec', 0xdf: 'aesdeclast'}
+            b3 = code[i]
+            if (b2 == 0x38 and b3 in names) or (b2 == 0x3a and b3 == 0xdf):
+                i += 1
+                reg, rm = modrm(128, True)
+                ops = (('x', reg | rr << 3), rm)
+                if b2 == 0x3a:
+                    return done('aeskeygenassist', ops + (('i', imm(1)[1] & 0xff),), 128)
+                return done(names[b3], ops, 128)
         sse = {(0x10, None): 'movups', (0x10, 0x66): 'movupd',
                (0x28, None): 'movaps', (0x28, 0x66): 'movapd'}
         if b2 in (0x10, 0x11, 0x28, 0x29):
@@ -716,6 +796,13 @@ class Machine:
             self.xmm[ops[0][1]] = [self.rd(ops[1]), 0]
         elif op == 'movq':
             self.wr(ops[0], self.xmm[ops[1][1]][0])
+        elif op in ('aesimc', 'aesenc', 'aesenclast', 'aesdec',
+                    'aesdeclast', 'aeskeygenassist'):
+            d = self.xmm[ops[0][1]]
+            s = self.xrd128(ops[1])
+            r = _aes_round(op, d[0] | d[1] << 64, s[0] | s[1] << 64,
+                           ops[2][1] if len(ops) > 2 else 0)
+            self.xmm[ops[0][1]] = [r & (1 << 64) - 1, r >> 64]
         elif op in ('punpckldq', 'unpcklps'):
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
