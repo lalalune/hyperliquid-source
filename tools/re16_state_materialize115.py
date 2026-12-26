@@ -14,6 +14,52 @@ range it consumes).  Every case is compared with the pure-Python reconstruction 
 symbolic call trace; negative controls show that wrong reconstructions and corrupted code bytes are caught.
 Role names (state value, hash block, materializer, composer) are inferences, not proven by any string.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -1453,12 +1499,12 @@ def controls(image, cases, pad_drops):
     rows = []
     for name in MODEL_MUTANTS:
         _, bad, _ = evaluate(image, pad_drops, mut=frozenset([name]), stop_on_first=True, cases=cases)
-        rows.append(("model", name, int(bad > 0)))
+        rows.append(("model", name, strict_int(bad > 0)))
     for va, byte, what in BYTE_MUTANTS:
         if image.code(va, 1)[0] == byte:
             fail(f"byte mutant at {va:#x} does not change the byte")
         _, bad, _ = evaluate(image, pad_drops, override={va: byte}, stop_on_first=True, cases=cases)
-        rows.append(("code", f"{va:#x}={byte:#04x} {what}", int(bad > 0)))
+        rows.append(("code", f"{va:#x}={byte:#04x} {what}", strict_int(bad > 0)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -1505,7 +1551,7 @@ def generate(out):
     for va, f in decoded:
         if f is None:
             continue
-        run = int(va in m.seen)
+        run = strict_int(va in m.seen)
         if va < pad:
             hit += run
             total += 1
