@@ -105,6 +105,34 @@ class Machine(cpu.Machine):
                 words = struct.unpack("<4I", src)
                 self.xmm[reg] = struct.pack("<4I", *[words[(imm >> (2 * i)) & 3] for i in range(4)])
             return
+        if len(key) == 2 and key[1] == 0xfa and insn.wide16 and not insn.rep:
+            # psubd xmm, xmm/m128 (66 0f fa): each dword lane subtracts
+            # the source lane from the destination lane modulo 2**32,
+            # with no saturation and no flags touched.  Plain 0f fa is
+            # the 64-bit MMX form and F2/F3 is #UD, so both fall through
+            # to the shared refusal.  The m128 form faults on a
+            # misaligned operand, like the other legacy-SSE forms in
+            # this evaluator.
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    raise cpu.ToolError(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if src is None or self.xmm[reg] is None:
+                # An unknown operand makes the destination unknown, as
+                # the shared evaluator's movups handling does.
+                self.xmm[reg] = None
+                return
+            dest = struct.unpack("<4I", self.xmm[reg])
+            other = struct.unpack("<4I", src)
+            self.xmm[reg] = struct.pack(
+                "<4I", *[(a - b) & 0xFFFFFFFF for a, b in zip(dest, other)])
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
     def call(self, target, where):
