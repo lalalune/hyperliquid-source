@@ -1,0 +1,17 @@
+RE-001 #3925 Linux x86-64 offline reader builds
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10
+pyelftools 0.33
+python3 -B research/work-items/RE-001-i3925-vaults-enum-readers/verify.py --build work/reader-1
+0x1df1b70 320 -> 378 / 378
+0x22a79f0 226 -> 242 / 242
+0x4515ea0 226 -> 242 / 242
+0x4d43240 226 -> 242 / 242
+Rejected mutations: 31
+python3 -B research/work-items/RE-001-i3925-vaults-enum-readers/verify.py --build work/reader-2
+0x1df1b70 320 -> 378 / 378
+0x22a79f0 226 -> 242 / 242
+0x4515ea0 226 -> 242 / 242
+0x4d43240 226 -> 242 / 242
+Rejected mutations: 31

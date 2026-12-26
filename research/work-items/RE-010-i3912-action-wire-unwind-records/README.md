@@ -7,6 +7,8 @@ Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 ([RE-010-i3912-action-wire-closing-table](../RE-010-i3912-action-wire-closing-table)). Which of them have one when their packets are built
 again, and is it the record of #115?
 
+**[Follow-up](FOLLOWUP.md)** · All 16 missing records in the original snapshot now have exact compiled matches. The counts below describe the original measurement.
+
 ## Method
 
 1. [records.py](records.py) `--write` reads the action-wire list (rows of the registry with that component and no library tag), all
