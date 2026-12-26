@@ -145334,26 +145334,18 @@
       "start": 48243040,
       "end": 48243099,
       "label": "Rust 1.95.0 ABCI live root drop (0x2e02160)",
-      "source_kind": "published-artifact",
+      "source_kind": "Rust 1.95.0 Option<Payload> cleanup with both allocator references placed from the prior call",
       "target_body_sha256": "68efda5633db19932e40e72f7b9a41f1c92c790681b03cad33f9f8d65a40a6d7",
       "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for live_root_drop",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-009-i3923-catchup-selector-115/records.json",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 93304,
+        "offset": 0,
         "length": 59,
-        "body_sha256": "2d6fef098aeed336a36de8ad6f1e7f6169d8a8c0cc8347feeb54712b8de03c6a"
+        "path": "research/work-items/RE-009-i3923-catchup-selector-115/drop.bin",
+        "body_sha256": "68efda5633db19932e40e72f7b9a41f1c92c790681b03cad33f9f8d65a40a6d7"
       },
       "dependency": "rust-core",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          130,
-          "relocations"
-        ]
-      },
       "prior_candidate": {
         "id": "node115-abci-live-root-drop-2e02160",
         "component": "abci",
@@ -145364,22 +145356,50 @@
         "source_kind": "published-artifact",
         "target_body_sha256": "68efda5633db19932e40e72f7b9a41f1c92c790681b03cad33f9f8d65a40a6d7",
         "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for live_root_drop",
-        "evidence": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-009-node115-abci-execution-edges/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 1096,
+          "offset": 93304,
           "length": 59,
-          "body_sha256": "814bea9a1b682568fa225324b1239b04a6e0bfa43d8f07bd8084b218d1f1a609"
+          "body_sha256": "2d6fef098aeed336a36de8ad6f1e7f6169d8a8c0cc8347feeb54712b8de03c6a"
         },
         "dependency": "rust-core",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            11,
+            130,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-abci-live-root-drop-2e02160",
+          "component": "abci",
+          "target": "node115",
+          "start": 48243040,
+          "end": 48243099,
+          "label": "Rust 1.95.0 ABCI live root drop (0x2e02160)",
+          "source_kind": "published-artifact",
+          "target_body_sha256": "68efda5633db19932e40e72f7b9a41f1c92c790681b03cad33f9f8d65a40a6d7",
+          "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 STT_FUNC for live_root_drop",
+          "evidence": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+          "source": {
+            "path": "research/work-items/RE-009-node115-abci-execution-edges/bodies.bin",
+            "encoding": "binary",
+            "offset": 1096,
+            "length": 59,
+            "body_sha256": "814bea9a1b682568fa225324b1239b04a6e0bfa43d8f07bd8084b218d1f1a609"
+          },
+          "dependency": "rust-core",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-abci-execution-edges/compiled.json",
+            "pointer": [
+              "records",
+              11,
+              "relocations"
+            ]
+          }
         }
       }
     },

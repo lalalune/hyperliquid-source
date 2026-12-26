@@ -1,0 +1,387 @@
+{
+  "bare": {
+    "calls": 162,
+    "cleanup": [
+      {
+        "call": 7909,
+        "resume": 7917,
+        "slot": "rdi, [rsp + 0x138]"
+      }
+    ],
+    "instructions": 1673,
+    "separate_map_inserts": [],
+    "sha256": "d1e34485e22db6d1c9d596f0cbc64f275cfee2bbe95cd1222c89c50d008921ae",
+    "size": 7982,
+    "steps": [
+      45,
+      46
+    ]
+  },
+  "call_sites": {
+    "separate": {
+      "calls": 170,
+      "differences": [],
+      "instructions": 1697,
+      "matching": 170,
+      "pairs_sha256": "79c16a9b34764b18f8478e0beb719b4a32edb0e8068db1c05ecb62217f71d83d",
+      "rows": 27,
+      "sha256": "a51c23b79c18420efb5898b7593a600bbef9542dd3d6e516db631a697017c587",
+      "size": 8121
+    },
+    "shared": {
+      "calls": 170,
+      "differences": [
+        [
+          "_rjem_sdallocx",
+          2,
+          [
+            3180,
+            [
+              13,
+              0
+            ]
+          ],
+          [
+            3036,
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        [
+          "_rjem_sdallocx",
+          5,
+          [
+            6628,
+            null
+          ],
+          [
+            6486,
+            [
+              12,
+              0
+            ]
+          ]
+        ]
+      ],
+      "instructions": 1693,
+      "matching": 168,
+      "pairs_sha256": "5a26d8c962023509ce43a306321548f1ea75bd177680b72095aad75c28428b0a",
+      "rows": 27,
+      "sha256": "9fa81aa503abfb5baca7725080c920b74d99eecd63d1a0b93dce75814c2bc334",
+      "size": 8146
+    }
+  },
+  "inline_drop": {
+    "calls": 172,
+    "inline_drops": [
+      "_ZN4core3ptr71drop_in_place$LT$end_root..l1_map..L1Map$LT$u64$C$end_root..Raw$GT$$GT$17h712af5d63d623132E",
+      "_ZN4core3ptr74drop_in_place$LT$end_root..l1_map..L1Map$LT$u64$C$end_root..Linked$GT$$GT$17hcec651121fce1de7E"
+    ],
+    "instructions": 1706,
+    "iterators": [
+      {
+        "count": 45,
+        "destination": "_ZN8end_root6engine4step17h322ced5dd4ceac96E",
+        "exit": 3255,
+        "first": 2244,
+        "last": 2992,
+        "near": 45,
+        "short": 0
+      },
+      {
+        "count": 46,
+        "destination": "_ZN8end_root6engine4step17h707c2c0594230825E",
+        "exit": 6726,
+        "first": 5662,
+        "last": 6427,
+        "near": 46,
+        "short": 0
+      }
+    ],
+    "replacements": [
+      {
+        "cleanup": [
+          7962,
+          7965,
+          7972,
+          7979,
+          7990
+        ],
+        "kind": "collect",
+        "map_offset": 1024,
+        "normal": [
+          667,
+          673,
+          675,
+          682,
+          689,
+          700
+        ],
+        "old_drop": 662,
+        "output": 0,
+        "pad": 7962,
+        "producer": 521,
+        "target_drop": "0x2d258b6",
+        "target_pad": "0x2d274d3",
+        "words": [
+          "0x209[0]",
+          "0x209[1]",
+          0,
+          "0x209[2]"
+        ]
+      },
+      {
+        "cleanup": [
+          7845,
+          7848,
+          7858,
+          7863,
+          7866,
+          7871,
+          7875,
+          7880
+        ],
+        "kind": "promote",
+        "map_offset": 1024,
+        "normal": [
+          1275,
+          1284,
+          1286,
+          1289,
+          1296,
+          1306,
+          1311,
+          1314,
+          1319,
+          1323,
+          1328
+        ],
+        "old_drop": 1270,
+        "output": 128,
+        "pad": 7845,
+        "producer": 870,
+        "target_drop": "0x2d25b06",
+        "target_pad": "0x2d2745f",
+        "words": [
+          9223372036854775808,
+          "0x366[0]",
+          "0x366[1]",
+          "0x366[2]"
+        ]
+      },
+      {
+        "cleanup": [
+          7627,
+          7630,
+          7638,
+          7646,
+          7651,
+          7655
+        ],
+        "kind": "split",
+        "map_offset": 1024,
+        "normal": [
+          3227,
+          3235,
+          3243,
+          3248,
+          3252
+        ],
+        "old_drop": 3222,
+        "output": 128,
+        "pad": 7627,
+        "placed_sha256": "7550d449cf5fa910b3407da5ed827c47b534544f1e30e18298f6b3d2ccc9a9ae",
+        "producer": 3032,
+        "target_drop": "0x2d26200",
+        "target_pad": "0x2d273b2",
+        "tree_symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h04f64e89728e06abE",
+        "words": [
+          "0xbd8[0]",
+          "0xbd8[1]",
+          "0xbd8[2]",
+          "0xbd8[3]"
+        ]
+      },
+      {
+        "cleanup": [
+          7905,
+          7908,
+          7915,
+          7922,
+          7933
+        ],
+        "kind": "collect",
+        "map_offset": 992,
+        "normal": [
+          4251,
+          4257,
+          4259,
+          4262,
+          4269,
+          4276,
+          4287
+        ],
+        "old_drop": 4246,
+        "output": 0,
+        "pad": 7905,
+        "producer": 4103,
+        "target_drop": "0x2d26686",
+        "target_pad": "0x2d2749a",
+        "words": [
+          "0x1007[0]",
+          "0x1007[1]",
+          0,
+          "0x1007[2]"
+        ]
+      },
+      {
+        "cleanup": [
+          7744,
+          7747,
+          7757,
+          7762,
+          7765,
+          7770,
+          7774,
+          7779
+        ],
+        "kind": "promote",
+        "map_offset": 992,
+        "normal": [
+          4795,
+          4804,
+          4806,
+          4809,
+          4814,
+          4824,
+          4827,
+          4832,
+          4836,
+          4841
+        ],
+        "old_drop": 4790,
+        "output": 128,
+        "pad": 7744,
+        "producer": 4434,
+        "target_drop": "0x2d268a6",
+        "target_pad": "0x2d273fa",
+        "words": [
+          9223372036854775808,
+          "0x1152[0]",
+          "0x1152[1]",
+          "0x1152[2]"
+        ]
+      },
+      {
+        "cleanup": [
+          7577,
+          7580,
+          7588,
+          7596,
+          7601
+        ],
+        "kind": "split",
+        "map_offset": 992,
+        "normal": [
+          6701,
+          6709,
+          6717,
+          6722
+        ],
+        "old_drop": 6696,
+        "output": 128,
+        "pad": 7577,
+        "placed_sha256": "7550d449cf5fa910b3407da5ed827c47b534544f1e30e18298f6b3d2ccc9a9ae",
+        "producer": 6468,
+        "target_drop": "0x2d26f46",
+        "target_pad": "0x2d27387",
+        "tree_symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h673fde82ce4138a6E",
+        "words": [
+          "0x1944[0]",
+          "0x1944[1]",
+          "0x1944[2]",
+          "0x1944[3]"
+        ]
+      }
+    ],
+    "separate_map_inserts": [],
+    "sha256": "f7c8b6eeca5e6e964395aa9ee4be2a6db565c7499680486e4f3ab83ca59bd574",
+    "size": 8202,
+    "steps": [
+      45,
+      46
+    ],
+    "thread": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5alloc6SystemE9drop_slowBM_"
+  },
+  "natural_short": {
+    "calls": 168,
+    "instructions": 1691,
+    "separate_map_inserts": [],
+    "sha256": "45bb7cfb05f8f1530d087c515573d4c6400f54f6a5fa992b61cf9e0de1c7e42f",
+    "size": 8066,
+    "steps": [
+      44,
+      45
+    ]
+  },
+  "outlined": {
+    "calls": 150,
+    "instructions": 1151,
+    "separate_map_inserts": [
+      315,
+      2413
+    ],
+    "sha256": "4bf0acfb2000b9acead05c9c54e09291a05cff3457844e5ba95f74c6be9d9fa3",
+    "size": 5168,
+    "steps": [
+      45,
+      46
+    ]
+  },
+  "short": {
+    "calls": 168,
+    "instructions": 1675,
+    "separate_map_inserts": [],
+    "sha256": "8650ac2473582c48b177c844884429c77e3a6cd1bac174d0f1c60e4a1362bfe5",
+    "size": 8003,
+    "steps": [
+      44,
+      45
+    ]
+  },
+  "swapped": {
+    "calls": 170,
+    "instructions": 1683,
+    "separate_map_inserts": [],
+    "sha256": "42fb80270023052cb03e25a8714f52541b78a24be430fadcf85e57a8500dba8a",
+    "size": 8041,
+    "steps": [
+      46,
+      45
+    ]
+  },
+  "thread": {
+    "direct": {
+      "call_offset": 7350,
+      "called": "_ZN3std6thread9lifecycle15spawn_unchecked17h4e984b61ce890328E",
+      "called_relocations": 42,
+      "called_sha256": "ce5fd46396b7d59bf4b67b6b234f7d66f8556fcbbe293b9a4cc3f38206be431a",
+      "called_size": 1797,
+      "reference_symbol": "_ZN3std6thread9lifecycle15spawn_unchecked17h7a0cf71bd65ca746E",
+      "selector_sha256": "462ad2a2c11fb086010e92a128df100548c567802d98d99d620d921e5a8d27d9",
+      "selector_size": 8195
+    },
+    "launcher": {
+      "call_offset": 7281,
+      "called": "_ZN3std6thread9lifecycle15spawn_unchecked17h7a0cf71bd65ca746E",
+      "called_relocations": 43,
+      "called_sha256": "c68bd0f9a5243db20c0b6a68a634d2921b2dea13d74ad0ab13d1fae73d67903a",
+      "called_size": 1894,
+      "reference_symbol": "_ZN3std6thread9lifecycle15spawn_unchecked17h7a0cf71bd65ca746E",
+      "selector_sha256": "a1ce9fd53a850c5cd86de8e1dbe00a6da472f37bd9834d18e06c1f2e24dc1497",
+      "selector_size": 8085
+    }
+  }
+}
