@@ -18,6 +18,52 @@ is never executed; allocator, memcpy, panics and the provider methods are stubbe
 recorded) and compares every case with one pure-Python reconstruction.  Negative controls show that wrong
 reconstructions and corrupted code bytes are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -717,7 +763,7 @@ def static_evidence(image):
                 "alloc-error": ALLOC_ERR, "dealloc": DEALLOC, "vec-grow": VEC_GROW, "vtable-even": V_EVEN,
                 "vtable-odd": V_ODD, "panic-mul": PANIC_MUL, "panic-add": PANIC_ADD, "panic-slice": PANIC_SLICE}
     for k, v in expected.items():
-        if image.relative.get(int(slots[k]["slot"], 16)) != v:
+        if image.relative.get(strict_int(slots[k]["slot"], 16)) != v:
             fail(f"relocation word {k} is not {v:#x}")
     static_bytes = image.read(STATIC_VA, 0x18)
     consts = {"binary_sha256": SHA256, "slots": slots, "static_initial_bytes": static_bytes.hex(),
@@ -831,7 +877,7 @@ def controls(image, cases, decoded):
     rows, equivalents = [], []
     for name in MODEL_MUTANTS:
         _, bad, _ = evaluate(image, cases, mut=frozenset([name]), stop_on_first=True)
-        rows.append(("model", name, int(bad > 0)))
+        rows.append(("model", name, strict_int(bad > 0)))
     for va, byte, what in byte_candidates(decoded):
         if image.code(va, 1)[0] == byte:
             fail(f"byte mutant at {va:#x} does not change the byte")
@@ -919,7 +965,7 @@ def result_text(got):
     res = f"out={hashlib.sha256(got['out']).hexdigest()[:12]}"
     if got["panic"]:
         return res
-    return res + f",rax={'out' if got['ret_ok'] else 'bad'},regs={int(got['regs_ok'])},stack={int(got['rest_ok'])}"
+    return res + f",rax={'out' if got['ret_ok'] else 'bad'},regs={strict_int(got['regs_ok'])},stack={strict_int(got['rest_ok'])}"
 
 
 def event_text(got):
@@ -956,7 +1002,7 @@ def generate(out):
         for va, f in insns:
             run = va in m.seen
             hit += run
-            lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{int(run)}")
+            lines.append(f"{start:#x}\t{va:#x}\t{f['len']}\t{f['bytes'].hex()}\t{f['op']:#x}\t{strict_int(run)}")
         covered[f"{start:#x}"] = [hit, len(insns)]
     (out / "decoded-instructions.tsv").write_text("\n".join(lines) + "\n")
     lines = ["function\tstart\tend\tlength\trole"]
