@@ -222,13 +222,13 @@ def main():
                 raise AssertionError(f'mutation accepted at {va:#x}')
     if args.write:
         PACKET.mkdir(parents=True, exist_ok=True)
-        (PACKET / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+        (PACKET / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
         rows = ['va\tbytes\tmnemonic\toperands']
         for name, row in verify_windows(data).items():
             rows.extend(f'0x{i.address:x}\t{i.bytes.hex()}\t{i.mnemonic}\t{i.op_str or "<none>"}'
                         for i in row)
-        (PACKET / 'instructions.tsv').write_text('\n'.join(rows) + '\n')
-    elif (PACKET / 'records.json').read_text() != json.dumps(result, indent=2, sort_keys=True) + '\n':
+        (PACKET / 'instructions.tsv').write_text('\n'.join(rows) + '\n', encoding="utf-8", newline="\n")
+    elif (PACKET / 'records.json').read_text(encoding="utf-8") != json.dumps(result, indent=2, sort_keys=True) + '\n':
         raise ValueError('retained records differ from authenticated target')
     print(json.dumps({'target_sha256': SHA, 'windows': len(FDE_SPECS),
                       'anchors': len(ANCHORS), 'mutations_rejected': rejected}))
