@@ -1410,7 +1410,29 @@ class Machine:
         elif op == "cvtsi2ss":
             value = self.get(row.b, row.width)
             signed = value - (1 << (8 * row.width)) if value & SIGN[row.width] else value
-            bits = struct.unpack("<I", struct.pack("<f", float(signed)))[0]
+            # Round the integer straight to binary32 in one step:
+            # float(signed) first would round to binary64, and the
+            # second rounding to binary32 can land one ulp low for
+            # large REX.W sources (double rounding).
+            if signed == 0:
+                bits = 0
+            else:
+                mag = abs(signed)
+                shift = mag.bit_length() - 24
+                if shift > 0:
+                    kept = mag >> shift
+                    rest = mag - (kept << shift)
+                    half = 1 << (shift - 1)
+                    if rest > half or (rest == half and kept & 1):
+                        kept += 1
+                        if kept >> 24:
+                            kept >>= 1
+                            shift += 1
+                else:
+                    kept = mag << -shift
+                bits = (((1 << 31) if signed < 0 else 0)
+                        | ((shift + 23 + 127) << 23)
+                        | (kept & 0x7FFFFF))
             # Only the low doubleword is written; bits 127:32 stay.
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
         elif op in ("cvttss2si", "cvtss2si", "cvtsd2si"):

@@ -91,6 +91,18 @@ class ScalarConvertTests(unittest.TestCase):
             emu, _ = run(mod, bytes.fromhex("f3480f2ac1"),
                          rcx=(1 << 40) + 1)
             self.assertEqual(emu.xmm[0], f32(float(1 << 40)))
+            # REX.W double-rounding case: 2**62 + 2**38 + 1 sits
+            # just above the binary32 midpoint, so direct rounding
+            # gives 2**62 + 2**39 (bits (62+127)<<23 | 1); routing
+            # through binary64 would land on the midpoint and tie
+            # to even one ulp low. Negative counterpart mirrors it.
+            emu, _ = run(mod, bytes.fromhex("f3480f2ac1"),
+                         rcx=4611686293305294849)
+            self.assertEqual(emu.xmm[0], ((62 + 127) << 23) | 1)
+            emu, _ = run(mod, bytes.fromhex("f3480f2ac1"),
+                         rcx=(-4611686293305294849) & (1 << 64) - 1)
+            self.assertEqual(emu.xmm[0],
+                             (1 << 31) | ((62 + 127) << 23) | 1)
             # Memory source: f3 0f 2a 01 = cvtsi2ss (%rcx), %xmm0
             emu, _ = run(mod, bytes.fromhex("f30f2a01"), rcx=0x2000,
                          mem={0x2000: 7})
