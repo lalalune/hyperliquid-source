@@ -182,7 +182,8 @@ class Image:
         self.slots = {}
         if '.rela.dyn' in self.secs:
             s = self.secs['.rela.dyn']
-            require(s['size'] % 24 == 0, '.rela.dyn size is not a multiple of 24')
+            require(s['size'] % 24 == 0 and s['offset'] + s['size'] <= len(data),
+                    '.rela.dyn is truncated')
             for at, info, add in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
                 kind = info & 0xffffffff
                 if kind == R_RELATIVE:
@@ -208,7 +209,9 @@ class Image:
         # not borrow bytes from whatever section follows in the file.
         require(strings in self.secs, f'{table} without {strings}')
         s, t = self.secs[table], self.secs[strings]
-        require(s['size'] % 24 == 0, f'{table} size is not a multiple of 24')
+        require(s['size'] % 24 == 0 and s['offset'] + s['size'] <= len(self.data)
+                and t['offset'] + t['size'] <= len(self.data),
+                f'{table} is truncated')
         names = self.data[t['offset']:t['offset'] + t['size']]
         for pos in range(s['offset'], s['offset'] + s['size'], 24):
             name, info, _, _, value, _ = struct.unpack_from('<IBBHQQ', self.data, pos)
@@ -230,12 +233,20 @@ class Image:
     def body(self, start, size):
         _require_fields(self, "data", "secs")
         at = self._offset('.text', start)
+        require(size >= 0 and at + size <= len(self.data)
+                and start + size <= self.secs['.text']['address'] + self.secs['.text']['size'],
+                'truncated .text section')
         return self.data[at:at + size]
 
     def _record_bytes(self, va):
         _require_fields(self, "data", "secs")
         at = self._offset('.eh_frame', va)
-        return self.data[at:at + 4 + struct.unpack_from('<I', self.data, at)[0]]
+        require(at + 4 <= len(self.data), 'truncated .eh_frame section')
+        end = at + 4 + struct.unpack_from('<I', self.data, at)[0]
+        require(end <= len(self.data)
+                and end <= self.secs['.eh_frame']['offset'] + self.secs['.eh_frame']['size'],
+                'truncated .eh_frame section')
+        return self.data[at:end]
 
     def frame(self, start):
         _require_fields(self, "_frames")
