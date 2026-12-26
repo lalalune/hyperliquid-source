@@ -289,6 +289,14 @@ def decode(image, va):
     elif two and op == 0x0fd4 and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='paddq', reg=reg, rm=rm, size=16)
+    elif two and op == 0x0f70 and opsize16:
+        # PSHUFD xmm, xmm/m128, imm8 (66 0F 70): the SSE2 dword
+        # shuffle sibling of the 66-prefixed packed ops above.
+        # The 66h prefix is mandatory -- bare 0F 70 is the MMX
+        # PSHUFW and F2/F3 0F 70 are PSHUFLW/PSHUFHW, none of
+        # which this subset decodes, so they stay refused.
+        reg, rm, _ = modrm()
+        kw.update(op='pshufd', reg=reg, rm=rm, imm=imm(1), size=16)
     elif two and op == 0x0f57 and not opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg' or rm[1] != reg:
@@ -513,6 +521,22 @@ class Machine:
                 self.xmm[ins.reg] = (
                     ((a & MASK) + (b & MASK)) & MASK
                     | ((((a >> 64) + (b >> 64)) & MASK) << 64))
+            elif op == 'pshufd':
+                # 66 0f 70 PSHUFD: result dword k is source dword
+                # imm8[2k+1:2k]; EFLAGS untouched.  A legacy-SSE
+                # m128 source must be 16-byte aligned or #GP.
+                if ins.rm[0] == 'mem':
+                    addr = self.ea(ins.rm)
+                    if addr % 16:
+                        raise Reject('misaligned pshufd at 0x%x' % pc)
+                    src = self.load(addr, 16)
+                else:
+                    src = self.xmm[ins.rm[1]]
+                out = 0
+                for k in range(4):
+                    lane = (ins.imm >> (2 * k)) & 3
+                    out |= ((src >> (32 * lane)) & 0xffffffff) << (32 * k)
+                self.xmm[ins.reg] = out
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
             elif op == 'movups_load':
