@@ -379,6 +379,40 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x80 and window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and (window[pos + 1] >> 3) & 15 == 15 and window[pos + 2] == 0x00:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpermq", ("x", reg), rm, 32, target=imm8)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and window[pos + 1] & 0x80 and window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and (window[pos + 1] >> 3) & 15 == 15 and window[pos + 2] == 0x01:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vpermpd", ("x", reg), rm, 32, target=imm8)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x36:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpermd", ("x", reg), rm, 32, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x80 and window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x16:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpermps", ("x", reg), rm, 32, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1463,6 +1497,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpermq", "vpermpd", "vpermd", "vpermps"):
+            # AVX2 256-bit permutes (Intel SDM, encodings
+            # verified with as/objdump): vpermq/vpermpd are
+            # VEX.256.66.0F3A 00/01 imm8 (W=1), selecting
+            # each 64-bit lane by its imm8 field; vpermd/
+            # vpermps are VEX.256.66.0F38 36/16, selecting
+            # each 32-bit source lane by the low 3 bits of
+            # the matching index lane in vvvv. The 256-bit
+            # value is held in the xmm slot as an integer;
+            # a memory source is read as 32 bytes.
+            if row.b[0] == "x":
+                source = self.xmm[row.b[1]]
+            else:
+                source = int.from_bytes(
+                    self.memory.bytes_at(self.address(row.b), 32),
+                    "little")
+            if op in ("vpermq", "vpermpd"):
+                lanes = [(source >> (64 * i)) & ((1 << 64) - 1)
+                         for i in range(4)]
+                value = sum(lanes[(row.target >> (2 * i)) & 3]
+                            << (64 * i) for i in range(4))
+            else:
+                index = self.xmm[row.cc]
+                lanes = [(source >> (32 * i)) & 0xFFFFFFFF
+                         for i in range(8)]
+                value = sum(
+                    lanes[((index >> (32 * i)) & 0xFFFFFFFF) & 7]
+                    << (32 * i) for i in range(8))
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
