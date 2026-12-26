@@ -379,6 +379,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not rep and not repne and window[pos] == 0xC2:
+        pos += 1
+        reg, rm = modrm(True)
+        return finish("cmppd" if opsize else "cmpps", ("x", reg), rm, 16,
+                      target=immediate(1) & 7)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1064,6 +1069,21 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("cmpps", "cmppd"):
+            import struct as _st, math as _math
+
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            _fmt, _n, _bits = ("<2d", 2, 64) if op == "cmppd" else ("<4f", 4, 32)
+            _a = _st.unpack(_fmt, self.xmm[row.a[1]].to_bytes(16, "little"))
+            _b = _st.unpack(_fmt, source.to_bytes(16, "little"))
+            _out = 0
+            for _i, (_x, _y) in enumerate(zip(_a, _b)):
+                _un = _math.isnan(_x) or _math.isnan(_y)
+                _r = (_x == _y, _x < _y, _x <= _y, _un, _x != _y,
+                      not _x < _y, not _x <= _y, not _un)[row.target]
+                if _r:
+                    _out |= ((1 << _bits) - 1) << (_bits * _i)
+            self.xmm[row.a[1]] = _out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
