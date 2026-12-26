@@ -104,7 +104,7 @@ class ClearinghouseMarginUserStateNode115Tests(unittest.TestCase):
     def test_manifest_and_negative_controls(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        self.assertEqual(len(lines), 2)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines if line.strip()}, {'README.md', 'evidence.json'})
         for line in lines:
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
