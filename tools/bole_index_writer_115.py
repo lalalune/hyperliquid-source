@@ -356,6 +356,90 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 0 and window[pos + 1] == 0x12 and window[pos + 2] >> 6 == 3:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vmovhlps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0x12 and window[pos + 3] >> 6 == 3:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vmovhlps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 0 and window[pos + 1] == 0x16 and window[pos + 2] >> 6 == 3:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vmovlhps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0x16 and window[pos + 3] >> 6 == 3:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vmovlhps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 0 and window[pos + 1] == 0x14:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vunpcklps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0x14:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vunpcklps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 0 and window[pos + 1] == 0x15:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vunpckhps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0x15:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vunpckhps", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0x14:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vunpcklpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x14:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vunpcklpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0x15:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vunpckhpd", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x15:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vunpckhpd", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -1443,6 +1527,34 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vmovhlps", "vmovlhps", "vunpcklps", "vunpckhps", "vunpcklpd", "vunpckhpd"):
+            # Packed shuffle/unpack, 128-bit (VEX.128.0F 12
+            # vmovhlps, 16 vmovlhps, 14/15 vunpcklps/vunpckhps,
+            # 66.0F 14/15 vunpcklpd/vunpckhpd): vmovhlps takes
+            # the low qword from the high qword of the second
+            # source and the high qword from the first source
+            # (vvvv); vmovlhps takes the low qword from the
+            # first source and the high qword from the low
+            # qword of the second source; the unpck forms
+            # interleave the low (l) or high (h) dword/qword
+            # lanes of the two sources (Intel SDM).
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            if op == "vmovhlps":
+                value = (first >> 64 << 64) | (second >> 64)
+            elif op == "vmovlhps":
+                value = (first & MASK[8]) | (second & MASK[8]) << 64
+            elif op in ("vunpcklpd", "vunpckhpd"):
+                shift = 0 if op == "vunpcklpd" else 64
+                value = ((first >> shift) & MASK[8]) |                     ((second >> shift) & MASK[8]) << 64
+            else:
+                base = 0 if op == "vunpcklps" else 64
+                value = 0
+                for lane in range(2):
+                    at = base + 32 * lane
+                    value |= ((first >> at) & MASK[4]) << (64 * lane)
+                    value |= ((second >> at) & MASK[4]) <<                         (64 * lane + 32)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
