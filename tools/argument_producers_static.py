@@ -3274,6 +3274,32 @@ PINNED_ROWS_PARTIAL = {
 EXPECTED = {'bodies': 34, 'rows': 37685, 'jc_sites': 6, 'adapter_sites': 10, 's1_sites': 3, 's2_sites': 3, 's3_sites': 4, 'sublookup_ca_staging_stores': 9, 'sublookup_jc1_staging_stores': 6, 'helper_s2_rbx_stores': 22, 'big1_staging_stores': 55, 'big2_staging_stores': 56, 'big3_record_stores': 11, 'big3_memcpys': 8}
 
 
+def _fde_range(line):
+    """(start, end) for a whole readelf FDE row, else None.
+
+    Searching the line for a pc= range with an unanchored regex also
+    accepts rows whose offset/length/id/cie fields are garbage and
+    non-FDE text carrying a pc= range, so a malformed frame line
+    could be retained/recorded as native evidence.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return None
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return None
+    if not parts[5].startswith("pc="):
+        return None
+    bounds = parts[5][3:].split("..")
+    if len(bounds) != 2:
+        return None
+    hexdigits = "0123456789abcdef"
+    fields = parts[:3] + [parts[4][4:]] + bounds
+    if not all(field and all(c in hexdigits for c in field)
+               for field in fields):
+        return None
+    return int(bounds[0], 16), int(bounds[1], 16)
+
+
 def _hx(value):
     return f'0x{value:x}'
 
@@ -4300,9 +4326,7 @@ def _frames(data):
     for line in out.splitlines():
         if ' FDE ' not in line:
             continue
-        match = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
-        if match and (int(match.group(1), 16),
-                      int(match.group(2), 16)) in retained:
+        if _fde_range(line) in retained:
             lines.append(line)
     if len(lines) != len(retained):
         raise AssertionError(
