@@ -21,6 +21,52 @@ This tool:
    free-iff-owned rule and that wrong reconstructions and corrupted images are
    rejected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -469,32 +515,32 @@ class Machine:
     def setf(self, w, res, a=None, b=None, kind='logic'):
         m = (1 << w) - 1
         r = res & m
-        self.flags['z'] = int(r == 0)
+        self.flags['z'] = strict_int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
-        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
+        self.flags['p'] = strict_int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
-            self.flags['c'] = int(a < b)
-            self.flags['o'] = int(sx(a, w) - sx(b, w) != sx(r, w))
+            self.flags['c'] = strict_int(a < b)
+            self.flags['o'] = strict_int(sx(a, w) - sx(b, w) != sx(r, w))
         elif kind == 'adc':  # incoming carry still in flags['c'] here
             carry = self.flags['c']
-            self.flags['c'] = int(a + b + carry > m)
-            self.flags['o'] = int(sx(a, w) + sx(b, w) + carry != sx(r, w))
+            self.flags['c'] = strict_int(a + b + carry > m)
+            self.flags['o'] = strict_int(sx(a, w) + sx(b, w) + carry != sx(r, w))
         elif kind == 'sbb':  # incoming borrow still in flags['c'] here
             borrow = self.flags['c']
-            self.flags['c'] = int(a < b + borrow)
-            self.flags['o'] = int(sx(a, w) - sx(b, w) - borrow != sx(r, w))
+            self.flags['c'] = strict_int(a < b + borrow)
+            self.flags['o'] = strict_int(sx(a, w) - sx(b, w) - borrow != sx(r, w))
         else:
-            self.flags['c'] = int(a + b > m)
-            self.flags['o'] = int(sx(a, w) + sx(b, w) != sx(r, w))
+            self.flags['c'] = strict_int(a + b > m)
+            self.flags['o'] = strict_int(sx(a, w) + sx(b, w) != sx(r, w))
         return r
 
     def cond(self, cc):
         f = self.flags
         base = cc >> 1
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
-             int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][base]
+             strict_int(f['s'] != f['o']), strict_int(f['z'] or f['s'] != f['o'])][base]
         if v is None:
             raise Fault('parity flag not modelled')
         return bool(v) ^ bool(cc & 1)
