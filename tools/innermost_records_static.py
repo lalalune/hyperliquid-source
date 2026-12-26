@@ -2324,7 +2324,7 @@ def _census(data, secs, ordered, decoded, targets):
         return None
 
     out = {name: {'e8': {}, 'e9': []} for name in targets.values()}
-    for i in range(len(tbody) - 5):
+    for i in range(len(tbody) - 4):
         opcode = tbody[i]
         if opcode not in (0xE8, 0xE9):
             continue
