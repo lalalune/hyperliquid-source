@@ -332,7 +332,7 @@ def decode(image, va):
     elif not two and op in JCC8:
         rel = sx(imm(1), 8)
         kw.update(op=JCC8[op])
-        kw['target'] = va + i + rel
+        kw['target'] = (va + i + rel) & 0xFFFF if opsize16 and not w else va + i + rel  # 66h rel8 truncates RIP to 16 bits
     elif two and op in JCC32:
         rel = sx(imm(4), 32)
         kw.update(op=JCC32[op])
