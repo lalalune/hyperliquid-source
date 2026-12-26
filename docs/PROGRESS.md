@@ -22,7 +22,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 995,638 | 952 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,124,808 | 1,031 |
 | [Fees and volume](COMPONENTS.md#fees) | 4/4 | 100% | 728,298 | 486 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 4/4 | 100% | 404,277 | 271 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 4/4 | 100% | 404,655 | 272 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 4/4 | 100% | 487,350 | 388 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,067,038 | 611 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,144,740 | 726 |
@@ -49,13 +49,13 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 7/23 | 30.43% |
 | Target .text bytes compared | 78,720,350/83,719,936 | 94.02820% |
-| Target .text bytes raw-equal | 77,309,594/83,719,936 | 92.34311% |
+| Target .text bytes raw-equal | 77,309,700/83,719,936 | 92.34324% |
 | Target .text bytes relocation-qualified | 78,672,167/83,719,936 | 93.97065% |
 | Non-.text file-backed bytes compared | 20,431,167/22,176,096 | 92.13149% |
 | Non-.text file-backed bytes raw-equal | 20,431,167/22,176,096 | 92.13149% |
 | Whole-ELF bytes compared | 99,151,517/105,896,032 | 93.63100% |
-| Whole-ELF bytes raw-equal | 97,740,761/105,896,032 | 92.29879% |
-| First-party .text bytes compared | 30,458,910/83,719,936 | 36.38191% |
+| Whole-ELF bytes raw-equal | 97,740,867/105,896,032 | 92.29889% |
+| First-party .text bytes compared | 30,459,288/83,719,936 | 36.38236% |
 | Indexed unwind starts with a comparison window at the same address | 134,276/135,313 | 99.23363% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,756,136/7,941,314 (97.67%) | 11,025/21,273 (51.83%) | 21,272/21,273 (100.00%) |
 | node115 | rust-std | 516,733/535,032 (96.58%) | 603/1,262 (47.78%) | 1,262/1,262 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,126,697/25,169,168 (95.86%) | 37,286/60,876 (61.25%) | 60,866/60,876 (99.98%) |
+| node115 | vendored-crates | 24,126,377/25,168,790 (95.86%) | 37,286/60,875 (61.25%) | 60,865/60,875 (99.98%) |
 
 ### Unmatched candidates with different extents
 
@@ -120,7 +120,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,720,350/83,719,936 bytes (94.02820%). Raw-equal positions: 77,309,594/83,719,936 (92.34311%). Whole ELF reproduced: no.
+Compared .text: 78,720,350/83,719,936 bytes (94.02820%). Raw-equal positions: 77,309,700/83,719,936 (92.34324%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,431,167/22,176,096 bytes (92.13149%). Raw-equal positions: 20,431,167/22,176,096 (92.13149%).
 
@@ -93039,7 +93039,7 @@ Of 135,313 node #115 unwind-index entries, 134,276 start at the address of a com
 | [NodeIp owned named MessagePack (0x5a2fe40)](../research/work-items/RE-010-i3912-action-wire-right-callees-relocations-final/comparison.json) | `0x5a2fe40..0x5a2ff3a` | fresh Rust object section before placement, complete compiler RELA fields | 250/250 (100.00%) |
 | [same compiled body as node115-paired-entry-slice-2307f50 (0x2307f50), but 3 of 10 callee/data referents differ: +0x2e 0x2776f90->0x5948190, +0x6a 0x2776f90->0x5948190, +0xe7 0x2826700->0x59cf3f0. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x5b1aa80..0x5b1ab79` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 237/249 (95.18%) |
 | [same compiled body as node115-foundation-margin-value-seed-3f4a540 (0x3f4a540), but 2 of 5 callee/data referents differ: +0x6b 0x3ef1a90->0x1d75420, +0x94 0x40ff620->0x1f14120. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x1dbbaf0..0x1dbbbe2` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 231/242 (95.45%) |
-| [same compiled body as node115-alt-action-deserialize-22a79f0 (0x22a79f0), but 1 of 4 callee/data referents differ: +0xbb 0x17b4db0->0x2f34960. Owner from the reviewed move in RE-001-node115-function-owners. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x4515ea0..0x4515f92` | compiled body of the source window, reused for a copy whose callees or data differ | 226/242 (93.39%) |
+| [Option<VaultSpotMode> MessagePack reader (placed ThinLTO rebuild, 0x4515ea0)](../research/work-items/RE-001-i3925-vaults-enum-readers/records.json) | `0x4515ea0..0x4515f92` | first-party clean-room rebuild | 242/242 (100.00%) |
 | [same compiled body as node115-i3912-direct-ser-2945950 (0x2945950), but 1 of 10 callee/data referents differ: +0x1b 0x5fe819->0x5fe991. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x2945f60..0x2946050` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 236/240 (98.33%) |
 | [same compiled body as node115-i3912-direct-ser-2945950 (0x2945950), but 1 of 10 callee/data referents differ: +0x1b 0x5fe819->0x7d9f97. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x4732a80..0x4732b70` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 208/240 (86.67%) |
 | [same compiled body as node115-i3912-direct-ser-2945950 (0x2945950), but 1 of 10 callee/data referents differ: +0x1b 0x5fe819->0x924678. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x5438080..0x5438170` | compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method) | 209/240 (87.08%) |
@@ -108925,7 +108925,7 @@ Of 135,313 node #115 unwind-index entries, 134,276 start at the address of a com
 | [Deserialize for UnvalidatedKeywordToHint](../research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json) | `0x21d4830..0x21d499a` | first-party clean-room rebuild | 362/362 (100.00%) |
 | [Deserialize for UnvalidatedKeywordToValue](../research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json) | `0x21d4b00..0x21d4c6a` | first-party clean-room rebuild | 362/362 (100.00%) |
 | [Deserialize for UnvalidatedKeywordToValue](../research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json) | `0x21d4c70..0x21d4e19` | first-party clean-room rebuild | 425/425 (100.00%) |
-| [Decoder generic reached from an Action payload (_ZN10serde_core2de5impls87_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$core..option..Option$LT$T$GT$$GT$11deserialize)](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x22a79f0..0x22a7ae2` | published-crate rebuild | 226/242 (93.39%) |
+| [Option<VaultSpotMode> MessagePack reader (placed ThinLTO rebuild, 0x22a79f0)](../research/work-items/RE-001-i3925-vaults-enum-readers/records.json) | `0x22a79f0..0x22a7ae2` | first-party clean-room rebuild | 242/242 (100.00%) |
 | [Deserialize for OidOrCloid](../research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json) | `0x269f230..0x269f3a3` | first-party clean-room rebuild | 371/371 (100.00%) |
 | [Deserialize for Hip3DeployAction](../research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json) | `0x286e6e0..0x286ee4e` | first-party clean-room rebuild | 1,902/1,902 (100.00%) |
 | [Deserialize for Hip3DeployAction](../research/work-items/RE-010-i3912-action-wire-b-relocations-final/comparison.json) | `0x286ee50..0x286f5c8` | first-party clean-room rebuild | 1,912/1,912 (100.00%) |
@@ -108955,7 +108955,7 @@ Of 135,313 node #115 unwind-index entries, 134,276 start at the address of a com
 | [Deserialize for ValidatorL1VoteAction](../research/work-items/RE-010-i3912-action-wire-f-relocations-final/comparison.json) | `0x46943a0..0x4694644` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 676/676 (100.00%) |
 | [Decoder of UnvalidatedString (_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct)](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x47b85a0..0x47b8966` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 933/966 (96.58%) |
 | [Decoder of RegisterTemplateGroupArgs (_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner)](../research/work-items/RE-010-i3912-action-wire-k-relocations-final/comparison.json) | `0x48de160..0x48dfe25` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 7,365/7,365 (100.00%) |
-| [Decoder generic reached from an Action payload (_ZN10serde_core2de5impls87_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$core..option..Option$LT$T$GT$$GT$11deserialize)](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x4d43240..0x4d43332` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 226/242 (93.39%) |
+| [Option<VaultSpotMode> MessagePack reader (placed ThinLTO rebuild, 0x4d43240)](../research/work-items/RE-001-i3925-vaults-enum-readers/records.json) | `0x4d43240..0x4d43332` | first-party clean-room rebuild | 242/242 (100.00%) |
 | [Deserialize for ValidatorL1VoteAction](../research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json) | `0x50b9210..0x50b9579` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 873/873 (100.00%) |
 | [Deserialize for RetracementWire](../research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json) | `0x5176060..0x517625f` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 511/511 (100.00%) |
 | [Deserialize for SetUsdcEvmContract](../research/work-items/RE-010-i3912-action-wire-g-relocations-final/comparison.json) | `0x53549e0..0x5354e9f` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 1,215/1,215 (100.00%) |
@@ -132710,7 +132710,7 @@ Of 135,313 node #115 unwind-index entries, 134,276 start at the address of a com
 | [core::ptr::drop_in_place, type not identified (0x1c5b250): 6 of 6 references agree](../research/work-items/RE-002-node115-harness-rematch-03/census.json) | `0x1c5b250..0x1c5b2b7` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 80/103 (77.67%) |
 | [core::ptr::drop_in_place, type not identified (0x1c5b3e0): 6 of 6 references agree](../research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json) | `0x1c5b3e0..0x1c5b447` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 84/103 (81.55%) |
 | [serde_json::de::ParserNumber::visit (0x1d753b0): 1 of 2 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x1d753b0..0x1d75420` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 104/112 (92.86%) |
-| [core relocation-qualified match: _ZN86_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde_core..de..DeserializeSeed$GT$11des](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x1df1b70..0x1df1cea` | published-crate rebuild | 320/378 (84.66%) |
+| [VaultRelationship JSON variant identifier (placed ThinLTO rebuild, 0x1df1b70)](../research/work-items/RE-001-i3925-vaults-enum-readers/records.json) | `0x1df1b70..0x1df1cea` | first-party clean-room rebuild | 378/378 (100.00%) |
 | [<serde::private::de::content::TaggedContentVisitor<T> as serde_core::de::Visitor>::visit_map (0x1fb1750): 25 of 28 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x1fb1750..0x1fb1c1e` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 1,129/1,230 (91.79%) |
 | [serde relocation-qualified match: _ZN102_$LT$serde..private..de..content..TaggedContentVisitor$LT$T$GT$$u20$as$u20$serde_core..de.](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x1fb1d20..0x1fb1e46` | published-crate rebuild | 276/294 (93.88%) |
 | [serde relocation-qualified match: _ZN102_$LT$serde..private..de..content..TaggedContentVisitor$LT$T$GT$$u20$as$u20$serde_core..de.](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x1fb1e50..0x1fb1f87` | published-crate rebuild | 286/311 (91.96%) |
