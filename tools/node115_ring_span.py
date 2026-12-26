@@ -4,6 +4,13 @@
 The small x86 decoder accepts only the instruction forms needed by this packet.
 It never advances a captured CPU state or executes the captured program.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import bisect
 import hashlib
@@ -272,7 +279,7 @@ def validate_body(body):
     edges = []
     for row in rows:
         va, name = row['va'], row['mnemonic']
-        following = va + len(bytes.fromhex(row['bytes']))
+        following = va + len(strict_fromhex(row['bytes']))
         successors = []
         if name != 'ret':
             if name in ('jno', 'je', 'ja', 'jmp'):
@@ -394,7 +401,7 @@ def inspect_static(data):
     matches = [r for r in fdes if r['start'] <= START < r['end'] or r['start'] == START]
     require(matches == [FDE], 'selected FDE changed')
     for key, expected in FRAME_BYTES.items():
-        require(read(data, secs, FDE[key], len(bytes.fromhex(expected))).hex() == expected,
+        require(read(data, secs, FDE[key], len(strict_fromhex(expected))).hex() == expected,
                 'selected frame bytes changed')
     body = read(data, secs, START, END - START)
     instructions, edges, params = validate_body(body)
