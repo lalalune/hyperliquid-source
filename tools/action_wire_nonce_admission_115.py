@@ -361,6 +361,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1C == 0x10 and window[pos] & 3 in (2, 3) and window[pos + 2] == 0x08 and ((window[pos] & 3 == 2 and window[pos + 1] & 0x87 == 0x05 and window[pos + 3] == 0xCF) or (window[pos] & 3 == 3 and window[pos + 1] & 0x87 == 0x85 and window[pos + 3] in (0xCE, 0xCF))) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # GFNI EVEX forms, 128-bit (EVEX.128.66.0F38.W0
+        # CF vgf2p8mulb; EVEX.128.66.0F3A.W1 CE
+        # vgf2p8affineqb / CF vgf2p8affineinvqb, imm8).
+        # The VEX.128 forms of these mnemonics are a
+        # separate encoding and are not claimed here.
+        # ModRM.reg is the destination, the inverted
+        # vvvv field is SRC1 (carried in cc) and r/m is
+        # SRC2.  Only the unmasked form is modelled:
+        # L'L=00, b=0, aaa=0, z=0, and R'/V' set (with
+        # X set for a register r/m) so every vector
+        # register stays in xmm0-15; anything else
+        # falls through to EvidenceError.  A memory
+        # SRC2 uses the EVEX compressed disp8 scaled
+        # by 16, applied below.
+        op = ("vgf2p8mulb" if window[pos] & 3 == 2 else
+              "vgf2p8affineqb" if window[pos + 3] == 0xCE
+              else "vgf2p8affineinvqb")
+        src1 = (~(window[pos + 1] >> 3)) & 0xF
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        count = immediate(1) & 0xFF if op != "vgf2p8mulb" else None
+        return finish(op, ("x", reg), rm, 16, cc=src1,
+                      target=count)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1446,6 +1476,55 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vgf2p8mulb", "vgf2p8affineqb", "vgf2p8affineinvqb"):
+            # GFNI EVEX forms, 128-bit (EVEX.128.66.0F38
+            # CF vgf2p8mulb, EVEX.128.66.0F3A CE/CF
+            # vgf2p8affineqb/vgf2p8affineinvqb): SRC1 is
+            # the xmm register in row.cc, SRC2 is r/m
+            # (row.b) and the affine imm8 is row.target.
+            # vgf2p8mulb multiplies corresponding bytes
+            # in GF(2^8) modulo x^8+x^4+x^3+x+1.  The
+            # affine forms transform each SRC1 byte by
+            # the 8x8 bit matrix in the corresponding
+            # SRC2 qword (result bit 7-k is the parity
+            # of matrix byte k AND the input byte) XOR
+            # imm8; vgf2p8affineinvqb first replaces
+            # each SRC1 byte by its GF(2^8) inverse
+            # (zero maps to zero).
+            def gf_mul(x, y):
+                result = 0
+                while y:
+                    if y & 1:
+                        result ^= x
+                    x = ((x << 1) ^ 0x1B) & 0xFF if x & 0x80 else x << 1
+                    y >>= 1
+                return result
+
+            src1 = self.xmm[row.cc]
+            src2 = self.vector(row.b)
+            value = 0
+            for i in range(16):
+                byte1 = (src1 >> (8 * i)) & 0xFF
+                if op == "vgf2p8mulb":
+                    out = gf_mul(byte1, (src2 >> (8 * i)) & 0xFF)
+                else:
+                    if op == "vgf2p8affineinvqb" and byte1:
+                        inv, base, exp = 1, byte1, 254
+                        while exp:
+                            if exp & 1:
+                                inv = gf_mul(inv, base)
+                            base = gf_mul(base, base)
+                            exp >>= 1
+                        byte1 = inv
+                    elif op == "vgf2p8affineinvqb":
+                        byte1 = 0
+                    out = row.target & 0xFF
+                    for k in range(8):
+                        mat = (src2 >> (8 * ((i & 8) + k))) & 0xFF
+                        if bin(mat & byte1).count("1") & 1:
+                            out ^= 1 << (7 - k)
+                value |= out << (8 * i)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
