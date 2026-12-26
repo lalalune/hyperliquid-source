@@ -47,6 +47,22 @@ class Machine(cpu.Machine):
     """Shared evaluator plus pand, pshufd, movd, andps/orps and the helper taps."""
 
     def two_byte(self, insn, key, bits, rexr, here):
+        if len(key) == 2 and key[1] == 0x2b and insn.rep in (0xf2, 0xf3) and not insn.wide16:
+            # movntss (f3 0f 2b) / movntsd (f2 0f 2b): non-temporal store
+            # of the low 32/64 bits of the xmm register to m32/m64.  The
+            # non-temporal hint does not change the stored value, and
+            # unlike the packed forms there is no alignment requirement.
+            # The register form is #UD; the 66h and no-prefix forms are
+            # movntpd/movntps and stay unmodelled here.
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            operand = self.operand(insn)
+            if operand[0] != "m":
+                raise cpu.ToolError(f"movntss/movntsd register form at {here:#x} is not modelled")
+            size = 4 if insn.rep == 0xf3 else 8
+            src = self.xmm[reg]
+            self.store(self.address(operand), size,
+                       None if src is None else int.from_bytes(src[:size], "little"))
+            return
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
             # prefix only selects the lane width, the operation is bitwise
