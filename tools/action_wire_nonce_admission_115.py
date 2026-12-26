@@ -548,6 +548,46 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x20:
+            pos += 1
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            value = immediate(1) & 0xFF
+            return finish("pinsrb", ("x", reg), rm, 1, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x22:
+            pos += 1
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            value = immediate(1) & 0xFF
+            return finish("pinsrd", ("x", reg), rm, 4, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x14:
+            pos += 1
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            value = immediate(1) & 0xFF
+            return finish("pextrb", rm, ("x", reg), 1, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x16:
+            pos += 1
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            value = immediate(1) & 0xFF
+            return finish("pextrd", rm, ("x", reg), 4, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x17:
+            pos += 1
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            value = immediate(1) & 0xFF
+            return finish("extractps", rm, ("x", reg), 4, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x44:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pclmulqdq", ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1446,6 +1486,40 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pinsrb", "pinsrd", "pextrb", "pextrd", "extractps", "pclmulqdq"):
+            # SSE4.1 insert/extract and PCLMULQDQ (66 0F 3A
+            # 20 pinsrb, 22 pinsrd, 14 pextrb, 16 pextrd,
+            # 17 extractps, 44 pclmulqdq). Insert forms take
+            # the scalar from r/m; extract forms write r/m.
+            imm = row.target & 0xFF
+            if op == "pinsrb":
+                shift = 8 * (imm & 15)
+                self.xmm[row.a[1]] = (
+                    self.xmm[row.a[1]] & ~(0xFF << shift)
+                    | (self.get(row.b, 1) & 0xFF) << shift)
+            elif op == "pinsrd":
+                shift = 32 * (imm & 3)
+                self.xmm[row.a[1]] = (
+                    self.xmm[row.a[1]] & ~(MASK[4] << shift)
+                    | (self.get(row.b, 4) & MASK[4]) << shift)
+            elif op == "pextrb":
+                self.put(row.a, 1,
+                         (self.xmm[row.b[1]] >> (8 * (imm & 15)))
+                         & 0xFF)
+            elif op in ("pextrd", "extractps"):
+                self.put(row.a, 4,
+                         (self.xmm[row.b[1]] >> (32 * (imm & 3)))
+                         & MASK[4])
+            else:
+                left = self.xmm[row.a[1]]
+                right = self.vector(row.b)
+                a = (left >> 64) if imm & 1 else left & MASK[8]
+                b = (right >> 64) if imm & 0x10 else right & MASK[8]
+                result = 0
+                for i in range(64):
+                    if (b >> i) & 1:
+                        result ^= a << i
+                self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
