@@ -107,7 +107,17 @@ def compiled_frame(row):
     if row["lsda"] is not None:
         types = {at: uc.plain(name) for at, _, name, _ in row["lsda_relocations"]}
         table = bytes.fromhex(row["lsda"])
-        lsda = uc.parse_lsda(table, 0, len(table), lambda at, raw: types.get(at))
+        def type_name(at, raw):
+            if at in types:
+                return types[at]
+            if raw == 0:
+                return None
+            # A nonzero type pointer with no relocation naming it is
+            # not the null type: digesting it as None would let a
+            # different record validate as 'equal'. Siblings
+            # (unwind_compare_115 Object/Image.frame) refuse this.
+            raise ValueError(f'LSDA type entry at {at:#x} without relocation')
+        lsda = uc.parse_lsda(table, 0, len(table), type_name)
     return uc.record(None, int.from_bytes(fde[12:16], "little"), uc.strip_lsda(fde[16:], cie["lsda_encoding"]),
                      blank, None if field is None else uc.plain(names[field]), lsda)
 
