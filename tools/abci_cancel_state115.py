@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Extract selected node-115 scheduled-cancel state evidence, without execution."""
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -737,7 +744,7 @@ def collect(data):
 
     window_rows = []
     for label, va, hx in WINDOWS:
-        want = bytes.fromhex(hx)
+        want = strict_fromhex(hx)
         raw = read_va(data, secs, va, len(want))
         exact_window(raw, want)
         scope = evidence_scope(va, len(raw))
@@ -747,7 +754,7 @@ def collect(data):
     def transfers(spec):
         rows = []
         for label, va, hx, target in spec:
-            want = bytes.fromhex(hx)
+            want = strict_fromhex(hx)
             raw = read_va(data, secs, va, len(want))
             validate_transfer(va, raw, want, target)
             scope = evidence_scope(va, len(raw))
