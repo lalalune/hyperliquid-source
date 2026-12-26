@@ -270,14 +270,33 @@ def controls(node):
     print('controls rejected:', n)
 
 
+def pick(node, built, c):
+    # Copies of one generic can share every body byte and differ only in
+    # their relocation symbols, so the body alone does not identify a copy.
+    hits = {}
+    for nm, l in built.items():
+        if re.search(c['symbol'], nm):
+            for f in l:
+                key = (f['body'], json.dumps(f['rel'], sort_keys=True, default=str), f['cfi'], f['lsda'], f['augmentation'])
+                hits[key] = f
+    if len(hits) > 1:  # several instances of one generic: the case is the one that equals the node
+        def fits(f):
+            try:
+                compare(node, c, f)
+                return True
+            except SystemExit:
+                return False
+        hits = {b: f for b, f in hits.items() if fits(f)}
+    need(len(hits) == 1, c['symbol'], len(hits), 'bodies')
+    return next(iter(hits.values()))
+
+
 def main():
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built, models, blob = rebuild(), [], b''
         for c in CASES['cases']:
-            hits = {f['body']: f for nm, l in built.items() if re.search(c['symbol'], nm) for f in l}
-            need(len(hits) == 1, c['symbol'], len(hits), 'bodies')
-            f = next(iter(hits.values()))
+            f = pick(node, built, c)
             models.append(dict(compare(node, c, f), source_offset=len(blob)))
             blob += f['body']
         doc = json.dumps(dict(target_sha256=SHA, models=models), indent=1) + '\n'
