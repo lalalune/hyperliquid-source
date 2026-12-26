@@ -170,6 +170,7 @@ def memcpy_slot(data):
         raise ValueError('encoder copy does not call slot 0x64df508')
     secs = {s['name']: s for s in sections(data)}
     dynsym, dynstr = secs['.dynsym'], secs['.dynstr']
+    found = None
     for sec in sections(data):
         if sec['type'] != 4:
             continue
@@ -183,7 +184,17 @@ def memcpy_slot(data):
             name = data[start:data.index(b'\0', start)].decode()
             if name != 'memcpy':
                 raise ValueError(f'slot 0x64df508 is bound to {name}, not memcpy')
-            return {'slot': hex(MEMCPY_SLOT), 'symbol': name}
+            if found is not None:
+                # Returning on the first record ignored a second,
+                # conflicting record for the same slot: the slot
+                # was certified as uniquely bound to memcpy while
+                # another record bound it elsewhere (cf. the
+                # duplicate-relocation refusals in
+                # nonce_ordering_static / priority_prefix_static).
+                raise ValueError('duplicate relocation for slot 0x64df508')
+            found = {'slot': hex(MEMCPY_SLOT), 'symbol': name}
+    if found is not None:
+        return found
     raise ValueError('no relocation for slot 0x64df508')
 
 
