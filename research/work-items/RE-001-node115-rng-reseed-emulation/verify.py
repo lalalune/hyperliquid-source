@@ -356,7 +356,25 @@ CONTROLS = {  # target-byte mutations; each must change at least one derived row
 }
 
 
+EXPECTED_AFTER_EXACT = ['# base ccea7b919ecec0e87a34d9b3d8814a136cdcacaa + this change: src/node115-rng-buffer-selection/src/lib.rs sha256 14b91bf2801bfb705b3f7665d26a1f41247e33a3a73100604732a9a2e3a53765', '# python3 -B research/work-items/RE-001-node115-rng-reseed-emulation/verify.py', '{"cases": 127, "controls": 9, "executed": {"helper": 85, "initializer": 21, "window": 23}, "kinds": {"alloc-abort": 2, "overflow": 13, "refill": 26, "reseed": 79, "word": 7}}', '# cargo +1.95.0 test --offline --locked  --manifest-path src/node115-rng-buffer-selection/Cargo.toml', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test fallback_composition_updates_only_the_refill_state_and_consumes_word_zero ... ok', 'test fallback_matches_the_standalone_refill_contract ... ok', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test corrupted_target_rows_are_rejected ... ok', 'test safe_policy_matches_every_emulated_node115_row ... ok', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '# cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-rng-buffer-selection/Cargo.toml', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test fallback_matches_the_standalone_refill_contract ... ok', 'test fallback_composition_updates_only_the_refill_state_and_consumes_word_zero ... ok', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test corrupted_target_rows_are_rejected ... ok', 'test safe_policy_matches_every_emulated_node115_row ... ok', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '# cargo +1.95.0 clippy --all-targets --offline --locked -- -D warnings', '    Finished `dev` profile [unoptimized + debuginfo] target(s)', '# cargo +1.95.0 fmt --check', 'fmt clean']
+
+def after_exact_mismatch(value):
+    return None if list(value) == EXPECTED_AFTER_EXACT else 'after.log'
+
+EXPECTED_BEFORE_EXACT = ['# base ccea7b919ecec0e87a34d9b3d8814a136cdcacaa: unmodified src/node115-rng-buffer-selection/src/lib.rs (sha256 712d1639d9ae8a0279af93812fb7fe50c1a29941d8186eb96b6cc2047aff32d5) with the new target-derived test', '# cargo +1.95.0 test --offline --locked --manifest-path src/node115-rng-buffer-selection/Cargo.toml --test target_emulation', '', 'running 2 tests', 'test corrupted_target_rows_are_rejected ... FAILED', 'test safe_policy_matches_every_emulated_node115_row ... FAILED', '', 'failures:', '', '---- corrupted_target_rows_are_rejected stdout ----', '', 'thread corrupted_target_rows_are_rejected panicked at tests/target_emulation.rs:149:5:', 'assertion failed: replay(&row).is_empty()', '', '---- safe_policy_matches_every_emulated_node115_row stdout ----', '', "thread 'safe_policy_matches_every_emulated_node115_row' (118222) panicked at tests/target_emulation.rs:137:5:", '7 mismatches:', 'reseed-b-9223372036854775808-ok: remaining 0 != target -9223372036854775808', 'reseed-b-9223372036854775807-ok: remaining 0 != target -9223372036854775807', 'reseed-b-9223372036854775553-ok: remaining 0 != target -9223372036854775553', 'arm-detect-sse-b-9223372036854775553: remaining 0 != target -9223372036854775553', 'arm-detect-avx-b-9223372036854775553: remaining 0 != target -9223372036854775553', 'arm-cached-avx-b-9223372036854775553: remaining 0 != target -9223372036854775553', 'arm-cached-no-avx-b-9223372036854775553: remaining 0 != target -9223372036854775553', '', '', 'failures:', '    corrupted_target_rows_are_rejected', '    safe_policy_matches_every_emulated_node115_row', '', 'test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', 'error: test failed, to rerun pass `--test target_emulation`']
+
+def before_exact_mismatch(value):
+    return None if list(value) == EXPECTED_BEFORE_EXACT else 'before.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if after_exact_mismatch((_packet / 'after.log').read_text().splitlines()):
+        raise SystemExit('after.log exact mismatch')
+    if before_exact_mismatch((_packet / 'before.log').read_text().splitlines()):
+        raise SystemExit('before.log exact mismatch')
+
 def main():
+    _exact_packet_check()
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
