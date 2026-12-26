@@ -175,7 +175,7 @@ def main():
         assemble(node, windows, first)
     raw, doc, shard = assemble(node, windows, bodies)
     need(raw == (HERE / "bodies.bin").read_bytes() and doc == json.loads((HERE / "records.json").read_text()), "records")
-    need(shard == json.loads(SHARD.read_text()), "shard")
+    need(shard == step.compiler_shard(SHARD, HERE.name), "shard")
     for r in doc["records"]:
         print("%#x..%#x %d/%d raw, %d/%d outside %d relocations" % (
             r["start"], r["end"], r["raw_equal_bytes"], r["source_length"], r["equal_non_relocation_bytes"],

@@ -125,7 +125,10 @@ class CommitBatchReports(unittest.TestCase):
         data = load_registry(ROOT)
         path = (HERE / "records.json").relative_to(ROOT).as_posix()
         updated = "research/work-items/RE-008-i3926-transaction-lists/commit.json"
-        windows = [w for w in as_registered(data["windows"], HERE.name) if w.get("evidence") in (path, updated)]
+        # The additional writer lives in the transaction-list packet's own placement history.
+        original = as_registered(data["windows"], HERE.name)
+        writers = as_registered(original, "RE-008-i3926-transaction-lists")
+        windows = [w for w in writers if w.get("evidence") in (path, updated)]
         self.assertEqual([w["start"] for w in windows], [*m.NEW, m.COMMIT])
         for w in windows:
             a, end = w["start"], w["end"]

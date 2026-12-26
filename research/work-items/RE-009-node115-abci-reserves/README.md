@@ -96,10 +96,16 @@ differences, controls, sites, bindings and frame records.
 From the repository root on Linux x86-64, use Rust 1.95.0, Python 3.12
 and Capstone 5.0.7. [run.sh](run.sh) uses the locked offline dependencies
 including chrono 0.4.38, serde 1.0.229 and tikv-jemallocator 0.6.0.
+Both Cargo invocations use the vendored RE-002 workspace so an empty
+Cargo home works offline. The original RE-010 lock remains pinned in
+the census as the reference for both allocator package versions.
 [build.sh](build.sh) records opt-level 3, overflow checks, 16 codegen
 units and ThinLTO. Two fresh object builds must agree. Only the
 independent tests execute. Module hashes in anonymous symbol names may
-be renumbered consistently across directories. All transient build data
+be renumbered consistently across directories. The Rust v0 crate
+disambiguator for serde_core::ser may also change consistently across
+the two writers and their collect_seq references. Their symbol paths,
+body digests, relocation records and lock digests still have to match. All transient build data
 stays in work/.
 
 ```sh
@@ -107,7 +113,9 @@ p=research/work-items/RE-009-node115-abci-reserves
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 mkdir -p work
 bash "$p/run.sh" >work/reserves.log
-diff -u "$p/offline.log" work/reserves.log
+# The recorded interpreter was 3.12.3. Check the local version line separately.
+grep '^python 3\.12\.[0-9]* capstone 5\.0\.7$' work/reserves.log
+diff -u <(grep -v '^python ' "$p/offline.log") <(grep -v '^python ' work/reserves.log)
 python3 -B -m unittest discover -s tests -p test_abci_reserves_115.py -v
 ```
 

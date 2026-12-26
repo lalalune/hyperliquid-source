@@ -46,7 +46,7 @@ class EnumVisitBytesTests(unittest.TestCase):
     def test_registered_once(self):
         shards = {n: json.loads((ROOT / f'research/byte-windows/fp-{n}.json').read_text())['windows'] for n in ('risk', 'constants')}
         owners = [('risk', 'risk'), ('constants', 'evm'), ('constants', 'evm'), ('constants', 'node-runtime')]
-        # Only the EVM visitor used from Storage gained a second placement.
+        # Resolve later placements before checking the recorded intermediate waves.
         waves = [('RE-007-i3916-risk-relocations-wave2', 20, 1, 312),
                  ('RE-011-i3918-evm-relocations-wave2', 0, 5, 384),
                  ('RE-011-i3918-evm-relocations-wave2', 1, 4, 188), None]
@@ -56,7 +56,10 @@ class EnumVisitBytesTests(unittest.TestCase):
             w, = [w for s in shards.values() for w in s if w['start'] == start]
             self.assertIn(w, shards[shard])
             node = image.read(start, f['size'])
+            self.assertEqual((w["component"], w["end"], w["target_body_sha256"]),
+                             (owner, start + f["size"], f["node_sha256"]))
             if start == 0x22dc350:
+                w = packet_row(w, "RE-009-i3910-evm34")
                 base = 'research/work-items/RE-009-i3910-evm34'
                 self.assertNotIn('relocations', w)
                 self.assertEqual(w['evidence'], base + '/records.json')
@@ -69,6 +72,7 @@ class EnumVisitBytesTests(unittest.TestCase):
                 w = w['prior_candidate']
             if waves[i]:
                 name, index, count, raw = waves[i]
+                w = packet_row(w, name)
                 path = 'research/work-items/' + name
                 self.assertEqual(w['evidence'], path + '/comparison.json')
                 self.assertEqual(w['relocations'], dict(path=w['evidence'], pointer=['records', index, 'relocations']))

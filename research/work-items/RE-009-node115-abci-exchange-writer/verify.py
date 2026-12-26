@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 PACKET = Path("research/work-items") / HERE.name
 SHARD = Path("research/byte-windows/abci-exchange-writer.json")
 sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import compiler_shard  # noqa: E402
 from byte_progress import compare
 from fde_extents import parse_cie
 
@@ -461,6 +462,8 @@ def main(emit):
         if emit:
             check((ROOT / PACKET).resolve() == HERE and not path.is_symlink(), "output path")
             path.write_bytes(payload)
+        elif path == ROOT / SHARD:
+            check(compiler_shard(path, HERE.name) == json.loads(payload), f"stale {path.name}")
         else:
             check(path.read_bytes() == payload, f"stale {path.name}")
     m = record["comparison"]

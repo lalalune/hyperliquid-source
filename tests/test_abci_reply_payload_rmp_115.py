@@ -34,7 +34,7 @@ class ReplyPayload115(unittest.TestCase):
                                               deepcopy(self.doc["controls"]))
         self.assertEqual((raw, aux, doc), (self.primary, self.context, self.doc))
         self.assertEqual(proof.encoded(doc), (PACKET / "records.json").read_bytes())
-        self.assertEqual(proof.encoded(shard), proof.SHARD.read_bytes())
+        self.assertEqual(shard, proof.compiler_shard(proof.SHARD, PACKET.name))
         rows = doc["records"]
         self.assertEqual([r["start"] for r in rows], [0x4D8EAD0, 0x4D8FCD0])
         self.assertEqual([r["instructions"] for r in rows], [1022, 618])
