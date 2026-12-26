@@ -1797,8 +1797,8 @@ def generate(data, out_dir):
         division_proof=proof, unreached_in_copies=[f'{r[0]} {hex(r[2])} {r[3]}' for r in dead],
         controls=dict(counted=n_ctl, listed=len(mut_rows), survived=len(mut_rows) - n_ctl),
     )
-    (out / 'evidence.json').write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n')
-    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n')
+    (out / 'evidence.json').write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
+    (out / 'measure.json').write_text(json.dumps(measure, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     write_tsv(out / 'vectors.tsv', ('copy', 'case', 'kind', 'key', 'count_map', 'books', 'second_map', 'lazy_cbs',
                                     'result', 'limit', 'events'), vector_rows)
     write_tsv(out / 'mutations.tsv', ('kind', 'control', 'instruction', 'result', 'first_kill'), mut_rows)
