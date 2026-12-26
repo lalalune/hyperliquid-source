@@ -488,6 +488,7 @@ def crc32c_combine(crc1, crc2, len2):
 
 def crc32c_mask(crc):
     """crc32c::Mask: ror(crc, 15) + 0xa282ead8."""
+    crc &= MASK32
     return ((((crc >> 15) | (crc << 17)) & MASK32) + MASK_DELTA) & MASK32
 
 
