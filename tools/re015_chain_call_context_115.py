@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Verify one node #115 chain-codec caller's literal key and call context."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -86,13 +93,13 @@ def extract(data):
         return data[offset:offset + size]
 
     for va, expected in TEXT_SPANS.items():
-        if section_bytes('.text', va, len(bytes.fromhex(expected))).hex() != expected:
+        if section_bytes('.text', va, len(strict_fromhex(expected))).hex() != expected:
             raise ValueError(f'{va:#x}: instruction bytes changed')
-    call = bytes.fromhex(TEXT_SPANS[CALL_SITE])
+    call = strict_fromhex(TEXT_SPANS[CALL_SITE])
     destination = CALL_SITE + len(call) + struct.unpack('<i', call[1:])[0]
     if destination != CALL_TARGET:
         raise ValueError('serializer call target changed')
-    rip_load = bytes.fromhex(TEXT_SPANS[0x24062ae])
+    rip_load = strict_fromhex(TEXT_SPANS[0x24062ae])
     key_target = 0x24062ae + len(rip_load) + struct.unpack('<i', rip_load[3:])[0]
     if key_target != KEY_VA:
         raise ValueError(f'key reference changed: {key_target:#x}')
