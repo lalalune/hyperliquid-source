@@ -12,6 +12,52 @@ three noreturn shims), and compares every result with an independently
 written rule list. It never executes the captured binary and uses only the
 standard library plus tools/elf_index.py and tools/fde_extents.py.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -513,15 +559,15 @@ def run_body(insns, fx, slot_roles):
     def flags_sub(a, b, bits):
         mask = (1 << bits) - 1
         result = (a - b) & mask
-        flags['ZF'] = int(result == 0)
+        flags['ZF'] = strict_int(result == 0)
         flags['SF'] = (result >> (bits - 1)) & 1
-        flags['CF'] = int((a & mask) < (b & mask))
-        flags['OF'] = int((((a ^ b) & (a ^ result)) >> (bits - 1)) & 1)
+        flags['CF'] = strict_int((a & mask) < (b & mask))
+        flags['OF'] = strict_int((((a ^ b) & (a ^ result)) >> (bits - 1)) & 1)
 
     def flags_logic(result, bits):
         mask = (1 << bits) - 1
         result &= mask
-        flags['ZF'] = int(result == 0)
+        flags['ZF'] = strict_int(result == 0)
         flags['SF'] = (result >> (bits - 1)) & 1
         flags['CF'] = 0
         flags['OF'] = 0
@@ -558,8 +604,8 @@ def run_body(insns, fx, slot_roles):
             raw = old + rhs
             result = raw & mask
             flags_logic(result, bits)
-            flags['CF'] = int(raw > mask)
-            flags['OF'] = int((((~(old ^ rhs)) & (old ^ result)) >> (bits - 1)) & 1)
+            flags['CF'] = strict_int(raw > mask)
+            flags['OF'] = strict_int((((~(old ^ rhs)) & (old ^ result)) >> (bits - 1)) & 1)
             write_op(a, result, w)
         elif op == 'sub':
             old = read_op(a, w)
@@ -588,13 +634,13 @@ def run_body(insns, fx, slot_roles):
             cf = flags['CF']
             flags_logic(result, bits)
             flags['CF'] = cf
-            flags['OF'] = int(old == (1 << (bits - 1)) - 1)
+            flags['OF'] = strict_int(old == (1 << (bits - 1)) - 1)
             write_op(a, result, w)
         elif op == 'mulq':
             product = regs[RAX] * mem.u64(addr_of(a))
             regs[RAX] = product & M64
             regs[RDX] = product >> 64
-            flags['OF'] = flags['CF'] = int(product > M64)
+            flags['OF'] = flags['CF'] = strict_int(product > M64)
         elif op in ('jo', 'jb', 'je', 'jne', 'jns', 'jmp'):
             taken = {'jo': flags['OF'], 'jb': flags['CF'], 'je': flags['ZF'],
                      'jne': 1 - flags['ZF'], 'jns': 1 - flags['SF'],
