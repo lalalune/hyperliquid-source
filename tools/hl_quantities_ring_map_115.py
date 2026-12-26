@@ -368,6 +368,34 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xf6:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpsadbw", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xf6:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpsadbw", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xf4:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vpmuludq", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xf4:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpmuludq", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1440,6 +1468,33 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpsadbw", "vpmuludq"):
+            # Packed sum of absolute byte differences and
+            # unsigned doubleword multiply, 128-bit
+            # (VEX.66.0F F6 vpsadbw, F4 vpmuludq): vpsadbw
+            # sums |a-b| over each group of eight unsigned
+            # bytes into the low 16 bits of the matching
+            # 64-bit half (rest zero); vpmuludq multiplies
+            # the low unsigned 32 bits of each 64-bit lane
+            # into a full 64-bit product (Intel SDM).
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            value = 0
+            if op == "vpsadbw":
+                for half in range(2):
+                    total = 0
+                    for lane in range(8):
+                        shift = 64 * half + 8 * lane
+                        total += abs(((first >> shift) & 0xFF)
+                                     - ((second >> shift) & 0xFF))
+                    value |= total << (64 * half)
+            else:
+                for half in range(2):
+                    shift = 64 * half
+                    product = (((first >> shift) & 0xFFFFFFFF)
+                               * ((second >> shift) & 0xFFFFFFFF))
+                    value |= product << shift
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
