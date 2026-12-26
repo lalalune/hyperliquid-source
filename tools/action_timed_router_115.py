@@ -435,6 +435,11 @@ def decode(read, va):
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
+            if width == 2:
+                # BSWAP r16 (66 0F C8+r): the result is undefined
+                # (Intel SDM); refuse instead of inventing a defined
+                # 16-bit byte swap that preserves the upper bits.
+                raise EvidenceError("bswap 16-bit undefined result at %#x" % va)
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
