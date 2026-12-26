@@ -295,6 +295,11 @@ def decode(read, va):
     if byte in (0x84, 0x85):
         reg, rm = modrm()
         return finish("test", rm, ("r", reg), 1 if byte == 0x84 else width)
+    if byte == 0x86:
+        # XCHG r/m8, r8: the byte form of the 0x87 exchange the
+        # interpreter already executes as "xchg" at width 1.
+        reg, rm = modrm()
+        return finish("xchg", rm, ("r", reg), 1)
     if byte in (0x88, 0x89, 0x8A, 0x8B):
         reg, rm = modrm()
         w = 1 if not byte & 1 else width
