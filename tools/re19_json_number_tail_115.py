@@ -8,6 +8,22 @@ sequence of boundary calls. Names are inferences from the code shape.
     python3 tools/re19_json_number_tail_115.py --out research/work-items/RE-019-json-number-tail-115
 """
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import bisect
 import hashlib
 import math
@@ -1361,14 +1377,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
+            bound = strict_float(1 << (8 * row.width - 1))
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
-            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+            self.set_low(row.a[1], to_bits(strict_float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
@@ -1741,7 +1757,7 @@ DEFAULT = dict(
 
 
 def convert(acc, o):
-    x = float(acc)
+    x = strict_float(acc)
     if o["trunc_convert"] and int(x) > acc:
         x = math.nextafter(x, 0.0)
     return x
@@ -2638,7 +2654,7 @@ def main():
     tsv(out / "kinds.tsv", ["result", "last_call", "cases"], [(k[0], k[1], v) for k, v in sorted(r["kinds"].items())])
     constants = {"scale_constant": repr(env["scale"]), "table_slot": "%#x" % SLOT_TABLE, "table_va": "%#x" % env["table_va"],
                  "table_first": repr(env["table"][0]), "table_last": repr(env["table"][-1]), "table_len": len(env["table"]),
-                 "table_is_powers_of_ten": all(env["table"][i] == float("1e%d" % i) for i in range(len(env["table"]))),
+                 "table_is_powers_of_ten": all(env["table"][i] == strict_float("1e%d" % i) for i in range(len(env["table"]))),
                  "sign_mask": "%#x" % env["sign"], "magic_a": env["magic_a"].hex(), "magic_b": env["magic_b"].hex(),
                  "accumulator_limit": "%#x" % LIMIT, "scale_threshold": "%#x" % TABLE_LEN}
     (out / "constants.json").write_text(json.dumps(constants, indent=1, sort_keys=True) + "\n")
