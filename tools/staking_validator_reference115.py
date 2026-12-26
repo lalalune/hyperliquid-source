@@ -352,6 +352,10 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if 0xE0 <= byte <= 0xE3:
+        # LOOPNE/LOOPE/LOOP/JRCXZ rel8 (Intel SDM Vol. 2).
+        rel = immediate(1)
+        return finish("loopcc", cc=byte & 3, target=va + pos + rel)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1058,6 +1062,12 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "loopcc":
+            if row.cc == 3:
+                return row.target if self.regs[RCX] == 0 else row.next
+            self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+            take = self.regs[RCX] != 0 and (row.cc == 2 or (row.cc == 1) == bool(self.zf))
+            return row.target if take else row.next
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
