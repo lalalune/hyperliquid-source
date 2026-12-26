@@ -384,6 +384,15 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xDA, 0xDE, 0xDB) and not opsize and not rep and not repne and \
+            (byte, window[pos]) in ((0xDA, 0xE9), (0xDE, 0xD9), (0xDB, 0xE0),
+                                    (0xDB, 0xE1), (0xDB, 0xE4)):
+        sub = window[pos]
+        pos += 1
+        name = {(0xDA, 0xE9): "fucompp", (0xDE, 0xD9): "fcompp",
+                (0xDB, 0xE0): "fneni", (0xDB, 0xE1): "fndisi",
+                (0xDB, 0xE4): "fnsetpm"}[(byte, sub)]
+        return finish(name, w=8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1065,6 +1074,15 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("fucompp", "fcompp", "fneni", "fndisi", "fnsetpm"):
+            if op in ("fucompp", "fcompp"):
+                stack = getattr(self, "st", [])
+                left = stack[0] if stack else 0.0
+                right = stack[1] if len(stack) > 1 else 0.0
+                self.zf = left == right
+                self.pf = left != left or right != right
+                self.cf = left < right
+                self.st = stack[2:]
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
