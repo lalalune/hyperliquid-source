@@ -5,6 +5,13 @@ The decoders deliberately support only the operand forms used in this packet.
 They reject unknown instructions, truncated operands and unconsumed bytes.
 No captured code, native disassembler or instruction emulator is invoked.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -245,7 +252,7 @@ def check_frames(data, secs):
         for role, va, expected in (('fde_record', fde_va, fde_hex), ('cie_record', cie_va, cie_hex)):
             off = file_offset(secs, va, 4)
             length = struct.unpack_from('<I', data, off)[0] + 4
-            require(length == len(bytes.fromhex(expected)), 'frame record length changed')
+            require(length == len(strict_fromhex(expected)), 'frame record length changed')
             raw = read_va(data, secs, va, length)
             require(raw.hex() == expected, 'frame record bytes changed')
             row[role] = {'va': va, 'file_offset': off, 'hex': raw.hex(), 'sha256': sha(raw)}
