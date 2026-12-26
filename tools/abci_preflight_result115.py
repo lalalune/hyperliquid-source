@@ -1233,7 +1233,7 @@ def main():
     args = parser.parse_args()
     data = BINARY.read_bytes()
     if args.old_elf is not None:
-        print(json.dumps(historical_crosscheck(data, args.old_elf.read_bytes()), sort_keys=True))
+        print(json.dumps(historical_crosscheck(data, args.old_elf.read_bytes()), sort_keys=True, allow_nan=False))
     generate(data, args.out)
 
 
