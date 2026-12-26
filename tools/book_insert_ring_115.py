@@ -581,6 +581,18 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            if three in (0x40, 0x41):
+                # DPPS/DPPD (66 0F3A 40/41): imm8 high nibble picks
+                # which lane products are summed, low nibble which
+                # destination lanes receive the sum (others zero).
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish({0x40: "dpps", 0x41: "dppd"}[three],
+                              ("x", reg), rm, 16, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1496,6 +1508,33 @@ class Machine:
                 if hit:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op in ("dpps", "dppd"):
+            # Dot product: sum the imm8-selected lane products of
+            # destination and source, broadcast into the imm8-selected
+            # destination lanes and zero the rest. Flags untouched,
+            # source unchanged. DPPD uses imm8[5:4]/imm8[1:0] only.
+            single = op == "dpps"
+            fmt = "<f" if single else "<d"
+            width = 32 if single else 64
+            lanes = 4 if single else 2
+            dest = self.xmm[row.a[1]]
+            source = self.vector(row.b)
+
+            def lane(value, index):
+                bits = (value >> (width * index)) & ((1 << width) - 1)
+                return struct.unpack(fmt, struct.pack(
+                    "<I" if single else "<Q", bits))[0]
+
+            total = 0.0
+            for index in range(lanes):
+                select = (row.target >> (4 + index)) & 1
+                if select:
+                    total += lane(dest, index) * lane(source, index)
+            packed = struct.unpack("<I" if single else "<Q",
+                                   struct.pack(fmt, total))[0]
+            self.xmm[row.a[1]] = sum(
+                (packed if (row.target >> index) & 1 else 0)
+                << (width * index) for index in range(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
