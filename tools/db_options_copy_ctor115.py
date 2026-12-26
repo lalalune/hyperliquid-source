@@ -225,6 +225,13 @@ them uninitialized). ``make verify`` / ``test`` / ``catalogue-check``
 in a tooled environment is still owed upstream.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -334,7 +341,7 @@ def _hexbytes(value, what, empty=False):
     if type(value) is not str or len(value) % 2 or (not value and not empty) \
             or any(ch not in _HEXDIGITS for ch in value):
         raise ValueError(what + ' must be exact lowercase hex bytes')
-    return bytes.fromhex(value)
+    return strict_fromhex(value)
 
 
 def _data(value, what='image data'):
