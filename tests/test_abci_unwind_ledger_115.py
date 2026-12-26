@@ -68,7 +68,10 @@ class AbciUnwindLedger(unittest.TestCase):
             have = r["compiled"]
             expected = "padding" if r["start"] in padding else "equal"
             self.assertEqual(ledger.classify(have, want), expected)
-            self.assertEqual(results[hex(r["start"])], expected)
+            # The original nine padding cases stay pinned above. Seven have a second exact layout.
+            resolved = {0x24856A0, 0x450E130, 0x450E540, 0x450EB50, 0x57B9970, 0x22A00C0, 0x5ABA6E0}
+            best = "equal" if r["start"] in resolved else expected
+            self.assertEqual(results[hex(r["start"])], best)
             with self.assertRaisesRegex(ValueError, "unlinked"):
                 ledger.classify(dict(have, start=r["start"]), want)
             for change in (dict(range=have["range"] + 1), dict(cie="00"), dict(lsda="00"),
@@ -697,3 +700,30 @@ class AbciUnwindLedger(unittest.TestCase):
             changed[source["source_offset"]] ^= 1
             with self.subTest(va=hex(va)), self.assertRaisesRegex(ValueError, "compiler body"):
                 ledger.check_slice(self.target, row, source, changed, row["end"] - va)
+
+    def test_visitor_layouts(self):
+        doc = json.loads((PACKET / "layouts.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.layout_frames(self.target, doc)}
+        self.assertEqual(len(results), 18)
+        self.assertEqual(set(results.values()), {"equal"})
+        for variant, (_, starts) in ledger.LAYOUTS.items():
+            with self.subTest(variant=variant):
+                rows = [r for r in doc["records"] if r["variant"] == variant]
+                self.assertEqual(tuple(r["start"] for r in rows), starts)
+                self.assertEqual(len({r["source_body_sha256"] for r in rows}), 1)
+                self.assertTrue(all(r["compiled"] == rows[0]["compiled"] for r in rows))
+
+    def test_visitor_controls(self):
+        doc = json.loads((PACKET / "layouts.json").read_bytes())
+        rows = doc["records"]
+        first, second = rows[:2]
+        conflict = dict(second, compiled=dict(second["compiled"], cfa="ff"))
+        for edited, msg in [(rows[:-1], "coverage"), (rows + rows[:1], "variant"),
+                            ([dict(first, variant="replay")], "address"), ([first, conflict], "inconsistent")]:
+            with self.assertRaisesRegex(ValueError, msg):
+                list(ledger.layout_frames(self.target, dict(doc, records=edited)))
+        for row in rows:
+            for field, message in [("source_body_sha256", "compiler body"), ("target_body_sha256", "target body")]:
+                edited = dict(row, **{field: "00" * 32})
+                with self.subTest(start=row["start"], field=field), self.assertRaisesRegex(ValueError, message):
+                    list(ledger.layout_frames(self.target, dict(doc, records=[edited])))

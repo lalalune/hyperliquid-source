@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,361 | 117,800 | 31,647 |
-| Padding difference | 31 | 2,552 | 1,150 |
+| Equal | 2,379 | 119,344 | 32,105 |
+| Padding difference | 13 | 1,008 | 692 |
 | Open | 0 | 0 | 0 |
 
-The remaining 31 rows are selected by `--remaining`. A matching
+The remaining 13 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -227,8 +227,30 @@ in this registry snapshot. This includes 2,392 frame records
 (120,352 bytes), 686 parsed exception tables (32,797 bytes) and
 2,392 search entries (19,136 bytes). These totals describe covered
 intervals, not bytes newly added by this PR. They exclude the shared
-CIEs and unregistered functions. The 31 remaining padding differences
+CIEs and unregistered functions. The 13 remaining padding differences
 still count separately from exact compiler matches.
+
+### Visitor, reduction and queue layouts
+
+[layouts.py](layouts.py) rebuilds seven layouts for [18 addresses](layouts.json).
+Each temporary build retains a neighboring height helper to change
+where the compiler places the frame in the object. The checker uses
+the original packet's unlinked function hash, checks all relocation
+fields and compares each target frame independently. All copies in a
+group must have identical compiler records. No frame bytes are edited.
+
+| Build | Codegen units | Addresses |
+| --- | ---: | ---: |
+| Large and small set visitors | 1 each | 6 |
+| Small thunk and second-wave list visitors | 16 each | 4 |
+| Reduction node cleanup | 256 | 4 |
+| Tracker option visitor | 1 | 2 |
+| Replay drain | 2 | 2 |
+
+The list probe uses the second-wave visitor source and the original
+root-list compiler model. The reduction probe uses the vendored
+jem_abi allocator interface. The placement index now points to the
+exact records for these functions. The placed data bytes are unchanged.
 
 ### Four alternative object layouts
 
@@ -526,6 +548,7 @@ python3 -B "$p/blocking.py"
 python3 -B "$p/checkpoint.py"
 python3 -B "$p/alignment.py"
 python3 -B "$p/remaining.py"
+python3 -B "$p/layouts.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B "$p/placement.py"
@@ -533,7 +556,7 @@ python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
 The first fifteen commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth verifies the exact placement. The eighteenth verifies the alternative layouts. The nineteenth verifies the nine remaining compiler records. The twentieth compares the live registry and evidence with the committed table.
+writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth verifies the exact placement. The eighteenth verifies the alternative layouts. The nineteenth verifies the nine remaining compiler records. The twentieth verifies the visitor, reduction and queue layouts. The twenty-first compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
 For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py, threads.py, replies.py, spot.py, sequences.py, workers.py, state.py, lines.py and digest.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new

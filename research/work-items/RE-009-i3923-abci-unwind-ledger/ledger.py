@@ -1032,6 +1032,59 @@ def final_frames(target, doc):
     require(seen == FINAL_INPUTS.keys(), "final coverage")
 
 
+SETS_PACKET = "RE-002-node115-elf-root-sets"
+THUNK_PACKET = "RE-009-node115-abci-root-thunk-visitors"
+LIST_PACKET = "RE-002-node115-elf-root-lists"
+REDUCTION_PACKET = "RE-009-node115-abci-hash-batch-identity"
+OPTION_PACKET = "RE-009-abci-tracker-option-visitors"
+REPLAY_PACKET = "RE-009-abci-replay-pending"
+LAYOUTS = {
+    "sets-large": (SETS_PACKET, (0x450EB50, 0x450E130, 0x450E540, 0x450E950)),
+    "sets-small": (SETS_PACKET, (0x24856A0, 0x57B9970)),
+    "thunks": (THUNK_PACKET, (0x22A00C0, 0x5ABA6E0)),
+    "lists": (LIST_PACKET, (0x22A0940, 0x5ABA080)),
+    "reduction": (REDUCTION_PACKET, (0x2C9F3B0, 0x26B34F0, 0x4E51AA0, 0x563A8E0)),
+    "options": (OPTION_PACKET, (0x532E630, 0x283B060)),
+    "replay": (REPLAY_PACKET, (0x5AFA030, 0x5AFA1F0)),
+}
+
+
+def layout_source(variant):
+    packet, starts = LAYOUTS[variant]
+    models = packet in (SETS_PACKET, THUNK_PACKET, LIST_PACKET)
+    name = "records.json" if models else "compiled.json" if packet == REDUCTION_PACKET else "census.json"
+    doc = bp.loads_evidence((ITEMS / packet / name).read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "layout packet")
+    row, = [r for r in doc["records"] if r["start"] == starts[0]]
+    if models:
+        model = doc["models"][row["model"]]
+        body = bytes.fromhex(model["body"])
+        fields = [dict(r, width=4) for r in model["fields"]]
+        return dict(row, source_offset=0, source_body_sha256=hashlib.sha256(body).hexdigest(),
+                    target_body_sha256=row["sha256"], relocations=fields), body
+    return row, (ITEMS / packet / "bodies.bin").read_bytes()
+
+
+def layout_frames(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "layout target")
+    seen, builds = set(), {}
+    for i, row in enumerate(doc["records"]):
+        va, variant = row["start"], row["variant"]
+        require(variant in LAYOUTS and va not in seen, "layout variant")
+        packet, starts = LAYOUTS[variant]
+        require(va in starts and row["packet"] == packet, "layout address")
+        seen.add(va)
+        anchor, blob = layout_source(variant)
+        size = anchor["end"] - anchor["start"]
+        require(builds.setdefault(variant, row["compiled"]) == row["compiled"], "layout inconsistent frame")
+        # The same compiled function serves the group. Recheck each complete code extent and frame.
+        source = dict(anchor, start=va, end=va + size)
+        if va != starts[0]:
+            source["target_body_sha256"] = hashlib.sha256(target.body(va, size)).hexdigest()
+        yield va, check_slice(target, row, source, blob, size), f"layouts.json#{i}"
+    require(seen == {va for _, starts in LAYOUTS.values() for va in starts}, "layout coverage")
+
+
 def reconcile(target, windows, sources):
     check_blocking(target, bp.loads_evidence((HERE / "blocking.json").read_bytes()))
     imported = registry.import_ledgers(target)
@@ -1044,6 +1097,7 @@ def reconcile(target, windows, sources):
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
                                  *boundary_frames(target), *reader_frames(target),
                                  *pending_frames(target), *other_frames(target),
+                                 *layout_frames(target, bp.loads_evidence((HERE / "layouts.json").read_bytes())),
                                  *final_frames(target, bp.loads_evidence((HERE / "remaining.json").read_bytes())),
                                  *aligned_frames(target, bp.loads_evidence((HERE / "alignment.json").read_bytes())),
                                  checkpoint_frame(target, bp.loads_evidence((HERE / "checkpoint.json").read_bytes()),
