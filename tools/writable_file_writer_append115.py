@@ -1685,6 +1685,27 @@ def case_outcome(case):
             eff["data_hex"] = ext.hex()
     return run_case(eff)
 
+def _zero_census_relocations(body, relocations):
+    """Zero census relocation fields in `body`, refusing any field
+    that is not whole-in-body or overlaps another: slice assignment
+    would otherwise silently extend/wrap the buffer and the source
+    hash would attest bytes that are not the function body."""
+    zeroed = bytearray(body)
+    seen = []
+    for rel in relocations:
+        o, w = rel["offset"], rel["width"]
+        if type(o) is not int or type(w) is not int or o < 0 \
+                or w <= 0 or o + w > len(body):
+            raise ValueError(
+                "truncated census relocation at offset %r width %r"
+                % (o, w))
+        if any(o < end and start < o + w for start, end in seen):
+            raise ValueError(
+                "duplicate/overlapping census relocation at %d" % o)
+        seen.append((o, o + w))
+        zeroed[o:o + w] = b"\x00" * w
+    return zeroed
+
 
 def _binding_outcome(case):
     kind = case["kind"]
@@ -1695,10 +1716,9 @@ def _binding_outcome(case):
         # Re-derive the source hash from the census relocations.
         data = open(_bin_path(), "rb").read()
         body = data[_va_to_off(COLD_ADDR):_va_to_off(COLD_FDE_END)]
-        zeroed = bytearray(body)
-        for rel in p["relocations"]:
-            o, w = rel["offset"], rel["width"]
-            zeroed[o:o + w] = b"\x00" * w
+        if len(body) != COLD_FDE_END - COLD_ADDR:
+            raise ValueError("truncated census body")
+        zeroed = _zero_census_relocations(body, p["relocations"])
         return {"ok": True,
                 "body_sha256": hashlib.sha256(body).hexdigest(),
                 "source_sha256": hashlib.sha256(bytes(zeroed)).hexdigest(),
