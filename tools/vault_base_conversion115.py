@@ -411,13 +411,21 @@ def decode(read, va):
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x73 and opsize:
+            # Group 12 imm8 shifts: /2 PSRLQ, /3 PSRLDQ (byte shift
+            # right), /6 PSLLQ, /7 PSLLDQ (byte shift left). Other
+            # reg fields and F2/F3-prefixed forms are #UD; the operand
+            # is an xmm register only.
+            if rep or repne:
+                raise EvidenceError("vector shift prefix at %#x" % va)
             reg, rm = modrm(True)
-            if reg & 7 != 2:
+            if reg & 7 not in (2, 3, 6, 7):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             if rm[0] != "x":
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("psrlq", rm, ("i", value), 16)
+            return finish({2: "psrlq", 3: "psrldq",
+                           6: "psllq", 7: "pslldq"}[reg & 7],
+                          rm, ("i", value), 16)
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
             reg, rm = modrm()
             return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr",
@@ -1391,6 +1399,13 @@ class Machine:
         elif op == "psrlq":
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = ((value & MASK[8]) >> row.b[1]) | (((value >> 64) >> row.b[1]) << 64)
+        elif op == "psllq":
+            value = self.xmm[row.a[1]]
+            self.xmm[row.a[1]] = (((value & MASK[8]) << row.b[1]) & MASK[8]) | ((((value >> 64) << row.b[1]) & MASK[8]) << 64)
+        elif op == "psrldq":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ((1 << 128) - 1)) >> (8 * row.b[1])
+        elif op == "pslldq":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] << (8 * row.b[1])) & ((1 << 128) - 1)
         elif op in ("addpd", "divpd"):
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             lanes = []
