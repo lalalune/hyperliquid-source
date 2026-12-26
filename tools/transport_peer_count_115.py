@@ -379,6 +379,15 @@ def decode(code, base, va):
             return done("xadd", a=rm, b=("r", reg), width=width)
         if 0xC8 <= second <= 0xCF:
             return done("bswap", a=("r", (second & 7) | ((rex & 1) << 3)), width=width)
+        if second == 0xAE and not (opsize or lock) and not rex & 4:
+            # Group 15: LDMXCSR m32 (0F AE /2) and STMXCSR m32
+            # (0F AE /3), the SSE control/status pair beside the
+            # MOVUPS/XORPS forms above. Register operands and the
+            # other group-15 forms stay outside the subset.
+            reg, rm = modrm()
+            if rm[0] != "m" or reg & 7 not in (2, 3):
+                raise EvidenceError("0f ae form not in subset at %#x" % va)
+            return done("ldmxcsr" if reg & 7 == 2 else "stmxcsr", a=rm, width=4)
         raise EvidenceError("0f %#x not in subset at %#x" % (second, va))
     raise EvidenceError("opcode %#x not in subset at %#x" % (opcode, va))
 
@@ -469,6 +478,7 @@ class Machine:
     def fresh(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
+        self.mxcsr = 0x1F80
         self.f = dict(c=0, z=0, s=0, o=0, p=0)
         self.mem = Memory()
         self.mem.map(STACK_TOP - STACK_SIZE, STACK_SIZE)
@@ -780,6 +790,13 @@ class Machine:
                 self.mem.put(self.addr(i.a, i), self.xmm[i.b[1]], 16)
         elif op == "xorps":
             self.xmm[i.a[1]] ^= self.xmm[i.b[1]]
+        elif op == "ldmxcsr":
+            value = self.mem.u(self.addr(i.a, i), 4)
+            if value >> 16:
+                raise Fault("ldmxcsr reserved bits set")
+            self.mxcsr = value
+        elif op == "stmxcsr":
+            self.mem.put(self.addr(i.a, i), getattr(self, "mxcsr", 0x1F80), 4)
         elif op == "jmp":
             return i.target
         elif op in ("loop", "loope", "loopne", "jrcxz"):
