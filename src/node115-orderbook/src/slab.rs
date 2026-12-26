@@ -59,6 +59,8 @@ pub enum SlabError {
     CorruptFreeIndex(usize),
     MissingNeighbour(SlabIndex),
     NegativePriceKey,
+    /// A resting order with this OID already occupies the slab.
+    DuplicateOid(u64),
 }
 
 /// Per-price-level doubly-linked FIFO queue (`l1/src/book/level.rs`).
@@ -157,6 +159,17 @@ impl OrderSlab {
         caller_total: &mut Sz,
         sink: &mut impl OverflowSink,
     ) -> Result<SlabIndex, SlabError> {
+        // OIDs name resting orders everywhere above the slab (the book's
+        // oid index, priority index and ring, reduce-only queue), so a
+        // second live order under the same OID would shadow the first
+        // in all of them while both rest. Reject before mutating state.
+        if self
+            .entries
+            .iter()
+            .any(|entry| matches!(entry, SlabEntry::Occupied(rec) if rec.oid == order.oid))
+        {
+            return Err(SlabError::DuplicateOid(order.oid));
+        }
         // Determine linkage target and validate all preconditions before mutating state.
         let before_slot = insert_before.filter(|&slot| self.get(slot).is_some());
         let (prev_idx, next_idx) = if let Some(target) = before_slot {
