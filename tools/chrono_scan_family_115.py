@@ -523,12 +523,94 @@ def decode_with_psadbw(read, va):
 
 cpu.decode = decode_with_psadbw
 
+_DECODE_PMULUDQ = cpu.decode
+
+
+def _decode_pmuludq(read, va):
+    """Decode PMULUDQ 66 0F F4, which the shared decoder lacks.
+
+    Only the 66h (xmm) form is modelled; the unprefixed MMX form and
+    F2/F3-prefixed bytes are left to the shared decoder, which fails
+    closed on them.
+    """
+    window = bytes(read(va, 16))
+    pos = 0
+    while window[pos] == 0x2E:  # branch hint, ignored like the shared decoder
+        pos += 1
+    if window[pos] != 0x66:
+        return None
+    pos += 1
+    rex = 0
+    if 0x40 <= window[pos] <= 0x4F:
+        rex = window[pos]
+        pos += 1
+    if window[pos] != 0x0F or window[pos + 1] != 0xF4:
+        return None
+    pos += 2
+    modrm = window[pos]
+    pos += 1
+    mod, reg, rm = modrm >> 6, ((modrm >> 3) & 7) | ((rex & 4) << 1), modrm & 7
+    if mod == 3:
+        src = ("x", rm | ((rex & 1) << 3))
+    else:
+        base = index = None
+        scale = 1
+        rip = False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | ((rex & 2) << 2)
+            if (sib >> 3) & 7 == 4 and not rex & 2:
+                index = None
+            base = (sib & 7) | ((rex & 1) << 3)
+            if sib & 7 == 5 and mod == 0:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return cpu.Insn(va, pos, "pmuludq", ("x", reg), ("m", None, index, scale, disp, False), 16)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | ((rex & 1) << 3)
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0]
+            pos += 1
+        elif mod == 2 or rip:
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        if rip:
+            disp = va + pos + disp
+        src = ("m", base, index, scale, disp, False)
+    return cpu.Insn(va, pos, "pmuludq", ("x", reg), src, 16)
+
+
+def decode_with_pmuludq(read, va):
+    row = _decode_pmuludq(read, va)
+    return row if row is not None else _DECODE_PMULUDQ(read, va)
+
+
+cpu.decode = decode_with_pmuludq
+
+
 
 class Machine(cpu.Machine):
     """The shared evaluator leaves OF alone on imul; the bodies branch on it (jo after each multiply), so it is added here."""
 
     def step(self, row):
         _require_fields('cpu')
+        if row.op == "pmuludq":
+            # Unsigned 32x32->64 multiply of dword lanes 0 and 2 of
+            # dest and source into the two 64-bit halves; EFLAGS is
+            # untouched and an m128 source must be 16-byte aligned or
+            # the real instruction faults (#GP).
+            if row.b[0] == "m" and self.address(row.b) % 16:
+                raise Halt("unaligned pmuludq memory operand at %#x" % row.va)
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            low = (left & 0xFFFFFFFF) * (right & 0xFFFFFFFF)
+            high = ((left >> 64) & 0xFFFFFFFF) * ((right >> 64) & 0xFFFFFFFF)
+            self.xmm[row.a[1]] = low | (high << 64)
+            return row.next
         if row.op == "psadbw":
             # Sum of absolute differences of the unsigned bytes in each
             # 64-bit half into the low word of that half, all other bits
