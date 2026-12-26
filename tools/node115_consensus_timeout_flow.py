@@ -374,6 +374,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0xC6,):
+        two = window[pos]
+        pos += 1
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish({0xC6: "shufps"}[two], ("x", reg), rm, 16, target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1067,6 +1073,14 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            sel = row.target
+            lanes = [(left >> (32 * (sel & 3))) & 0xFFFFFFFF,
+                     (left >> (32 * ((sel >> 2) & 3))) & 0xFFFFFFFF,
+                     (right >> (32 * ((sel >> 4) & 3))) & 0xFFFFFFFF,
+                     (right >> (32 * ((sel >> 6) & 3))) & 0xFFFFFFFF]
+            self.xmm[row.a[1]] = sum(v << (32 * i) for i, v in enumerate(lanes))
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
