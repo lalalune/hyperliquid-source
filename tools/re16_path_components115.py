@@ -541,19 +541,19 @@ def generate(out):
         key = kind + "/" + tag + "/" + text.split(" ")[0].split("=")[0].split(":")[0]
         classes[key] = classes.get(key, 0) + 1
         lines.append(f"{i}\t{kind}\t{tag}\t{front}\t{back}\t{root}\t{path.hex() or '-'}\t{text}\t{'yes' if ok else 'NO'}")
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (out / "outcome-classes.tsv").write_text(
-        "class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+        "class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     (out / "panic-sites.tsv").write_text(
-        "name\tcall_va\tlea_va\tlocation_va\n" + "".join(f"{n}\t{c:#x}\t{l:#x}\t{loc:#x}\n" for n, c, l, loc in sites))
+        "name\tcall_va\tlea_va\tlocation_va\n" + "".join(f"{n}\t{c:#x}\t{l:#x}\t{loc:#x}\n" for n, c, l, loc in sites), encoding="utf-8", newline="\n")
     ctl = controls(image, cases)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
     detected = sum(r[2] for r in ctl)
     measure = {"cases": total, "negative_controls": len(ctl), "negative_detected": detected, "mismatches": bad}
-    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     summary = dict(measure, binary_sha256=SHA256)
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
