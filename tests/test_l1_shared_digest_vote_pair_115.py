@@ -182,6 +182,31 @@ class VoteInsertPair(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, diagnostic):
                 v.history(t)
 
+    def test_traversal(self):
+        raw = (PACKET / "traversal.bin").read_bytes()
+        info = json.loads((PACKET / "traversal.json").read_bytes())
+        report, linked = v.compare_traversal(self.t, raw, info["fields"], info["unwind"])
+        self.assertEqual(report, info)
+        self.assertEqual(linked, (PACKET / "linked.bin").read_bytes())
+        for i, body in enumerate(self.raw):
+            placed = linked[i*6121:(i+1)*6121]
+            self.assertEqual([j for j in range(6121) if body[j] != placed[j]], [0x238, 0x239, 0x246])
+            self.assertEqual(len(info["records"][i]["destinations"]), 48)
+
+    def test_traversal_controls(self):
+        raw = bytearray((PACKET / "traversal.bin").read_bytes())
+        info = json.loads((PACKET / "traversal.json").read_bytes())
+        fields, frame = info["fields"], info["unwind"]
+        with self.assertRaisesRegex(ValueError, "extent"):
+            v.compare_traversal(self.t, raw[:-2], fields, frame)
+        with self.assertRaisesRegex(ValueError, "field types"):
+            v.compare_traversal(self.t, raw, fields[1:], frame)
+        with self.assertRaisesRegex(ValueError, "frame lsda"):
+            v.compare_traversal(self.t, raw, fields, dict(frame, lsda=""))
+        raw[0x178b] ^= 1
+        with self.assertRaisesRegex(ValueError, "traversal difference"):
+            v.compare_traversal(self.t, raw, fields, frame)
+
     def test_registry(self):
         import byte_progress
         windows = byte_progress.load_registry(ROOT)["windows"]
@@ -190,7 +215,10 @@ class VoteInsertPair(unittest.TestCase):
                      and w["start"] < row["end"] and row["start"] < w["end"]]
             self.assertEqual(item["component"], "l1-shared")
             self.assertEqual(item["target_body_sha256"], row["sha256"])
-            self.assertEqual(item["source"]["body_sha256"], self.doc["compiler"]["sha256"])
-            self.assertEqual(item["source"]["length"], len(self.body))
-            self.assertEqual(item["comparison_mode"], "extent-mismatch")
+            info = json.loads((PACKET / "traversal.json").read_bytes())
+            record, = [r for r in info["records"] if r["start"] == row["start"]]
+            self.assertEqual(item["source"]["body_sha256"], record["placed_sha256"])
+            self.assertEqual(item["source"]["offset"], record["source_offset"])
+            self.assertEqual(item["source"]["length"], 6121)
+            self.assertEqual(item.get("comparison_mode", "offset-aligned"), "offset-aligned")
             self.assertNotIn("relocations", item)

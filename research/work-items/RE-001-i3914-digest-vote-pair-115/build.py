@@ -58,7 +58,23 @@ def helper_sections(paths, fields):
     return searches, extra
 
 
-def compile_case(iterators=(), array=False):
+def traversal(text, lib):
+    # Use the two maps and combined filter from the open-vote counter.
+    text = replace(text, "        map.iter()\n            .map(|(_, r)| {",
+                   "        map.iter()\n            .map(|(_, r)| r)\n            .map(|r| {")
+    text = replace(text, """.filter(|(d, _)| Some(*d) != done)
+                    .filter(|(_, v)| v.contains(signer))""",
+                   ".filter(|(d, v)| done != Some(*d) && v.contains(signer))")
+    lib = replace(lib, """match a.checked_add(b) {
+        Some(x) => x,
+        None => a.saturating_add(b),
+    }""", """let (sum, carry) = a.overflowing_add(b);
+    if carry { a.saturating_add(b) } else { sum }""")
+    text = replace(text, "D: Ord + Copy", "D: Ord + Clone")
+    return text, lib
+
+
+def compile_case(iterators=(), array=False, revised=False):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         cwd = Path(tmp) / "harness"
         shutil.copytree(SOURCE, cwd)
@@ -69,6 +85,9 @@ def compile_case(iterators=(), array=False):
             end = text.index("        {", start)
             text = text[:start] + """        for signer in [x.first.map(Signer::First),x.second.map(Signer::Second)].into_iter().flatten()
 """ + text[end:]
+        if revised:
+            text, lib = traversal(text, base.read_text())
+            base.write_text(lib)
         app.write_text(text)
         base.write_text(replace(base.read_text(), "    fn sat_sum(self)", "    #[inline(always)]\n    fn sat_sum(self)"))
         flags = "-C save-temps -C symbol-mangling-version=v0"
@@ -104,11 +123,19 @@ def compile_case(iterators=(), array=False):
                     # Keep names and local ordinals but omit ThinLTO's per-object suffix.
                     fields.append([r["r_offset"], r["r_info_type"], r["r_addend"],
                                    re.sub(r"\.llvm\.\d+$", "", label)])
-                functions.append((body, sorted(fields)))
+                if revised:
+                    import unwind_compare_115 as uc
+                    unit = uc.Object(path.read_bytes())
+                    frame = unit.frame(sym["st_shndx"], 0)
+                    unwind = {k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()
+                              if k in uc.FIELDS or k == "sites"}
+                    functions.append((body, sorted(fields), unwind))
+                else:
+                    functions.append((body, sorted(fields)))
         if len(trees) != 2:
             raise ValueError("tree iterator specializations")
         result, = functions
-        if iterators and not array:
+        if iterators and not array and not revised:
             searches, clones = helper_sections((out / "release/deps").glob("signature_pair_probe*.o"), result[1])
             result = (*result, searches, clones)
         return result, sorted(trees)
@@ -121,4 +148,8 @@ def rebuild():
     if repeat != direct:
         raise ValueError("different clean builds")
     array, _ = compile_case(trees, array=True)
-    return direct, baseline, array
+    refined, _ = compile_case(trees, revised=True)
+    duplicate, _ = compile_case(trees, revised=True)
+    if refined != duplicate:
+        raise ValueError("different traversal builds")
+    return direct, baseline, array, refined

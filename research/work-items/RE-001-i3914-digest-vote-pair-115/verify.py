@@ -398,6 +398,50 @@ def history(target):
     return placed
 
 
+def compare_traversal(target, raw, fields, frame):
+    require(len(raw) == 6121 and frame["range"] == len(raw), "traversal extent")
+    code = decode(raw)
+    require(len(code) == 1276, "traversal decode")
+    require(sorted((kind, add) for _, kind, add, _ in fields) ==
+            [(2, -4)] * 4 + [(4, -4)] * 29 + [(9, -4)] * 15, "traversal field types")
+    offsets = set()
+    ends = {i.address + i.size: i for i in code.values()}
+    for off, kind, _, symbol in fields:
+        ins = ends.get(off + 4)
+        require(ins and symbol and raw[off:off+4] == bytes(4), "traversal placeholder")
+        if kind == 4:
+            require(ins.bytes[0] == 0xe8 and ins.size == 5, "traversal direct call")
+        else:
+            require(ins.disp_offset + ins.address == off and ins.disp_size == 4 and
+                    any(o.type == capstone.x86.X86_OP_MEM and o.mem.base == capstone.x86.X86_REG_RIP
+                        for o in ins.operands), "traversal RIP field")
+        offsets.update(range(off, off+4))
+    require(len(offsets) == 192, "traversal overlap")
+    copies, records = bytearray(), []
+    for va in TWINS:
+        native = target.body(va, len(raw))
+        linked = target.frame(va)
+        require((0x16c0, 0x12, 0x178a, 0) in linked["sites"] and
+                (0x174e, 13, 0x17c3, 0) in linked["sites"], "separate cleanup")
+        for key in (*uc.FIELDS, "sites"):
+            v = linked[key]
+            actual = v.hex() if isinstance(v, bytes) else json.loads(json.dumps(v))
+            require(frame[key] == actual, "frame " + key)
+        placed = bytearray(raw)
+        destinations = []
+        for off, _, _, _ in fields:
+            pc = va + off + 4
+            dest = pc + int.from_bytes(native[off:off+4], "little", signed=True)
+            destinations.append(dest)
+            placed[off:off+4] = (dest - pc).to_bytes(4, "little", signed=True)
+        diff = [i for i, (a, b) in enumerate(zip(placed, native, strict=True)) if a != b]
+        require(diff == [0x238, 0x239, 0x246], "traversal difference")
+        records.append(dict(start=va, source_offset=len(copies), destinations=destinations,
+                            differences=diff, placed_sha256=sha256(placed).hexdigest()))
+        copies.extend(placed)
+    return dict(sha256=sha256(raw).hexdigest(), fields=fields, unwind=frame, records=records), bytes(copies)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
@@ -405,7 +449,9 @@ def main():
     args = parser.parse_args()
     if args.rebuild:
         import build
-        (body, fields, definitions, clones), (base, _), (array, _) = build.rebuild()
+        (body, fields, definitions, clones), (base, _), (array, _), refined = build.rebuild()
+        traversal, refs, frame = refined
+        frame = json.loads(json.dumps(frame))
         controls = dict(unrestricted=signature(base), array=signature(array))
         try:
             signer(decode(array), True)
@@ -419,6 +465,9 @@ def main():
         clones = json.loads((HERE / "clones.json").read_bytes())["definitions"]
         saved = json.loads((HERE / "records.json").read_bytes())
         fields, controls = saved["compiler"]["fields"], saved["controls"]
+        traversal = (HERE / "traversal.bin").read_bytes()
+        details = json.loads((HERE / "traversal.json").read_bytes())
+        refs, frame = details["fields"], details["unwind"]
     target = uc.load_target()
     data = report(target, body, fields, controls)
     helpers, placed = searches(target, body, fields, definitions)
@@ -429,13 +478,17 @@ def main():
     files["clones.json"] = (json.dumps(clone_info, indent=2, sort_keys=True) + "\n").encode()
     files["clones.bin"] = clone_data
     files["history.bin"] = history(target)
+    comparison, linked = compare_traversal(target, traversal, refs, frame)
+    files["traversal.bin"] = traversal
+    files["traversal.json"] = (json.dumps(comparison, indent=2, sort_keys=True) + "\n").encode()
+    files["linked.bin"] = linked
     if args.stdout:
         require(args.rebuild, "rebuild required")
         print(json.dumps({k: b.hex() for k, b in files.items()}))
         return
     for name, raw in files.items():
         require(raw == (HERE / name).read_bytes(), "changed " + name)
-    print("two 6121-byte targets, 6103-byte compiler body, 44 calls, 20+12 staging, extent mismatch")
+    print("two 6121-byte targets, 6121-byte compiler body, 48 placed fields, matching unwind, three differences each")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,35 @@ Component l1-shared, also tracked as an open row in #3923.
 Target SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Base `e558ef9e57044b574eaedf34351c5647cdc0fb97`.
 
-## Partial comparison
+## Complete traversal comparison
+
+The [open-vote counters](../RE-011-i3917-bridge-open-vote-counts/README.md)
+suggest projecting the records before counting and combining the two
+filter predicates. The revised build also uses the counter's overflowing
+add with a saturating fallback and relaxes the generic digest bound from
+Copy to Clone. The concrete digest type is unchanged. These are source
+hypotheses. This harness still uses stand-ins for external predicates.
+
+[traversal.bin](traversal.bin) is the unlinked Rust section. Each copy
+has 6,121 bytes, 1,276 instructions and 44 calls. The [comparison](traversal.json)
+records all 48 compiler relocations (29 PLT32, 15 GOTPCREL, 4 PC32).
+The verifier checks the operand boundaries and uses measured #115
+destinations to fill only those fields in [linked.bin](linked.bin).
+This is target-assisted placement. Both copies have 6,118 equal bytes,
+including 192 bytes placed from the target. All 5,926 other equal bytes
+come from the compiler. Neither copy is relocation-qualified.
+
+At +0x238 Rust tests the low bit of dl and jumps on zero at +0x245.
+The node compares dl to 1 and jumps on inequality. For the two signer
+tags 0 and 1 these branches agree. They can disagree for other bytes.
+Differences at +0x238, +0x239 and +0x246 remain unmasked in both rows.
+
+The verifier compares range, CFA program, normalized CIE, personality,
+LSDA, types and decoded call sites to both frame records. The history
+collector call at +0x16cd has a distinct cleanup jump at +0x178a, separate
+from the overflow path at +0x174e. No gate change is claimed.
+
+## Earlier staging experiment
 
 The [emulation packet](../RE-009-i3923-vote-insert-emulation-115/README.md)
 left the 20 / 12 byte split of the signer unresolved in the Rust build.
@@ -22,9 +50,7 @@ target copies. Signatures and digests are opaque data here.
 | Without iterator overrides | 8,747 | 1,846 | 49 |
 | Array and flatten control | 6,005 | 1,254 | 44 |
 
-Both registry comparisons use the same complete compiler section.
-Both are extent mismatches. No aligned metric, mask, byte credit or
-gate change. The name a537b870 identifies the sibling instantiation
+The earlier 6,103-byte build is retained as a control. The name a537b870 identifies the sibling instantiation
 retained in the Rust driver. It is not a proposed address for this
 comparison. The l1-shared allocation follows its [inventory](../RE-001-node115-l1-shared-binary-inventory/inventory.tsv).
 
@@ -147,9 +173,10 @@ The first build supplies the two BTreeMap iterator symbols. Two further
 clean builds use LLVM's noinline attribute on those symbols only. This
 keeps one direct height-iterator call and four candidate-iterator calls.
 These are deliberate experimental settings. No node build flags are
-inferred from the result. The last build replaces the chain with an
+inferred from the result. The array control replaces the chain with an
 array and flatten and must fail the selected staging check even though
-it has the same total call count.
+it has the same total call count. Two more clean builds must agree on
+the revised traversal bytes, fields and unwind record.
 
 From the checkout root with work/ present, Rust 1.95.0, Python 3.12,
 Capstone 5.0.7 and pyelftools 0.33 on Linux x86-64:
