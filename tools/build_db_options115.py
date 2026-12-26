@@ -518,7 +518,11 @@ def build_db_options(immutable, mutable):
         elif kind == "string":
             output[name] = "" if value is None else str(value)
         elif kind == "ptr":
-            output[name] = value
+            # Pointer slots are qwords: wrap to 64 bits like the
+            # u8 branch below, so the output dict and the rendered
+            # image agree instead of overflowing in render_bytes.
+            output[name] = (None if value is None
+                            else int(value) & 0xFFFFFFFFFFFFFFFF)
         elif kind == "bool":
             output[name] = 1 if value else 0
         elif kind == "u8":
@@ -526,8 +530,18 @@ def build_db_options(immutable, mutable):
             # wal_compression, lowest_used_cache_tier): the full
             # byte value, not a 0/1 coercion.
             output[name] = int(value) & 0xFF
-        elif kind in ("i32", "u32", "u64"):
-            output[name] = int(value)
+        elif kind == "i32":
+            # Signed 32-bit field: wrap at the native width (the
+            # u8 branch already wraps; these did not, so an
+            # out-of-range raw value disagreed with the image and
+            # crashed render_bytes with OverflowError).
+            wrapped = int(value) & 0xFFFFFFFF
+            output[name] = (wrapped - (1 << 32)
+                            if wrapped >= (1 << 31) else wrapped)
+        elif kind == "u32":
+            output[name] = int(value) & 0xFFFFFFFF
+        elif kind == "u64":
+            output[name] = int(value) & 0xFFFFFFFFFFFFFFFF
 
     registry = {tid: t.use_count for tid, t in targets.items()}
     image = render_bytes(output, targets, heap_next)
