@@ -63,7 +63,7 @@ def oracle(binary=native.TARGET):
     need(len(data) == 105896032 and digest(data) == native.SHA,
          'pinned node115 identity mismatch')
     record = native.analyze(data)
-    need(record == json.loads((native.PACKET/'records.json').read_text()),
+    need(record == json.loads((native.PACKET/'records.json').read_text(encoding="utf-8")),
          'accepted static records differ')
     parameters = native.parameters(data)
     lines = []
@@ -148,7 +148,7 @@ def build(binary, rustc, output, controls=False):
     output.mkdir(parents=True)
     (output/'inputs.txt').write_bytes(expected['inputs'])
     (output/'policy-inputs.txt').write_bytes(expected['policy_inputs'])
-    (output/'driver.rs').write_text(DRIVER)
+    (output/'driver.rs').write_text(DRIVER, encoding="utf-8", newline="\n")
     (output/'expected.tsv').write_bytes(expected['fixture'])
     calls = []
 
@@ -201,7 +201,7 @@ def build(binary, rustc, output, controls=False):
     need(repeat['library_sha256'] == profiles[1]['library_sha256'], 'own library is not reproducible')
     mutants = []
     if controls:
-        source = SOURCE.read_text()
+        source = SOURCE.read_text(encoding="utf-8")
         for name, old, new in [
             ('zero-scale', 'scale: 0,', 'scale: 8,'),
             ('seven-place-cap', 'let mut scale = 8;', 'let mut scale = 7;'),
@@ -210,7 +210,7 @@ def build(binary, rustc, output, controls=False):
             folder = output/('source-'+name)
             folder.mkdir()
             path = folder/'lib.rs'
-            path.write_text(source.replace(old, new))
+            path.write_text(source.replace(old, new), encoding="utf-8", newline="\n")
             (folder/'target-vectors.tsv').write_bytes(expected['fixture'])
             result, flags, built = compile_and_compare('mutant-'+name, path, 0)
             need(not result['matches'] and result['mismatches'] > 0 and result['output_lines'] == expected['count'],
@@ -231,7 +231,7 @@ def build(binary, rustc, output, controls=False):
               'target_controls': target_controls(binary) if controls else [], 'commands': calls,
               'captured_program_executed_or_emulated': False,
               'limits': 'Pure scalar/observed-word projection only; no original type, ABI, formatter, runtime or byte equivalence.'}
-    (output/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n')
+    (output/'RESULT.json').write_text(json.dumps(result, indent=2)+'\n', encoding="utf-8", newline="\n")
     return result
 
 
