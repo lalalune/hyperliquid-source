@@ -538,7 +538,19 @@ def register(bodies, document):
     path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '5d5887a20aaf26895763110225ecfae082631bb98c7a5ca7448b698932bac634'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ('self-test', 'rebuild', 'write', 'register'):
         parser.add_argument('--' + name, action='store_true')
