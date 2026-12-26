@@ -49,9 +49,16 @@ def decode(module, hex_bytes):
 
 
 class FakeMemory:
+    # Serves one full m128 source vector; count is asserted so a
+    # low-half-only (m64) fetch fails here, and the RIGHT lanes'
+    # high half differs from the low half so the expected result
+    # pins all 16 bytes.
+    def __init__(self, payload):
+        self.payload = payload
+
     def bytes_at(self, address, count):
         assert address == 0x4000 and count == 16
-        return pack(RIGHT_W, 16).to_bytes(16, "little")
+        return self.payload
 
 
 def run(module, hex_bytes, memory_source=False):
@@ -62,9 +69,14 @@ def run(module, hex_bytes, memory_source=False):
     machine.xmm = [0] * 16
     machine.xmm[0] = pack(LEFT_D, 32) if row.op == "phsubd" \
         else pack(LEFT_W, 16)
-    machine.xmm[1] = pack(RIGHT_D, 32) if row.op == "phsubd" \
-        else pack(RIGHT_W, 16)
-    machine.memory = FakeMemory() if memory_source else None
+    # With a memory source the register source is poisoned, so
+    # the result can only come from the m128 operand.
+    machine.xmm[1] = (1 << 128) - 1 if memory_source else (
+        pack(RIGHT_D, 32) if row.op == "phsubd"
+        else pack(RIGHT_W, 16))
+    payload = pack(RIGHT_D, 32).to_bytes(16, "little") \
+        if row.op == "phsubd" else pack(RIGHT_W, 16).to_bytes(16, "little")
+    machine.memory = FakeMemory(payload) if memory_source else None
     machine.cf = machine.zf = machine.sf = True
     machine.of = machine.pf = machine.af = False
     machine.step(row)
@@ -105,9 +117,16 @@ class PhsubTests(unittest.TestCase):
                                  (module.__name__, op))
                 self.assertTrue(machine.cf and machine.zf and machine.sf)
                 self.assertFalse(machine.of or machine.pf or machine.af)
-            _, machine = run(module, "660f380701", memory_source=True)
-            self.assertEqual(machine.xmm[0], expected("phsubsw"),
-                             module.__name__)
+            # m128 source for every form: the full source vector
+            # (both halves) feeds the high half of the result.
+            for hex_bytes, op in (("660f380501", "phsubw"),
+                                  ("660f380601", "phsubd"),
+                                  ("660f380701", "phsubsw")):
+                _, machine = run(module, hex_bytes, memory_source=True)
+                self.assertEqual(machine.xmm[0], expected(op),
+                                 (module.__name__, op, "m128"))
+                self.assertTrue(machine.cf and machine.zf and machine.sf)
+                self.assertFalse(machine.of or machine.pf or machine.af)
         # Wrap vs saturate split: -32768 - 1 wraps to 0x7FFF for
         # phsubw but saturates to 0x8000 for phsubsw; 0x7FFF - -1
         # wraps to 0x8000 but saturates to 0x7FFF.
