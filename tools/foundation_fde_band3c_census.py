@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Re-derive the node #115 FDE census for .text starts in band 3c."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -145,7 +152,7 @@ def _read_row(line):
     address_text = match.group(2)
     if len(address_text) > 1 and address_text.startswith('0'):
         raise AssertionError('non-canonical objdump address: %r' % line)
-    raw = bytes.fromhex(match.group(4).replace(' ', ''))
+    raw = strict_fromhex(match.group(4).replace(' ', ''))
     tail = match.group(5)
     if tail is None:
         return int(address_text, 16), raw, False
@@ -454,7 +461,7 @@ def verify_window(packet, evidence):
                                 display_path='artifacts/node/115/hl-node',
                                 text_address=text_address)
     decoded = b''.join(raw for address, raw, has in rows)
-    if decoded[:len(prologue) // 2] != bytes.fromhex(prologue):
+    if decoded[:len(prologue) // 2] != strict_fromhex(prologue):
         raise AssertionError('saved objdump prologue does not match target bytes')
     return True
 
