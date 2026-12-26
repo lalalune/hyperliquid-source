@@ -54,7 +54,7 @@ SAVED_REGS = (3, 12, 13, 14, 15, 5)
 SWAP = {0x0faf: 0x0fb7, 0x0feb: 0x0fef, 0x0fbd: 0x0fb7, 0x0fad: 0x0fa5, 0x0fac: 0x0f70, 0x0fa4: 0x0f70,
         0x0f50: 0x0fd7, 0x0fba: 0x0fc6, 0x30: 0x38, 0x04: 0x0c, 0x0f6c: 0x0f60,
         0x0f56: 0x0f57, 0x0f54: 0x0f57, 0x0f55: 0x0f57, 0x0ff9: 0x0ffb, 0x0ffa: 0x0ffb,
-        0x0fd1: 0x0fef}
+        0x0fd1: 0x0fef, 0x0f58: 0x0fef}
 _base_decode = base.decode
 
 
@@ -75,7 +75,7 @@ def decode(code, va):
         return form
     real = code[q] if code[q] in (0x30, 0x04) else (0x0f00 | code[q + 1] if code[q] == 0x0f else None)
     if real in (0x0f50, 0x0feb, 0x0ff9, 0x0ffa, 0x0f54, 0x0f55, 0x0f56, 0x0f57, 0x0f28,
-                0x0f29, 0x0f6c, 0x0fef, 0x0fd1):
+                0x0f29, 0x0f6c, 0x0fef, 0x0fd1, 0x0f58):
         # F2 or F3 is the mandatory prefix even with a 66 after it:
         # movmskps (none) / movmskpd (66) reject F2/F3, and por is
         # only the 128-bit SSE2 form with 66 (plain 0F EB is the
@@ -98,6 +98,8 @@ def decode(code, va):
             fail(f"punpcklqdq/pxor without 66 mandatory prefix at {va:#x}")
         if real == 0x0fd1 and mandatory != 0x66:
             fail(f"psrlw without 66 mandatory prefix at {va:#x}")
+        if real == 0x0f58 and mandatory is not None:
+            fail(f"addps with mandatory prefix at {va:#x}")
     if real in SWAP:
         c = bytearray(code)
         if real > 0xff:
@@ -207,6 +209,19 @@ class XMachine(base.TraceMachine):
             self.xmm[f["reg"]] = 0 if count > 15 else sum(
                 (((dst >> (16 * i)) & 0xffff) >> count) << (16 * i)
                 for i in range(8))
+        elif op == 0x0f58:  # addps: four float32 lanes add
+            src = self.xmm_operand(f, va)
+            dst = self.xmm[f["reg"]]
+            out = 0
+            for i in range(4):
+                a = struct.unpack("<f", struct.pack("<I", (dst >> (32 * i)) & 0xFFFFFFFF))[0]
+                b = struct.unpack("<f", struct.pack("<I", (src >> (32 * i)) & 0xFFFFFFFF))[0]
+                try:
+                    lane = struct.unpack("<I", struct.pack("<f", a + b))[0]
+                except OverflowError:
+                    lane = 0x7F800000 if a + b > 0 else 0xFF800000
+                out |= lane << (32 * i)
+            self.xmm[f["reg"]] = out
         elif op == 0x0fef and f["rm"][0] == "m":
             self.xmm[f["reg"]] ^= self.xmm_operand(f, va)
         elif op in (0x0fad, 0x0fac, 0x0fa4):
