@@ -372,6 +372,19 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        if vex2 & 0x1F != 2 or vex3 & 3 != 1 or vex3 & 4:
+            raise EvidenceError("unsupported VEX AES at %#x" % va)
+        if window[pos + 2] not in (0xDB, 0xDC, 0xDD, 0xDE, 0xDF):
+            raise EvidenceError("unsupported VEX AES opcode at %#x" % va)
+        two = window[pos + 2]
+        src1 = (~(vex3 >> 3)) & 15
+        pos += 3
+        reg, rm = modrm(True)
+        name = {0xDB: "vaesimc", 0xDC: "vaesenc", 0xDD: "vaesenclast",
+                0xDE: "vaesdec", 0xDF: "vaesdeclast"}[two]
+        return finish(name, ("x", reg), rm, 16, cc=src1)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1073,6 +1086,62 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vaesenc", "vaesenclast", "vaesdec", "vaesdeclast", "vaesimc"):
+            def gf_mul(a, b):
+                result = 0
+                for _ in range(8):
+                    if b & 1:
+                        result ^= a
+                    a = ((a << 1) ^ (0x1B if a & 0x80 else 0)) & 0xFF
+                    b >>= 1
+                return result
+            def sbox(a, inverse=False):
+                if inverse:
+                    return next(j for j in range(256) if sbox(j) == a)
+                inv = 0 if a == 0 else next(j for j in range(1, 256)
+                                            if gf_mul(a, j) == 1)
+                out = inv
+                for shift in (1, 2, 3, 4):
+                    out ^= ((inv << shift) | (inv >> (8 - shift))) & 0xFF
+                return out ^ 0x63
+            def shift_rows(state, inverse=False):
+                out = [0] * 16
+                for col in range(4):
+                    for row_i in range(4):
+                        src_col = (col - row_i) % 4 if inverse else (col + row_i) % 4
+                        out[4 * col + row_i] = state[4 * src_col + row_i]
+                return out
+            def mix_columns(state, inverse=False):
+                coeffs = (14, 11, 13, 9) if inverse else (2, 3, 1, 1)
+                out = [0] * 16
+                for col in range(4):
+                    column = state[4 * col:4 * col + 4]
+                    for row_i in range(4):
+                        value = 0
+                        for k in range(4):
+                            value ^= gf_mul(coeffs[(row_i - k) % 4], column[k])
+                        out[4 * col + row_i] = value
+                return out
+            src = self.xmm[row.cc] if op != "vaesimc" else 0
+            key = self.vector(row.b)
+            state = [(src >> (8 * i)) & 0xFF for i in range(16)]
+            if op == "vaesimc":
+                state = [(key >> (8 * i)) & 0xFF for i in range(16)]
+                state = mix_columns(state, inverse=True)
+                self.xmm[row.a[1]] = sum(v << (8 * i) for i, v in enumerate(state))
+            elif op in ("vaesenc", "vaesenclast"):
+                state = shift_rows([sbox(v) for v in state])
+                if op == "vaesenc":
+                    state = mix_columns(state)
+                self.xmm[row.a[1]] = (sum(v << (8 * i) for i, v in enumerate(state))
+                                      ^ key)
+            else:
+                state = shift_rows(state, inverse=True)
+                state = [sbox(v, inverse=True) for v in state]
+                if op == "vaesdec":
+                    state = mix_columns(state, inverse=True)
+                self.xmm[row.a[1]] = (sum(v << (8 * i) for i, v in enumerate(state))
+                                      ^ key)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
