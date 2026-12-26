@@ -559,6 +559,12 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three in (0x05, 0x06, 0x07) and opsize and not rep and not repne:
+                # SSSE3 horizontal subtracts: 66 0F 38 05 PHSUBW, 06 PHSUBD,
+                # 07 PHSUBSW (saturating signed word subtract)
+                reg, rm = modrm(True)
+                return finish({0x05: "phsubw", 0x06: "phsubd", 0x07: "phsubsw"}[three],
+                              ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1797,21 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("phsubw", "phsubsw", "phsubd"):
+            size = 4 if op == "phsubd" else 2
+            lanes = []
+            for value in (self.xmm[row.a[1]], self.vector(row.b)):
+                words = [(value >> (8 * size * index)) & MASK[size]
+                         for index in range(16 // size)]
+                for index in range(0, len(words), 2):
+                    one, two = words[index], words[index + 1]
+                    if op == "phsubsw":
+                        one = one - (1 << 16) if one & SIGN[2] else one
+                        two = two - (1 << 16) if two & SIGN[2] else two
+                        lanes.append(max(-(1 << 15), min((1 << 15) - 1, one - two)) & MASK[2])
+                    else:
+                        lanes.append((one - two) & MASK[size])
+            self.xmm[row.a[1]] = sum(lane << (8 * size * index) for index, lane in enumerate(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
