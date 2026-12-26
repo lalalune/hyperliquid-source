@@ -10,6 +10,13 @@ RE-021 admission tool extended by the few opcodes these bodies add (the binary i
 never executed), and compares every case with an independent pure-Python model.
 Negative controls show that wrong models and corrupted code bytes are detected.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -50,7 +57,7 @@ def decode_ext(code, va):
     """Decode the forms these bodies add on top of the admission-tool subset."""
     if code[:4] == bytes.fromhex("f30f1efa"):
         return {"op": 0xfa1e, "rex": 0, "size": 32, "len": 4, "bytes": bytes(code[:4])}
-    if code[0] == 0x64 and code[1:3] in (b"\x48\x8b", b"\x48\x2b") and code[3:9] == bytes.fromhex("04252800 0000".replace(" ", "")):
+    if code[0] == 0x64 and code[1:3] in (b"\x48\x8b", b"\x48\x2b") and code[3:9] == strict_fromhex("04252800 0000".replace(" ", "")):
         return {"op": 0xf5 if code[2] == 0x8b else 0xf6, "rex": 0x48, "size": 64, "len": 9, "bytes": bytes(code[:9])}
     if code[0] == 0x48 and code[1] == 0x98:
         return {"op": 0x98, "rex": 0x48, "size": 64, "len": 2, "bytes": bytes(code[:2])}
