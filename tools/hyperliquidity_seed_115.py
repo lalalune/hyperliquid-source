@@ -13,6 +13,7 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import random
 import struct
 import sys
@@ -121,8 +122,30 @@ class Machine(cpu.Machine):
         two = key[1] if len(key) == 2 else None
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         mand, bad_prefix = _mandatory_prefix(insn, data)
-        if two in (0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x7e, 0x2e, 0x2c, 0x57, 0x28, 0x76, 0x60) and bad_prefix:
+        if two in (0x51, 0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x7e, 0x2e, 0x2c, 0x57, 0x28, 0x76, 0x60) and bad_prefix:
             raise cpu.ToolError("lock/address-size prefix on SSE form at %#x" % here)
+        if two == 0x51 and mand != 0xf2:
+            raise cpu.ToolError("mandatory-prefix %#x form of 0f 51 not modelled at %#x" % (mand, here))
+        if two == 0x51 and mand == 0xF2:
+            # F2 0F 51 /r SQRTSD xmm1, xmm2/m64: sqrt of the source low
+            # lane into the destination low lane, upper qword preserved.
+            # Negative (non-zero) gives the indefinite QNaN; -0 stays -0.
+            operand = self.operand(insn)
+            raw = self.xmm[operand[1]][:8] if operand[0] == "r" and self.xmm[operand[1]] is not None else (
+                None if operand[0] == "r" else (None if self.load(self.address(operand), 8) is None
+                else struct.pack("<Q", self.load(self.address(operand), 8))))
+            if self.xmm[reg] is None or raw is None:
+                self.xmm[reg] = None
+                return
+            value = struct.unpack("<d", raw)[0]
+            if value != value:
+                low = struct.pack("<Q", struct.unpack("<Q", raw)[0] | 0x0008000000000000)
+            elif value < 0:
+                low = struct.pack("<Q", 0xFFF8000000000000)
+            else:
+                low = struct.pack("<d", math.sqrt(value))
+            self.xmm[reg] = low + self.xmm[reg][8:]
+            return
         if two in (0x59, 0x5c, 0x5d, 0x5f) and mand == 0xf2:
             left, right = struct.unpack("<d", self.xmm[reg][:8])[0], self.xd(self.operand(insn))
             if two == 0x59:

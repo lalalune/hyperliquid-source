@@ -109,7 +109,7 @@ class Machine(cpu.Machine):
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         dest = self.xmm[reg] if insn.modrm is not None else None
         mand, bad_prefix = _mandatory_prefix(data, insn)
-        if two in (0x58, 0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x62, 0x15, 0x54,
+        if two in (0x51, 0x58, 0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x62, 0x15, 0x54,
                    0x56, 0x6e, 0x7e, 0x2e, 0x2c, 0x57, 0x28) and bad_prefix:
             cpu.fail(f"lock/address-size prefix on SSE form at {here:#x}")
         # Forms below are selected by the mandatory prefix, not by
@@ -117,6 +117,8 @@ class Machine(cpu.Machine):
         # modelled here), 66 f3 0f 28 is #UD, and so on.  Refuse
         # every mandatory-prefix form this override does not model
         # instead of executing it as the scalar/packed-double form.
+        if two == 0x51 and mand != 0xF2:
+            cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 51 not modelled at {here:#x}")
         if two in (0x58, 0x59, 0x5D, 0x5F) and mand != 0xF2:
             cpu.fail(f"mandatory-prefix {mand:#x} form of 0f {two:#x} not modelled at {here:#x}")
         if two == 0x5C and mand not in (0xF2, 0x66):
@@ -129,6 +131,26 @@ class Machine(cpu.Machine):
             cpu.fail(f"mandatory-prefix {mand:#x} form of 0f 2c not modelled at {here:#x}")
         if two in (0x57, 0x28) and mand in (0xF2, 0xF3):
             cpu.fail(f"invalid mandatory prefix {mand:#x} for 0f {two:#x} at {here:#x}")
+        if two == 0x51 and mand == 0xF2:
+            # F2 0F 51 /r SQRTSD xmm1, xmm2/m64: sqrt of the source low
+            # lane into the destination low lane, upper qword preserved.
+            # Negative (non-zero) gives the indefinite QNaN; -0 stays -0.
+            operand = self.operand(insn)
+            raw = self.xmm[operand[1]][:8] if operand[0] == "r" and self.xmm[operand[1]] is not None else (
+                None if operand[0] == "r" else (None if self.load(self.address(operand), 8) is None
+                else struct.pack("<Q", self.load(self.address(operand), 8))))
+            if dest is None or raw is None:
+                self.xmm[reg] = None
+                return
+            value = struct.unpack("<d", raw)[0]
+            if value != value:
+                low = struct.pack("<Q", struct.unpack("<Q", raw)[0] | 0x0008000000000000)
+            elif value < 0:
+                low = struct.pack("<Q", 0xFFF8000000000000)
+            else:
+                low = struct.pack("<d", math.sqrt(value))
+            self.xmm[reg] = low + dest[8:]
+            return
         if two in (0x58, 0x59, 0x5c, 0x5d, 0x5f) and mand == 0xF2:
             left, right = struct.unpack("<d", dest[:8])[0], self.xd(self.operand(insn))
             res = {0x58: lambda: left + right, 0x59: lambda: left * right, 0x5c: lambda: left - right,
