@@ -36,7 +36,7 @@ class TokioRayonCrossbeamWave2Census115Tests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.target).hexdigest(), TARGET_SHA256)
         self.mod.verify()
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
-        self.assertGreaterEqual(len(entries), 10)
+        self.assertEqual({rel for _, rel in entries}, {'README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'offline.log', 'harness/Cargo.toml', 'harness/Cargo.lock', 'harness/lib_tr2/Cargo.toml', 'harness/lib_tr2/src/lib.rs', 'harness/bin_tr2/Cargo.toml', 'harness/bin_tr2/src/main.rs'})
         for digest, rel in entries:
             p = PACKET / rel
             self.assertTrue(p.is_file(), rel)
@@ -48,7 +48,7 @@ class TokioRayonCrossbeamWave2Census115Tests(unittest.TestCase):
             self.assertIn("#![forbid(unsafe_code)]", src)
             self.assertNotIn("unsafe ", src)
         licenses = json.loads((PACKET / "licenses.json").read_text())
-        self.assertGreaterEqual(len(licenses), 10)
+        self.assertEqual(set(licenses), {'cc 1.13.0', 'crossbeam-deque 0.8.5', 'crossbeam-epoch 0.9.21', 'crossbeam-utils 0.8.23', 'either 1.19.0', 'find-msvc-tools 0.1.17', 'libc 0.2.191', 'pin-project-lite 0.2.19', 'rayon 1.10.0', 'rayon-core 1.12.1', 'shlex 2.0.1', 'tikv-jemalloc-sys 0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7', 'tikv-jemallocator 0.6.0', 'tokio 1.53.1'})
         for pkg, lic in licenses.items():
             self.assertNotEqual(lic, "UNKNOWN", pkg)
             self.assertNotIn("GPL", lic, pkg)
