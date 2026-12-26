@@ -47,7 +47,18 @@ def location(image, build, section, dest):
     return [raw.decode(), line, column]
 
 
+EXPECTED_VALIDATION_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'Replay a', 'Accessor and four previously registered callees or readers verified.', 'Initializer (excluded), compiler and target lengths 2448 2364', 'Rejected opcodes, both trim redirects, bitmap, initializer and Once dispatch mutations.', 'Replay b', 'Accessor and four previously registered callees or readers verified.', 'Initializer (excluded), compiler and target lengths 2448 2364', 'Rejected opcodes, both trim redirects, bitmap, initializer and Once dispatch mutations.', '', '----------------------------------------------------------------------', 'Ran 11 tests in 53.103s', '', 'OK', 'running 1 test', 'test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok', '', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', 'test includes_program_and_skips_only_long_flags ... ok', 'test cham_directory_has_no_file_component - should panic ... ok', 'test trim_uses_the_target_white_space_set_and_preserves_case ... ok']
+
+def validation_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
+
 def verify(image, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     data_check(image)
     functions = {}
     for path in sorted(directory.glob("opener.opener*.rcgu.o")):
