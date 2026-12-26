@@ -101,13 +101,23 @@ class Image:
 
     def text_bytes(self):
         text = self.named[".text"]
+        if text["type"] != 1:
+            raise EvidenceError(".text section is not SHT_PROGBITS")
         return text["address"], bytes(self.blob[text["offset"]:text["offset"] + text["size"]])
 
     def relocations(self):
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
         rela = self.named[".rela.dyn"]
+        if rela["type"] != 4:
+            raise EvidenceError(".rela.dyn section is not SHT_RELA")
+        if rela["size"] % 24:
+            raise EvidenceError("truncated RELA section")
+        seen = set()
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
             slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
+            if slot in seen:
+                raise EvidenceError("duplicate relocation offset %#x" % slot)
+            seen.add(slot)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def relative(self):
