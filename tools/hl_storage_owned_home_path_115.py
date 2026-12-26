@@ -554,6 +554,13 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0x30: "pmovzxbw", 0x31: "pmovzxbd", 0x32: "pmovzxbq", 0x33: "pmovzxwd", 0x34: "pmovzxwq", 0x35: "pmovzxdq"}.get(three)
+            if name in ("pmovzxbw", "pmovzxbd", "pmovzxbq", "pmovzxwd", "pmovzxwq", "pmovzxdq"):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish(name, ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1432,6 +1439,26 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmovzxbw", "pmovzxbd", "pmovzxbq", "pmovzxwd", "pmovzxwq", "pmovzxdq"):
+            # SSE4.1 zero-extending moves (66 0F 38 20-25): the low
+            # lanes of the source (64/32/16-bit memory or the low
+            # half of an xmm register) are zero-extended into the
+            # wider destination lanes. A memory source is read at
+            # its exact architectural size, not a full 16 bytes.
+            src_size, dst_size = {"pmovzxbw": (1, 2), "pmovzxbd": (1, 4),
+                                   "pmovzxbq": (1, 8), "pmovzxwd": (2, 4),
+                                   "pmovzxwq": (2, 8), "pmovzxdq": (4, 8)}[op]
+            lanes = 16 // dst_size
+            if row.b[0] == "x":
+                source = self.xmm[row.b[1]]
+            else:
+                source = int.from_bytes(self.memory.bytes_at(
+                    self.address(row.b), lanes * src_size), "little")
+            result = 0
+            for lane in range(lanes):
+                value = source >> (8 * src_size * lane) & MASK[src_size]
+                result |= value << (8 * dst_size * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
