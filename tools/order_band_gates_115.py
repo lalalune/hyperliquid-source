@@ -334,6 +334,31 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not rep and not repne and window[pos] == 0x2B:
+        pos += 1
+        reg, rm = modrm(True)
+        if rm[0] != "m":
+            raise EvidenceError("movnt memory operand at %#x" % va)
+        return finish("movntpd" if opsize else "movntps", rm, ("x", reg), 16)
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0xE7:
+        pos += 1
+        reg, rm = modrm(True)
+        if rm[0] != "m":
+            raise EvidenceError("movntdq memory operand at %#x" % va)
+        return finish("movntdq", rm, ("x", reg), 16)
+    if (byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x38
+            and window[pos + 1] == 0x2A):
+        pos += 2
+        reg, rm = modrm(True)
+        if rm[0] != "m":
+            raise EvidenceError("movntdqa memory operand at %#x" % va)
+        return finish("movntdqa", ("x", reg), rm, 16)
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0xF7:
+        pos += 1
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("maskmovdqu mask register at %#x" % va)
+        return finish("maskmovdqu", ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +864,19 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op in ("movntps", "movntpd", "movntdq"):
+            value = self.xmm[row.b[1]]
+            for offset in (0, 8):
+                self.memory.write((self.address(row.a) + offset) & MASK[8], 8,
+                                  value >> (8 * offset) & MASK[8])
+        elif op == "movntdqa":
+            self.xmm[row.a[1]] = self.vector(row.b)
+        elif op == "maskmovdqu":
+            value, mask = self.xmm[row.a[1]], self.xmm[row.b[1]]
+            for i in range(16):
+                if mask >> (8 * i + 7) & 1:
+                    self.memory.write((self.regs[7] + i) & MASK[8], 1,
+                                      value >> (8 * i) & 0xFF)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
