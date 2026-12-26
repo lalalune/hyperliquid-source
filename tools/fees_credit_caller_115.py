@@ -539,6 +539,9 @@ def decode(read, va):
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
                   (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd"}
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x58: "addps", 0x59: "mulps", 0x5C: "subps", 0x5D: "minps", 0x5E: "divps", 0x5F: "maxps"}[two], ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1286,6 +1289,47 @@ class Machine:
                 self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
+        elif op in ("addps", "subps", "mulps", "divps", "minps", "maxps"):
+            # Packed single precision (no prefix 0F 58/5C/59/5E/5D/5F):
+            # four independent float32 lanes, the packed counterparts of
+            # the scalar addss family below.  A NaN lane returns the
+            # first NaN operand quieted (add/sub/mul/div); min/max
+            # return the second operand unless the first one wins.
+            def f32(bits):
+                return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+            left_vec, right_vec = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for shift in (0, 32, 64, 96):
+                lb = (left_vec >> shift) & MASK[4]
+                rb = (right_vec >> shift) & MASK[4]
+                nan_bits = None
+                for bits in (lb, rb):
+                    if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                        nan_bits = bits | (1 << 22)
+                        break
+                if nan_bits is not None and op not in ("minps", "maxps"):
+                    lanes.append(nan_bits)
+                    continue
+                left, right = f32(lb), f32(rb)
+                if op in ("minps", "maxps"):
+                    lanes.append(lb if (left < right if op == "minps" else left > right) else rb)
+                    continue
+                if op == "addps":
+                    result = left + right
+                elif op == "subps":
+                    result = left - right
+                elif op == "mulps":
+                    result = left * right
+                else:
+                    result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else math.nan
+                if result != result:
+                    lanes.append(0xFFC00000)
+                else:
+                    try:
+                        lanes.append(struct.unpack("<I", struct.pack("<f", result))[0])
+                    except OverflowError:
+                        lanes.append(0xFF800000 if result < 0 else 0x7F800000)
+            self.xmm[row.a[1]] = sum(lane << (32 * i) for i, lane in enumerate(lanes))
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
             if op in ("addsd", "divsd", "subsd", "mulsd"):
                 self.set_low(row.a[1], sse_arith(op[:3], self.low(row.a), self.low(row.b)))
