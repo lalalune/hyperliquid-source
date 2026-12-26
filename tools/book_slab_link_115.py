@@ -378,6 +378,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not rep and not repne and window[pos] == 0x50:
+        pos += 1
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("movmsk memory operand at %#x" % va)
+        return finish("movmskpd" if opsize else "movmskps", ("r", reg), rm, 4)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1106,6 +1112,13 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("movmskps", "movmskpd"):
+            _src = self.xmm[row.b[1]]
+            if op == "movmskps":
+                _v = sum(((_src >> (32 * _i + 31)) & 1) << _i for _i in range(4))
+            else:
+                _v = ((_src >> 63) & 1) | (((_src >> 127) & 1) << 1)
+            self.put(row.a, 4, _v)
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
