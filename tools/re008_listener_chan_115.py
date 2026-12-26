@@ -2112,11 +2112,11 @@ def build(out):
         classes[key] = classes.get(key, 0) + 1
         if index % ROW_SAMPLE == 0:
             lines.append("\t".join(str(item) for item in (row[0], row[1], int(row[2]), row[3], row[4], row[5], row[6])))
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     lines = ["kind\top\tstatus\tvalue\tcases"]
     for key in sorted(classes):
         lines.append("\t".join(str(item) for item in key) + "\t%d" % classes[key])
-    (out / "outcomes.tsv").write_text("\n".join(lines) + "\n")
+    (out / "outcomes.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     lines = ["function\tstart\tend\tinstructions\texecuted\tunexecuted"]
     for name, start in FUNCTIONS:
         begin, end = image.fde(start)
@@ -2124,7 +2124,7 @@ def build(out):
         missed = [row.va for row in body if row.va not in seen]
         lines.append("\t".join((name, hex(begin), hex(end), str(len(body)), str(len(body) - len(missed)),
                                 ",".join(hex(va) for va in missed) or "-")))
-    (out / "functions.tsv").write_text("\n".join(lines) + "\n")
+    (out / "functions.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     lines = ["function\tinstruction\tkind\tpatched_byte\tnew_value\tdetected"]
     equivalent = ["function\tinstruction\tkind\tpatched_byte\tnew_value\treason"]
     detected = 0
@@ -2140,8 +2140,8 @@ def build(out):
             if reason is None:
                 raise EvidenceError("undetected mutant without a reason: %s %#x" % (name, va))
             equivalent.append("\t".join((name, hex(va), kind, hex(at), hex(value), reason)))
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
-    (out / "equivalent-mutants.tsv").write_text("\n".join(equivalent) + "\n")
+    (out / "controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "equivalent-mutants.tsv").write_text("\n".join(equivalent) + "\n", encoding="utf-8", newline="\n")
     measure = {
         "cases": ran_random + total_seq,
         "random_cases": ran_random,
@@ -2153,7 +2153,7 @@ def build(out):
         "equivalent": len(equivalent) - 1,
         "binary_sha256": SHA256,
     }
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return measure
 
 
