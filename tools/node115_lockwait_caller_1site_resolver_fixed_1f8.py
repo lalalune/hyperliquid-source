@@ -64,6 +64,8 @@ def sections(node):
             e_shnum = first[5]
         if e_shstrndx == 0xFFFF:
             e_shstrndx = first[6]
+    if e_shentsize < 64 or not 0 <= e_shstrndx < e_shnum:
+        raise ValueError('truncated section header table')
     hdrs = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
@@ -83,6 +85,8 @@ def sections(node):
         if end < 0:
             raise ValueError("unterminated section name in .shstrtab")
         name = node[str_off + name_off:end].decode()
+        if name in out:
+            raise ValueError(f'duplicate section {name}')
         out[name] = vals
     return out
 
