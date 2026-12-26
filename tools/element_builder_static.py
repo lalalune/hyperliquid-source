@@ -1264,12 +1264,20 @@ def _dynsym_name(data, secs, index):
     dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
     link = struct.unpack_from('<I', data, shoff + dynsym_idx * entsize + 40)[0]
     dynsym = secs[dynsym_idx]
+    if link >= len(secs) or secs[link]['type'] != 3:
+        raise ValueError('invalid .dynsym sh_link %d' % link)
     dynstr = secs[link]
+    if index < 0 or (index + 1) * 24 > dynsym['size']:
+        raise ValueError('dynsym index %d out of range' % index)
     st_name = struct.unpack_from(
         '<I', data, dynsym['offset'] + index * 24)[0]
+    if st_name >= dynstr['size']:
+        raise ValueError('dynsym name offset %d outside string table' % st_name)
     table = _section_bytes(data, secs, dynstr['address'],
                            dynstr['address'] + dynstr['size'])
     end = table.find(b'\0', st_name)
+    if end < 0:
+        raise ValueError('unterminated dynamic symbol name in string table')
     return table[st_name:end].decode('utf-8')
 
 
