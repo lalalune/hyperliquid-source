@@ -5,6 +5,52 @@ Decodes the helper bodies from the node #115 image bytes, executes them in a
 private integer x86-64 interpreter and compares every result with an
 independent arithmetic model.  The node binary itself is never executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -332,7 +378,7 @@ class Cpu:
 
     def flags_logic(self, r, w):
         self.cf = self.of = 0
-        self.zf = int(r == 0)
+        self.zf = strict_int(r == 0)
         self.sf = r >> (w - 1) & 1
         self.pf = 1 - bin(r & 0xFF).count("1") % 2  # PF: even parity of low byte
 
@@ -349,13 +395,13 @@ class Cpu:
             cin = self.cf if name == 'sbb' else 0
             full = a - b - cin
             r = full & mask
-            self.cf = int(a < b + cin)
+            self.cf = strict_int(a < b + cin)
             self.of = ((a ^ b) & (a ^ r)) >> top & 1
         else:
             r = {'and': a & b, 'or': a | b, 'xor': a ^ b}[name]
             self.flags_logic(r, w)
             return r
-        self.zf = int(r == 0)
+        self.zf = strict_int(r == 0)
         self.sf = r >> top & 1
         self.pf = 1 - bin(r & 0xFF).count("1") % 2  # PF: even parity of low byte
         return r
@@ -455,7 +501,7 @@ class Cpu:
                     sv = _sx(v, w)
                     self.cf = sv >> (n - 1) & 1
                     r = (sv >> n) & ((1 << w) - 1)
-                self.zf = int(r == 0)
+                self.zf = strict_int(r == 0)
                 self.sf = r >> (w - 1) & 1
                 self.pf = 1 - bin(r & 0xFF).count("1") % 2
                 if n == 1:
@@ -475,16 +521,16 @@ class Cpu:
                 self.put(rm, w, ~v & mask)
             elif name == 'neg':
                 r = (-v) & mask
-                self.cf = int(v != 0)
-                self.zf = int(r == 0)
+                self.cf = strict_int(v != 0)
+                self.zf = strict_int(r == 0)
                 self.sf = r >> (w - 1) & 1
                 self.pf = 1 - bin(r & 0xFF).count("1") % 2
-                self.of = int(v == 1 << (w - 1))
+                self.of = strict_int(v == 1 << (w - 1))
                 self.put(rm, w, r)
             else:
                 r = (v + (1 if name == 'inc' else -1)) & mask
-                self.of = int(r == (1 << (w - 1))) if name == 'inc' else int(r == (1 << (w - 1)) - 1)
-                self.zf = int(r == 0)
+                self.of = strict_int(r == (1 << (w - 1))) if name == 'inc' else strict_int(r == (1 << (w - 1)) - 1)
+                self.zf = strict_int(r == 0)
                 self.sf = r >> (w - 1) & 1
                 self.pf = 1 - bin(r & 0xFF).count("1") % 2
                 self.put(rm, w, r)
@@ -650,12 +696,12 @@ def ref_model(name, kind, width, parts, p, a, b, k):
         return lo | (hi << w), None
     if name.startswith('add_mod') or name.startswith('add_n_check'):
         r = (a + b) % p
-        return r, (int(r != 0) if 'check' in name else None)
+        return r, (strict_int(r != 0) if 'check' in name else None)
     if name.startswith('sub_mod') or name.startswith('sub_n_check'):
         r = (a - b) % p
-        return r, (int(r != 0) if 'check' in name else None)
+        return r, (strict_int(r != 0) if 'check' in name else None)
     if name.startswith('check_mod'):
-        return None, int(0 < a < p)
+        return None, strict_int(0 < a < p)
     if name.startswith('sgn0'):
         if parts == 1:
             return None, (a & 1) | (2 if 2 * a >= p else 0)
@@ -833,8 +879,8 @@ def _mutant_models():
         'lshift_mod_256': lambda p, a, b, k: ((a << (k - 1)) % p, None),
         'rshift_mod_256': lambda p, a, b, k: (a >> k, None),
         'cneg_mod_256': lambda p, a, b, k: ((p - a) if k else a, None),
-        'check_mod_256': lambda p, a, b, k: (None, int(0 <= a < p)),
-        'add_n_check_mod_256': lambda p, a, b, k: ((a + b) % p, int((a + b) % p == 0)),
+        'check_mod_256': lambda p, a, b, k: (None, strict_int(0 <= a < p)),
+        'add_n_check_mod_256': lambda p, a, b, k: ((a + b) % p, strict_int((a + b) % p == 0)),
         'sub_n_check_mod_256': lambda p, a, b, k: ((a - b) % p, 1),
         'rshift_mod_384': lambda p, a, b, k: (a >> k, None),
         'div_by_2_mod_384': lambda p, a, b, k: ((a // 2) % p, None),
@@ -1039,7 +1085,7 @@ def write_evidence(out, code):
     for name, covered, nstatic in helper_rows:
         res.append('%s\thelper\t-\t-\t-\t%d\t%d\t-' % (name, covered, nstatic))
     controls = run_controls(code)
-    ctl = ['control\tkind\tdetected'] + ['%s\t%s\t%d' % (n, k, int(d)) for n, k, d in controls]
+    ctl = ['control\tkind\tdetected'] + ['%s\t%s\t%d' % (n, k, strict_int(d)) for n, k, d in controls]
     smp = ['function\tp\ta\tb\tk\tret\trax']
     for name, (p, a, b, k), ret, rax in samples:
         smp.append('%s\t%#x\t%#x\t%#x\t%d\t%s\t%s' % (name, p, a, b, k, hexval(ret), hexval(rax)))
