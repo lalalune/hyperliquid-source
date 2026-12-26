@@ -236,7 +236,25 @@ def build(t, frames, root):
                 control=other, transparent=dict(length=len(control[1]), sha256=sha(control[1]))), first+second
 
 
+EXPECTED_PLAN_JSON_EXACT = {'prefix': 'node115-agent-json-147-'}
+
+def plan_json_exact_mismatch(value):
+    return None if value == EXPECTED_PLAN_JSON_EXACT else 'plan.json'
+
+EXPECTED_OFFLINE_LOG_EXACT = ["node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 transparent {'length': 11642, 'sha256': '24975e5885504402c15576e73964cade5e734e0928a6dbce29360f0fc40df643'}", 'lower 11662 raw 10913 outside fields 10879 LSDA 444', 'lower 0x1d75420 207 102 None 13 13', 'lower 0x1db9350 355 355 343 1 1', 'lower 0x1d75560 1516 1516 1456 1 1', 'lower 0x1e2c090 984 984 872 2 2', 'lower 0x1e30f40 687 687 583 2 2', 'lower 0x1e363c0 685 685 581 2 2', 'lower 0x1e33cd0 882 882 754 2 2', 'lower 0x1da4fa0 328 328 280 2 2', 'lower 0x1e2e860 851 851 739 2 2', 'lower 0x1d9a6f0 285 285 253 2 2', 'lower 0x1dbe700 303 303 291 5 5', 'lower 0x1d77cf0 256 256 236 1 1', 'lower 0x1daeb80 242 242 222 2 2', 'lower 0x2e31fb0 134 134 114 7 7', 'lower 0x1d77b70 179 179 159 1 1', 'lower 0x1daf500 1259 1259 1087 1 1', 'lower 0x29af3c0 45 45 37 5 5', 'lower 0x2a34910 156 156 120 2 2', 'lower 0x1d98410 352 352 320 4 4', 'lower 0x1d93b70 172 172 144 4 4', 'lower 0x2cf1300 82 82 66 2 2', 'lower 0x23259b0 70 70 66 1 1', 'lower 0x1d76fd0 775 775 739 1 1', 'lower 0x2cf8390 85 85 69 1 1', 'lower 0x26a0430 83 83 79 1 1', 'lower 0x1d96c00 124 124 116 1 1', 'lower 0x1db8ae0 247 247 215 3 3', 'lower 0x1d93ab0 180 180 152 3 3', 'lower 0x1d9cfc0 229 229 221 2 2', 'lower 0x1d94790 85 85 65 4 4', 'lower 0x1da2150 300 300 252 1 1', 'upper 11895 raw 11120 outside fields 11096 LSDA 436', 'upper 0x3ef1a90 207 102 None 13 13', 'upper 0x3f479f0 355 355 343 1 1', 'upper 0x3ef1b00 1516 1516 1456 1 1', 'upper 0x3fc49c0 1025 1025 909 2 2', 'upper 0x3fcbb30 776 776 664 2 2', 'upper 0x3fbd7c0 774 774 662 2 2', 'upper 0x3fcbe40 946 946 814 2 2', 'upper 0x3f2fcc0 328 328 280 2 2', 'upper 0x3fd0ff0 931 931 815 2 2', 'upper 0x3f237d0 285 285 253 2 2', 'upper 0x3f4cb30 303 303 291 5 5', 'upper 0x3ef3560 256 256 236 1 1', 'upper 0x3f38b20 206 206 186 2 2', 'upper 0x46f32c0 134 134 114 7 7', 'upper 0x3ef34a0 179 179 159 1 1', 'upper 0x3f3c7e0 1275 1275 1103 1 1', 'upper 0x3ed7fa0 156 156 120 2 2', 'upper 0x3f21350 351 351 319 4 4', 'upper 0x3f1c500 172 172 144 4 4', 'upper 0x45a8f80 82 82 66 2 2', 'upper 0x3da5320 70 70 66 1 1', 'upper 0x3f13310 45 45 37 1 1', 'upper 0x3ef2ab0 775 775 739 1 1', 'upper 0x4671240 85 85 69 1 1', 'upper 0x3f462e0 247 247 215 3 3', 'upper 0x3f1c440 180 180 152 3 3', 'upper 0x3f1fbc0 124 124 116 1 1', 'upper 0x3f26b00 228 228 220 2 2', 'upper 0x3f1d440 123 123 99 4 4', 'upper 0x3f2c520 300 300 252 1 1', 'control 0x3f479f0 355 355 343 1 1', 'control 0x3ef1b00 1516 1516 1456 1 1', 'control 0x3fc49c0 1025 1025 909 2 2', 'control 0x3fcbb30 776 776 664 2 2', 'control 0x3fbd7c0 774 774 662 2 2', 'control 0x3fcbe40 946 946 814 2 2', 'control 0x3f2fcc0 328 328 280 2 2', 'control 0x3fd0ff0 931 931 815 2 2', 'control 0x3f237d0 285 285 253 2 2', 'control 0x3f4cb30 303 303 291 5 5', 'control 0x3ef3560 256 256 236 1 1', 'control 0x3f38b20 206 206 186 2 2', 'control 0x46f32c0 134 134 114 7 7', 'control 0x3ef34a0 179 179 159 1 1', 'control 0x3f3c7e0 1275 1275 1103 1 1', 'control 0x3f13310 45 45 37 5 1', 'control 0x3ed7fa0 156 156 120 2 2', 'control 0x3f21350 351 351 319 4 4', 'control 0x3f1c500 172 172 144 4 4', 'control 0x45a8f80 82 82 66 2 2', 'control 0x3da5320 70 70 66 1 1', 'control 0x3ef2ab0 775 775 739 1 1', 'control 0x4671240 85 85 69 1 1', 'control 0x3f1fbc0 124 124 116 1 1', 'control 0x3f462e0 247 247 215 3 3', 'control 0x3f1c440 180 180 152 3 3', 'control 0x3f26b00 228 228 220 2 2', 'control 0x3f1d440 123 123 99 4 4', 'control 0x3f2c520 300 300 252 1 1']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if plan_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'plan.json'))):
+        raise AssertionError('plan.json exact mismatch')
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     t = c.Target()
     imports(t)
     for caller, site in [(0x1d7f620, 0x1d81d5f), (0x1f2bd40, 0x1f2c2fd)]:
