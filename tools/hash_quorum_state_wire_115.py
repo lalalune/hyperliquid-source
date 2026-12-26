@@ -257,6 +257,14 @@ def decode(image, va):
         if rm[0] != 'reg' or rm[1] != reg:
             raise Reject('unsupported xorps form at 0x%x' % va)
         kw.update(op='xorps', reg=reg, size=16)
+    elif two and (op == 0x0f54 or (op == 0x0f56 and opsize16)) and not rep_f2:
+        # ANDPS xmm, xmm/m128 (0F 54), ANDPD (66 0F 54) and ORPD
+        # (66 0F 56): bitwise packed logical ops over all 128 bits;
+        # the 66h prefix selects the double-precision encoding.
+        # (Unprefixed ORPS 0F 56 stays refused, as before.)
+        reg, rm, _ = modrm()
+        kw.update(op='orpd' if op == 0x0f56 else 'andpd' if opsize16
+                  else 'andps', reg=reg, rm=rm, size=16)
     elif two and op in (0x0f28, 0x0f29) and not opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f28 else 'movups_store', reg=reg, rm=rm, size=16, ext='aligned')
@@ -481,6 +489,18 @@ class Machine:
                 self.put(ins.rm, 0 if self.zf else 1, 1)
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
+            elif op in ('andps', 'andpd', 'orpd'):
+                if ins.rm[0] == 'mem':
+                    addr = self.ea(ins.rm)
+                    if addr % 16:
+                        raise Reject('misaligned %s at 0x%x' % (op, pc))
+                    src = self.load(addr, 16)
+                else:
+                    src = self.xmm[ins.rm[1]]
+                if op == 'orpd':
+                    self.xmm[ins.reg] |= src
+                else:
+                    self.xmm[ins.reg] &= src
             elif op == 'psubusb':
                 if ins.rm[0] == 'mem':
                     addr = self.ea(ins.rm)
