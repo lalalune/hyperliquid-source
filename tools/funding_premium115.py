@@ -339,6 +339,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] == 0xA5:
+        # SHLD r/m, reg, CL (Intel SDM Vol. 2).
+        pos += 1
+        reg, rm = modrm()
+        return finish("shldcl", rm, ("r", reg), width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -935,6 +940,14 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "shldcl":
+            bits = 8 * width
+            count = self.regs[RCX] & (63 if width == 8 else 31)
+            if count:
+                pair = self.get(row.a, width) << bits | self.get(row.b, width)
+                self.put(row.a, width, pair << count >> bits & MASK[width])
+                self.set_logic(self.get(row.a, width), width)
+                self.cf = bool(pair >> (2 * bits - count) & 1) if count <= 2 * bits else False
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
