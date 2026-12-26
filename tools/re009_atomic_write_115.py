@@ -124,7 +124,7 @@ def imm_sites(image, start):
         elif key == 0xC6:
             rows.append((insn.va, insn.off + insn.size - 1))
         elif key == 0xC7:
-            rows.append((insn.va, insn.off + insn.size - (2 if insn.wide16 else 4)))
+            rows.append((insn.va, insn.off + insn.size - (2 if insn.wide16 and not insn.rex & 8 else 4)))
         elif key < 0x40 and key & 7 == 4 and key >> 3 in (0, 7):
             rows.append((insn.va, insn.off + insn.size - 1))
     return rows
