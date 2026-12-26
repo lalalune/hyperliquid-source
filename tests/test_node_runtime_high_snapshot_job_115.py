@@ -33,6 +33,7 @@ class SnapshotJob(unittest.TestCase):
         self.assertEqual(sha(helper.read_bytes()), self.doc['helper_sha256'])
         self.assertEqual(len(bytes.fromhex(self.doc['default_threshold_hex'])), 124)
         self.assertNotIn('registry+', (PACKET/'model/Cargo.lock').read_text())
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET/'MANIFEST.sha256').read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'model/Cargo.lock', 'model/Cargo.toml', 'model/src/main.rs', 'offline.log', 'records.json', 'verify.py'})
         for line in (PACKET/'MANIFEST.sha256').read_text().splitlines():
             digest, file = line.split('  ')
             self.assertEqual(sha((PACKET/file).read_bytes()), digest)
