@@ -50,14 +50,15 @@ def stack_store(data, va):
     require(b[:3] == bytes.fromhex('f20f11'), f'expected movsd store at {va:#x}')
     modrm = b[3]
     require(b[4] == 0x24 and modrm & 0xc7 in (0x44, 0x84), f'expected rsp store at {va:#x}')
-    d = b[5] if modrm & 0xc0 == 0x40 else struct.unpack_from('<i', b, 5)[0]
+    # disp8 is sign-extended: [rsp-8] is slot -8, not 248.
+    d = struct.unpack('<b', b[5:6])[0] if modrm & 0xc0 == 0x40 else struct.unpack_from('<i', b, 5)[0]
     return (modrm >> 3) & 7, d
 
 
 def stack_load_xmm0(data, va):
     b = code(data, va, 9)
     require(b[:5] in (bytes.fromhex('f20f104424'), bytes.fromhex('f20f108424')), f'expected movsd xmm0,[rsp+d] at {va:#x}')
-    return b[5] if b[3] == 0x44 else struct.unpack_from('<i', b, 5)[0]
+    return struct.unpack('<b', b[5:6])[0] if b[3] == 0x44 else struct.unpack_from('<i', b, 5)[0]
 
 
 def tier_loop(data):
@@ -204,7 +205,7 @@ def seeds_for_mm_slices(data):
                                                                   (0x36a1c5e, 0x36a1c66, 0x36a208c, 0x36a209f, 0x30)]:
         b = code(data, load_va, 8)
         require(b[:3] == bytes.fromhex('f20f10') and b[3] in (0x47, 0x87), 'seed input load changed')
-        field = b[4] if b[3] == 0x47 else struct.unpack_from('<i', b, 4)[0]
+        field = struct.unpack('<b', b[4:5])[0] if b[3] == 0x47 else struct.unpack_from('<i', b, 4)[0]
         _, slot = stack_store(data, slot_store_va)
         require(stack_load_xmm0(data, seed_load_va) == slot, 'seed slot reload changed')
         require(disp(match(data, ptr_va, '48894424..')) == header+8, 'seed vector pointer changed')
