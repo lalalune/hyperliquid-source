@@ -320,6 +320,12 @@ def decode(read, va):
     if 0x70 <= byte <= 0x7F:
         rel = immediate(1)
         return finish("jcc", cc=byte & 15, target=va + pos + rel)
+    if 0xE0 <= byte <= 0xE3:
+        # LOOPNE/LOOPE/LOOP/JRCXZ rel8: the count register is RCX
+        # in 64-bit mode (no 67h address-size form is modelled).
+        rel = immediate(1)
+        return finish({0xE0: "loopne", 0xE1: "loope", 0xE2: "loop",
+                       0xE3: "jrcxz"}[byte], target=va + pos + rel)
     if byte in (0x80, 0x81, 0x83):
         reg, rm = modrm()
         w = 1 if byte == 0x80 else width
@@ -898,6 +904,15 @@ class Machine:
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
+        elif op in ("loop", "loope", "loopne"):
+            # RCX decrements (wrapping) before the test; LOOPE also
+            # needs ZF=1 and LOOPNE ZF=0.  EFLAGS are not affected.
+            self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+            taken = self.regs[RCX] != 0 and (
+                op == "loop" or (op == "loope") == bool(self.zf))
+            return row.target if taken else row.next
+        elif op == "jrcxz":
+            return row.target if self.regs[RCX] == 0 else row.next
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
