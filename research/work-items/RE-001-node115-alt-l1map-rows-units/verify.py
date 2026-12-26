@@ -515,7 +515,18 @@ def pick(built, c):
     return next(iter(hits.values()))
 
 
+EXPECTED_OFFLINE_EXACT = ['$ python3 -B research/work-items/RE-001-node115-alt-l1map-rows-units/verify.py --rebuild --controls', 'rebuilt 12 bodies equal to bodies.bin', '0x235e650 801 bytes 732 raw equal 19 fields 84 lsda', '0x2368fe0 769 bytes 700 raw equal 19 fields 84 lsda', '0x23802c0 797 bytes 728 raw equal 19 fields 84 lsda', '0x2381be0 781 bytes 712 raw equal 19 fields 84 lsda', '0x3da9240 981 bytes 936 raw equal 12 fields 48 lsda', '0x3da9d30 981 bytes 936 raw equal 12 fields 48 lsda', '0x3db1e90 955 bytes 913 raw equal 12 fields 48 lsda', '0x3dbc550 981 bytes 936 raw equal 12 fields 48 lsda', '0x3dbfc10 981 bytes 936 raw equal 12 fields 48 lsda', '0x3dc40b0 1028 bytes 983 raw equal 12 fields 48 lsda', '0x3dcb490 955 bytes 910 raw equal 12 fields 48 lsda', '0x3dd3b20 1028 bytes 983 raw equal 12 fields 48 lsda', 'verified 12 functions 11038 bytes', 'controls rejected: 72 not applicable: 36', 'cargo 1.95.0 (f2d3ce0bd 2026-03-21)']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
