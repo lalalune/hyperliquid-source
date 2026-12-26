@@ -349,6 +349,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xAA, 0xAB):
+        # STOS/STOSB (Intel SDM Vol. 2): store AL/eAX at [RDI], RDI +=/-= width.
+        return finish("stos", w=1 if byte == 0xAA else width)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1065,6 +1068,10 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "stos":
+            self.memory.write(self.regs[7], width, self.regs[0] & ((1 << (8 * width)) - 1))
+            step = -width if getattr(self, "df", False) else width
+            self.regs[7] = (self.regs[7] + step) & ((1 << 64) - 1)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
