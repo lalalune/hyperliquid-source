@@ -168,7 +168,7 @@ def direct_call_sites(data):
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
-        if base+index+5+struct.unpack_from('<i',body,index+1)[0]==CALLEE:
+        if index+5<=len(body) and base+index+5+struct.unpack_from('<i',body,index+1)[0]==CALLEE:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
     return sites
