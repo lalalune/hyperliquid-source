@@ -2495,7 +2495,7 @@ def call_targets(image, entry):
 
 
 def write_lines(path, lines):
-    with open(path, "w", newline="\n") as handle:
+    with open(path, "w", newline="\n", encoding="utf-8") as handle:
         for line in lines:
             handle.write(line + "\n")
 
@@ -2546,7 +2546,7 @@ def generate(out):
     sample_rows = [tsv("case", "kind", "input", "initial_cap", "initial_len", "final_cap", "final_len", "grows", "sha256_of_output")]
     ryu_text_seen = set()
     expected_probe = None
-    with open(out / "mismatches.tsv", "w", newline="\n") as bad:
+    with open(out / "mismatches.tsv", "w", newline="\n", encoding="utf-8") as bad:
         bad.write(tsv("case", "kind", "field") + "\n")
         for kind, index, data, cap, content in cases():
             total += 1
@@ -2614,7 +2614,7 @@ def generate(out):
     # byte mutants that the battery cannot reach are counted as equivalent only after the reachability census below
     measure["negative_detected"] = detected
     measure["equivalent"] = equivalent_count
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return measure
 
 
