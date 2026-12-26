@@ -365,6 +365,62 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and not window[pos + 1] & 0x07 and window[pos + 2] == 0x98:
+        xop_v = (~(window[pos + 1] >> 3)) & 15
+        xop_w = window[pos + 1] >> 7
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpshab", ("x", reg), rm, 16, cc=xop_v, target=xop_w)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and not window[pos + 1] & 0x07 and window[pos + 2] == 0x99:
+        xop_v = (~(window[pos + 1] >> 3)) & 15
+        xop_w = window[pos + 1] >> 7
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpshaw", ("x", reg), rm, 16, cc=xop_v, target=xop_w)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and not window[pos + 1] & 0x07 and window[pos + 2] == 0x9a:
+        xop_v = (~(window[pos + 1] >> 3)) & 15
+        xop_w = window[pos + 1] >> 7
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpshad", ("x", reg), rm, 16, cc=xop_v, target=xop_w)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and not window[pos + 1] & 0x07 and window[pos + 2] == 0x9b:
+        xop_v = (~(window[pos + 1] >> 3)) & 15
+        xop_w = window[pos + 1] >> 7
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpshaq", ("x", reg), rm, 16, cc=xop_v, target=xop_w)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and not window[pos + 1] & 0x07 and window[pos + 2] == 0x94:
+        xop_v = (~(window[pos + 1] >> 3)) & 15
+        xop_w = window[pos + 1] >> 7
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpshlb", ("x", reg), rm, 16, cc=xop_v, target=xop_w)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and not window[pos + 1] & 0x07 and window[pos + 2] == 0x95:
+        xop_v = (~(window[pos + 1] >> 3)) & 15
+        xop_w = window[pos + 1] >> 7
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpshlw", ("x", reg), rm, 16, cc=xop_v, target=xop_w)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and not window[pos + 1] & 0x07 and window[pos + 2] == 0x96:
+        xop_v = (~(window[pos + 1] >> 3)) & 15
+        xop_w = window[pos + 1] >> 7
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpshld", ("x", reg), rm, 16, cc=xop_v, target=xop_w)
+    if byte == 0x8F and not rex and not opsize and not rep and not repne and window[pos] & 0x1F == 9 and not window[pos + 1] & 0x07 and window[pos + 2] == 0x97:
+        xop_v = (~(window[pos + 1] >> 3)) & 15
+        xop_w = window[pos + 1] >> 7
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpshlq", ("x", reg), rm, 16, cc=xop_v, target=xop_w)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1426,6 +1482,39 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpshab", "vpshaw", "vpshad", "vpshaq", "vpshlb", "vpshlw", "vpshld", "vpshlq"):
+            # AMD XOP packed variable shifts (XOP.128 map 9,
+            # pp=00, L=0): vpshlb/w/d/q 94/95/96/97 shift left,
+            # vpshab/w/d/q 98/99/9A/9B shift arithmetic right,
+            # each lane by its own unsigned count element.
+            # W=0: value in r/m (row.b), counts in vvvv (row.cc);
+            # W=1: value in vvvv, counts in r/m (row.target=W).
+            # A count at or past the lane width gives zero for
+            # left shifts and pure sign fill for arithmetic
+            # right shifts (AMD APM).
+            bits = {"vpshlb": 8, "vpshab": 8, "vpshlw": 16,
+                     "vpshaw": 16, "vpshld": 32, "vpshad": 32,
+                     "vpshlq": 64, "vpshaq": 64}[op]
+            if row.target:
+                value = self.xmm[row.cc]
+                counts = self.vector(row.b)
+            else:
+                value = self.vector(row.b)
+                counts = self.xmm[row.cc]
+            mask = (1 << bits) - 1
+            result = 0
+            for lane in range(128 // bits):
+                raw = (value >> (bits * lane)) & mask
+                count = (counts >> (bits * lane)) & mask
+                if op[4] == "a":
+                    signed = raw - (1 << bits) if raw >> (bits - 1) else raw
+                    shifted = signed >> min(count, bits)
+                elif count >= bits:
+                    shifted = 0
+                else:
+                    shifted = raw << count
+                result |= (shifted & mask) << (bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
