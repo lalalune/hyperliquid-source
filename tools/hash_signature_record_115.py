@@ -9,6 +9,52 @@ conditional jump of each body and checks that the comparison catches the change,
 runs deliberately wrong reconstructions as negative controls. The target is read, never
 executed. Every number in the output comes from ELF bytes or from these runs.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import copy
 import hashlib
@@ -135,7 +181,7 @@ def body_constants(image, start):
             codes.append(struct.unpack_from("<I", image.data, prev.off + 1)[0])
     for va, kind, target, note in call_rows(image, start):
         if kind == "location":
-            lines[int(note.split()[0][5:])] = target
+            lines[strict_int(note.split()[0][5:])] = target
     if len(set(codes)) != 1 or sorted(lines) != [107, 123]:
         raise Fail(f"unexpected report constants in {start:#x}: {codes} {sorted(lines)}")
     return codes[0], lines[107], lines[123]
@@ -281,7 +327,7 @@ class Machine(cpu.Machine):
     # Each stub records what the body passed and returns what the case chose.
     def stub_predicate(self, a):
         self.log.append(("predicate", a[0], a[1] & 0xFFFFFFFF, a[2]))
-        return int(self.case["pred"])
+        return strict_int(self.case["pred"])
 
     def stub_recover(self, a):
         self.log.append(("recover", a[1], a[2]))
@@ -547,7 +593,7 @@ def record(case, code, line107, line123, variant=None):
             log.append(("report", code, line123))
         log.append(("watermark", TRACKER, case["height"], None, VSET + 0x30, ARG7))
         log.append(("drop_old", 0xF0))
-    return ("ret", OK_TAG, int(old is not None), tuple(tracker), tuple(log))
+    return ("ret", OK_TAG, strict_int(old is not None), tuple(tracker), tuple(log))
 
 
 def normalize(result):
