@@ -28,6 +28,52 @@ every flagged exception; the retained `consumer-windows.txt`
 export is the window evidence each classification rests on, and
 this tool regenerates it byte for byte.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import struct
@@ -289,7 +335,7 @@ def fde_extents(data):
     extents = []
     import re
     for m in re.finditer(r'pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)', out):
-        extents.append((int(m.group(1), 16), int(m.group(2), 16)))
+        extents.append((strict_int(m.group(1), 16), strict_int(m.group(2), 16)))
     return sorted(set(extents))
 
 
@@ -416,8 +462,8 @@ def analyze(data):
         kinds[s['kind']] = kinds.get(s['kind'], 0) + 1
     assert kinds == {'call': 100}, f'census kinds: {kinds}'
     site_vas = sorted(s['va'] for s in sites)
-    assert [int(k, 16) for k in sorted(
-        SITE_CONTEXT, key=lambda x: int(x, 16))] == site_vas, \
+    assert [strict_int(k, 16) for k in sorted(
+        SITE_CONTEXT, key=lambda x: strict_int(x, 16))] == site_vas, \
         'classification keys do not match the census'
     bodies = {}
     for s in sites:
@@ -556,18 +602,18 @@ def parse_insns(export):
     for line in export.splitlines():
         m = re.match(r'\s+([0-9a-f]+):\t', line)
         if m:
-            out.append((int(m.group(1), 16), line))
+            out.append((strict_int(m.group(1), 16), line))
     return out
 
 
 def windows(payload):
     chunks = []
     for c in payload['consumers']:
-        lo, hi = int(c['start'], 16), int(c['end'], 16)
+        lo, hi = strict_int(c['start'], 16), strict_int(c['end'], 16)
         insns = parse_insns(objdump_body(lo, hi))
         by_va = {va: n for n, (va, _) in enumerate(insns)}
         for s in c['sites']:
-            sva = int(s['site'], 16)
+            sva = strict_int(s['site'], 16)
             idx = by_va[sva]
             chunks.append(f"# site {s['site']} body {c['start']} "
                           f"context {s['context']}")
@@ -583,13 +629,13 @@ def frames(payload):
                           'artifacts/node/115/hl-node'],
                          cwd=ROOT, capture_output=True,
                          text=True).stdout
-    want = {int(c['start'], 16) for c in payload['consumers']}
+    want = {strict_int(c['start'], 16) for c in payload['consumers']}
     want |= {ACCESSOR[0], INIT_FN[0], TRIM_FN[0]}
     import re
     lines = []
     for line in out.splitlines():
         m = re.search(r'pc=0*([0-9a-f]+)\.\.', line)
-        if m and int(m.group(1), 16) in want:
+        if m and strict_int(m.group(1), 16) in want:
             lines.append(line)
     return '\n'.join(lines) + '\n'
 
