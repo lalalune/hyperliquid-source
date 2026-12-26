@@ -400,6 +400,13 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x2B:
+            # PACKUSDW (66 0F 38 2B): signed dword lanes of
+            # destination (low words) and source (high words)
+            # saturate to unsigned words.
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("packusdw", ("x", reg), rm, 16)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1545,6 +1552,16 @@ class Machine:
                 if hit:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op == "packusdw":
+            result = 0
+            for half, value in enumerate((self.xmm[row.a[1]], self.vector(row.b))):
+                for index in range(4):
+                    lane = (value >> (32 * index)) & MASK[4]
+                    if lane & SIGN[4]:
+                        lane -= 1 << 32
+                    lane = min(0xFFFF, max(0, lane))
+                    result |= lane << (16 * (4 * half + index))
+            self.xmm[row.a[1]] = result
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
