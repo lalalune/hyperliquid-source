@@ -124,9 +124,10 @@ class Crc32MovbeFencePrefetchTests(unittest.TestCase):
         self.assertEqual(machine.regs[RAX], reference.regs[RAX])
         self.assertLess(machine.regs[RAX], 1 << 32)
 
-    def test_crc32_and_movbe_leave_flags_alone(self):
+    def test_movbe_leaves_flags_alone(self):
+        # MOVBE does not affect flags; CRC32 leaves them undefined
+        # (see test_crc32_undefined_flags_x86_115.py).
         for raw, regs in (
-            ([0xF2, 0x0F, 0x38, 0xF0, 0xC1], {RAX: 7, RCX: 9}),
             ([0x0F, 0x38, 0xF0, 0x03], {RBX: HEAP}),
         ):
             machine, row = self.machine(raw, regs)

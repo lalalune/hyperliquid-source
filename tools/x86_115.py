@@ -1397,8 +1397,10 @@ class Machine:
             pass
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
-            # first. Flags are not affected. The 32-bit result zero-
-            # extends into an r64 destination.
+            # first. Intel leaves CF/OF/SF/ZF/AF/PF undefined (unlike
+            # MOVBE), so consumers must refuse the stale flags. The
+            # 32-bit result zero-extends into an r64 destination.
+            self.unsupported_flags.update(("cf", "of", "sf", "zf", "af", "pf"))
             crc = self.get(row.a, 4)
             source = self.get(row.b, row.cc)
             for index in range(row.cc):
