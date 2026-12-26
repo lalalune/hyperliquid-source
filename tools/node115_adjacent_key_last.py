@@ -446,7 +446,7 @@ def instruction_text(record):
             operands = ', '.join(operand_text(a) for a in r['operands'])
             if 'target' in r:
                 operands = hex(r['target'])
-            out.append(f"{r['address']:#x}  {r['bytes']:<30}  {r['mnemonic']} {operands}".rstrip())
+            out.append(f"{r['address']:#x}  {r['bytes']:<30}  {r['mnemonic']} {operands}".rstrip(" \t\r\n"))
         out.append('')
     return '\n'.join(out)
 
