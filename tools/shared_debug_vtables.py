@@ -280,9 +280,13 @@ def relocations(data: bytes) -> dict:
     counts = {"relative": 0, "glob_dat": 0, "jump_slot": 0, "total": 0}
     for name in (".rela.dyn", ".rela.plt"):
         rela = secs[name]
+        if rela["type"] != 4 or rela["size"] % 24:
+            raise ValueError(f"invalid {name} section")
         blob = data[rela["offset"]:rela["offset"] + rela["size"]]
         for off in range(0, len(blob), 24):
             addr, info, addend = struct.unpack_from("<QQq", blob, off)
+            if addr in mapping:
+                raise ValueError(f"duplicate relocation offset {addr:#x}")
             rtype = info & 0xFFFFFFFF
             counts["total"] += 1
             if rtype == 8:
