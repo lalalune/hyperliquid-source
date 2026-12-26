@@ -426,6 +426,17 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x3A and opsize and not rep and not repne:
+            # PCLMULQDQ (66 0F 3A 44 /r ib): carryless product of the
+            # 64-bit halves imm8[0] (destination) and imm8[4] (source)
+            # select. Other 0F 3A forms stay undecodable.
+            third = window[pos]
+            pos += 1
+            if third != 0x44:
+                raise EvidenceError("unsupported 0f 3a opcode at %#x" % va)
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pclmulqdq", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1632,6 +1643,18 @@ class Machine:
                     lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
+        elif op == "pclmulqdq":
+            # GF(2) polynomial product: XOR of shifted copies, no
+            # carries; flags are not affected (Intel SDM).
+            left = self.xmm[row.a[1]] >> (64 if row.target & 1 else 0) & MASK[8]
+            right = self.vector(row.b) >> (64 if row.target & 0x10 else 0) & MASK[8]
+            product = 0
+            while right:
+                if right & 1:
+                    product ^= left
+                left <<= 1
+                right >>= 1
+            self.xmm[row.a[1]] = product
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
