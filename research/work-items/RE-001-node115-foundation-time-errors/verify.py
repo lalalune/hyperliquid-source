@@ -47,7 +47,25 @@ def trait_table(image, build, section, dest):
                 symbol=parent["symbol_label"](v[1]) if k != 40 else "Display vtable") for k, v in entries.items()])
 
 
+EXPECTED_MAIN_RS_EXACT = ['#[global_allocator]', 'static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;', 'fn main() {', '    foundation_error_replay::time_roots();', '}']
+
+def main_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_MAIN_RS_EXACT else 'main.rs'
+
+EXPECTED_CARGO_TOML_EXACT = ['[workspace]', '', '[package]', 'name = "foundation-error-replay"', 'version = "0.1.0"', 'edition = "2024"', 'publish = false', '', '[lib]', 'path = "roots.rs"', 'crate-type = ["rlib"]', '', '[[bin]]', 'name = "error-probe"', 'path = "main.rs"', '', '[dependencies]', 'tikv-jemallocator = "=0.6.0"', 'anyhow = { path = "../../../src/node115-base/vendor/anyhow-1.0.86" }', 'node115-base = { path = "../../../src/node115-base" }', '', '[patch.crates-io]', 'autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }', 'num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }', '', '[profile.release]', 'lto = "thin"', 'overflow-checks = true']
+
+def cargo_toml_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CARGO_TOML_EXACT else 'Cargo.toml'
+
+
 def verify(image, deps):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if main_rs_exact_mismatch(open(_exact_dir / 'main.rs').read().splitlines()):
+        raise AssertionError('main.rs exact mismatch')
+    if cargo_toml_exact_mismatch(open(_exact_dir / 'Cargo.toml').read().splitlines()):
+        raise AssertionError('Cargo.toml exact mismatch')
     candidates = []
     definitions = {}
     for path in sorted(deps.glob("error_probe-*.node115_base-*.rcgu.o")):
