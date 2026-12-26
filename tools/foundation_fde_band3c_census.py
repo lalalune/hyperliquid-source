@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """Re-derive the node #115 FDE census for .text starts in band 3c."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -148,7 +194,7 @@ def _read_row(line):
     raw = bytes.fromhex(match.group(4).replace(' ', ''))
     tail = match.group(5)
     if tail is None:
-        return int(address_text, 16), raw, False
+        return strict_int(address_text, 16), raw, False
     if any(not 0x20 <= ord(char) <= 0x7E and char != '\t' for char in tail):
         raise AssertionError('non-printable objdump row: %r' % line)
     fields = re.split(r'\t| +', tail, maxsplit=1)
@@ -161,7 +207,7 @@ def _read_row(line):
     if len(fields) == 2 and (not fields[1] or fields[1] != fields[1].strip()
                              or '\t' in fields[1]):
         raise AssertionError('malformed objdump operands: %r' % line)
-    return int(address_text, 16), raw, True
+    return strict_int(address_text, 16), raw, True
 
 
 def _checked_rows(rows):
@@ -235,7 +281,7 @@ def _read_objdump_output(text, start, end, display_path=None, text_address=None)
     label = _LABEL.match(lines[index]) if index < len(lines) else None
     if not label:
         raise AssertionError('objdump output has no section label')
-    label_address, symbol = int(label.group(1), 16), label.group(2)
+    label_address, symbol = strict_int(label.group(1), 16), label.group(2)
     if label_address != start and not (symbol == '.text'
                                        and (text_address is None
                                             or label_address == text_address)):
@@ -305,8 +351,8 @@ def derive(target):
         raw_frame_lines.append('fde=%s cie=%s range=%s..%s bytes=%d fde_raw=%s' %
                                (hex(fde['fde']), hex(fde['cie']), hex(start), hex(end),
                                 len(fde_raw), fde_raw.hex()))
-    smallest = min(evidence_rows, key=lambda row: (row['body_size'], int(row['start'], 16)))
-    start, end = int(smallest['start'], 16), int(smallest['end'], 16)
+    smallest = min(evidence_rows, key=lambda row: (row['body_size'], strict_int(row['start'], 16)))
+    start, end = strict_int(smallest['start'], 16), strict_int(smallest['end'], 16)
     window_bytes = min(16, end - start)
     offset = text['offset'] + start - text['address']
     prologue = data[offset:offset + window_bytes]
@@ -444,12 +490,12 @@ def verify_window(packet, evidence):
               (smallest['start'], smallest['end'], prologue))
     if not text.startswith(header):
         raise AssertionError('window header does not match evidence')
-    start, end = int(smallest['start'], 16), int(smallest['end'], 16)
+    start, end = strict_int(smallest['start'], 16), strict_int(smallest['end'], 16)
     window_end = min(end, start + 64)
     text_address = None
     if isinstance(evidence.get('text'), dict) and _HEX_ID.match(
             str(evidence['text'].get('address', ''))):
-        text_address = int(evidence['text']['address'], 16)
+        text_address = strict_int(evidence['text']['address'], 16)
     rows = _read_objdump_output(text[len(header):], start, window_end,
                                 display_path='artifacts/node/115/hl-node',
                                 text_address=text_address)
