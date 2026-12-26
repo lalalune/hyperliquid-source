@@ -385,6 +385,17 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                   size=2 if opsize16 and not w else 8)
+    elif not two and op in (0x68, 0x6a):
+        # PUSH imm32 (68h) / PUSH imm8 (6Ah): the immediate is
+        # sign-extended to the operand size before the push; 66h
+        # (without REX.W) reads a 16-bit immediate for 68h and pushes
+        # a two-byte slot, mirroring PUSH r64 above.
+        slot = 2 if opsize16 and not w else 8
+        if op == 0x68:
+            value = sx(imm(2 if slot == 2 else 4), 16 if slot == 2 else 32)
+        else:
+            value = sx(imm(1), 8)
+        kw.update(op='pushimm', imm=value, size=slot)
     elif two and op == 0x0f1f:
         # Multi-byte NOP Ev (0F 1F /0): ModRM/SIB/displacement are
         # consumed for length only; the operand is never accessed and
@@ -605,6 +616,11 @@ class Machine:
                 value = self.regs[ins.reg]
                 self.regs[4] -= size
                 self.store(self.regs[4], value, size)
+            elif op == 'pushimm':
+                # Sign-extended immediate (decoded above); store()
+                # masks it to the slot width.
+                self.regs[4] -= size
+                self.store(self.regs[4], ins.imm, size)
             elif op == 'pop':
                 value = self.load(self.regs[4], size)
                 if ins.reg == 4:
