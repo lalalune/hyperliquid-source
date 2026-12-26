@@ -70,6 +70,13 @@ Answers, all static and re-derived by analyze() below:
     payload_drop_x5's pad stores 0 into the state word at
     0x5cfc4da before any unwind can reach it.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import bisect
 import hashlib
 import json
@@ -350,7 +357,7 @@ def check_pins(data):
         _, body = read(start, data, end - start)
         for va, expected in rows:
             got = body[va - start:va - start +
-                       len(bytes.fromhex(expected))]
+                       len(strict_fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
         records[role] = {hex(va): expected for va, expected in rows}
