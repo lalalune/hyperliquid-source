@@ -87,6 +87,52 @@ Answers, all static and re-derived by analyze() below:
     structures and lack the flag/xchg companions; the
     four-instruction template is what discriminates.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import hashlib
 import json
 import re
@@ -805,11 +851,11 @@ def audit_call_site(data, owner_start, owner_end, site, spawn):
         m = _LINE.match(line)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), ' '.join(m.group(2).split())
+        va, ins = strict_int(m.group(1), 16), ' '.join(m.group(2).split())
         insns.append((va, ins))
         jm = _JUMP.match(ins)
         if jm:
-            jumps.append(int(jm.group(1), 16))
+            jumps.append(strict_int(jm.group(1), 16))
     calls = [va for va, ins in insns
              if va == site and ins.startswith('call')]
     check(len(calls) == 1, f'call site {site:#x} not found')
