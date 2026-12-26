@@ -162,6 +162,51 @@ def sse_arith(op, left_bits, right_bits):
     return INDEFINITE if result != result else to_bits(result)
 
 
+def _aes_tables():
+    """AES S-box and inverse S-box, generated from the GF(2^8)
+    multiplicative inverse and the FIPS-197 affine transform."""
+    def mul(a, b):
+        result = 0
+        while b:
+            if b & 1:
+                result ^= a
+            a = (a << 1) ^ (0x1B if a & 0x80 else 0)
+            a &= 0xFF
+            b >>= 1
+        return result
+    sbox, inverse = [], [0] * 256
+    for value in range(256):
+        inv = 0 if value == 0 else next(c for c in range(1, 256) if mul(value, c) == 1)
+        sub = inv ^ ((inv << 1 | inv >> 7) & 0xFF) ^ ((inv << 2 | inv >> 6) & 0xFF) \
+            ^ ((inv << 3 | inv >> 5) & 0xFF) ^ ((inv << 4 | inv >> 4) & 0xFF) ^ 0x63
+        sbox.append(sub)
+        inverse[sub] = value
+    return sbox, inverse
+
+
+AES_SBOX, AES_INV_SBOX = _aes_tables()
+
+
+def _aes_mix(state, factors):
+    def mul(a, b):
+        result = 0
+        while b:
+            if b & 1:
+                result ^= a
+            a = (a << 1) ^ (0x1B if a & 0x80 else 0)
+            a &= 0xFF
+            b >>= 1
+        return result
+    out = [0] * 16
+    for col in range(4):
+        column = state[4 * col:4 * col + 4]
+        for row in range(4):
+            out[4 * col + row] = 0
+            for k in range(4):
+                out[4 * col + row] ^= mul(column[k], factors[(k - row) % 4])
+    return out
+
+
 def to_float(bits):
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
@@ -578,6 +623,11 @@ def decode(read, va):
                 if three == 0xF0:
                     return finish("movbe", ("r", reg), rm, width)
                 return finish("movbe", rm, ("r", reg), width)
+            if three in (0xDB, 0xDC, 0xDD, 0xDE, 0xDF) and opsize and not (rep or repne):
+                reg, rm = modrm(True)
+                return finish({0xDB: "aesimc", 0xDC: "aesenc", 0xDD: "aesenclast",
+                               0xDE: "aesdec", 0xDF: "aesdeclast"}[three],
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
@@ -1569,6 +1619,32 @@ class Machine:
             else:
                 result = left if left > right else right
             self.set_low(row.a[1], to_bits(result))
+        elif op in ("aesimc", "aesenc", "aesenclast", "aesdec", "aesdeclast"):
+            # State bytes in xmm memory order are the FIPS-197 state
+            # in column-major order (byte r + 4c is row r, column c).
+            if op == "aesimc":
+                state = list(self.vector(row.b).to_bytes(16, "little"))
+                state = _aes_mix(state, (14, 11, 13, 9))
+            else:
+                state = list(self.xmm[row.a[1]].to_bytes(16, "little"))
+                key = self.vector(row.b).to_bytes(16, "little")
+                if op in ("aesenc", "aesenclast"):
+                    state = [AES_SBOX[byte] for byte in state]
+                    state = [state[row + 4 * ((col + row) % 4)]
+                             for col in range(4) for row in range(4)]
+                    if op == "aesenc":
+                        state = _aes_mix(state, (2, 3, 1, 1))
+                else:
+                    state = [state[row + 4 * ((col - row) % 4)]
+                             for col in range(4) for row in range(4)]
+                    state = [AES_INV_SBOX[byte] for byte in state]
+                if op == "aesdec":
+                    # Intel order: InvShiftRows, InvSubBytes,
+                    # InvMixColumns, then AddRoundKey (the operand is
+                    # the AESIMC-transformed round key).
+                    state = _aes_mix(state, (14, 11, 13, 9))
+                state = [byte ^ key[index] for index, byte in enumerate(state)]
+            self.xmm[row.a[1]] = int.from_bytes(bytes(state), "little")
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
