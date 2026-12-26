@@ -429,7 +429,7 @@ def verify_records(rebuild: bool = False, record: bool = False) -> dict:
     reloc_drop_controls = 0
     swap_controls = 0
 
-    for w_spec, w_rec in zip(WINDOWS, rec_doc["windows"]):
+    for w_spec, w_rec in zip(WINDOWS, rec_doc["windows"], strict=True):  # a truncated/extra records window must not be silently skipped
         assert w_rec["id"] == w_spec["id"]
         assert w_rec["start"] == w_spec["start"] and w_rec["end"] == w_spec["end"]
         src = bodies_blob[w_rec["source_offset"] : w_rec["source_offset"] + w_rec["length"]]
