@@ -248,9 +248,11 @@ def decode(image, va):
         kw.update(op='shl64', rm=rm, imm=imm(1))
     elif not two and op == 0xf7:
         reg, rm, sub = modrm()
-        if sub != 3 or rm[0] != 'reg' or not w:
+        if sub not in (2, 3) or rm[0] != 'reg' or not w:
             raise Reject('unsupported f7 form at 0x%x' % va)
-        kw.update(op='neg', rm=rm)
+        # F7 /2 NOT is the bitwise sibling of F7 /3 NEG: same
+        # register-only REX.W form, but EFLAGS untouched.
+        kw.update(op='not' if sub == 2 else 'neg', rm=rm)
     elif two and op == 0x0f43:
         reg, rm, _ = modrm()
         kw.update(op='cmovae', reg=reg, rm=rm)
@@ -515,6 +517,8 @@ class Machine:
                 r = (-a) & MASK
                 self.zf, self.cf, self.of = r == 0, a != 0, a == 1 << 63
                 self.put(ins.rm, r, 8)
+            elif op == 'not':
+                self.put(ins.rm, (~self.get(ins.rm, 8)) & MASK, 8)
             elif op == 'jno':
                 if self.of is None:
                     raise Reject('jno without a defined overflow flag at 0x%x' % pc)
