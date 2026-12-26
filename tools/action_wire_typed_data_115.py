@@ -28,6 +28,52 @@ reconstructions and corrupted code bytes must be caught.
 Only the standard library and the shared ELF/unwind parsers are used.  The capture is
 never executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import hashlib
@@ -328,7 +374,7 @@ class Machine:
     def flags(self, result, size, carry=0):
         bits = 8 * size
         result &= (1 << bits) - 1
-        self.zf = int(result == 0)
+        self.zf = strict_int(result == 0)
         self.sf = result >> (bits - 1)
         self.cf = carry
         self.pf = 1 - bin(result & 0xFF).count('1') % 2  # PF: even parity of low byte
@@ -338,17 +384,17 @@ class Machine:
         mask = (1 << bits) - 1
         if op == 'add':
             r = a + b
-            self.flags(r, size, int(r > mask))
+            self.flags(r, size, strict_int(r > mask))
         elif op in ('sub', 'cmp'):
             r = a - b
-            self.flags(r, size, int(a < b))
+            self.flags(r, size, strict_int(a < b))
         elif op == 'adc':
             r = a + b + self.cf
-            self.flags(r, size, int(r > mask))
+            self.flags(r, size, strict_int(r > mask))
         elif op == 'sbb':
             borrow = b + self.cf
             r = a - borrow
-            self.flags(r, size, int(a < borrow))
+            self.flags(r, size, strict_int(a < borrow))
         elif op == 'xor':
             r = a ^ b
             self.flags(r, size)
@@ -982,8 +1028,8 @@ def build(data):
             for seed in range(SEEDS):
                 ok, m = agree(image, spec, seed, variant)
                 total += 1
-                matched += int(ok)
-                per_variant[variant] = per_variant.get(variant, 0) + int(ok)
+                matched += strict_int(ok)
+                per_variant[variant] = per_variant.get(variant, 0) + strict_int(ok)
                 if m is not None:
                     seen.update(m.visited)
                 if seed < 2:
