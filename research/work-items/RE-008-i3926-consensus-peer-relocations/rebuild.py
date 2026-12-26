@@ -101,6 +101,7 @@ def unwrap_original(w: dict) -> dict:
 
 
 def collect_inputs(registry_doc: dict, frames: dict):
+    l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
     pins = registry_doc["evidence_sha256"]
     groups = defaultdict(list)
     rows = {}
@@ -113,7 +114,7 @@ def collect_inputs(registry_doc: dict, frames: dict):
     for raw_w in registry_doc["windows"]:
         if raw_w.get("target") != "node115":
             continue
-        w = unwrap_original(raw_w)
+        w, = l1_shared_before([unwrap_original(raw_w)])
         if w.get("component") != "consensus" or w.get("dependency"):
             continue
         if w.get("comparison_mode", "offset-aligned") != "offset-aligned":

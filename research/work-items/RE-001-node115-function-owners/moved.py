@@ -8,9 +8,9 @@ from pathlib import Path
 TABLE = Path(__file__).resolve().parent / 'moved-windows.tsv'
 
 
-def restore(windows):
-    """The same windows in the same order, with the moved ones under their old component, dependency tag and label."""
-    with TABLE.open() as fh:
+def restore(windows, table=TABLE):
+    """The same windows in the same order, with those that `table` moved under their old component, dependency tag and label."""
+    with table.open() as fh:
         moved = {}
         for r in csv.DictReader(fh, delimiter='\t'):
             moved.setdefault(r['window_id'], []).insert(0, r)  # a window can move twice: undo the last move first
@@ -24,6 +24,6 @@ def restore(windows):
                 if r['old_label']:
                     w['label'] = r['old_label']
             if w['evidence'].endswith('-relocations-final/comparison.json') and isinstance(w.get('prior_candidate'), dict) and 'id' in w['prior_candidate']:  # the row under a filled row had the same owner
-                w['prior_candidate'], = restore([w['prior_candidate']])
+                w['prior_candidate'], = restore([w['prior_candidate']], table)
         out.append(w)
     return out

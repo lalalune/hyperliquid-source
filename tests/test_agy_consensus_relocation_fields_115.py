@@ -1,12 +1,14 @@
 """Tests for RE-008 node #115 consensus audited relocation-field placement (589 windows)."""
 import hashlib
 import json
+import runpy
 from pathlib import Path
 import subprocess
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
 PKT = ROOT / "research/work-items/RE-008-node115-agy-consensus-relocation-fields"
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
@@ -30,7 +32,7 @@ class TestAgyConsensusRelocationFields115(unittest.TestCase):
         self.assertEqual(len(promoted_ids), 589)
 
         reg = byte_progress.load_registry(ROOT)
-        by_id = {w["id"]: w for w in reg["windows"]}
+        by_id = {w["id"]: w for w in l1_shared_before(reg["windows"])}
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
             w = by_id[wid]

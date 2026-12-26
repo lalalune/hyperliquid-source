@@ -12,7 +12,7 @@ vtable [m, 0, size2] (that reading would leave the next vtable's align word over
 (default)  re-derive each listed vtable from the ELF, look every slot target up in the current registry (any
            component) and write slots.tsv and summary.json (to --out DIR if given).
 """
-import csv, gzip, hashlib, importlib.util, json, struct, sys
+import csv, gzip, hashlib, importlib.util, json, runpy, struct, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
@@ -58,9 +58,10 @@ def main():
         return out
 
     reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+    l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
     win = {}
     for p in ["research/byte-windows.json"] + reg["shards"]:
-        for w in json.loads((ROOT / p).read_text()).get("windows", []):
+        for w in l1_shared_before(json.loads((ROOT / p).read_text()).get("windows", [])):
             if w.get("target") == "node115":
                 win[w["start"]] = w
     listed = PACKET / "vtables.tsv"

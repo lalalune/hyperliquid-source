@@ -2,9 +2,9 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "issue": 3914,
  "component": "l1-shared",
- "registry_commit": "a0fa2647b3f556d883b58e468ef96d228b6d54c9",
+ "registry_commit": "e79160d09f2e88bedb783847003e58471bf3e6a6",
  "functions_in_text": 135313,
- "candidates": 10243,
+ "candidates": 10237,
  "owned": {
   "functions": 923,
   "bytes": 1575754
@@ -43,22 +43,22 @@
  },
  "owned_by_state": {
   "none": {
-   "functions": 18,
-   "bytes": 90650
+   "functions": 13,
+   "bytes": 75231
   },
   "raw-equal": {
-   "functions": 118,
-   "bytes": 48792
+   "functions": 741,
+   "bytes": 1019659
   },
   "relocation-qualified": {
-   "functions": 787,
-   "bytes": 1436312
+   "functions": 169,
+   "bytes": 480864
   }
  },
  "owned_by_owner_on_main": {
   "abci": {
-   "functions": 35,
-   "bytes": 24182
+   "functions": 13,
+   "bytes": 3392
   },
   "action-wire": {
    "functions": 4,
@@ -73,45 +73,37 @@
    "bytes": 35725
   },
   "consensus": {
-   "functions": 24,
-   "bytes": 16383
-  },
-  "exchange": {
-   "functions": 17,
-   "bytes": 8666
+   "functions": 1,
+   "bytes": 17
   },
   "foundation": {
-   "functions": 89,
-   "bytes": 68096
+   "functions": 30,
+   "bytes": 13841
   },
   "foundation/vendored-crates": {
-   "functions": 170,
-   "bytes": 473897
+   "functions": 29,
+   "bytes": 19606
   },
   "l1-shared": {
-   "functions": 513,
-   "bytes": 848342
+   "functions": 794,
+   "bytes": 1424495
   },
   "none": {
-   "functions": 18,
-   "bytes": 90650
-  },
-  "orderbook": {
-   "functions": 14,
-   "bytes": 6366
+   "functions": 13,
+   "bytes": 75231
   }
  },
  "registered_under_l1_shared": {
-  "functions": 578,
-  "bytes": 908856
+  "functions": 849,
+  "bytes": 1472332
  },
  "on_hold": {
   "functions": 55,
   "bytes": 47837
  },
  "undecided": {
-  "functions": 63,
-  "bytes": 220327
+  "functions": 57,
+  "bytes": 202381
  },
  "undecided_by_how": {
   "by-hand": {
@@ -119,51 +111,37 @@
    "bytes": 49538
   },
   "neighbour": {
-   "functions": 12,
-   "bytes": 34438
+   "functions": 11,
+   "bytes": 30056
   },
   "reached-only": {
    "functions": 13,
    "bytes": 32162
   },
   "user": {
-   "functions": 19,
-   "bytes": 104189
+   "functions": 14,
+   "bytes": 90625
   }
  },
  "moves": {
   "now": {
+   "foundation/vendored-crates -> l1-shared": {
+    "functions": 9,
+    "bytes": 1879
+   }
+  },
+  "waits": {
    "abci -> l1-shared": {
-    "functions": 35,
-    "bytes": 24182
-   },
-   "consensus -> l1-shared": {
-    "functions": 23,
-    "bytes": 16366
-   },
-   "exchange -> l1-shared": {
-    "functions": 17,
-    "bytes": 8666
+    "functions": 13,
+    "bytes": 3392
    },
    "foundation -> l1-shared": {
-    "functions": 87,
-    "bytes": 68062
+    "functions": 28,
+    "bytes": 13807
    },
    "foundation/vendored-crates -> l1-shared": {
-    "functions": 170,
-    "bytes": 473897
-   },
-   "l1-shared -> foundation/rust-core": {
-    "functions": 2,
-    "bytes": 766
-   },
-   "l1-shared -> foundation/vendored-crates": {
-    "functions": 8,
-    "bytes": 11911
-   },
-   "orderbook -> l1-shared": {
-    "functions": 14,
-    "bytes": 6366
+    "functions": 20,
+    "bytes": 17727
    }
   },
   "agreed": {

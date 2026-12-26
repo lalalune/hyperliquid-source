@@ -1,10 +1,12 @@
 import json
 from pathlib import Path
+import runpy
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-value-state-visit-seq"
+l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
 
 
 def load():
@@ -41,9 +43,9 @@ class ValueStateVisitSeqTests(unittest.TestCase):
         want_ws = list(register.rows(self.proof, owners, rel))
         self.assertEqual(len(live_ws), len(want_ws))
         for live_w, want_w in zip(live_ws, want_ws):
-            cur = live_w
+            cur, = l1_shared_before([live_w])
             while cur != want_w and "prior_candidate" in cur:
-                cur = cur["prior_candidate"]
+                cur, = l1_shared_before([cur["prior_candidate"]])
             self.assertEqual(cur, want_w)
             self.assertEqual((live_w["start"], live_w["end"], live_w["target_body_sha256"]),
                              (want_w["start"], want_w["end"], want_w["target_body_sha256"]))

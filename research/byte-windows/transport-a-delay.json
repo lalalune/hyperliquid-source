@@ -10,15 +10,15 @@
       "end": 74926071,
       "target_body_sha256": "9dfec3e3c16cc1924118dbcc66c7779e76a2eb0c235d113516c82d7386ff4b79",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-callees/placed.bin",
         "encoding": "binary",
-        "offset": 37176,
+        "offset": 675,
         "length": 791,
         "body_sha256": "9dfec3e3c16cc1924118dbcc66c7779e76a2eb0c235d113516c82d7386ff4b79"
       },
-      "source_kind": "first-party rebuild",
+      "source_kind": "rustc 1.95.0 build of an independently written source whose callees are those of #115; relocation fields filled with the destinations of #115",
       "boundary_basis": "Complete #115 FDE and ThinLTO STT_FUNC, exact LSDA, fourteen bound operands and checked nested map schema.",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-012-i3911-transport-callees/comparison.json",
       "prior_candidate": {
         "id": "node115-transport-a-delay-report-47744e0",
         "label": "Profiled lock writer delay JSON frame (0x47744e0)",
@@ -28,22 +28,41 @@
         "end": 74926071,
         "target_body_sha256": "9dfec3e3c16cc1924118dbcc66c7779e76a2eb0c235d113516c82d7386ff4b79",
         "source": {
-          "path": "research/work-items/RE-012-i3911-a-delay/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 0,
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+          "encoding": "binary",
+          "offset": 37176,
           "length": 791,
-          "body_sha256": "51ad5e8d21a8ca716b3c69a571a2b7f91cde13ce1ccc5cf9ff27625aa547a00a"
+          "body_sha256": "9dfec3e3c16cc1924118dbcc66c7779e76a2eb0c235d113516c82d7386ff4b79"
         },
         "source_kind": "first-party rebuild",
         "boundary_basis": "Complete #115 FDE and ThinLTO STT_FUNC, exact LSDA, fourteen bound operands and checked nested map schema.",
-        "evidence": "research/work-items/RE-012-i3911-a-delay/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-012-i3911-a-delay/records.json",
-          "pointer": [
-            "records",
-            0,
-            "relocations"
-          ]
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-transport-a-delay-report-47744e0",
+          "label": "Profiled lock writer delay JSON frame (0x47744e0)",
+          "component": "transport",
+          "target": "node115",
+          "start": 74925280,
+          "end": 74926071,
+          "target_body_sha256": "9dfec3e3c16cc1924118dbcc66c7779e76a2eb0c235d113516c82d7386ff4b79",
+          "source": {
+            "path": "research/work-items/RE-012-i3911-a-delay/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "length": 791,
+            "body_sha256": "51ad5e8d21a8ca716b3c69a571a2b7f91cde13ce1ccc5cf9ff27625aa547a00a"
+          },
+          "source_kind": "first-party rebuild",
+          "boundary_basis": "Complete #115 FDE and ThinLTO STT_FUNC, exact LSDA, fourteen bound operands and checked nested map schema.",
+          "evidence": "research/work-items/RE-012-i3911-a-delay/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-012-i3911-a-delay/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }

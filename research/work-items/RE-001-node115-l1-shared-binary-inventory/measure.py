@@ -11,7 +11,7 @@ calls.tsv   one row per function that an owned function calls, jumps to or takes
 operands.tsv one row per owned function whose data operands are not all shown to hold the content of #115, from RE-001-node115-five-operand-audit
 The first version is measure.py of RE-001-node115-vaults-binary-inventory.
 """
-import bisect, collections, csv, io, json, lzma, struct, sys
+import bisect, collections, csv, io, json, lzma, re, struct, sys
 
 import l1_shared_inventory as I
 
@@ -228,20 +228,28 @@ def verdicts():
     for name in ('RE-001-i3914-l1-shared-unwind-objects', 'RE-001-i3914-l1-shared-unwind-rebuilt'):
         for r in json.loads((I.W / name / 'records.json').read_text())['records']:
             out[int(r['start'], 16)].setdefault('equal' if all(r['equal'].values()) else 'different', name)
+    for r in I.table(I.W / 'RE-001-i3914-l1-shared-list-data/unwind/results.tsv'):
+        if r['result'] == 'equal':
+            out[int(r['start'], 16)].setdefault('equal', 'RE-001-i3914-l1-shared-list-data')
     for r in I.table(I.W / 'RE-008-node115-consensus-unwind-join/supplement.tsv'):
         if r['unwind'] in known:
             out[int(r['start'], 16)].setdefault(known[r['unwind']], 'RE-008-node115-consensus-unwind-join')
     return out
 
 
-def windows(parts=PARTS):
+def predicted(w):
+    """A record rebuilt from the machine code of the node's function, not taken from a compiled object: no verdict about our build."""
+    return bool(re.search(r'rebuilt from (the machine code|registered \.text)', w.get('source_kind', '')))
+
+
+def windows(parts=PARTS, every=True):
     top = json.loads((ROOT / 'research/data-windows.json').read_text())
     rows = list(top.get('data_windows') or [])
     for s in top['shards']:
         d = json.loads((ROOT / (s if isinstance(s, str) else s['path'])).read_text())
         rows += [w for k in ('windows', 'data_windows') for w in d.get(k) or ()]
     num = lambda x: int(x, 0) if isinstance(x, str) else x  # noqa: E731
-    return sorted((num(w['address']), num(w['size']), w['id'], w['component']) for w in rows if w.get('target') == 'node115' and 'address' in w and w.get('section') in parts)
+    return sorted((num(w['address']), num(w['size']), w['id'], w['component']) for w in rows if w.get('target') == 'node115' and 'address' in w and w.get('section') in parts and (every or not predicted(w)))
 
 
 class Cover:
@@ -301,11 +309,12 @@ def known(code):
 
 
 def unwind_table(starts, size, image):
-    """Best verdict of tools/unwind_registry.py; else of the packets that it does not read; else `equal` if data windows hold the whole FDE and LSDA."""
+    """Best verdict of tools/unwind_registry.py; else of the packets that it does not read; else `equal` if data windows
+    hold the whole FDE and LSDA. Windows predicted from the node's own code do not count."""
     sys.path.insert(0, str(ROOT / 'tools'))
     import unwind_registry
     got, seen, out = unwind_registry.import_ledgers(unwind_registry.uc.load_target()), verdicts(), []
-    fde, eh, lsda = frames(image), Cover(windows(('.eh_frame',))), Cover(windows(('.gcc_except_table',)))
+    fde, eh, lsda = frames(image), Cover(windows(('.eh_frame',), False)), Cover(windows(('.gcc_except_table',), False))
     for a in starts:
         result, source = (got[a]['result'], got[a]['evidence'].removeprefix('research/work-items/')) if a in got else ('no verdict', '')
         if result != 'equal':
@@ -346,6 +355,12 @@ def extras(found, data):
                   'other_places': {k: len(v) for k, v in sorted(other.items())}}}
 
 
+def placed(starts):
+    """Owned windows without a relocation field left whose earlier version had some: a packet wrote the #115 addresses into the fields. That shows no operand right."""
+    mine = [w for a, w in I.registry()[0].items() if a in starts]
+    return sum(not w.get('relocations') and bool((w.get('prior_candidate') or {}).get('relocations')) for w in mine)
+
+
 def rows_of(name):
     return [list(r.values()) for r in I.read(name)]
 
@@ -358,7 +373,7 @@ def write():
     unwind = unwind_table(starts, b.size, b.image)
     for name, columns, rows in (('unwind.tsv', UNWIND, unwind), ('data.tsv', DATA, data), ('calls.tsv', CALLS, calls), ('operands.tsv', OPERANDS, wrong)):
         (HERE / name).write_text(I.text(columns, rows))
-    out = numbers(unwind, data, calls, extras(found, data)) | {'operands': operand_numbers(wrong)}
+    out = numbers(unwind, data, calls, extras(found, data)) | {'operands': operand_numbers(wrong), 'windows_with_placed_relocation_fields': placed(set(starts))}
     (HERE / 'measure.json').write_text(json.dumps(out, indent=2) + '\n')
     print(json.dumps(out, indent=2))
 
