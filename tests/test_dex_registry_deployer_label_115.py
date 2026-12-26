@@ -35,7 +35,7 @@ class DexRegistryDeployerLabel115Tests(unittest.TestCase):
             for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if line.strip()
         ]
-        self.assertGreaterEqual(len(lines), 6)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines}, {'README.md', 'rebuild.py', 'records.json', 'bodies.bin', 'offline.log', 'probe/Cargo.toml', 'probe/Cargo.lock', 'probe/src/main.rs', 'probe/support/Cargo.toml', 'probe/support/src/lib.rs'})
         for line in lines:
             want, rel = line.split("  ", 1)
             target = PACKET / rel
