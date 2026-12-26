@@ -22,6 +22,25 @@ IMPORTS = {105772296: (7, 'memcpy')}
 INCOMING = {'admission': []}
 # Image/export helpers adapted from MIT-authored packets #2111, #2141, #2154 and #2184/#2200.
 # All target spans, constants and semantic deductions below are newly measured.
+EXPECTED_COMMON_INPUTS_EXACT = {'base': '05bc2de303c05525b71e7e257426e741bc66a390', 'method': 'SHA-256 of every base-tracked regular file in base and each prepared worktree, including materialized LFS inputs and generated inventory outputs. Submodule commit identities separately verified by make verify. New packet and test paths are excluded by construction. Generated README.md, docs/PROGRESS.md, docs/COMPONENTS.md and docs/assets/research-progress.svg are excluded and validated separately by catalogue-check.', 'regular_files_compared': 8631, 'bytes_per_worktree': 324894831, 'worktrees': 16, 'manifest_sha256': '5d37f8d785c50a6b367b2033d834cc28459f5ceb62bff1eb070b63afc950c0cf', 'mismatches': []}
+
+def common_inputs_exact_mismatch(value):
+    return None if value == EXPECTED_COMMON_INPUTS_EXACT else 'common-inputs.json'
+
+EXPECTED_RELATIONS_EXACT = {'admission_cases': 7680, 'counterfactuals': [{'after': {'admitted': True, 'count': 3, 'events': ['store_count', 'unlock', 'spawn']}, 'before': {'admitted': False, 'count': 2, 'events': ['unlock', 'cleanup']}, 'byte': 3, 'inputs': [0, 0, 2], 'va': '0x29f7447'}, {'after': {'admitted': False, 'count': 2, 'events': ['unlock', 'cleanup']}, 'before': {'admitted': True, 'count': 3, 'events': ['store_count', 'unlock', 'spawn']}, 'byte': 126, 'inputs': [0, 16777343, 2], 'va': '0x29f7437'}, {'after': {'admitted': True, 'count': 0, 'events': ['store_count', 'unlock', 'spawn']}, 'before': {'admitted': True, 'count': 18446744073709551615, 'events': ['store_count', 'unlock', 'spawn']}, 'byte': 68, 'inputs': [0, 16777343, 18446744073709551615], 'va': '0x29f74ff'}], 'limits': 'The count pointer is supplied by opaque entry helpers, and the address word is the worker’s projected word after variant processing. Key equality, global per-IP limits, lifecycle decrements, lock correctness, allocation failures and actual task execution are not proved. No captured instructions are executed or emulated.', 'native_operands': {'count_limit': 2, 'loopback_word': 16777343, 'saturation_condition': 69, 'variant_mask': 1}, 'saturation_cases': 1028}
+
+def relations_exact_mismatch(value):
+    return None if value == EXPECTED_RELATIONS_EXACT else 'relations.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if common_inputs_exact_mismatch(__import__('json').loads((_packet / 'common-inputs.json').read_text())):
+        raise SystemExit('common-inputs.json exact mismatch')
+    if relations_exact_mismatch(__import__('json').loads((_packet / 'relations.json').read_text())):
+        raise SystemExit('relations.json exact mismatch')
+
+_exact_packet_check()
+
 def require(value, message):
     if not value:
         raise ValueError(message)
