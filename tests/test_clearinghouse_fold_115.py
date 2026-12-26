@@ -17,6 +17,7 @@ class ClearinghouseFoldTests(unittest.TestCase):
         cls.rec = json.loads((PACKET / "records.json").read_text())
 
     def test_manifest(self):
+        self.assertEqual({line.split("  ", 1)[1] for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'Cargo.toml', 'Cargo.lock', 'README.md', 'build.sh', 'compare.py', 'offline.log', 'rebuilt.bin', 'records.json', 'src/main.rs', 'ev/Cargo.toml', 'ev/src/lib.rs'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
