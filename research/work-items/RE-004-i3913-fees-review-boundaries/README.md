@@ -10,12 +10,15 @@ memory with the existing offline fixtures. No captured program was launched.
 
 Use the repository root, the verified node artifact, Python 3.14.10,
 Capstone 5.0.7 and Rust 1.95.0. The crates use their committed locks.
+The node test used the host OpenSSL 3 headers and libraries, CXXFLAGS
+`-include cstdint`, test debug level 0 and a static RocksDB built locally
+from the vendored sources. The node log retains the test lines only.
 
 ```sh
 set -eu
 q=research/work-items/RE-004-i3913-fees-review-boundaries
 mkdir -p work
-for name in replay volume path; do
+for name in replay volume path spot; do
     python3 -B "$q/$name.py" >"work/$name.log"
     diff -u "$q/$name.log" "work/$name.log"
 done
@@ -32,7 +35,7 @@ cargo test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib fee_t
 ## Evidence
 
 - Change types: non-ui
-- Test results: [267 Rust tests in nine crates](rust.log) and [11 identity, inventory and unwind tests](identity.log).
+- Test results: [268 Rust tests in nine crates](rust.log), [seven node fee-tier tests](node.log) and [11 identity, inventory and unwind tests](identity.log).
 - Proof of change: [selector and distribution](replay.log), [volume writer](volume.log), [maker path](path.log).
 - Runtime logs: [four source mutations and restored runs](controls.log). Each header specifies the exact substitution and filtered Cargo command used on disposable copies. The node control used the identical fee tier source on the earlier local build.
 
@@ -74,6 +77,27 @@ The selectors use fresh prior state and the fixture hook for combined input
 lanes. Unchanged-state suppression and upstream schedule provisioning are
 outside this replay.
 
+### Spot quotes through settlement
+
+[Eight cases](spot.log) run both participant sides with the builder option
+present or absent and the trial and referral jointly on or off. The
+[interpreter driver](spot.py) uses the existing RE-010 outcome and credit
+fixtures. It observes the return of `0x3c16680` at `0x3c11fd0` inside
+`0x3c11de0`. For a classified base and one unit available, the ask keeps
+all 136 bytes via `0x3c0ef8c`, including a trial of 21000 and referral of
+1050 in the active cases. A bid without a builder keeps tag 2. A bid with
+a builder replaces its quote with a debit and builder payment of one.
+
+The driver passes the resulting side +0x38 bytes into `0x3c10000` using the
+writer fixture's price-first layout. The outcome fixture uses asset first.
+User identity, price, lots, asset, taker and mode correspond across fixtures.
+The consumer's reshuffle, map lookups and allocation are fixture boundaries.
+Builder splits are empty. No pointer rewrite is required. The Rust comparison
+checks the user and builder maps, volume totals, daily lanes and exchange
+day. [Feeding the original quote](spot-control.log) in place of the stored
+record fails the comparison. This closes the record handoff for these eight
+cases only.
+
 ### Reserve boundary and PR #25298
 
 The call at `0x471800b` enters `0x3ec7a90`. At `0x3ec7b64` the GOT slot
@@ -93,5 +117,5 @@ covers 488 placed bodies (728,731 bytes), including the two library writers.
 The independent Rust additions are semantic comparisons. No fresh two-build
 byte comparison, normalization mask, new helper or relocation identity, live
 service integration or whole-node equivalence is claimed. The next question
-is whether both spot sides carry their quote fields unchanged into the volume
-and fee writer when a trial and referral coexist.
+is how a nonempty builder split survives cloning and release across the
+spot consumer's two layouts.
