@@ -3,6 +3,63 @@
 import argparse
 import hashlib
 import json
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_read_text(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return text
+
+
+def _exact_json_loads(text):
+    return _exact_json_read_check(json.loads(
+        _exact_json_read_text(text),
+        object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 from pathlib import Path
 import re
 import struct
@@ -112,13 +169,13 @@ def verify(data, packet=PACKET):
     total=0
     for label,start,end,_ in FUNCTIONS:
         expected=decoded(data,secs,start,end)
-        stored=json.loads((packet/(label+".capstone.json")).read_text())
+        stored=_exact_json_loads((packet/(label+".capstone.json")).read_text())
         if stored!=expected: raise ValueError("Capstone rows changed: "+label)
         native=gnu_rows((packet/(label+".objdump")).read_text(encoding="utf-8"))
         if native!=[(int(r["address"],16),r["bytes"]) for r in expected]:
             raise ValueError("Independent GNU partition mismatch: "+label)
         total+=len(expected)
-    recorded=json.loads((packet/"records.json").read_text())
+    recorded=_exact_json_loads((packet/"records.json").read_text())
     if (recorded["targetSha256"]!=TARGET or recorded["relocations"]!=slots
         or recorded["directCalls"]!=[[hex(a),hex(t)] for a,t in CALLS]
         or recorded["sourceBase"]!="05bc2de303c05525b71e7e257426e741bc66a390"
