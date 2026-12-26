@@ -382,6 +382,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x3A and window[pos + 1] in (0x0C, 0x0D, 0x0E):
+        two = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish({0x0C: "blendps", 0x0D: "blendpd", 0x0E: "pblendw"}[two], ("x", reg), rm, 16, target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1095,6 +1101,12 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("blendps", "blendpd", "pblendw"):
+            size = {"blendps": 4, "blendpd": 8, "pblendw": 2}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                (((right if row.target >> i & 1 else left) >> (8 * size * i)) & MASK[size]) << (8 * size * i)
+                for i in range(16 // size))
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
