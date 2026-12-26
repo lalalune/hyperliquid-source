@@ -424,6 +424,10 @@ def decode_one(code, i, va):
         if rb:
             return done('xchg', (gpr(0, width), gpr(8, width)))
         return done('nop', ())
+    if 0x91 <= b <= 0x97:
+        # XCHG rAX, r16/32/64: operand width from 66h/REX.W, REX.B
+        # extends the register (49 91 is xchg rax, r9).
+        return done('xchg', (gpr(0, width), gpr((b & 7) | rb << 3, width)))
     if 0xb0 <= b <= 0xb7:
         v = imm(1)
         return done('mov', (gpr(b & 7 | rb << 3, 8), ('i', v[1] & 0xff)), 8)

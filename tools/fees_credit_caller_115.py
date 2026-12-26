@@ -323,6 +323,10 @@ def decode(read, va):
         if rex & 1:
             return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
+    if 0x91 <= byte <= 0x97:
+        # XCHG rAX, r16/32/64: operand width from 66h/REX.W, REX.B
+        # extends the register (49 91 is xchg rax, r9).
+        return finish("xchg", ("r", RAX), ("r", (byte & 7) | ((rex & 1) << 3)), width)
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
