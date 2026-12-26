@@ -53,6 +53,10 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_RECORDS = {'consumers': {'direct_calls': 2, 'reached_only_by_code': True, 'relative_relocations': 0, 'sites': [{'argument': 'rdi = (%rbx), the owner; rsi = rbp, the source; reached only when the byte at rbx +0x18 is nonzero', 'caller_fde': '0x5d5fec0..0x5d6008a', 'kind': 'call', 'site': '0x5d5ff37'}, {'argument': 'rdi = rbp, the owner; rsi = 0x18(%rsp), the source', 'caller_fde': '0x5edbac0..0x5edc3b3', 'kind': 'call', 'site': '0x5edc0e7'}], 'stored_qwords': 0, 'tail_jumps': 0}}
+def records_mismatch(records):
+    return None if {k: records.get(k) for k in EXPECTED_RECORDS} == EXPECTED_RECORDS else "records.json"
+
 def main():
     data = BIN.read_bytes()
     # 1. digest + provenance binding
@@ -184,6 +188,8 @@ def main():
         fail("records.json consumer count mismatch")
     if len(records["consumers"]["sites"]) != 2:
         fail("records.json site list mismatch")
+    if records_mismatch(records) is not None:
+        fail("records.json consumers differ")
     # 8. model spot checks + test functions
     sys.path.insert(0, str(ROOT))
     from tools.drain_append_527a0_115 import (
