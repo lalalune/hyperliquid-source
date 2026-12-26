@@ -77,5 +77,31 @@ class MulDivUndefinedFlags(unittest.TestCase):
                     mach.condition(cc)
 
 
+    def test_undefined_flag_consumers_halt_not_crash(self):
+        for module in MODULES:
+            # div leaves CF undefined: adc/sbb must Halt, not int(None)
+            for hexcode in ("11c8", "19c8"):  # adc eax,ecx / sbb eax,ecx
+                mach = run(module, "f7f1", {module.RAX: 10, module.RCX: 2, module.RDX: 0})
+                code = bytes.fromhex(hexcode) + b"\x90" * 16
+                row = module.decode(lambda va, n: code[:n], 0x1000)
+                with self.assertRaises(module.Halt, msg=(module.__name__, hexcode)):
+                    mach.step(row)
+            # pushf materialises every status flag: Halt after div and
+            # after mul (SF/ZF/PF undefined) instead of int(None)
+            for hexcode, regs in (("f7f1", {module.RAX: 10, module.RCX: 2, module.RDX: 0}),
+                                  ("f7e1", {module.RAX: 2, module.RCX: 3})):
+                mach = run(module, hexcode, regs)
+                code = bytes.fromhex("9c") + b"\x90" * 16  # pushf
+                row = module.decode(lambda va, n: code[:n], 0x1000)
+                with self.assertRaises(module.Halt, msg=(module.__name__, hexcode)):
+                    mach.step(row)
+            # rcl/rcr (/2,/3) are not modelled: decode already refuses
+            # them with EvidenceError, so they cannot consume a poisoned CF
+            for hexcode in ("d1d0", "d1d8"):  # rcl eax,1 / rcr eax,1
+                code = bytes.fromhex(hexcode) + b"\x90" * 16
+                with self.assertRaises(module.EvidenceError, msg=(module.__name__, hexcode)):
+                    module.decode(lambda va, n: code[:n], 0x1000)
+
+
 if __name__ == "__main__":
     unittest.main()
