@@ -131,7 +131,25 @@ def lea_sites(data, target):
     return sites
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['function\tfde_start\tfde_end', '0x6086e00\t0x6086e00\t0x608818d', '0x6099ce0\t0x6099ce0\t0x6099e34', '0x6099790\t0x6099790\t0x6099cad', '0x607d9f0\t0x607d9f0\t0x607dad3']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+EXPECTED_LITERALS_TSV_EXACT = ['address\tbytes\tmeaning', '0x43fa91\tMutableCFOptions\tgroup-name literal, 16 bytes (sole lea site 0x6087473, feeds call 1)', '0x433249\tImmutableCFOptions\tgroup-name literal, 18 bytes (sole lea site 0x6087cc1, feeds call 2)', '0x6506b20\t-\tMutableCFOptions OptionTypeInfo map, 62 entries (#4263); lea sites 0x608748a (this packet), 0x608ec34, 0x608f329 (static initializer 0x6089b50)', '0x6506ae0\t-\tImmutableCFOptions OptionTypeInfo map, 31 entries (#4263); lea sites 0x6087cde (this packet), 0x6090e46 (static initializer 0x6089b50)']
+
+def literals_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_LITERALS_TSV_EXACT else 'literals.tsv'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
+    if literals_tsv_exact_mismatch(open(_exact_dir / 'literals.tsv').read().splitlines()):
+        raise AssertionError('literals.tsv exact mismatch')
     data = BIN.read_bytes()
 
     # 1. artifact digest
