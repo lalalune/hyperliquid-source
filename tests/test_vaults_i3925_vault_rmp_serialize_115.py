@@ -16,7 +16,7 @@ class VaultsVaultRmpSerializeTests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / 'MANIFEST.sha256').read_text().split(chr(10))
         entries = [l.split(None, 1) for l in lines if l.strip()]
-        self.assertGreaterEqual(len(entries), 8)
+        self.assertEqual({rel.strip().lstrip("*") for _, rel in entries}, {'README.md', 'bodies.bin', 'records.json', 'register.py', 'verify.py', 'offline.log', 'harness/Cargo.toml', 'harness/Cargo.lock', 'harness/src/main.rs'})
         for digest, rel in entries:
             rel = rel.strip().lstrip('*')
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
