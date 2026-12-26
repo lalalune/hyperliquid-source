@@ -204,6 +204,7 @@ def submatch(mode, pattern, query, pos):
         non-empty wildcard token (any other mode) and return
         ``found + len(pattern)``.
     """
+    mode = mode & 0xFFFFFFFF
     if pos < 0 or pos + len(pattern) > len(query):
         return -1
     if mode == 2:
@@ -300,7 +301,7 @@ class PatternEntry:
         if prefix_len == len(query):
             # Whole query equals the pattern: the flag gates it
             # (0x61f8550); the sub-patterns are not consulted.
-            return bool(_field(self, "flag")) and pattern == query
+            return bool(_field(self, "flag") & 0xFF) and pattern == query
         if _field(self, "offset") + prefix_len > len(query):
             return False
         if len(pattern) != prefix_len or not query.startswith(pattern):
@@ -315,7 +316,7 @@ class PatternEntry:
             pos = submatch(mode, text, query, pos)
             if pos == -1:
                 return False
-            mode = entry_mode
+            mode = entry_mode & 0xFFFFFFFF
         if mode == 2:
             return pos == len(query)
         if pos > len(query):
@@ -581,6 +582,7 @@ class RegistryMap:
         self.element_count = 0
         self.max_load_factor = 1.0
         self.next_resize = 0
+        self.single_bucket = None
 
     def _find_node(self, key):
         """0x6076620's map search: a linear before-begin walk
@@ -644,6 +646,7 @@ class RegistryMap:
             nodes.append(node)
             node = node["next_list"]
         self.bucket_count = new_count
+        self.next_resize = int(new_count * self.max_load_factor)
         self.buckets = [None] * new_count
         for node in nodes:
             bucket = node["hash"] % new_count
