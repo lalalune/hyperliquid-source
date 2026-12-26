@@ -448,6 +448,11 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x08, 0x09, 0x0A):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x08: "psignb", 0x09: "psignw", 0x0A: "psignd"}[three], ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -1522,6 +1527,23 @@ class Machine:
                 self.xmm[row.a[1]] = sum(
                     lane << (8 * dst_size * index)
                     for index, lane in enumerate(lanes))
+        elif op in ("psignb", "psignw", "psignd"):
+            # SSSE3 packed sign (66 0F 38 08/09/0A): each
+            # destination byte/word/dword lane is negated when
+            # the matching source lane is negative, zeroed when
+            # it is zero, and kept when it is positive.
+            size = {"psignb": 1, "psignw": 2, "psignd": 4}[op]
+            bits = 8 * size
+            left_vec, right_vec, lanes = self.xmm[row.a[1]], self.vector(row.b), 0
+            for at in range(0, 128, bits):
+                lv = (left_vec >> at) & MASK[size]
+                rv = (right_vec >> at) & MASK[size]
+                if rv & SIGN[size]:
+                    lv = (-lv) & MASK[size]
+                elif rv == 0:
+                    lv = 0
+                lanes |= lv << at
+            self.xmm[row.a[1]] = lanes
         elif op in ("andpd", "andps"):
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op in ("andnpd", "andnps"):
