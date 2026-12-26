@@ -401,7 +401,7 @@ def find_callers(binary_path, target):
     text_va, text_off, text_size = 0x1419300, 0x1418300, 0x4FD88A0
     text = data[text_off:text_off + text_size]
     sites = []
-    for i in range(len(text) - 5):
+    for i in range(len(text) - 4):
         if text[i] != 0xE8:
             continue
         rel = struct.unpack_from("<i", text, i + 1)[0]
