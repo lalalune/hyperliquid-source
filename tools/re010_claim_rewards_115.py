@@ -5,6 +5,13 @@ This is a static extractor, not a disassembler, emulator, or node execution.
 The finite instruction sites and ranges were selected during manual analysis.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -653,7 +660,7 @@ def selected_nested_handoff(image, c):
         (0x551cf8a, '4c8b7b18', 'parent child pointer load'),
         (0x56f9494, '4983fe03', 'outer sequence count'),
     ):
-        expect(image.read(site, len(bytes.fromhex(raw)), executable=True), bytes.fromhex(raw), label)
+        expect(image.read(site, len(strict_fromhex(raw)), executable=True), strict_fromhex(raw), label)
     expect(image.direct(0x4d41c52)[2], 0x4d422c3, 'outer decoder staging join')
     expect(image.direct(0x56f9500)[2], 0x56f91de, 'outer content return')
     child_in_content = image.read(0x56f9414, 4, executable=True)[3]
