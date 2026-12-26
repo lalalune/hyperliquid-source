@@ -8,6 +8,18 @@ import subprocess
 import sys
 import tempfile
 
+
+EXPECTED_OFFLINE_EXACT = ['+ python3 -B research/work-items/RE-001-node115-l1shared-high-float/verify.py', 'RE-001-node115-l1shared-high-float a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)', 'rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Csave-temps -Clink-arg=-Wl,--emit-relocs probe.rs', 'two builds agree d9e59e60d0c89a382badd67e39f5025bbe33d69bcc2e189915b6fd4206e922f5 rejected 28', "0x44db400 {'bytes': 296, 'raw_equal_bytes': 266, 'relocation_bytes': 32, 'non_relocation_bytes': 264, 'equal_non_relocation_bytes': 264, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [38, 39, 40, 41, 85, 86, 87, 88, 113, 114, 115, 140, 141, 142, 143, 206, 207, 208, 209, 226, 227, 228, 251, 252, 253, 254, 274, 275, 276, 277], 'non_relocation_difference_offsets': []}", 'scalar 0x46dc810 103', 'write_str 0x1686bd0 626', 'write_char 0x1686b70 91', 'write_fmt 0x168aa10 11', 'decimal_common_shortest 0x167c040 746', 'decimal_common_exact 0x167bc20 977', 'exponential_common_shortest 0x167c360 875', '+ python3 -B -O -m unittest -v tests/test_l1_shared_high_float_115.py', 'test_outer (tests.test_l1_shared_high_float_115.FloatFormatter.test_outer) ... ok', 'test_scalar_and_controls (tests.test_l1_shared_high_float_115.FloatFormatter.test_scalar_and_controls) ... ok', '', '----------------------------------------------------------------------', 'Ran 2 tests in 0.624s', '', 'OK']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+_exact_packet_check()
+
 HERE = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location(
     "rates", HERE.parent / "RE-001-node115-l1shared-high-rates/verify.py")
