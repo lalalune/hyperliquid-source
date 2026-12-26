@@ -667,6 +667,9 @@ def decode(read, va):
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x54 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("andps", ("x", reg), rm, 16)
         if two == 0x16 and not rep and not repne:
             reg, rm = modrm(True)
             if opsize:
@@ -1659,6 +1662,8 @@ class Machine:
             self.unsupported_flags.difference_update(("cf", "zf"))
             self.unsupported_flags.update(("of", "sf", "pf", "af"))
             self.put(row.a, row.width, count)
+        elif op == "andps":
+            self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "movhps":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
         elif op == "movlhps":
