@@ -47,6 +47,20 @@ def fail(msg):
     sys.exit(1)
 
 
+def tsv_rows(text):
+    return [tuple(line.split("\t")) for line in text.splitlines()[1:] if line]
+
+
+def caller_fde_mismatch(rows, pc_ranges):
+    """First row whose caller FDE columns are not a frames.txt pc range
+    containing the site, else None. The columns used to be ignored."""
+    for row in rows:
+        site, start, end = int(row[0], 16), int(row[-2], 16), int(row[-1], 16)
+        if (start, end) not in pc_ranges or not start <= site < end:
+            return row
+    return None
+
+
 def fresh_excerpt(start, end):
     text = subprocess.run(
         ["objdump", "-d", f"--start-address={hex(start)}",
@@ -130,33 +144,29 @@ if (counts["decode"]["direct_calls"],
     fail(f"decode census changed: {counts['decode']}")
 
 
-def tsv_sites(fname, ncols, key):
-    rows = set()
-    for line in (HERE / fname).read_text().splitlines()[1:]:
-        parts = line.split("\t")
-        rows.add(tuple(parts[:key]))
-    return rows
-
-
-ref_rows = {(p[0], p[1], p[2]) for p in
-            (line.split("\t") for line in
-             (HERE / "refs.tsv").read_text().splitlines()[1:])}
-fresh_refs = {(va, kind, name)
-              for va, kind, name in counts["refs"]["sites"]}
-if ref_rows != fresh_refs:
+pc_ranges = set()
+for line in (HERE / "frames.txt").read_text().splitlines():
+    if "pc=" in line:
+        lo, hi = line.split("pc=", 1)[1].split("..")
+        pc_ranges.add((int(lo, 16), int(hi, 16)))
+ref_rows = tsv_rows((HERE / "refs.tsv").read_text())
+if sorted(row[:3] for row in ref_rows) != sorted(
+        tuple(site) for site in counts["refs"]["sites"]):
     fail("refs.tsv site list changed")
+if caller_fde_mismatch(ref_rows, pc_ranges) is not None:
+    fail("refs.tsv caller FDE columns changed")
 for tsv, key in (("callers.tsv", "build"),
                  ("decode_callers.tsv", "decode")):
-    rows = {(line.split("\t")[0], line.split("\t")[1])
-            for line in (HERE / tsv).read_text().splitlines()[1:]}
-    fresh = {(va, kind) for va, kind in counts[key]["sites"]}
-    if rows != fresh:
+    rows = tsv_rows((HERE / tsv).read_text())
+    if sorted(row[:2] for row in rows) != sorted(
+            tuple(site) for site in counts[key]["sites"]):
         fail(f"{tsv} site list changed")
-stored_rows = {(line.split("\t")[0], line.split("\t")[1])
-               for line in (HERE / "stored.tsv").read_text().splitlines()[1:]}
-fresh_stored = {(name, off) for name, offs in counts["stored"].items()
-                for off in offs}
-if stored_rows != fresh_stored:
+    if caller_fde_mismatch(rows, pc_ranges) is not None:
+        fail(f"{tsv} caller FDE columns changed")
+stored_rows = tsv_rows((HERE / "stored.tsv").read_text())
+fresh_stored = [(name, off) for name, offs in counts["stored"].items()
+                for off in offs]
+if sorted(stored_rows) != sorted(fresh_stored):
     fail("stored.tsv occurrence list changed")
 
 # 8. No relocations for the slots or routines.
