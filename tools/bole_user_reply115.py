@@ -1691,11 +1691,79 @@ TREE_MISS = ("miss exit of 0x35bf460: from this caller it searches the same toke
 UNREACHED_REASON.update({0x35BF4B4: TREE_MISS, 0x35BF4EB: TREE_MISS, 0x35BF4F0: TREE_MISS})
 
 
+
+def _exact_packet_text(value):
+    if type(value) is not str or any(
+            ch in value for ch in '\t\n\r\x00'):
+        raise ValueError('packet requires plain exact text cells')
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('packet requires UTF-8 text cells') from None
+    return value
+
+
+def _exact_packet_name(name):
+    _exact_packet_text(name)
+    if not name:
+        raise ValueError('packet requires a named output file')
+    return name
+
+
+def _exact_packet_preamble(preamble):
+    if type(preamble) is not str or '\x00' in preamble \
+            or '\r' in preamble:
+        raise ValueError('packet requires an exact text preamble')
+    try:
+        preamble.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('packet requires a UTF-8 preamble') from None
+    if preamble and not preamble.endswith('\n'):
+        raise ValueError('packet preamble must end with a newline')
+    return preamble
+
+
+def _exact_packet_header(header):
+    if type(header) not in (list, tuple) or not header:
+        raise ValueError('packet requires a non-empty exact header')
+    for cell in header:
+        _exact_packet_text(cell)
+        if not cell:
+            raise ValueError('packet requires named header cells')
+    if len(set(header)) != len(header):
+        raise ValueError('packet requires unique header cells')
+    return header
+
+
+def _exact_packet_cell(cell):
+    if type(cell) is int:
+        return cell
+    return _exact_packet_text(cell)
+
+
+def _exact_packet_rows(header, rows):
+    _exact_packet_header(header)
+    if type(rows) in (str, bytes, dict):
+        raise ValueError('packet requires exact rows')
+    try:
+        rows = list(rows)
+    except TypeError:
+        raise ValueError('packet requires exact rows') from None
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(header):
+            raise ValueError('packet row does not match its header')
+        for cell in row:
+            _exact_packet_cell(cell)
+    return rows
+
 def render(result):
     _require_fields('BODY_END', 'EvidenceError', 'FUNCTIONS', 'RUST_COLUMNS', 'RUST_HEADER', 'SHA256', 'TABLE_SLOT', 'UNREACHED_REASON', 'json')
     files = {}
 
     def tsv(name, header, rows, preamble=""):
+        _exact_packet_name(name)
+        _exact_packet_preamble(preamble)
+        rows = _exact_packet_rows(header, rows)
         files[name] = preamble + "\n".join(["\t".join(header)] + ["\t".join(str(cell) for cell in row) for row in rows]) + "\n"
 
     rows = result["rows"]
