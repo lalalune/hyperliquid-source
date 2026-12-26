@@ -2,6 +2,13 @@
 # SPDX-License-Identifier: MIT
 """Reproduce selected node 115 ABCI owner and result-flow evidence from ELF bytes."""
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -358,7 +365,7 @@ def selected_fdes(frame_rows, header_rows, specs=FUNCTIONS):
 
 
 def validate_window(read, label, va, expected):
-    expected_bytes = bytes.fromhex(expected)
+    expected_bytes = strict_fromhex(expected)
     actual = read(va, len(expected_bytes), True)
     if actual != expected_bytes:
         raise ValueError('instruction window mismatch: ' + label)
@@ -366,7 +373,7 @@ def validate_window(read, label, va, expected):
 
 
 def pinned_read(read, va, size):
-    if not any(start <= va and va + size <= start + len(bytes.fromhex(hx))
+    if not any(start <= va and va + size <= start + len(strict_fromhex(hx))
                for _, _, start, hx in PINS):
         raise ValueError('operand outside pinned windows')
     return read(va, size, True)
@@ -375,7 +382,7 @@ def pinned_read(read, va, size):
 def operand_value(read, va, prefix, width):
     if type(va) is not int or type(width) is not int:
         raise ValueError('operand address and width must be exact int')
-    marker = bytes.fromhex(prefix)
+    marker = strict_fromhex(prefix)
     if width not in (1, 4, 8):
         raise ValueError('unsupported operand width')
     raw = pinned_read(read, va, len(marker) + width)
@@ -646,8 +653,8 @@ def analyze(data):
     for label, va, prefix, width in OPERANDS:
         value = operand_value(read, va, prefix, width)
         operands[label] = value
-        operand_rows.append([label, instruction_scope(va, len(bytes.fromhex(prefix)) + width),
-                             hex(va), hex(file_mapping(sec_rows, va, len(bytes.fromhex(prefix)) + width, True)[0]),
+        operand_rows.append([label, instruction_scope(va, len(strict_fromhex(prefix)) + width),
+                             hex(va), hex(file_mapping(sec_rows, va, len(strict_fromhex(prefix)) + width, True)[0]),
                              prefix, width, hex(value)])
 
     branches = []
