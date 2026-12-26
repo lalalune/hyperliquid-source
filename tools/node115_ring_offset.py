@@ -245,8 +245,8 @@ def generate(data, out):
     files = {'README.md': readme(r), 'records.json': json.dumps(r, indent=2) + '\n',
              'verify.py': verify_script()}
     for name, contents in files.items():
-        (out / name).write_text(contents, encoding='utf-8')
-    (out / 'MANIFEST.sha256').write_text(''.join(digest(files[n].encode()) + '  ' + n + '\n' for n in sorted(files)), encoding='utf-8')
+        (out / name).write_text(contents, encoding='utf-8', newline="\n")
+    (out / 'MANIFEST.sha256').write_text(''.join(digest(files[n].encode()) + '  ' + n + '\n' for n in sorted(files)), encoding='utf-8', newline="\n")
     return r
 
 
