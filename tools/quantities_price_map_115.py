@@ -635,12 +635,30 @@ def decode(read, va):
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
-        if two == 0x16 and not opsize:
+        if two == 0x16 and not rep and not repne:
+            # 0F 16: MOVLHPS (register form, no prefix) merges the low
+            # qword of the source into the high qword; the memory form
+            # is MOVHPS, or MOVHPD with 66, and merges the loaded
+            # qword into the high half either way. 66 with mod=3 is
+            # #UD, as are F2/F3 forms.
             reg, rm = modrm(True)
-            return finish("movlhps" if rm[0] == "x" else "movhps", ("x", reg), rm, 8)
-        if two == 0x12 and not opsize and not rep and not repne:
+            if rm[0] == "x":
+                if opsize:
+                    raise EvidenceError("movhpd register operand at %#x" % va)
+                return finish("movlhps", ("x", reg), rm, 8)
+            return finish("movhps", ("x", reg), rm, 8)
+        if two == 0x12 and not rep and not repne:
+            # 0F 12: MOVHLPS (register form, no prefix) merges the
+            # high qword of the source into the low qword; the memory
+            # form is MOVLPS, or MOVLPD with 66, and merges the loaded
+            # qword into the low half either way. 66 with mod=3 is
+            # #UD, as are F2/F3 forms.
             reg, rm = modrm(True)
-            return finish("movhlps" if rm[0] == "x" else "movlps", ("x", reg), rm, 8)
+            if rm[0] == "x":
+                if opsize:
+                    raise EvidenceError("movlpd register operand at %#x" % va)
+                return finish("movhlps", ("x", reg), rm, 8)
+            return finish("movlps", ("x", reg), rm, 8)
         if two == 0x7E and rep:
             reg, rm = modrm(True)
             return finish("movq", ("x", reg), rm, 8)
