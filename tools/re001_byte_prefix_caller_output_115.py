@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Verify four #115 byte-prefix calls and how one containing FDE consumes results."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -101,7 +108,7 @@ def extract(data):
             site + 5: '803c2409',     # cmp byte [rsp], 9
             site + 9: item['mismatch'],
         }
-        store_site = site + (15 if len(bytes.fromhex(item['mismatch'])) == 6 else 11)
+        store_site = site + (15 if len(strict_fromhex(item['mismatch'])) == 6 else 11)
         jump_site = store_site + 7
         expected[store_site] = item['constant_store']
         # The reported u64 value must be the imm32 the
@@ -109,26 +116,26 @@ def extract(data):
         # a rebound CALLS constant was reported unchecked
         # beside store bytes encoding a different value.
         if item['constant'] != int.from_bytes(
-                bytes.fromhex(item['constant_store'])[3:],
+                strict_fromhex(item['constant_store'])[3:],
                 'little'):
             raise ValueError(
                 f"{site:#x}: reported constant does not match "
                 'the verified store instruction')
         expected[jump_site] = item['success_jump']
         for va, encoded in expected.items():
-            if read_text(va, len(bytes.fromhex(encoded))).hex() != encoded:
+            if read_text(va, len(strict_fromhex(encoded))).hex() != encoded:
                 raise ValueError(f'{va:#x}: caller instruction changed')
-        if site + 5 + struct.unpack('<i', bytes.fromhex(item['call'])[1:])[0] != HELPER:
+        if site + 5 + struct.unpack('<i', strict_fromhex(item['call'])[1:])[0] != HELPER:
             raise ValueError(f'{site:#x}: call target changed')
         branch_site = site + 9
-        mismatch = bytes.fromhex(item['mismatch'])
+        mismatch = strict_fromhex(item['mismatch'])
         if len(mismatch) == 6:
             branch_target = branch_site + len(mismatch) + struct.unpack('<i', mismatch[2:])[0]
         else:
             branch_target = branch_site + len(mismatch) + struct.unpack('<b', mismatch[1:])[0]
         if branch_target != 0x535048c:
             raise ValueError(f'{site:#x}: non-9 path target changed')
-        success = bytes.fromhex(item['success_jump'])
+        success = strict_fromhex(item['success_jump'])
         if jump_site + len(success) + struct.unpack('<i', success[1:])[0] != 0x5350b42:
             raise ValueError(f'{site:#x}: 9-result path target changed')
         owners = [f for f in fdes if f['start'] <= site < f['end']]
@@ -145,7 +152,7 @@ def extract(data):
                                       'jump_target': 0x5350b42},
                      'fde': {'start': owners[0]['start'], 'end': owners[0]['end']}})
     for va, encoded in COMMON_COPY.items():
-        if read_text(va, len(bytes.fromhex(encoded))).hex() != encoded:
+        if read_text(va, len(strict_fromhex(encoded))).hex() != encoded:
             raise ValueError(f'{va:#x}: common result-copy bytes changed')
     return {'target': {'release': 115, 'sha256': actual_hash,
                        'coordinate': 'ELF virtual address'},
