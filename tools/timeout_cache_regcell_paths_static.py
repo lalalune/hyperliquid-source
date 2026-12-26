@@ -322,9 +322,13 @@ def sections(data):
 
 
 def pt_loads(data):
+    if len(data) < 0x3a:
+        raise ValueError('truncated ELF header')
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
     phentsize = struct.unpack_from('<H', data, 0x36)[0]
     phnum = struct.unpack_from('<H', data, 0x38)[0]
+    if phnum and (phentsize < 56 or phoff + phnum * phentsize > len(data)):
+        raise ValueError('truncated program header table')
     loads = []
     for i in range(phnum):
         off = phoff + i * phentsize
@@ -343,6 +347,8 @@ def rela_map(data, secs):
     for _name, (typ, _a, offset, size, _l, entsize) in secs.items():
         if typ != 4:  # SHT_RELA
             continue
+        if entsize != 24 or size % entsize or offset + size > len(data):
+            raise ValueError('truncated relocation section')
         for j in range(size // entsize):
             r_offset, r_info, r_addend = struct.unpack_from(
                 '<QqQ', data, offset + j * entsize)
@@ -356,7 +362,11 @@ def rela_map(data, secs):
 
 def fde_starts(data, secs):
     _typ, addr, offset, _size, _l, _e = secs['.eh_frame_hdr']
+    if offset < 0 or offset + _size > len(data) or _size < 12:
+        raise ValueError('truncated .eh_frame_hdr section')
     cnt = struct.unpack_from('<I', data, offset + 8)[0]
+    if 12 + 8 * cnt > _size:
+        raise ValueError('truncated .eh_frame_hdr section')
     return sorted(
         addr + struct.unpack_from('<i', data, offset + 12 + 8 * i)[0]
         for i in range(cnt))
@@ -535,6 +545,8 @@ def analyze(data):
     text_va, text_off, text_size = (
         secs['.text'][1], secs['.text'][2], secs['.text'][3])
     text = data[text_off:text_off + text_size]
+    if len(text) != text_size:
+        raise ValueError('truncated .text section')
 
     # (a) direct call/jump census for the pinned targets
     want = {v: k for k, v in CALL_TARGETS.items()}
