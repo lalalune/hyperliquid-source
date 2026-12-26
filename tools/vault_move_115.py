@@ -1079,9 +1079,15 @@ class Machine:
             self.put(f["rm"], 8, self.reg(f["reg"], 8, f), f, va)
         elif op == 0x38:
             self.flags_sub(self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f), 8)
-        elif op == 0x0f57:
+        elif op == 0x0f57:  # xorps/xorpd xmm, xmm/m128: the m128 form needs 16-byte alignment
             rm = f["rm"]
-            other = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            if rm[0] == "r":
+                other = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"xorps from unaligned {at:#x} at {va:#x}")
+                other = self.load(at, 16)
             self.xmm[f["reg"]] ^= other
         elif op == 0x0f0b:
             fail(f"ud2 reached at {va:#x}")

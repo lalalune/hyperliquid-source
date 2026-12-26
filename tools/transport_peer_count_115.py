@@ -353,8 +353,11 @@ def decode(code, base, va):
             xrm = ("x", rm[1]) if rm[0] == "r" else rm
             return done("movups", a=xmm, b=xrm) if second in (0x10, 0x28) else done("movups", a=xrm, b=xmm)
         if second == 0x57:
+            # XORPS/XORPD xmm, xmm/m128: a memory operand is an m128
+            # load, not the XMM register named by the ModRM base field
+            # (0f 57 08 is xorps xmm1, [rax], not xmm1 ^= xmm0).
             reg, rm = modrm()
-            return done("xorps", a=("x", reg), b=("x", rm[1]))
+            return done("xorps", a=("x", reg), b=("x", rm[1]) if rm[0] == "r" else rm)
         if 0x40 <= second <= 0x4F:
             reg, rm = modrm()
             return done("cmov", a=("r", reg), b=rm, width=width, cc=CC[second & 15])
@@ -779,7 +782,13 @@ class Machine:
             else:
                 self.mem.put(self.addr(i.a, i), self.xmm[i.b[1]], 16)
         elif op == "xorps":
-            self.xmm[i.a[1]] ^= self.xmm[i.b[1]]
+            if i.b[0] == "x":
+                self.xmm[i.a[1]] ^= self.xmm[i.b[1]]
+            else:
+                at = self.addr(i.b, i)
+                if at % 16:  # legacy-SSE m128 operands need 16-byte alignment
+                    raise Fault("xorps from unaligned %#x" % at)
+                self.xmm[i.a[1]] ^= self.mem.u(at, 16)
         elif op == "jmp":
             return i.target
         elif op in ("loop", "loope", "loopne", "jrcxz"):
