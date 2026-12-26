@@ -3,6 +3,13 @@
 New independently authored tooling. Captured bytes retain their upstream rights.
 An unwind range is not a recovered function identity or a semantic proof.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 from pathlib import Path
 import argparse
 import hashlib
@@ -133,7 +140,7 @@ def check_native(elf, index, disassembly):
                            disassembly, re.M)
         require(len(lines) == 1, 'unique native instruction boundary')
         rendered, text = lines[0]
-        require(bytes.fromhex(rendered) == instruction and text.startswith(mnemonic),
+        require(strict_fromhex(rendered) == instruction and text.startswith(mnemonic),
                 'native decode bytes and mnemonic')
     return {'start_va': hex(lo), 'end_va': hex(lo + LENGTH), 'extent_bytes': LENGTH,
             'body_sha256': hashlib.sha256(elf.bytes(elf.offset(lo, LENGTH), LENGTH)).hexdigest(),
