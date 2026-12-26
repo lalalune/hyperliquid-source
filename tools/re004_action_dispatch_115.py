@@ -382,6 +382,30 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x37:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vpcmpgtq", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 3] >> 6 != 3 and window[pos + 2] == 0x2a:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vmovntdqa", ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] == 0x41:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vphminposuw", ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1469,33 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpcmpgtq", "vmovntdqa", "vphminposuw"):
+            # Packed compare/load/min-index, 128-bit (VEX.66.0F38
+            # 37 vpcmpgtq, 2A vmovntdqa, 41 vphminposuw):
+            # vpcmpgtq sets each 64-bit lane to all ones when
+            # the signed vvvv lane exceeds the source lane,
+            # else zero; vmovntdqa loads 128 bits from memory;
+            # vphminposuw puts the smallest unsigned word of
+            # the source in bits 15:0 and its first index in
+            # bits 18:16, zero elsewhere (Intel SDM).
+            value = 0
+            if op == "vpcmpgtq":
+                first = self.xmm[row.cc]
+                second = self.vector(row.b)
+                def signed(part):
+                    return part - (1 << 64) if part >> 63 else part
+                for at in (0, 64):
+                    if signed((first >> at) & MASK[8]) >                             signed((second >> at) & MASK[8]):
+                        value |= MASK[8] << at
+            elif op == "vmovntdqa":
+                value = self.memory.read(self.address(row.b), 16)
+            else:  # vphminposuw
+                src = self.vector(row.b)
+                words = [(src >> (16 * i)) & 0xFFFF
+                         for i in range(8)]
+                low = min(words)
+                value = low | words.index(low) << 16
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
