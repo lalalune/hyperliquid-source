@@ -28,7 +28,7 @@ class ConstantsCguRelocPlacementsTests(unittest.TestCase):
 
     def test_manifest_sha256_complete(self) -> None:
         manifest = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
-        self.assertGreaterEqual(len(manifest), 15)
+        self.assertEqual({line.split("  ", 1)[1] for line in manifest if line.strip()}, {'README.md', 'rebuild.py', 'linked-code.bin', 'linked-comparison.json', 'predictions.json', 'offline.log', 'harness/Cargo.toml', 'harness/Cargo.lock', 'harness/chain_fmt.rs', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/global_constants/Cargo.toml', 'harness/global_constants/src/lib.rs', 'harness/global_constants/src/aws_name.rs', 'harness/global_constants/src/static_config.rs'})
         for line in manifest:
             if not line.strip():
                 continue
