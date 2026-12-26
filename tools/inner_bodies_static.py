@@ -19,6 +19,13 @@ census of direct stores and memcpy destinations into its range before
 the call.  GOT slot references are resolved from the raw instruction
 bytes (ff15/ff25/rip-relative loads), never from objdump comments.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import hashlib
 import json
 import re
@@ -171,7 +178,7 @@ def _slot_refs_all(rows):
     out = {}
     for addr in sorted(rows):
         raw, _text = _check_row(addr, rows[addr])
-        blob = bytes.fromhex(raw)
+        blob = strict_fromhex(raw)
         if raw.startswith('ff15') and len(blob) == 6:
             out[addr] = ('call', _qword(
                 addr + 6 + struct.unpack('<i', blob[2:6])[0], 'slot'))
@@ -660,7 +667,7 @@ def _decode(data, secs, start, end):
         raw = re.sub(r'\s', '', match.group(2))
         text = (match.group(3) or '').strip().split('#')[0].rstrip()
         if not text and last is not None \
-                and addr == last + len(bytes.fromhex(rows[last][0])):
+                and addr == last + len(strict_fromhex(rows[last][0])):
             rows[last] = (rows[last][0] + raw, rows[last][1])
         else:
             rows[addr] = (raw, text)
@@ -669,7 +676,7 @@ def _decode(data, secs, start, end):
     for addr in sorted(rows):
         if addr != cursor:
             raise AssertionError(f'decode gap at {addr:#x} != {cursor:#x}')
-        cursor += len(bytes.fromhex(rows[addr][0]))
+        cursor += len(strict_fromhex(rows[addr][0]))
     if cursor != end:
         raise AssertionError(f'decode ends at {cursor:#x} != {end:#x}')
     return rows
@@ -907,7 +914,7 @@ def _slot_refs(rows, slot):
     calls, loads = [], []
     for addr in sorted(rows):
         raw, _text = _check_row(addr, rows[addr])
-        blob = bytes.fromhex(raw)
+        blob = strict_fromhex(raw)
         if raw.startswith('ff15') and len(blob) == 6:
             if addr + 6 + struct.unpack('<i', blob[2:6])[0] == slot:
                 calls.append(addr)
@@ -1005,7 +1012,7 @@ def _e8_target(rows, addr):
     raw, _text = _check_row(addr, rows[addr])
     if len(raw) != 10 or not raw.startswith('e8'):
         raise ValueError(f'row at {addr:#x} is not an e8 rel32 call: {raw!r}')
-    target = addr + 5 + struct.unpack('<i', bytes.fromhex(raw[2:10]))[0]
+    target = addr + 5 + struct.unpack('<i', strict_fromhex(raw[2:10]))[0]
     return _qword(target, 'e8 target')
 
 
