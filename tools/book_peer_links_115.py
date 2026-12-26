@@ -206,9 +206,9 @@ def decode(read, va):
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
-            rep = True
+            rep, repne = True, False
         elif byte == 0xF2:
-            repne = True
+            rep, repne = False, True
         elif byte != 0x2E:
             break
         pos += 1
@@ -474,7 +474,7 @@ def decode(read, va):
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             # MOVAPS/MOVAPD (0F 28/29) and MOVDQA (66 0F 6F/7F) require
             # 16-byte alignment; MOVUPS/MOVDQU (0F 10/11, F3 0F 6F/7F) do not.
-            aligned = two in (0x28, 0x29) or (two in (0x6F, 0x7F) and opsize)
+            aligned = two in (0x28, 0x29) or (two in (0x6F, 0x7F) and opsize and not rep)
             if repne or (rep and two in (0x28, 0x29)):
                 raise EvidenceError("bad prefix on vector move at %#x" % va)
             reg, rm = modrm(True)
