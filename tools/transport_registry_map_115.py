@@ -365,6 +365,20 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and window[pos] & 7 == 1 and window[pos + 1] in (0x63, 0x67, 0x6B):
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 0 if window[pos] & 0x80 else 4
+        name = {0x63: "vpacksswb", 0x67: "vpackuswb", 0x6B: "vpackssdw"}[window[pos + 1]]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish(name, ("x", reg), rm, 16, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F in (1, 2) and window[pos + 1] & 7 == 1 and ((window[pos] & 0x1F == 1 and window[pos + 2] in (0x63, 0x67, 0x6B)) or (window[pos] & 0x1F == 2 and window[pos + 2] == 0x2B)):
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        name = {0x63: "vpacksswb", 0x67: "vpackuswb", 0x6B: "vpackssdw", 0x2B: "vpackusdw"}[window[pos + 2]]
+        pos += 3
+        reg, rm = modrm(True)
+        return finish(name, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1426,6 +1440,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpacksswb", "vpackuswb", "vpackssdw", "vpackusdw"):
+            # AVX pack with signed saturation (Intel SDM):
+            # vpacksswb VEX.128.66.0F.WIG 63, vpackuswb 67,
+            # vpackssdw 6B and vpackusdw VEX.128.66.0F38.WIG 2B,
+            # all /r with SRC1 in VEX.vvvv (row.cc) and SRC2 in
+            # r/m.  Each signed word/dword lane of SRC1 (low
+            # half) then SRC2 (high half) saturates to a signed
+            # byte/word (ss) or an unsigned byte/word (us).
+            src_size, dst_size = ((4, 2) if op.endswith("dw")
+                                  else (2, 1))
+            low = 0 if op.startswith("vpackus") else -(1 << (8 * dst_size - 1))
+            high = ((1 << (8 * dst_size)) - 1 if op.startswith("vpackus")
+                    else (1 << (8 * dst_size - 1)) - 1)
+            lanes = []
+            for value in (self.xmm[row.cc], self.vector(row.b)):
+                for index in range(16 // src_size):
+                    lane = (value >> (8 * src_size * index)) & MASK[src_size]
+                    if lane & SIGN[src_size]:
+                        lane -= 1 << (8 * src_size)
+                    lanes.append(min(high, max(low, lane)) & MASK[dst_size])
+            self.xmm[row.a[1]] = sum(
+                lane << (8 * dst_size * index)
+                for index, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
