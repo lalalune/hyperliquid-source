@@ -934,13 +934,13 @@ def main():
     if args.command == 'generate':
         PACKET_DIR.mkdir(parents=True, exist_ok=True)
         for name, text in files.items():
-            (PACKET_DIR / name).write_text(text)
+            (PACKET_DIR / name).write_text(text, encoding="utf-8", newline="\n")
         print('generated', len(files), 'files in', PACKET_DIR)
     else:
         bad = []
         for name, text in files.items():
             p = PACKET_DIR / name
-            if not p.exists() or p.read_text() != text:
+            if not p.exists() or p.read_text(encoding="utf-8") != text:
                 bad.append(name)
         if bad:
             print('STALE:', ', '.join(sorted(bad)))
