@@ -386,6 +386,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xD7:
+        # XLAT (Intel SDM Vol. 2): AL = *(RBX + unsigned AL).
+        return finish("xlat", w=1)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -944,6 +947,9 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "xlat":
+            addr = (self.regs[RBX] + (self.regs[RAX] & 0xFF)) & MASK[8]
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF) | self.memory.read(addr, 1)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
