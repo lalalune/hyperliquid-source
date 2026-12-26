@@ -426,6 +426,14 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
+        if two == 0x50 and not opsize and not rep and not repne:
+            # MOVMSKPS (0F 50): sign bits of the four packed singles
+            # into a GPR; the 66 form above is MOVMSKPD and F2/F3
+            # forms are not this instruction. Register source only.
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskps memory operand at %#x" % va)
+            return finish("movmskps", ("r", reg), rm, 4)
         if two == 0xC6 and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -547,10 +555,13 @@ def decode(read, va):
             if value != 0:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x70 and (opsize or repne or rep):
+            # 66 0F 70 PSHUFD, F2 0F 70 PSHUFLW, F3 0F 70 PSHUFHW;
+            # the bare form is MMX PSHUFW on mm registers.
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+            name = "pshuflw" if repne else "pshufhw" if rep else "pshufd"
+            return finish(name, ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -948,6 +959,9 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "movmskps":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(((value >> (32 * at + 31)) & 1) << at for at in range(4)))
         elif op == "shufpd":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             first = (left >> (64 * (row.target & 1))) & MASK[8]
@@ -1535,6 +1549,12 @@ class Machine:
             source = self.vector(row.b)
             words = sum(((source >> (16 * ((row.target >> (2 * at)) & 3))) & 0xFFFF) << (16 * at) for at in range(4))
             self.xmm[row.a[1]] = (source >> 64) << 64 | words
+        elif op == "pshufhw":
+            # Shuffle the high four words per imm8 selectors; the
+            # low 64 bits pass through unchanged (mirror of PSHUFLW).
+            source = self.vector(row.b)
+            words = sum(((source >> (64 + 16 * ((row.target >> (2 * at)) & 3))) & 0xFFFF) << (64 + 16 * at) for at in range(4))
+            self.xmm[row.a[1]] = (source & MASK[8]) | words
         elif op == "pshufd":
             source = self.vector(row.b)
             self.xmm[row.a[1]] = sum(((source >> (32 * ((row.target >> (2 * at)) & 3))) & MASK[4]) << (32 * at) for at in range(4))

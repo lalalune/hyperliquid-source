@@ -263,9 +263,20 @@ def decode_one(code, i, va):
             reg, rm = modrm(128, True)
             name = {0x60: 'punpcklbw', 0x62: 'punpckldq', 0x74: 'pcmpeqb', 0x76: 'pcmpeqd', 0xdb: 'pand'}[b2]
             return done(name, (('x', reg | rr << 3), rm), 128)
-        if b2 == 0x70 and (p66 or rep == 'f2'):
+        if b2 == 0x50 and not p66 and not rep:
+            # MOVMSKPS (0F 50): sign bits of the four packed singles
+            # into a GPR, register source only (66 0F 50 is MOVMSKPD,
+            # F2/F3 forms are not this instruction).
             reg, rm = modrm(128, True)
-            return done('pshufd' if p66 else 'pshuflw', (('x', reg | rr << 3), rm, imm(1)), 128)
+            if rm[0] != 'x':
+                raise EvidenceError(f'{va:#x}: movmskps memory operand')
+            return done('movmskps', (gpr(reg | rr << 3, 32), rm), 32)
+        if b2 == 0x70 and (p66 or rep in ('f2', 'f3')):
+            # 66 0F 70 PSHUFD, F2 0F 70 PSHUFLW, F3 0F 70 PSHUFHW;
+            # the bare form is MMX PSHUFW on mm registers.
+            reg, rm = modrm(128, True)
+            name = 'pshufd' if p66 else 'pshuflw' if rep == 'f2' else 'pshufhw'
+            return done(name, (('x', reg | rr << 3), rm, imm(1)), 128)
         if b2 == 0x6f and (p66 or rep == 'f3'):
             reg, rm = modrm(128, True)
             return done('movdqa' if p66 else 'movdqu', (('x', reg | rr << 3), rm), 128)
@@ -753,6 +764,15 @@ class Machine:
             a, n = self.x128(ops[1]), ops[2][1] & 0xff
             lo = sum((a >> 16 * (n >> 2 * k & 3) & 0xffff) << 16 * k for k in range(4))
             self.setx(ops[0], a >> 64 << 64 | lo)
+        elif op == 'pshufhw':
+            # Shuffle the high four words per imm8 selectors; the
+            # low 64 bits pass through unchanged (mirror of PSHUFLW).
+            a, n = self.x128(ops[1]), ops[2][1] & 0xff
+            hi = sum((a >> (64 + 16 * (n >> 2 * k & 3)) & 0xffff) << (64 + 16 * k) for k in range(4))
+            self.setx(ops[0], a & ((1 << 64) - 1) | hi)
+        elif op == 'movmskps':
+            a = self.x128(ops[1])
+            self.wr(ops[0], sum((a >> (32 * k + 31) & 1) << k for k in range(4)))
         elif op == 'pshufd':
             a, n = self.x128(ops[1]), ops[2][1] & 0xff
             self.setx(ops[0], sum((a >> 32 * (n >> 2 * k & 3) & 0xffffffff) << 32 * k for k in range(4)))
