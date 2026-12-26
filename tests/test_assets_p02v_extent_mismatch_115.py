@@ -52,7 +52,9 @@ class P02vExtentMismatch(unittest.TestCase):
                 self.assertNotIn(start, mine)
                 continue
             w = mine[start]
-            prior = w.get('prior_candidate', w)
+            prior = w
+            while prior.get('prior_candidate') and REL not in prior.get('evidence', ''):
+                prior = prior['prior_candidate']
             if start in MATCHED_ELSEWHERE:
                 self.assertNotIn('comparison_mode', w)
                 self.assertNotIn(REL, prior['evidence'])

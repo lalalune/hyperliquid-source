@@ -51,7 +51,11 @@ class CoinSupplyTest(unittest.TestCase):
 
     def test_registered_windows(self):
         shard = json.loads((ROOT / 'research/byte-windows/assets-3908-dec24.json').read_text(encoding='utf-8'))
-        rows = {w['id']: w for w in shard['windows']}
+        def _unwrap(w):
+            while w.get('prior_candidate') and 'RE-004-node115-agy-assets-relocation-fields' in w.get('evidence', ''):
+                w = w['prior_candidate']
+            return w
+        rows = {w['id']: _unwrap(w) for w in shard['windows']}
         self.assertEqual([rows[w['id']] for w in self.doc['windows']], self.doc['windows'])
         pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['evidence_sha256']
         for name in ('bodies.bin', 'windows.json'):
