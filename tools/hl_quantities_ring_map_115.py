@@ -3207,7 +3207,7 @@ def evidence(image, out):
             if number < 30:
                 run = drive(None, image, case, kind, False)
                 sample.append((kind, number, name, hashlib.sha256(run[1]).hexdigest()[:16]))
-    with open(out / "body.tsv", "w") as body, open(out / "coverage.tsv", "w") as cover, open(out / "branches.tsv", "w") as branches:
+    with open(out / "body.tsv", "w", encoding="utf-8", newline="\n") as body, open(out / "coverage.tsv", "w", encoding="utf-8", newline="\n") as cover, open(out / "branches.tsv", "w", encoding="utf-8", newline="\n") as branches:
         body.write("function\tva\tsize\tbytes\top\n")
         cover.write("function\tstart\tend\tinstructions\texecuted\n")
         branches.write("function\tva\tcc\ttarget\ttaken_side_executed\tfall_through_executed\n")
@@ -3218,15 +3218,15 @@ def evidence(image, out):
                 if row.op == "jcc":
                     branches.write("%s\t%#x\t%d\t%#x\t%d\t%d\n" % (name, row.va, row.cc, row.target, row.target in seen_all, row.next in seen_all))
             cover.write("%s\t%#x\t%#x\t%d\t%d\n" % (name, start, image.exact_fde(start)[1], len(rows), sum(1 for r in rows if r.va in seen_all)))
-    with open(out / "routes.tsv", "w") as table:
+    with open(out / "routes.tsv", "w", encoding="utf-8", newline="\n") as table:
         table.write("case_set\troute\tcases\n")
         for key in sorted(routes):
             table.write("%s\t%s\t%d\n" % (key + (routes[key],)))
-    with open(out / "cases-sample.tsv", "w") as table:
+    with open(out / "cases-sample.tsv", "w", encoding="utf-8", newline="\n") as table:
         table.write("case_set\tcase\troute\theap_digest\n")
         for row in sample:
             table.write("%s\t%d\t%s\t%s\n" % row)
-    with open(out / "layout.tsv", "w") as table:
+    with open(out / "layout.tsv", "w", encoding="utf-8", newline="\n") as table:
         table.write("object\toffset\tsize\tmeaning\n")
         for row in LAYOUT:
             table.write("%s\t%#x\t%d\t%s\n" % row)
@@ -3240,7 +3240,7 @@ def evidence(image, out):
     except (ImportError, ValueError, OSError):
         pool = None
         results = map(_mutant_job, range(len(mutants)))
-    with open(out / "controls.tsv", "w") as controls:
+    with open(out / "controls.tsv", "w", encoding="utf-8", newline="\n") as controls:
         controls.write("va\tbyte\tnew\tkind\tusers\tdetected\treason\tcase\tstage\n")
         for patch, (hit, reason, index, count, stage) in zip(mutants, results):
             if stage == 2:
@@ -3253,7 +3253,7 @@ def evidence(image, out):
     if pool is not None:
         pool.close()
         pool.join()
-    with open(out / "equivalent-mutants.tsv", "w") as table:
+    with open(out / "equivalent-mutants.tsv", "w", encoding="utf-8", newline="\n") as table:
         table.write("va\tbyte\tnew\tkind\treason\n")
         for patch in missed:
             table.write("%#x\t%d\t%#x\t%s\t%s\n" % (patch[0], patch[1], patch[2], patch[3], equivalent_reason(patch, seen_all, tried.get((patch[0], patch[1])))))
