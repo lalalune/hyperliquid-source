@@ -53,7 +53,25 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLERS_EXACT = ['site\ttarget\tcaller_fde\tkind', '0x5d3c20c\t0x61c38a0\t0x5d3c1e0..0x5d3c247\tdirect call', '0x5d3c5e7\t0x61c38a0\t0x5d3c5d0..0x5d3c609\tdirect call', '0x5d3e68e\t0x61c38a0\t0x5d3e660..0x5d3e6c8\tdirect call', '0x5d3eef2\t0x61c38a0\t0x5d3eeb0..0x5d3ef51\tdirect call', "0x5f099e7\t0x61c38a0\t0x5f099b0..0x5f09a42\tdirect call (the hash-bucket projection pinned in RE-001-hash-bucket-projection-115: arguments key pointer, key length; the returned hash picks the 56-byte entry's bucket)", '0x6027f3e\t0x61c38a0\t0x6027e50..0x6028018\tdirect call', '0x602c520\t0x61c38a0\t0x602c3a0..0x602c733\tdirect call', '0x605f9cf\t0x61c38a0\t0x605f700..0x605fe21\tdirect call', '0x605fceb\t0x61c38a0\t0x605f700..0x605fe21\tdirect call (second site in the same caller FDE)', '0x60603e4\t0x61c38a0\t0x60602c0..0x6060572\tdirect call', '0x6060680\t0x61c38a0\t0x6060580..0x6060847\tdirect call', '0x6060b61\t0x61c38a0\t0x6060a60..0x6060e4d\tdirect call', '0x612d61c\t0x61c38a0\t0x612d5b0..0x612d709\tdirect call', '0x612d722\t0x61c38a0\t0x612d710..0x612d7ac\tdirect call', '0x612db29\t0x61c38a0\t0x612db10..0x612de08\tdirect call', '0x612ef8a\t0x61c38a0\t0x612ef20..0x612f2d8\tdirect call', '0x613b525\t0x61c38a0\t0x613b500..0x613b7eb\tdirect call', '0x61bc013\t0x61c38a0\t0x61bbfc0..0x61bc101\tdirect call', "0x61c3bcb\t0x61c38a0\t0x61c3bc0..0x61c3bd0\ttail jump (a 16-byte adapter stub: it loads rsi = [rdi+8] and rdi = [rdi], turning a (pointer, length) record argument into this body's two registers, then jumps; the stub's own body is not claimed here)"]
+
+def callers_exact_mismatch(value):
+    return None if list(value) == EXPECTED_CALLERS_EXACT else 'callers.tsv'
+
+EXPECTED_RELOCATIONS_EXACT = ['(none): the window reads no GOT or RELATIVE slot, contains no', 'rip-relative data reference and makes no call instruction. Every', 'lane constant is a movabs immediate; the only memory the window', "reads is the caller's input through rdi. Its two exits for", 'lengths above 128 are direct relative tail jumps (0x61c3a97 to', 'the delegate at 0x61c3230, 0x61c3b50 to the seedless body at', "0x61c2890), both inside the window's own bytes in main.txt.", 'The caller census likewise finds no stored qword of 0x61c38a0', 'anywhere in the file and no RELATIVE slot whose addend is', '0x61c38a0; the entries are the direct calls and the one tail', 'jump in callers.tsv.']
+
+def relocations_exact_mismatch(value):
+    return None if list(value) == EXPECTED_RELOCATIONS_EXACT else 'relocations.txt'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if callers_exact_mismatch((_packet / 'callers.tsv').read_text().splitlines()):
+        raise SystemExit('callers.tsv exact mismatch')
+    if relocations_exact_mismatch((_packet / 'relocations.txt').read_text().splitlines()):
+        raise SystemExit('relocations.txt exact mismatch')
+
 def main():
+    _exact_packet_check()
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
