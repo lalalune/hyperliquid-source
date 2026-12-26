@@ -95,6 +95,15 @@ class PushfPopf(unittest.TestCase):
             with self.assertRaises(module.Halt):
                 run(module, "9d", stack_value=0x100)
 
+    def test_popf_direction_flag_refused(self):
+        # DF (bit 10) is not modelled and no string form is decoded,
+        # so POPF must refuse it rather than drop it silently.
+        for module in MODULES:
+            with self.assertRaises(module.Halt):
+                run(module, "9d", stack_value=0x400)
+            with self.assertRaises(module.Halt):
+                run(module, "669d", stack_value=0x400)
+
 
 if __name__ == "__main__":
     unittest.main()

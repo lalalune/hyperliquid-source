@@ -826,8 +826,10 @@ class Machine:
                 self.regs[row.a[1]] = self.pop()
         elif op == "pushf":
             # Modelled status bits plus the reserved 1 and IF, the
-            # ordinary CPL3 image; AF/DF are not modelled in this copy
-            # and read as 0.  PF may be undefined (None) after
+            # ordinary CPL3 image; AF is not modelled in this copy
+            # and reads as 0, and DF can never be set (POPF refuses it
+            # below and no string/CLD/STD form is decoded), so bit 10
+            # is genuinely 0.  PF may be undefined (None) after
             # mul/div; its pushed bit is then unspecified, read as 0.
             value = (int(bool(self.cf)) | 1 << 1 | int(bool(self.pf)) << 2
                      | int(bool(self.zf)) << 6 | int(bool(self.sf)) << 7 | 1 << 9
@@ -843,9 +845,14 @@ class Machine:
                 # TF would single-step the next instruction; that trap
                 # is not modelled, so refuse instead of dropping it.
                 raise Halt("unmodeled POPF trap flag at %#x" % row.va)
+            if value & 0x400:
+                # DF would reverse string operations; neither DF nor
+                # any string/CLD/STD form is modelled here, so refuse
+                # instead of silently dropping it (review finding).
+                raise Halt("unmodeled POPF direction flag at %#x" % row.va)
             self.regs[RSP] += width
             # Only the modelled status flags load; IF/IOPL/NT/VM
-            # cannot load at CPL3 and AF/DF are not modelled here.
+            # cannot load at CPL3 and AF is not modelled here.
             self.cf = bool(value & 0x001)
             self.pf = bool(value & 0x004)
             self.zf = bool(value & 0x040)
