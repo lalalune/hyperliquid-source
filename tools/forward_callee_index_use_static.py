@@ -438,6 +438,21 @@ def authenticate(data):
             'Node 115 artifact authentication failed')
 
 
+def direct_census(text_body, base, opcode, targets):
+    """Direct rel32 sites in .text naming any of `targets`."""
+    hits = {target: [] for target in targets}
+    cursor = text_body.find(bytes([opcode]))
+    while cursor != -1:
+        if cursor + 5 <= len(text_body):
+            site = base + cursor
+            target = site + 5 + struct.unpack_from(
+                '<i', text_body, cursor + 1)[0]
+            if target in hits:
+                hits[target].append(site)
+        cursor = text_body.find(bytes([opcode]), cursor + 1)
+    return hits
+
+
 def analyze(data, binary=TARGET):
     section_list = sections(data)
     frames, fdes, extents = fde_extents(data)
@@ -469,20 +484,10 @@ def analyze(data, binary=TARGET):
     text = next(section for section in section_list if section['name'] == '.text')
     text_body = data[text['offset']:text['offset'] + text['size']]
 
-    def census(opcode):
-        hits = {FWD1: [], FWD2: []}
-        cursor = text_body.find(bytes([opcode]))
-        while cursor != -1:
-            site = text['address'] + cursor
-            target = site + 5 + struct.unpack_from('<i', text_body,
-                                                    cursor + 1)[0]
-            if target in hits:
-                hits[target].append(site)
-            cursor = text_body.find(bytes([opcode]), cursor + 1)
-        return hits
-
-    call_census = census(0xE8)
-    jump_census = census(0xE9)
+    call_census = direct_census(text_body, text['address'], 0xE8,
+                                (FWD1, FWD2))
+    jump_census = direct_census(text_body, text['address'], 0xE9,
+                                (FWD1, FWD2))
     want_sites = {
         FWD1: sorted(spec['calls']['forward_1_call'][0]
                      for spec in CALLERS.values()
