@@ -527,6 +527,11 @@ def decode(read, va):
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
+            if (rep or repne) and not opsize:
+                # The no-prefix forms in this table (xorps 0F 57,
+                # unpcklps 0F 14) have no F2/F3 encoding; a REP
+                # prefix here is #UD, not a scalar variant.
+                raise EvidenceError("rep-prefixed vector opcode at %#x" % va)
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two == 0x51:
