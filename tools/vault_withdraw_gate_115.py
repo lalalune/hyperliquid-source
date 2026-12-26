@@ -473,9 +473,19 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0x14:
+            # UNPCKLPS (0F 14) / UNPCKLPD (66 0F 14): interleave the
+            # low dwords (PS) or low qwords (PD) of destination and
+            # source, the low counterparts of the handled UNPCKHPS/
+            # UNPCKHPD (0F 15). F2/F3 forms are #UD.
+            if rep or repne:
+                raise EvidenceError("unpcklps/unpcklpd prefix at %#x" % va)
+            reg, rm = modrm(True)
+            return finish("unpcklpd" if opsize else "unpcklps",
+                          ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
-                  (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
+                  (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
@@ -1342,6 +1352,11 @@ class Machine:
             low = to_float(left & MASK[8]) - to_float(right & MASK[8])
             high = to_float(left >> 64) - to_float(right >> 64)
             self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
+        elif op == "unpcklps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = (left & MASK[4]) | (right & MASK[4]) << 32 | ((left >> 32) & MASK[4]) << 64 | ((right >> 32) & MASK[4]) << 96
+        elif op == "unpcklpd":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op == "unpckhps":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             self.xmm[row.a[1]] = ((left >> 64) & MASK[4]) | ((right >> 64) & MASK[4]) << 32 | ((left >> 96) & MASK[4]) << 64 | ((right >> 96) & MASK[4]) << 96
