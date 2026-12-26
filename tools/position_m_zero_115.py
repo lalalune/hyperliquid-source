@@ -193,6 +193,14 @@ def relative_relocations(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                # A second RELATIVE record for one slot silently
+                # shadowed the first: a conflicting earlier record
+                # beside the genuine later one still let slots()
+                # certify the slot's target as unique (cf.
+                # nonce_ordering_static / priority_prefix_static).
+                if va in rel:
+                    raise ValueError(
+                        f"duplicate RELATIVE relocation for slot {va:#x}")
                 rel[va] = addend
     return rel
 
