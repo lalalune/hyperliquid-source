@@ -504,6 +504,14 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if (two == 0x3A and opsize and not rep and not repne
+                and window[pos] == 0x42):
+            # MPSADBW (66 0F 3A 42 /r ib): packed multiple sum of
+            # absolute differences; bare/F2/F3 forms are not this.
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("mpsadbw", ("x", reg), rm, 16, target=value)
         if two == 0x51:
             reg, rm = modrm(True)
             if repne:
@@ -1598,6 +1606,20 @@ class Machine:
             self.cf = value == 0
             self.zf = result == 0
             self.put(row.a, row.width, result)
+        elif op == "mpsadbw":
+            # Eight unsigned words; word k sums |A[off_a+k+j] -
+            # B[off_b+j]| for j in 0..3, where imm8[2] picks the
+            # destination byte offset (0 or 4) and imm8[1:0] the
+            # source 4-byte block. Higher imm8 bits are ignored and
+            # EFLAGS are untouched.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            off_a = 4 * ((row.target >> 2) & 1)
+            off_b = 4 * (row.target & 3)
+            self.xmm[row.a[1]] = sum(
+                sum(abs(((left >> (8 * (off_a + k + j))) & 0xFF)
+                        - ((right >> (8 * (off_b + j))) & 0xFF))
+                    for j in range(4)) << (16 * k)
+                for k in range(8))
         elif op == "unpckhpd":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 | (self.vector(row.b) >> 64) << 64
         elif op == "punpckldq":
