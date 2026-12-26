@@ -361,7 +361,11 @@ def decode_uncached(img, va):
         return done('mov', bits=8, dst=('r', reg), imm=imm, src=('i',))
     if b == 0x63:
         _, reg, rm, p = modrm(img, p, rex)
-        return done('movsxd', bits=64 if rex & 8 else 32, dst=('r', reg), src=rm)
+        # MOVSXD dest width follows operand size (66h r16, plain
+        # r32, REX.W r64); the source is always r/m32.  Ignoring
+        # 66h wrote EAX (zeroing bits 63:32) for 66 63 c1
+        # (movsxd ax, ecx), which must preserve bits 63:16.
+        return done('movsxd', bits=wide, dst=('r', reg), src=rm)
     if b == 0x8d:
         _, reg, rm, p = modrm(img, p, rex)
         if rm[0] == 'r':
