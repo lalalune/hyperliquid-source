@@ -53,6 +53,13 @@ No binary is executed by this tool; the models below are checked
 against each other and against the binary's bytes.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -1037,12 +1044,12 @@ def verify(binary_path):
     for case in cases:
         if case["kind"] == "table_properties":
             got = get_unique_id_from_table_properties(
-                bytes.fromhex(case["db_id_hex"]),
-                bytes.fromhex(case["session_hex"]),
+                strict_fromhex(case["db_id_hex"]),
+                strict_fromhex(case["session_hex"]),
                 int(case["file_number_hex"], 16))
             want = get_unique_id_from_table_properties_model(
-                bytes.fromhex(case["db_id_hex"]),
-                bytes.fromhex(case["session_hex"]),
+                strict_fromhex(case["db_id_hex"]),
+                strict_fromhex(case["session_hex"]),
                 int(case["file_number_hex"], 16))
             good = (got == want
                     and got["status_code"] == case["status_code"]
@@ -1094,8 +1101,8 @@ def main():
         for case in cases:
             if case["kind"] == "table_properties":
                 want = get_unique_id_from_table_properties_model(
-                    bytes.fromhex(case["db_id_hex"]),
-                    bytes.fromhex(case["session_hex"]),
+                    strict_fromhex(case["db_id_hex"]),
+                    strict_fromhex(case["session_hex"]),
                     int(case["file_number_hex"], 16))
                 good = (want["status_code"] == case["status_code"]
                         and want["status_message"]
