@@ -200,15 +200,17 @@ SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
-    pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    pos, rex, opsize, rep, repne, last_repne = 0, 0, False, False, False, None
     while True:
         byte = window[pos]
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
             rep = True
+            last_repne = False
         elif byte == 0xF2:
             repne = True
+            last_repne = True
         elif byte == 0xF0:
             pass
         elif byte != 0x2E:
@@ -423,6 +425,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if (rep or repne) and two in (0x13, 0x14, 0x15, 0x28, 0x29, 0x54, 0x55, 0x56, 0x57):
+            raise EvidenceError("F2/F3 prefix on packed SSE form at %#x" % va)
+        if last_repne and two in (0x16, 0x6F, 0x7F):
+            raise EvidenceError("F2 prefix on packed SSE form at %#x" % va)
         if two == 0xC6 and not opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
