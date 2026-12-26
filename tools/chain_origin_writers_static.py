@@ -1043,7 +1043,7 @@ def generate(binary, output):
                            f'--start-address={start:#x}',
                            f'--stop-address={end:#x}', str(binary)])
         decode_export(text, start, end, body)
-        (output / f'{role}_disassembly.txt').write_text(text)
+        (output / f'{role}_disassembly.txt').write_text(text, encoding="utf-8", newline="\n")
     # Instruction-start validation for pins in the two reference bodies
     # without committed exports (gb_b2, b4_caller_stager): decode fresh
     # exports here; earlier packets (#2444/#2466) commit full exports of
@@ -1088,9 +1088,9 @@ def generate(binary, output):
         end = int(entry['end'], 16)
         frames += [l for l in readelf
                    if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
-    (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
+    (output / 'frames.txt').write_text('\n'.join(frames) + '\n', encoding="utf-8", newline="\n")
     (output / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     return records
 
 
