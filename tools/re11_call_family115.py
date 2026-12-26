@@ -865,11 +865,15 @@ class Machine:
             res = (a & -a).bit_length() - 1 if a else size
             self.cf, self.zf = a == 0, res == 0
             self.put(("r", f["reg"]), size, res, f, va)
-        elif op == 0x0f50:  # movmskps r32, xmm
+        elif op == 0x0f50:  # movmskps r32, xmm / movmskpd r32, xmm (66 prefix)
             if f["rm"][0] != "r":
-                fail("movmskps with a memory operand")
+                fail("movmskps/movmskpd with a memory operand")
             v = self.xmm[f["rm"][1]]
-            self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
+            if f["p66"]:  # movmskpd: sign bits of the two packed doubles
+                mask = sum(1 << i for i in range(2) if (v >> (64 * i + 63)) & 1)
+            else:  # movmskps: sign bits of the four packed singles
+                mask = sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1)
+            self.set_reg(f["reg"], 32, mask, f)
         elif op == 0x0f7e:  # movd/movq r/m, xmm (66 prefix)
             if not f["p66"]:
                 fail(f"unsupported 0f7e form at {va:#x}")
