@@ -372,6 +372,10 @@ def decode_one(code, i, va):
             reg, rm = modrm(64, True)
             names = {0x58: 'addsd', 0x59: 'mulsd', 0x5c: 'subsd', 0x5d: 'minsd', 0x5e: 'divsd', 0x5f: 'maxsd'}
             return done(names[b2], (('x', reg | rr << 3), rm), 64)
+        if b2 in (0x5d, 0x5f) and mand == 0xf3:
+            reg, rm = modrm(32, True)
+            return done('minss' if b2 == 0x5d else 'maxss',
+                        (('x', reg | rr << 3), rm), 32)
         if b2 == 0x5c and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
@@ -773,6 +777,19 @@ class Machine:
             keep = a > b if op == 'maxsd' else a < b
             if not keep:
                 self.xmm[ops[0][1]][0] = f2b(b)
+        elif op in ('maxss', 'minss'):
+            # Scalar single: only the low dword moves and bits 127:32
+            # of the destination are preserved.  The destination wins
+            # only on a strict comparison; otherwise (less/greater,
+            # equal incl. signed zeros, or unordered) the source bits
+            # are copied verbatim, so a NaN source stays unquieted.
+            d = self.xmm[ops[0][1]]
+            sb = (self.xmm[ops[1][1]][0] if ops[1][0] == 'x'
+                  else self.load(self.ea(ops[1]), 4)) & 0xffffffff
+            a = struct.unpack('<f', struct.pack('<I', d[0] & 0xffffffff))[0]
+            b = struct.unpack('<f', struct.pack('<I', sb))[0]
+            if not (a > b if op == 'maxss' else a < b):
+                d[0] = d[0] & 0xffffffff00000000 | sb
         elif op == 'ucomisd':
             a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
             un = math.isnan(a) or math.isnan(b)
