@@ -434,6 +434,14 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
+        if two == 0x50 and not opsize and not rep and not repne:
+            # MOVMSKPS r32/r64, xmm (0F 50 /r): the unprefixed
+            # single-precision sibling of MOVMSKPD above.  The source
+            # is register-only; F2/F3 forms stay undecodable.
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskps memory operand at %#x" % va)
+            return finish("movmskps", ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -1616,6 +1624,13 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "movmskps":
+            # Sign bits of the four single-precision lanes, lane 0 in
+            # bit 0; the 4-byte put zero-extends into the full
+            # register and no flags are affected.
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(int(bool(value >> (32 * k + 31) & 1)) << k
+                                   for k in range(4)))
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
