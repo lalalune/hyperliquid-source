@@ -62,6 +62,13 @@ open edge of this packet, as are the source
 identities of the two table consumers.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import re
@@ -455,8 +462,8 @@ def analyze(data):
     }
     pins = []
     for va, want, role in INSTRUCTION_PINS:
-        got_bytes = read(data, va, len(bytes.fromhex(want)))
-        if got_bytes != bytes.fromhex(want):
+        got_bytes = read(data, va, len(strict_fromhex(want)))
+        if got_bytes != strict_fromhex(want):
             raise ValueError('instruction pin drift at %#x' % va)
         pins.append({'va': hex(va), 'bytes': want, 'role': role})
     return {'artifact': {'snapshot': 'node/115',
