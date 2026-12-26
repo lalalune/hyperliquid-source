@@ -97,6 +97,52 @@ Answers, all static and re-derived by analyze() below:
 This is not a call graph, a type recovery or a field naming.
 Captured code is never executed.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import bisect
 import hashlib
 import json
@@ -1156,7 +1202,7 @@ def owners(data):
     extents = {(f['start'], f['end']): f for f in fdes}
     records = {}
     for role, (start, end, digest) in OWNERS.items():
-        start, end = int(start, 16), int(end, 16)
+        start, end = strict_int(start, 16), strict_int(end, 16)
         check((start, end) in extents, f'missing FDE {role}')
         offset, body = read(start, data, end - start)
         check(sha(body) == digest, f'body hash mismatch {role}')
@@ -1164,7 +1210,7 @@ def owners(data):
             fva = extents[(start, end)][kind]
             size = struct.unpack('<I', read(fva, data, 4)[1])[0] + 4
             want = FRAMES[role][kind]
-            check(int(want['va'], 16) == fva and
+            check(strict_int(want['va'], 16) == fva and
                   read(fva, data, size)[1].hex() == want['bytes_hex'],
                   f'frame mismatch {role} {kind}')
         records[role] = {
@@ -1177,14 +1223,14 @@ def owners(data):
 def check_pins(data):
     records = {}
     for role, rows in PINS.items():
-        _, body = read(int(OWNERS[role][0], 16), data,
-                       int(OWNERS[role][1], 16) - int(OWNERS[role][0], 16))
+        _, body = read(strict_int(OWNERS[role][0], 16), data,
+                       strict_int(OWNERS[role][1], 16) - strict_int(OWNERS[role][0], 16))
         for rel, expected, _ in rows:
             got = body[rel:rel + len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at +{rel:#x}')
         if role in EXPORTED:
-            records[role] = {hex(int(OWNERS[role][0], 16) + rel): expected
+            records[role] = {hex(strict_int(OWNERS[role][0], 16) + rel): expected
                              for rel, expected, _ in rows}
     for va, expected, _ in SITE_PINS:
         got = read(va, data, len(bytes.fromhex(expected)))[1]
@@ -1207,14 +1253,14 @@ def frame_lines(data):
         Path(name).unlink()
     wanted = []
     for start, end, _ in OWNERS.values():
-        needle = (f'pc={int(start, 16):016x}..{int(end, 16):016x}')
+        needle = (f'pc={strict_int(start, 16):016x}..{strict_int(end, 16):016x}')
         wanted += [ln for ln in text.splitlines() if needle in ln]
     check(len(wanted) == len(OWNERS), 'owner frame lines missing')
     return [line + '\n' for line in wanted]
 
 
 def objdump_text(data, role):
-    start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
+    start, end = strict_int(OWNERS[role][0], 16), strict_int(OWNERS[role][1], 16)
     offset, body = read(start, data, end - start)
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin', delete=False) as tmp:
@@ -1273,7 +1319,7 @@ def classify_accesses(text, regs):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = strict_int(m.group(1), 16), m.group(2).strip()
         if ' ' not in ins:
             continue
         mnem, ops = ins.split(None, 1)
@@ -1326,7 +1372,7 @@ def rip_map(data, role):
         m = _ALIGNED.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = strict_int(m.group(1), 16), m.group(2).strip()
         rm = _RIP.search(ins)
         if rm:
             if ins.startswith('call'):
@@ -1335,11 +1381,11 @@ def rip_map(data, role):
                 kind = 'lea'
             else:
                 kind = 'use'
-            rip[hex(va)] = (kind, hex(int(rm.group(1), 16)))
+            rip[hex(va)] = (kind, hex(strict_int(rm.group(1), 16)))
             continue
         dm = _DIRECT.match(ins)
         if dm:
-            direct[hex(va)] = hex(int(dm.group(1), 16))
+            direct[hex(va)] = hex(strict_int(dm.group(1), 16))
     return rip, direct
 
 
@@ -1438,7 +1484,7 @@ def config_slot_census(data):
         return None
 
     refs = [hex(va) for va in rip_references(data, CONFIG_SLOT)]
-    records = {site: containing(int(site, 16)) for site in refs}
+    records = {site: containing(strict_int(site, 16)) for site in refs}
     check(records == CONFIG_SLOT_REFS,
           f'config slot reference census mismatch: {records}')
     # No direct or tail call anywhere targets the callee.
