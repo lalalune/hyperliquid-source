@@ -298,9 +298,13 @@ def decode(image, va):
     cur = Cursor(image, va)
     rex = 0
     lock = False
+    p66 = False
     while True:
         b = cur.take(1)
-        if b in (0x66, 0x2e):
+        if b == 0x66:
+            p66 = True
+            continue
+        if b == 0x2e:
             continue
         if b == 0xf0:
             lock = True
@@ -352,6 +356,25 @@ def decode(image, va):
     if b in (0x89, 0x8b, 0x8d):
         _, reg, rm = read_modrm(cur, rex)
         return mk('mov' if b != 0x8d else 'lea', lambda nxt: mov_fn(b, reg, operand(rm, nxt), w))
+    if b in (0x98, 0x99):
+        # CBW/CWDE/CDQE (98h) sign-extend the accumulator from half
+        # width; CWD/CDQ/CQO (99h) sign-fill rdx from it. Operand
+        # width follows 66h/REX.W (REX.W wins), flags unchanged.
+        width = 64 if rex & 8 else 16 if p66 else 32
+        if b == 0x98:
+            def f(cpu, width=width):
+                src = width // 2
+                val = cpu.r[0] & ((1 << src) - 1)
+                if val >> (src - 1):
+                    val -= 1 << src
+                get, put, _ = operand(('r', 0), 0)
+                put(cpu, val, width)
+            return fin('cbw', f)
+        def f(cpu, width=width):
+            sign = (cpu.r[0] & ((1 << width) - 1)) >> (width - 1)
+            get, put, _ = operand(('r', 2), 0)
+            put(cpu, -1 if sign else 0, width)
+        return fin('cwd', f)
     if b == 0x90:
         if rexb:
             def f(cpu, w=w):
