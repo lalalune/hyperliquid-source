@@ -1,6 +1,52 @@
 #!/usr/bin/env python3
 """Trace the selected #115 process-entry and checkpoint-result connection."""
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import csv
 import hashlib
@@ -585,7 +631,7 @@ def verify_location(data, secs, relocs):
     loc = 0x64767a8
     record = read_va(data, secs, loc, 24)
     length, line, column = struct.unpack_from('<QII', record, 8)
-    pointer = next(int(r['addend'], 16) for r in relocs if r['label'] == 'source_location_path')
+    pointer = next(strict_int(r['addend'], 16) for r in relocs if r['label'] == 'source_location_path')
     path = read_va(data, secs, pointer, length)
     require(path == b'l1/src/abci/state.rs' and (line, column) == (123, 37), 'Location record mismatch')
     return {'record_va': hex(loc), 'record_file_offset': hex(file_offset(data, secs, loc, 24)),
@@ -667,7 +713,7 @@ def generate(data):
     funcs = selected_fdes(data, secs, table, fdes)
     fde = next(f for f in fdes if f['start'] == 0x5c99970)
     exception = [dict(row, scope='context') for row in lsda_rows(data, secs, fde)]
-    covering = [r for r in exception if int(r['start_va'], 16) <= 0x5c99e21 < int(r['end_va_exclusive'], 16)]
+    covering = [r for r in exception if strict_int(r['start_va'], 16) <= 0x5c99e21 < strict_int(r['end_va_exclusive'], 16)]
     require(len(covering) == 1 and covering[0]['landing_va'] == '0x5c99f54', 'runtime call LSDA mismatch')
     tables = dispatch_tables(data, secs)
     location = verify_location(data, secs, relocs)
