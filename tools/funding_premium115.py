@@ -335,6 +335,72 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and  window[pos + 1] & 0x7C == 0x7C and not window[pos + 2] & 0xF7 and (window[pos] & 0x0F, window[pos + 1] & 3, window[pos + 1] >> 7, window[pos + 3]) in ((5, 0, 0, 0x51), (6, 1, 0, 0x4C), (6, 1, 0, 0x4E), (5, 0, 0, 0x5A), (5, 1, 1, 0x5A), (5, 1, 0, 0x5B), (5, 0, 0, 0x5B), (5, 0, 0, 0x79), (5, 3, 0, 0x7A)):
+        # AVX512FP16 half-precision sqrt/reciprocal and
+        # conversions, 128-bit unmasked (EVEX.128, U=1,
+        # vvvv=1111 reserved): MAP5 51 vsqrtph, 66 MAP6
+        # 4C vrcpph, 66 MAP6 4E vrsqrtph, MAP5 5A
+        # vcvtph2pd (m32), 66 MAP5 5A W1 vcvtpd2ph, 66
+        # MAP5 5B vcvtph2dq (m64), MAP5 5B vcvtdq2ph,
+        # MAP5 79 vcvtph2udq (m64), F2 MAP5 7A vcvtudq2ph.  Dest in
+        # ModRM reg (EVEX.R/R'), source in r/m.  Only
+        # aaa=0, z=0, b=0, L'L=00 is accepted (0xF7 mask
+        # leaves only V' free); no k-register state here,
+        # so masked forms and registers above xmm15 fall
+        # through to EvidenceError.  EVEX disp8 is scaled
+        # by the memory operand size (4/8/16).
+        op = {(5, 0, 0, 0x51): "vsqrtph", (6, 1, 0, 0x4C): "vrcpph",
+              (6, 1, 0, 0x4E): "vrsqrtph", (5, 0, 0, 0x5A): "vcvtph2pd",
+              (5, 1, 1, 0x5A): "vcvtpd2ph", (5, 1, 0, 0x5B): "vcvtph2dq",
+              (5, 0, 0, 0x5B): "vcvtdq2ph", (5, 0, 0, 0x79): "vcvtph2udq",
+              (5, 3, 0, 0x7A): "vcvtudq2ph"}[(window[pos] & 0x0F, window[pos + 1] & 3, window[pos + 1] >> 7, window[pos + 3])]
+        scale_disp = {"vcvtph2pd": 4, "vcvtph2dq": 8, "vcvtph2udq": 8}.get(op, 16)
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vsqrtph/vrcpph/vrsqrtph/vcvtph2pd/vcvtpd2ph/vcvtph2dq/vcvtdq2ph/vcvtph2udq/vcvtudq2ph register at %#x" % va)
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vsqrtph/vrcpph/vrsqrtph/vcvtph2pd/vcvtpd2ph/vcvtph2dq/vcvtdq2ph/vcvtph2udq/vcvtudq2ph register at %#x" % va)
+            return finish(op, ("x", dest), operand, 16)
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return finish(op, ("x", dest),
+                              ("m", base, index, scale, disp, False), 16)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0] * scale_disp
+            pos += 1
+        elif mod == 2 or rip:
+            if rip:
+                rip_at = pos
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        return finish(op, ("x", dest),
+                      ("m", base, index, scale, disp, rip), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1458,6 +1524,87 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vsqrtph", "vrcpph", "vrsqrtph", "vcvtph2pd", "vcvtpd2ph", "vcvtph2dq", "vcvtdq2ph", "vcvtph2udq", "vcvtudq2ph"):
+            # AVX512FP16 sqrt/reciprocal/conversions,
+            # 128-bit unmasked.  FP16 values are exact in
+            # Python float; packing back to half with
+            # struct 'e' (round-to-nearest-even, subnormals,
+            # overflow to infinity) is correctly rounded
+            # for sqrt/conversions, and for the approximate
+            # vrcpph/vrsqrtph the correctly rounded result
+            # is inside the architectural error bound
+            # (below 2^-11 + 2^-14 relative).  NaN inputs
+            # are quieted with payload preserved where the
+            # format allows; sqrt/rsqrt of a negative and
+            # invalid conversions give the indefinite QNaN
+            # 0xFE00 (half) or 0x80000000 (integer dest).
+            # Narrower destinations zero the upper bits:
+            # vcvtpd2ph writes 2 halves, vcvtdq2ph and
+            # vcvtudq2ph write 4 halves.
+            mem_size = {"vcvtph2pd": 4, "vcvtph2dq": 8, "vcvtph2udq": 8}.get(op, 16)
+            src = self.xmm[row.b[1]] if row.b[0] == "x" else int.from_bytes(self.memory.bytes_at(self.address(row.b), mem_size), "little")
+            def half(bits):
+                return struct.unpack("<e", struct.pack("<H", bits & 0xFFFF))[0]
+            def pack_half(value):
+                try:
+                    return struct.unpack("<H", struct.pack("<e", value))[0]
+                except (OverflowError, struct.error):
+                    return 0xFC00 if value < 0 else 0x7C00
+            def is_nan16(bits):
+                return (bits >> 10) & 0x1F == 0x1F and bits & 0x3FF
+            if op in ("vsqrtph", "vrcpph", "vrsqrtph"):
+                lanes = []
+                for lane in range(8):
+                    bits = (src >> (16 * lane)) & 0xFFFF
+                    x = half(bits)
+                    if is_nan16(bits):
+                        lanes.append(bits | 0x0200)
+                    elif op == "vsqrtph":
+                        lanes.append(0xFE00 if x < 0 else pack_half(math.sqrt(x)) if x else bits)
+                    elif op == "vrcpph":
+                        lanes.append(pack_half(math.copysign(math.inf, x)) if x == 0 else pack_half(1.0 / x))
+                    elif x < 0:
+                        lanes.append(0xFE00)
+                    elif x == 0:
+                        lanes.append(0xFC00 if bits >> 15 else 0x7C00)
+                    else:
+                        lanes.append(pack_half(1.0 / math.sqrt(x)))
+                self.xmm[row.a[1]] = sum(v << (16 * i) for i, v in enumerate(lanes))
+            elif op == "vcvtph2pd":
+                lanes = []
+                for lane in range(2):
+                    bits = (src >> (16 * lane)) & 0xFFFF
+                    if is_nan16(bits):
+                        lanes.append((bits >> 15) << 63 | 0x7FF << 52 | 1 << 51 | (bits & 0x3FF) << 42)
+                    else:
+                        lanes.append(struct.unpack("<Q", struct.pack("<d", half(bits)))[0])
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+            elif op == "vcvtpd2ph":
+                lanes = []
+                for lane in range(2):
+                    bits = (src >> (64 * lane)) & ((1 << 64) - 1)
+                    if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                        lanes.append((bits >> 63) << 15 | 0x7C00 | 0x0200 | ((bits >> 42) & 0x3FF))
+                    else:
+                        lanes.append(pack_half(struct.unpack("<d", struct.pack("<Q", bits))[0]))
+                self.xmm[row.a[1]] = lanes[0] | lanes[1] << 16
+            elif op in ("vcvtph2dq", "vcvtph2udq"):
+                lanes = []
+                for lane in range(4):
+                    bits = (src >> (16 * lane)) & 0xFFFF
+                    x = half(bits)
+                    if is_nan16(bits) or x in (math.inf, -math.inf) or (op == "vcvtph2udq" and x <= -1.0):
+                        lanes.append(0x80000000)
+                    else:
+                        lanes.append(int(x) & 0xFFFFFFFF)
+                self.xmm[row.a[1]] = sum(v << (32 * i) for i, v in enumerate(lanes))
+            else:
+                lanes = []
+                for lane in range(4):
+                    bits = (src >> (32 * lane)) & 0xFFFFFFFF
+                    value = bits if op == "vcvtudq2ph" else bits - (1 << 32) if bits >> 31 else bits
+                    lanes.append(pack_half(float(value)))
+                self.xmm[row.a[1]] = sum(v << (16 * i) for i, v in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
