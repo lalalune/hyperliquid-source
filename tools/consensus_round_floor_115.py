@@ -562,6 +562,15 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xC7 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 6 and window[pos] >> 6 == 3:
+            reg, rm = modrm()
+            return finish("rdrand", rm, w=8 if wide else 4)
+        if two == 0xC7 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 == 7 and window[pos] >> 6 == 3:
+            reg, rm = modrm()
+            return finish("rdseed", rm, w=8 if wide else 4)
+        if two == 0xC7 and rep and not opsize and not repne and (window[pos] >> 3) & 7 == 7 and window[pos] >> 6 == 3:
+            reg, rm = modrm()
+            return finish("rdpid", rm, w=8 if wide else 4)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1470,6 +1479,26 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("rdrand", "rdseed", "rdpid"):
+            # rdrand (0F C7 /6), rdseed (0F C7 /7) and rdpid
+            # (F3 0F C7 /7): the interpreter is deterministic,
+            # so the random forms draw from a splitmix64
+            # stream kept on the machine (seeded at a fixed
+            # value) and always report success in CF; rdpid
+            # reports processor 0. Other flags are untouched,
+            # matching the architecture.
+            if op == "rdpid":
+                self.put(row.a, row.width, 0)
+            else:
+                state = (getattr(self, "rng_state",
+                                 0x9E3779B97F4A7C15)
+                         + 0x9E3779B97F4A7C15) & MASK[8]
+                self.rng_state = state
+                z = state
+                z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9 & MASK[8]
+                z = (z ^ (z >> 27)) * 0x94D049BB133111EB & MASK[8]
+                self.put(row.a, row.width, z ^ (z >> 31))
+                self.cf = True
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
