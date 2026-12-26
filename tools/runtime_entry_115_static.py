@@ -180,6 +180,12 @@ def exception_sites(image, frame, starts):
     require(sec['address'] <= va < sec['address'] + sec['size'], 'LSDA outside section')
     begin = image.offset(va, 1)
     pos, limit, data = begin, sec['offset'] + sec['size'], image.data
+    # The header is at least the two encoding bytes plus the
+    # call-site encoding byte: a table truncated inside the
+    # section (LSDA on the section's last byte, or ending right
+    # after the type encoding) must refuse cleanly like the
+    # sibling LSDA readers, not index past the section.
+    require(pos + 2 <= limit, 'truncated LSDA header')
     require(data[pos] == 0xff, 'unsupported LPStart encoding')
     typ = data[pos + 1]
     pos += 2
@@ -190,10 +196,14 @@ def exception_sites(image, frame, starts):
         require(type_base <= limit, 'LSDA type table outside section')
     else:
         require(typ == 0xff, 'unsupported type encoding')
-    require(data[pos] == 1, 'unsupported call-site encoding')
+    require(pos < limit and data[pos] == 1, 'unsupported call-site encoding')
     size, pos = uleb(data, pos + 1, limit)
     end = pos + size
-    require(end <= limit, 'truncated call-site table')
+    # The call-site table ends where the type table begins: a
+    # size reaching into (or past) the type entries would parse
+    # type-table bytes as call-site rows.
+    require(end <= limit and (type_base is None or end <= type_base),
+            'truncated call-site table')
     rows, previous = [], frame['start']
     while pos < end:
         first, values = pos, []
