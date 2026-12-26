@@ -1,0 +1,108 @@
+Linux x86-64, node #115, registry and catalogue at d6bea739e5834ea27088a9267d4865b8028aaae4
+Captured binaries read as data only. Generated tables compared in a temporary directory.
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 2392,
+   "bytes": 1094012,
+   "compared": 2391,
+   "raw_equal": 2390,
+   "compared_bytes": 1092979
+  },
+  "B lead-decision": {
+   "functions": 1,
+   "bytes": 8099,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "B own-location-majority": {
+   "functions": 3,
+   "bytes": 20602,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C private-callee": {
+   "functions": 1,
+   "bytes": 1033,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-abci-callers": {
+   "functions": 12,
+   "bytes": 24963,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "node-runtime lead-decision": {
+   "functions": 2,
+   "bytes": 21799,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-abci-callers": {
+   "functions": 3,
+   "bytes": 14367,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 2397,
+  "bytes": 1123746,
+  "compared": 2391,
+  "raw_equal": 2390,
+  "normalized_only": 1,
+  "compared_bytes": 1092979
+ }
+}
+matched inventory.tsv and summary.json
+$ python3 -B verify.py
+{
+ "rows": 2414,
+ "counted": {
+  "functions": 2397,
+  "bytes": 1123746
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "dropped_seed": "0x41f9720",
+  "shift_C_start_rejected": true
+ }
+}
+$ python3 -B checks.py
+inventory v2 rows 2639 by (basis, registered, set here)
+  6 19358 ('owner', 'elsewhere', 'A')
+  186 130357 ('owner', 'elsewhere', 'absent')
+  133 183547 ('owner', 'none', 'A')
+  3 20602 ('owner', 'none', 'B')
+  135 194888 ('owner', 'none', 'absent')
+  2 12242 ('owner', 'none', 'open')
+  1961 684253 ('owner+registry', 'abci', 'A')
+  95 30126 ('owner+registry', 'abci', 'absent')
+  93 48195 ('registry', 'abci', 'A')
+  25 59680 ('registry', 'abci', 'absent')
+counted here but not in inventory v2 201 167791 {'A': 199, 'B': 1, 'C': 1}
+A windows whose owners.tsv owner is not abci 292 206854
+  102 21955 ('unknown', '')
+  90 114244 ('lead', 'crate:rmp_serde')
+  24 8922 ('proved', 'sysroot:core')
+  18 20431 ('lead', 'sysroot:std')
+  17 11898 ('lead', 'crate:serde_json')
+  11 2734 ('lead', 'component:action-wire')
+  6 5457 ('lead', 'component:foundation')
+  4 1936 ('lead', 'component:l1-shared')
+  3 255 ('lead', 'component:storage')
+  3 2644 ('lead', 'component:dex-registry')
+  2 887 ('lead', 'component:exchange')
+  2 1352 ('lead', 'component:fees')
+  2 4837 ('lead', 'component:bridge')
+  2 650 ('lead', 'component:staking')
+  1 281 ('proved', 'crate:alloy_eip2930')

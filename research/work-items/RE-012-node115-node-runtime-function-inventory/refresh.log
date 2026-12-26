@@ -1,0 +1,80 @@
+Linux x86-64, node #115, registry and catalogue at d6bea739e5834ea27088a9267d4865b8028aaae4
+Captured binaries read as data only. Generated tables compared in a temporary directory.
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 848,
+   "bytes": 664808,
+   "compared": 845,
+   "raw_equal": 845,
+   "compared_bytes": 657111
+  },
+  "B own-location": {
+   "functions": 15,
+   "bytes": 140287,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "B own-location-majority": {
+   "functions": 15,
+   "bytes": 228510,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "B own-location-upward": {
+   "functions": 4,
+   "bytes": 24761,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C private-callee": {
+   "functions": 1,
+   "bytes": 1710,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-node-runtime-callers": {
+   "functions": 2,
+   "bytes": 41567,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 883,
+  "bytes": 1060076,
+  "compared": 845,
+  "raw_equal": 845,
+  "normalized_only": 0,
+  "compared_bytes": 657111
+ }
+}
+matched inventory.tsv and summary.json
+$ python3 -B verify.py
+{
+ "rows": 885,
+ "counted": {
+  "functions": 883,
+  "bytes": 1060076
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "own_type_serde_right_type_holds": true,
+  "own_type_serde_wrong_type_rejected": true,
+  "shift_C_start_rejected": true
+ }
+}
+$ python3 -B checks.py
+closure FDEs 99 {'A': 63, 'B': 34, 'absent': 2}
+  closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
+  closure FDE outside A/B 0x5961a30 1026 absent  ['node/src/visor_time_lock.rs']
+A windows whose owners.tsv proved owner is not node-runtime 15 1712
+  13 572 ('component:foundation', 'copy')
+  2 1140 ('sysroot:core', 'drop-slot')
