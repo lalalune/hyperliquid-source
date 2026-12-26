@@ -375,6 +375,13 @@ def decode_one(code, i, va):
         if b2 == 0x5c and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
+        if b2 == 0x5f and mand == 0x66:
+            # MAXPD: only the 66-prefixed packed-double form decodes
+            # here, beside SUBPD above; unprefixed 0F 5F is MAXPS
+            # and F3 0F 5F is MAXSS, neither modelled, and F2 0F 5F
+            # is MAXSD above.
+            reg, rm = modrm(128, True)
+            return done('maxpd', (('x', reg | rr << 3), rm), 128)
         if b2 == 0x15 and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('unpckhpd', (('x', reg | rr << 3), rm), 128)
@@ -752,6 +759,17 @@ class Machine:
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[0] & 0xffffffff | (s[0] & 0xffffffff) << 32,
                                    d[0] >> 32 | (s[0] >> 32) << 32]
+        elif op == 'maxpd':
+            # Two packed-double lanes: the destination lane is kept
+            # only when it is strictly greater than the source lane,
+            # so NaN, equal and signed-zero lanes take the source
+            # bits exactly (the MAXSD arm's rule at packed width).
+            # The aligned m128 source faults through xrd128 before
+            # any lane is stored, and EFLAGS are untouched.
+            d = self.xmm[ops[0][1]]
+            s = self.xrd128(ops[1])
+            self.xmm[ops[0][1]] = [d[0] if b2f(d[0]) > b2f(s[0]) else s[0],
+                                   d[1] if b2f(d[1]) > b2f(s[1]) else s[1]]
         elif op == 'subpd':
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
