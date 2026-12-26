@@ -1,0 +1,124 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": {
+    "0x44a97b0": {
+      "end": "0x44aad40",
+      "sha256": "def6248eddbdf7c3b0e03ce904ed4d2fd5bffd431a4493b8530639a1200cacdd"
+    },
+    "0x44abfb0": {
+      "end": "0x44ac60e",
+      "sha256": "0642c1c1cc8f643cbe09c5dcd78de73e9b2bc3e226e13d7dce388a9baadd7a0e"
+    },
+    "0x4505330": {
+      "end": "0x4505584",
+      "sha256": "fa2e51c2261f1177c63c4d82d0e53db1246175dfc05fc6c326eb06a99c8ed6f2"
+    },
+    "0x3ceacb0": {
+      "end": "0x3ceadd4",
+      "sha256": "a797363e523edbd079c10be8d72d1cd1b9cac83b0ff45de0bd75650df5ec9196"
+    }
+  },
+  "rows": [
+    {
+      "other_weight": 0.75,
+      "available": 4999999,
+      "initial_net": 0,
+      "debit": null,
+      "diagnostic": 52,
+      "counter": 5000000,
+      "nets": [
+        -15000000,
+        -10000000
+      ],
+      "lookup": false,
+      "saturated": false
+    },
+    {
+      "other_weight": 0.75,
+      "available": 5000000,
+      "initial_net": 0,
+      "debit": 5000000,
+      "diagnostic": null,
+      "counter": 0,
+      "nets": [
+        -15000000,
+        -15000000
+      ],
+      "lookup": true,
+      "saturated": false
+    },
+    {
+      "other_weight": 0.75,
+      "available": 5000001,
+      "initial_net": -9223372036842775808,
+      "debit": 5000000,
+      "diagnostic": null,
+      "counter": 0,
+      "nets": [
+        -15000000,
+        -9223372036854775808
+      ],
+      "lookup": true,
+      "saturated": true
+    },
+    {
+      "other_weight": 1.25,
+      "available": 14999999,
+      "initial_net": 0,
+      "debit": null,
+      "diagnostic": 52,
+      "counter": 15000000,
+      "nets": [
+        -25000000,
+        -10000000
+      ],
+      "lookup": false,
+      "saturated": false
+    },
+    {
+      "other_weight": 1.25,
+      "available": 15000000,
+      "initial_net": 0,
+      "debit": 15000000,
+      "diagnostic": null,
+      "counter": 0,
+      "nets": [
+        -25000000,
+        -25000000
+      ],
+      "lookup": true,
+      "saturated": false
+    },
+    {
+      "other_weight": 1.25,
+      "available": 15000001,
+      "initial_net": -9223372036842775808,
+      "debit": 15000000,
+      "diagnostic": null,
+      "counter": 0,
+      "nets": [
+        -25000000,
+        -9223372036854775808
+      ],
+      "lookup": true,
+      "saturated": true
+    }
+  ],
+  "mutation": {
+    "0x44aaaf7": "29 -> 01",
+    "result": {
+      "other_weight": 0.75,
+      "available": 5000000,
+      "initial_net": 0,
+      "debit": 5000000,
+      "diagnostic": null,
+      "counter": 0,
+      "nets": [
+        -15000000,
+        -5000000
+      ],
+      "lookup": true,
+      "saturated": false
+    }
+  }
+}

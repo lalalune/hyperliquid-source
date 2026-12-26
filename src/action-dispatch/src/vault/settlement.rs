@@ -273,6 +273,10 @@ impl Admission<'_> {
             change(ledger, user, residual);
             tracker.aggregate = tracker.aggregate.saturating_add(residual);
             accumulate(&mut deltas, user, residual);
+            // 0x44aaa8e looks the leader up again after the debit. Apply
+            // the shortfall to the already updated net, preserving the basis.
+            let leader = row.entries.get_mut(&user).unwrap();
+            leader.net_i64 = leader.net_i64.saturating_add(residual);
         }
         for (addr, amount) in deltas {
             let value = converted(amount, price);

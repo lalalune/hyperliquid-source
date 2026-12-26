@@ -83,7 +83,8 @@ fn sat_nonneg_basis_i64(x: f64) -> i64 {
 ///
 /// # Panics
 /// A negative `vault_entry_usd` panics before either write to that follower.
-/// Earlier followers retain their updates.
+/// Earlier followers retain their updates. After the loop, a saturated
+/// shortfall of i64::MIN cannot be converted to a signed credit and panics.
 pub fn distribute_vault(
     requested_usd: Option<u64>,
     vault_equity: i64,
@@ -175,7 +176,12 @@ pub fn distribute_vault(
     }
 
     let usd_i64 = i64::try_from(usd).unwrap_or(i64::MAX);
-    let leader_residual = usd_i64.saturating_sub(total_ledger_change);
+    // 0x44aa840 subtracts the debit from the sum, saturating at 0x44aab6b.
+    // The magnitude of i64::MIN still has its sign bit set (0x44aa914).
+    let leader_residual = total_ledger_change
+        .saturating_sub(usd_i64)
+        .checked_neg()
+        .expect("vault distribution residual exceeds i64");
 
     VaultDistributeOutcome::Ok {
         tag: TAG_OK,
