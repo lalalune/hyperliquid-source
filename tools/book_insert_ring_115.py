@@ -276,6 +276,22 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        # BEXTR (VEX.NDS.LZ.0F38.W0/W1 F7 /r): extract the bit
+        # field of r/m selected by the VEX.vvvv control register
+        # (start in bits 7:0, length in bits 15:8) into ModRM.reg,
+        # flags untouched, unlike SHR. Only this VEX form decodes;
+        # other maps/prefixes/L=1 stay undecodable. The control
+        # register rides in target (no third operand slot).
+        vex2, vex3, opcode = window[pos], window[pos + 1], window[pos + 2]
+        if vex2 & 31 != 2 or vex3 & 3 != 0 or vex3 & 4 or opcode != 0xF7:
+            raise EvidenceError("undecodable opcode 0xc4 at %#x" % va)
+        pos += 3
+        rex = (((vex3 & 0x80) >> 4) | ((~vex2 & 0x80) >> 5)
+               | ((~vex2 & 0x40) >> 5) | ((~vex2 & 0x20) >> 5))
+        reg, rm = modrm()
+        return finish("bextr", ("r", reg), rm, 8 if vex3 & 0x80 else 4,
+                      target=(~vex3 >> 3) & 15)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if byte == 0x6A:
@@ -984,6 +1000,22 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+        elif op == "bextr":
+            # BEXTR: field of the source at control start/length;
+            # length 0 yields 0, a start past the operand yields 0,
+            # and no flag is written (SHR would set CF/SF/ZF/PF).
+            # Read both inputs before writing the destination.
+            control = self.regs[row.target]
+            start, length = control & 0xFF, (control >> 8) & 0xFF
+            source = self.get(row.b, width)
+            bits = 8 * width
+            if length == 0 or start >= bits:
+                value = 0
+            elif length >= bits:
+                value = source >> start
+            else:
+                value = (source >> start) & ((1 << length) - 1)
+            self.put(row.a, width, value)
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
