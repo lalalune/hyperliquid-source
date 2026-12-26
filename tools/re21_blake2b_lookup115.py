@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """Reproduce selected node 115 precompile lookup evidence without executing code."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import csv
 import hashlib
@@ -444,7 +490,7 @@ def diagnostic_entry(data, secs, index):
     if not 0 < length <= 128:
         raise ValueError('unexpected diagnostic length')
     pointer = rip_relative(data, secs, target + 6, '488d05')
-    text_va = int(pointer['target_va'], 16)
+    text_va = strict_int(pointer['target_va'], 16)
     literal, text_off, _ = read_va(data, secs, text_va, length)
     if any(c < 0x20 or c > 0x7e for c in literal):
         raise ValueError('diagnostic is not printable ASCII')
@@ -745,13 +791,13 @@ def collect(data):
     edges = []
     for name, va, op, expected in EDGES:
         row = rel32_or_rel8(data, secs, va, op)
-        if int(row['target_va'], 16) != expected:
+        if strict_int(row['target_va'], 16) != expected:
             raise ValueError('edge target mismatch at ' + hex(va))
         edges.append({'name': name, **row})
     refs = []
     for name, va, op, expected in RIP:
         row = rip_relative(data, secs, va, op)
-        if int(row['target_va'], 16) != expected:
+        if strict_int(row['target_va'], 16) != expected:
             raise ValueError('RIP target mismatch at ' + hex(va))
         refs.append({'name': name, **row})
     immediates = [{'name': name, **movabs_immediate(data, secs, va, op, expected)}
@@ -795,7 +841,7 @@ def collect(data):
         reloc = relative_reloc(rels, desc)
         raw, off, _ = read_va(data, secs, desc, 24)
         length, line, column = struct.unpack_from('<QII', raw, 8)
-        path_va = int(reloc['addend_va'], 16)
+        path_va = strict_int(reloc['addend_va'], 16)
         path_bytes, _, _ = read_va(data, secs, path_va, length)
         if not path_bytes.endswith(suffix):
             raise ValueError('source location suffix mismatch')
