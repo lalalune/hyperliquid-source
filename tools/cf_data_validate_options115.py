@@ -397,7 +397,7 @@ def default_db_options():
 COMPRESSION_NAMES = {
     0: "NoCompression", 1: "Snappy", 2: "Zlib", 3: "BZip2",
     4: "LZ4", 5: "LZ4HC", 6: "Xpress", 7: "ZSTD",
-    8: "ZSTDNotFinal", 9: "DisableOption",
+    0x40: "ZSTDNotFinal", 0xFF: "DisableOption",
 }
 
 
