@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Node115 response scalar record: static branch relation, never capture execution."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse,hashlib,itertools,json,struct
 from pathlib import Path
 from elf_index import sections
@@ -40,7 +47,7 @@ def analyze(data):
   bodies.append({'start':hex(start),'end':hex(end),'bodySHA256':sha(raw),'fileOffset':hex(off),'bytes':len(raw),'frame':f,'unwindRecords':unwind,'implementedScope':start in EXTENTS,'contextOnly':start in CONTEXT})
  anchors=[]
  for va,want in ANCHORS.items():
-  off,actual=read(data,secs,va,len(bytes.fromhex(want)));need(actual.hex()==want,'native operand differs '+hex(va));anchors.append({'imageVA':hex(va),'fileOffset':hex(off),'bytesHex':want})
+  off,actual=read(data,secs,va,len(strict_fromhex(want)));need(actual.hex()==want,'native operand differs '+hex(va));anchors.append({'imageVA':hex(va),'fileOffset':hex(off),'bytesHex':want})
  bindings=[]
  for s in secs:
   if s['type']!=4:continue
