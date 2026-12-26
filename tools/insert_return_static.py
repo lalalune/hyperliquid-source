@@ -419,6 +419,8 @@ def insert_call_sites(data):
     hits = []
     for m in re.finditer(rb'[\xe8\xe9]', blob):
         i = m.start()
+        if i + 5 > len(blob):
+            continue
         rel = int.from_bytes(blob[i + 1:i + 5], 'little',
                              signed=True)
         if base_va + i + 5 + rel == target:
