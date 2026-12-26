@@ -14,6 +14,7 @@ PACKET = ROOT / "research/work-items/RE-010-node115-dispatch-high-timed-evm-guar
 
 class TimedGuard(unittest.TestCase):
     def test_registered_source(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'main.rs', 'verify.py', 'records.json', 'rebuilt.hex', 'offline.log'})
         subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET, check=True)
         index = json.loads((ROOT / "research/byte-windows.json").read_text())
         shard = "research/byte-windows/fp-action-dispatch.json"
