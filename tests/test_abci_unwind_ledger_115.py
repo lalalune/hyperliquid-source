@@ -455,3 +455,65 @@ class AbciUnwindLedger(unittest.TestCase):
         self.assertNotEqual(blob, placed)
         with self.assertRaisesRegex(ValueError, "compiler body"):
             ledger.check_slice(self.target, row, source, placed, len(placed))
+
+    def test_state_frames(self):
+        doc = json.loads((PACKET / "state.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.state_frames(self.target, doc)}
+        self.assertEqual(results, {0x22ED1F0: "equal", 0x3C12800: "equal",
+                                   0x38D8100: "padding", 0x38D8240: "padding"})
+
+    def test_state_provenance(self):
+        doc = json.loads((PACKET / "state.json").read_bytes())
+        rows = doc["records"]
+        for edited, message in [(rows[:-1], "coverage"), (rows + rows[:1], "address"),
+                                ([dict(rows[0], packet=rows[1]["packet"])], "address")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                list(ledger.state_frames(self.target, dict(doc, records=edited)))
+        for row in rows:
+            va = row["start"]
+            source, blob = ledger.state_source(va)
+            altered = bytearray(blob)
+            altered[source["source_offset"]] ^= 1
+            with self.subTest(va=hex(va)), self.assertRaisesRegex(ValueError, "compiler body"):
+                ledger.check_slice(self.target, row, source, altered, row["end"] - va)
+
+    def test_periodic_relocation_controls(self):
+        doc = json.loads((PACKET / "state.json").read_bytes())
+        for row in doc["records"]:
+            if "fields" not in row:
+                continue
+            source, blob = ledger.state_source(row["start"])
+            fields = source["relocations"]
+            for bad in [dict(fields[0], offset=-1), dict(fields[0], offset=len(blob)-3),
+                        dict(fields[0], width=8), dict(fields[0], kind=1), fields[1]]:
+                with self.assertRaisesRegex(ValueError, "periodic relocation"):
+                    ledger.unplaced_path(blob, [bad, *fields[1:]])
+            for index in range(3):
+                changed = [list(r) for r in row["fields"]]
+                changed[0][index] += 1
+                with self.assertRaisesRegex(ValueError, "periodic object relocations"):
+                    list(ledger.state_frames(self.target, dict(doc, records=[dict(row, fields=changed)])))
+
+    def test_quorum_line_records(self):
+        doc = json.loads((PACKET / "lines.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.line_frames(self.target, doc)}
+        self.assertEqual(results, {0x28B5950: "equal", 0x537D7B0: "equal"})
+        first, second = doc["records"]
+        self.assertEqual(first["compiled"], second["compiled"])
+        self.assertNotEqual(first["target_body_sha256"], second["target_body_sha256"])
+        conflict = dict(second, compiled=dict(second["compiled"], cfa="ff"))
+        for edited, message in [([first], "coverage"), ([first, first], "address"),
+                                ([first, conflict], "compiler frame"),
+                                ([dict(first, target_body_sha256=second["target_body_sha256"])], "target body")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                list(ledger.line_frames(self.target, dict(doc, records=edited)))
+
+    def test_digest_caller_frame(self):
+        doc = json.loads((PACKET / "digest.json").read_bytes())
+        self.assertEqual(ledger.digest_frame(self.target, doc), (0x457CF60, "padding", "digest.json#0"))
+        row, = doc["records"]
+        self.assertEqual(bytes.fromhex(row["compiled"]["cfa"]), self.target.frame(0x457CF60)["cfa"] + bytes(4))
+        for change, message in [({"start": 0x452AAB0}, "address"), ({"end": row["end"] - 1}, "extent"),
+                                ({"source_body_sha256": "00" * 32}, "compiler body")]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                ledger.digest_frame(self.target, dict(doc, records=[dict(row, **change)]))

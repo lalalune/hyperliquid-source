@@ -684,6 +684,101 @@ def worker_frames(target, doc):
     require(seen == WORKERS.keys(), "worker coverage")
 
 
+STATE_BUILDS = {
+    0x22ED1F0: "RE-009-i3923-state-save-and-link",
+    0x3C12800: "RE-009-i3923-state-restore-height-verify",
+    0x38D8100: "RE-015-node115-periodic-abci-state-path",
+    0x38D8240: "RE-015-node115-periodic-abci-statuses-caller",
+}
+
+
+def unplaced_path(blob, fields):
+    """The reference is a linked probe with emitted relocations, separate from the node."""
+    body = bytearray(blob)
+    end = 0
+    for field in fields:
+        at = field["offset"]
+        require(field["kind"] in (2, 4, 9) and field["width"] == 4
+                and end <= at <= len(body) - 4, "periodic relocation")
+        end = at + 4
+        body[at:end] = bytes(4)
+    return bytes(body)
+
+
+def state_source(va):
+    folder = ITEMS / STATE_BUILDS[va]
+    if va in (0x22ED1F0, 0x3C12800):
+        doc = bp.loads_evidence((folder / "compiled.json").read_bytes())
+        require(doc["target_sha256"] == uc.SHA256, "state source target")
+        source, = [r for r in doc["records"] if isinstance(r, dict) and r["start"] == va]
+        return source, (folder / "bodies.bin").read_bytes()
+    doc = bp.loads_evidence((folder / "records.json").read_bytes())
+    ref = bp.loads_evidence((folder / "ours.json").read_bytes())["fn"]
+    linked = (folder / "ours.bin").read_bytes()
+    fn = doc["function"]
+    require(doc["target_sha256"] == uc.SHA256 and int(fn["start"], 16) == va
+            and int(fn["end"], 16) == va + len(linked) and len(linked) == ref["size"] == fn["size"]
+            and ref["symbol"] == fn["ours_symbol"] and len(ref["relocations"]) == fn["relocation_fields"]
+            and hashlib.sha256(linked).hexdigest() == ref["sha256"] == fn["ours_sha256"], "periodic reference")
+    body = unplaced_path(linked, ref["relocations"])
+    return dict(start=va, end=va + len(body), source_offset=0, source_body_sha256=hashlib.sha256(body).hexdigest(),
+                target_body_sha256=fn["node_sha256"], relocations=ref["relocations"]), body
+
+
+def state_frames(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "state target")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va in STATE_BUILDS and va not in seen and row["packet"] == STATE_BUILDS[va], "state address")
+        seen.add(va)
+        source, blob = state_source(va)
+        if va in (0x38D8100, 0x38D8240):
+            require(row["fields"] == [[r["offset"], r["kind"], -4] for r in source["relocations"]],
+                    "periodic object relocations")
+        yield va, check_slice(target, row, source, blob, row["end"] - va), f"state.json#{i}"
+    require(seen == STATE_BUILDS.keys(), "state coverage")
+
+
+QUORUM_LINES = "RE-001-i3906-line-serializer-targets"
+LINKED_DIGEST = "RE-009-i3923-l1-linked-digest-115"
+
+
+def line_frames(target, doc):
+    folder = ITEMS / QUORUM_LINES
+    original = bp.loads_evidence((folder / "records.json").read_bytes())
+    require(original["sha256"] == doc["target_sha256"] == uc.SHA256, "line target")
+    blob = (folder / "bodies.bin").read_bytes()
+    seen, builds = set(), {}
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va in (0x28B5950, 0x537D7B0) and va not in seen and row["packet"] == QUORUM_LINES, "line address")
+        seen.add(va)
+        source, = [r for r in original["records"] if r["start"] == va]
+        digest = source["source_body_sha256"]
+        require(builds.setdefault(digest, row["compiled"]) == row["compiled"], "line compiler frame")
+        yield va, check_slice(target, row, source, blob, row["end"] - va), f"lines.json#{i}"
+    require(len(seen) == 2, "line coverage")
+
+
+def digest_source():
+    folder = ITEMS / LINKED_DIGEST
+    doc = bp.loads_evidence((folder / "records.json").read_bytes())
+    require(doc["target_sha256"] == uc.SHA256, "linked digest target")
+    source, = [r for r in doc["models"] if int(r["address"], 16) == 0x457CF60]
+    fields = [dict(r, width=4) for r in source["fields"]]
+    return dict(source, start=0x457CF60, end=int(source["end"], 16), source_body_sha256=source["body_sha256"],
+                relocations=fields), (folder / "bodies.bin").read_bytes()
+
+
+def digest_frame(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "digest target")
+    row, = doc["records"]
+    require(row["packet"] == LINKED_DIGEST and row["start"] == 0x457CF60, "digest address")
+    source, blob = digest_source()
+    return row["start"], check_slice(target, row, source, blob, row["end"] - row["start"]), "digest.json#0"
+
+
 def history_frame(target, va, record, code):
     """Compare the unplaced object independently at the two insert addresses."""
     frame = target.frame(va)
@@ -748,6 +843,9 @@ def reconcile(target, windows, sources):
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
                                  *boundary_frames(target), *reader_frames(target),
                                  *pending_frames(target), *other_frames(target),
+                                 *line_frames(target, bp.loads_evidence((HERE / "lines.json").read_bytes())),
+                                 digest_frame(target, bp.loads_evidence((HERE / "digest.json").read_bytes())),
+                                 *state_frames(target, bp.loads_evidence((HERE / "state.json").read_bytes())),
                                  *worker_frames(target, bp.loads_evidence((HERE / "workers.json").read_bytes())),
                                  *sequence_frames(target, bp.loads_evidence((HERE / "sequences.json").read_bytes())),
                                  *spot_frames(target, bp.loads_evidence((HERE / "spot.json").read_bytes())),

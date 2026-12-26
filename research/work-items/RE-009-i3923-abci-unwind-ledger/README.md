@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,345 | 116,524 | 30,978 |
-| Padding difference | 39 | 3,256 | 1,495 |
-| Open | 8 | 572 | 324 |
+| Equal | 2,349 | 116,796 | 31,112 |
+| Padding difference | 42 | 3,476 | 1,572 |
+| Open | 1 | 80 | 113 |
 
-The remaining 47 rows are selected by `--remaining`. A matching
+The remaining 43 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -143,6 +143,40 @@ Serde 1.0.229 and Chrono with the now feature. The quorum, cleanup,
 LtHash and maintenance builds use the local jem_abi interface.
 Each object must reproduce its original compiler body digest. The
 verifier checks target bytes and relocation fields independently.
+
+18. [state.py](state.py) compiles save and restore with one codegen
+    unit and the periodic path pair with the statuses caller harness.
+    Both save and restore reproduce the original objects using
+    vendored anyhow 1.0.86 and jem_abi. The periodic build uses
+    vendored Chrono, num-traits, autocfg and jem_abi. A compile-only
+    LazyLock declaration keeps the original StaticConfig and AwsName
+    layouts. The initializer is unreachable and supplies no runtime
+    behavior.
+
+The periodic packets record linked probes with emitted relocations.
+The checker verifies the original linked hashes and clears only the
+documented four-byte fields in those probes. Each new compiler object
+must match that result and the relocation offsets and kinds. Object
+addends are -4. Linked section addends can include an additional
+symbol offset. The [frames](state.json) come from the new objects.
+Both periodic comparisons differ only in trailing frame padding.
+
+19. [lines.py](lines.py) uses the retained quorum serializer probe.
+    Its temporary workspace resolves the eight registry dependencies
+    from vendored crates at the locked versions. The two 281-byte
+    functions have the same compiler body and frame. Both target
+    bodies and their separate relocations must pass before the
+    [two comparisons](lines.json) can count as exact.
+20. [digest.py](digest.py) builds the 1,295-byte linked L1 digest
+    function using the vendored BLAKE3 1.7.0 sources and the same
+    x86-64 configuration as the LtHash tables packet. The build
+    stops before linking. Its [frame](digest.json) and the two
+    periodic frames each have four extra trailing DW_CFA_nop bytes.
+
+The only open record is the blocking wrapper at 0x452aab0. The
+[step 2-b probe](../RE-009-node115-i3923-step2-b/README.md) emits
+1,093 bytes for a 1,033-byte target. The function at 0x457cf60
+cannot supply its frame. The wrapper needs a separate matching build.
 
 The order build uses the original build.sh and sources. A temporary
 manifest uses the repository's vendored Linux dependencies, including
@@ -338,14 +372,17 @@ python3 -B "$p/replies.py"
 python3 -B "$p/spot.py"
 python3 -B "$p/sequences.py"
 python3 -B "$p/workers.py"
+python3 -B "$p/state.py"
+python3 -B "$p/lines.py"
+python3 -B "$p/digest.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
-The first twelve commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json and workers.json. The thirteenth compares the live registry and evidence with the committed table.
+The first fifteen commands compare rebuilt objects with frames.json,
+writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
-For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py, threads.py, replies.py, spot.py, sequences.py and workers.py to refresh the corresponding records, then
+For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py, threads.py, replies.py, spot.py, sequences.py, workers.py, state.py, lines.py and digest.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new
 evidence and regenerate the manifest.
