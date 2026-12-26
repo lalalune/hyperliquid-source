@@ -19,7 +19,7 @@ class Exclude(unittest.TestCase):
             root = Path(td)
             bulk = root / mod.BULK_RESULTS
             bulk.parent.mkdir(parents=True)
-            bulk.write_text("start\tresult\trecord\n1000\tpadding\t0123456789abcdef\n")
+            bulk.write_text("start\tresult\trecord\n1000\tpadding\t0123456789abcdef\n", encoding="utf-8", newline="\n")
             self.assertIn(0x1000, mod.import_ledgers(Target(), root))
             self.assertEqual(mod.import_ledgers(Target(), root, exclude=[mod.BULK_RESULTS]), {})
             self.assertEqual(mod.import_ledgers(Target(), root, exclude=["./" + mod.BULK_RESULTS]), {})
