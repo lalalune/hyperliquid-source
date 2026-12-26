@@ -735,7 +735,7 @@ def main():
                 "forwarder_target": "0x61be9d0",
             },
         }
-        args.out.write_text(json.dumps(result, indent=1) + "\n")
+        args.out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
         print("wrote %s (%d cases)" % (args.out, len(cases)))
 
 
