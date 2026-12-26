@@ -82,7 +82,25 @@ def check_facts(image, relocations, packet, decoder):
             raise ValueError("unknown fact kind")
 
 
+EXPECTED_REFERENCE_RESULTS_JSON_EXACT = {'method': 'struct + Python strict UTF-8 codec + arbitrary precision integer; synthetic reference only', 'cases': 4716, 'accepted': 3543, 'rejected': 1173, 'fixture_sha256': '7ea3e84c76bc207fbe77b70dd1a23d99ec369a89ca8903ee200f31250e2d3875', 'negative_controls_differing_cases': {'reject-all-strings': 1185, 'accept-valid-strings': 1173, 'invert-utf8': 2358, 'reverse-limb-order': 3534, 'require-eof': 3543}, 'limits': ['not a target execution/emulation', 'native error text and failure consumption not reproduced']}
+
+def reference_results_json_exact_mismatch(value):
+    return None if value == EXPECTED_REFERENCE_RESULTS_JSON_EXACT else 'reference-results.json'
+
+EXPECTED_VERIFICATION_JSON_EXACT = {'issue': 3918, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'selected_windows': 23, 'selected_bytes': 5951, 'selected_instructions': 1452, 'semantic_facts': 489, 'semantic_corruptions_rejected': ['incorrect cached marker state', 'disable byte visitor', 'invert wrapper success tag', 'invert binary truncation gate', 'remove bin16 endian rotation', 'swap wrong bin32 length register', 'invert UTF8 fallback direction', 'wrong string byte width', 'wrong inline limb destination', 'wrong binary payload width', 'wrong high payload word for first limb', 'wrong binary limb destination', 'wrong UTF8 success tag register', 'accept codepoints above Unicode maximum', 'accept surrogate UTF8 prefix', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'typed rejection changed to success', 'replace UTF8 validator with byte visitor', 'route binary marker to string reader', 'accept overlong UTF8 leader'], 'scope': 'selected static windows, not full component or runtime equivalence'}
+
+def verification_json_exact_mismatch(value):
+    return None if value == EXPECTED_VERIFICATION_JSON_EXACT else 'verification.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if reference_results_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'reference-results.json'))):
+        raise AssertionError('reference-results.json exact mismatch')
+    if verification_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'verification.json'))):
+        raise AssertionError('verification.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     args = parser.parse_args()
