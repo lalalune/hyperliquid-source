@@ -1,0 +1,13 @@
+[package]
+name = "u128_hex_seq_json_2967b00"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ext = { path = "ext" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 1

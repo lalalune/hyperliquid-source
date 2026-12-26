@@ -1,0 +1,32 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3922-u128-hex-seq-json-2967b00/harness/Cargo.toml
+   Compiling ext v0.1.0 (<repo>/research/work-items/RE-001-i3922-u128-hex-seq-json-2967b00/harness/ext)
+   Compiling u128_hex_seq_json_2967b00 v0.1.0 (<repo>/research/work-items/RE-001-i3922-u128-hex-seq-json-2967b00/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.76s
+     Running unittests src/main.rs (<target-dir>/debug/deps/u128_hex_seq_json_2967b00-d2f2a5b500221e1c)
+
+running 5 tests
+test tests::elements_are_prefixed_hex_strings_with_single_commas ... ok
+test tests::every_truncated_sink_reports_the_io_error ... ok
+test tests::layout_invariants_match_node115 ... ok
+test tests::stack_text_accepts_128_bytes_and_rejects_129 ... ok
+test tests::empty_slice_is_an_empty_array ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+[exit 0]
+
+$ python3 -B research/work-items/RE-001-i3922-u128-hex-seq-json-2967b00/verify.py --check --controls --rebuild
+OK: 0x2967b00..0x2967d02 (514 B) verified against a6e2897cd051... (raw_equal=421/514, non_reloc=418/418, relocation_qualified=True, 24/24 external witnesses, 1 tail caller)
+OK: offline rebuild reproduced body.hex and all relocations bit-for-bit
+OK: 10/10 single-byte tamper controls rejected:
+  - frame_size_0xb8: Byte mismatch in segment_0 at +0x0..+0x1d
+  - text_length_offset_0xb0: Byte mismatch in segment_2 at +0x2e..+0x62
+  - element_stride_0x10: Byte mismatch in segment_7 at +0xaa..+0xcf
+  - write_all_call_disp: Witness disp at +0x2a (insn +0x29, direct call 0x22f2f70 (write_all, opening bracket)) resolved to 0x22f2f71, expected 0x22f2f70
+  - lower_hex_pointer_disp: Witness disp at +0x62 (insn +0x5f, .text 0x29fcf00 (<Uint<128, 2> as LowerHex>::fmt pointer, first element)) resolved to 0x29fcf01, expected 0x29fcf00
+  - writer_vtable_disp: Witness disp at +0x6e (insn +0x6b, .data.rel.ro 0x644a7e0 (stack-string fmt::Write vtable, size 0x88, align 8, first element)) resolved to 0x644a7e1, expected 0x644a7e0
+  - format_template_disp: Witness disp at +0x75 (insn +0x72, .rodata 0x6021e2 (format_args! template {:#x}, first element)) resolved to 0x6021e1, expected 0x6021e2
+  - error_constructor_got_disp: Witness disp at +0x190 (insn +0x18e, GOT 0x64e13c8 -> 0x5c54780 (boxed error constructor, call)) resolved to 0x64e13c9, expected 0x64e13c8
+  - panic_location_disp: Witness disp at +0x1ee (insn +0x1eb, .data.rel.ro 0x6444200 (panic Location, ruint support/serde.rs:48:10)) resolved to 0x6444201, expected 0x6444200
+  - compiled_element_stride: relocation_qualified=False (equal_non_reloc=417/418)
+[exit 0]

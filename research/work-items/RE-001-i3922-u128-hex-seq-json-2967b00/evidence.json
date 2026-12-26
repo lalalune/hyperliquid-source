@@ -1,0 +1,653 @@
+{
+  "work_item": "RE-001-i3922-u128-hex-seq-json-2967b00",
+  "issue": "#3922",
+  "related_issues": [
+    "#11362",
+    "#3921"
+  ],
+  "component": "evm-rpc",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x2967b00",
+    "va_end": "0x2967d02",
+    "file_offset": "0x2966b00",
+    "bytes": 514,
+    "body_sha256": "68cbd3c19bd7df8c5c2e67f08e719795d871b3355e7c186a9fa4da21f0de8eda",
+    "fde_index": 33711,
+    "fde_va": "0xd728e8",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_call_count": 0,
+    "tail_call_count": 1,
+    "tail_call_sites": [
+      "0x25b8489"
+    ],
+    "rela_dyn_ref_count": 0,
+    "caller": {
+      "va_start": "0x25b8400",
+      "va_end": "0x25b84b9",
+      "bytes": 185,
+      "fde_index": 23364,
+      "registered_window_id": "node115-i3922-server-macro-25b8400"
+    }
+  },
+  "data_witnesses": {
+    "writer_vtable_va": "0x644a7e0",
+    "writer_vtable_size": 136,
+    "writer_vtable_align": 8,
+    "writer_vtable_methods": [
+      "0x2b414c0",
+      "0x2b40f40",
+      "0x2a916c0"
+    ],
+    "fmt_error_vtable_va": "0x6443eb8",
+    "panic_location_va": "0x6444200",
+    "panic_location": "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/support/serde.rs:48:10",
+    "format_template_va": "0x6021e2",
+    "format_template_hex": "c12000806000",
+    "got_entries": {
+      "0x64df6f0": "0x1680500",
+      "0x64e13c8": "0x5c54780",
+      "0x64df6a0": "0x1680c30"
+    }
+  },
+  "callee_witnesses": {
+    "write_all": {
+      "va_start": "0x22f2f70",
+      "va_end": "0x22f30c8",
+      "bytes": 344,
+      "fde_index": 17340,
+      "registered_window_id": "node115-rust-vendor-w5-rust-std-22f2f70"
+    },
+    "write_escaped_string": {
+      "va_start": "0x25bf160",
+      "va_end": "0x25bf287",
+      "bytes": 295,
+      "fde_index": 23410,
+      "registered_window_id": "node115-w4-thinlto-vendored-crates-25bf160"
+    },
+    "uint128_lower_hex": {
+      "va_start": "0x29fcf00",
+      "va_end": "0x29fcfa4",
+      "bytes": 164,
+      "fde_index": 34895,
+      "registered_window_id": "node115-w4-thinlto-vendored-crates-29fcf00"
+    },
+    "boxed_io_error": {
+      "va_start": "0x5c54780",
+      "va_end": "0x5c547f8",
+      "bytes": 120,
+      "fde_index": 121393,
+      "registered_window_id": "node115-thinlto-5c54780"
+    },
+    "core_fmt_write": {
+      "va_start": "0x1680500",
+      "va_end": "0x16806c0",
+      "bytes": 448,
+      "fde_index": 5381,
+      "registered_window_id": "node115-std-1680500"
+    },
+    "unwrap_failed": {
+      "va_start": "0x1680c30",
+      "va_end": "0x1680c82",
+      "bytes": 82,
+      "fde_index": 5388,
+      "registered_window_id": "node115-std-1680c30"
+    },
+    "stack_string_write_str": {
+      "va_start": "0x2b414c0",
+      "va_end": "0x2b41526",
+      "bytes": 102,
+      "fde_index": 36908,
+      "registered_window_id": "node115-ruint-writer-2b414c0"
+    }
+  },
+  "external_witnesses": [
+    {
+      "offset": 29,
+      "insn_offset": 26,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x601709",
+      "role": ".rodata 0x601709 (\"[\", len 1)"
+    },
+    {
+      "offset": 42,
+      "insn_offset": 41,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x22f2f70",
+      "role": "direct call 0x22f2f70 (write_all, opening bracket)"
+    },
+    {
+      "offset": 98,
+      "insn_offset": 95,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x29fcf00",
+      "role": ".text 0x29fcf00 (<Uint<128, 2> as LowerHex>::fmt pointer, first element)"
+    },
+    {
+      "offset": 110,
+      "insn_offset": 107,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x644a7e0",
+      "role": ".data.rel.ro 0x644a7e0 (stack-string fmt::Write vtable, size 0x88, align 8, first element)"
+    },
+    {
+      "offset": 117,
+      "insn_offset": 114,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x6021e2",
+      "role": ".rodata 0x6021e2 (format_args! template {:#x}, first element)"
+    },
+    {
+      "offset": 133,
+      "insn_offset": 131,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64df6f0",
+      "role": "GOT 0x64df6f0 -> 0x1680500 (core::fmt::write, first element)"
+    },
+    {
+      "offset": 166,
+      "insn_offset": 165,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x25bf160",
+      "role": "direct call 0x25bf160 (escaped-string writer, first element)"
+    },
+    {
+      "offset": 207,
+      "insn_offset": 204,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64df6f0",
+      "role": "GOT 0x64df6f0 -> 0x1680500 (core::fmt::write, hoisted for the loop)"
+    },
+    {
+      "offset": 245,
+      "insn_offset": 242,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x60170b",
+      "role": ".rodata 0x60170b (\",\", len 1)"
+    },
+    {
+      "offset": 250,
+      "insn_offset": 249,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x22f2f70",
+      "role": "direct call 0x22f2f70 (write_all, comma)"
+    },
+    {
+      "offset": 288,
+      "insn_offset": 285,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x29fcf00",
+      "role": ".text 0x29fcf00 (<Uint<128, 2> as LowerHex>::fmt pointer, loop)"
+    },
+    {
+      "offset": 303,
+      "insn_offset": 300,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x644a7e0",
+      "role": ".data.rel.ro 0x644a7e0 (stack-string fmt::Write vtable, loop)"
+    },
+    {
+      "offset": 310,
+      "insn_offset": 307,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x6021e2",
+      "role": ".rodata 0x6021e2 (format_args! template {:#x}, loop)"
+    },
+    {
+      "offset": 348,
+      "insn_offset": 347,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x25bf160",
+      "role": "direct call 0x25bf160 (escaped-string writer, loop)"
+    },
+    {
+      "offset": 373,
+      "insn_offset": 370,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x60170c",
+      "role": ".rodata 0x60170c (\"]\", len 1, non-empty)"
+    },
+    {
+      "offset": 386,
+      "insn_offset": 385,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x22f2f70",
+      "role": "direct call 0x22f2f70 (write_all, closing bracket, non-empty)"
+    },
+    {
+      "offset": 400,
+      "insn_offset": 398,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64e13c8",
+      "role": "GOT 0x64e13c8 -> 0x5c54780 (boxed error constructor, call)"
+    },
+    {
+      "offset": 409,
+      "insn_offset": 406,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x60170c",
+      "role": ".rodata 0x60170c (\"]\", len 1, empty)"
+    },
+    {
+      "offset": 422,
+      "insn_offset": 421,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x22f2f70",
+      "role": "direct call 0x22f2f70 (write_all, closing bracket, empty)"
+    },
+    {
+      "offset": 473,
+      "insn_offset": 471,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64e13c8",
+      "role": "GOT 0x64e13c8 -> 0x5c54780 (boxed error constructor, tail jump)"
+    },
+    {
+      "offset": 480,
+      "insn_offset": 477,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x6020c3",
+      "role": ".rodata 0x6020c3 (unwrap-on-Err message, len 43)"
+    },
+    {
+      "offset": 487,
+      "insn_offset": 484,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x6443eb8",
+      "role": ".data.rel.ro 0x6443eb8 (fmt::Error Debug vtable, size 0, align 1)"
+    },
+    {
+      "offset": 494,
+      "insn_offset": 491,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x6444200",
+      "role": ".data.rel.ro 0x6444200 (panic Location, ruint support/serde.rs:48:10)"
+    },
+    {
+      "offset": 510,
+      "insn_offset": 508,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64df6a0",
+      "role": "GOT 0x64df6a0 -> 0x1680c30 (core::result::unwrap_failed)"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/ext/src/lib.rs",
+      "harness/src/main.rs"
+    ],
+    "ext_lib_sha256": "86bcd1735e6238e714f36f53fa5b0e1149bb6fc155ce8d948f0901fdec85fee0",
+    "main_sha256": "da93a810ed676b81f839918b613cc347b1ae08133ce8a9d2f21a1d86f312632a",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "5b64b60cdcee05155dbfc9ab9c562f58084b48f1dd35a9add3cc0946d8ed02f8",
+    "symbol": "_ZN25u128_hex_seq_json_2967b0025serialize_u128_quantities17hHASH_REDACTED_E",
+    "bytes": 514,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--bin",
+      "u128_hex_seq_json_2967b00",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 29,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.HASH_REDACTED.5"
+      },
+      {
+        "offset": 42,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN25u128_hex_seq_json_2967b003put17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 98,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN75_$LT$u128_hex_seq_json_2967b00..Quantity$u20$as$u20$core..fmt..LowerHex$GT$3fmt17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 110,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.HASH_REDACTED.12"
+      },
+      {
+        "offset": 117,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.HASH_REDACTED.13"
+      },
+      {
+        "offset": 133,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+      },
+      {
+        "offset": 166,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN25u128_hex_seq_json_2967b0010put_quoted17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 207,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write"
+      },
+      {
+        "offset": 245,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.HASH_REDACTED.6"
+      },
+      {
+        "offset": 250,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN25u128_hex_seq_json_2967b003put17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 288,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN75_$LT$u128_hex_seq_json_2967b00..Quantity$u20$as$u20$core..fmt..LowerHex$GT$3fmt17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 303,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.HASH_REDACTED.12"
+      },
+      {
+        "offset": 310,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.HASH_REDACTED.13"
+      },
+      {
+        "offset": 348,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN25u128_hex_seq_json_2967b0010put_quoted17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 373,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.HASH_REDACTED.7"
+      },
+      {
+        "offset": 386,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN25u128_hex_seq_json_2967b003put17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 400,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3ext9JsonError2io17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 409,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.HASH_REDACTED.7"
+      },
+      {
+        "offset": 422,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN25u128_hex_seq_json_2967b003put17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 473,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN3ext9JsonError2io17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 480,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.HASH_REDACTED.10"
+      },
+      {
+        "offset": 487,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.HASH_REDACTED.9"
+      },
+      {
+        "offset": 494,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.HASH_REDACTED.14"
+      },
+      {
+        "offset": 510,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 514,
+    "raw_equal_bytes": 421,
+    "relocation_bytes": 96,
+    "non_relocation_bytes": 418,
+    "equal_non_relocation_bytes": 418,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      29,
+      30,
+      31,
+      32,
+      42,
+      43,
+      44,
+      45,
+      98,
+      99,
+      100,
+      110,
+      111,
+      112,
+      113,
+      117,
+      118,
+      119,
+      120,
+      133,
+      134,
+      135,
+      136,
+      166,
+      167,
+      168,
+      169,
+      207,
+      208,
+      209,
+      210,
+      245,
+      246,
+      247,
+      248,
+      250,
+      251,
+      252,
+      253,
+      288,
+      289,
+      290,
+      303,
+      304,
+      305,
+      306,
+      310,
+      311,
+      312,
+      313,
+      349,
+      350,
+      351,
+      373,
+      374,
+      375,
+      376,
+      386,
+      387,
+      388,
+      389,
+      400,
+      401,
+      402,
+      403,
+      409,
+      410,
+      411,
+      412,
+      422,
+      423,
+      424,
+      425,
+      473,
+      474,
+      475,
+      476,
+      480,
+      481,
+      482,
+      483,
+      487,
+      488,
+      489,
+      490,
+      494,
+      495,
+      496,
+      497,
+      510,
+      511,
+      512,
+      513
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Generic library code (vendored ruint serde support plus a compact JSON sequence writer) instantiated by the node, not first-party node logic. Uses #![forbid(unsafe_code)], zero external crates and the standard ThinLTO release profile with no special compiler flags. The one behaviorally neutral source choice made to reproduce cold-block order is described in README.md."
+}
