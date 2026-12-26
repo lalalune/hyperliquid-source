@@ -538,7 +538,7 @@ class Machine:
         self.regs[4] = (self.regs[4] + size) & M64
         return value
 
-    def transfer(self, target, call, va):
+    def transfer(self, target, call, va, push_size=8):
         if target in self.stubs:
             kind = self.stubs[target]
             if callable(kind):
@@ -546,7 +546,7 @@ class Machine:
                 return self.pop() if not call else None
             raise Boundary(kind, self.regs)
         if call:
-            self.push(va)
+            self.push(va, push_size)
         return target
 
     def run(self, start, limit=200000):
@@ -806,7 +806,7 @@ class Machine:
             else:
                 self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
-            return self.pop()
+            return self.pop(2 if size == 16 else 8)
         elif op == 0x90 or op == 0x0f1f or (op == 0x0f1e and f["rep"]):
             pass
         elif op in (0x01, 0x09, 0x21, 0x29, 0x31, 0x39, 0x85, 0x89):
@@ -974,8 +974,8 @@ class Machine:
             elif kind == 6:
                 self.push(self.get(f["rm"], 64, f, va))
             elif kind in (2, 4):
-                target = self.get(f["rm"], 64, f, va)
-                nxt2 = self.transfer(target, kind == 2, nxt)
+                target = self.get(f["rm"], 16 if size == 16 else 64, f, va)
+                nxt2 = self.transfer(target, kind == 2, nxt, 2 if size == 16 else 8)
                 return nxt if nxt2 is None else nxt2
             else:
                 fail(f"unsupported ff form at {va:#x}")
