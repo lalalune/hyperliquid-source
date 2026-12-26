@@ -5,6 +5,52 @@ The target is never run.  Instruction bytes of each function are read from the E
 .text section, decoded by the small interpreter below and executed on a private
 byte-array memory.  Every result is compared with an independent big-integer model.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -336,9 +382,9 @@ class Cpu:
             raise Fault('store to immediate')
 
     def setszf(self, r, size):
-        self.zf = int(r == 0)
+        self.zf = strict_int(r == 0)
         self.sf = (r >> (size - 1)) & 1
-        self.pf = int(bin(r & 0xff).count('1') % 2 == 0)
+        self.pf = strict_int(bin(r & 0xff).count('1') % 2 == 0)
 
     def cond(self, c):
         base = c >> 1
@@ -366,13 +412,13 @@ class Cpu:
         if name in ('add', 'adc'):
             c = self.cf if name == 'adc' else 0
             r = a + b + c
-            self.cf = int(r > m)
+            self.cf = strict_int(r > m)
             r &= m
             self.of = ((a ^ r) & (b ^ r)) >> top & 1
         elif name in ('sub', 'sbb', 'cmp'):
             c = self.cf if name == 'sbb' else 0
             r = a - b - c
-            self.cf = int(r < 0)
+            self.cf = strict_int(r < 0)
             r &= m
             self.of = ((a ^ b) & (a ^ r)) >> top & 1
         else:
@@ -441,8 +487,8 @@ class Cpu:
             size = ops[1]
             v = self.get(ops[0], size)
             res = (-v) & mask(size)
-            self.cf = int(v != 0)
-            self.of = int(v == 1 << (size - 1))
+            self.cf = strict_int(v != 0)
+            self.of = strict_int(v == 1 << (size - 1))
             self.setszf(res, size)
             self.put(ops[0], size, res)
         elif name == 'incdec':
@@ -470,7 +516,7 @@ class Cpu:
                 # OF is defined for a count of 1: SHL OF = MSB(result)
                 # XOR CF, SHR OF = MSB(original), SAR OF = 0.
                 if n == 1:
-                    self.of = int(bool(res >> (size - 1) & 1) != bool(self.cf)) if kind == 'shl' else (v >> (size - 1)) & 1 if kind == 'shr' else 0
+                    self.of = strict_int(bool(res >> (size - 1) & 1) != bool(self.cf)) if kind == 'shl' else (v >> (size - 1)) & 1 if kind == 'shr' else 0
                 else:
                     self.of = 0
                 self.setszf(res, size)
@@ -488,7 +534,7 @@ class Cpu:
                     self.cf = (d >> (n - 1)) & 1
                 # SHLD/SHRD OF is defined for a count of 1 (sign change
                 # of the destination).
-                self.of = int(bool((d ^ res) >> (size - 1) & 1)) if n == 1 else 0
+                self.of = strict_int(bool((d ^ res) >> (size - 1) & 1)) if n == 1 else 0
                 self.setszf(res, size)
                 self.put(dst, size, res)
         else:
@@ -877,7 +923,7 @@ def generate(out):
     (out / 'functions.tsv').write_text(head + '\n'.join(rows) + '\n')
     (out / 'sample-cases.tsv').write_text('function\tcase\tsteps\tresult\n' + '\n'.join(samples) + '\n')
     (out / 'executed-instructions.tsv').write_text('function\tva\tlength\tdecoded\n' + '\n'.join(listing) + '\n')
-    (out / 'negative-controls.tsv').write_text('kind\tcontrol\tdetected\n' + '\n'.join('%s\t%s\t%d' % (k, d, int(x)) for k, d, x in ctl) + '\n')
+    (out / 'negative-controls.tsv').write_text('kind\tcontrol\tdetected\n' + '\n'.join('%s\t%s\t%d' % (k, d, strict_int(x)) for k, d, x in ctl) + '\n')
     (out / 'measure.json').write_text(json.dumps({'cases': total, 'negative_controls': len(ctl), 'negative_detected': detected,
                                                   'functions': len(SPECS), 'seed': SEED}, indent=1, sort_keys=True) + '\n')
     return total, len(ctl), detected
