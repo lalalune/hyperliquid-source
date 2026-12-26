@@ -50,6 +50,29 @@ class Machine(cpu.Machine):
    dest=self.xmm[reg]
    self.xmm[reg]=None if dest is None or src is None else bytes((a-b)&0xff for a,b in zip(dest,src))
    return
+  if len(key)==2 and key[1]==0x59 and not insn.wide16 and not insn.rep and not any(b in (0xf0,0x67) for b in self.image.data[insn.off:insn.modrm-2]):
+   # 0F 59 mulps: four single-precision lanes multiply against
+   # any xmm/m128 source; a legacy SSE m128 operand must be
+   # aligned (#GP), unknown stays unknown. The 66/F2/F3 forms
+   # are mulpd/mulsd/mulss, not mulps, and stay refused below;
+   # F0 lock is #UD and 67h truncates the effective address,
+   # which operand() does not model: both refused.
+   reg=((self.image.data[insn.modrm]>>3)&7)|rexr;operand=self.operand(insn)
+   if operand[0]=='r':src=self.xmm[operand[1]]
+   else:
+    at=self.address(operand)
+    if at%16:raise cpu.ToolError('unaligned m128 source at %#x'%at)
+    lo,hi=self.load(at,8),self.load(at+8,8)
+    src=None if lo is None or hi is None else struct.pack('<QQ',lo,hi)
+   dest=self.xmm[reg]
+   if dest is None or src is None:self.xmm[reg]=None
+   else:
+    lanes=[]
+    for a,b in zip(struct.unpack('<4f',dest),struct.unpack('<4f',src)):
+     try:lanes.append(struct.pack('<f',a*b))
+     except OverflowError:lanes.append(struct.pack('<f',float('-inf') if (a<0)!=(b<0) else float('inf')))
+    self.xmm[reg]=b''.join(lanes)
+   return
   return super().two_byte(insn,key,bits,rexr,here)
  def call(self,*args):raise ValueError('all size-state calls forbidden')
 def put(m,a,v,n=8):
