@@ -563,7 +563,7 @@ def file_offset(data, secs, va, size=1, executable=False):
         raise ValueError('address range outside u64 address space')
     candidates = []
     for sec in secs:
-        if sec['type'] == 8 or not (sec.get('flags', 2) & 2) or (executable and not sec['flags'] & 4):
+        if sec['type'] in (0, 8) or not (sec.get('flags', 2) & 2) or (executable and not sec['flags'] & 4):
             continue
         if sec['address'] <= va and va + size <= sec['address'] + sec['size']:
             offset = sec['offset'] + va - sec['address']
@@ -684,7 +684,7 @@ def checked_literal(data, secs, spec, length):
 def section_once(secs, name):
     _sections(secs)
     _printable(name, 'section name')
-    found = [s for s in secs if s['name'] == name and s['type'] != 8]
+    found = [s for s in secs if s['name'] == name and s['type'] not in (0, 8)]
     if len(found) != 1:
         raise ValueError('missing or ambiguous section: ' + name)
     return found[0]
@@ -929,7 +929,13 @@ def _render_tsv(header, rows):
             if type(cell) is int:
                 cells.append(cell)
             else:
-                cells.append(_printable(cell, 'TSV cell', allow_empty=True))
+                # A quote is printable ASCII, but csv.writer would
+                # quote the cell ('a"b' -> '"a""b"'), so a TSV
+                # reader splitting on tabs reads a different value.
+                cell = _printable(cell, 'TSV cell', allow_empty=True)
+                if '"' in cell:
+                    raise ValueError('TSV cell would be quoted')
+                cells.append(cell)
         checked.append(cells)
     buffer = io.StringIO(newline='')
     writer = csv.writer(buffer, delimiter='\t', lineterminator='\n')
