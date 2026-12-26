@@ -197,10 +197,105 @@ class Spec:
 
 # ---- the evaluator harness -------------------------------------------------------------------------------------------------------
 
+# ---- MINPS (0F 5D) extension -------------------------------------------------
+# The shared bole_rate115 decoder models MINSS/MINSD (F3/F2 0F 5D) but
+# not the packed-single MINPS form, so a body containing it raised
+# "undecodable opcode 0xf".  Only the unprefixed form is added here;
+# 66/F2/F3-prefixed bytes are left to the shared decoder (MINSD/MINSS
+# decode there, MINPD fails closed there).
+
+_DECODE_MINPS = core.decode
+
+
+def _decode_minps(read, va):
+    window = bytes(read(va, 16))
+    pos = 0
+    while window[pos] == 0x2E:  # branch hint, as in the shared decoder
+        pos += 1
+    rex = 0
+    if 0x40 <= window[pos] <= 0x4F:
+        rex = window[pos]
+        pos += 1
+    if window[pos] != 0x0F or window[pos + 1] != 0x5D:
+        return None
+    pos += 2
+    modrm = window[pos]
+    pos += 1
+    mod, reg, rm = modrm >> 6, ((modrm >> 3) & 7) | ((rex & 4) << 1), modrm & 7
+    if mod == 3:
+        src = ("x", rm | ((rex & 1) << 3))
+    else:
+        base = index = None
+        scale = 1
+        rip = False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | ((rex & 2) << 2)
+            if (sib >> 3) & 7 == 4 and not rex & 2:
+                index = None
+            base = (sib & 7) | ((rex & 1) << 3)
+            if sib & 7 == 5 and mod == 0:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return core.Insn(va, pos, "minps", ("x", reg),
+                                  ("m", None, index, scale, disp, False), 16)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | ((rex & 1) << 3)
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0]
+            pos += 1
+        elif mod == 2 or rip:
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        if rip:
+            disp = va + pos + disp
+        src = ("m", base, index, scale, disp, False)
+    return core.Insn(va, pos, "minps", ("x", reg), src, 16)
+
+
+def decode_with_minps(read, va):
+    row = _decode_minps(read, va)
+    return row if row is not None else _DECODE_MINPS(read, va)
+
+
+core.decode = decode_with_minps
+
+
+class Machine(core.Machine):
+    """Shared evaluator plus MINPS."""
+
+    def step(self, row):
+        if row.op == "minps":
+            # Four packed-single lanes; an m128 source must be
+            # 16-byte aligned or the real instruction faults (#GP).
+            # A lane keeps the destination only when it is strictly
+            # below the source, so NaN and equal (incl. signed zero)
+            # lanes take the source, as on hardware.  EFLAGS and the
+            # source register are untouched.
+            if row.b[0] == "m" and self.address(row.b) % 16:
+                raise Halt("unaligned minps memory operand at %#x" % row.va)
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            result = 0
+            for shift in (0, 32, 64, 96):
+                dst_bits = (left >> shift) & 0xFFFFFFFF
+                src_bits = (right >> shift) & 0xFFFFFFFF
+                dst = struct.unpack("<f", struct.pack("<I", dst_bits))[0]
+                src = struct.unpack("<f", struct.pack("<I", src_bits))[0]
+                result |= (dst_bits if dst < src else src_bits) << shift
+            self.xmm[row.a[1]] = result
+            return row.next
+        return super().step(row)
+
+
 class Harness:
     def __init__(self, image, patches=None):
         self.image = image
-        machine = core.Machine(image, patches)
+        machine = Machine(image, patches)
         self.machine = machine
         statics = machine.memory.statics
         for slot, _ in SLOT_ROLES:
