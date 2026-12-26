@@ -334,6 +334,9 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0xFC, 0xFD):
+        # CLD/STD (Intel SDM Vol. 2): clear/set DF.
+        return finish("cld" if byte == 0xFC else "std")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +842,10 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op == "cld":
+            self.df = False
+        elif op == "std":
+            self.df = True
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
