@@ -34,7 +34,7 @@ class VaultsI3925ActionAndSubAccountSerializeTests(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
         manifest_path = PACKET_DIR / "MANIFEST.sha256"
         entries = vp.parse_manifest(manifest_path)
-        self.assertGreaterEqual(len(entries), 6)
+        self.assertEqual({rel.strip().lstrip("*") for _, rel in entries}, {'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'README.md', 'rebuild_check.py', 'records.json', 'register.py', 'relocation_destinations.json', 'verify.py'})
         for digest, rel in entries:
             p = PACKET_DIR / rel
             self.assertTrue(p.is_file(), f"Missing manifest file: {rel}")
