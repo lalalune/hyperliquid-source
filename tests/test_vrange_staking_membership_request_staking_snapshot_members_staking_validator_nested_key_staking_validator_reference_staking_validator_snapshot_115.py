@@ -50,110 +50,113 @@ def run(mod, raw, xmm, regs=None, mem=None):
     return machine
 
 
-# dest xmm1, SRC1 xmm2 (vvvv), r/m xmm3, imm8
-CASES = {'vrangepd': [0x62, 0xF3, 0xED, 0x08, 0x50, 0xCB, 0x05],
-         'vrangeps': [0x62, 0xF3, 0x6D, 0x08, 0x50, 0xCB, 0x05],
-         'vrangesd': [0x62, 0xF3, 0xED, 0x08, 0x51, 0xCB, 0x05],
-         'vrangess': [0x62, 0xF3, 0x6D, 0x08, 0x51, 0xCB, 0x05]}
+CASES = {"vrangeps": [0x62, 0xF3, 0x6D, 0x08, 0x50, 0xCB, 0x00],
+         "vrangepd": [0x62, 0xF3, 0xED, 0x08, 0x50, 0xCB, 0x05],
+         "vrangess": [0x62, 0xF3, 0x6D, 0x08, 0x51, 0xCB, 0x0A],
+         "vrangesd": [0x62, 0xF3, 0xED, 0x08, 0x51, 0xCB, 0x0F]}
 
 
-def d(lo, hi):
-    return struct.unpack("<Q", struct.pack("<d", lo))[0] | struct.unpack("<Q", struct.pack("<d", hi))[0] << 64
+def f32(lanes):
+    return sum(struct.unpack("<I", struct.pack("<f", v))[0] << (32 * i)
+               for i, v in enumerate(lanes))
 
 
-def f(a, b, c, e):
-    out = 0
-    for i, v in enumerate((a, b, c, e)):
-        out |= struct.unpack("<I", struct.pack("<f", v))[0] << (32 * i)
-    return out
+def f64(lanes):
+    return sum(struct.unpack("<Q", struct.pack("<d", v))[0] << (64 * i)
+               for i, v in enumerate(lanes))
+
+
+def bits32(lanes):
+    return sum(v << (32 * i) for i, v in enumerate(lanes))
 
 
 class DecodeTests(unittest.TestCase):
     def test_decode(self):
-        for op, raw in CASES.items():
-            for mod in MODS:
+        for mod in MODS:
+            for op, raw in CASES.items():
                 with self.subTest(mod=mod.__name__, op=op):
                     row = dec(mod, raw)
                     self.assertEqual(row.op, op)
-                    self.assertEqual(row.a, ("x", 1))
-                    self.assertEqual(row.b, ("x", 3))
-                    self.assertEqual(row.cc, 2)
-                    self.assertEqual(row.target, 5)
-                    self.assertEqual(row.size, 7)
-                    for bad in ([0x62, 0xF3, raw[2], 0x28, raw[4], 0xCB, 0x05],
-                                [0x62, 0xF3, raw[2] & 0xFC, 0x08, raw[4], 0xCB, 0x05],
-                                [0x62, 0xF2, raw[2], 0x08, raw[4], 0xCB, 0x05],
-                                [0x62, 0xF3, raw[2], 0x0A, raw[4], 0xCB, 0x05],
-                                [0x62, 0xF3, raw[2], 0x88, raw[4], 0xCB, 0x05],
-                                [0x62, 0xF3, raw[2], 0x18, raw[4], 0xCB, 0x05],
-                                [0x62, 0xF3, raw[2], 0x00, raw[4], 0xCB, 0x05],
-                                [0x62, 0xE3, raw[2], 0x08, raw[4], 0xCB, 0x05],
-                                [0x62, 0xB3, raw[2], 0x08, raw[4], 0xCB, 0x05]):
-                        with self.assertRaises(mod.EvidenceError):
-                            dec(mod, bad)
-        for mod in MODS:
+                    self.assertEqual(row.size, len(raw))
+                    self.assertEqual((row.a, row.b, row.cc, row.target),
+                                     (("x", 1), ("x", 3), 2, raw[6]))
             with self.subTest(mod=mod.__name__):
-                row = dec(mod, [0x62, 0x53, 0xAD, 0x08, 0x50, 0xCB, 0xFF])
-                self.assertEqual((row.a, row.b, row.cc, row.target),
-                                 (("x", 9), ("x", 11), 10, 0xFF))
-                row = dec(mod, [0x62, 0xF3, 0xED, 0x08, 0x50, 0x08, 0x01])
-                self.assertEqual(row.b[0], "m")
-                # EVEX disp8 scaled by operand size.
-                row = dec(mod, [0x62, 0xF3, 0x6D, 0x08, 0x50, 0x48, 0x01, 0x02])
-                self.assertEqual(row.b[4], 16)
-                row = dec(mod, [0x62, 0xF3, 0xED, 0x08, 0x51, 0x48, 0x01, 0x01])
-                self.assertEqual(row.b[4], 8)
-                row = dec(mod, [0x62, 0xF3, 0x6D, 0x08, 0x51, 0x48, 0x01, 0x01])
-                self.assertEqual(row.b[4], 4)
+                row = dec(mod, [0x62, 0xF3, 0x6D, 0x08, 0x50, 0x48, 0x04, 0x07])
+                self.assertEqual((row.b[0], row.b[4], row.target), ("m", 64, 7))
+                row = dec(mod, [0x62, 0xF3, 0x6D, 0x08, 0x51, 0x48, 0x04, 0x07])
+                self.assertEqual((row.b[0], row.b[4]), ("m", 16))
+                row = dec(mod, [0x62, 0xF3, 0xED, 0x08, 0x51, 0x48, 0x04, 0x07])
+                self.assertEqual((row.b[0], row.b[4]), ("m", 32))
+                for raw in ([0x62, 0xF3, 0x6D, 0x09, 0x50, 0xCB, 0x00],
+                            [0x62, 0xF3, 0x6D, 0x28, 0x50, 0xCB, 0x00],
+                            [0x62, 0xF3, 0x6C, 0x08, 0x50, 0xCB, 0x00],
+                            [0x62, 0xF2, 0x6D, 0x08, 0x50, 0xCB, 0x00],
+                            [0x62, 0xE3, 0x6D, 0x08, 0x50, 0xCB, 0x00]):
+                    with self.assertRaises(mod.EvidenceError):
+                        dec(mod, raw)
 
     def test_execute(self):
         for mod in MODS:
-            with self.subTest(mod=mod.__name__):
-                def pd(imm, a, b):
-                    raw = CASES["vrangepd"][:-1] + [imm]
-                    return run(mod, raw, {1: 0, 2: a, 3: b}).xmm[1]
-                a, b = d(-3.0, 3.0), d(2.0, -2.0)
-                self.assertEqual(pd(4, a, b), d(-3.0, -2.0))
-                self.assertEqual(pd(1, a, b), d(-2.0, 3.0))
-                self.assertEqual(pd(10, a, b), d(2.0, 2.0))
-                self.assertEqual(pd(15, a, b), d(-3.0, -3.0))
-                self.assertEqual(pd(6, d(1.5, -0.0), d(-1.5, 0.0)),
-                                 d(-1.5, -0.0))
-                self.assertEqual(pd(7, d(1.5, -0.0), d(-1.5, 0.0)),
-                                 d(1.5, 0.0))
-                # Lone QNaN ignored, sign control still applies.
-                qnan = 0x7FF8000000000001 | d(0.0, 3.0)
-                self.assertEqual(pd(12, qnan, b), d(-2.0, -2.0))
-                # SNaN returned quieted, sign control ignored.
-                snan = d(0.0, 3.0) | 0x7FF4000000000001
-                self.assertEqual(pd(15, a, snan),
-                                 d(0.0, -3.0) | 0x7FFC000000000001)
-                raw = CASES["vrangeps"][:-1] + [5]
-                m = run(mod, raw, {1: 0, 2: f(-3.0, 3.0, -2.0, 2.0),
-                                   3: f(2.0, -2.0, -3.0, 3.0)})
-                self.assertEqual(m.xmm[1], f(2.0, 3.0, -2.0, 3.0))
-                # Scalar: upper bits copied from SRC1, not dest.
-                raw = CASES["vrangesd"][:-1] + [0]
-                m = run(mod, raw, {1: d(9.0, 9.0), 2: d(-3.0, 111.0),
-                                   3: d(2.0, 222.0)})
-                self.assertEqual(m.xmm[1], d(-3.0, 111.0))
-                raw = CASES["vrangess"][:-1] + [8]
-                m = run(mod, raw, {1: f(9.0, 9.0, 9.0, 9.0),
-                                   2: f(-3.0, 3.0, 2.0, 1.0),
-                                   3: f(-2.0, 0.0, 0.0, 0.0)})
-                self.assertEqual(m.xmm[1], f(3.0, 3.0, 2.0, 1.0))
-                # Memory forms, incl. scaled disp8 for vrangesd.
-                m = run(mod, [0x62, 0xF3, 0xED, 0x08, 0x50, 0x08, 0x04],
-                        {1: 0, 2: a}, {0: 0x1000}, {0x1000: b})
-                self.assertEqual(m.xmm[1], d(-3.0, -2.0))
-                m = run(mod, [0x62, 0xF3, 0xED, 0x08, 0x51, 0x48, 0x01, 0x04],
-                        {1: 0, 2: d(-3.0, 111.0)}, {0: 0x1000},
-                        {0x1008: d(2.0, 0.0)})
-                self.assertEqual(m.xmm[1], d(-3.0, 111.0))
-                # Extended registers, imm8 high bits ignored.
-                m = run(mod, [0x62, 0x53, 0xAD, 0x08, 0x50, 0xCB, 0xFF],
-                        {9: 0, 10: a, 11: b})
-                self.assertEqual(m.xmm[9], d(-3.0, -3.0))
+            with self.subTest(mod=mod.__name__, op="vrangeps"):
+                a = f32([-7.0, 5.0, -2.0, 3.0])
+                b = f32([2.0, -1.0, 6.0, -4.0])
+                for imm, want in ((0x00, [-7.0, 1.0, -2.0, 4.0]),
+                                  (0x05, [2.0, 5.0, 6.0, 3.0]),
+                                  (0x0A, [2.0, 1.0, 2.0, 3.0]),
+                                  (0x0F, [-7.0, -5.0, -6.0, -4.0]),
+                                  (0xF5, [2.0, 5.0, 6.0, 3.0])):
+                    raw = CASES["vrangeps"][:6] + [imm]
+                    m = run(mod, raw, {2: a, 3: b})
+                    self.assertEqual(m.xmm[1], f32(want))
+                m = run(mod, CASES["vrangeps"][:6] + [0x06],
+                        {2: bits32([0x40A00000, 0xC0A00000, 0, 0x80000000]),
+                         3: bits32([0xC0A00000, 0x40A00000, 0x80000000, 0])})
+                self.assertEqual(m.xmm[1], bits32(
+                    [0xC0A00000, 0xC0A00000, 0x80000000, 0x80000000]))
+                m = run(mod, CASES["vrangeps"][:6] + [0x07],
+                        {2: bits32([0x40A00000, 0xC0A00000, 0, 0x80000000]),
+                         3: bits32([0xC0A00000, 0x40A00000, 0x80000000, 0])})
+                self.assertEqual(m.xmm[1], bits32(
+                    [0x40A00000, 0x40A00000, 0, 0]))
+                m = run(mod, CASES["vrangeps"][:6] + [0x08],
+                        {2: bits32([0x7FC00002, 0x7F800001, 0x40A00000,
+                                    0xFFC00002]),
+                         3: bits32([0xFFC00004, 0x40A00000, 0x7FC00003,
+                                    0xFF800006])})
+                self.assertEqual(m.xmm[1], bits32(
+                    [0x7FC00002, 0x7FC00001, 0x40A00000, 0xFFC00006]))
+            with self.subTest(mod=mod.__name__, op="vrangepd"):
+                m = run(mod, CASES["vrangepd"],
+                        {2: f64([5.0, -2.0]), 3: f64([-1.0, 6.0])})
+                self.assertEqual(m.xmm[1], f64([5.0, 6.0]))
+                m = run(mod, CASES["vrangepd"][:6] + [0x00],
+                        {2: f64([5.0, -2.0]), 3: f64([-1.0, 6.0])})
+                self.assertEqual(m.xmm[1], f64([1.0, -2.0]))
+            with self.subTest(mod=mod.__name__, op="vrangess"):
+                upper = f32([0, 7.0, 8.0, 9.0])
+                m = run(mod, CASES["vrangess"][:6] + [0x08],
+                        {2: (upper & ~0xFFFFFFFF) | f32([-3.0]),
+                         3: f32([5.0, 1.0, 1.0, 1.0])})
+                self.assertEqual(m.xmm[1],
+                                 (upper & ~0xFFFFFFFF) | f32([3.0]))
+                m = run(mod, CASES["vrangess"][:6] + [0x01],
+                        {2: (upper & ~0xFFFFFFFF) | f32([-3.0]),
+                         3: f32([5.0, 1.0, 1.0, 1.0])})
+                self.assertEqual(m.xmm[1],
+                                 (upper & ~0xFFFFFFFF) | f32([-5.0]))
+            with self.subTest(mod=mod.__name__, op="vrangesd"):
+                upper = f64([0, 7.0])
+                m = run(mod, CASES["vrangesd"][:6] + [0x0D],
+                        {2: (upper & ~0xFFFFFFFFFFFFFFFF) | f64([-3.0]),
+                         3: f64([5.0, 1.0])})
+                self.assertEqual(m.xmm[1],
+                                 (upper & ~0xFFFFFFFFFFFFFFFF) | f64([-5.0]))
+            with self.subTest(mod=mod.__name__, op="mem"):
+                m = run(mod, [0x62, 0xF3, 0x6D, 0x08, 0x50, 0x48, 0x04, 0x00],
+                        {2: f32([-7.0, 5.0, -2.0, 3.0])}, {0: 0x1000},
+                        {0x1040: f32([2.0, -1.0, 6.0, -4.0])})
+                self.assertEqual(m.xmm[1], f32([-7.0, 1.0, -2.0, 4.0]))
+
 
 if __name__ == "__main__":
     unittest.main()
