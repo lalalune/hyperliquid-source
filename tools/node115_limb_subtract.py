@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Bind the #115 four-limb subtraction leaf by static ELF inspection."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -57,7 +64,7 @@ def decode_body(body):
     pos = 0
     rows = []
     for encoding, mnemonic in OPS:
-        raw = bytes.fromhex(encoding)
+        raw = strict_fromhex(encoding)
         if body[pos:pos + len(raw)] != raw:
             raise ValueError('Unexpected instruction at offset %#x' % pos)
         rows.append({'va': START + pos, 'bytes': encoding, 'instruction': mnemonic})
@@ -228,7 +235,7 @@ def readme(r):
 
 ## Evidence and scope
 
-All addresses are original ELF virtual addresses; `.text` file offset is VA minus `0x1000`. The body is `0x{w['start']:x}..0x{w['end']:x}`, {w['size']} bytes, file offset `0x{w['file_offset']:x}`, SHA-256 `{w['body_sha256']}`. FDE at `.eh_frame` VA and file offset `0x{w['fde']['fde']:x}` references CIE `0x{w['fde']['cie']:x}` (`zR`, pcrel-sdata4); it has no LSDA. The end is followed by {len(bytes.fromhex(w['padding_hex']))} `cc` bytes until the next FDE entry `0x{w['next_fde_start']:x}`. The unwind extent, entry-to-return walk and post-body padding support this particular boundary; FDEs alone do not establish all functions.
+All addresses are original ELF virtual addresses; `.text` file offset is VA minus `0x1000`. The body is `0x{w['start']:x}..0x{w['end']:x}`, {w['size']} bytes, file offset `0x{w['file_offset']:x}`, SHA-256 `{w['body_sha256']}`. FDE at `.eh_frame` VA and file offset `0x{w['fde']['fde']:x}` references CIE `0x{w['fde']['cie']:x}` (`zR`, pcrel-sdata4); it has no LSDA. The end is followed by {len(strict_fromhex(w['padding_hex']))} `cc` bytes until the next FDE entry `0x{w['next_fde_start']:x}`. The unwind extent, entry-to-return walk and post-body padding support this particular boundary; FDEs alone do not establish all functions.
 
 Complete instruction walk, {len(ins)} instructions; bytes and operand widths are unmasked:
 
