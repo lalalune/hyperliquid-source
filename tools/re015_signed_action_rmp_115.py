@@ -528,7 +528,7 @@ class Machine:
         self.regs[4] = (self.regs[4] + size) & M64
         return value
 
-    def transfer(self, target, call, va):
+    def transfer(self, target, call, va, push_size=8):
         if target in self.stubs:
             kind = self.stubs[target]
             if callable(kind):
@@ -536,7 +536,7 @@ class Machine:
                 return self.pop() if not call else None
             raise Boundary(kind, self.regs)
         if call:
-            self.push(va)
+            self.push(va, push_size)
         return target
 
     def run(self, start, limit=200000):
@@ -573,7 +573,7 @@ class Machine:
         elif op == 0x99:  # cwd/cdq/cqo: sign-fill rdx from the accumulator sign bit
             self.set_reg(2, size, -1 if self.regs[0] >> (size - 1) & 1 else 0, f)
         elif op == 0xc3:
-            return self.pop()
+            return self.pop(2 if size == 16 else 8)
         elif op == 0x90:
             if f["rex"] & 1:
                 a = self.reg(0, size, f)
@@ -793,8 +793,8 @@ class Machine:
             elif kind == 6:
                 self.push(self.get(f["rm"], 64, f, va))
             elif kind in (2, 4):
-                target = self.get(f["rm"], 64, f, va)
-                nxt2 = self.transfer(target, kind == 2, nxt)
+                target = self.get(f["rm"], 16 if size == 16 else 64, f, va)
+                nxt2 = self.transfer(target, kind == 2, nxt, 2 if size == 16 else 8)
                 return nxt if nxt2 is None else nxt2
             else:
                 fail(f"unsupported ff form at {va:#x}")
@@ -1407,7 +1407,7 @@ def sa_model(c, mut=frozenset()):
     return bytes(out), None, stubs, calls
 
 class sa_CaseMachine(Machine):
-    def transfer(self, target, call, va):
+    def transfer(self, target, call, va, push_size=8):
         if target in self.noreturn:
             self.calls_seen.append(("panic", target))
             raise Boundary("noreturn", self.regs)
@@ -1423,7 +1423,7 @@ class sa_CaseMachine(Machine):
             self.stub_calls.append((target, self.load(SER_AT + 0x10, 8)) + regs)
             self.store(self.regs[7], 8, sa_OK_TRIPLE)
             return None
-        return super().transfer(target, call, va)
+        return super().transfer(target, call, va, push_size)
 
     def fault(self, target):
         a, b, c = FAULT
@@ -1909,7 +1909,7 @@ def fh_model(c, mut=frozenset()):
     return out, err, calls, newtype
 
 class fh_CaseMachine(Machine):
-    def transfer(self, target, call, va):
+    def transfer(self, target, call, va, push_size=8):
         if target in self.noreturn:
             self.calls_seen.append(("panic", target))
             raise Boundary("noreturn", self.regs)
@@ -1919,7 +1919,7 @@ class fh_CaseMachine(Machine):
             self.result_calls.append(target)
             if self.case["fault"] == k:
                 return self.fault(target)
-        return super().transfer(target, call, va)
+        return super().transfer(target, call, va, push_size)
 
     def fault(self, target):
         a, b, _ = FAULT
@@ -2410,7 +2410,7 @@ def nt_model(c, msg, mut=frozenset()):
     return out, err, calls
 
 class nt_CaseMachine(Machine):
-    def transfer(self, target, call, va):
+    def transfer(self, target, call, va, push_size=8):
         if target in self.noreturn:
             self.calls_seen.append(("panic", target))
             raise Boundary("noreturn", self.regs)
@@ -2420,7 +2420,7 @@ class nt_CaseMachine(Machine):
             self.result_calls.append(target)
             if self.case["fault"] == k:
                 return self.fault(target)
-        return super().transfer(target, call, va)
+        return super().transfer(target, call, va, push_size)
 
     def fault(self, target):
         a, b, x = FAULT
