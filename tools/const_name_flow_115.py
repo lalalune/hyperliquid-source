@@ -630,6 +630,16 @@ def decode(read, va):
                 # instead of silently reading the low byte of RSP-RDI.
                 raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            if three in (0x0C, 0x0D, 0x0E):
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish({0x0C: "blendps", 0x0D: "blendpd",
+                               0x0E: "pblendw"}[three],
+                              ("x", reg), rm, 16, target=value)
+            raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
 
@@ -1566,6 +1576,20 @@ class Machine:
                 if hit:
                     value |= MASK[8] << shift
             self.xmm[row.a[1]] = value
+        elif op in ("blendps", "blendpd", "pblendw"):
+            # Immediate lane select: bit i of imm8 picks lane i from
+            # the source, otherwise the destination lane is kept.
+            # blendps has four 32-bit lanes, blendpd two 64-bit lanes
+            # (imm8[7:2] ignored), pblendw eight 16-bit lanes. Flags
+            # are untouched.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            width, lanes = {"blendps": (32, 4), "blendpd": (64, 2),
+                            "pblendw": (16, 8)}[op]
+            mask = (1 << width) - 1
+            self.xmm[row.a[1]] = sum(
+                (((right if row.target >> lane & 1 else left)
+                  >> (width * lane)) & mask) << (width * lane)
+                for lane in range(lanes))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
