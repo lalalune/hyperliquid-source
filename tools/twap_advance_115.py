@@ -639,6 +639,9 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
+        if two == 0xB8 and rep and not repne:
+            reg, rm = modrm()
+            return finish("popcnt", ("r", reg), rm, width)
         if two == 0xBC:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
@@ -1229,6 +1232,13 @@ class Machine:
             self.zf = bool(value & 0x040)
             self.sf = bool(value & 0x080)
             self.of = bool(value & 0x800)
+        elif op == "popcnt":
+            # POPCNT counts set bits in the source; ZF reports a zero
+            # source and CF/OF/SF/PF clear (AF clears too, unmodelled).
+            source = self.get(row.b, width)
+            self.cf = self.of = self.sf = self.pf = False
+            self.zf = source == 0
+            self.put(row.a, width, bin(source).count("1"))
         elif op == "tzcnt":
             source = self.get(row.b, width)
             count = (source & -source).bit_length() - 1 if source else 8 * width
