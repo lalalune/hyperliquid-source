@@ -630,6 +630,12 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
+        if two == 0xB8 and rep and not repne:
+            # POPCNT r16/r32/r64, r/m16/r/m32/r/m64 is F3 0F B8 /r.
+            # Without F3 the encoding is JMPE/#UD and F2 is not a valid
+            # mandatory prefix here, so those forms stay undecodable.
+            reg, rm = modrm()
+            return finish("popcnt", ("r", reg), rm, width)
         if two == 0xBC:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
@@ -1249,6 +1255,11 @@ class Machine:
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
+        elif op == "popcnt":
+            source = self.get(row.b, width)
+            self.cf = self.of = self.sf = self.pf = self.af = False
+            self.zf = source == 0
+            self.put(row.a, width, bin(source).count("1"))
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
