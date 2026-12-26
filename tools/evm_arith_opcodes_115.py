@@ -18,6 +18,52 @@ small concrete x86-64 evaluator (no external programs, the binary is never execu
 case with one pure-Python EVM reconstruction.  Negative controls show that wrong reconstructions,
 corrupted handler bytes and bad inputs are detected.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -360,17 +406,17 @@ def apply_op(op, st, spec, mut=frozenset()):
         low = b & ((1 << bits) - 1)
         return (low | (M256 ^ ((1 << bits) - 1))) & M256 if (low >> (bits - 1)) & 1 else low
     if op == 0x10:
-        return int(a < b)
+        return strict_int(a < b)
     if op == 0x11:
-        return int(a > b) if "gt_ge" not in mut else int(a >= b)
+        return strict_int(a > b) if "gt_ge" not in mut else strict_int(a >= b)
     if op == 0x12:
-        return int(sgn(a) < sgn(b)) if "slt_unsigned" not in mut else int(a < b)
+        return strict_int(sgn(a) < sgn(b)) if "slt_unsigned" not in mut else strict_int(a < b)
     if op == 0x13:
-        return int(sgn(a) > sgn(b))
+        return strict_int(sgn(a) > sgn(b))
     if op == 0x14:
-        return int(a == b) if "eq_ne" not in mut else int(a != b)
+        return strict_int(a == b) if "eq_ne" not in mut else strict_int(a != b)
     if op == 0x15:
-        return int(a == 0)
+        return strict_int(a == 0)
     if op == 0x16:
         return a & b
     if op == 0x17:
@@ -685,13 +731,13 @@ def controls(image, handlers, decoded):
             if detects(image, handlers[(fam, op)], cases(fam, op), mut):
                 hit = True
                 break
-        rows.append(("model", name, int(hit)))
+        rows.append(("model", name, strict_int(hit)))
     for fam, op, at, byte, what in byte_mutants(image, handlers, decoded):
         old = image.code(at, 1)[0]
         if old == byte:
             fail(f"byte mutant at {at:#x} does not change the byte")
         hit = detects(image, handlers[(fam, op)], cases(fam, op), override={at: byte})
-        rows.append(("code", f"{at:#x}={byte:#04x} {fam}/{NAMES[op]} {what}", int(hit)))
+        rows.append(("code", f"{at:#x}={byte:#04x} {fam}/{NAMES[op]} {what}", strict_int(hit)))
     corrupt = bytearray(image.data)
     corrupt[image.text["offset"] + 7] ^= 1
     try:
@@ -707,7 +753,7 @@ def controls(image, handlers, decoded):
     wrong = dict(handlers)
     wrong[("B", 0x03)] = handlers[("B", 0x01)]  # table slot SUB pointed at ADD
     rows.append(("input", "SUB slot pointed at the ADD handler",
-                 int(detects(image, wrong[("B", 0x03)], cases("B", 0x03)))))
+                 strict_int(detects(image, wrong[("B", 0x03)], cases("B", 0x03)))))
     return rows, equiv
 
 
