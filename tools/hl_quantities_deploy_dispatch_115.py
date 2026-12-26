@@ -379,6 +379,18 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    # Wide Key Locker AES (F3 0F 38 D8 /0-/3, memory
+    # operand only; the ModRM reg field is the opcode
+    # extension, so REX.R does not extend it).
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0x38 and window[pos + 1] == 0xD8:
+        pos += 2
+        reg, rm = modrm()
+        reg &= 7
+        if rm[0] != "m" or reg > 3:
+            raise EvidenceError("wide Key Locker AES operand at %#x" % va)
+        return finish(("aesencwide128kl", "aesdecwide128kl",
+                       "aesencwide256kl", "aesdecwide256kl")[reg],
+                      rm, w=8, cc=128 if reg < 2 else 256)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1457,14 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("aesencwide128kl", "aesdecwide128kl",
+                      "aesencwide256kl", "aesdecwide256kl"):
+            # Wide Key Locker AES transforms a multi-block
+            # memory operand in place under the internal
+            # Key Locker key.  That key and transform cannot
+            # be modelled honestly here, so execution halts
+            # instead of silently pretending success.
+            raise Halt("%s at %#x" % (op, row.va))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
