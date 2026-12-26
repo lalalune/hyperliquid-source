@@ -369,6 +369,16 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xD7:
+        return finish("xlat", w=1)
+    if byte == 0x86:
+        reg, rm = modrm()
+        return finish("xchg8", rm, ("r", reg), 1)
+    if 0x91 <= byte <= 0x97:
+        return finish("xchgrax", ("r", 0), ("r", (byte & 7) | ((rex & 1) << 3)), width)
+    if 0xA0 <= byte <= 0xA3:
+        addr = immediate(8) & MASK[8]
+        return finish("movmoffs", ("m", None, None, 1, addr, False), w=1 if byte in (0xA0, 0xA2) else width, target=1 if byte in (0xA2, 0xA3) else 0)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1443,6 +1453,31 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("xlat", "xchg8", "xchgrax", "movmoffs"):
+            # One-byte gaps: xlat (D7), clc/stc/cmc (F8/F9/F5),
+            # byte xchg (86, the 87 form is handled), xchg rax
+            # with r16/32/64 (91-97, only 90 was handled) and
+            # moffs mov (A0-A3, 64-bit address).
+            if op == "xlat":
+                addr = (self.regs[3] + (self.regs[0] & 0xFF)) & MASK[8]
+                self.put(("r", 0), 1, self.memory.read(addr, 1))
+            elif op in ("clc", "stc", "cmc"):
+                self.cf = (not self.cf) if op == "cmc" else op == "stc"
+            elif op in ("xchg8", "xchgrax"):
+                width = 1 if op == "xchg8" else row.width
+                first = self.get(row.a, width)
+                second = self.get(row.b, width)
+                self.put(row.a, width, second)
+                self.put(row.b, width, first)
+            else:  # movmoffs
+                if row.target:
+                    self.memory.write(
+                        self.address(row.a), row.width,
+                        self.regs[0] & MASK[row.width])
+                else:
+                    self.put(("r", 0), row.width,
+                             self.memory.read(
+                                 self.address(row.a), row.width))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
