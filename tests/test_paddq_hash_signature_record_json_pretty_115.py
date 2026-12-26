@@ -88,6 +88,19 @@ class Paddq(unittest.TestCase):
             self.assertEqual(m.xmm[1], EXPECT)
         self.both(bytes([0x66, 0x0F, 0xD4, 0x08]), check)  # paddq xmm1, [rax]
 
+    def test_rex_b_memory_source_and_rex_r_dest(self):
+        def check(m):
+            m.xmm[9] = DEST
+            m.set_reg(8, 0x2000)  # REX.B extends the ModRM base to r8
+            for i, b in enumerate(SRC):
+                m.store(0x2000 + i, 1, b)
+            m.step()
+            self.assertEqual(m.xmm[9], EXPECT)  # REX.R dest, full m128 fetch
+            self.assertEqual(m.xmm[1], DEST)
+            self.assertEqual(m.flags, [True, False, True, False, True])
+        # 66 45 0F D4 08: REX.R|REX.B, paddq xmm9, [r8]
+        self.both(bytes([0x66, 0x45, 0x0F, 0xD4, 0x08]), check)
+
     def test_unaligned_memory_source_faults_dest_intact(self):
         def check(m):
             m.set_reg(core.RAX, 0x2001)
@@ -108,7 +121,9 @@ class Paddq(unittest.TestCase):
     def test_bad_prefixes_fail_closed(self):
         for code in (bytes([0x0F, 0xD4, 0xCA]),              # MMX form, not modelled
                      bytes([0xF2, 0x66, 0x0F, 0xD4, 0xCA]),  # F2 wins over 66: #UD
-                     bytes([0x66, 0xF3, 0x0F, 0xD4, 0xCA]),  # F3 wins over 66: #UD
+                     bytes([0x66, 0xF2, 0x0F, 0xD4, 0xCA]),  # either order: #UD
+                     bytes([0xF3, 0x66, 0x0F, 0xD4, 0xCA]),  # F3 wins over 66: #UD
+                     bytes([0x66, 0xF3, 0x0F, 0xD4, 0xCA]),  # either order: #UD
                      bytes([0xF0, 0x66, 0x0F, 0xD4, 0xCA]),  # lock: #UD
                      bytes([0x67, 0x66, 0x0F, 0xD4, 0xCA])):  # address-size: unmodelled
             def check(m):
