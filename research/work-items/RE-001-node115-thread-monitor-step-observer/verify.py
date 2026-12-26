@@ -529,7 +529,32 @@ def pick(built, c):
     return next(iter(hits.values()))
 
 
+EXPECTED_CASES_EXACT = {'builds': {'monitor': {'manifest': 'harness/monitor/Cargo.toml'}, 'step': {'manifest': 'harness/step/Cargo.toml'}}, 'bindings': {}, 'cases': [{'address': '0x15ec360', 'build': 'monitor', 'symbol': '^_ZN4base2lu20thread_spawn_forever28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$', 'component': 'foundation', 'label': 'Thread monitor of thread_spawn_forever: poll of the async block [model names]', 'bindings': {'^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const34panic_const_async_fn_resumed_panic(\\.llvm\\.\\d+)?$': '0x1681e80', '^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const28panic_const_async_fn_resumed(\\.llvm\\.\\d+)?$': '0x1681e60', '^_ZN4core3ptr73drop_in_place\\$LT\\$base\\.\\.lu\\.\\.sleep_seconds\\.\\.\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x15f5b80', '^_ZN4base2lu13sleep_seconds28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x15ebbe0', '^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': ['0x5ce86d0', '0x5ce8da0'], '^_ZN4core3ptr70drop_in_place\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$tokio\\.\\.runtime\\.\\.Timer\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x15f5af0', '^_ZN3std6thread11join_handle19JoinHandle\\$LT\\$T\\$GT\\$4join17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x15b8810', '^_ZN4base2lu13panic_message17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x1561f10', '^_RNvXsq_NtCs[0-9A-Za-z]+_5alloc6stringNtB5_6StringNtNtCs[0-9A-Za-z]+_4core3fmt7Display3fmt(\\.llvm\\.\\d+)?$': '0x15e9480', '^_RNvNvNtCs[0-9A-Za-z]+_5alloc3fmt6format12format_inner(\\.llvm\\.\\d+)?$': '0x141e3a0', '^_ZN5tokio4sync7oneshot15Sender\\$LT\\$T\\$GT\\$4send17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x15fbe20', '^_rjem_sdallocx(\\.llvm\\.\\d+)?$': '0x635de30', '^_rjem_malloc(\\.llvm\\.\\d+)?$': '0x6355830', '^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$': '0x1680c30', '^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$': '0x141e264', '^_ZN4core3ptr78drop_in_place\\$LT\\$tokio\\.\\.sync\\.\\.oneshot\\.\\.Sender\\$LT\\$alloc\\.\\.string\\.\\.String\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x15f6680', '^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$': '0x1680cab', '^_ZN4core3ptr73drop_in_place\\$LT\\$std\\.\\.thread\\.\\.join_handle\\.\\.JoinHandle\\$LT\\$\\$LP\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x15f6110', '^_Unwind_Resume(\\.llvm\\.\\d+)?$': '0x63f0a50'}}, {'address': '0x4da7e20', 'build': 'step', 'symbol': '^_ZN4base6l1_map18Entry\\$LT\\$K\\$C\\$V\\$GT\\$14or_insert_with17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$', 'component': 'foundation', 'label': 'Entry::or_insert_with: latency observer of an L1 step [model names]', 'bindings': {'^_ZN4host4HOST17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x64f06c0', '^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$': '0x5c87d50', '^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x5616320', '^_ZN49_\\$LT\\$base\\.\\.Step\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x41c9f80', '^_RNvNvNtCs[0-9A-Za-z]+_5alloc3fmt6format12format_inner(\\.llvm\\.\\d+)?$': '0x141e3a0', '^_ZN4base8observer8Observer3new17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x1548bb0', '^_rjem_sdallocx(\\.llvm\\.\\d+)?$': '0x635de30', '^memcpy(\\.llvm\\.\\d+)?$': 'memcpy', '^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$10insert_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x57eca70', '^_ZN5alloc11collections5btree3map5entry28VacantEntry\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$12insert_entry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$': '0x51f1d30', '^_RNvNtCs[0-9A-Za-z]+_4core6option13expect_failed(\\.llvm\\.\\d+)?$': '0x1680bd0', '^_Unwind_Resume(\\.llvm\\.\\d+)?$': '0x63f0a50'}}]}
+
+def cases_exact_mismatch(value):
+    return None if value == EXPECTED_CASES_EXACT else 'cases.json'
+
+EXPECTED_FORMS_EXACT = ['Best result per node function for other source and unit choices. diff = differing disassembled lines, then our size (0 = equal).', 'When a function is inlined in a build, there is no figure or only that of the nearest other function.', 'monitor | packet source: 0x15ec360: diff 0 size 890', 'monitor | crate base in edition 2021: 0x15ec360: diff 52 size 882', 'monitor | crate base with 16 units: 0x15ec360: diff 17 size 888', 'monitor | without the second caller: 0x15ec360: none', 'step | packet source: 0x4da7e20: diff 0 size 901', 'step | crate base with 16 units: 0x4da7e20: diff 4 size 903', 'step | host name read in the closure (HOST.name): 0x4da7e20: diff 134 size 908', 'step | Observer::new(mode, name, factor): 0x4da7e20: diff 2 size 901', 'step | without the other caller: 0x4da7e20: none']
+
+def forms_exact_mismatch(value):
+    return None if list(value) == EXPECTED_FORMS_EXACT else 'forms.log'
+
+EXPECTED_OFFLINE_EXACT = ['$ python3 -B research/work-items/RE-001-node115-thread-monitor-step-observer/verify.py --rebuild --controls', 'rebuilt 2 bodies equal to bodies.bin', '0x15ec360 890 bytes 744 raw equal 41 fields 108 lsda', '0x4da7e20 901 bytes 784 raw equal 30 fields 24 lsda', 'verified 2 functions 1791 bytes', 'controls rejected: 18 not applicable: 0', 'cargo 1.95.0 (f2d3ce0bd 2026-03-21)']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if cases_exact_mismatch(__import__('json').loads((_packet / 'cases.json').read_text())):
+        raise SystemExit('cases.json exact mismatch')
+    if forms_exact_mismatch((_packet / 'forms.log').read_text().splitlines()):
+        raise SystemExit('forms.log exact mismatch')
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
 def main():
+    _exact_packet_check()
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
