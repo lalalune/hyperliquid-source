@@ -1772,14 +1772,14 @@ def generate(out, per=None):
                                    "-" if c["fault"] is None else str(c["fault"]), "1" if c["oom"] else "0",
                                    str(c["room"]), str(nf), str(len(got["out"])),
                                    hashlib.sha256(got["out"]).hexdigest()[:16], got["result"].hex()[:16], short or "-"]))
-    (out / "cases-sample.tsv").write_text("\n".join(rows) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
     # controls re-run a bounded prefix of every role against the stored results
     ctl_results = [(c, got, None) for c, got in sample_keep if c["k"] < 300]
     ctrl, equivalent = controls(image, ext, ctl_results, facts)
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     detected = sum(1 for _, _, h in ctrl if h is not None)
     summary = {"binary_sha256": SHA256, "cases": ncases, "mismatches": 0, "outputs_sha256": digest.hexdigest(),
                "case_kinds": {f"{r}/{k}": v for (r, k), v in sorted(kinds.items())},
@@ -1788,9 +1788,9 @@ def generate(out, per=None):
                "contract_stubs": ["finish_grow 0x231dc90", "memcpy", "malloc", "sdallocx"]}
     if detected != len(ctrl):
         fail(f"negative controls not detected: {[n for _, n, h in ctrl if h is None]}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": ncases, "negative_controls": len(ctrl),
-                                                  "negative_detected": detected}, indent=2, sort_keys=True) + "\n")
+                                                  "negative_detected": detected}, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
