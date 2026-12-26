@@ -69,6 +69,52 @@ research/work-items/RE-005-node115-extended-error-slots/.
 
 from __future__ import annotations
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import re
@@ -336,7 +382,7 @@ def analyze(data: bytes) -> dict:
         require(tid["const_value"] == TYPEID_VALUE,
                 f"type_id constant value mismatch at {hx(base)}")
         desc = parse_description_body(data, fdes, slots[0x40])
-        desc_addrs.append(int(desc["str_va"], 16))
+        desc_addrs.append(strict_int(desc["str_va"], 16))
         prov = parse_provide_body(data, fdes, slots[0x50])
         vtables.append({
             "base": hx(base),
@@ -453,18 +499,18 @@ def export_bodies(records: dict) -> dict[str, tuple[int, int]]:
     files: dict[str, tuple[int, int]] = {}
     tid = first["type_id"]
     files["slot_38_type_id.objdump.txt"] = (
-        int(tid["body"], 16), tid["extent"])
+        strict_int(tid["body"], 16), tid["extent"])
     desc = first["description"]
     files["slot_40_description.objdump.txt"] = (
-        int(desc["body"], 16), desc["extent"])
+        strict_int(desc["body"], 16), desc["extent"])
     prov = first["provide"]
     files["slot_50_provide.objdump.txt"] = (
-        int(prov["body"], 16), prov["extent"])
+        strict_int(prov["body"], 16), prov["extent"])
     files["forwarder_30_source.objdump.txt"] = (FWD_SOURCE, FWD_BYTES)
     files["forwarder_48_cause.objdump.txt"] = (FWD_CAUSE, FWD_BYTES)
     disc = records["discriminator"]
     files["wrapper_discriminator.objdump.txt"] = (
-        int(disc["shared_body"], 16), disc["shared_extent"])
+        strict_int(disc["shared_body"], 16), disc["shared_extent"])
     return files
 
 
