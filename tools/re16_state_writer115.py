@@ -22,6 +22,13 @@ The tool runs the real machine code with the concrete evaluator of tools/re16_st
 stubs that scramble caller-saved registers) and compares each case with the pure-Python models, including the call trace.
 The binary is never executed.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -823,7 +830,7 @@ def static_evidence(image):
                           "role": HELPERS.get(tgt, "register call" if kind == "register" else "other"),
                           "slot_users": len(slot_users(image, target)) if kind == "got" else 0})
     for va, hx, what in CHECKED:
-        want = bytes.fromhex(hx)
+        want = strict_fromhex(hx)
         if image.code(va, len(want)) != want:
             fail(f"expected bytes changed at {va:#x}")
         info["checked_bytes"][f"{va:#x}"] = {"bytes": want.hex(), "meaning": what}
