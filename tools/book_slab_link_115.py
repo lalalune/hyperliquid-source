@@ -495,6 +495,20 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0x77 and not (opsize or rep or repne or rex):
+            # EMMS (0F 77): empty the MMX state. This model keeps no
+            # x87/MMX tag word, so no interpreter state changes.
+            return finish("emms", w=8)
+        if two == 0xF7 and not (opsize or rep or repne or rex):
+            # MASKMOVQ (0F F7): store the bytes of the source MMX
+            # register selected by the sign bits of the mask MMX
+            # register to DS:DI. Both operands are registers (#UD
+            # for a memory mask operand); 66 0F F7 is MASKMOVDQU and
+            # stays undecodable here.
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("maskmovq memory operand at %#x" % va)
+            return finish("maskmovq", ("x", reg), rm, 8)
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
@@ -1230,7 +1244,16 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.put(row.a, width, product)
-        elif op in ("nop", "lfence", "mfence", "sfence",
+        elif op == "maskmovq":
+            # Only mask-selected bytes are written (an unselected
+            # byte is not accessed); flags are untouched.
+            source = self.xmm[row.a[1]] & MASK[8]
+            mask = self.xmm[row.b[1]] & MASK[8]
+            for index in range(8):
+                if mask >> (8 * index + 7) & 1:
+                    self.memory.write(self.regs[RDI] + index, 1,
+                                      source >> (8 * index))
+        elif op in ("nop", "emms", "lfence", "mfence", "sfence",
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
             pass
