@@ -366,6 +366,12 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if (byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x3A
+            and window[pos + 1] == 0x44):
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("pclmulqdq", ("x", reg), rm, 16, target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1063,6 +1069,14 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "pclmulqdq":
+            left = self.xmm[row.a[1]] >> (64 if row.target & 0x01 else 0) & MASK[8]
+            right = self.vector(row.b) >> (64 if row.target & 0x10 else 0) & MASK[8]
+            result = 0
+            for i in range(64):
+                if right >> i & 1:
+                    result ^= left << i
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
