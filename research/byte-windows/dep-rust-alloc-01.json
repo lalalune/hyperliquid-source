@@ -44789,20 +44789,20 @@
       "end": 38134723,
       "target_body_sha256": "f9adbe5b4a5f19222bf3834a9ddac5a1e46356a818014687bfdf4ef693cfcd61",
       "source": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
-        "encoding": "binary",
-        "offset": 358642,
+        "path": "research/work-items/RE-001-i3914-digest-vote-pair-115/clones.bin",
+        "offset": 0,
         "length": 1299,
-        "body_sha256": "8355cd487907f94e09b7176a5f81235b3b37bd0be59516bdea22357981696888"
+        "encoding": "binary",
+        "body_sha256": "18f0844e58d1fd580de8fb25dc22409f23492a483d62a7c0d9fc87b633356a8d"
       },
-      "source_kind": "Rust ThinLTO constant and helper references",
+      "source_kind": "Rust 1.95.0 digest vote clone with recursive or shared reserve calls placed",
       "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
-      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+      "evidence": "research/work-items/RE-001-i3914-digest-vote-pair-115/clones.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+        "path": "research/work-items/RE-001-i3914-digest-vote-pair-115/clones.json",
         "pointer": [
           "records",
-          438,
+          0,
           "relocations"
         ]
       },
@@ -44816,20 +44816,20 @@
         "end": 38134723,
         "target_body_sha256": "f9adbe5b4a5f19222bf3834a9ddac5a1e46356a818014687bfdf4ef693cfcd61",
         "source": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
           "encoding": "binary",
-          "offset": 833032,
+          "offset": 358642,
           "length": 1299,
-          "body_sha256": "59ae89fbcd5bcdfd71953a7905b40287eab7b50f6cd3b87cd277156202cf131e"
+          "body_sha256": "8355cd487907f94e09b7176a5f81235b3b37bd0be59516bdea22357981696888"
         },
-        "source_kind": "Rust ThinLTO external bindings",
-        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
-        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "source_kind": "Rust ThinLTO constant and helper references",
+        "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
           "pointer": [
             "records",
-            1502,
+            438,
             "relocations"
           ]
         },
@@ -44843,21 +44843,49 @@
           "end": 38134723,
           "target_body_sha256": "f9adbe5b4a5f19222bf3834a9ddac5a1e46356a818014687bfdf4ef693cfcd61",
           "source": {
-            "path": "research/work-items/RE-002-node115-thinlto-wave5-census/bodies.bin",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
             "encoding": "binary",
-            "offset": 60660,
-            "body_sha256": "a3ca5516433f6dd516bca265bb8bcd2d73d4271027e78c40d59a62195684019c"
+            "offset": 833032,
+            "length": 1299,
+            "body_sha256": "59ae89fbcd5bcdfd71953a7905b40287eab7b50f6cd3b87cd277156202cf131e"
           },
-          "source_kind": "published-crate rebuild",
-          "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave 5 dependency (high_entropy_multi_copy)",
-          "evidence": "research/work-items/RE-002-node115-thinlto-wave5-census/census.json",
+          "source_kind": "Rust ThinLTO external bindings",
+          "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+          "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-thinlto-wave5-census/census.json",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
             "pointer": [
               "records",
-              51,
+              1502,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-w5-thinlto-rust-alloc-245deb0",
+            "label": "alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clon",
+            "component": "foundation",
+            "dependency": "rust-alloc",
+            "target": "node115",
+            "start": 38133424,
+            "end": 38134723,
+            "target_body_sha256": "f9adbe5b4a5f19222bf3834a9ddac5a1e46356a818014687bfdf4ef693cfcd61",
+            "source": {
+              "path": "research/work-items/RE-002-node115-thinlto-wave5-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 60660,
+              "body_sha256": "a3ca5516433f6dd516bca265bb8bcd2d73d4271027e78c40d59a62195684019c"
+            },
+            "source_kind": "published-crate rebuild",
+            "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave 5 dependency (high_entropy_multi_copy)",
+            "evidence": "research/work-items/RE-002-node115-thinlto-wave5-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-thinlto-wave5-census/census.json",
+              "pointer": [
+                "records",
+                51,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -45038,20 +45066,20 @@
       "end": 38173062,
       "target_body_sha256": "cf43e1b037742a144637c0e8172286dbdb18eaf6bcc36229c4dcbf980e8a415b",
       "source": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
-        "encoding": "binary",
-        "offset": 362757,
+        "path": "research/work-items/RE-001-i3914-digest-vote-pair-115/clones.bin",
+        "offset": 1299,
         "length": 1302,
-        "body_sha256": "2964b9ba51c56357de0155ff70f58bb1c58cae210a7462f5b708ab9235bb2a60"
+        "encoding": "binary",
+        "body_sha256": "3dfb60cde1492fa021a0e88e61ac98c95c2adf6f83825b57fa56c40c54fcbe78"
       },
-      "source_kind": "Rust ThinLTO constant and helper references",
+      "source_kind": "Rust 1.95.0 digest vote clone with recursive or shared reserve calls placed",
       "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
-      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+      "evidence": "research/work-items/RE-001-i3914-digest-vote-pair-115/clones.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+        "path": "research/work-items/RE-001-i3914-digest-vote-pair-115/clones.json",
         "pointer": [
           "records",
-          441,
+          1,
           "relocations"
         ]
       },
@@ -45065,20 +45093,20 @@
         "end": 38173062,
         "target_body_sha256": "cf43e1b037742a144637c0e8172286dbdb18eaf6bcc36229c4dcbf980e8a415b",
         "source": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
           "encoding": "binary",
-          "offset": 837147,
+          "offset": 362757,
           "length": 1302,
-          "body_sha256": "b9b5e9b5cd876c32559a956de5899f2c1f202330e007d98eb86743eeebbbaa1e"
+          "body_sha256": "2964b9ba51c56357de0155ff70f58bb1c58cae210a7462f5b708ab9235bb2a60"
         },
-        "source_kind": "Rust ThinLTO external bindings",
-        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
-        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "source_kind": "Rust ThinLTO constant and helper references",
+        "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
           "pointer": [
             "records",
-            1505,
+            441,
             "relocations"
           ]
         },
@@ -45092,21 +45120,49 @@
           "end": 38173062,
           "target_body_sha256": "cf43e1b037742a144637c0e8172286dbdb18eaf6bcc36229c4dcbf980e8a415b",
           "source": {
-            "path": "research/work-items/RE-002-node115-thinlto-wave5-census/bodies.bin",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
             "encoding": "binary",
-            "offset": 64775,
-            "body_sha256": "1e9fd031cdf9e2cf26e57a80f3ed4e6ae4bde0f7d46c4209aed43a27a1548cee"
+            "offset": 837147,
+            "length": 1302,
+            "body_sha256": "b9b5e9b5cd876c32559a956de5899f2c1f202330e007d98eb86743eeebbbaa1e"
           },
-          "source_kind": "published-crate rebuild",
-          "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave 5 dependency (high_entropy_multi_copy)",
-          "evidence": "research/work-items/RE-002-node115-thinlto-wave5-census/census.json",
+          "source_kind": "Rust ThinLTO external bindings",
+          "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+          "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-thinlto-wave5-census/census.json",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
             "pointer": [
               "records",
-              54,
+              1505,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-w5-thinlto-rust-alloc-2467470",
+            "label": "alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clon",
+            "component": "foundation",
+            "dependency": "rust-alloc",
+            "target": "node115",
+            "start": 38171760,
+            "end": 38173062,
+            "target_body_sha256": "cf43e1b037742a144637c0e8172286dbdb18eaf6bcc36229c4dcbf980e8a415b",
+            "source": {
+              "path": "research/work-items/RE-002-node115-thinlto-wave5-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 64775,
+              "body_sha256": "1e9fd031cdf9e2cf26e57a80f3ed4e6ae4bde0f7d46c4209aed43a27a1548cee"
+            },
+            "source_kind": "published-crate rebuild",
+            "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave 5 dependency (high_entropy_multi_copy)",
+            "evidence": "research/work-items/RE-002-node115-thinlto-wave5-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-thinlto-wave5-census/census.json",
+              "pointer": [
+                "records",
+                54,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -175958,22 +176014,42 @@
       "end": 38563165,
       "target_body_sha256": "318823ffab1f35bbd50aea5674c8dca50bb97489cb6a25ce9075fcd836feab78",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-map-search/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 5090,
-        "body_sha256": "37d54e63b2cd7ad69b558df352aa8dd4436b286f1d0ad39ff6b2a5b770e6bae5"
+        "path": "research/work-items/RE-001-i3914-digest-vote-pair-115/placed.bin",
+        "offset": 311,
+        "length": 509,
+        "encoding": "binary",
+        "body_sha256": "318823ffab1f35bbd50aea5674c8dca50bb97489cb6a25ce9075fcd836feab78"
       },
-      "source_kind": "sysroot-crate rebuild",
+      "source_kind": "Rust 1.95.0 VecDeque search in the digest vote build with memcmp GOT references placed",
       "dependency": "rust-alloc",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 post-ThinLTO FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-map-search/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-map-search/records.json",
-        "pointer": [
-          "records",
-          14,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-i3914-digest-vote-pair-115/searches.json",
+      "prior_candidate": {
+        "id": "node115-foundation-map-search-24c6b60",
+        "label": "alloc collection VecDeque::binary_search_by emitted for L1 map (0x24c6b60)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 38562656,
+        "end": 38563165,
+        "target_body_sha256": "318823ffab1f35bbd50aea5674c8dca50bb97489cb6a25ce9075fcd836feab78",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-map-search/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 5090,
+          "body_sha256": "37d54e63b2cd7ad69b558df352aa8dd4436b286f1d0ad39ff6b2a5b770e6bae5"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "dependency": "rust-alloc",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 post-ThinLTO FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-map-search/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-map-search/records.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -218585,28 +218661,56 @@
       "end": 38708289,
       "target_body_sha256": "6cf9eec8c0451c00c303b0e279fd0b408b4d710d57c3fdf82ff030738796b2f5",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
-        "encoding": "binary",
-        "offset": 351089,
+        "path": "research/work-items/RE-001-i3914-digest-vote-pair-115/clones.bin",
+        "offset": 2601,
         "length": 881,
-        "body_sha256": "41dd84e5a3f0286f4477e21da97f24e15723b38b5a124a13a8f5ff2ce2547056"
+        "encoding": "binary",
+        "body_sha256": "6ac7ac569d3264b542963039908aca1d16f4944dfad1f585e97d5bf7d2b4f681"
       },
-      "source_kind": "Rust sysroot external bindings",
+      "source_kind": "Rust 1.95.0 digest vote clone with recursive or shared reserve calls placed",
       "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT and standard library evidence.",
-      "evidence": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
+      "evidence": "research/work-items/RE-001-i3914-digest-vote-pair-115/clones.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
+        "path": "research/work-items/RE-001-i3914-digest-vote-pair-115/clones.json",
         "pointer": [
           "records",
-          323,
+          2,
           "relocations"
         ]
       },
       "prior_candidate": {
-        "path": "research/work-items/RE-002-node115-sysroot-imports-link/previous.json",
-        "pointer": [
-          323
-        ]
+        "id": "node115-rsc-24ea0d0",
+        "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDeque<..> as core::clone::Clone>::clone _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTAhj20_Ayj9_EENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneCsfhgQDfuS7hs_16hl_rsc3_nma_lib2",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 38707408,
+        "end": 38708289,
+        "target_body_sha256": "6cf9eec8c0451c00c303b0e279fd0b408b4d710d57c3fdf82ff030738796b2f5",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
+          "encoding": "binary",
+          "offset": 351089,
+          "length": 881,
+          "body_sha256": "41dd84e5a3f0286f4477e21da97f24e15723b38b5a124a13a8f5ff2ce2547056"
+        },
+        "source_kind": "Rust sysroot external bindings",
+        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT and standard library evidence.",
+        "evidence": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
+          "pointer": [
+            "records",
+            323,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/previous.json",
+          "pointer": [
+            323
+          ]
+        }
       }
     },
     {
