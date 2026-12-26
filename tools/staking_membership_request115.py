@@ -537,6 +537,18 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            if three == 0x0B:
+                pos += 1
+                reg, rm = modrm(True)
+                return finish("pmulhrsw", ("x", reg), rm, 16)
+        if (two, rep, repne) in ((0x12, True, False), (0x16, True, False),
+                                   (0x12, False, True), (0xF0, False, True)) and not opsize:
+            reg, rm = modrm(True)
+            name = {(0x12, True): "movsldup", (0x16, True): "movshdup",
+                    (0x12, False): "movddup", (0xF0, False): "lddqu"}[(two, rep)]
+            return finish(name, ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1458,6 +1470,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmulhrsw", "movsldup", "movshdup", "movddup", "lddqu"):
+            # SSSE3 pmulhrsw (66 0F 38 0B) and SSE3 duplicate/load
+            # forms: pmulhrsw multiplies signed word lanes, rounds
+            # by (((a*b) >> 14) + 1) >> 1 (the -32768 pair wraps);
+            # movsldup/movshdup duplicate even/odd single lanes,
+            # movddup duplicates the low double lane, and lddqu
+            # loads the full 128-bit source unaligned.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op == "pmulhrsw":
+                result = 0
+                for i in range(8):
+                    a = (left_vec >> (16 * i)) & 0xFFFF
+                    b = (right_vec >> (16 * i)) & 0xFFFF
+                    a -= 65536 if a >> 15 else 0
+                    b -= 65536 if b >> 15 else 0
+                    value = (((a * b) >> 14) + 1) >> 1
+                    result |= (value & 0xFFFF) << (16 * i)
+                self.xmm[row.a[1]] = result
+            elif op in ("movsldup", "movshdup"):
+                base = 0 if op == "movsldup" else 1
+                result = 0
+                for i in range(4):
+                    lane = (right_vec >> (32 * (2 * (i // 2) + base))) & MASK[4]
+                    result |= lane << (32 * i)
+                self.xmm[row.a[1]] = result
+            elif op == "movddup":
+                low = right_vec & MASK[8]
+                self.xmm[row.a[1]] = low | low << 64
+            else:  # lddqu
+                self.xmm[row.a[1]] = right_vec
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
