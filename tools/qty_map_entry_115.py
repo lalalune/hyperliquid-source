@@ -551,6 +551,16 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xFC, 0xFD, 0xFE, 0xD4, 0xF8, 0xF9, 0xFA) and opsize and not rep and not repne:
+            # SSE2 packed integer add/subtract (66 0F FC/FD/FE/D4 and
+            # F8/F9/FA; PSUBQ 66 0F FB is already claimed for
+            # qty_map_entry by #27000 and stays out of this change); the bare forms are the MMX instructions on
+            # mm registers, which this interpreter does not model.
+            reg, rm = modrm(True)
+            return finish({0xFC: "paddb", 0xFD: "paddw", 0xFE: "paddd",
+                           0xD4: "paddq", 0xF8: "psubb", 0xF9: "psubw",
+                           0xFA: "psubd"}[two],
+                          ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1693,6 +1703,20 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op in ("paddb", "paddw", "paddd", "paddq",
+                    "psubb", "psubw", "psubd"):
+            # Packed integer add/subtract: each lane wraps modulo
+            # its width (byte/word/dword/qword), with no saturation
+            # and no carry between lanes; EFLAGS are untouched.
+            size = {"b": 1, "w": 2, "d": 4, "q": 8}[op[-1]]
+            mask = (1 << (8 * size)) - 1
+            left_vec, right_vec, result = self.xmm[row.a[1]], self.vector(row.b), 0
+            for shift in range(0, 128, 8 * size):
+                lane = ((left_vec >> shift) & mask) + ((right_vec >> shift) & mask) \
+                    if op[1] == "a" else \
+                    ((left_vec >> shift) & mask) - ((right_vec >> shift) & mask)
+                result |= (lane & mask) << shift
+            self.xmm[row.a[1]] = result
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
