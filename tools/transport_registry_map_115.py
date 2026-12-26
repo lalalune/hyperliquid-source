@@ -365,6 +365,79 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 5 and window[pos + 1] & 0x84 == 0x04 and not window[pos + 2] & 0xF7 and ((window[pos + 1] & 3) == 2 and window[pos + 3] in (0x58, 0x5C, 0x59, 0x5E, 0x5D, 0x5F, 0x51) or (window[pos + 1] & 0x7B) == 0x78 and window[pos + 3] in (0x2E, 0x2F) and window[pos + 2] & 8):
+        # AVX512FP16 scalar half arithmetic/compare,
+        # unmasked (EVEX.NDS.LIG.66.MAP5.W0: 58 vaddsh,
+        # 5C vsubsh, 59 vmulsh, 5E vdivsh, 5D vminsh,
+        # 5F vmaxsh, 51 vsqrtsh; EVEX.LIG.MAP5.W0 2F
+        # vcomish, 2E vucomish, vvvv=1111 reserved):
+        # dest/first compare operand in ModRM reg
+        # (EVEX.R/R'), first source in EVEX.vvvv/V'
+        # (carried in cc, arithmetic only), second
+        # source in r/m (xmm or m16, disp8 scaled by 2).
+        # Only aaa=0, z=0, b=0, L'L=00 is accepted (the
+        # 0xF7 mask leaves only V' free), so no writemask,
+        # zeroing, broadcast/SAE or rounding override is
+        # modelled; registers above xmm15 and W=1/U=0 or
+        # wrong map/pp fall through to EvidenceError.
+        # vcmpsh is not claimed: its destination is a
+        # k register and these emulators have none.
+        op = {(2, 0x58): "vaddsh", (2, 0x5C): "vsubsh",
+              (2, 0x59): "vmulsh", (2, 0x5E): "vdivsh",
+              (2, 0x5D): "vminsh", (2, 0x5F): "vmaxsh",
+              (2, 0x51): "vsqrtsh", (0, 0x2F): "vcomish",
+              (0, 0x2E): "vucomish"}[(window[pos + 1] & 3,
+                                      window[pos + 3])]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or (op not in ("vcomish", "vucomish") and src > 15):
+            raise EvidenceError("vaddsh/vsubsh/vmulsh/vdivsh/vminsh/vmaxsh/vsqrtsh/vcomish/vucomish register at %#x" % va)
+        cc = None if op in ("vcomish", "vucomish") else src
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vaddsh/vsubsh/vmulsh/vdivsh/vminsh/vmaxsh/vsqrtsh/vcomish/vucomish register at %#x" % va)
+            return finish(op, ("x", dest), operand, 2, cc=cc)
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return finish(op, ("x", dest),
+                              ("m", base, index, scale, disp, False),
+                              2, cc=cc)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0] * 2
+            pos += 1
+        elif mod == 2 or rip:
+            if rip:
+                rip_at = pos
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        return finish(op, ("x", dest),
+                      ("m", base, index, scale, disp, rip), 2,
+                      cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1426,6 +1499,82 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vaddsh", "vsubsh", "vmulsh", "vdivsh", "vminsh", "vmaxsh", "vsqrtsh", "vcomish", "vucomish"):
+            # AVX512FP16 scalar half arithmetic/compare,
+            # unmasked, round-to-nearest-even only (the
+            # SAE/rounding-override L'L forms are rejected
+            # at decode; MXCSR FTZ/DAZ is not modelled,
+            # as elsewhere in these emulators).  Half
+            # values are exact in Python float and the
+            # double intermediate is far wider than twice
+            # the half precision, so packing back with
+            # struct 'e' is correctly rounded, subnormals
+            # included, overflow to infinity.  Arithmetic
+            # writes only bits 15:0 and merges bits 127:16
+            # from the first source (row.cc); vsqrtsh
+            # takes its operand from r/m alone.  NaN
+            # inputs are quieted with payload preserved
+            # (first source first), invalid operations
+            # (0/0, inf-inf, 0*inf, sqrt of a negative)
+            # give the indefinite QNaN 0xFE00, and
+            # vminsh/vmaxsh return the second operand
+            # unchanged unless the first wins, also for a
+            # NaN or two zeros, like minss/maxss above.
+            # vcomish/vucomish set EFLAGS like comiss:
+            # unordered ZF=PF=CF=1, greater all clear,
+            # less CF=1, equal ZF=1, OF/SF/AF cleared;
+            # they differ only in exception signalling,
+            # which is not modelled here.
+            def half(bits):
+                return struct.unpack("<e", struct.pack("<H", bits & 0xFFFF))[0]
+            def pack_half(value):
+                try:
+                    return struct.unpack("<H", struct.pack("<e", value))[0]
+                except (OverflowError, struct.error):
+                    return 0xFC00 if value < 0 else 0x7C00
+            def is_nan16(bits):
+                return (bits >> 10) & 0x1F == 0x1F and bits & 0x3FF
+            src2_bits = self.xmm[row.b[1]] & 0xFFFF if row.b[0] == "x" else self.memory.read(self.address(row.b), 2)
+            if op in ("vcomish", "vucomish"):
+                left = half(self.xmm[row.a[1]] & 0xFFFF)
+                right = half(src2_bits)
+                unordered = left != left or right != right
+                self.of = self.sf = self.af = False
+                self.pf = unordered
+                self.zf = unordered or left == right
+                self.cf = unordered or left < right
+            else:
+                src1 = self.xmm[row.cc]
+                left_bits = src1 & 0xFFFF
+                left, right = half(left_bits), half(src2_bits)
+                if op in ("vminsh", "vmaxsh"):
+                    result_bits = left_bits if (left < right if op == "vminsh" else left > right) else src2_bits
+                elif op == "vsqrtsh":
+                    if is_nan16(src2_bits):
+                        result_bits = src2_bits | 0x0200
+                    elif right < 0:
+                        result_bits = 0xFE00
+                    elif right == 0:
+                        result_bits = src2_bits
+                    else:
+                        result_bits = pack_half(math.sqrt(right))
+                elif is_nan16(left_bits):
+                    result_bits = left_bits | 0x0200
+                elif is_nan16(src2_bits):
+                    result_bits = src2_bits | 0x0200
+                else:
+                    if op == "vaddsh":
+                        result = left + right
+                    elif op == "vsubsh":
+                        result = left - right
+                    elif op == "vmulsh":
+                        result = left * right
+                    elif right == 0:
+                        result = math.copysign(math.inf, left) * math.copysign(1.0, right) if left else math.nan
+                    else:
+                        result = left / right
+                    result_bits = 0xFE00 if result != result else pack_half(result)
+                self.xmm[row.a[1]] = (src1 & ~0xFFFF) | result_bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
