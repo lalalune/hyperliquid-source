@@ -488,11 +488,16 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
-        if two == 0x13:
+        if two in (0x13, 0x17) and not rep and not repne:
+            # MOVLPS/MOVLPD (0F 13 / 66 0F 13) and MOVHPS/MOVHPD
+            # (0F 17 / 66 0F 17) stores: m64 destination only; a
+            # register operand and the F2/F3 forms are #UD.
             reg, rm = modrm(True)
             if rm[0] == "x":
-                raise EvidenceError("movlps register operand at %#x" % va)
-            return finish("movq", rm, ("x", reg), 8)
+                raise EvidenceError("movlps/movhps store register operand at %#x" % va)
+            name = {0x13: "movlpd" if opsize else "movlps",
+                    0x17: "movhpd" if opsize else "movhps"}[two]
+            return finish(name, rm, ("x", reg), 8)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -584,7 +589,15 @@ def decode(read, va):
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
-        if two == 0x16 and not opsize:
+        if two in (0x12, 0x16) and opsize and not rep and not repne:
+            # MOVLPD (66 0F 12) / MOVHPD (66 0F 16) loads: m64 source
+            # only; a register operand is #UD (unlike MOVHLPS/MOVLHPS).
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movlpd/movhpd register operand at %#x" % va)
+            return finish("movlpd" if two == 0x12 else "movhpd",
+                          ("x", reg), rm, 8)
+        if two == 0x16 and not opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("movlhps" if rm[0] == "x" else "movhps", ("x", reg), rm, 8)
         if two == 0x12 and not opsize and not rep and not repne:
@@ -1545,12 +1558,18 @@ class Machine:
             self.cf = self.of = self.sf = self.pf = self.af = False
             self.zf = source == 0
             self.put(row.a, row.width, bin(source).count("1"))
-        elif op == "movhps":
-            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
+        elif op in ("movhps", "movhpd"):
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
+            else:
+                self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] >> 64)
         elif op == "movlhps":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.xmm[row.b[1]] & MASK[8]) << 64
-        elif op == "movlps":
-            self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.get(row.b, 8)
+        elif op in ("movlps", "movlpd"):
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.get(row.b, 8)
+            else:
+                self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movhlps":
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.xmm[row.b[1]] >> 64
         elif op == "movdout":
