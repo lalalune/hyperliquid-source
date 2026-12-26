@@ -1,8 +1,9 @@
-$ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
-10aff042f7
-$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
-{"counted_functions": 889, "distinct_targets": 2392, "by_class": {"counted": {"targets": 424, "bytes": 486444}, "registered": {"targets": 1945, "bytes": 875644}, "unregistered": {"targets": 23, "bytes": 84065}}, "unregistered_by_inventory_set": {"not listed": {"targets": 21, "bytes": 42498}, "open": {"targets": 2, "bytes": 41567}}, "unregistered_called_from_a_compared_window": {"targets": 13, "bytes": 18106}}
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 8b933abf8a7 with #32743, #31282, the consensus accept registration and refreshed inventory. Static only.
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py --out work/targets
+{"counted_functions": 885, "distinct_targets": 2362, "by_class": {"counted": {"targets": 424, "bytes": 479906}, "registered": {"targets": 1926, "bytes": 895819}, "unregistered": {"targets": 12, "bytes": 60321}}, "unregistered_by_inventory_set": {"not listed": {"targets": 10, "bytes": 18754}, "open": {"targets": 2, "bytes": 41567}}, "unregistered_called_from_a_compared_window": {"targets": 9, "bytes": 49266}}
+Copied targets.tsv and summary.json to the packet.
 $ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
-functions decoded 889, call/jump/lea sites 8499, targets 2392, disagreements 0, class drift since written 0
+functions decoded 885, call/jump/lea sites 8508, targets 2362, disagreements 0, class drift since written 0
 control drop caller of 0x14994f0: detected
 control move 0x141c980 by 1: detected

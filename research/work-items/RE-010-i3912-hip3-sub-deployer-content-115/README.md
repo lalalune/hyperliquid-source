@@ -73,3 +73,36 @@ Next compare the first insertion into the struct's field vector in
 the MessagePack instance. The 1,955-byte build writes the first field
 directly to the allocation. The node tests capacity and retains the
 growth path at +495.
+
+## Callee comparison
+
+[links.py](links.py) follows the symbol attached to each of the 39 code
+operands **in the writer object**, before removing Rust hash suffixes.
+The linked destinations in #115 group these references into 14 addresses.
+Nine have definitions in the same ThinLTO build. Their complete bodies
+agree with the target outside 130 relocation fields. Of 3,863 bytes
+across those addresses, 3,345 are raw-equal. All 38 literal or table
+references available in these definitions agree. This includes 35 in
+the 1,134-byte HIP-3 variant writer at 0x44a48f0, giving independent
+support for the record type.
+
+[callees.json](callees.json) records each compiled body's offset, size,
+digest, relocation fields and referents. The two 1,005-byte bodies
+at 0x3d90d10 and 0x46ecd10 share identical unrelocated bytes in
+[callees.bin](callees.bin). These comparisons provide call evidence
+only. They add no windows or new coverage. The two growth helpers,
+two allocator functions and unwind resume entry listed at the end of
+[callees.log](callees.log) lack definitions in the probe objects.
+Their addresses are recorded. Their bodies and further calls remain
+outside this result.
+
+The same commands work from the repository root after the build above.
+
+```sh
+python3 -B "$p/links.py"
+python3 -B "$p/links.py" --build work/sub-deployer
+```
+
+Both builds in separate directories gave identical extracted helper
+records. The control changes a fixed byte in each body and updates
+the corresponding hash. All nine changes fail comparison.

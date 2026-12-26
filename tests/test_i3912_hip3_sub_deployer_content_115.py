@@ -37,3 +37,11 @@ class Hip3SubDeployerContent(unittest.TestCase):
         self.assertEqual(good['relocations']['pointer'], ['records', 0, 'relocations'])
         self.assertEqual(candidate['comparison_mode'], 'extent-mismatch')
         self.assertNotIn('relocations', candidate)
+
+    def test_compiled_call_targets(self):
+        run = subprocess.run([sys.executable, '-B', str(PACKET / 'links.py')],
+                             text=True, capture_output=True, cwd=ROOT)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(run.stdout, (PACKET / 'callees.log').read_text())
+        self.assertIn('0x44a48f0 1134 971 41 35 ', run.stdout)
+        self.assertIn('9 callee bodies compared, 9 changed instructions rejected', run.stdout)

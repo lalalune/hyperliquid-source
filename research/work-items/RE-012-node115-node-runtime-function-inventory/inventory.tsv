@@ -191,6 +191,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2abf9f0	0x2abfa1c	44	A	registered	node115-fp-i3927-w7-drop-pad-niche-vec48-2abf9f0	component:node-runtime	lead	registered-claim
 0x2abfa20	0x2abfbd6	438	A	registered	node115-p01-probe-2abfa20		unknown	none
 0x2abfeb0	0x2ac0027	375	A	registered	node115-p04-drop-2abfeb0		unknown	none
+0x2ac07c0	0x2ac08af	239	A	registered	node115-two-await-drop-2ac07c0		unknown	none
 0x2ac25f0	0x2ac26ba	202	A	registered	node115-nr-coroutine-drop-202-2ac25f0	component:node-runtime	lead	callers-first-party
 0x2ac3130	0x2ac322f	255	A	registered	node115-nr-w12-2ac3130	component:node-runtime	lead	registered-claim
 0x2ac3830	0x2ac38d7	167	A	registered	node115-nr-w12-2ac3830	component:node-runtime	lead	registered-claim
@@ -317,6 +318,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2ca2550	0x2ca2670	288	A	registered	node115-nr-w9-2ca2550	component:node-runtime	lead	registered-claim
 0x2ca34e0	0x2ca35ae	206	A	registered	node115-fp-i3927-w8-drop-enum-vec200-2ca34e0	component:node-runtime	lead	registered-claim
 0x2ca36b0	0x2ca3725	117	A	registered	node115-fp-i3927-w7-drop-opt-vec-elem88-2ca36b0	component:node-runtime	lead	registered-claim
+0x2ca4090	0x2ca427d	493	A	registered	node115-async-cleanup-2ca4090		unknown	none
 0x2ca6190	0x2ca625a	202	A	registered	node115-nr-coroutine-drop-202-2ca6190	component:node-runtime	lead	callers-first-party
 0x2ca69b0	0x2ca6aaf	255	A	registered	node115-nr-w12-2ca69b0	component:node-runtime	lead	registered-claim
 0x2ca8240	0x2ca8407	455	A	registered	node115-p04-drop-2ca8240	component:node-runtime	lead	callers-first-party
@@ -341,7 +343,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2cbbbe0	0x2cbfc3f	16479	B	own-location-majority	consensus:6 node-runtime:13	component:node-runtime	lead	inlined-location
 0x2cbfc40	0x2cbfd05	197	A	registered	node115-fp-node-error-release-2cbfc40	component:node-runtime	proved	own-location
 0x2cbfd10	0x2cc00be	942	A	registered	node115-nr-dec24-w30-2cbfd10	component:node-runtime	lead	inventory
-0x2cc02d0	0x2cc111b	3659	B	own-location-upward	node-runtime:1 transport:1	component:node-runtime	lead	inventory
+0x2cc02d0	0x2cc111b	3659	A	registered	node115-consensus-port-accept-2cc02d0	component:node-runtime	lead	inventory
 0x2cc1120	0x2cc971b	34299	B	own-location-majority	exchange:1 foundation:4 node-runtime:15 transport:3	component:node-runtime	lead	inlined-location
 0x2cc9cf0	0x2cc9d5d	109	A	registered	node115-xcopy-2cc9cf0	component:node-runtime	lead	registered-claim
 0x2cd7660	0x2cd7829	457	A	registered	node115-fp-gossip-evm-decode-pair-2cd7660	component:node-runtime	lead	registered-claim

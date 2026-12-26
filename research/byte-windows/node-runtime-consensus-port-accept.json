@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-consensus-port-accept-2cc02d0",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 46924496,
+      "end": 46928155,
+      "label": "Consensus listener accept poll with a string label and three caller rotations (0x2cc02d0)",
+      "source_kind": "Rust 1.95.0 ThinLTO, 98 observed relocation placements including R14 TLS relaxation",
+      "boundary_basis": "Complete #115 FDE, nine direct polls, seven dispatch tables, matching CIE, personality, CFA program and LSDA",
+      "target_body_sha256": "d1ec5f7dcbdd2d86aa75c88a47170efdab7c542907a58e45627e7c39ce027e95",
+      "evidence": "research/work-items/RE-012-i3927-consensus-port-accept/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-consensus-port-accept/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 3659,
+        "body_sha256": "d1ec5f7dcbdd2d86aa75c88a47170efdab7c542907a58e45627e7c39ce027e95"
+      }
+    }
+  ]
+}
