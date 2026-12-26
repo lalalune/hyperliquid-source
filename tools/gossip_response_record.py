@@ -1,6 +1,58 @@
 #!/usr/bin/env python3
 """Node115 response scalar record: static branch relation, never capture execution."""
 import argparse,hashlib,itertools,json,struct
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_loads(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return _exact_json_read_check(json.loads(
+        text, object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
@@ -163,6 +215,6 @@ def cases():
 def corpus(data):
  p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
 def validate(binary):
- data=Path(binary).read_bytes();need(analyze(data)==json.loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
+ data=Path(binary).read_bytes();need(analyze(data)==_exact_json_loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',type=Path,default=ROOT/'artifacts/node/115/hl-node');a=p.parse_args();print(json.dumps(validate(a.binary),indent=2))
