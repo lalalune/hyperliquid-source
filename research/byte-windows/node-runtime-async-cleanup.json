@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-async-cleanup-2ca4090",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 46809232,
+      "end": 46809725,
+      "label": "Async cancellation with connect, two shared-context states and timer release (0x2ca4090)",
+      "source_kind": "Rust 1.95.0 ThinLTO coroutine drop glue with opaque callees and 19 placed RELA fields",
+      "boundary_basis": "Complete x86-64 FDE and drop symbol, four PC32 switch entries, six caller edges, matched CFA program and 12 LSDA rows",
+      "target_body_sha256": "3d7c8f85760051f03dc0f28216f2a6c92921458b9edf0e71c85a0bb385dfe086",
+      "evidence": "research/work-items/RE-012-i3927-async-cleanup/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-async-cleanup/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 493,
+        "body_sha256": "3d7c8f85760051f03dc0f28216f2a6c92921458b9edf0e71c85a0bb385dfe086"
+      }
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "commands": [
+    [
+      "rustc",
+      "+1.95.0",
+      "--target=x86_64-unknown-linux-gnu",
+      "--edition=2021",
+      "-O",
+      "-Ccodegen-units=1",
+      "-Coverflow-checks=yes",
+      "--crate-type=rlib",
+      "scheduler.rs"
+    ],
+    [
+      "rustc",
+      "+1.95.0",
+      "--target=x86_64-unknown-linux-gnu",
+      "--edition=2021",
+      "-O",
+      "-Ccodegen-units=1",
+      "-Coverflow-checks=yes",
+      "--extern",
+      "scheduler=libscheduler.rlib",
+      "--crate-type=cdylib",
+      "--emit=obj",
+      "-Csave-temps",
+      "-Clto=thin",
+      "-Cllvm-args=-inline-threshold=225",
+      "-Cllvm-args=-inline-cold-callsite-threshold=100",
+      "delay.rs"
+    ]
+  ],
+  "sources": {
+    "delay.rs": "21dda8c04dba2ea1e8981885d21a11ec03c0394d60585e1dd59f794b095707be",
+    "scheduler.rs": "3dd07c6c6ae010d633b20b9ca3e95dc644f24b4e1a5b258f62fc26367a5bb2f1"
+  },
+  "bindings": {
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc69b281b47431f5eE": 105774536,
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbefd4905d1a26db6E": 105774520,
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": 105772224,
+    "_rjem_sdallocx": 105772192,
+    "_Unwind_Resume": 104794704,
+    ".rodata._ZN4core3ptr64drop_in_place$LT$delay..process..$u7b$$u7b$closure$u7d$$u7d$$GT$17h70bcbe2345841b41E": 6339008,
+    "_ZN54_$LT$delay..First$u20$as$u20$core..ops..drop..Drop$GT$4drop17h20deb87845223493E": 46837600,
+    "_ZN54_$LT$delay..Early$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb5341efec7338fc2E": 46737728,
+    "_ZN53_$LT$delay..Item$u20$as$u20$core..ops..drop..Drop$GT$4drop17h58d6b61869d66cc3E": 46815264,
+    "_ZN53_$LT$delay..Late$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfa122aca1748719aE": 46735088,
+    "_ZN55_$LT$delay..Common$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4d9950f0c08319aaE": 46781056,
+    "_ZN54_$LT$delay..Timer$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb7f87f20110e249aE": 46794640
+  },
+  "slots": {
+    "105772192": 104193584,
+    "105772224": 23596203,
+    "105774536": 97422752,
+    "105774520": 97421008
+  },
+  "records": [
+    {
+      "start": 46809232,
+      "end": 46809725,
+      "symbol": "_ZN4core3ptr64drop_in_place$LT$delay..process..$u7b$$u7b$closure$u7d$$u7d$$GT$17h70bcbe2345841b41E",
+      "raw": "415653500fb6877e01000083c0fd83f8030f87190100004889fb488d0d00000000486304814801c8ffe04881c3880100004889df4883c4085b415ee90000000080bb01040000030f85d00000000fb6830002000083f8050f849200000083f8030f85b7000000488dbb08020000e800000000e9a600000080bb18020000030f85ac00000080bb10020000030f859f000000488dbba801000080bba0010000000f8493000000488b07f048ff080f8595000000ff1500000000e98a00000080bbd8040000037557488dbbb0010000e800000000488bb3980100004885f6743f488bbba001000031d2ff1500000000eb2e488dbb40020000e800000000488bb3180200004885f6740f488bbb2002000031d2ff1500000000c6830102000000488dbbd8000000e800000000c6837c010000004883c4085b415ec3488b07f048ff087506ff15000000004881c3b00100004889df4883c4085b415ee9000000004989c64881c3b00100004889dfe8000000004c89f7e800000000ff15000000004989c6488bb3180200004885f6740f488bbb2002000031d2ff1500000000c6830102000000eb234989c6eb1e4989c6488bb3980100004885f6740f488bbba001000031d2ff1500000000488dbbd8000000e800000000eb09ff15000000004989c6c6837c010000004c89f7e800000000",
+      "raw_sha256": "ae147aa03117919407a9285c04ec026df0c5869794103f22a2d51f04e0cde01a",
+      "placed_sha256": "3d7c8f85760051f03dc0f28216f2a6c92921458b9edf0e71c85a0bb385dfe086",
+      "raw_equal": 421,
+      "fixed": 417,
+      "fields": [
+        {
+          "offset": 29,
+          "kind": 2,
+          "symbol": ".rodata._ZN4core3ptr64drop_in_place$LT$delay..process..$u7b$$u7b$closure$u7d$$u7d$$GT$17h70bcbe2345841b41E",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 60,
+          "kind": 4,
+          "symbol": "_ZN54_$LT$delay..First$u20$as$u20$core..ops..drop..Drop$GT$4drop17h20deb87845223493E",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 110,
+          "kind": 4,
+          "symbol": "_ZN54_$LT$delay..Early$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb5341efec7338fc2E",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 180,
+          "kind": 9,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc69b281b47431f5eE",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "symbol": "_ZN53_$LT$delay..Item$u20$as$u20$core..ops..drop..Drop$GT$4drop17h58d6b61869d66cc3E",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 233,
+          "kind": 9,
+          "symbol": "_rjem_sdallocx",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 247,
+          "kind": 4,
+          "symbol": "_ZN53_$LT$delay..Late$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfa122aca1748719aE",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 274,
+          "kind": 9,
+          "symbol": "_rjem_sdallocx",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 293,
+          "kind": 4,
+          "symbol": "_ZN55_$LT$delay..Common$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4d9950f0c08319aaE",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 323,
+          "kind": 9,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbefd4905d1a26db6E",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 345,
+          "kind": 4,
+          "symbol": "_ZN54_$LT$delay..Timer$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb7f87f20110e249aE",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 363,
+          "kind": 4,
+          "symbol": "_ZN54_$LT$delay..Timer$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb7f87f20110e249aE",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 371,
+          "kind": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 377,
+          "kind": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 407,
+          "kind": 9,
+          "symbol": "_rjem_sdallocx",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 451,
+          "kind": 9,
+          "symbol": "_rjem_sdallocx",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 463,
+          "kind": 4,
+          "symbol": "_ZN55_$LT$delay..Common$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4d9950f0c08319aaE",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 471,
+          "kind": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 489,
+          "kind": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "case_offsets": [
+        42,
+        189,
+        64,
+        119
+      ],
+      "frame": {
+        "start": null,
+        "range": 493,
+        "cfa": "0400000000420e10410e18410e2083038e02740e18410e10420e08450e2002f40e18410e10420e08410e205d0e18410e10420e08450e200000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b490142006d00006d05a40300b20106dd0200cd0105a90300f60105fd0200a40205db0300c10206dd0200c702200000e70208f70201ef025f0000ce0305d50301d3031a00007f0000000000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            109,
+            0,
+            0
+          ],
+          [
+            109,
+            5,
+            420,
+            0
+          ],
+          [
+            178,
+            6,
+            349,
+            0
+          ],
+          [
+            205,
+            5,
+            425,
+            0
+          ],
+          [
+            246,
+            5,
+            381,
+            0
+          ],
+          [
+            292,
+            5,
+            475,
+            0
+          ],
+          [
+            321,
+            6,
+            349,
+            0
+          ],
+          [
+            327,
+            32,
+            0,
+            0
+          ],
+          [
+            359,
+            8,
+            375,
+            1
+          ],
+          [
+            367,
+            95,
+            0,
+            0
+          ],
+          [
+            462,
+            5,
+            469,
+            1
+          ],
+          [
+            467,
+            26,
+            0,
+            0
+          ]
+        ],
+        "filters": {
+          "1": [
+            -1
+          ]
+        }
+      }
+    }
+  ],
+  "control_raw": "415653500fb6877e01000083c0fd83f8030f87190100004889fb488d0d00000000486304814801c8ffe04881c3880100004889df4883c4085b415ee90000000080bb01040000030f85d00000000fb6830002000083f8050f849200000083f8030f85b7000000488dbb08020000e800000000e9a600000080bb18020000020f85ac00000080bb10020000030f859f000000488dbba801000080bba0010000000f8493000000488b07f048ff080f8595000000ff1500000000e98a00000080bbd8040000037557488dbbb0010000e800000000488bb3980100004885f6743f488bbba001000031d2ff1500000000eb2e488dbb40020000e800000000488bb3180200004885f6740f488bbb2002000031d2ff1500000000c6830102000000488dbbd8000000e800000000c6837c010000004883c4085b415ec3488b07f048ff087506ff15000000004881c3b00100004889df4883c4085b415ee9000000004989c64881c3b00100004889dfe8000000004c89f7e800000000ff15000000004989c6488bb3180200004885f6740f488bbb2002000031d2ff1500000000c6830102000000eb234989c6eb1e4989c6488bb3980100004885f6740f488bbba001000031d2ff1500000000488dbbd8000000e800000000eb09ff15000000004989c6c6837c010000004c89f7e800000000",
+  "control_fixed_diff": [
+    125
+  ]
+}
