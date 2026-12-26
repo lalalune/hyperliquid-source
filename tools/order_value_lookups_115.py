@@ -163,7 +163,7 @@ class Machine(cpu.Machine):
                 fail(f"call through an unknown register at {here:#x}")
             self.call(target, here)
             return
-        if isinstance(key, tuple) and key[0] == 0x0f and insn.wide16 and key[1] in (0x6e, 0x74, 0xdb, 0xd7):
+        if isinstance(key, tuple) and key[0] == 0x0f and insn.wide16 and key[1] in (0x65, 0x6e, 0x74, 0xdb, 0xd7) and not insn.rep:
             self.seen.add(here)
             self.pc = here + insn.size
             self.sse(insn, key[1])
@@ -240,7 +240,7 @@ class Machine(cpu.Machine):
                 value = self.read(operand, 32)
                 self.xmm[reg] = None if value is None else struct.pack("<I", value) + bytes(12)
             return
-        # pcmpeqb/pand take an xmm/m128 source: a memory operand was
+        # pcmpgtw/pcmpeqb/pand take an xmm/m128 source: a memory operand was
         # silently replaced by the xmm register named by the r/m field.
         if modrm >> 6 == 3:
             right = self.xmm[rm]
@@ -248,10 +248,16 @@ class Machine(cpu.Machine):
             at = self.address(self.operand(insn))
             low, high = self.load(at, 8), self.load(at + 8, 8)
             right = None if low is None or high is None else struct.pack("<QQ", low, high)
+        if op == 0x65 and modrm >> 6 == 3 and reg == rm:       # pcmpgtw with itself: all zero
+            self.xmm[reg] = bytes(16)
+            return
         left = self.xmm[reg]
         if left is None or right is None:
             fail("vector operation on an unknown value")
-        if op == 0x74:
+        if op == 0x65:                                         # pcmpgtw: signed word lanes
+            self.xmm[reg] = b"".join(b"\xff\xff" if a > b else bytes(2) for a, b in
+                                      zip(struct.unpack("<8h", left), struct.unpack("<8h", right)))
+        elif op == 0x74:
             self.xmm[reg] = bytes(0xff if a == b else 0 for a, b in zip(left, right))
         else:
             self.xmm[reg] = bytes(a & b for a, b in zip(left, right))
