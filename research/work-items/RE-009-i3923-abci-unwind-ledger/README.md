@@ -7,11 +7,11 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,349 | 116,796 | 31,112 |
-| Padding difference | 43 | 3,556 | 1,685 |
+| Equal | 2,353 | 117,096 | 31,302 |
+| Padding difference | 39 | 3,256 | 1,495 |
 | Open | 0 | 0 | 0 |
 
-The remaining 43 rows are selected by `--remaining`. A matching
+The remaining 39 rows are selected by `--remaining`. A matching
 exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
@@ -173,6 +173,32 @@ Both periodic comparisons differ only in trailing frame padding.
     stops before linking. Its [frame](digest.json) and the two
     periodic frames each have four extra trailing DW_CFA_nop bytes.
 
+### Four alternative object layouts
+
+[alignment.py](alignment.py) rebuilds four functions whose earlier
+compiler frames each had four additional trailing DW_CFA_nop bytes.
+The [new records](alignment.json) retain the complete FDE bytes from
+the alternate objects. Neither the length nor the frame program is
+edited. The checker computes the CIE reference, initial PC and
+exception-table displacement and compares every placed byte.
+The earlier compiler frames serve as controls. Only the four trailing
+bytes may differ between builds.
+
+| Start | Build change in temporary directory | FDE bytes |
+| --- | --- | ---: |
+| 0x452aab0 | Retain a checkpoint height accessor in the adapter | 80 |
+| 0x457cf60 | Retain a saturating height successor in the driver | 84 |
+| 0x38d8100 | Compile the periodic harness with 64 codegen units | 68 |
+| 0x38d8240 | Same periodic build | 68 |
+
+All four unlinked function bodies reproduce the original compiler bytes.
+The checkpoint Display relocation now names the function in another
+adapter object. Before comparing roles, the replay requires exactly
+one definition of that full symbol at offset zero in the corresponding
+text section. The original placements, registry and earlier controls
+remain unchanged. These comparisons do not register additional data
+windows or change any acceptance gate.
+
 ### Checkpoint placement at 0x452aab0
 
 [checkpoint.py](checkpoint.py) reproduces the 1,033-byte function
@@ -180,7 +206,8 @@ at `[0x452aab0, 0x452aeb9)`. The [compiler object body](checkpoint.bin)
 matches 854 target bytes before placement. The [placed body](placed.bin)
 matches all 1,033 bytes and decodes to 231 instructions. The frame's
 range and exception table match. Its call frame instructions have four
-additional trailing DW_CFA_nop bytes, so the unwind verdict is padding.
+additional trailing DW_CFA_nop bytes in the first build. The alternate
+layout below reproduces the complete record exactly.
 
 The probe models the output register with a mutable MaybeUninit buffer
 and passes the four-word capture by mutable reference. The operation
@@ -441,13 +468,14 @@ python3 -B "$p/lines.py"
 python3 -B "$p/digest.py"
 python3 -B "$p/blocking.py"
 python3 -B "$p/checkpoint.py"
+python3 -B "$p/alignment.py"
 python3 -B "$p/ledger.py"
 python3 -B "$p/ledger.py" --remaining
 python3 -B tools/run_tests.py tests --only tests/test_abci_unwind_ledger_115.py
 ```
 
 The first fifteen commands compare rebuilt objects with frames.json,
-writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth verifies the exact placement. The eighteenth compares the live registry and evidence with the committed table.
+writers.json, waves.json, boundaries.json, readers.json, pending.json, orders.json, threads.json, replies.json, spot.json, sequences.json, workers.json, state.json, lines.json and digest.json. The sixteenth checks the partial checkpoint object. The seventeenth verifies the exact placement. The eighteenth verifies the alternative layouts. The nineteenth compares the live registry and evidence with the committed table.
 The tests keep the snapshot membership fixed across later owner moves.
 For an intentional refresh, use `rebuild.py --write` and the `--stdout` options of writers.py, waves.py, boundaries.py, readers.py, pending.py, orders.py, threads.py, replies.py, spot.py, sequences.py, workers.py, state.py, lines.py and digest.py to refresh the corresponding records, then
 `ledger.py --write`, update summary.json from stdout, review any new

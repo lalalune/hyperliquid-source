@@ -81,11 +81,17 @@ def explicit_buffers(out):
     (out / "driver.rs").write_text(driver)
 
 
-def build(out, *, explicit=False):
+def build(out, *, explicit=False, neighbor=False):
     src = STEP.relative_to(ROOT)
     if explicit:
         explicit_buffers(out)
         src = out
+        if neighbor:
+            with (out / "checkpoint.rs").open("a") as lib:
+                lib.write("\n#[inline(never)]\npub fn checkpoint_height(input: Inputs<'_>) -> u64 {\n    *input.height\n}\n")
+            driver = out / "driver.rs"
+            driver.write_text(replace_once(driver.read_text(), "fn main() {",
+                                           "fn main() {\n    std::hint::black_box(adapter::checkpoint_height as fn(_) -> _);"))
     prepare(out)
     env = dict(os.environ, CARGO_PROFILE_RELEASE_CODEGEN_UNITS="64", CARGO_INCREMENTAL="0",
                RAYON_NUM_THREADS="1", LINKED_SOURCE=str(out / "linked.rs"))

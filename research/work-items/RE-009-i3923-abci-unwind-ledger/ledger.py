@@ -937,6 +937,47 @@ def checkpoint_frame(target, record, raw, placed):
     return va, writer_result(record["compiled"], target.frame(va)), "checkpoint.json"
 
 
+ALIGNED = {CHECKPOINT: "checkpoint.json", 0x457CF60: "digest.json",
+           0x38D8100: "state.json", 0x38D8240: "state.json"}
+
+
+def place_aligned(row, native):
+    """Place a complete compiler FDE. Neither its length nor its program is edited."""
+    data = bytearray.fromhex(row["fde"])
+    start, cie = row["offset"], row["cie_offset"]
+    require(0 <= cie < start and start + len(data) <= row["section_size"]
+            and start % 4 == cie % 4 == 0 and row["section_size"] % 8 == 0, "object frame bounds")
+    require(len(data) >= 21 and struct.unpack_from("<IIII", data) ==
+            (len(data) - 4, start + 4 - cie, 0, row["compiled"]["range"]), "object frame header")
+    require(data[16:21] == bytes([4, 0, 0, 0, 0]) and data[16:].hex() == row["compiled"]["cfa"],
+            "object frame program")
+    fde = native["fde"]
+    struct.pack_into("<I", data, 4, fde + 4 - native["cie_va"])
+    struct.pack_into("<i", data, 8, row["start"] - (fde + 8))
+    struct.pack_into("<i", data, 17, native["lsda_va"] - (fde + 17))
+    return bytes(data)
+
+
+def aligned_frames(target, doc):
+    require(doc["target_sha256"] == uc.SHA256, "alignment target")
+    seen = set()
+    for i, row in enumerate(doc["records"]):
+        va = row["start"]
+        require(va in ALIGNED and va not in seen, "alignment address")
+        seen.add(va)
+        earlier = bp.loads_evidence((HERE / ALIGNED[va]).read_bytes())
+        prior, = [r for r in earlier.get("records", [earlier]) if r["start"] == va]
+        native = target.frame(va)
+        frame = row["compiled"]
+        # Both layouts are retained. A change to any other field invalidates this comparison.
+        require(prior["compiled"] == dict(frame, cfa=frame["cfa"] + "00000000"), "layout control")
+        require(writer_result(frame, native) == "equal", "alignment comparison")
+        placed = place_aligned(row, native)
+        require(placed == target._record_bytes(native["fde"]), "placed frame bytes")
+        yield va, "equal", f"alignment.json#{i}"
+    require(seen == ALIGNED.keys(), "alignment coverage")
+
+
 def reconcile(target, windows, sources):
     check_blocking(target, bp.loads_evidence((HERE / "blocking.json").read_bytes()))
     imported = registry.import_ledgers(target)
@@ -949,6 +990,7 @@ def reconcile(target, windows, sources):
     for va, verdict, pointer in (*rebuilt(target), *writer_frames(target), *wave_frames(target),
                                  *boundary_frames(target), *reader_frames(target),
                                  *pending_frames(target), *other_frames(target),
+                                 *aligned_frames(target, bp.loads_evidence((HERE / "alignment.json").read_bytes())),
                                  checkpoint_frame(target, bp.loads_evidence((HERE / "checkpoint.json").read_bytes()),
                                                   (HERE / "checkpoint.bin").read_bytes(), (HERE / "placed.bin").read_bytes()),
                                  *line_frames(target, bp.loads_evidence((HERE / "lines.json").read_bytes())),

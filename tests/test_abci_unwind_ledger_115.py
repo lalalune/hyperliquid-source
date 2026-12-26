@@ -522,7 +522,7 @@ class AbciUnwindLedger(unittest.TestCase):
         record = json.loads((PACKET / "blocking.json").read_bytes())
         ledger.check_blocking(self.target, record)
         row, = [r for r in ledger.rows(PACKET / "ledger.tsv") if r["start"] == "0x452aab0"]
-        self.assertEqual((row["result"], row["evidence"]), ("padding", "checkpoint.json"))
+        self.assertEqual((row["result"], row["evidence"]), ("equal", "alignment.json#0"))
         self.assertEqual(record["frame"]["range"], 1053)
         self.assertEqual(self.target.frame(0x452AAB0)["range"], 1033)
 
@@ -588,3 +588,33 @@ class AbciUnwindLedger(unittest.TestCase):
         self.assertEqual(candidate["source"]["body_sha256"], candidate["target_body_sha256"])
         self.assertEqual(candidate["source"]["length"], 1033)
         self.assertEqual(candidate["source"]["path"], str((PACKET / "placed.bin").relative_to(ROOT)))
+
+    def test_aligned_records(self):
+        doc = json.loads((PACKET / "alignment.json").read_bytes())
+        results = {va: verdict for va, verdict, _ in ledger.aligned_frames(self.target, doc)}
+        self.assertEqual(results, dict.fromkeys((0x452AAB0, 0x457CF60, 0x38D8240, 0x38D8100), "equal"))
+        for row in doc["records"]:
+            va = row["start"]
+            native = self.target.frame(va)
+            placed = ledger.place_aligned(row, native)
+            self.assertEqual(placed, self.target._record_bytes(native["fde"]))
+            self.assertEqual(len(placed), len(bytes.fromhex(row["fde"])))
+            self.assertEqual(placed[21:], bytes.fromhex(row["fde"])[21:])
+
+    def test_layout_controls(self):
+        doc = json.loads((PACKET / "alignment.json").read_bytes())
+        records = doc["records"]
+        for edited, message in [(records[:-1], "coverage"), (records + records[:1], "address")]:
+            with self.assertRaisesRegex(ValueError, message):
+                list(ledger.aligned_frames(self.target, dict(doc, records=edited)))
+        for row in records:
+            for index, reason in [(0, "header"), (4, "header"), (8, "header"), (12, "header"),
+                                  (17, "program"), (-1, "program")]:
+                data = bytearray.fromhex(row["fde"])
+                data[index] ^= 1
+                edited = dict(row, fde=data.hex())
+                with self.subTest(va=hex(row["start"]), offset=index), self.assertRaisesRegex(ValueError, reason):
+                    list(ledger.aligned_frames(self.target, dict(doc, records=[edited])))
+            compiled = dict(row["compiled"], cfa=row["compiled"]["cfa"] + "00000000")
+            with self.assertRaisesRegex(ValueError, "layout control"):
+                list(ledger.aligned_frames(self.target, dict(doc, records=[dict(row, compiled=compiled)])))

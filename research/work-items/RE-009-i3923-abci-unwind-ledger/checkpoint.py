@@ -13,7 +13,18 @@ from ledger import (CHECKPOINT, HERE, ROOT, STEP2, checkpoint_bindings, checkpoi
                     place_checkpoint, require, uc)
 
 
-def extract(directory):
+def check_definition(directory, symbol):
+    """When Display moves to a sibling object, bind its full symbol before normalization."""
+    definitions = []
+    for other in directory.glob("driver.adapter.*.rcgu.o"):
+        elf = ELFFile(io.BytesIO(other.read_bytes()))
+        for sym in elf.get_section_by_name(".symtab").get_symbol_by_name(symbol) or []:
+            if sym["st_shndx"] != "SHN_UNDEF":
+                definitions.append((elf.get_section(sym["st_shndx"]).name, sym["st_value"], sym["st_info"]["type"]))
+    require(definitions == [(".text." + symbol, 0, "STT_FUNC")], "checkpoint Display definition")
+
+
+def extract(directory, *, neighbor=False):
     hits = []
     for path in directory.glob("driver.adapter.*.rcgu.o"):
         raw = path.read_bytes()
@@ -29,6 +40,9 @@ def extract(directory):
             for at, (kind, index, addend) in sorted(obj.relocations(section).items()):
                 sym = symbols.get_symbol(index)
                 name = sym.name or elf.get_section(sym["st_shndx"]).name
+                if neighbor and at == 0x396 and sym["st_shndx"] == "SHN_UNDEF":
+                    check_definition(directory, name)
+                    name = ".text." + name
                 label = re.sub(r"17h[0-9a-f]{16}E$", "", name.split(".llvm.")[0])
                 label = re.sub(r"anon\.[0-9a-f]{32}\.", "anon.", label)
                 fields.append(dict(offset=at, kind=kind, addend=addend, width=4, symbol=label))

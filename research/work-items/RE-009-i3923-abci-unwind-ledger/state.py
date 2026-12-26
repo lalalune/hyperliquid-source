@@ -52,7 +52,7 @@ def boundary(folder, out, deps, lib):
                    cwd=ROOT, check=True)
 
 
-def build(folder, out):
+def build(folder, out, *, wide=False):
     h = out / "harness"
     shutil.copytree(folder / "harness", h, ignore=shutil.ignore_patterns("Cargo.lock"))
     glob = out / "constants"
@@ -76,8 +76,9 @@ def build(folder, out):
             path = ROOT / "src/node-runtime/vendor" / name
             f.write(f'{name.rsplit("-",1)[0]} = {{ path="{path}" }}\n')
     dest = out / "target"
+    env = dict(os.environ, CARGO_PROFILE_RELEASE_CODEGEN_UNITS="64") if wide else None
     subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--target-dir", dest, "-p", "app",
-                    "--", "-Csave-temps", "-Clinker=true"], cwd=h, check=True)
+                    "--", "-Csave-temps", "-Clinker=true"], cwd=h, env=env, check=True)
     return dest / "release/deps"
 
 

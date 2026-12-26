@@ -11,7 +11,7 @@ from ledger import HERE, ITEMS, LINKED_DIGEST, ROOT, digest_source, require, uc
 from orders import recover_object
 
 
-def build(folder, out):
+def build(folder, out, *, neighbor=False):
     h = out / "harness"
     shutil.copytree(folder / "harness", h, ignore=shutil.ignore_patterns("Cargo.lock"))
     vendor = ITEMS / "RE-009-i3923-abci-dec24-lthash-tables/vendor"
@@ -33,6 +33,12 @@ def build(folder, out):
                      ROOT / "src/net-utils/vendor/cfg-if-1.0.5", ROOT / "src/node115-base/vendor/chrono-0.4.38",
                      ROOT / "src/node-runtime/vendor/num-traits-0.2.19", ROOT / "src/node-runtime/vendor/autocfg-1.5.1", lib):
             manifest.write(f'{path.name.rsplit("-", 1)[0]} = {{ path = "{path}" }}\n')
+    if neighbor:
+        src = h / "src/main.rs"
+        code = src.read_text()
+        require(code.count("fn main() {") == 1, "digest main")
+        src.write_text(code.replace("fn main() {", "fn main() {\n    std::hint::black_box(next_height as fn(u64) -> u64);")
+                       + "\n#[inline(never)]\nfn next_height(n: u64) -> u64 { n.saturating_add(1) }\n")
     subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--target-dir", out / "target",
                     "-p", "linked_digest", "--", "-Csave-temps", "-Csymbol-mangling-version=v0",
                     "-Clinker=true", "-Ccodegen-units=16"], cwd=h, env=dict(os.environ, CARGO_INCREMENTAL="0"), check=True)
