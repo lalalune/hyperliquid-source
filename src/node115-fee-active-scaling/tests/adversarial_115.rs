@@ -2,7 +2,8 @@
 #![forbid(unsafe_code)]
 
 use node115_fee_active_scaling::{
-    Cleanup, FillAmount, Release, distribution_cleanup, fill_amount, fill_base,
+    Cleanup, FillAmount, Release, UserVolume, VolumeBucketRow, VolumeTable, distribution_cleanup,
+    fill_amount, fill_base,
 };
 
 #[test]
@@ -70,4 +71,41 @@ fn fill_amount_modes_and_signed_conversion_rejection() {
     assert_eq!(fill_amount(10_000_000, 2, f64::INFINITY), Some(FillAmount { scaled: 0, credit: 0 }));
     assert_eq!(fill_amount(10_000_000, 2, -0.5), Some(FillAmount { scaled: 0, credit: 0 }));
     assert_eq!(fill_amount(10_000_000, 2, 0.25), Some(FillAmount { scaled: 2_500_000, credit: 2 }));
+}
+
+#[test]
+fn volume_table_reserve_one_reclaims_tombstones_at_equality() {
+    // 16 buckets have capacity 14. Seven live rows plus seven tombstones
+    // leave growth at zero, so inserting another user reaches reserve_one
+    // exactly at items == capacity / 2. The native arm is in-place there;
+    // a fixed snapshot must reclaim tombstones instead of stopping Rehash.
+    let mut controls = [255u8; 32];
+    let mut buckets = [0usize; 16];
+    let mut rows = Vec::with_capacity(8);
+    for slot in 0..7 {
+        controls[slot] = slot as u8;
+        controls[slot + 16] = slot as u8;
+        buckets[slot] = slot;
+        rows.push(VolumeBucketRow {
+            hash: ((slot as u64) << 57) | slot as u64,
+            user: [slot as u8; 20],
+            volume: UserVolume::default(),
+        });
+    }
+    for slot in 8..15 {
+        controls[slot] = 128;
+        controls[slot + 16] = 128;
+    }
+
+    let mut table = VolumeTable {
+        controls: &mut controls,
+        buckets: &mut buckets,
+        growth: 0,
+        items: 7,
+        rows: &mut rows,
+    };
+    assert_eq!(table.resolve([100; 20], 100u64 << 57), Ok(7));
+    assert_eq!((table.items, table.growth, table.rows.len()), (8, 6, 8));
+    assert_eq!(table.resolve([100; 20], 100u64 << 57), Ok(7));
+    assert_eq!((table.items, table.growth), (8, 6));
 }

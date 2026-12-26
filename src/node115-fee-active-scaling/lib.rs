@@ -1326,7 +1326,7 @@ impl VolumeTable<'_> {
         let n = self.buckets.len();
         let mask = n - 1;
         let capacity = if n <= 8 { mask } else { n - n / 8 };
-        if self.items >= capacity / 2 {
+        if self.items > capacity / 2 {
             return Err(TableStop::Rehash);
         }
         for i in 0..n {
