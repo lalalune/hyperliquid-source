@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i11390-vec-entry-drop-5b4ae00",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 95727104,
+      "end": 95727575,
+      "label": "Vec element drop for 224-byte entries with nested payload and optional set (0x5b4ae00)",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-vec-entry-drop-5b4ae00/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 471,
+        "body_sha256": "874db9982c5c83adf0d024cbfc9b638713da1e5cebb5ae8f5b915a903e925bfc"
+      },
+      "target_body_sha256": "874db9982c5c83adf0d024cbfc9b638713da1e5cebb5ae8f5b915a903e925bfc",
+      "source_kind": "Rust 1.95.0 ThinLTO object placed using observed destructor, iterator, GOT and unwind addresses",
+      "boundary_basis": "Complete Rust function and node FDE, equal CIE, CFA and five LSDA entries.",
+      "evidence": "research/work-items/RE-002-i11390-vec-entry-drop-5b4ae00/records.json",
+      "relocations": null
+    }
+  ]
+}
