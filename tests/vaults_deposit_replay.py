@@ -15,13 +15,14 @@ EVIDENCE = "research/work-items/RE-001-node115-vaults-add-deposit/records.json"
 def check_deposit_replay(case, output, log):
     # The three narrowing runs predate registration. All other observations
     # still come from the same pinned image and must match their saved logs.
-    case.assertIn(OVERLAP + "[]", log.splitlines())
+    log_lines = log.splitlines()
+    case.assertIn(OVERLAP + "[]", log_lines)
     live = []
     for line in output.splitlines():
         if line.startswith(OVERLAP):
             live.append(line)
         else:
-            case.assertIn(line, log)
+            case.assertIn(line, log_lines)
 
     registry = load_registry(ROOT)
     hits = [w for w in registry["windows"] if w["target"] == "node115"
