@@ -10,6 +10,22 @@ readelf output is parsed and the binary is never executed. Standard library only
     python3 tools/bole_rate115.py --out <dir>
 """
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import argparse
 import bisect
 import collections
@@ -1357,14 +1373,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
+            bound = strict_float(1 << (8 * row.width - 1))
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
-            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+            self.set_low(row.a[1], to_bits(strict_float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("andps", "andnps", "orps", "unpckhps"):
             # Packed-single logical ops and unpckhps, the no-prefix
             # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
@@ -1783,7 +1799,7 @@ def result_bytes(base, outcome, word, m=frozenset()):
     else:
         data[0] = 0
         scale = 10 ** 9 if "util_e10" in m else E10
-        value = outcome[1] // scale if word else to_bits(float(outcome[1]) / (1e13 if "f64_scale" in m else 1e14))
+        value = outcome[1] // scale if word else to_bits(strict_float(outcome[1]) / (1e13 if "f64_scale" in m else 1e14))
         data[8:16] = struct.pack("<Q", value & TOP)
     return bytes(data)
 
@@ -1797,7 +1813,7 @@ def spec_run(case, before, m=frozenset()):
     div = Div(case.faults)
     if case.kind == RATE:
         word = curve(case.rec, ratio_or_zero(case.rec, div, m), div, m)
-        return ("xmm", to_bits(float(word) / (1e13 if "f64_scale" in m else 1e14)), div.log, ())
+        return ("xmm", to_bits(strict_float(word) / (1e13 if "f64_scale" in m else 1e14)), div.log, ())
     if case.kind == RATE_INT:
         word = curve(case.rec, ratio_or_zero(case.rec, div, m), div, m)
         return ("rax", word // (10 ** 9 if "e10_rate" in m else E10), div.log, ())
