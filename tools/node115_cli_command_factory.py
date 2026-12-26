@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """RE-012: static Node115 declaration/validator producer record; never run the ELF."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -33,7 +79,7 @@ def read_va(blob, secs, address, size):
 def instruction(blob, secs, spec, address, exact=True):
     row = spec['witnesses'][address]
     original = bytes.fromhex(row['bytes'])
-    actual = read_va(blob, secs, int(address, 16), len(original))
+    actual = read_va(blob, secs, strict_int(address, 16), len(original))
     prefix = 2 if original[:2] == b'\xff\x15' else 3
     require(actual == original if exact else actual[:prefix] == original[:prefix],
             'instruction shape at ' + address)
@@ -45,17 +91,17 @@ def derive_declarations(blob, secs, spec):
     for d in spec['arguments']:
         raw = instruction(blob, secs, spec, d['pointerDefinition'], False)
         require(len(raw) == 7, 'LEA extent')
-        pointer = int(d['pointerDefinition'], 16) + 7 + struct.unpack('<i', raw[-4:])[0]
+        pointer = strict_int(d['pointerDefinition'], 16) + 7 + struct.unpack('<i', raw[-4:])[0]
         length = int.from_bytes(instruction(blob, secs, spec, d['lengthStore'], False)[-4:], 'little')
         require(0 < length <= 32, 'name length')
         name = read_va(blob, secs, pointer, length)
         require(name == d['name'].encode('ascii'), 'declaration name')
         instruction(blob, secs, spec, d['pointerStore'])
         flags = int.from_bytes(instruction(blob, secs, spec, d['settings']['site'], False)[-4:], 'little')
-        require(flags == int(d['settings']['raw'], 0), 'declaration flags')
+        require(flags == strict_int(d['settings']['raw'], 0), 'declaration flags')
         raw = instruction(blob, secs, spec, d['registration'], False)
         require(len(raw) == 6 and raw[:2] == b'\xff\x15', 'registration opcode')
-        slot = int(d['registration'], 16) + 6 + struct.unpack('<i', raw[2:])[0]
+        slot = strict_int(d['registration'], 16) + 6 + struct.unpack('<i', raw[2:])[0]
         require(slot == 0x64e1cf0, 'registration slot')
         result.append({'command': d['command']['name'], 'argument': name.decode('ascii'),
                        'registration': d['registration'], 'namePointer': hex(pointer),
@@ -76,7 +122,7 @@ def derive_commands(blob, secs, spec):
             width = len(bytes.fromhex(w['bytes']))
             if w['sourceRIPTarget'] is not None:
                 require(len(raw) == 7, 'literal load extent')
-                target = int(w['source'], 16) + 7 + struct.unpack('<i', raw[-4:])[0]
+                target = strict_int(w['source'], 16) + 7 + struct.unpack('<i', raw[-4:])[0]
                 value = read_va(blob, secs, target, width)
             else:
                 value = raw[-width:]
@@ -92,7 +138,7 @@ def derive_commands(blob, secs, spec):
     return result
 
 def derive_validators(blob, secs, spec):
-    expected_slots = {int(w['slot'], 16) for d in spec['validators']
+    expected_slots = {strict_int(w['slot'], 16) for d in spec['validators']
                       for v in d['validatorCandidates'] for w in v['writers']}
     writers = {slot: [] for slot in expected_slots}
     for sec in secs:
@@ -108,11 +154,11 @@ def derive_validators(blob, secs, spec):
         bindings = []
         for v in d['validatorCandidates']:
             instruction(blob, secs, spec, v['load'])
-            va = int(v['vtable'], 16)
+            va = strict_int(v['vtable'], 16)
             require(struct.unpack('<3Q', read_va(blob, secs, va, 24)) == (0, 0, 1), 'vtable header')
             methods = []
             for w in v['writers']:
-                require(writers[int(w['slot'], 16)] == [(8, int(w['addend'], 16))], 'vtable RELA writer')
+                require(writers[strict_int(w['slot'], 16)] == [(8, strict_int(w['addend'], 16))], 'vtable RELA writer')
                 methods.append({'slot': w['slot'], 'target': w['addend']})
             require(len(methods) == 3, 'method count')
             bindings.append({'vtable': v['vtable'], 'methods': methods})
@@ -124,7 +170,7 @@ def lsda_table(blob, secs, function):
     """Decode retained LSDA header and call-site table, not action/type semantics."""
     if function['lsda'] is None:
         return None
-    va = int(function['lsda'], 16)
+    va = strict_int(function['lsda'], 16)
     sec = next(s for s in secs if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
     start = sec['offset'] + va - sec['address']
     end = sec['offset'] + sec['size']
@@ -157,8 +203,8 @@ def lsda_table(blob, secs, function):
     table_end = pos + size
     require(table_end <= end, 'LSDA table extent')
     sites = []
-    base = int(function['start'], 16)
-    limit = int(function['end'], 16)
+    base = strict_int(function['start'], 16)
+    limit = strict_int(function['end'], 16)
     while pos < table_end:
         a, length, landing, action = uleb(), uleb(), uleb(), uleb()
         require(pos <= table_end and base + a + length <= limit, 'LSDA call-site range')
@@ -176,11 +222,11 @@ def derive_functions(blob, secs, spec):
     _, fdes = eh_frame_records(blob, secs)
     result = []
     for expected in spec['functions']:
-        matching = [f for f in fdes if f['start'] == int(expected['start'], 16)]
+        matching = [f for f in fdes if f['start'] == strict_int(expected['start'], 16)]
         require(len(matching) == 1, 'FDE start multiplicity')
         actual = matching[0]
         for key in ('fde', 'cie', 'start', 'end', 'lsda'):
-            require(actual[key] == (None if expected[key] is None else int(expected[key], 16)), 'FDE ' + key)
+            require(actual[key] == (None if expected[key] is None else strict_int(expected[key], 16)), 'FDE ' + key)
         raw = read_va(blob, secs, actual['start'], actual['end'] - actual['start'])
         require(hashlib.sha256(raw).hexdigest() == expected['bodySHA256'], 'body identity')
         result.append(dict(expected, exceptionTable=lsda_table(blob, secs, expected)))
