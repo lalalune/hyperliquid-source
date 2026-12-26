@@ -903,8 +903,15 @@ class Machine:
                     value ^= 1 << bit
                 self.put(row.a, width, value)
         elif op == "bt":
-            index = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
-            self.cf = bool(self.get(row.a, width) >> (index & (8 * width - 1)) & 1)
+            if row.b[0] == "r" and row.a[0] == "m":
+                # BT m, reg: the register is a signed bit offset into
+                # memory, read at the operand width and not reduced modulo it.
+                index = self.get(row.b, width)
+                index -= (index >> (8 * width - 1)) << (8 * width)
+                self.cf = bool(self.memory.read(self.address(row.a) + (index >> 3), 1) >> (index & 7) & 1)
+            else:
+                index = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+                self.cf = bool(self.get(row.a, width) >> (index & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
