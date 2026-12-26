@@ -421,6 +421,14 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0xCE:
+            # GF2P8AFFINEQB xmm, xmm/m128, imm8 (66 0F 3A CE): affine
+            # transform of each dest byte by the 8x8 bit matrix in
+            # the matching source qword, XOR imm8; no flags change.
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("gf2p8affineqb", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1121,6 +1129,18 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
+        elif op == "gf2p8affineqb":
+            data, matrix = self.xmm[row.a[1]], self.vector(row.b)
+            result = 0
+            for lane in range(16):
+                byte = data >> 8 * lane & 0xFF
+                base = 64 * (lane // 8)
+                out = row.target
+                for bit in range(8):
+                    row_byte = matrix >> base + 8 * (7 - bit) & 0xFF
+                    out ^= (bin(row_byte & byte).count("1") & 1) << bit
+                result |= out << 8 * lane
+            self.xmm[row.a[1]] = result
         elif op == "cbw":
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
