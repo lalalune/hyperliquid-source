@@ -3311,7 +3311,7 @@ def _decode(data, secs, start, end):
         if match:
             rows[int(match.group(1), 16)] = (
                 re.sub(r'\s', '', match.group(2)),
-                match.group(3).strip().split('#')[0].rstrip())
+                match.group(3).strip(" \t\r\n").split('#')[0].rstrip(" \t\r\n"))
     return rows
 
 
@@ -3447,12 +3447,12 @@ def _split_ops(text):
         elif ch == ')':
             depth -= 1
         if ch == ',' and depth == 0:
-            ops.append(cur.strip())
+            ops.append(cur.strip(" \t\r\n"))
             cur = ''
         else:
             cur += ch
-    if cur.strip():
-        ops.append(cur.strip())
+    if cur.strip(" \t\r\n"):
+        ops.append(cur.strip(" \t\r\n"))
     return parts[0], ops
 
 
