@@ -357,6 +357,26 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] & 7 == 5 and window[pos + 2] == 0x08 and window[pos + 3] in (0x2C, 0x2D):
+        # 128-bit EVEX forms (map 0F38, pp=66, L'L=00, z=0,
+        # b=0, aaa=000, V'=1): 2C packed vscalefpd (W=1) /
+        # vscalefps (W=0), 2D scalar vscalefsd (W=1) /
+        # vscalefss (W=0).  SRC1 (the value scaled) is in
+        # EVEX.vvvv, carried in cc; SRC2 (the scale) is r/m.
+        # Wider, masked, zeroing, broadcast and xmm16-31
+        # forms are not modelled and fall through.
+        wide_evex = bool(window[pos + 1] & 0x80)
+        src1 = (~window[pos + 1] >> 3) & 15
+        if window[pos + 3] == 0x2C:
+            op = "vscalefpd" if wide_evex else "vscalefps"
+        else:
+            op = "vscalefsd" if wide_evex else "vscalefss"
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 4
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), rm, 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1473,6 +1493,64 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vscalefpd", "vscalefps", "vscalefsd", "vscalefss"):
+            # vscalefpd/vscalefps (EVEX.128.66.0F38 2C /r,
+            # W=1/0) and vscalefsd/vscalefss (2D /r, W=1/0):
+            # each destination lane is SRC1 (EVEX.vvvv,
+            # row.cc) times 2 raised to trunc(SRC2 lane),
+            # SRC2 being the r/m operand.  Scalar forms
+            # compute only the low lane and copy the upper
+            # bits from SRC1.  NaN inputs are quieted and
+            # propagated (SRC1 first); 0 scaled by 2^+inf
+            # and inf scaled by 2^-inf give the indefinite
+            # QNaN; overflow gives inf, underflow a signed
+            # zero, matching hardware.
+            lane_bytes = 8 if op in ("vscalefpd", "vscalefsd") else 4
+            fmt = "<d" if lane_bytes == 8 else "<f"
+            scalar = op in ("vscalefsd", "vscalefss")
+            read_bytes = lane_bytes if scalar else 16
+            src1 = self.xmm[row.cc]
+            src2 = (self.xmm[row.b[1]] if row.b[0] == "x"
+                    else self.memory.read(self.address(row.b),
+                                          read_bytes))
+            lanes = 1 if scalar else 16 // lane_bytes
+            value = src1 & ~((1 << (8 * lane_bytes)) - 1) if scalar else 0
+            for lane in range(lanes):
+                shift = 8 * lane_bytes * lane
+                mask = (1 << (8 * lane_bytes)) - 1
+                a_bits = src1 >> shift & mask
+                b_bits = src2 >> shift & mask
+                a = struct.unpack(fmt, a_bits.to_bytes(lane_bytes, "little"))[0]
+                b = struct.unpack(fmt, b_bits.to_bytes(lane_bytes, "little"))[0]
+                quiet = 1 << (51 if lane_bytes == 8 else 22)
+                sign = a_bits & (1 << (8 * lane_bytes - 1))
+                if math.isnan(a):
+                    bits = a_bits | quiet
+                elif math.isnan(b):
+                    bits = b_bits | quiet
+                elif math.isinf(b) and b > 0:
+                    bits = (sign | (0x7FF << 52) if lane_bytes == 8
+                            else sign | (0xFF << 23))
+                    if a == 0:
+                        bits = (0xFFF8 << 48 if lane_bytes == 8
+                                else 0xFFC00000)
+                elif math.isinf(b):
+                    bits = sign
+                    if math.isinf(a):
+                        bits = (0xFFF8 << 48 if lane_bytes == 8
+                                else 0xFFC00000)
+                elif a == 0 or math.isinf(a):
+                    bits = a_bits
+                else:
+                    try:
+                        scaled = math.ldexp(a, max(-10000, min(10000, int(b))))
+                        bits = int.from_bytes(
+                            struct.pack(fmt, scaled), "little")
+                    except OverflowError:
+                        bits = (sign | (0x7FF << 52) if lane_bytes == 8
+                                else sign | (0xFF << 23))
+                value |= bits << shift
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
