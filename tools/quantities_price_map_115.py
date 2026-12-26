@@ -288,6 +288,23 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        # RORX r32/r64, r/m32/m64, imm8 (VEX.NDD.LZ.F2.0F3A.W0/W1 F0):
+        # BMI2 rotate right by imm8 without touching flags. Only the
+        # exact VEX form is modelled; other VEX encodings stay
+        # undecodable.
+        vex2, vex3, opcode = window[pos], window[pos + 1], window[pos + 2]
+        if (vex2 & 0x1F == 0x03 and vex3 & 0x03 == 0x03
+                and not vex3 & 0x04 and vex3 >> 3 & 0x0F == 0x0F
+                and opcode == 0xF0):
+            pos += 3
+            rex = ((~vex2 >> 7 & 1) << 2 | (~vex2 >> 6 & 1) << 1
+                   | (~vex2 >> 5 & 1))
+            reg, rm = modrm()
+            value = immediate(1) & 0xFF
+            return finish("rorx", ("r", reg), rm,
+                          8 if vex3 & 0x80 else 4, target=value)
+        raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if 0x58 <= byte <= 0x5F:
@@ -1047,6 +1064,13 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
+        elif op == "rorx":
+            bits = 8 * width
+            count = row.target & (bits - 1)
+            value = self.get(row.b, width)
+            result = ((value >> count | value << (bits - count))
+                      & MASK[width] if count else value)
+            self.put(row.a, width, result)
         elif op in ("rol", "ror", "rcl", "rcr"):
             bits = 8 * width
             count = self.get(row.b, 1) & (63 if width == 8 else 31)
