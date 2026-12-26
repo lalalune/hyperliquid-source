@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Bind a bounded chain walk from node #115 without executing it."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -35,7 +42,7 @@ def decode(body):
     pos, rows = 0, []
     branches = {2: 0x35bd539, 5: 0x35bd54f, 9: 0x35bd520}
     for i, (encoding, operation) in enumerate(FORMS):
-        ins = bytes.fromhex(encoding)
+        ins = strict_fromhex(encoding)
         if body[pos:pos+len(ins)] != ins:
             raise ValueError('unexpected instruction at %#x' % (START + pos))
         if i in branches and START + pos + 2 + struct.unpack('b', ins[1:])[0] != branches[i]:
@@ -98,7 +105,7 @@ def decode_context(raw):
         ('b901000000', 'mov ecx,1'), ('4c89ef', 'mov rdi,r13')]
     pos, rows = 0, []
     for encoding, operation in forms:
-        ins = bytes.fromhex(encoding)
+        ins = strict_fromhex(encoding)
         if raw[pos:pos+len(ins)] != ins:
             raise ValueError('caller instruction mismatch')
         if ins[:2] == b'\x0f\x84' and 0x3d6ec69+pos+6+struct.unpack_from('<i', ins, 2)[0] != 0x3d6ed12:
