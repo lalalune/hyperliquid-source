@@ -13,7 +13,7 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 class TestElfLayoutDataW6BuildshUnwinds(unittest.TestCase):
     def test_manifest_sha256(self):
         lines = [l.strip() for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 10)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines}, {'README.md', 'register.py', 'hdr.py', 'records.tsv', 'fde.bin', 'lsda.bin', 'summary.json', 'offline.log', 'hdr/entries.tsv', 'hdr/hdr.bin', 'hdr/summary.json'})
         for line in lines:
             want, rel = line.split(None, 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
