@@ -328,7 +328,8 @@ def decode(read, va):
         return finish("nop")
     if byte == 0x6A:
         value = immediate(1)
-        return finish("pushi", ("i", value), w=8)
+        # 66h PUSH imm8 is a word push (REX.W overrides to 8).
+        return finish("pushi", ("i", value), w=2 if opsize and not wide else 8)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -412,7 +413,8 @@ def decode(read, va):
         if byte == 0xFF and kind == 4:
             return finish("jmpi", rm, w=8)
         if byte == 0xFF and kind == 6:
-            return finish("pushm", rm, w=8)
+            # 66h PUSH r/m16 moves a 2-byte slot (REX.W overrides).
+            return finish("pushm", rm, w=2 if opsize and not wide else 8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
     if byte == 0x87:
         reg, rm = modrm()
@@ -871,10 +873,10 @@ class Machine:
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
-    def push(self, value):
+    def push(self, value, width=8):
         _require_fields('RSP')
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+        self.regs[RSP] -= width
+        self.memory.write(self.regs[RSP], width, value)
 
     def pop(self):
         _require_fields('RSP')
@@ -988,9 +990,9 @@ class Machine:
                 return self.pop()
             return target
         elif op == "pushm":
-            self.push(self.get(row.a, 8))
+            self.push(self.get(row.a, width), width)
         elif op == "pushi":
-            self.push(row.a[1] & MASK[8])
+            self.push(row.a[1] & MASK[8], width)
         elif op in ("btr", "btsr") and row.a[0] == "m" and row.b[0] == "r":
             # A register index into memory is a signed bit offset from the base
             # address; it is not masked to the operand width.
