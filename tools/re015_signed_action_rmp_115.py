@@ -1724,14 +1724,14 @@ def sa_generate(out):
     lines = ["body\tfde_end\tbytes\tinstructions\taction_inferred\tdirect_callees"]
     for va, size, n, targets in static:
         lines.append(f"{va:#x}\t{ext[va]:#x}\t{size}\t{n}\t{sa_BODIES[va][0]}\t{','.join(f'{t:#x}' for t in targets)}")
-    (out / "signed-action-bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "signed-action-bodies.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["body\tposition\tkey\tkey_mode\tkind\tstruct_offset_or_stub\tvalue_callees"]
     for va in sorted(sa_BODIES):
         for i, (key, mode, kind, off) in enumerate(sa_field_list(va, {})):
             calls = (off,) if kind == "stub" else sa_KIND_CALLS[kind]
             lines.append(f"{va:#x}\t{i + 1}\t{key}\t{mode}\t{kind}\t{off:#x}\t{','.join(f'{t:#x}' for t in calls) or 'inline'}")
-    (out / "signed-action-fields.tsv").write_text("\n".join(lines) + "\n")
+    (out / "signed-action-fields.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["body\tcase\tmode\tfault_call\troom\tprefix\tout_len\tout_sha256\tresult\tresult_calls\treserves\tstub_calls"]
     for c, got, _ in results:
@@ -1743,18 +1743,18 @@ def sa_generate(out):
                                 str(len(got["out"])), hashlib.sha256(got["out"]).hexdigest(), res,
                                 str(len(got["calls"])), str(len(got["reserves"])),
                                 ";".join(",".join(f"{x:#x}" for x in s) for s in got["stubs"]) or "-"]))
-    (out / "signed-action-cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "signed-action-cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "signed-action-controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "signed-action-controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         role = "body" if va in sa_BODIES else "real-callee"
         lines.append(f"{va:#x}\t{role}\t{n}\t{hit}")
-    (out / "signed-action-coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "signed-action-coverage.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     digest = hashlib.sha256()
     kinds = {"map": 0, "array": 0, "fault": 0, "ok": 0}
@@ -1779,7 +1779,7 @@ def sa_generate(out):
     }
     if summary["controls_detected"] != summary["controls"]:
         fail("a negative control was not detected")
-    (out / "signed-action-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "signed-action-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
@@ -2219,12 +2219,12 @@ def fh_generate(out, per_helper=fh_PER_HELPER):
         label, key, test, kind = fh_HELPERS[va]
         lines.append(f"{va:#x}\t{fh_FAMILY[va]}\t{fh_COPIES.get(va, va):#x}\t{ext[va]:#x}\t{size}\t{n}\t{label}\t{(key or b'(caller)').decode()}\t{test}\t{kind}\t"
                      f"{','.join(f'{t:#x}' for t in targets)}")
-    (out / "field-helpers-helpers.tsv").write_text("\n".join(lines) + "\n")
+    (out / "field-helpers-helpers.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["discriminant\tarm\tstored_byte\tname"]
     for i, tgt, s in table:
         lines.append(f"{i}\t{tgt:#x}\t{s:#04x}\t{chr(s)}")
-    (out / "field-helpers-abstraction-table.tsv").write_text("\n".join(lines) + "\n")
+    (out / "field-helpers-abstraction-table.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["helper\tcase\tflag\tfault_call\troom\tprefix\targ_rdx\targ_rcx\targ_r8\tout_len\tout_sha256\tresult\t"
              "calls\treserves\tnewtype"]
@@ -2237,17 +2237,17 @@ def fh_generate(out, per_helper=fh_PER_HELPER):
                                 hashlib.sha256(got["out"]).hexdigest(), got["result"].hex(),
                                 ",".join(f"{t:#x}" for t in got["calls"]) or "-", str(len(got["reserves"])),
                                 ";".join(",".join(f"{x:#x}" for x in s) for s in got["newtype"]) or "-"]))
-    (out / "field-helpers-cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "field-helpers-cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "field-helpers-controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "field-helpers-controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         lines.append(f"{va:#x}\t{'helper' if va in fh_HELPERS else 'real-callee'}\t{n}\t{hit}")
-    (out / "field-helpers-coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "field-helpers-coverage.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     digest = hashlib.sha256()
     kinds = {"map_key": 0, "no_key": 0, "fault": 0, "ok": 0}
@@ -2274,7 +2274,7 @@ def fh_generate(out, per_helper=fh_PER_HELPER):
     if summary["controls_detected"] != summary["controls"]:
         missed = [n for _, n, h in ctrl if h is None]
         fail(f"negative controls not detected: {missed}")
-    (out / "field-helpers-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "field-helpers-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
@@ -2808,7 +2808,7 @@ def nt_generate(out, per_body=nt_PER_BODY):
         lines.append(f"{r['va']:#x}\t{r['end']:#x}\t{r['insns']}\t{layout}\t{kind}\t{header or '-'}\t"
                      f"{','.join(f'{o:#x}' for o in r['flag_offsets']) or '-'}\t{r['msg'][0]:#x}\t{r['msg'][1]}\t"
                      f"{r['text']}\t{','.join(callees)}")
-    (out / "newtype-tuples-bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "newtype-tuples-bodies.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["body\tcase\tname_hex\tflag\tfault_call\troom\tprefix\tout_len\tout_sha256\tresult\tcalls\treserves"]
     for c, got, _ in results:
@@ -2818,17 +2818,17 @@ def nt_generate(out, per_body=nt_PER_BODY):
                                 "-" if c["fault"] is None else str(c["fault"]), str(c["room"]), hexs(c["prefix"]),
                                 str(len(got["out"])), hashlib.sha256(got["out"]).hexdigest(), got["result"].hex(),
                                 ",".join(f"{t:#x}" for t in got["calls"]) or "-", str(len(got["reserves"]))]))
-    (out / "newtype-tuples-cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "newtype-tuples-cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "newtype-tuples-controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "newtype-tuples-controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         lines.append(f"{va:#x}\t{'body' if va in nt_BODIES else 'real-callee'}\t{n}\t{hit}")
-    (out / "newtype-tuples-coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "newtype-tuples-coverage.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     digest = hashlib.sha256()
     kinds = {"ext_error": 0, "fault": 0, "ok": 0}
@@ -2855,7 +2855,7 @@ def nt_generate(out, per_body=nt_PER_BODY):
     if summary["controls_detected"] != summary["controls"]:
         missed = [n for _, n, h in ctrl if h is None]
         fail(f"negative controls not detected: {missed}")
-    (out / "newtype-tuples-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "newtype-tuples-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
@@ -2992,7 +2992,7 @@ def fl_generate(out):
     for va, real, stubbed in static:
         lines.append(f"{va:#x}\t{sa_BODIES[va][0]}\t{','.join(f'{t:#x}' for t in real)}\t"
                      f"{','.join(f'{t:#x}' for t in stubbed) or '-'}")
-    (out / "flow-bodies.tsv").write_text("\n".join(lines) + "\n")
+    (out / "flow-bodies.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["body\tcase\tmode\tfault_call\troom\tout_len\tout_sha256\tresult\tresult_calls\tstub_calls"]
     for c, got, _ in results:
@@ -3003,17 +3003,17 @@ def fl_generate(out):
                                 str(len(got["out"])), hashlib.sha256(got["out"]).hexdigest(), got["result"].hex(),
                                 str(len(got["calls"])),
                                 ";".join(",".join(f"{x:#x}" for x in s) for s in got["stubs"]) or "-"]))
-    (out / "flow-cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "flow-cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["family\tcontrol\tdetected\tfirst_failing_case_index"]
     for fam, name, hit in ctrl:
         lines.append(f"{fam}\t{name}\t{'yes' if hit is not None else 'NO'}\t{'-' if hit is None else hit}")
-    (out / "flow-controls.tsv").write_text("\n".join(lines) + "\n")
+    (out / "flow-controls.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     lines = ["function\trole\tinstructions\texecuted"]
     for va, n, hit in cov:
         lines.append(f"{va:#x}\t{'body' if va in FL_BODIES else 'helper-run-real'}\t{n}\t{hit}")
-    (out / "flow-coverage.tsv").write_text("\n".join(lines) + "\n")
+    (out / "flow-coverage.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     digest = hashlib.sha256()
     kinds = {"map": 0, "array": 0, "fault": 0, "ok": 0}
@@ -3036,7 +3036,7 @@ def fl_generate(out):
     }
     if summary["controls_detected"] != summary["controls"]:
         fail("flow: a negative control was not detected")
-    (out / "flow-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "flow-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 # ---------------------------------------------------------------- the merged packet
@@ -3064,7 +3064,7 @@ def generate(out, layers=None):
     }
     if summary["controls_detected"] != summary["controls"] or summary["mismatches"]:
         fail("merged packet is not clean")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
