@@ -408,11 +408,17 @@ def sha(body):
 
 def relative_relocations(data):
     result = {}
+    seen = set()
     for section in sections(data):
         if section['name'] == '.rela.dyn':
+            if section['type'] != 4 or section['size'] % 24:
+                raise ValueError('invalid .rela.dyn section')
             blob = data[section['offset']:section['offset'] + section['size']]
             for cursor in range(0, len(blob), 24):
                 offset, info, addend = struct.unpack_from('<QQq', blob, cursor)
+                if offset in seen:
+                    raise ValueError(f'duplicate relocation offset {offset:#x}')
+                seen.add(offset)
                 if info & 0xFFFFFFFF == 8:  # R_X86_64_RELATIVE
                     result[offset] = addend
     return result
