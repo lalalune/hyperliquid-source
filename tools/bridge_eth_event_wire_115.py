@@ -577,6 +577,9 @@ def decode(read, va):
         if two == 0xBC:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+        if two == 0xB8 and rep and not repne:
+            reg, rm = modrm()
+            return finish("popcnt", ("r", reg), rm, width)
         if two == 0x7E and rep:
             reg, rm = modrm(True)
             return finish("movq", ("x", reg), rm, 8)
@@ -1498,6 +1501,11 @@ class Machine:
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
+        elif op == "popcnt":
+            source = self.get(row.b, row.width)
+            self.cf = self.of = self.sf = self.pf = self.af = False
+            self.zf = source == 0
+            self.put(row.a, row.width, bin(source).count("1"))
         elif op == "tzcnt":
             source = self.get(row.b, row.width)
             count = (source & -source).bit_length() - 1 if source else row.width * 8
