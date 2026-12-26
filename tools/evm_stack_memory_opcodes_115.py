@@ -81,7 +81,8 @@ MSG_C = {"pc": 0x64a9d28, "mload_range": 0x64af380}
 
 # ---------------------------------------------------------------- evaluator extensions
 _decode = base.decode
-_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7, 0x0ff4: 0x0fef}  # same modrm shape as the stand-in
+_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7, 0x0ff4: 0x0fef,
+          0x0f75: 0x0f74}  # same modrm shape as the stand-in
 
 
 def decode(code, va):
@@ -103,7 +104,7 @@ def decode(code, va):
             fail(f"xorps/movaps with F2/F3 mandatory prefix at {va:#x}")
     if code[p] == 0x0f and (0x0f00 | code[p + 1]) in _EXTRA:
         real = 0x0f00 | code[p + 1]
-        if real in (0x0f50, 0x0feb, 0x0ff4):
+        if real in (0x0f50, 0x0feb, 0x0ff4, 0x0f75):
             # F2 or F3 is the mandatory prefix even with a 66 after it:
             # movmskps (none) / movmskpd (66) reject F2/F3, and por
             # is only the 128-bit SSE2 form with 66 (plain 0F EB is
@@ -117,6 +118,10 @@ def decode(code, va):
                 # Plain 0F F4 is the 64-bit MMX pmuludq form, not
                 # the 128-bit SSE2 form modelled here.
                 fail(f"pmuludq without 66 mandatory prefix at {va:#x}")
+            if real == 0x0f75 and mandatory != 0x66:
+                # Plain 0F 75 is the 64-bit MMX pcmpeqw form, not
+                # the 128-bit SSE2 form modelled here; F2/F3 #UD.
+                fail(f"pcmpeqw without 66 mandatory prefix at {va:#x}")
         alt = bytearray(code)
         alt[p + 1] = _EXTRA[real] & 0xff
         form = _decode(bytes(alt), va)
@@ -163,6 +168,22 @@ class Machine(base.Machine):
                     fail(f"unaligned por m128 operand {at:#x} at {va:#x}")
                 other = self.load(at, 16)
             self.xmm[f["reg"]] |= other
+            return nxt
+        if op == 0x0f75:
+            # pcmpeqw: each 16-bit lane becomes 0xffff when the
+            # destination and source lanes are equal, else 0.
+            rm = f["rm"]
+            if rm[0] == "r":
+                other = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned pcmpeqw m128 operand {at:#x} at {va:#x}")
+                other = self.load(at, 16)
+            dest = self.xmm[f["reg"]]
+            self.xmm[f["reg"]] = sum(
+                0xffff << (16 * i) for i in range(8)
+                if (dest >> (16 * i)) & 0xffff == (other >> (16 * i)) & 0xffff)
             return nxt
         if op in (0x0f57, 0x0f28) and f["rm"][0] == "m":
             # xorps/xorpd and movaps/movapd fault on a misaligned
