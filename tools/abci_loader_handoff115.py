@@ -3,6 +3,52 @@
 
 This is a static evidence extractor, not an x86 decoder or node emulator.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import csv
 import hashlib
@@ -466,7 +512,7 @@ def _hex_field(value):
     if type(value) is not str:
         raise ValueError('invalid hex field')
     try:
-        number = int(value, 16)
+        number = strict_int(value, 16)
     except ValueError:
         raise ValueError('invalid hex field')
     if number < 0 or value != hex(number):
@@ -478,7 +524,7 @@ def _decimal_field(value):
     if type(value) is not str:
         raise ValueError('invalid decimal field')
     try:
-        number = int(value)
+        number = strict_int(value)
     except ValueError:
         raise ValueError('invalid decimal field')
     if number < 0 or value != str(number):
@@ -866,9 +912,9 @@ def expanded_projection_table(fields, copies):
         rows.append([label, fields[src][1], hex(source), fields[dst][1],
                      hex(destination), hex(relative), str(length)])
     for one, two in zip(rows, rows[1:]):
-        if int(one[2], 16) + int(one[6]) != int(two[2], 16):
+        if strict_int(one[2], 16) + strict_int(one[6]) != strict_int(two[2], 16):
             raise ValueError('expanded source ranges are not contiguous')
-        if int(one[5], 16) + int(one[6]) != int(two[5], 16):
+        if strict_int(one[5], 16) + strict_int(one[6]) != strict_int(two[5], 16):
             raise ValueError('expanded destination ranges are not contiguous')
     return rows
 
