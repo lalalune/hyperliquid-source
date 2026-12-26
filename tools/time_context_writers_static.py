@@ -650,11 +650,11 @@ def byte_lock_census(data, extents):
         base = section['address']
         blob = data[section['offset']:section['offset']
                     + section['size']]
-        for i in range(len(blob) - 6):
+        for i in range(len(blob) - 2):
             va = base + i
             if not (0x5CE0000 <= va < 0x5D05000):
                 continue
-            b = blob[i:i + 6]
+            b = blob[i:i + 6].ljust(6, b'\x00')
             if b[0] == 0xF0 and 0x40 <= b[1] <= 0x4F \
                     and b[2] == 0x0F and b[3] == 0xB0 \
                     and 0x40 <= b[4] <= 0x7F \
