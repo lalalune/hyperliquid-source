@@ -820,7 +820,7 @@ def caller_census(data):
     body = bytes(data[off:off + size])
     calls = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe8')
-    while i != -1:
+    while i != -1 and i + 5 <= size:
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -829,7 +829,7 @@ def caller_census(data):
         i = body.find(b'\xe8', i + 1)
     tails = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe9')
-    while i != -1:
+    while i != -1 and i + 5 <= size:
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
@@ -866,9 +866,9 @@ def rip_references(data, target):
     body = bytes(data[text_sec['offset']:
                       text_sec['offset'] + text_sec['size']])
     hits = []
-    for i in range(len(body) - 7):
+    for i in range(len(body) - 5):
         byte = body[i]
-        if byte in (0x48, 0x4C, 0x49, 0x4D) and body[i + 1] in RIP_OPS \
+        if i + 7 <= len(body) and byte in (0x48, 0x4C, 0x49, 0x4D) and body[i + 1] in RIP_OPS \
                 and (body[i + 2] & 0xC7) == 0x05:
             disp = struct.unpack_from('<i', body, i + 3)[0]
             if base + i + 7 + disp == target:
@@ -877,7 +877,7 @@ def rip_references(data, target):
             disp = struct.unpack_from('<i', body, i + 2)[0]
             if base + i + 6 + disp == target:
                 hits.append(base + i)
-        elif byte == 0x48 and body[i + 1] == 0xC7 and body[i + 2] == 0x05:
+        elif i + 11 <= len(body) and byte == 0x48 and body[i + 1] == 0xC7 and body[i + 2] == 0x05:
             disp = struct.unpack_from('<i', body, i + 3)[0]
             if base + i + 11 + disp == target:
                 hits.append(base + i)
