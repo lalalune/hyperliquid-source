@@ -72,6 +72,11 @@ class PavgbPavgwTests(unittest.TestCase):
             for code in (bytes.fromhex("0fe0c1"), bytes.fromhex("0fe3c1")):
                 with self.assertRaises(Exception):
                     decode(mod, code)
+            # A REP/REPNE prefix on either side of 66 is the #UD form.
+            for code in (bytes.fromhex("f2660fe0c1"), bytes.fromhex("f3660fe3c1"),
+                         bytes.fromhex("66f20fe0c1"), bytes.fromhex("66f30fe3c1")):
+                with self.assertRaises(Exception):
+                    decode(mod, code)
 
     def test_pavgb_rounding_lanes(self):
         # (a + b + 1) >> 1 per unsigned byte: odd sums round up.
