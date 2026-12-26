@@ -109,7 +109,25 @@ def describe(x):
     return s + ":" + ("equal" if x.get("callee_equal") else ("differs" if "callee_equal" in x else "external"))
 
 
+EXPECTED_CENSUS_EXACT = {'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'window_count': 1, 'total_bytes': 65, 'total_raw_equal_bytes': 45, 'bodies_sha256': '5873f0c89d5fa05021e845e820e06b3564ee4ea36992a4cd5e58b0702b73012b', 'windows': [{'start': 48098144, 'end': 48098209, 'component': 'evm-rpc', 'call_sites': [48465293], 'symbol': 'drop_in_place::<Shared<u64>>', 'offset': 0, 'length': 65, 'body_sha256': '5873f0c89d5fa05021e845e820e06b3564ee4ea36992a4cd5e58b0702b73012b', 'target_body_sha256': 'f134ba40988a38d155db388c6bafb75da463adac88f995f8c507f509c097e842', 'raw_equal_bytes': 45, 'relocation_qualified': True, 'callees': [{'offset': 13, 'kind': 9, 'symbol': '_ZN56_$LT$up..Registered$u20$as$u20$core..ops..drop..Drop$GT$4drop17hde4b0dfe7ec08ee3E', 'got_slot': 105779336, 'destination': 22353648}, {'offset': 32, 'kind': 4, 'symbol': '.text._ZN4core3ptr31drop_in_place$LT$main..Tail$GT$17h4bc6fde4f43f55dfE', 'destination': 48069056}, {'offset': 47, 'kind': 4, 'symbol': '.text._ZN4core3ptr31drop_in_place$LT$main..Tail$GT$17h4bc6fde4f43f55dfE', 'destination': 48069056}, {'offset': 55, 'kind': 4, 'symbol': '_Unwind_Resume', 'destination': 104794704}, {'offset': 61, 'kind': 9, 'symbol': '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup', 'got_slot': 105772224, 'destination': 23596203}], 'relocations': [{'offset': 13, 'width': 4, 'kind': 9, 'addend': -4}, {'offset': 32, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 47, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 55, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 61, 'width': 4, 'kind': 9, 'addend': -4}]}]}
+
+def census_exact_mismatch(value):
+    return None if value == EXPECTED_CENSUS_EXACT else 'census.json'
+
+EXPECTED_OFFLINE_EXACT = ['$ python3 verify.py --build', 'two builds equal', '0x2ddeb60 65 B raw equal 45 relocation fields 5, 45 single-byte controls rejected outside them; callees +0xd:0x15516f0(GOT 0x64e1088):external +0x20:0x2dd79c0:external +0x2f:0x2dd79c0:external +0x37:0x63f0a50:external +0x3d:0x1680cab(GOT 0x64df4c0):external', 'windows 1 bytes 65 raw equal 45', '$ python3 verify.py', '0x2ddeb60 65 B raw equal 45 relocation fields 5, 45 single-byte controls rejected outside them; callees +0xd:0x15516f0(GOT 0x64e1088):external +0x20:0x2dd79c0:external +0x2f:0x2dd79c0:external +0x37:0x63f0a50:external +0x3d:0x1680cab(GOT 0x64df4c0):external', 'windows 1 bytes 65 raw equal 45']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if census_exact_mismatch(__import__('json').loads((_packet / 'census.json').read_text())):
+        raise SystemExit('census.json exact mismatch')
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+
 def main():
+    _exact_packet_check()
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--write", action="store_true")
