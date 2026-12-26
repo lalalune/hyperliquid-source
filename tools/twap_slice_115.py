@@ -544,6 +544,15 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xFD and not (opsize or rep or repne):
+            # Bare 0F FD is MMX PADDW mm, mm/m64, the 64-bit
+            # counterpart of the handled SSE2 66 0F FD paddw
+            # xmm, xmm/m128. MM registers are 3-bit, so REX.R/B
+            # do not extend them (REX still extends a memory base).
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("x", rm[1] & 7)
+            return finish("paddwmm", ("x", reg & 7), rm, 8)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1028,6 +1037,17 @@ class Machine:
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
             self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
+        elif op == "paddwmm":
+            # MMX paddw: add the four 16-bit lanes of the low
+            # 64 bits (memory source reads exactly 8 bytes);
+            # destination upper half and flags are untouched.
+            left = self.xmm[row.a[1]]
+            right = (self.xmm[row.b[1]] if row.b[0] == "x"
+                     else self.memory.read(self.address(row.b), 8))
+            low = sum(((((left >> shift) & 0xFFFF) +
+                        ((right >> shift) & 0xFFFF)) & 0xFFFF) << shift
+                      for shift in range(0, 64, 16))
+            self.xmm[row.a[1]] = (left & ~MASK[8]) | low
         elif op in ("paddw", "psubw", "psubd"):
             size = {"paddw": 2, "psubw": 2, "psubd": 4}[op]
             left, right = self.xmm[row.a[1]], self.vector(row.b)
