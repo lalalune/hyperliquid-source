@@ -51,7 +51,25 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_RELOCATIONS_EXACT = ['routine 0x5d590c0: no R_X86_64_RELATIVE relocations, no stored qwords.', 'flag slot 0x64ed290: R_X86_64_GLOB_DAT to __libc_single_threaded (see census.py).']
+
+def relocations_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_EXACT else 'relocations.txt'
+
+EXPECTED_CALLERS_EXACT = ['site\tkind\tcaller_fde_start\tcaller_fde_end', '0x5d5d068\tcall\t0x5d5cb10\t0x5d5d18a', '0x5d93872\tcall\t0x5d93704\t0x5d938f4', '0x5e46060\tcall\t0x5e45b64\t0x5e46100', '0x5edba2b\tcall\t0x5edb856\t0x5edbab9', '0x5f74cb9\tcall\t0x5f74bc6\t0x5f74ea0', '0x5f7cf9a\tcall\t0x5f7cf88\t0x5f7cfbc']
+
+def callers_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_EXACT else 'callers.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
+    if callers_exact_mismatch(open(_exact_dir / 'callers.tsv').read().splitlines()):
+        raise AssertionError('callers.tsv exact mismatch')
     data = BIN.read_bytes()
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
