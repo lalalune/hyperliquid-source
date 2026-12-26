@@ -2515,7 +2515,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     files = render(result)
     for name, text in files.items():
-        (out / name).write_text(text)
+        (out / name).write_text(text, encoding="utf-8", newline="\n")
     print(files["measure.json"], end="")
     return 0 if result["stats"]["mismatches"] == 0 else 1
 
