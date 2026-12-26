@@ -559,6 +559,11 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x41 and opsize and not rep and not repne:
+                # SSE4.1 PHMINPOSUW (66 0F 38 41): the minimum unsigned word
+                # of the source and its index
+                reg, rm = modrm(True)
+                return finish("phminposuw", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1796,17 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "phminposuw":
+            # the source's eight unsigned words: the lowest value goes in
+            # word 0, its lane index in word 1, the rest are zero (on a tie
+            # the lowest index wins)
+            source = self.vector(row.b)
+            best, where = None, 0
+            for index in range(8):
+                value = (source >> (16 * index)) & 0xFFFF
+                if best is None or value < best:
+                    best, where = value, index
+            self.xmm[row.a[1]] = (best or 0) | (where << 16)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
