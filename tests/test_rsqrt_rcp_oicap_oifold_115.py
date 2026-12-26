@@ -83,6 +83,17 @@ class RsqrtRcpTests(unittest.TestCase):
             _, m = run(module, "f30f53c1", {1: 0x7F800001})
             self.assertEqual(m.xmm[0] & 0xFFFFFFFF, 0x7FC00001,
                              module.__name__)
+            # Reciprocal of the smallest subnormal overflows
+            # float32: signed infinity, not an OverflowError.
+            _, m = run(module, "f30f53c1", {1: 0x00000001})
+            self.assertEqual(m.xmm[0] & 0xFFFFFFFF, 0x7F800000,
+                             module.__name__)
+            _, m = run(module, "f30f53c1", {1: 0x80000001})
+            self.assertEqual(m.xmm[0] & 0xFFFFFFFF, 0xFF800000,
+                             module.__name__)
+            _, m = run(module, "0f53c1", {1: 0x00000001})
+            self.assertEqual(m.xmm[0] & 0xFFFFFFFF, 0x7F800000,
+                             module.__name__)
 
 
 if __name__ == "__main__":

@@ -1385,6 +1385,13 @@ class Machine:
                     return sign
                 result = (1.0 / math.sqrt(value) if op.startswith("rsqrt")
                           else 1.0 / value)
+                # A tiny (subnormal) operand's reciprocal overflows
+                # float32; the instruction gives signed infinity,
+                # where struct.pack("<f", ...) would OverflowError.
+                if result > 3.4028235e38:
+                    return sign | 0x7F800000
+                if result < -3.4028235e38:
+                    return sign | 0x7F800000
                 return struct.unpack("<I", struct.pack("<f", result))[0]
             if op in ("rsqrtss", "rcpss"):
                 src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
