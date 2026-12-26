@@ -241,11 +241,18 @@ def decode(image, va):
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
-    elif two and op == 0x0f95:
-        reg, rm, _ = modrm()  # the processor ignores the reg bits
+    elif two and op in (0x0f92, 0x0f93, 0x0f94, 0x0f95, 0x0f96, 0x0f97):
+        # SETcc r/m8 for the ZF/CF conditions this model already
+        # evaluates for Jcc (jb/jae/je/jne/jbe/ja): only SETNE
+        # (0F 95) was decoded, so SETB/SETAE/SETE/SETBE/SETA all
+        # raised "unsupported opcode".  The reg bits are ignored
+        # by the processor; the destination is a single byte.
+        reg, rm, _ = modrm()
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
-        kw.update(op='setne', rm=rm, size=1)
+        kw.update(op={0x0f92: 'setb', 0x0f93: 'setae', 0x0f94: 'sete',
+                      0x0f95: 'setne', 0x0f96: 'setbe',
+                      0x0f97: 'seta'}[op], rm=rm, size=1)
     elif two and op == 0x0fd8 and opsize16:
         # PSUBUSB xmm, xmm/m128 (66 0F D8): packed unsigned-byte
         # saturating subtraction.  The 66h prefix is mandatory; the
@@ -477,8 +484,15 @@ class Machine:
                     # flags unchanged.
                     self.setflags(r, 1, bool((a >> (8 - n)) & 1) if n <= 8 else False)
                 self.put(ins.rm, r, 1)
-            elif op == 'setne':
-                self.put(ins.rm, 0 if self.zf else 1, 1)
+            elif op in ('setb', 'setae', 'sete', 'setne', 'setbe', 'seta'):
+                # Same ZF/CF conditions as the Jcc arms below; the
+                # byte write preserves the rest of a register
+                # destination and flags are not affected.
+                take = {'setb': self.cf, 'setae': not self.cf,
+                        'sete': self.zf, 'setne': not self.zf,
+                        'setbe': self.cf or self.zf,
+                        'seta': not (self.cf or self.zf)}[op]
+                self.put(ins.rm, 1 if take else 0, 1)
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
             elif op == 'psubusb':
