@@ -115,6 +115,67 @@ class Cmov32Test(unittest.TestCase):
                 self.assertEqual(nxt, CODE + 3)
                 self.assertEqual(m.regs[mod.RCX], SRC & 0xFFFFFFFF)
 
+    def test_all_condition_codes_both_ways(self):
+        # 0f 40+cc c1 : cmovcc eax, ecx for every cc, under three flag
+        # combinations; expected truth from the architectural cc table,
+        # not from condition() itself. A false cc preserves the full
+        # 64-bit destination, a true cc zero-extends the 32-bit source.
+        def truth(cc, f):
+            return (f['of'], not f['of'], f['cf'], not f['cf'],
+                    f['zf'], not f['zf'], f['cf'] or f['zf'],
+                    not (f['cf'] or f['zf']), f['sf'], not f['sf'],
+                    f['pf'], not f['pf'], f['sf'] != f['of'],
+                    f['sf'] == f['of'], f['zf'] or f['sf'] != f['of'],
+                    not f['zf'] and f['sf'] == f['of'])[cc]
+        flag_sets = (
+            dict(cf=False, zf=False, sf=False, of=False, pf=False),
+            dict(cf=True, zf=True, sf=True, of=True, pf=True),
+            dict(cf=True, zf=False, sf=True, of=False, pf=False),
+        )
+        for mod in MODULES:
+            for flags in flag_sets:
+                for cc in range(16):
+                    def setup(mod, m, flags=flags):
+                        for name, value in flags.items():
+                            setattr(m, name, value)
+                    with self.subTest(mod=mod.__name__, cc=cc, flags=flags):
+                        m, row, nxt = run(mod, bytes([0x0F, 0x40 + cc, 0xC1]),
+                                          zf=flags['zf'], setup=setup)
+                        self.assertEqual(row.op, 'cmov')
+                        self.assertEqual(row.cc, cc)
+                        self.assertEqual(nxt, CODE + 3)
+                        want = SRC & 0xFFFFFFFF if truth(cc, flags) else DEST
+                        self.assertEqual(m.regs[mod.RAX], want)
+                        self.assertEqual(m.regs[mod.RCX], SRC)
+
+    def test_undefined_flag_raises_before_touching_operands(self):
+        # The guard order is deliberate: condition() is evaluated before
+        # the source is read or the destination written, so a flag whose
+        # truth value is undefined raises instead of silently treating
+        # the CMOV as not-taken, and the destination is left untouched.
+        class Undefined:
+            def __bool__(self):
+                raise RuntimeError('undefined flag')
+
+        def setup(mod, m):
+            m.cf = m.sf = m.of = m.pf = False
+            m.zf = Undefined()
+
+        for mod in MODULES:
+            with self.subTest(mod=mod.__name__):
+                row = mod.decode(
+                    lambda v, n: (bytes.fromhex('0f44c1') + b'\x90' * 16)[:n],
+                    CODE)
+                m = mod.Machine(Image(bytes.fromhex('0f44c1'),
+                                      mod.EvidenceError))
+                m.regs[mod.RAX] = DEST
+                m.regs[mod.RCX] = SRC
+                setup(mod, m)
+                with self.assertRaises(RuntimeError):
+                    m.step(row)
+                self.assertEqual(m.regs[mod.RAX], DEST)
+                self.assertEqual(m.regs[mod.RCX], SRC)
+
 
 if __name__ == '__main__':
     unittest.main()
