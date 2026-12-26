@@ -115,7 +115,7 @@ def sections(data):
     names_typ = raw[names_index][1]
     names_off = raw[names_index][4]
     names_size = raw[names_index][5]
-    if names_typ == 8 or names_off + names_size > len(data):
+    if names_typ != 3 or names_off + names_size > len(data):
         raise ValueError("Invalid ELF section name table")
     names_end = names_off + names_size
     result = []
