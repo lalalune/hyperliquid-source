@@ -113,7 +113,7 @@ def slot_call_census(data,fdes):
         out=[];index=body.find(op)
         while index!=-1:
             va=base+index
-            if va+6+struct.unpack_from('<i',body,index+2)[0]==SLOT_WRITE:
+            if index+6<=len(body) and va+6+struct.unpack_from('<i',body,index+2)[0]==SLOT_WRITE:
                 out.append(va)
             index=body.find(op,index+1)
         return out
@@ -123,14 +123,17 @@ def slot_call_census(data,fdes):
         index=body.find(op)
         while index!=-1:
             va=base+index
-            if va+5+struct.unpack_from('<i',body,index+1)[0]==WRITE:
+            if index+5<=len(body) and va+5+struct.unpack_from('<i',body,index+1)[0]==WRITE:
                 direct.append(va)
             index=body.find(op,index+1)
     loads=[]
     for prefix,size in ((b'\x48\x8b',7),(b'\x4c\x8b',7),(b'\x8b',6)):
         index=body.find(prefix)
         while index!=-1:
-            va=base+index;modrm=body[index+len(prefix)]
+            va=base+index
+            if index+size>len(body):
+                index=body.find(prefix,index+1);continue
+            modrm=body[index+len(prefix)]
             if size==6 and index>0 and body[index-1] in (0x48,0x4c):
                 index=body.find(prefix,index+1);continue
             if modrm&0xc7==0x05 and va+size+struct.unpack_from('<i',body,index+len(prefix)+1)[0]==SLOT_WRITE:
