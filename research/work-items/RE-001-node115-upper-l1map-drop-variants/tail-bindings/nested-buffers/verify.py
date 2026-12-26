@@ -15,6 +15,18 @@ sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
 
+EXPECTED_OFFLINE_LOG_EXACT = ['start bytes raw non_field outer fields_read skip_targets fields offset', '0x5945b10 140 128 124 0 184,48,88,472,336,376 35,66,66,97,138,138 31,62,93,134 0', '0x5947070 140 128 124 0 192,56,96,488,352,392 35,66,66,97,138,138 31,62,93,134 140', '0x59485b0 140 128 124 0 184,48,88,472,336,376 35,66,66,97,138,138 31,62,93,134 0', '0x5949290 140 128 124 0 184,48,88,472,336,376 35,66,66,97,138,138 31,62,93,134 0', '0x594a010 149 137 133 1 0,184,48,88,472,336,376 147,44,75,75,106,147,147 40,71,102,143 280', '0x594ac40 140 128 124 0 192,56,96,488,352,392 35,66,66,97,138,138 31,62,93,134 140', '0x594af20 140 128 124 0 184,48,88,472,336,376 35,66,66,97,138,138 31,62,93,134 0', '0x594b2c0 140 128 124 0 192,56,96,488,352,392 35,66,66,97,138,138 31,62,93,134 140', '0x594bee0 149 137 133 1 0,192,56,96,488,352,392 147,44,75,75,106,147,147 40,71,102,143 429', '0x594c490 140 128 124 0 192,56,96,488,352,392 35,66,66,97,138,138 31,62,93,134 140']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 extract = runpy.run_path(str(here.parents[1] / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-nested-buffers.json")
