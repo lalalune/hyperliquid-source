@@ -100,13 +100,35 @@ def parse_eh_frame(data):
     return out
 
 
-def collect_ranges(node, out, in_exhibits=False):
+def collect_ranges(node, out, in_exhibits=False, _top=True):
     """Range-only collector: exhibited windows only, never fde/census
     metadata. Mirrors packet #253's recursive collector plus the
-    #259 range-only rule and the #260/#261 shape coverage."""
+    #259 range-only rule and the #260/#261 shape coverage.
+
+    Exhibit context propagates into nested exhibits/windows and nested
+    dicts inside an exhibit item, a top-level list record is an exhibit
+    list, and a named range outside exhibits/windows is a claim (the
+    shapes the sibling lu_opt_groups61_64 collector handles).  The old
+    collector only read direct exhibits/windows items -- and appended
+    an int-list range twice, once as the item range and once as a bare
+    pair on recursion -- so nested/top-level/named claims never reached
+    the disjointness check and an overlap with them passed silently.
+    Cited-only metadata subtrees claim nothing.
+    """
+    def num(x):
+        if type(x) is str:
+            return int(x, 16)
+        if type(x) is int:
+            return x
+        raise ValueError("range bound requires exact int or hex str")
+
     if isinstance(node, dict):
+        if in_exhibits and "range" not in node \
+                and "start" in node and "end" in node:
+            out.append((num(node["start"]), num(node["end"])))
         for key, val in node.items():
-            if key in ("fde", "census", "cited", "survey", "callers",
+            if key in ("fde", "census", "cited", "cited_only_not_claimed",
+                       "cited_not_claimed", "survey", "callers",
                        "largest_caller_fde", "fixed_hits", "swap"):
                 # "swap" is a mutation control, [byte offset in the
                 # body, other call target], not a claimed window.
@@ -115,38 +137,25 @@ def collect_ranges(node, out, in_exhibits=False):
                 items = val if isinstance(val, list) else (
                     val.values() if isinstance(val, dict) else [])
                 for e in items:
-                    if isinstance(e, dict):
-                        def num(x):
-                            # isinstance(True, int) is True, so bool
-                            # bounds entered the range list unchecked;
-                            # float/None bounds crashed in int(x, 16)
-                            # with a bare TypeError instead of a clear
-                            # validation error.
-                            if type(x) is str:
-                                return int(x, 16)
-                            if type(x) is int:
-                                return x
-                            raise ValueError(
-                                "range bound requires exact int or hex str")
-
-                        if "range" in e:
-                            r = e["range"]
-                            if isinstance(r, list):
-                                out.append((num(r[0]), num(r[1])))
-                            else:
-                                a, b = r.split("..")
-                                out.append((int(a, 16), int(b, 16)))
-                        elif "start" in e and "end" in e:
-                            out.append((num(e["start"]), num(e["end"])))
-                collect_ranges(val, out, in_exhibits=True)
+                    collect_ranges(e, out, in_exhibits=True, _top=False)
+            elif key == "range" and (in_exhibits or "name" in node):
+                if isinstance(val, list):
+                    out.append((num(val[0]), num(val[1])))
+                elif isinstance(val, str):
+                    a, b = val.split("..")
+                    out.append((int(a, 16), int(b, 16)))
+                else:
+                    raise ValueError(
+                        "claimed range is not exact: %r" % (val,))
             else:
-                collect_ranges(val, out, in_exhibits)
+                collect_ranges(val, out, in_exhibits, _top=False)
     elif isinstance(node, list):
         if in_exhibits and len(node) == 2 and all(
                 type(x) is int for x in node):
             out.append((node[0], node[1]))
+            return
         for item in node:
-            collect_ranges(item, out, in_exhibits)
+            collect_ranges(item, out, in_exhibits or _top, _top=False)
 
 
 def overlaps(a, b):
