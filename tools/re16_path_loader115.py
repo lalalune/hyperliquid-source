@@ -20,6 +20,13 @@ The tool runs the real machine code with the concrete x86-64 evaluator of tools/
 comparison 0x159fca0 is real code; imports and the other callees are stubs that scramble caller-saved registers) and compares
 every case with the pure-Python `model()` including the call trace.  The binary is never executed.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -488,7 +495,7 @@ def static_evidence(image):
                       "slot_users": len(slot_users(image, target)) if kind == "got" else 0})
     checks = {}
     for va, hx, what in CHECKED:
-        want = bytes.fromhex(hx)
+        want = strict_fromhex(hx)
         if image.code(va, len(want)) != want:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want.hex(), "meaning": what}
