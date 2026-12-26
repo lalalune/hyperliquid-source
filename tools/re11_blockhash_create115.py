@@ -34,6 +34,13 @@ callees are contract stubs that check or record their arguments).  It compares e
 the pure-Python reconstructions, and negative controls show that wrong reconstructions and
 corrupted code bytes are detected.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -1535,7 +1542,7 @@ def bh_static_evidence(image):
             "target_section_has_file_bytes": image.section_of(image.word(BH_SEED_GOT))[0] is not None}
     checks = {}
     for va, hx, what in BH_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
@@ -2361,7 +2368,7 @@ def cr_static_evidence(image):
             if image.relative.get(table + 8 * op) != CR_BODIES[op]:
                 fail(f"opcode table {table:#x} slot {op:#x} does not name {cr_name(op)}")
     for va, want, _ in CR_CHECKED:
-        got = cr_hexs(image.code(va, len(bytes.fromhex(want.replace(" ", "")))))
+        got = cr_hexs(image.code(va, len(strict_fromhex(want.replace(" ", "")))))
         if got != want:
             fail(f"pinned bytes differ at {va:#x}: {got}")
     insns = {op: cr_sweep_padded(image, *fdes[CR_BODIES[op]]) for op in CR_OPS}
