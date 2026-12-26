@@ -565,6 +565,9 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two in (0xD8, 0xD9, 0xDC, 0xDD) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xD8: "psubusb", 0xD9: "psubusw", 0xDC: "paddusb", 0xDD: "paddusw"}[two], ("x", reg), rm, 16)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
             return finish("cvttsd2si", ("r", reg), rm, width)
@@ -1499,6 +1502,26 @@ class Machine:
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
             self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
+        elif op in ("paddusb", "paddusw", "psubusb", "psubusw"):
+            # SSE2 unsigned-saturating packed add/subtract (66 0F
+            # DC/DD/D8/D9), counterparts of the handled packuswb
+            # saturation: each unsigned byte/word lane clamps to
+            # [0, 255] / [0, 65535] instead of wrapping; flags
+            # unchanged.
+            size = 1 if op in ("paddusb", "psubusb") else 2
+            high = (1 << (8 * size)) - 1
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            lanes = []
+            for index in range(16 // size):
+                shift = 8 * size * index
+                a = (left_vec >> shift) & MASK[size]
+                b = (right_vec >> shift) & MASK[size]
+                value = a + b if op.startswith("padd") else a - b
+                lanes.append(min(high, max(0, value)))
+            self.xmm[row.a[1]] = sum(
+                lane << (8 * size * index)
+                for index, lane in enumerate(lanes))
         elif op in ("pcmpeqb", "pcmpeqd"):
             size = 1 if op == "pcmpeqb" else 4
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
