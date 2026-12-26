@@ -483,6 +483,7 @@ def decode(read, va):
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
+                  (0x58, False): "addps", (0x59, False): "mulps", (0x5C, False): "subps", (0x5D, False): "minps", (0x5E, False): "divps", (0x5F, False): "maxps",
                   (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd", (0x14, True): "unpcklpd", (0x60, True): "punpcklbw", (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0xDB, True): "andpd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
@@ -935,6 +936,47 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("addps", "subps", "mulps", "divps", "minps", "maxps"):
+            # Packed single precision, lane by lane; a NaN result is
+            # quieted and MIN/MAX return the second operand unless the
+            # first one wins, also for a NaN or two zeros.
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for shift in (0, 32, 64, 96):
+                a_bits = (left >> shift) & MASK[4]
+                b_bits = (right >> shift) & MASK[4]
+                a = struct.unpack("<f", struct.pack("<I", a_bits))[0]
+                b = struct.unpack("<f", struct.pack("<I", b_bits))[0]
+                if op in ("minps", "maxps"):
+                    result_bits = a_bits if (a < b if op == "minps" else a > b) else b_bits
+                    if (result_bits >> 23) & 0xFF == 0xFF and result_bits & ((1 << 23) - 1):
+                        result_bits |= 1 << 22
+                else:
+                    nan_bits = None
+                    for bits in (a_bits, b_bits):
+                        if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                            nan_bits = bits | (1 << 22)
+                            break
+                    if nan_bits is not None:
+                        result_bits = nan_bits
+                    else:
+                        if op == "addps":
+                            result = a + b
+                        elif op == "subps":
+                            result = a - b
+                        elif op == "mulps":
+                            result = a * b
+                        else:
+                            result = a / b if b else math.copysign(math.inf, a) * math.copysign(1.0, b) if a == a and a else math.nan
+                        if result != result:
+                            result_bits = 0xFFC00000
+                        else:
+                            try:
+                                result_bits = struct.unpack("<I", struct.pack("<f", result))[0]
+                            except OverflowError:
+                                result_bits = 0xFF800000 if result < 0 else 0x7F800000
+                lanes.append(result_bits << shift)
+            self.xmm[row.a[1]] = sum(lanes)
         elif op == "shufpd":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             first = (left >> (64 * (row.target & 1))) & MASK[8]
