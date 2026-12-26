@@ -362,6 +362,20 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and window[pos] & 7 in (2, 3) and window[pos + 1] == 0x51:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 0 if window[pos] & 0x80 else 4
+        name = "vsqrtss" if window[pos] & 3 == 2 else "vsqrtsd"
+        pos += 2
+        reg, rm = modrm(True)
+        return finish(name, ("x", reg), rm, 4 if name == "vsqrtss" else 8, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and window[pos + 1] & 7 in (2, 3) and window[pos + 2] == 0x51:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        name = "vsqrtss" if window[pos + 1] & 3 == 2 else "vsqrtsd"
+        pos += 3
+        reg, rm = modrm(True)
+        return finish(name, ("x", reg), rm, 4 if name == "vsqrtss" else 8, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1470,6 +1484,38 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vsqrtss", "vsqrtsd"):
+            # AVX scalar square root (Intel SDM): vsqrtss
+            # VEX.128.F3.0F.WIG 51 /r and vsqrtsd
+            # VEX.128.F2.0F.WIG 51 /r, SRC1 in VEX.vvvv
+            # (row.cc), SRC2 in r/m.  DEST low lane is the
+            # square root of SRC2 low lane; the remaining
+            # DEST bits come from SRC1, not the old DEST.
+            # A negative operand gives the indefinite QNaN
+            # and a signalling NaN is quieted.
+            size = 4 if op == "vsqrtss" else 8
+            bits = (self.xmm[row.b[1]] & MASK[size]
+                    if row.b[0] == "x"
+                    else self.memory.read(self.address(row.b), size))
+            if size == 8:
+                value = to_float(bits)
+                if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                    lane = bits | (1 << 51)
+                elif value < 0:
+                    lane = 0xFFF8000000000000
+                else:
+                    lane = to_bits(math.sqrt(value))
+            else:
+                value = struct.unpack(
+                    "<f", struct.pack("<I", bits))[0]
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    lane = bits | (1 << 22)
+                elif value < 0:
+                    lane = 0xFFC00000
+                else:
+                    lane = struct.unpack(
+                        "<I", struct.pack("<f", math.sqrt(value)))[0]
+            self.xmm[row.a[1]] = (self.xmm[row.cc] & ~MASK[size]) | lane
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
