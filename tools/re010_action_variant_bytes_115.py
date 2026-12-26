@@ -329,6 +329,11 @@ def decode(img, va):
         ins.op, ins.b = 'jmp', sx(imm(4), 32)
     elif op == 0xe8:
         ins.op, ins.b = 'call', sx(imm(4), 32)
+    elif op in (0x98, 0x99):
+        # CBW/CWDE/CDQE (98h) sign-extend the accumulator from half
+        # width; CWD/CDQ/CQO (99h) sign-fill rdx from it. Operand
+        # width follows 66h/REX.W (REX.W wins), flags unchanged.
+        ins.op = 'cbw' if op == 0x98 else 'cwd'
     elif op == 0xc3:
         ins.op = 'ret'
     elif op == 0xcc:
@@ -523,6 +528,10 @@ class Machine:
             self.flags['c'] = r >> 7 & 1
             self.flags['o'] = (r >> 7 ^ r >> 6) & 1
             self.put(ins.a, 8, r, nxt)
+        elif op == 'cbw':
+            self.put(('r', 0), w, sx(self.get(('r', 0), w // 2, nxt), w // 2), nxt)
+        elif op == 'cwd':
+            self.put(('r', 2), w, -1 if self.get(('r', 0), w, nxt) >> (w - 1) else 0, nxt)
         elif op == 'mov':
             self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op == 'lea':
