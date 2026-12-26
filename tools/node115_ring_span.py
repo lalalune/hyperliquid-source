@@ -717,7 +717,7 @@ def generate(binary, output):
     # The verifier is a maintained source file, copied for isolated regeneration.
     if output.resolve() != PACKET.resolve():
         (output / 'verify.py').write_bytes((PACKET / 'verify.py').read_bytes())
-    (output / 'MANIFEST.sha256').write_text(manifest_text(output), encoding='utf-8')
+    (output / 'MANIFEST.sha256').write_text(manifest_text(output), encoding='utf-8', newline="\n")
     return record
 
 
