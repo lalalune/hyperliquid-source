@@ -365,6 +365,70 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 0 and window[pos + 1] == 0xc2:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vcmpps", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0xc2:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vcmpps", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xc2:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vcmppd", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xc2:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vcmppd", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 2 and window[pos + 1] == 0xc2:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vcmpss", ("x", reg), rm, 4, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 2 and window[pos + 2] == 0xc2:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vcmpss", ("x", reg), rm, 4, cc=vex_v, target=value)
+    if byte == 0xC5 and not opsize and not rep and not repne and not window[pos] & 0x04 and window[pos] & 3 == 3 and window[pos + 1] == 0xc2:
+        vex_v = (~(window[pos] >> 3)) & 15
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vcmpsd", ("x", reg), rm, 8, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 3 and window[pos + 2] == 0xc2:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vcmpsd", ("x", reg), rm, 8, cc=vex_v, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1426,6 +1490,83 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcmpps", "vcmppd", "vcmpss", "vcmpsd"):
+            # AVX 128-bit compares with imm8 predicate (VEX.128
+            # 0F C2: vcmpps pp0, vcmppd pp66, vcmpss ppF3,
+            # vcmpsd ppF2): each lane of the first source (vvvv)
+            # is compared with the matching lane of the second
+            # source under the imm8[4:0] predicate (Intel SDM
+            # table: 0 EQ_OQ, 1 LT_OS, 2 LE_OS, 3 UNORD_Q,
+            # 4 NEQ_UQ, 5 NLT_US, 6 NLE_US, 7 ORD_Q, 8 EQ_UQ,
+            # 9 NGE_US, 10 NGT_US, 11 FALSE_Q, 12 NEQ_OQ,
+            # 13 GE_OS, 14 GT_OS, 15 TRUE_Q, and 16-31 the
+            # same relations with signalling/quiet swapped,
+            # which only affects the invalid exception, not the
+            # result). A true lane gives an all-ones mask, a
+            # false lane zero. Packed forms write every lane;
+            # scalar forms write only the low lane and copy the
+            # remaining bits from the first source.
+            def compare(one, two):
+                pred = row.target & 0x1F
+                unordered = one != one or two != two
+                if pred in (0, 16):
+                    return one == two
+                if pred in (1, 17):
+                    return one < two
+                if pred in (2, 18):
+                    return one <= two
+                if pred in (3, 19):
+                    return unordered
+                if pred in (4, 20):
+                    return one != two or unordered
+                if pred in (5, 21):
+                    return not one < two
+                if pred in (6, 22):
+                    return not one <= two
+                if pred in (7, 23):
+                    return not unordered
+                if pred in (8, 24):
+                    return one == two or unordered
+                if pred in (9, 25):
+                    return not one >= two
+                if pred in (10, 26):
+                    return not one > two
+                if pred in (11, 27):
+                    return False
+                if pred in (12, 28):
+                    return one != two and not unordered
+                if pred in (13, 29):
+                    return one >= two
+                if pred in (14, 30):
+                    return one > two
+                return True  # 15 TRUE_Q / 31 TRUE_US
+            def single(bits):
+                return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+            first = self.xmm[row.cc]
+            if op == "vcmpps":
+                second = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    (MASK[4] if compare(single(first >> (32 * i)),
+                                        single(second >> (32 * i))) else 0)
+                    << (32 * i) for i in range(4))
+            elif op == "vcmppd":
+                second = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    (MASK[8] if compare(to_float((first >> (64 * i)) & MASK[8]),
+                                        to_float((second >> (64 * i)) & MASK[8])) else 0)
+                    << (64 * i) for i in range(2))
+            elif op == "vcmpss":
+                if row.b[0] == "x":
+                    second = self.xmm[row.b[1]] & MASK[4]
+                else:
+                    second = self.memory.read(self.address(row.b), 4)
+                mask = MASK[4] if compare(single(first), single(second)) else 0
+                self.xmm[row.a[1]] = (first & ~MASK[4]) | mask
+            else:  # vcmpsd
+                second = self.low(row.b)
+                mask = MASK[8] if compare(to_float(first & MASK[8]),
+                                          to_float(second)) else 0
+                self.xmm[row.a[1]] = (first & ~MASK[8]) | mask
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
