@@ -408,10 +408,10 @@ def generate(data, out_dir):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "records.json").write_text(
-        json.dumps(payload, indent=1, sort_keys=True) + "\n")
-    (out / "frames.txt").write_text("\n".join(frames) + "\n")
+        json.dumps(payload, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (out / "frames.txt").write_text("\n".join(frames) + "\n", encoding="utf-8", newline="\n")
     for start, text in exports.items():
-        (out / f"body_{start:x}.txt").write_text(text)
+        (out / f"body_{start:x}.txt").write_text(text, encoding="utf-8", newline="\n")
     return payload
 
 
