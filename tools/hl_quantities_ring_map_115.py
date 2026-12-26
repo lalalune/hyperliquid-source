@@ -368,6 +368,42 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x08:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vroundps", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x09:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vroundpd", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x0a:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vroundss", ("x", reg), rm, 16, cc=vex_v, target=value)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x0b:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        return finish("vroundsd", ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1440,6 +1476,61 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vroundps", "vroundpd", "vroundss", "vroundsd"):
+            # Round to integral value, 128-bit (VEX.128.66.0F3A
+            # 08 vroundps, 09 vroundpd, 0A vroundss, 0B
+            # vroundsd, imm8 in row.target): imm8[1:0] selects
+            # nearest-even / floor / ceil / trunc, unless
+            # imm8[2] is set, in which case MXCSR.RC (bits
+            # 14:13) selects the mode; these modules carry no
+            # MXCSR state, so the architectural default
+            # (nearest-even) applies. NaNs are quieted with
+            # payload kept, infinities and signed zeroes pass
+            # through, and a zero result keeps the source sign
+            # (Intel SDM). Scalar forms take the upper bits
+            # from vvvv (row.cc), not from the destination.
+            mode = ((getattr(self, "mxcsr", 0) >> 13) & 3
+                    if row.target & 4 else row.target & 3)
+            def round_lane(bits, size):
+                if size == 8:
+                    exp, frac, quiet = (bits >> 52) & 0x7FF, bits & ((1 << 52) - 1), 1 << 51
+                    fmt, code = "<d", "<Q"
+                else:
+                    exp, frac, quiet = (bits >> 23) & 0xFF, bits & ((1 << 23) - 1), 1 << 22
+                    fmt, code = "<f", "<I"
+                if exp == (0x7FF if size == 8 else 0xFF):
+                    return bits | quiet if frac else bits
+                value = struct.unpack(fmt, struct.pack(code, bits))[0]
+                if mode == 0:
+                    low = math.floor(value)
+                    result = low + 1.0 if (value - low > 0.5 or
+                                           (value - low == 0.5 and low % 2)) else float(low)
+                elif mode == 1:
+                    result = float(math.floor(value))
+                elif mode == 2:
+                    result = float(math.ceil(value))
+                else:
+                    result = float(math.trunc(value))
+                if result == 0:
+                    result = math.copysign(0.0, value)
+                return struct.unpack(code, struct.pack(fmt, result))[0]
+            if op == "vroundps":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(
+                    round_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane)
+                    for lane in range(4))
+            elif op == "vroundpd":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = (round_lane(src & MASK[8], 8)
+                                      | round_lane(src >> 64, 8) << 64)
+            elif op == "vroundss":
+                src = (self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x"
+                       else self.memory.read(self.address(row.b), 4))
+                self.xmm[row.a[1]] = ((self.xmm[row.cc] & ~MASK[4])
+                                      | round_lane(src, 4))
+            else:
+                self.xmm[row.a[1]] = ((self.xmm[row.cc] & ~MASK[8])
+                                      | round_lane(self.low(row.b), 8))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
