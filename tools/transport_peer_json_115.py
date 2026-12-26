@@ -372,6 +372,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte in (0x9E, 0x9F):
+        # SAHF/LAHF (Intel SDM Vol. 2) move SF/ZF/AF/PF/CF between
+        # AH and EFLAGS. Neither was decoded, so both were refused
+        # even though Machine already models those flags and AH.
+        return finish("sahf" if byte == 0x9E else "lahf")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1073,6 +1078,14 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "sahf":
+            ah = self.regs[RAX] >> 8 & 0xFF
+            self.sf, self.zf = bool(ah & 0x80), bool(ah & 0x40)
+            self.af, self.pf, self.cf = bool(ah & 0x10), bool(ah & 0x04), bool(ah & 0x01)
+        elif op == "lahf":
+            ah = (self.sf << 7 | self.zf << 6 | getattr(self, "af", False) << 4
+                  | bool(self.pf) << 2 | 0x02 | self.cf)
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
