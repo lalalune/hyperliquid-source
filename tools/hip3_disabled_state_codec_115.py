@@ -362,6 +362,12 @@ def decode(image, va):
                 # touch the wrong register's low byte.
                 raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8' if op == 0x0fb6 else 'movzx16', reg=reg, rm=rm)
+    elif two and op == 0x0f56 and not opsize16:
+        # ORPS xmm, xmm/m128 (0F 56): bitwise OR of the packed
+        # single-precision lanes.  No mandatory prefix -- the 66h
+        # form is ORPD and F2/F3 forms are #UD, so all stay refused.
+        reg, rm, _ = modrm()
+        kw.update(op='orps', reg=reg, rm=rm, size=16)
     elif two and op in (0x0f10, 0x0f11) and not opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f10 else 'movups_store', reg=reg, rm=rm, size=16)
@@ -590,6 +596,13 @@ class Machine:
                     if (a >> (8 * k)) & 0xff == (b >> (8 * k)) & 0xff:
                         r |= 0xff << (8 * k)
                 self.xmm[ins.reg] = r
+            elif op == 'orps':
+                # 0f 56 ORPS xmm, xmm/m128: bitwise OR, EFLAGS
+                # untouched; a legacy-SSE m128 source must be
+                # 16-byte aligned or #GP, like PAND below.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned orps m128 source at 0x%x' % pc)
+                self.xmm[ins.reg] |= self.xget(ins.rm)
             elif op == 'pand':
                 # 66 0f db PAND xmm, xmm/m128: same m128
                 # 16-byte alignment requirement as PCMPEQB.
