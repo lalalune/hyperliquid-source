@@ -501,7 +501,13 @@ def decode(read, va):
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd", (0x14, True): "unpcklpd", (0x60, True): "punpcklbw", (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0xDB, True): "andpd",
-                  (0xEB, True): "orpd", (0x6C, True): "unpcklpd", (0x58, True): "addpd", (0x59, True): "mulpd", (0x5E, True): "divpd", (0x5F, True): "maxpd"}
+                  (0xEB, True): "orpd", (0x6C, True): "unpcklpd", (0x58, True): "addpd", (0x59, True): "mulpd", (0x5E, True): "divpd", (0x5F, True): "maxpd",
+                  (0xDA, True): "pminub",
+                  (0xDE, True): "pmaxub",
+                  (0xEA, True): "pminsw",
+                  (0xEE, True): "pmaxsw",
+                  (0xE0, True): "pavgb",
+                  (0xE3, True): "pavgw"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and last == 0xF2:
             reg, rm = modrm(True)
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
@@ -1531,6 +1537,31 @@ class Machine:
             first = (left >> (64 * (row.target & 1))) & MASK[8]
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
+        elif op in ("pminub", "pmaxub", "pminsw", "pmaxsw"):
+            bits = 8 if op.endswith("ub") else 16
+            lane = (1 << bits) - 1
+            signed = op.endswith("sw")
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, bits):
+                lv, rv = (left >> at) & lane, (right >> at) & lane
+                if signed:
+                    if lv >> (bits - 1):
+                        lv -= 1 << bits
+                    if rv >> (bits - 1):
+                        rv -= 1 << bits
+                take_left = lv <= rv if op.startswith("pmin") else lv >= rv
+                lanes |= ((lv if take_left else rv) & lane) << at
+            self.xmm[row.a[1]] = lanes
+        elif op in ("pavgb", "pavgw"):
+            bits = 8 if op == "pavgb" else 16
+            lane = (1 << bits) - 1
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, bits):
+                total = ((left >> at) & lane) + ((right >> at) & lane) + 1
+                lanes |= (total >> 1 & lane) << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
