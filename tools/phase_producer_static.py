@@ -811,6 +811,8 @@ def read(va, data, size=None):
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
             offset = section['offset'] + va - section['address']
+            if size is not None and offset + size > section['offset'] + section['size']:
+                raise ValueError(f'read overruns section at {va:#x}')
             end = (section['offset'] + section['size'] if size is None
                    else offset + size)
             return offset, bytes(data[offset:end])
