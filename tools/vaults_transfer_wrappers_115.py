@@ -360,6 +360,22 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x12 and window[pos + 1] in (0x7D, 0xFD) and window[pos + 2] == 0x08 and window[pos + 3] == 0xC4:
+        # AVX512CD/VL conflict detection (EVEX.128.66.0F38
+        # C4 /r, W=0 vpconflictd, W=1 vpconflictq).  P0 low
+        # bits require mm=2 (0F38) and R'=1 (destination
+        # xmm0-15, as modelled); P1 requires pp=66 and the
+        # reserved vvvv=1111; P2=0x08 requires L'L=00
+        # (128-bit), b=0 (no broadcast), V'=1 and
+        # aaa=0/z=0 (no masking).  Anything else falls
+        # through to EvidenceError.
+        op = "vpconflictq" if window[pos + 1] & 0x80 else "vpconflictd"
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 4
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), rm, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1417,6 +1433,28 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpconflictd", "vpconflictq"):
+            # AVX512CD/VL conflict detection, 128-bit
+            # (EVEX.128.66.0F38 C4 /r, W=0 vpconflictd,
+            # W=1 vpconflictq): for each element i of the
+            # r/m source, bit j of destination element i
+            # is set when j < i and source element i
+            # equals source element j; all other bits
+            # are zero.
+            source = self.vector(row.b)
+            width = 32 if op == "vpconflictd" else 64
+            count = 128 // width
+            mask = (1 << width) - 1
+            lanes = [(source >> (width * i)) & mask
+                     for i in range(count)]
+            value = 0
+            for i in range(count):
+                bits = 0
+                for j in range(i):
+                    if lanes[i] == lanes[j]:
+                        bits |= 1 << j
+                value |= bits << (width * i)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
