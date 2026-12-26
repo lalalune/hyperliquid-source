@@ -31,6 +31,13 @@ original per-field writer therefore sits above the drivers' element
 argument; the drivers' own E8 callers are censused as the boundary
 and are not traced, per the one-level rule of the lane brief.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import hashlib
 import json
 import re
@@ -1409,7 +1416,7 @@ def _census_body(data, secs, start, end):
         text = rows[a][1]
         mnem, ops = _split_ops(text)
         bm = _base_mnem(mnem)
-        raw = bytes.fromhex(rows[a][0])
+        raw = strict_fromhex(rows[a][0])
         if raw[0] == 0xE8 and len(raw) == 5:
             rel = struct.unpack_from('<i', raw, 1)[0]
             out['e8_sites'].append((a, a + 5 + rel))
