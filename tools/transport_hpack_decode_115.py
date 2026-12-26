@@ -594,6 +594,16 @@ def decode(read, va):
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
+        if two == 0xC5 and opsize and not rep and not repne:
+            # PEXTRW r32/r64, xmm, imm8: the mirror of PINSRW above.
+            # The r/m operand must be an xmm register; a memory form
+            # is #UD, and without 66h this is the MMX form.
+            reg, rm = modrm(True)
+            value = immediate(1) & 7
+            if rm[0] != "x":
+                raise EvidenceError("pextrw memory operand at %#x" % va)
+            return finish("pextrw", ("r", reg), rm, 8 if wide else 4,
+                          target=value)
         if two in (0x2E, 0x2F) and not rep and not repne:
             reg, rm = modrm(True)
             if opsize:
@@ -1648,6 +1658,9 @@ class Machine:
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op == "pextrw":
+            word = self.xmm[row.b[1]] >> (16 * (row.target & 7)) & 0xFFFF
+            self.put(row.a, row.width, word)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
