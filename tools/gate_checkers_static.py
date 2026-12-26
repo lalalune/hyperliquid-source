@@ -33,6 +33,13 @@ streams plus table-offset equality.  The two gates are
 hash- and pin-pinned only.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import re
@@ -633,7 +640,7 @@ def pins_census(data):
         records['calls'][site] = want
     for site, want in BYTE_PINS.items():
         va = int(site, 16)
-        _, raw = read(va, data, len(bytes.fromhex(want)))
+        _, raw = read(va, data, len(strict_fromhex(want)))
         check(raw.hex() == want, f'byte pin {site} mismatch')
         records['bytes'][site] = want
     bits = struct.unpack('<Q', read(0x2CB9903 + 2, data, 8)[1])[0]
