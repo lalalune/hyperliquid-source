@@ -90,6 +90,29 @@ class TestStorageI3910ReferenceFixesWave2115(unittest.TestCase):
         self.assertEqual(f_399["class"], "location")
         self.assertEqual(f_399["compiled"]["location"], ["db/src/owned_db_home.rs", 72, 37])
 
+    def test_evm_open_uses_standalone_directory_cleanup(self):
+        # The offline rebuild compares every record. Guard the feature
+        # choice separately so refreshing the fixtures cannot hide cfg drift.
+        import subprocess
+
+        metadata = json.loads(subprocess.check_output([
+            "cargo", "+1.95.0", "metadata", "--format-version", "1", "--locked", "--offline",
+            "--manifest-path", str(PACKET / "harness/evm-open/Cargo.toml"),
+        ], cwd=ROOT))
+        database, = [p for p in metadata["packages"] if p["name"] == "node115-db"]
+        self.assertEqual(Path(database["manifest_path"]).resolve(), ROOT / "src/node115-db/Cargo.toml")
+        node, = [n for n in metadata["resolve"]["nodes"] if n["id"] == database["id"]]
+        self.assertNotIn("shared-arguments", node["features"])
+
+        records = json.loads((PACKET / "records.json").read_bytes())
+        opened, = [r for r in records if r["start"] == "0x4524660"]
+        cleanup = [f for f in opened["fields"] if f.get("to") == "0x1697d00"]
+        self.assertEqual([f["offset"] for f in cleanup], [0x3cf, 0x469])
+        for field in cleanup:
+            self.assertEqual(field["class"], "code")
+            self.assertIn("9drop_slow", field["compiled"]["function"])
+            self.assertEqual(field["compiled"]["size"], 286)
+
     def test_03_offline_rebuild_unit_tests_and_controls_readonly(self):
         # Record pre-rebuild hashes to assert --rebuild is strictly read-only (never mutates tracked files)
         before = {
