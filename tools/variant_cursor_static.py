@@ -998,7 +998,7 @@ def decode_body(data, secs, start, end):
              f'--adjust-vma={start:#x}', path],
             text=True)
     finally:
-        os.unlink(path)
+        Path(path).unlink(missing_ok=True)
     rows = _foundation_decode(output, start, end, body)
     texts = {}
     for line in output.splitlines():
