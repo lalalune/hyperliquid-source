@@ -86,6 +86,27 @@ FALLBACK = {
 }
 
 
+def _is_fde_row(line, start, end):
+    """True only for a whole readelf FDE row for exactly start..end.
+
+    Searching for the pc= range as a substring also matches a row
+    whose end address merely starts with the wanted end (an extra
+    trailing hex digit makes it a different, larger frame) and any
+    non-FDE line carrying that text, so a wrong frame could satisfy
+    the native-FDE count check and be recorded in frames.txt.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return False
+    if parts[5] != "pc=%016x..%016x" % (start, end):
+        return False
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(field and all(c in hexdigits for c in field)
+               for field in parts[:3] + [parts[4][4:]])
+
+
 def read(data, va, n):
     # A negative n passed the range test from outside the section and
     # returned no bytes; a bool va or n was read as 0 or 1.
@@ -453,7 +474,7 @@ def generate(binary, output):
     readelf = executable('readelf', ['-wf', str(binary)], marker='FDE').splitlines()
     for owner in result['owners']:
         start, end = OWNERS[owner['role']]
-        lines = [l for l in readelf if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
+        lines = [l for l in readelf if _is_fde_row(l, start, end)]
         if len(lines) != 1:
             raise ValueError(f'expected one FDE line for {owner["role"]}')
         fde_line = lines[0]
@@ -501,7 +522,7 @@ def generate(binary, output):
     frames = []
     for owner in result['owners']:
         start, end = OWNERS[owner['role']]
-        frames += [l for l in readelf if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
+        frames += [l for l in readelf if _is_fde_row(l, start, end)]
     (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
     for role, (start, end) in OWNERS.items():
         dump = executable('objdump', ['-d', '-M', 'intel', '--insn-width=16', f'--start-address={start:#x}',
