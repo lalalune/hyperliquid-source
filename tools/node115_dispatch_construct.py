@@ -103,6 +103,8 @@ def read_binary():
 
 def parse_rela(data):
     off0, size = 0x6BE8, 0x163CC8
+    if len(data) < off0 + size:
+        raise ValueError('truncated .rela.dyn section')
     rela = {}
     for i in range(size // 24):
         o, _info, add = struct.unpack(
