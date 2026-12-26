@@ -453,8 +453,8 @@ def find_relocations(data, secs):
     if len(rela_sections) != 1:
         raise ValueError('missing or ambiguous relocation section')
     sec = rela_sections[0]
-    if sec['size'] % 24:
-        raise ValueError('misaligned RELA section')
+    if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('truncated RELA section')
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
         va, info, addend = struct.unpack_from('<QQq', data, off)
         if va in wanted:
@@ -490,8 +490,11 @@ def dynamic_symbol(data, secs, index):
         st = strings[0]
     if index < 0 or 24 * (index + 1) > sym['size']:
         raise ValueError('symbol outside dynsym')
-    name_off = struct.unpack_from('<I', data, sym['offset'] + index * 24)[0]
-    if name_off >= st['size']:
+    entry = sym['offset'] + index * 24
+    if entry < 0 or entry + 4 > len(data):
+        raise ValueError('truncated dynamic symbol entry')
+    name_off = struct.unpack_from('<I', data, entry)[0]
+    if name_off >= st['size'] or st['offset'] < 0 or st['offset'] + st['size'] > len(data):
         raise ValueError('symbol name outside dynstr')
     start = st['offset'] + name_off
     end = data.find(b'\0', start, st['offset'] + st['size'])
