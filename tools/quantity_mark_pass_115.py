@@ -645,7 +645,7 @@ def corpus(count):
 
 
 def write_lines(path, lines):
-    with open(path, "w", newline="\n") as handle:
+    with open(path, "w", newline="\n", encoding="utf-8") as handle:
         for line in lines:
             handle.write(line + "\n")
 
