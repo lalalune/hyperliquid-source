@@ -18,6 +18,18 @@ SPEC.loader.exec_module(tag3)
 from byte_progress import compare, digest, require
 from elf_index import sections
 
+EXPECTED_OFFLINE_EXACT = ['+ python3 -B research/work-items/RE-001-node115-l1shared-high-visitors/verify.py', 'RE-001-node115-l1shared-high-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)', 'rustc +1.95.0 --edition=2021 -Copt-level=3 -Clto=thin -Ccodegen-units=1 -Coverflow-checks=yes -Clink-arg=-Wl,--emit-relocs -Csave-temps probe.rs', 'two builds agree ce04e79a64a36484f1e2190757cee4b349aa3d907a45e25fa2b452e94cd25e9a rejected 75', '0x44dcb30 nonce 0x7d0f05 0xb595 21 raw 21 outside PC32', '0x44dcc90 user_nonce 0x7d0a99 0xb5d6 21 raw 21 outside PC32', '0x4d9bee0 main_agent 0x452810 0xa290 21 raw 21 outside PC32', '0x4d9bfa0 extra_agent 0x7b9b13 0xb52d 21 raw 21 outside PC32', '0x4d9c040 context 0x7c8112 0xb50b 21 raw 21 outside PC32', '0x4d9c2f0 nonce 0x7d0f05 0xb595 21 raw 21 outside PC32', '0x4d9c470 agent_tracker 0x7b9b74 0xb4f8 21 raw 21 outside PC32', '0x4d9c650 system_nonce 0x7c815f 0xb5be 21 raw 21 outside PC32', '0x51ad740 multisig_tracker 0x7b9eb4 0xb57f 21 raw 21 outside PC32', '0x51ada20 multisig_signers 0x7b9e9e 0xb569 21 raw 21 outside PC32', '0x51add50 hyperliquidity 0x7a03b4 0xb554 21 raw 21 outside PC32', '0x53d5c50 decibps 0x7c8120 0xb519 21 raw 21 outside PC32', '0x53d6250 fp_decimal 0x7c8149 0xb53e 21 raw 21 outside PC32', '0x5b08df0 nonce_set 0x7c8204 0xb5a7 21 raw 21 outside PC32', '0x5b09290 user_nonce 0x7d0a99 0xb5d6 21 raw 21 outside PC32', '+ python3 -B -O -m unittest -v tests/test_l1_shared_high_visitors_115.py', 'test_registered_source_and_literal (tests.test_l1_shared_high_visitors_115.UpperVisitors.test_registered_source_and_literal) ... ok', 'test_wrong_equal_length_text (tests.test_l1_shared_high_visitors_115.UpperVisitors.test_wrong_equal_length_text) ... ok', '', '----------------------------------------------------------------------', 'Ran 2 tests in 0.542s', '', 'OK']
+
+def offline_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 VISITORS = {
     0x44dcb30: "nonce", 0x44dcc90: "user_nonce",
     0x4d9bee0: "main_agent", 0x4d9bfa0: "extra_agent", 0x4d9c040: "context",
