@@ -43,6 +43,41 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def literals_mismatch(rows, data):
+    """First problem with retained literals.tsv rows, else None. Per-row
+    checks alone let rows be deleted or duplicated."""
+    if len(rows) != 13:
+        return f"literals.tsv holds {len(rows)} rows, expected 13"
+    if len({row[0] for row in rows}) != len(rows):
+        return "literals.tsv holds a duplicate address"
+    for addr_s, text, length_s, _role in rows:
+        addr, length = int(addr_s, 16), int(length_s)
+        if length != len(text):
+            return f"literal length mismatch at {addr_s}"
+        if length and data[addr:addr + length].decode("latin-1") != text:
+            return f"literal mismatch at {addr_s}"
+    return None
+
+
+def vtables_mismatch(rows, relocs):
+    """First problem with retained vtables.tsv rows, else None. Per-row
+    checks alone let rows be deleted or duplicated, and the offset
+    column was ignored."""
+    if len(rows) != 43:
+        return f"vtables.tsv holds {len(rows)} rows, expected 43"
+    if len({(row[0], row[1]) for row in rows}) != len(rows):
+        return "vtables.tsv holds a duplicate slot"
+    for vt, slot_s, offset_s, tgt_s, _note in rows:
+        slot = int(slot_s)
+        if int(offset_s, 16) != 8 * slot:
+            return f"vtable offset mismatch {vt} slot {slot}"
+        want = relocs.get(int(vt, 16) + 8 * slot)
+        got = None if tgt_s in ("None", "") else int(tgt_s, 16)
+        if got != want:
+            return f"vtable drift {vt} slot {slot}: {got} != {want}"
+    return None
+
+
 def main() -> int:
     # 1. Artifact digest.
     check("artifact digest", sha256(BIN) == ARTIFACT)
@@ -93,19 +128,13 @@ def main() -> int:
 
     # 5. Literals.
     data = BIN.read_bytes()
-    ok = True
-    for line in (HERE / "literals.tsv").read_text().splitlines()[1:]:
-        if not line.strip():
-            continue
-        addr_s, text, length_s, _ = line.split("\t", 3)
-        addr, length = int(addr_s, 16), int(length_s)
-        if length == 0:
-            continue
-        got = data[addr:addr + length].decode("latin-1")
-        if got != text:
-            ok = False
-            print(f"  literal mismatch at {addr_s}: {got!r} != {text!r}")
-    check("literals match binary", ok)
+    rows = [line.split("\t", 3)
+            for line in (HERE / "literals.tsv").read_text().splitlines()[1:]
+            if line.strip()]
+    bad = literals_mismatch(rows, data)
+    if bad is not None:
+        print(f"  {bad}")
+    check("literals match binary", bad is None)
 
     # 6. Caller census reproduces.
     import census  # noqa: E402
@@ -132,18 +161,13 @@ def main() -> int:
     for m in re.finditer(r"^([0-9a-f]{16})\s+[0-9a-f]{16}\s+R_X86_64_RELATIVE\s+([0-9a-f]+)",
                          out, re.M):
         relocs[int(m.group(1), 16)] = int(m.group(2), 16)
-    ok = True
-    for line in (HERE / "vtables.tsv").read_text().splitlines()[1:]:
-        if not line.strip():
-            continue
-        vt, slot_s, _off, tgt_s, _note = line.split("\t")
-        slot = int(slot_s)
-        want = relocs.get(int(vt, 16) + 8 * slot)
-        got = None if tgt_s in ("None", "") else int(tgt_s, 16)
-        if got != want:
-            ok = False
-            print(f"  vtable drift {vt} slot {slot}: {got} != {want}")
-    check("vtable slots reproduce", ok)
+    rows = [line.split("\t")
+            for line in (HERE / "vtables.tsv").read_text().splitlines()[1:]
+            if line.strip()]
+    bad = vtables_mismatch(rows, relocs)
+    if bad is not None:
+        print(f"  {bad}")
+    check("vtable slots reproduce", bad is None)
 
     # 8. Semantic records only.
     records = json.loads((HERE / "records.json").read_text())
