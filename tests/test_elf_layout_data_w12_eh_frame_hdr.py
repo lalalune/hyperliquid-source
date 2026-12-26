@@ -15,7 +15,7 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 class TestElfLayoutDataW12EhFrameHdr(unittest.TestCase):
     def test_manifest_sha256(self):
         lines = [l.strip() for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 6)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in lines}, {'entries.tsv', 'hdr.bin', 'offline.log', 'README.md', 'register.py', 'summary.json'})
         for line in lines:
             want, rel = line.split(None, 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
