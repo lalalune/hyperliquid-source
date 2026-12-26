@@ -1197,7 +1197,7 @@ def render(result):
         "wrong_readings": len(VARIANTS), "structural_controls": len(controls), "byte_edits": len(mutants), "mismatches": stats["mismatches"],
         "kill_suite_cases": result["kill_cases"], "survivors": len(survivors),
     }
-    files["measure.json"] = json.dumps(measure, indent=1, sort_keys=True) + "\n"
+    files["measure.json"] = json.dumps(measure, indent=1, sort_keys=True, allow_nan=False) + "\n"
     return files, measure, survivors
 
 
