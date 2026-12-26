@@ -397,10 +397,19 @@ def decode(read, va):
         if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
             # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
             # in this single-threaded model. Other group-15 forms
-            # (fxsave, ldmxcsr, clflush, ...) stay undecodable.
+            # (fxsave, ldmxcsr, ...) stay undecodable.
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
+        if (two == 0xAE and not (opsize or rep or repne)
+                and window[pos] >> 6 != 3
+                and (window[pos] >> 3) & 7 == 7):
+            # CLFLUSH m8 (0F AE /7): flush the cache line holding the
+            # operand. Contents, registers and flags are unchanged;
+            # unlike PREFETCH a bad address faults. 66 would make it
+            # CLFLUSHOPT, so the opsize form stays undecodable.
+            _, rm = modrm()
+            return finish("clflush", rm, w=1)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
@@ -987,6 +996,8 @@ class Machine:
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
             pass
+        elif op == "clflush":
+            self.get(row.a, 1)  # touch: bad address faults, state intact
         elif op == "cmpxchg":
             current = self.get(row.a, width)
             wanted = self.regs[RAX] & MASK[width]
