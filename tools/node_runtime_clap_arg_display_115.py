@@ -375,6 +375,33 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0xf5:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("bzhi", ("r", reg), rm, 8 if vex_w else 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 3 and window[pos + 2] == 0xf5:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("pdep", ("r", reg), rm, 8 if vex_w else 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 2 and window[pos + 2] == 0xf5:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("pext", ("r", reg), rm, 8 if vex_w else 4, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1453,6 +1480,40 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("bzhi", "pdep", "pext"):
+            # BMI2 (VEX.0F38 F5): bzhi keeps the low index bits of
+            # src (index from vvvv, CF set when index >= width);
+            # pdep deposits the vvvv source bits into the mask
+            # positions of src, pext extracts them back. pdep/pext
+            # do not touch EFLAGS (Intel SDM).
+            width = row.width
+            source = self.get(row.b, width)
+            if op == "bzhi":
+                index = self.regs[row.cc] & 0xFF
+                value = source & ((1 << index) - 1)                     if index < 8 * width else source
+                self.cf = index >= 8 * width
+                self.of = False
+                self.zf = value == 0
+                self.sf = bool(value & SIGN[width])
+                self.pf = bin(value & 0xFF).count("1") % 2 == 0
+            else:
+                bits = self.regs[row.cc] & MASK[width]
+                value = 0
+                if op == "pdep":
+                    take = 0
+                    for pos in range(8 * width):
+                        if source >> pos & 1:
+                            if bits >> take & 1:
+                                value |= 1 << pos
+                            take += 1
+                else:  # pext
+                    put = 0
+                    for pos in range(8 * width):
+                        if source >> pos & 1:
+                            if bits >> pos & 1:
+                                value |= 1 << put
+                            put += 1
+            self.put(row.a, width, value)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
