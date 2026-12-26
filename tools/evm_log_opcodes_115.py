@@ -232,7 +232,7 @@ def decode(code, va):
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
-                0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0ff9, 0x0ffa, 0x0fa5) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
+                0x0f6e, 0x0f60, 0x0f61, 0x0f62, 0x0f6c, 0x0f76, 0x0ffb, 0x0ff9, 0x0ffa, 0x0fa5) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
     elif op in (0x0f70, 0x0fc6):
         p = modrm(p)
@@ -927,7 +927,7 @@ class Machine:
             if not f["p66"] or f["rex"] & 8:
                 fail(f"unsupported 0f6e form at {va:#x}")
             self.xmm[f["reg"]] = self.get(f["rm"], 32, f, va)
-        elif op in (0x0f60, 0x0f76, 0x0ffb, 0x0ff9, 0x0ffa, 0x0f70, 0x0fc6):
+        elif op in (0x0f60, 0x0f61, 0x0f62, 0x0f6c, 0x0f76, 0x0ffb, 0x0ff9, 0x0ffa, 0x0f70, 0x0fc6):
             if not (f["p66"] or (op == 0x0f70 and f["f2"])) or (op in (0x0ff9, 0x0ffa) and (f["f2"] or f["rep"])):
                 fail(f"unsupported SSE form {op:#x} at {va:#x}")
             rm = f["rm"]
@@ -939,7 +939,19 @@ class Machine:
                     fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
                 b = self.load(at, 16)
             a = self.xmm[f["reg"]]
-            if op == 0x0f60:  # punpcklbw
+            if op in (0x0f61, 0x0f62, 0x0f6c):  # punpcklwd / punpckldq / punpcklqdq
+                if f["rep"] or f["f2"]:
+                    fail(f"unsupported punpckl form {op:#x} at {va:#x}")
+                # Interleave the low lanes of destination and source
+                # (words for 0f61, dwords for 0f62, qwords for 0f6c),
+                # destination lane first, like punpcklbw below.
+                width = {0x0f61: 16, 0x0f62: 32, 0x0f6c: 64}[op]
+                lane = (1 << width) - 1
+                res = 0
+                for i in range(64 // width):
+                    res |= ((a >> (width * i)) & lane) << (2 * width * i)
+                    res |= ((b >> (width * i)) & lane) << (2 * width * i + width)
+            elif op == 0x0f60:  # punpcklbw
                 res = 0
                 for i in range(8):
                     res |= ((a >> (8 * i)) & 0xff) << (16 * i) | ((b >> (8 * i)) & 0xff) << (16 * i + 8)
