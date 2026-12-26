@@ -615,7 +615,8 @@ def decode(read, va):
                   (0x67, True): "packuswb", (0x63, True): "packsswb", (0x6B, True): "packssdw", (0x61, True): "punpcklwd",
                   (0x68, True): "punpckhbw", (0x69, True): "punpckhwd", (0x6A, True): "punpckhdq",
                   (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd",
-                  (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq"}
+                  (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq",
+                  (0xEC, True): "paddsb", (0xED, True): "paddsw", (0xDC, True): "paddusb", (0xDD, True): "paddusw"}
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1791,6 +1792,22 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("paddsb", "paddsw", "paddusb", "paddusw"):
+            size = 2 if op in ("paddsw", "paddusw") else 1
+            signed = op.startswith("padds") and not op.startswith("paddus")
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = 0
+            for shift in range(0, 128, 8 * size):
+                one = (left >> shift) & MASK[size]
+                two = (right >> shift) & MASK[size]
+                if signed:
+                    one = one - (1 << (8 * size)) if one & SIGN[size] else one
+                    two = two - (1 << (8 * size)) if two & SIGN[size] else two
+                    low, high = -(1 << (8 * size - 1)), (1 << (8 * size - 1)) - 1
+                else:
+                    low, high = 0, MASK[size]
+                value |= (max(low, min(high, one + two)) & MASK[size]) << shift
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
