@@ -491,6 +491,9 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
             reg, rm = modrm(True)
             return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
+        if two in (0x5D, 0x5F) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("minpd" if two == 0x5D else "maxpd", ("x", reg), rm, 16)
         if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
@@ -1567,6 +1570,18 @@ class Machine:
             low = to_float(left & MASK[8]) - to_float(right & MASK[8])
             high = to_float(left >> 64) - to_float(right >> 64)
             self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
+        elif op in ("minpd", "maxpd"):
+            # Packed double min/max: per lane the second operand is
+            # returned unless the first wins, also for a NaN or two
+            # zeros (Intel SDM), matching the scalar minsd/maxsd arm.
+            right = self.vector(row.b)
+            left = self.xmm[row.a[1]]
+            lanes = 0
+            for shift in (0, 64):
+                lb, rb = (left >> shift) & MASK[8], (right >> shift) & MASK[8]
+                lv, rv = to_float(lb), to_float(rb)
+                lanes |= (lb if (lv < rv if op == "minpd" else lv > rv) else rb) << shift
+            self.xmm[row.a[1]] = lanes
         elif op == "unpcklpd":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op == "movd":
