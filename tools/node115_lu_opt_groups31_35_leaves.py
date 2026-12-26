@@ -79,23 +79,32 @@ def parse_eh_frame(data):
     e_shentsize = struct.unpack_from("<H", data, 0x3A)[0]
     e_shnum = struct.unpack_from("<H", data, 0x3C)[0]
     e_shstrndx = struct.unpack_from("<H", data, 0x3E)[0]
+    if e_shentsize < 64 or not 0 <= e_shstrndx < e_shnum:
+        raise ValueError('truncated section header table')
     secs = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
         name, _typ, _fl, addr, offset, size = struct.unpack_from("<IIQQQQ", data, off)
         secs.append((name, addr, offset, size))
     shstr = secs[e_shstrndx]
+    if shstr[2] < 0 or shstr[2] + shstr[3] > len(data):
+        raise ValueError('truncated .shstrtab section')
 
     def nm(n):
-        end = data.index(b"\x00", shstr[2] + n)
+        if n >= shstr[3]:
+            raise ValueError('section name outside .shstrtab')
+        end = data.find(b"\0", shstr[2] + n, shstr[2] + shstr[3])
+        if end < 0:
+            raise ValueError('unterminated section name in .shstrtab')
         return data[shstr[2] + n:end].decode()
 
-    eh = None
-    for name, addr, offset, size in secs:
-        if nm(name) == ".eh_frame":
-            eh = (addr, offset, size)
-            break
-    assert eh is not None
+    eh_hits = [(addr, offset, size) for name, addr, offset, size in secs
+               if nm(name) == ".eh_frame"]
+    if len(eh_hits) != 1:
+        raise ValueError('expected one .eh_frame section')
+    eh = eh_hits[0]
+    if eh[1] < 0 or eh[1] + eh[2] > len(data):
+        raise ValueError('truncated .eh_frame section')
     eh_addr, eh_off, eh_size = eh
 
     def uleb(p):
