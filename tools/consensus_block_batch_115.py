@@ -511,7 +511,7 @@ def decode(read, va):
             fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
             pos += 1
             return finish(fence)
-        if two == 0x13:
+        if two == 0x13 and not rep and not repne:
             reg, rm = modrm(True)
             if rm[0] == "x":
                 raise EvidenceError("movlps register operand at %#x" % va)
@@ -612,7 +612,7 @@ def decode(read, va):
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
-        if two == 0x16 and not opsize:
+        if two == 0x16 and not opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("movlhps" if rm[0] == "x" else "movhps", ("x", reg), rm, 8)
         if two == 0x12 and not opsize and not rep and not repne:
