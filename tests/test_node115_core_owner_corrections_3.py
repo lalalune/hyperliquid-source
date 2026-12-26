@@ -12,6 +12,7 @@ class CoreOwnerCorrections3(unittest.TestCase):
         self.assertIn('total 119 windows 25864 bytes now rust-core; 0 windows and 0 prior_candidate copies changed', out)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if line.strip()}, {'README.md', 'correct.py', 'offline.log', 'owners.json'})
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
