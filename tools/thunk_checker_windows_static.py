@@ -346,7 +346,7 @@ def disasm_rows(data, start, end):
         m = pat.match(line)
         if m:
             rows.append((int(m.group(1), 16),
-                         m.group(3).strip()))
+                         m.group(3).strip(" \t\r\n")))
     return rows
 
 
@@ -598,7 +598,7 @@ def covering_stores(data, start, end, base_reg, byte_off):
     `byte_off`, from the body's disassembly."""
     found = []
     for va, ins in disasm_rows(data, start, end):
-        text = ins.split('#')[0].strip()
+        text = ins.split('#')[0].strip(" \t\r\n")
         if not text:
             continue
         parts = text.split(None, 1)
@@ -610,7 +610,7 @@ def covering_stores(data, start, end, base_reg, byte_off):
             rest = sub[1] if len(sub) > 1 else ''
         if mnem not in STORE_MNEMS or not rest:
             continue
-        operands = [o.strip() for o in rest.split(',')]
+        operands = [o.strip(" \t\r\n") for o in rest.split(',')]
         dst = operands[-1]
         m = re.match(r'^([+-]?0x[0-9a-f]+|[+-]?\d+)?\(%'
                      + base_reg + r'\)$', dst)
@@ -640,7 +640,7 @@ def dispatcher_loop(data):
     spans = []
     tail = None
     for va, ins in rows:
-        text = ins.split('#')[0].strip()
+        text = ins.split('#')[0].strip(" \t\r\n")
         m = re.match(r'^(j[a-z]+)\s+([0-9a-f]+)(?:\s*<.*>)?$',
                      text)
         if m:
