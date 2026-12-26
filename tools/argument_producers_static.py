@@ -4340,7 +4340,7 @@ def generate(data, out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True, allow_nan=False) + '\n')
     (out_dir / 'frames.txt').write_text(_frames(data))
     for name in EXPORTED:
         start, end = BODIES[name]['range']
