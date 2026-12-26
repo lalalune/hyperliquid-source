@@ -488,7 +488,7 @@ def decode(read, va):
             return finish("pextrw", ("r", reg), rm, 4, target=value)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
-            value = immediate(1) & 0xFF
+            value = immediate(1) & 7  # only imm8[2:0] is the predicate
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
@@ -624,7 +624,7 @@ def decode(read, va):
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
-            if immediate(1) != 0:
+            if immediate(1) & 7 != 0:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
         if two == 0x2C and repne:
@@ -1568,7 +1568,10 @@ class Machine:
                 result = left if left < right else right
             else:
                 result = left if left > right else right
-            self.set_low(row.a[1], to_bits(result))
+            bits = to_bits(result)
+            if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                bits |= 1 << 51  # an SNaN second operand returns as a QNaN
+            self.set_low(row.a[1], bits)
         elif op == "ucomisd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
@@ -1726,7 +1729,10 @@ class Machine:
             for shift in (0, 64):
                 one, two = to_float((left >> shift) & MASK[8]), to_float((right >> shift) & MASK[8])
                 if op == "maxpd":
-                    lanes.append(to_bits(one if one > two else two))
+                    lane = to_bits(one if one > two else two)
+                    if (lane >> 52) & 0x7FF == 0x7FF and lane & ((1 << 52) - 1):
+                        lane |= 1 << 51  # an SNaN second operand returns as a QNaN
+                    lanes.append(lane)
                 else:
                     lanes.append(sse_arith({"addpd": "add", "divpd": "div", "mulpd": "mul"}[op], to_bits(one), to_bits(two)))
             self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
