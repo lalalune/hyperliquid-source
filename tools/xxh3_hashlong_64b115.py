@@ -80,6 +80,13 @@ these exact helpers through their tail-jump dispatch, and the
 committed cross-check is the Python reference.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -425,7 +432,7 @@ def verify():
     cases = generate_cases()
     mismatches = 0
     for case in cases:
-        data = bytes.fromhex(case["input_hex"])
+        data = strict_fromhex(case["input_hex"])
         seed = int(case["seed_hex"], 16)
         got = (hashlong_64b_default(data) if seed == 0
                else hashlong_64b_with_seed(data, seed))
@@ -453,7 +460,7 @@ def main():
         cases = generate_cases()
         mismatches = 0
         for case in cases:
-            data = bytes.fromhex(case["input_hex"])
+            data = strict_fromhex(case["input_hex"])
             seed = int(case["seed_hex"], 16)
             ref = (ref_hashlong_64b_default(data) if seed == 0
                    else ref_hashlong_64b_with_seed(data, seed))
