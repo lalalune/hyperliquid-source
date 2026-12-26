@@ -74,6 +74,13 @@ call site passes (PR #3204), and there is no other producer.
 
 from __future__ import annotations
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import struct
@@ -542,7 +549,7 @@ def slots(data, elf):
 def check_pins(data, elf):
     out = {}
     for name, (va, want) in PINS.items():
-        raw = elf.read(va, len(bytes.fromhex(want)))
+        raw = elf.read(va, len(strict_fromhex(want)))
         check(raw.hex() == want, f'pin {name} moved')
         out[name] = {'va': hex(va), 'bytes': want}
     return out
