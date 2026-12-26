@@ -128,8 +128,16 @@ def decode(image, va):
     raw = image.read(va, 16)
     i = 0
     opsize16 = False
+    rep_f2 = False
+    rep_f3 = False
     if raw[i] == 0x66:
         opsize16 = True
+        i += 1
+    elif raw[i] == 0xf2:
+        rep_f2 = True
+        i += 1
+    elif raw[i] == 0xf3:
+        rep_f3 = True
         i += 1
     rex = 0
     if 0x40 <= raw[i] <= 0x4f:
@@ -190,6 +198,10 @@ def decode(image, va):
         return v
 
     kw = dict(va=va, w=w, size=size)
+    if rep_f2 or rep_f3:
+        # No F2/F3-prefixed form is in the supported subset (incl.
+        # F2/F3 0F 18 prefetch); refuse rather than decode unprefixed.
+        raise Reject('unsupported f2/f3-prefixed opcode at 0x%x' % va)
     if not two and op in (0x01, 0x03, 0x09, 0x0b, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x89, 0x8b, 0x88, 0x8d):
         reg, rm, _ = modrm()
         names = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor',
@@ -339,7 +351,7 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                       size=2 if opsize16 and not w else 8)
-    elif two and op == 0x0f18 and not opsize16:
+    elif two and op == 0x0f18 and not opsize16 and not rep_f2 and not rep_f3:
         # PREFETCHNTA/T0/T1/T2 m8 (0F 18 /0-/3): cache hint only.
         # The ModRM/SIB/displacement is consumed for length; no
         # register, memory or flag state is read or written, so
