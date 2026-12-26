@@ -14,6 +14,13 @@ range it consumes).  Every case is compared with the pure-Python reconstruction 
 symbolic call trace; negative controls show that wrong reconstructions and corrupted code bytes are caught.
 Role names (state value, hash block, materializer, composer) are inferences, not proven by any string.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -1384,7 +1391,7 @@ def static_evidence(image):
                      "role": role, "in_landing_pad": va >= pad})
     checks = {}
     for va, hx, what in CHECKED + BOUNDARY_CHECKED:
-        want_b = bytes.fromhex(hx)
+        want_b = strict_fromhex(hx)
         if image.code(va, len(want_b)) != want_b:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want_b.hex(), "meaning": what}
