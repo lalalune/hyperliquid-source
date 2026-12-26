@@ -119,6 +119,17 @@ class AddssFamily(unittest.TestCase):
                         xmm={0: big, 1: [f32(2.0), 0]})
                 self.assertEqual(m.xmm[0][0], 0x7F800000)
 
+    def test_minss_maxss_nan_source_payload_preserved(self):
+        # Unordered: source wins verbatim, payload/sign included.
+        for module in MODULES:
+            for opcode in ("5d", "5f"):
+                for nan_bits in (0x7FC00001, 0xFFC00001):
+                    m = run(module, bytes.fromhex("f30f" + opcode + "c1"),
+                            xmm={0: [0xDEADBEEF00000000 | f32(1.0), 7],
+                                 1: [nan_bits, 9]})
+                    self.assertEqual(m.xmm[0],
+                                     [0xDEADBEEF00000000 | nan_bits, 7])
+
     def test_scalar_double_sibling_unchanged(self):
         for module in MODULES:
             with self.subTest(module=module.__name__):

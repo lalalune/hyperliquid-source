@@ -788,7 +788,13 @@ class Machine:
             b = struct.unpack('<f', struct.pack('<I', src))[0]
             if op in ('maxss', 'minss'):
                 keep = a > b if op == 'maxss' else a < b
+                # Selected operand bits verbatim: repacking a NaN source
+                # through float would drop its payload/sign (hardware
+                # returns the source dword on unordered/equal).
                 r = a if keep else b
+                bits = (self.xmm[ops[0][1]][0] & 0xffffffff) if keep else src
+                self.xmm[ops[0][1]][0] = self.xmm[ops[0][1]][0] & ~0xffffffff | bits
+                return
             elif op == 'divss':
                 r = (math.nan if a == 0 or math.isnan(a) or math.isnan(b) or (math.isinf(a) and math.isinf(b)) else
                      math.copysign(math.inf, a) * (math.copysign(1.0, b))) if b == 0 else a / b
