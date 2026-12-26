@@ -17,7 +17,7 @@ class ConsensusBlockCloneExact2e32e60Test(unittest.TestCase):
     def test_manifest_and_rules_no_unsafe(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        self.assertEqual(len(lines), 7)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip("*") for ln in lines}, {'README.md', 'offline.log', 'rebuilt.bin', 'records.json', 'source/node.rs', 'source/rules.rs', 'verify.py'})
         for ln in lines:
             digest, name = ln.split(None, 1)
             p = PACKET / name.strip()
