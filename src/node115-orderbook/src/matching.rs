@@ -664,10 +664,14 @@ impl Book {
     }
 
     /// Lookup resting order by `(user, cloid)` via `cloid_tracker`.
+    /// The tracker can name a stored order or an OID since reused by a
+    /// different resting order, so the row found must still belong to
+    /// `user` and carry `cloid` (as `set_cloid_entry` already requires).
     #[inline]
     pub fn get_order_by_cloid(&self, user: &UserAddress, cloid: [u8; 16]) -> Option<&OrderRecord> {
         let &oid = self.cloid_tracker.get(&(*user, cloid))?;
         self.get_order(oid)
+            .filter(|order| &order.user == user && order.cloid == Some(cloid))
     }
 
     #[inline]
@@ -1261,6 +1265,14 @@ impl Book {
             .cloid_tracker
             .get(&(*user, cloid))
             .ok_or(CancelError::NotFound)?;
+        // A tracker entry naming a stored order, or an OID reused by a
+        // different resting order, is not this user's cloid order.
+        let resting = self
+            .get_order(oid)
+            .is_some_and(|order| &order.user == user && order.cloid == Some(cloid));
+        if !resting {
+            return Err(CancelError::NotFound);
+        }
         self.cancel_order(user, oid, sink)
     }
 
