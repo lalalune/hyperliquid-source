@@ -381,6 +381,17 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        if vex2 & 0x1F == 2 and vex3 & 3 == 1 and (vex3 >> 7) in (0, 1) and window[pos + 2] in (71, 69, 70):
+            two = window[pos + 2]
+            src1 = (~(vex3 >> 3)) & 15
+            vexw = vex3 >> 7
+            pos += 3
+            rex = (0 if vex2 & 0x80 else 4) | (0 if vex2 & 0x40 else 2) | (0 if vex2 & 0x20 else 1)
+            reg, rm = modrm(True)
+            return finish({0x47: ("vpsllvd", "vpsllvq")[vexw], 0x45: ("vpsrlvd", "vpsrlvq")[vexw], 0x46: ("vpsravd", "vpsravd")[vexw]}[two], ("x", reg), rm, 16, cc=src1)
+
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1087,6 +1098,22 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vpsllvd", "vpsrlvd", "vpsravd", "vpsllvq", "vpsrlvq"):
+            src, counts = self.xmm[row.cc], self.vector(row.b)
+            lane = 64 if op.endswith("vq") else 32
+            out = 0
+            for i in range(128 // lane):
+                value = (src >> (lane * i)) & ((1 << lane) - 1)
+                count = (counts >> (lane * i)) & ((1 << lane) - 1)
+                if "sll" in op:
+                    value = (value << count) & ((1 << lane) - 1) if count < lane else 0
+                elif "srl" in op:
+                    value = value >> count if count < lane else 0
+                else:
+                    signed = value - (1 << lane) if value & (1 << (lane - 1)) else value
+                    value = (signed >> min(count, lane - 1)) & ((1 << lane) - 1)
+                out |= value << (lane * i)
+            self.xmm[row.a[1]] = out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
