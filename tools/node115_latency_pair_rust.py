@@ -60,7 +60,7 @@ import capstone
 def oracle(binary=native.TARGET):
  blob=Path(binary).read_bytes()
  if len(blob)!=105896032 or hashlib.sha256(blob).hexdigest()!=native.SHA:raise ValueError('pinned node115 identity mismatch')
- record=native.analyze(blob);assert record==json.loads((native.PACKET/'records.json').read_text());image=generic.Image(blob);engine=Engine(image)
+ record=native.analyze(blob);assert record==json.loads((native.PACKET/'records.json').read_text(encoding="utf-8"));image=generic.Image(blob);engine=Engine(image)
  swords=[-(1<<63),-(1<<63)+1,-(1<<53)-1,-121,-61,-60,-2,-1,0,1,2,59,60,61,119,120,(1<<53)-1,1<<53,(1<<53)+1,(1<<63)-2,(1<<63)-1]
  nwords=[-(1<<31),-1000000001,-1000000000,-1,0,1,999999999,1000000000,1000000001,(1<<31)-1]
  pairs={(s,n) for s in swords for n in nwords};state=0x1151a7
@@ -100,15 +100,15 @@ def sha(raw):return hashlib.sha256(raw).hexdigest()
 def build(binary,rustc,output):
  import subprocess
  output=Path(output);need(not output.exists(),'output must be new')
- result=oracle(binary);freeze=json.loads((PACKET/'FREEZE.json').read_text())
+ result=oracle(binary);freeze=json.loads((PACKET/'FREEZE.json').read_text(encoding="utf-8"))
  need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],'frozen expectations differ before compiler')
- need(result['record']==json.loads((PACKET/'native-records.json').read_text()),'owner record differs')
- need(json.loads(json.dumps(result['controls']))==json.loads((PACKET/'native-controls.json').read_text()),'native controls differ')
- need(result['selected_instructions']==json.loads((PACKET/'selected-instructions.json').read_text()),'selected instruction rows differ')
- need(result['conversions']==json.loads((PACKET/'conversion-bindings.json').read_text()),'conversion widths differ')
+ need(result['record']==json.loads((PACKET/'native-records.json').read_text(encoding="utf-8")),'owner record differs')
+ need(json.loads(json.dumps(result['controls']))==json.loads((PACKET/'native-controls.json').read_text(encoding="utf-8")),'native controls differ')
+ need(result['selected_instructions']==json.loads((PACKET/'selected-instructions.json').read_text(encoding="utf-8")),'selected instruction rows differ')
+ need(result['conversions']==json.loads((PACKET/'conversion-bindings.json').read_text(encoding="utf-8")),'conversion widths differ')
  need((COMPONENT/'target-smoke.tsv').read_bytes()==(PACKET/'target-smoke.tsv').read_bytes(),'smoke fixture differs')
  version=subprocess.check_output([str(rustc),'-Vv'],text=True);need(version.startswith('rustc 1.94.1 ('),'pinned Rust1.94.1 required')
- source=(COMPONENT/'lib.rs').read_text();mutations=[('divisor','1_000_000_000.0','1_000_000.0'),('cap','value.min(60.0)','value.min(120.0)'),('correction','wide < 0','wide < -1'),('saved-value','saved_value: value,','saved_value: value.min(60.0),')]
+ source=(COMPONENT/'lib.rs').read_text(encoding="utf-8");mutations=[('divisor','1_000_000_000.0','1_000_000.0'),('cap','value.min(60.0)','value.min(120.0)'),('correction','wide < 0','wide < -1'),('saved-value','saved_value: value,','saved_value: value.min(60.0),')]
  for _,old,_ in mutations:need(source.count(old)==1,'mutation binding changed')
  output.mkdir(parents=True);(output/'inputs.tsv').write_bytes(result['inputs']);(output/'expected.tsv').write_bytes(result['expected']);commands=[]
  def run(args,**kw):
@@ -122,17 +122,17 @@ def build(binary,rustc,output):
  profiles={}
  for opt in (0,3):
   _,exe=library(COMPONENT/'lib.rs',output/f'o{opt}',opt);p=run([exe],input=result['inputs'].decode());need(p.returncode==0 and p.stdout.encode()==result['expected'],'compiled Rust differs')
-  (output/f'output-o{opt}.tsv').write_text(p.stdout);profiles[str(opt)]={'rows':result['rows'],'match':True,'stdout_sha256':sha(p.stdout.encode())}
- p=smoke(COMPONENT/'lib.rs',output);need(p.returncode==0,p.stdout+p.stderr);(output/'smoke-output.txt').write_text(p.stdout)
+  (output/f'output-o{opt}.tsv').write_text(p.stdout, encoding="utf-8", newline="\n");profiles[str(opt)]={'rows':result['rows'],'match':True,'stdout_sha256':sha(p.stdout.encode())}
+ p=smoke(COMPONENT/'lib.rs',output);need(p.returncode==0,p.stdout+p.stderr);(output/'smoke-output.txt').write_text(p.stdout, encoding="utf-8", newline="\n")
  mutants=[]
  for name,old,new in mutations:
-  folder=output/('mutant-'+name);folder.mkdir();changed=folder/'lib.rs';changed.write_text(source.replace(old,new));(folder/'target-smoke.tsv').write_bytes((COMPONENT/'target-smoke.tsv').read_bytes())
+  folder=output/('mutant-'+name);folder.mkdir();changed=folder/'lib.rs';changed.write_text(source.replace(old,new), encoding="utf-8", newline="\n");(folder/'target-smoke.tsv').write_bytes((COMPONENT/'target-smoke.tsv').read_bytes())
   _,exe=library(changed,folder/'build',3);p=run([exe],input=result['inputs'].decode());need(p.returncode==0,'mutant must emit rows')
   actual=p.stdout.splitlines();expected=result['expected'].decode().splitlines();mismatch=sum(a!=b for a,b in zip(actual,expected));need(len(actual)==len(expected) and mismatch>0,'mutant escaped')
   p=smoke(changed,folder);need(p.returncode!=0,'mutant passed target-smoke');mutants.append({'name':name,'mismatches':mismatch,'rows':len(actual),'compiled_smoke_exit':p.returncode})
  repeat,_=library(COMPONENT/'lib.rs',output/'o3-repeat',3);raw=(output/'o3/libnode115_latency_pair.rlib').read_bytes();need(raw==repeat.read_bytes(),'raw own archive differs')
  report={'rows':result['rows'],'profiles':profiles,'compiled_mutants':mutants,'raw_own_rlib_equal':True,'rlib_sha256':sha(raw),'source_sha256':sha(source.encode()),'compiler':version,'commands':commands,'captured_process_executed':False,'offline_python_instruction_evaluation_authorized':True}
- (output/'build-result.json').write_text(json.dumps(report,indent=2)+'\n');return report
+ (output/'build-result.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8", newline="\n");return report
 if __name__=='__main__':
  import argparse
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',type=Path,default=native.TARGET);p.add_argument('--rustc',type=Path,required=True);p.add_argument('--output',type=Path,required=True);args=p.parse_args();r=build(args.binary,args.rustc,args.output);print(json.dumps({k:r[k] for k in ('rows','compiled_mutants','raw_own_rlib_equal')}))
