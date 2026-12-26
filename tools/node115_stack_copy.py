@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Static, digest-bound RE-001 packet producer; no target code is executed."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -82,7 +89,7 @@ def decode(body):
     """Decode all instructions, reject altered forms and invalid branch target."""
     out, pos = [], 0
     for pattern, operation in FORMS:
-        raw = bytes.fromhex(pattern)
+        raw = strict_fromhex(pattern)
         if body[pos:pos + len(raw)] != raw:
             raise ValueError('unexpected instruction at offset %#x' % pos)
         if raw[0] == 0x77:
