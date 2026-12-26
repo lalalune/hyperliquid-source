@@ -38,7 +38,7 @@ class TestRiskSerializeRelocations115(unittest.TestCase):
 
     def test_manifest_disjointness_and_no_runtime_version_drift(self) -> None:
         manifest = (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
-        self.assertGreaterEqual(len(manifest), 5)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in manifest if line.strip()}, {'README.md', 'comparison.json', 'placed.bin', 'rebuild.py', 'rejected.bin'})
         for line in manifest:
             expected_hex, rel = line.split(None, 1)
             actual_hex = hashlib.sha256((PACKET_DIR / rel).read_bytes()).hexdigest()
