@@ -450,6 +450,10 @@ def check_census():
                  % (site, caller, a, b))
 
 
+EXPECTED_RECORDS = {'routines': [{'address': '0x5963650', 'fde': '0x5963650..0x5963739', 'inputs': 'rdi = out (24-byte result struct), rsi = old size (zero/non-zero only), rdx = old data pointer, rcx = element count, r8 = alignment, r9 = element width', 'name': 'allocation boundary (size guard, alignment dispatch, result publication)', 'outputs': 'the 24-byte result struct at rdi: tag at +0x00, pointer-or-alignment at +0x08, byte size at +0x10 (guard path leaves +0x10 unwritten); no value return channel is used by callers', 'size_bytes': 233}], 'internal_transfers': {'main': ['fresh plain allocation at 0x5963701, indirect through GOT slot 0x64df480 (R_X86_64_RELATIVE addend 0x6355830)', 'fresh aligned allocation at 0x59636f6, indirect through GOT slot 0x64df590 (R_X86_64_RELATIVE addend 0x63577f0)', 'plain reallocation at 0x59636cb, indirect through GOT slot 0x64df588 (R_X86_64_RELATIVE addend 0x635a7a0)', 'aligned reallocation at 0x59636b7, indirect through GOT slot 0x64df580 (R_X86_64_RELATIVE addend 0x635a790; the entry is an 11-byte xor ecx,ecx / jmp prologue into the body at 0x6350210)']}, 'algorithm': {'aligned_dispatch': 'when the plain test fails and tzcnt(alignment) != 0: reallocation calls the slot 0x64df580 entry 0x635a790 with (old pointer, byte size, tzcnt(alignment)); fresh allocation calls the slot 0x64df590 entry 0x63577f0 with (byte size, tzcnt(alignment))', 'failure_publication': 'allocator returned null: tag 1 at +0x00, the alignment argument at +0x08, the byte size at +0x10; callers hand (+0x08, +0x10) to the shared failure entry, so the failure pair is (alignment, byte size) on this path and (0, unwritten) on the guard path', 'guard': 'byte size = count * width: the full product is formed by one unsigned mul; failure when the product overflows 64 bits (mul overflow flag) OR the low 64 bits exceed (2^63 - alignment) mod 2^64, unsigned; on failure the routine writes tag 1 at +0x00 and 0 at +0x08, leaves +0x10 unwritten, and calls nothing', 'plain_dispatch': 'plain form when (alignment < 0x11 and alignment <= byte size) or tzcnt(alignment) == 0 (exactly alignment == 1): reallocation calls the slot 0x64df588 entry 0x635a7a0 with (old pointer, byte size); fresh allocation calls the slot 0x64df480 entry 0x6355830 with (byte size)', 'success_publication': 'allocator returned non-null R: tag 0 at +0x00, R at +0x08, the byte size at +0x10', 'zero_size': 'old size == 0 and byte size == 0: no allocator call; result is tag 0, the alignment argument at +0x08, 0 at +0x10'}}
+def records_mismatch(records):
+    return None if {k: records.get(k) for k in EXPECTED_RECORDS} == EXPECTED_RECORDS else "records.json"
+
 def check_records():
     records = json.loads((PACKET / "records.json").read_text())
     if records["task"] != "RE-001":
@@ -480,6 +484,8 @@ def check_records():
                 "failure_publication"):
         if key not in records["algorithm"]:
             fail("records algorithm missing %s" % key)
+    if records_mismatch(records) is not None:
+        fail("records routines/internal_transfers/algorithm differ")
 
 
 def check_model_tests():
