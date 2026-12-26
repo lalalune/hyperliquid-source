@@ -244,7 +244,7 @@ def decode(image, va):
         if op == 0xc6:
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
-            n = 2 if opsize16 else 4
+            n = 2 if opsize16 and not w else 4
             v = imm(n)
             if w:
                 v = u64(sx(v, 32))
