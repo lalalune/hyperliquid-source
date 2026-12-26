@@ -554,6 +554,13 @@ def decode(read, va):
         if two in (0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and opsize and not rep and not repne:
+            three = window[pos]
+            name = {0x1c: "pabsb", 0x1d: "pabsw", 0x1e: "pabsd", 0x28: "pmuldq", 0x29: "pcmpeqq", 0x2b: "packusdw", 0x40: "pmulld", 0x17: "ptest"}.get(three)
+            if name in ("pabsb", "pabsw", "pabsd", "pmuldq", "pcmpeqq", "packusdw", "pmulld", "ptest"):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish(name, ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1445,6 +1452,58 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pabsb", "pabsw", "pabsd", "pmuldq", "pcmpeqq", "packusdw", "pmulld", "ptest"):
+            # SSSE3/SSE4.1 misc forms (66 0F 38 17/1C-1E/28/29/2B/40):
+            # pabsb/w/d store the absolute value of each signed source
+            # lane; pmuldq multiplies the even signed dwords into
+            # qwords; pcmpeqq compares qwords for equality; packusdw
+            # packs signed dwords (destination then source) into
+            # unsigned saturated words; pmulld keeps the low 32 bits
+            # of each signed dword product; ptest sets ZF when
+            # (destination AND source) is zero and CF when
+            # ((NOT destination) AND source) is zero, clearing
+            # OF/SF/AF/PF and leaving the destination unchanged.
+            source = self.vector(row.b)
+            dest = self.xmm[row.a[1]]
+            def signed(value, size):
+                return value - (1 << (8 * size)) if value & SIGN[size] else value
+            if op in ("pabsb", "pabsw", "pabsd"):
+                size = {"pabsb": 1, "pabsw": 2, "pabsd": 4}[op]
+                result = 0
+                for lane in range(16 // size):
+                    value = abs(signed(source >> (8 * size * lane) & MASK[size], size))
+                    result |= value << (8 * size * lane)
+                self.xmm[row.a[1]] = result
+            elif op == "pmuldq":
+                result = 0
+                for lane in (0, 2):
+                    a = signed(dest >> (32 * lane) & MASK[4], 4)
+                    b = signed(source >> (32 * lane) & MASK[4], 4)
+                    result |= ((a * b) & MASK[8]) << (32 * lane)
+                self.xmm[row.a[1]] = result
+            elif op == "pcmpeqq":
+                self.xmm[row.a[1]] = sum(
+                    MASK[8] << (64 * lane) for lane in range(2)
+                    if (dest >> (64 * lane) & MASK[8]) == (source >> (64 * lane) & MASK[8]))
+            elif op == "packusdw":
+                result = 0
+                for index, value in enumerate((dest, source)):
+                    for lane in range(4):
+                        dword = signed(value >> (32 * lane) & MASK[4], 4)
+                        word = 0 if dword < 0 else min(dword, 0xFFFF)
+                        result |= word << (16 * (4 * index + lane))
+                self.xmm[row.a[1]] = result
+            elif op == "pmulld":
+                result = 0
+                for lane in range(4):
+                    a = signed(dest >> (32 * lane) & MASK[4], 4)
+                    b = signed(source >> (32 * lane) & MASK[4], 4)
+                    result |= ((a * b) & MASK[4]) << (32 * lane)
+                self.xmm[row.a[1]] = result
+            else:  # ptest
+                self.zf = dest & source == 0
+                self.cf = ~dest & source & ((1 << 128) - 1) == 0
+                self.of = self.sf = self.af = self.pf = False
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
