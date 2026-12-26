@@ -37,6 +37,18 @@ compare, = [j for j, (_, _, s) in enumerate(refs) if s.startswith("bcmp-")]
 mapping, = [j for j in range(lookup, compare) if "5gimli4mmap-" in refs[j][2]]
 assert first < second < lookup < mapping < compare
 
+EXPECTED_OFFLINE_SHA256 = '7eb23a3d5e4c8b7e97125d637c73f990d7b7ea9a401d53749f37e663091baf55'
+
+def offline_exact_mismatch(value):
+    return None if __import__('hashlib').sha256(value).hexdigest() == EXPECTED_OFFLINE_SHA256 else 'offline.log'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_bytes()):
+        raise SystemExit('offline.log exact mismatch')
+
+_exact_packet_check()
+
 def relocations(row):
     link = row["relocations"]
     data = json.loads(Path(link["path"]).read_bytes())
