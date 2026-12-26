@@ -274,7 +274,7 @@ def resolve_value(direct, slice_a, slice_b, byte_in, qword_in,
         value = (hash64(slice_a[0], slice_a[1], HASH64_SEEDS[0])
                  ^ hash64(slice_b[0], slice_b[1], HASH64_SEEDS[1])
                  ^ hash64(bytes([byte_in & 0xFF]), 1, HASH64_SEEDS[2])
-                 ^ hash64(qword_in.to_bytes(8, "little"), 8,
+                 ^ hash64((qword_in & MASK64).to_bytes(8, "little"), 8,
                           HASH64_SEEDS[3])) & MASK64
     if width == 1:
         return bytes([value & 0xFF])
@@ -319,7 +319,7 @@ def validate_key(buf, capacity, protection, hash64):
     fold = (hash64(shifted.to_bytes(8, "little"), 8, HASH64_SEEDS[3])
             ^ hash64(buf[pos:pos + key_len - 8], key_len - 8,
                      HASH64_SEEDS[0])
-            ^ protection
+            ^ (protection & MASK64)
             ^ hash64(buf[vpos:vpos + value_len], value_len,
                      HASH64_SEEDS[1]))
     tag = hash64(tag_byte, 1, HASH64_SEEDS[2])
@@ -361,6 +361,9 @@ def _cas_min_install(c18, c20, rbx):
     expects +0xc18 == +0xc20, and on failure the retry
     installs rbx when +0xc18 is the sentinel or rbx <
     +0xc18. Returns the new +0xc18."""
+    c18 &= MASK64
+    c20 &= MASK64
+    rbx &= MASK64
     old = c18
     if ((old - 1) & MASK64) >= rbx:
         c18 = rbx
@@ -377,6 +380,9 @@ def first_install(c18, c20, rbx):
     0x5f0f1b7): a nonzero +0xc18 is left alone; a zero one
     takes rbx, which is also copied to +0xc20 when that is
     still the sentinel. Returns (c18, c20)."""
+    c18 &= MASK64
+    c20 &= MASK64
+    rbx &= MASK64
     if c18 == 0:
         c18 = rbx
         if c20 == C20_SENTINEL:
@@ -561,6 +567,11 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     # at 0x5f0eaae, 0x5f0ecc1 and 0x5f0f1d0.
     typ &= 0xFF
     flag &= 0xFF
+    keypart &= MASK64
+    # part1/part2 are (data, length) slices: the length, not the
+    # backing buffer's size, bounds the key parts.
+    part1 = (part1[0][:part1[1]], part1[1])
+    part2 = (part2[0][:part2[1]], part2[1])
     events = []
     width = owner["width"]
     product = pick_product(owner, typ)
