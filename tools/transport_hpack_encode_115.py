@@ -376,6 +376,30 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7F == 0x7a and window[pos + 2] == 0x2d:
+        vex_w = window[pos + 1] & 0x80
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtss2si", ("r", reg), rm, 8 if vex_w else 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7F == 0x7b and window[pos + 2] == 0x2d:
+        vex_w = window[pos + 1] & 0x80
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvtsd2si", ("r", reg), rm, 8 if vex_w else 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7F == 0x7a and window[pos + 2] == 0x2c:
+        vex_w = window[pos + 1] & 0x80
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvttss2si", ("r", reg), rm, 8 if vex_w else 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7F == 0x7b and window[pos + 2] == 0x2c:
+        vex_w = window[pos + 1] & 0x80
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vcvttsd2si", ("r", reg), rm, 8 if vex_w else 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1469,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtss2si", "vcvtsd2si", "vcvttss2si", "vcvttsd2si"):
+            # VEX scalar float-to-signed-integer converts
+            # (Intel SDM): vcvtss2si/vcvttss2si
+            # (VEX.L0.F3.0F.W0/W1 2D/2C) and vcvtsd2si/
+            # vcvttsd2si (VEX.L0.F2.0F.W0/W1 2D/2C).  The
+            # non-truncating forms round to nearest even
+            # (the MXCSR default; this emulator does not
+            # track MXCSR), the tt forms truncate.  NaN,
+            # infinity, or a result outside the signed
+            # destination range gives the indefinite value
+            # 0x8000...; a 32-bit destination zero-extends.
+            if "ss2si" in op:
+                bits = (self.xmm[row.b[1]] & MASK[4]
+                        if row.b[0] == "x" else
+                        self.memory.read(self.address(row.b), 4))
+                value = struct.unpack(
+                    "<f", struct.pack("<I", bits))[0]
+            else:
+                value = to_float(self.low(row.b))
+            bound = 1 << (8 * row.width - 1)
+            if value != value or abs(value) == float("inf"):
+                result = None
+            else:
+                result = (int(value) if "tt" in op
+                          else round(value))
+                if not -bound <= result < bound:
+                    result = None
+            self.put(row.a, row.width,
+                     bound if result is None else result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
