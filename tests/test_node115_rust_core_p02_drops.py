@@ -30,6 +30,7 @@ class PeekableDrops(unittest.TestCase):
 
     def test_manifest(self):
         import hashlib
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'bodies.bin', 'build.sh', 'census.json', 'census.py', 'crate/bin/Cargo.toml', 'crate/bin/src/main.rs', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/rustc-wrap.sh', 'crate/up/Cargo.toml', 'crate/up/src/lib.rs', 'offline.log', 'plan.json', 'README.md'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
