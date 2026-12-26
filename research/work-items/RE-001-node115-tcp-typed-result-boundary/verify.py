@@ -891,7 +891,25 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_HISTORY_AUDIT_EXACT = {'base': '8fd8db680ec4bfef40996e5616bce3d5156d0b86', 'paths': ['research', 'tools', 'tests', 'docs', 'src'], 'method': 'All unique reachable Git blob versions under selected contribution/evidence paths, via rev-list --objects and cat-file; lowercase exact address/literal substring search. Imported artifacts and reference trees excluded. Complements all-state PR patch audit.', 'blob_count': 27456, 'bytes': 648843620, 'hits': [{'blob': '6dc9c6b637054bb6b6421cf1869e2b3d0a0dffb3', 'path': 'research/imported/can1357-literal-classes.json', 'matches': ['liner_flush_period']}, {'blob': '813da85e2e5f2289b2b6278c9d0a4c2db331b755', 'path': 'research/imported/visor.strings.txt', 'matches': ['liner_flush_period']}, {'blob': '602a33d9591b1cc70d7cb7951c8f67b982223e46', 'path': 'research/work-items/RE-014-action-dispatch-drift/action-dispatch-drift.json', 'matches': ['0x54ccef0']}]}
+
+def history_audit_exact_mismatch(value):
+    return None if value == EXPECTED_HISTORY_AUDIT_EXACT else 'history-audit.json'
+
+EXPECTED_VALIDATION_EXACT = {'base_commit': '8fd8db680ec4bfef40996e5616bce3d5156d0b86', 'platform': 'macOS arm64; static analysis of Linux x86-64 ELF', 'tools': {'python': ['Python 3.14.7'], 'capstone': ['5.0.7'], 'gnu': ['GNU objdump (GNU Binutils) 2.47.20260726', 'Copyright (C) 2026 Free Software Foundation, Inc.'], 'llvm': ['Homebrew LLVM version 18.1.4', '  Optimized build.']}, 'baseline': {'command': 'make doctor verify test catalogue-check reproduce', 'result': 'PASS', 'test_modules': 76, 'reported_cases': 382, 'skips': 3, 'provenance': 'Reused completed full baseline from the identical unchanged main and same environment, retained in prior #2523. Fresh make doctor verify passed for this batch before edits. No new full baseline run claimed.', 'log': 'baseline.log.gz'}, 'documented_skips': ['Pinned official libcore archive not supplied (HL_RE014_LIBCORE).', 'Nonce-ring test requires explicit Rust compiler and Capstone 5.0.6; host static checker uses Capstone 5.0.7.', 'Native JDK does not have a separate nested JRE.'], 'agent_metadata': {'provider': 'OpenAI', 'model': 'gpt-6-astra', 'client': 'codex-desktop', 'client_version': '26.1027.61615', 'client_version_source': 'CFBundleShortVersionString of the current desktop host application'}, 'contribution_checks': {'command': 'make doctor verify test catalogue-check reproduce', 'result': 'PASS', 'test_modules': 77, 'reported_cases': 386, 'skips': 3, 'log': 'validation.log.gz', 'log_redactions': 'Local home and analysis-venv paths only.'}, 'packet_checks': {'bodies': 1, 'bytes': 627, 'instructions': 155, 'deep_corruption_rejections': 15}, 'captured_code_executed_or_emulated': False, 'hosted_ci': 'not observed', 'container_validation': 'not performed', 'progress_gates': 'unchanged', 'final_metadata_check': {'command': 'make doctor verify catalogue-check reproduce', 'recording': 'Run again after recording the suite result and audit; output is retained outside the self-hashed packet and reported in the PR.'}}
+
+def validation_exact_mismatch(value):
+    return None if value == EXPECTED_VALIDATION_EXACT else 'validation.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if history_audit_exact_mismatch(_exact_json.load(open(_exact_dir / 'history-audit.json'))):
+        raise AssertionError('history-audit.json exact mismatch')
+    if validation_exact_mismatch(_exact_json.load(open(_exact_dir / 'validation.json'))):
+        raise AssertionError('validation.json exact mismatch')
     _exact_tables()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
