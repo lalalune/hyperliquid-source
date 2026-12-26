@@ -491,6 +491,10 @@ def decode(read, va):
             return finish(fence)
         if two == 0x13:
             reg, rm = modrm(True)
+            if rm[0] == "x":
+                # MOVLPS/MOVLPD (0F 13 / 66 0F 13) are stores to
+                # m64 only; the register (mod=11) form raises #UD.
+                raise EvidenceError("movlps/movlpd register operand at %#x" % va)
             return finish("movq", rm, ("x", reg), 8)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
