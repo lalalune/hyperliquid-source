@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Extract selected node-115 state snapshot handoff facts from ELF bytes only."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -481,7 +488,7 @@ def check_fdes(fdes, selected=SELECTED):
 def immediate(data, secs, va, prefix, width):
     if type(width) is not int or not 1 <= width <= 8:
         raise ValueError('immediate width must be 1..8 bytes')
-    before = bytes.fromhex(prefix)
+    before = strict_fromhex(prefix)
     raw = read(data, secs, va, len(before) + width)
     if not raw.startswith(before):
         raise ValueError('operand instruction changed')
@@ -663,7 +670,7 @@ def make_records(data):
     for label, va, prefix, width in OPERANDS:
         value = immediate(data, secs, va, prefix, width)
         vals[label] = value
-        size = len(bytes.fromhex(prefix)) + width
+        size = len(strict_fromhex(prefix)) + width
         operand_rows.append((label, hex(va), hex(file_range(secs, va, size)), read(data, secs, va, size).hex(), width, hex(value)))
     validate_layout(vals)
     rex = read(data, secs, 0x54450c0, 1)[0]
