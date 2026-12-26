@@ -12,6 +12,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class P01AxumUrlParamsNext115Test(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'addresses.txt', 'build.sh', 'Cargo.lock', 'Cargo.toml', 'extract.py', 'link.py', 'objects.bin', 'objects.json', 'offline.log', 'README.md', 'records.json', 'src/main.rs', 'target.py', 'verify.py'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
@@ -20,7 +21,10 @@ class P01AxumUrlParamsNext115Test(unittest.TestCase):
     def test_verifier_and_controls(self):
         run = subprocess.run([sys.executable, "-B", str(PKT / "verify.py")], cwd=ROOT,
                              capture_output=True, text=True, check=True)
-        self.assertIn(run.stdout, (PKT / "offline.log").read_text())
+        log_lines = (PKT / "offline.log").read_text().splitlines()
+        out_lines = run.stdout.splitlines()
+        self.assertTrue(out_lines)
+        self.assertTrue(any(log_lines[i:i + len(out_lines)] == out_lines for i in range(len(log_lines) - len(out_lines) + 1)))
         self.assertIn("functions 1 of 1 bytes 672", run.stdout)
         self.assertNotIn("wrong", run.stdout)
 
