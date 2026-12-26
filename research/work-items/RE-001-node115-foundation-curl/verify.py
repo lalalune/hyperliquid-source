@@ -222,7 +222,25 @@ def binding(im, refs, obj, symbols, label, addr, primary, kind, names):
     return rec
 
 
+EXPECTED_BACKEND_RS_EXACT = ['use std::hint::black_box;', '#[inline(never)]', 'pub fn suffix() -> String {', '    black_box(String::new as fn() -> String)()', '}', '#[inline(never)]', 'pub fn remove(path: &str) -> anyhow::Result<bool> {', '    black_box(|_: &str| Ok(false))(path)', '}']
+
+def backend_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BACKEND_RS_EXACT else 'backend.rs'
+
+EXPECTED_BASE_RS_EXACT = ['//! Edition 2021 build of the three node115-base modules used by the curl packets.', '#[path = "../../../src/node115-base/src/cadence.rs"]', 'pub mod cadence;', '#[path = "../../../src/node115-base/src/curl.rs"]', 'pub mod curl;', '#[path = "../../../src/node115-base/src/sleep_retry.rs"]', 'pub mod sleep_retry;']
+
+def base_rs_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BASE_RS_EXACT else 'base.rs'
+
+
 def verify(im,directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if backend_rs_exact_mismatch(open(_exact_dir / 'backend.rs').read().splitlines()):
+        raise AssertionError('backend.rs exact mismatch')
+    if base_rs_exact_mismatch(open(_exact_dir / 'base.rs').read().splitlines()):
+        raise AssertionError('base.rs exact mismatch')
     index,symbols = owned['release']['inputs'](directory)
     names = {}
     for a,size in [(0x15354f0,1079),(0x1535930,1053)]:
