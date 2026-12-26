@@ -349,6 +349,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x38 and window[pos + 1] in (0x30, 0x31, 0x32, 0x33, 0x34, 0x35):
+        two = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        return finish({0x30: "pmovzxbw", 0x31: "pmovzxbd", 0x32: "pmovzxbq", 0x33: "pmovzxwd", 0x34: "pmovzxwq", 0x35: "pmovzxdq"}[two], ("x", reg), rm, 16)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -998,6 +1003,12 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("pmovzxbw", "pmovzxbd", "pmovzxbq", "pmovzxwd", "pmovzxwq", "pmovzxdq"):
+            src, dst = {"pmovzxbw": (1, 2), "pmovzxbd": (1, 4), "pmovzxbq": (1, 8),
+                        "pmovzxwd": (2, 4), "pmovzxwq": (2, 8), "pmovzxdq": (4, 8)}[op]
+            right = self.vector(row.b)
+            self.xmm[row.a[1]] = sum(((right >> (8 * src * i)) & MASK[src]) << (8 * dst * i)
+                                     for i in range(16 // dst))
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
