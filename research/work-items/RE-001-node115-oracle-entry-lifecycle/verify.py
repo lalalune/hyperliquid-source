@@ -82,7 +82,18 @@ def check_facts(image, relocations, packet, decoder):
             raise ValueError("unknown fact kind")
 
 
+EXPECTED_VERIFICATION_JSON_EXACT = {'issue': None, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'selected_windows': 11, 'selected_bytes': 4811, 'selected_instructions': 1239, 'semantic_facts': 89, 'semantic_corruptions_rejected': ['alter 0x538140b', 'alter 0x5381486', 'alter 0x366fae6', 'alter 0x366faf6', 'alter 0x366fb10', 'alter 0x366fb18', 'alter 0x366fb24', 'alter 0x366fb28', 'alter 0x366fb39', 'alter 0x366fb40', 'alter 0x4551375', 'alter 0x35bfa39', 'alter 0x3f15c1d', 'alter 0x3f15c50', 'alter 0x3f15c5e', 'alter 0x3f15c66', 'alter 0x3f15cb9', 'alter 0x3f15cfa', 'alter 0x4548ad6', 'alter 0x4548ae0', 'alter 0x4548b37', 'alter 0x4548b42', 'alter 0x4548b5e', 'alter 0x4548b66', 'alter 0x3706dd0', 'alter 0x3706de7', 'alter 0x3ce771c', 'alter 0x3ce771f', 'alter 0x3ce774f', 'alter 0x3ce7756', 'alter 0x3ce775e', 'alter 0x3ce77ba'], 'scope': 'selected static windows, not full component or runtime equivalence'}
+
+def verification_json_exact_mismatch(value):
+    return None if value == EXPECTED_VERIFICATION_JSON_EXACT else 'verification.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if verification_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'verification.json'))):
+        raise AssertionError('verification.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     args = parser.parse_args()
