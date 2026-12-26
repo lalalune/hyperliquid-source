@@ -147,6 +147,34 @@ class Machine(cpu.Machine):
         self.case, self.log = case, []
         self.by_target = {t: r for r, t in roles.items()}
 
+    def sse(self, insn, two, here):
+        # MOVMSKPS is the bare 0F 50 form; 66 0F 50 is MOVMSKPD and
+        # F2/F3 forms do not exist, so prefixed forms must fail closed
+        # instead of silently extracting the wrong sign bits.
+        if insn.wide16 or insn.rep:
+            cpu.fail(f"prefixed form {two:#x} at {here:#x} is not modelled")
+        data = self.image.data
+        modrm = data[insn.modrm]
+        if modrm >> 6 != 3:
+            cpu.fail(f"movmskps memory operand at {here:#x}")
+        reg = ((modrm >> 3) & 7) | ((insn.rex & 4) << 1)
+        src = self.xmm[(modrm & 7) | ((insn.rex & 1) << 3)]
+        if src is None:
+            cpu.fail(f"sse op {two:#x} on an unknown register at {here:#x}")
+        self.seen.add(here)
+        self.pc = here + insn.size
+        # movmskps r32/r64, xmm: sign bits of the four packed singles
+        self.put(reg, 64 if insn.rex & 8 else 32,
+                 sum(1 << i for i in range(4) if src[4 * i + 3] & 0x80))
+
+    def step(self):
+        insn = self.image.fetch(self.pc)
+        key = insn.key
+        if isinstance(key, tuple) and key[0] == 0x0f and len(key) == 2 and key[1] == 0x50:
+            self.sse(insn, key[1], self.pc)
+            return
+        super().step()
+
     def call(self, target, where):
         role = self.by_target.get(target)
         if role is None:
