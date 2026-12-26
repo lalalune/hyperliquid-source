@@ -503,6 +503,10 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+        if two == 0xC6 and not rep and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("shufpd" if opsize else "shufps", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1393,6 +1397,15 @@ class Machine:
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
             self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            sources = (left, left, right, right)
+            self.xmm[row.a[1]] = sum(((sources[index] >> (32 * ((row.target >> (2 * index)) & 3))) & MASK[4]) << (32 * index) for index in range(4))
+        elif op == "shufpd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            first = (left >> (64 * (row.target & 1))) & MASK[8]
+            second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
+            self.xmm[row.a[1]] = first | second << 64
         elif op in ("pcmpeqb", "pcmpeqd"):
             size = 1 if op == "pcmpeqb" else 4
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
