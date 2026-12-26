@@ -100,7 +100,7 @@ def _decode(data, secs, start, end):
             ['objdump', '-D', '-b', 'binary', '-m', 'i386:x86-64',
              f'--adjust-vma={start:#x}', handle.name], text=True)
     finally:
-        Path(handle.name).unlink()
+        Path(handle.name).unlink(missing_ok=True)
     _foundation_decode(out, start, end, body)
     rows = {}
     last = None
@@ -345,7 +345,7 @@ def _fde_index(data):
         out = subprocess.check_output(
             ['readelf', '--debug-dump=frames', handle.name], text=True)
     finally:
-        Path(handle.name).unlink()
+        Path(handle.name).unlink(missing_ok=True)
     index = {}
     for line in out.splitlines():
         if ' FDE ' not in line:
@@ -380,7 +380,7 @@ def _body_export(data, start, end):
              f'--start-address={start:#x}', f'--stop-address={end:#x}',
              handle.name], text=True)
     finally:
-        Path(handle.name).unlink()
+        Path(handle.name).unlink(missing_ok=True)
     return out.replace(handle.name, '<authenticated-node115>')
 
 
