@@ -589,13 +589,13 @@ def generate(binary, out):
     # Authenticate and validate completely before creating output.
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'records.json').write_text(json_text(records), encoding='utf-8')
-    (out / 'README.md').write_text(readme_text(records), encoding='utf-8')
+    (out / 'records.json').write_text(json_text(records), encoding='utf-8', newline="\n")
+    (out / 'README.md').write_text(readme_text(records), encoding='utf-8', newline="\n")
     # The verifier is source, not binary-derived evidence. Copy its reviewed
     # canonical source for out-of-tree regeneration; never manufacture it.
     if out.resolve() != PACKET.resolve():
         (out / 'verify.py').write_bytes((PACKET / 'verify.py').read_bytes())
-    (out / 'MANIFEST.sha256').write_text(manifest_text(out), encoding='ascii')
+    (out / 'MANIFEST.sha256').write_text(manifest_text(out), encoding='ascii', newline="\n")
     return records
 
 
