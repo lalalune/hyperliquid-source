@@ -376,6 +376,28 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x11 and window[pos] & 0x80 and window[pos + 1] & 0x03 == 0x01 and window[pos + 2] == 0x08 and window[pos + 3] == 0x72 and (window[pos + 4] >> 3) & 7 in (0, 1):
+        # AVX512F/VL packed rotates by immediate
+        # (EVEX.128.66.0F 72 /1 vprold/vprolq,
+        # /0 vprord/vprorq, W=0 dword, W=1 qword).
+        # The destination is the inverted vvvv field,
+        # ModRM.reg is the opcode extension (R must be
+        # unextended), and the r/m operand is the
+        # source.  P0 low bits require mm=1 (0F) and
+        # R'=1; P1 requires pp=66; P2=0x08 requires
+        # L'L=00 (128-bit), b=0, V'=1 (destination in
+        # xmm0-15, as modelled) and aaa=0/z=0 (no
+        # masking).  Anything else falls through to
+        # EvidenceError.
+        op = ("vprol" if (window[pos + 4] >> 3) & 7 else "vpror") + ("q" if window[pos + 1] & 0x80 else "d")
+        dest = (~(window[pos + 1] >> 3)) & 0xF
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 4
+        reg, rm = modrm(True)
+        count = immediate(1) & 0xFF
+        return finish(op, ("x", dest), rm, 16, target=count)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1467,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vprold", "vprolq", "vprord", "vprorq"):
+            # AVX512F/VL packed rotate by immediate,
+            # 128-bit (EVEX.128.66.0F 72 /1 vprold/
+            # vprolq, /0 vprord/vprorq): each dword or
+            # qword element of the r/m source is
+            # rotated left or right by imm8 masked to
+            # the element width, into the destination.
+            source = self.vector(row.b)
+            width = 64 if op.endswith("q") else 32
+            count = row.target & (width - 1)
+            mask = (1 << width) - 1
+            value = 0
+            for i in range(128 // width):
+                lane = (source >> (width * i)) & mask
+                if count:
+                    if op.startswith("vprol"):
+                        lane = ((lane << count)
+                                | (lane >> (width - count))) & mask
+                    else:
+                        lane = ((lane >> count)
+                                | (lane << (width - count))) & mask
+                value |= lane << (width * i)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
