@@ -116,10 +116,17 @@ class Image:
         return None, None
 
     def read(self, va, size):
-        name, off = self.section_of(va)
-        if name is None:
-            fail(f"read outside file-backed sections at {va:#x}")
-        return self.data[off:off + size]
+        # The whole range must lie in the containing section, as code()
+        # already requires for .text: checking only the start VA let a
+        # read near a section's end return bytes from the file region
+        # that follows it, and word() unpacked across the boundary.
+        if type(size) is not int or size <= 0:
+            fail(f"read size must be a positive int at {va:#x}")
+        for addr, off, sec_size, name in self.mapped:
+            if addr <= va and va + size <= addr + sec_size:
+                start = va - addr + off
+                return self.data[start:start + size]
+        fail(f"read outside file-backed sections at {va:#x}")
 
     def word(self, va):
         """A relocated 8-byte word: the RELATIVE addend if present, else file bytes."""
