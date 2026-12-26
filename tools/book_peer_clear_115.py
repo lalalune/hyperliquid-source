@@ -568,6 +568,30 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0xF1 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psllw", ("x", reg), rm, 16)
+        if two == 0xF2 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("pslld", ("x", reg), rm, 16)
+        if two == 0xF3 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psllq", ("x", reg), rm, 16)
+        if two == 0xD1 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psrlw", ("x", reg), rm, 16)
+        if two == 0xD2 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psrld", ("x", reg), rm, 16)
+        if two == 0xD3 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psrlq", ("x", reg), rm, 16)
+        if two == 0xE1 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psraw", ("x", reg), rm, 16)
+        if two == 0xE2 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("psrad", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1463,6 +1487,38 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("psllw", "pslld", "psllq", "psrlw", "psrld", "psrlq", "psraw", "psrad"):
+            # SSE2 packed shifts: the register-count forms
+            # (66 0F F1/F2/F3 psllw/d/q, D1/D2/D3 psrlw/d/q,
+            # E1/E2 psraw/d) take the count from the low
+            # quadword of the source; the imm8 forms of the
+            # same operations keep working through this branch.
+            # A count at or past the lane width zeroes logical
+            # shifts and sign-fills arithmetic shifts.
+            if row.b[0] == "i":
+                count = row.b[1]
+            else:
+                count = self.vector(row.b) & MASK[8]
+            count = min(count, 128)
+            size = {"psllw": 16, "psrlw": 16, "psraw": 16,
+                     "pslld": 32, "psrld": 32, "psrad": 32,
+                     "psllq": 64, "psrlq": 64}[op]
+            mask = (1 << size) - 1
+            value = self.xmm[row.a[1]]
+            lanes = []
+            for i in range(128 // size):
+                lane = (value >> (size * i)) & mask
+                if op.startswith("psll"):
+                    lane = 0 if count >= size else (lane << count) & mask
+                elif op.startswith("psrl"):
+                    lane = 0 if count >= size else lane >> count
+                else:
+                    signed = lane - (1 << size) if lane >> (size - 1) else lane
+                    lane = (signed >> min(count, size - 1)) & mask \
+                        if count < size else (mask if signed < 0 else 0)
+                lanes.append(lane)
+            self.xmm[row.a[1]] = sum(
+                lane << (size * i) for i, lane in enumerate(lanes))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
