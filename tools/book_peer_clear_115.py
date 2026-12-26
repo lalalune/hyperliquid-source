@@ -444,6 +444,17 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two == 0xC2 and not opsize:
+            # CMPPS (0F C2), CMPSS (F3 0F C2) and CMPSD (F2 0F C2)
+            # share CMPPD's imm8 predicate; only the lane width and
+            # the scalar upper-lane preservation differ.
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            if rep:
+                return finish("cmpss", ("x", reg), rm, 4, target=value)
+            if repne:
+                return finish("cmpsd", ("x", reg), rm, 8, target=value)
+            return finish("cmpps", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1558,6 +1569,46 @@ class Machine:
             first = (left >> (64 * (row.target & 1))) & MASK[8]
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
+        elif op in ("cmpps", "cmpss", "cmpsd"):
+            # imm8 predicates 0-7: EQ, LT, LE, UNORD, NEQ, NLT, NLE,
+            # ORD. NEQ/NLT/NLE are true for unordered (NaN) lanes;
+            # scalar forms preserve the destination above the low
+            # dword (cmpss) or low qword (cmpsd), flags untouched.
+            def holds(one, two):
+                pred = row.target & 7
+                if pred == 0:
+                    return one == two
+                if pred == 1:
+                    return one < two
+                if pred == 2:
+                    return one <= two
+                if pred == 3:
+                    return one != one or two != two
+                if pred == 4:
+                    return one != two
+                if pred == 5:
+                    return not one < two
+                if pred == 6:
+                    return not one <= two
+                return one == one and two == two
+
+            def f32(bits):
+                return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+
+            if op == "cmpps":
+                left, right = self.xmm[row.a[1]], self.vector(row.b)
+                value = 0
+                for shift in (0, 32, 64, 96):
+                    if holds(f32(left >> shift), f32(right >> shift)):
+                        value |= MASK[4] << shift
+                self.xmm[row.a[1]] = value
+            elif op == "cmpss":
+                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                mask = MASK[4] if holds(f32(self.xmm[row.a[1]]), f32(src)) else 0
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | mask
+            else:
+                mask = MASK[8] if holds(to_float(self.low(row.a)), to_float(self.low(row.b))) else 0
+                self.set_low(row.a[1], mask)
         elif op == "cmppd":
             if row.target not in (2, 5):
                 raise Halt("unmodelled compare predicate at %#x" % row.va)
