@@ -987,18 +987,18 @@ def generate(binary, output):
     for owner in result['owners']:
         start, end = OWNERS[owner['role']]
         frames += [l for l in readelf if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l]
-    (output / 'frames.txt').write_text('\n'.join(frames) + '\n')
+    (output / 'frames.txt').write_text('\n'.join(frames) + '\n', encoding="utf-8", newline="\n")
     for role in OWNERS:
         if role in WINDOWS:
             text = ''
             for (wstart, wend), part in zip(WINDOWS[role], exports[role]):
                 text += f'# window {wstart:#x}..{wend:#x}\n'
                 text += part.replace(str(binary), '<authenticated-node115>')
-            (output / f'{role}.objdump.txt').write_text(text)
+            (output / f'{role}.objdump.txt').write_text(text, encoding="utf-8", newline="\n")
         else:
             (output / f'{role}.objdump.txt').write_text(
-                exports[role].replace(str(binary), '<authenticated-node115>'))
-    (output / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+                exports[role].replace(str(binary), '<authenticated-node115>'), encoding="utf-8", newline="\n")
+    (output / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     return result
 
 
