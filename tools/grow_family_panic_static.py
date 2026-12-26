@@ -1102,11 +1102,11 @@ def generate(out_dir=None):
         ROOT / 'research/work-items/RE-015-node115-grow-family-panic-closure'
     out.mkdir(parents=True, exist_ok=True)
     (out / 'records.json').write_text(
-        json.dumps(records, indent=1, sort_keys=True) + '\n')
+        json.dumps(records, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     (out / 'classification.json').write_text(
-        json.dumps(classification, indent=1, sort_keys=True) + '\n')
+        json.dumps(classification, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     (out / 'behavior.json').write_text(
-        json.dumps(behavior, indent=1, sort_keys=True) + '\n')
+        json.dumps(behavior, indent=1, sort_keys=True) + '\n', encoding="utf-8", newline="\n")
     frames_raw = subprocess.run(
         ['readelf', '--debug-dump=frames-interp', str(TARGET)],
         check=True, capture_output=True, text=True).stdout
@@ -1121,7 +1121,7 @@ def generate(out_dir=None):
             frame_lines.append(line)
     require(len(frame_lines) == len(extents),
             'a pinned body is missing from the frame dump')
-    (out / 'frames.txt').write_text('\n'.join(frame_lines) + '\n')
+    (out / 'frames.txt').write_text('\n'.join(frame_lines) + '\n', encoding="utf-8", newline="\n")
     read = _reader(_sections(data), data)
     for name, start, end, sites in WINDOWS:
         output = _objdump(start, end)
@@ -1132,7 +1132,7 @@ def generate(out_dir=None):
         # objdump's header names the file it was given; committed evidence
         # must carry the repository-relative path, not this checkout's
         # absolute one.
-        (out / name).write_text(output.replace(str(TARGET), TARGET_DISPLAY))
+        (out / name).write_text(output.replace(str(TARGET), TARGET_DISPLAY), encoding="utf-8", newline="\n")
     return records
 
 
