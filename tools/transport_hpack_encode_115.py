@@ -614,6 +614,19 @@ def decode(read, va):
         if two == 0xBC and not repne:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+        if two == 0x38 and repne and not rep and window[pos] in (0xF0, 0xF1):
+            # CRC32 (F2 0F 38 F0/F1): F0 reads an r/m8 source and F1
+            # an r/m16/32/64 source (66 selects 16 only without
+            # REX.W); the destination is r32, or r64 under REX.W,
+            # with the running CRC in its low 32 bits. The bare
+            # 0F 38 F0/F1 forms are MOVBE and stay undecodable here.
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm()
+            source_width = 1 if three == 0xF0 else 8 if wide else 2 if opsize else 4
+            if source_width == 1 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                rm = ("h", rm[1] - 4)
+            return finish("crc32", ("r", reg), rm, 8 if wide else 4, target=source_width)
         if two == 0xB8 and rep and not repne:
             reg, rm = modrm()
             return finish("popcnt", ("r", reg), rm, width)
@@ -1503,6 +1516,18 @@ class Machine:
             self.cf = self.of = self.sf = self.pf = self.af = False
             self.zf = source == 0
             self.put(row.a, row.width, bin(source).count("1"))
+        elif op == "crc32":
+            # CRC32C: reflected Castagnoli polynomial 0x82F63B78.
+            # Source bytes are consumed low byte first, the flags
+            # are not affected, and the 32-bit result zero-extends
+            # into a 64-bit destination.
+            crc = self.get(row.a, 4)
+            source = self.get(row.b, row.target)
+            for index in range(row.target):
+                crc ^= (source >> (8 * index)) & 0xFF
+                for _ in range(8):
+                    crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
+            self.put(row.a, row.width, crc & MASK[4])
         elif op == "movhps":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
         elif op == "movlhps":
