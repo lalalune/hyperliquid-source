@@ -170,6 +170,138 @@ class VerifyImportsContainmentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'escapes repository root'):
             self._verify()
 
+    def _make_gitfile_source(self, source_rel, gitdir_value, commit):
+        source = self.root / source_rel
+        source.mkdir(parents=True, exist_ok=True)
+        (source / 'file.txt').write_text('x', encoding='utf-8')
+        (source / '.git').write_text(f'gitdir: {gitdir_value}\n', encoding='utf-8')
+        self._write_manifests(repositories=[{'path': source_rel, 'commit': commit}])
+
+    def test_source_in_repo_submodule_gitfile_passes(self):
+        meta = self.root / '.git/modules/refs/submod'
+        meta.parent.mkdir(parents=True, exist_ok=True)
+        sub = self.root / 'refs/submod'
+        sub.mkdir(parents=True, exist_ok=True)
+        subprocess.run(['git', 'init', '-q', f'--separate-git-dir={meta}', str(sub)], check=True)
+        subprocess.run(['git', '-C', str(sub), 'config', 'user.email', 't@example.invalid'], check=True)
+        subprocess.run(['git', '-C', str(sub), 'config', 'user.name', 't'], check=True)
+        (sub / 'file.txt').write_text('x', encoding='utf-8')
+        subprocess.run(['git', '-C', str(sub), 'add', 'file.txt'], check=True)
+        subprocess.run(['git', '-C', str(sub), 'commit', '-q', '-m', 'init'], check=True)
+        commit = subprocess.check_output(['git', '-C', str(sub), 'rev-parse', 'HEAD'], text=True).strip()
+        (sub / '.git').write_text('gitdir: ../../.git/modules/refs/submod\n', encoding='utf-8')
+        self._write_manifests(repositories=[{'path': 'refs/submod', 'commit': commit}])
+        out = self._verify()
+        self.assertIn('Verified 1 imported files', out)
+
+    def test_source_external_gitfile_rejected(self):
+        cases = [
+            ('abs', str(self.ext_repo / '.git')),
+            ('rel', '../../../outside/src/.git'),
+        ]
+        for label, gitdir_value in cases:
+            with self.subTest(case=label):
+                self._make_gitfile_source(f'refs/ext_{label}', gitdir_value, self.ext_commit)
+                with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+                    self._verify()
+
+    def test_source_in_target_symlink_to_external_gitfile_rejected(self):
+        fake = self.root / 'refs/sym_gitfile'
+        fake.mkdir(parents=True)
+        (fake / 'dotgit').write_text(f'gitdir: {self.ext_repo / ".git"}\n', encoding='utf-8')
+        self._symlink(fake / '.git', fake / 'dotgit')
+        self._write_manifests(repositories=[{'path': 'refs/sym_gitfile', 'commit': self.ext_commit}])
+        with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+            self._verify()
+
+    def test_source_gitfile_via_symlink_to_outside_rejected(self):
+        self._symlink(self.root / 'gitlink', self.ext_repo / '.git')
+        self._make_gitfile_source('refs/via_sym', '../../gitlink', self.ext_commit)
+        with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+            self._verify()
+
+    def test_source_gitdir_commondir_escape_rejected(self):
+        fake = self.root / 'refs/commondir_escape'
+        fake.mkdir(parents=True)
+        meta = self.root / '.git/modules/refs/commondir_escape'
+        meta.mkdir(parents=True)
+        (meta / 'HEAD').write_text(f'{self.ext_commit}\n', encoding='utf-8')
+        (meta / 'commondir').write_text(f'{self.ext_repo / ".git"}\n', encoding='utf-8')
+        (fake / '.git').write_text('gitdir: ../../.git/modules/refs/commondir_escape\n', encoding='utf-8')
+        self._write_manifests(repositories=[{'path': 'refs/commondir_escape', 'commit': self.ext_commit}])
+        with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+            self._verify()
+
+    def test_source_git_dir_commondir_escape_rejected(self):
+        fake = self.root / 'refs/dir_commondir_escape'
+        fake.mkdir(parents=True)
+        (fake / '.git').mkdir()
+        (fake / '.git/HEAD').write_text(f'{self.ext_commit}\n', encoding='utf-8')
+        (fake / '.git/commondir').write_text(f'{self.ext_repo / ".git"}\n', encoding='utf-8')
+        self._write_manifests(repositories=[{'path': 'refs/dir_commondir_escape', 'commit': self.ext_commit}])
+        with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+            self._verify()
+
+    def test_source_linked_worktree_submodule_allowed_but_main_git_rejected(self):
+        main_repo = self.outside / 'main'
+        _init_repo(main_repo)
+        wt = self.base / 'wt'
+        subprocess.run(['git', '-C', str(main_repo), 'worktree', 'add', '-q', '-b', 'wt', str(wt)], check=True)
+        (wt / 'provenance').mkdir()
+        (wt / 'good.txt').write_bytes(self.good_bytes)
+        meta = main_repo / '.git/modules/refs/wt_sub'
+        meta.parent.mkdir(parents=True, exist_ok=True)
+        sub = wt / 'refs/wt_sub'
+        sub.mkdir(parents=True, exist_ok=True)
+        subprocess.run(['git', 'init', '-q', f'--separate-git-dir={meta}', str(sub)], check=True)
+        subprocess.run(['git', '-C', str(sub), 'config', 'user.email', 't@example.invalid'], check=True)
+        subprocess.run(['git', '-C', str(sub), 'config', 'user.name', 't'], check=True)
+        (sub / 'file.txt').write_text('x', encoding='utf-8')
+        subprocess.run(['git', '-C', str(sub), 'add', 'file.txt'], check=True)
+        subprocess.run(['git', '-C', str(sub), 'commit', '-q', '-m', 'init'], check=True)
+        commit = subprocess.check_output(['git', '-C', str(sub), 'rev-parse', 'HEAD'], text=True).strip()
+        (wt / 'provenance/imports.json').write_text(
+            json.dumps({'files': [_file_record('good.txt', self.good_bytes)]}), encoding='utf-8')
+        (wt / 'provenance/sources.json').write_text(
+            json.dumps({'repositories': [{'path': 'refs/wt_sub', 'commit': commit}]}), encoding='utf-8')
+        with contextlib.redirect_stdout(io.StringIO()):
+            verify_imports.verify(wt)
+        # Escaping to the parent repo's own .git directory or wt_gitdir stays rejected.
+        (sub / '.git').write_text(f'gitdir: {main_repo / ".git"}\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+            verify_imports.verify(wt)
+        wt_gitdir = (wt / '.git').read_text(encoding='utf-8')[len('gitdir:'):].strip()
+        (sub / '.git').write_text(f'gitdir: {wt_gitdir}\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+            verify_imports.verify(wt)
+
+    def test_source_non_file_commondir_rejected(self):
+        fake = self.root / 'refs/dir_commondir'
+        fake.mkdir(parents=True)
+        (fake / '.git').mkdir()
+        (fake / '.git/commondir').mkdir()
+        self._write_manifests(repositories=[{'path': 'refs/dir_commondir', 'commit': self.in_commit}])
+        with self.assertRaisesRegex(ValueError, 'Unreadable pinned source'):
+            self._verify()
+
+    def test_source_malformed_gitfile_rejected(self):
+        cases = [
+            b'not a gitfile\n',
+            b'gitdir:   \n',
+            b'gitdir: ../../.git/modules/x\x00evil\n',
+            b'gitdir: ../../.git/modules/x\nextra\n',
+            b'gitdir: ../../.git/modules/x\x0c/../../../outside\n',
+            b'gitdir: \xff\xfe\n',
+        ]
+        for idx, content in enumerate(cases):
+            with self.subTest(idx=idx):
+                fake = self.root / f'refs/bad_{idx}'
+                fake.mkdir(parents=True)
+                (fake / '.git').write_bytes(content)
+                self._write_manifests(repositories=[{'path': f'refs/bad_{idx}', 'commit': self.in_commit}])
+                with self.assertRaisesRegex(ValueError, 'Unreadable pinned source'):
+                    self._verify()
+
     def test_import_normalized_and_alias_duplicates_rejected(self):
         self._symlink(self.root / 'alias.txt', self.root / 'good.txt')
         cases = [

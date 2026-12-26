@@ -127,6 +127,104 @@ def validate_sources(sources):
     return sources
 
 
+def _read_single_line(path, repo_path):
+    """Read a single-line UTF-8 git pointer file, refusing control chars."""
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}') from None
+    if b'\x00' in raw:
+        raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}')
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}') from None
+    lines = [line[:-1] if line.endswith('\r') else line for line in text.split('\n')]
+    if not lines or any(line for line in lines[1:]):
+        raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}')
+    first = lines[0]
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in first):
+        raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}')
+    return first
+
+
+def _read_gitdir_pointer(git_file, base, repo_path):
+    """Parse a gitfile ('gitdir: <path>') and resolve it relative to base."""
+    first = _read_single_line(git_file, repo_path)
+    if not first.startswith('gitdir:'):
+        raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}')
+    raw = first[len('gitdir:'):].strip()
+    if not raw:
+        raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}')
+    pointer = Path(raw)
+    return (pointer if pointer.is_absolute() else (base / pointer)).resolve()
+
+
+def _allowed_git_roots(root):
+    """Roots allowed to hold pinned source gitdirs (repo root plus worktree gitdirs)."""
+    roots = [root]
+    root_git = root / '.git'
+    if root_git.is_file():
+        try:
+            wt_gitdir = _read_gitdir_pointer(root_git, root, '.')
+        except ValueError:
+            wt_gitdir = None
+        if wt_gitdir is not None:
+            roots.append(wt_gitdir / 'modules')
+            commondir = wt_gitdir / 'commondir'
+            if commondir.is_file():
+                try:
+                    raw = _read_single_line(commondir, '.').strip()
+                except ValueError:
+                    raw = ''
+                if raw:
+                    common_path = Path(raw)
+                    common = (common_path if common_path.is_absolute()
+                              else (wt_gitdir / common_path)).resolve()
+                    roots.append(common / 'modules')
+    return tuple(roots)
+
+
+def _in_any_root(path, roots):
+    return any(path.is_relative_to(allowed) for allowed in roots)
+
+
+def _check_git_containment(target, repo_path, allowed_roots):
+    """Ensure .git, gitfile gitdir, and commondir stay inside allowed_roots."""
+    git_entry = target / '.git'
+    if os.path.lexists(git_entry) and not git_entry.resolve().is_relative_to(target):
+        raise ValueError(f'Manifest path escapes repository root: {repo_path}')
+    if not git_entry.exists():
+        raise ValueError(f'Missing pinned source: {repo_path}; {SETUP}')
+    resolved_entry = git_entry.resolve()
+    if resolved_entry.is_file():
+        gitdir = _read_gitdir_pointer(resolved_entry, target, repo_path)
+        if not _in_any_root(gitdir, allowed_roots):
+            raise ValueError(f'Manifest path escapes repository root: {repo_path}')
+        if not gitdir.is_dir():
+            raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}')
+    elif resolved_entry.is_dir():
+        gitdir = resolved_entry
+    else:
+        raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}')
+    commondir = gitdir / 'commondir'
+    if os.path.lexists(commondir):
+        resolved_common = commondir.resolve()
+        if not _in_any_root(resolved_common, allowed_roots):
+            raise ValueError(f'Manifest path escapes repository root: {repo_path}')
+        if resolved_common.is_file():
+            raw = _read_single_line(resolved_common, repo_path).strip()
+            if not raw:
+                raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}')
+            common_raw = Path(raw)
+            common_target = (common_raw if common_raw.is_absolute()
+                             else (gitdir / common_raw)).resolve()
+            if not _in_any_root(common_target, allowed_roots):
+                raise ValueError(f'Manifest path escapes repository root: {repo_path}')
+        else:
+            raise ValueError(f'Unreadable pinned source: {repo_path}; {SETUP}')
+
+
 def verify(root):
     root = Path(root).resolve()
     # Validate both registries whole before hashing or inspecting
@@ -168,12 +266,9 @@ def verify(root):
         resolved_sources.append((target, repo))
     for target, item in resolved_files:
         check(target, item)
+    allowed_roots = _allowed_git_roots(root)
     for target, repo in resolved_sources:
-        git_entry = target / '.git'
-        if os.path.lexists(git_entry) and not git_entry.resolve().is_relative_to(target):
-            raise ValueError(f'Manifest path escapes repository root: {repo["path"]}')
-        if not git_entry.exists():
-            raise ValueError(f'Missing pinned source: {repo["path"]}; {SETUP}')
+        _check_git_containment(target, repo['path'], allowed_roots)
         if git(root, repo['path'], 'rev-parse', 'HEAD') != repo['commit']:
             raise ValueError(f"Source commit mismatch: {repo['path']}")
         # A user's status display preference must not hide extra source inputs.
