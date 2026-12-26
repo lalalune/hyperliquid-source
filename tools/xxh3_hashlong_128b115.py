@@ -136,6 +136,18 @@ FUNCTIONS = [
 KSECRET_VA = 0x97EC80
 
 
+def _exact_seed(seed):
+    # The seed is the native qword argument (r8 in len_129to240_128b,
+    # the withSeed seed in hashLong_128b): an exact int wraps at 64
+    # bits, but a bool/int-subclass/float spelling must not alias a
+    # native seed (True hashed as seed 1; a subclass whose __and__
+    # returns 999 hashed as seed 999; 1.0 crashed raw in the mask),
+    # matching _exact_seed in xxh3_hashlong_64b115.
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact u64 int")
+    return seed & M64
+
+
 def _u64(buf, off):
     return struct.unpack_from("<Q", buf, off)[0]
 
@@ -227,7 +239,7 @@ def hashlong_128b_default(data):
 
 def hashlong_128b_with_seed(data, seed=0):
     """XXH3_hashLong_128b_withSeed(data, len, seed)."""
-    seed &= M64
+    seed = _exact_seed(seed)
     if seed == 0:
         return _hashlong_128b(data, KSECRET)
     return _hashlong_128b(data, _init_custom_secret(seed))
@@ -288,7 +300,7 @@ def ref_hashlong_128b_default(data):
 
 
 def ref_hashlong_128b_with_seed(data, seed=0):
-    seed &= M64
+    seed = _exact_seed(seed)
     if seed == 0:
         return _ref_hashlong_128b(data, KSECRET)
     return _ref_hashlong_128b(data, _init_custom_secret(seed))
