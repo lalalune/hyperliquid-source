@@ -81,6 +81,29 @@ class Machine(cpu.Machine):
     def two_byte(self, insn, key, bits, rexr, here):
         data = self.image.data
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
+        if len(key) == 2 and key[1] == 0x66 and insn.wide16 and not insn.rep:
+            # 66 0F 66 pcmpgtd: four signed dword lanes compare
+            # dest > src128 (all-ones where greater, else zero),
+            # like the pcmpeqd below; a legacy SSE m128 operand
+            # must be aligned (#GP), and an unknown operand keeps
+            # the result unknown.  The MMX form (no 66h) and any
+            # F2/F3 prefix are not pcmpgtd and stay refused.
+            operand = self.operand(insn)
+            dest = self.xmm[reg]
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    raise cpu.ToolError("unaligned m128 source at %#x" % at)
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if dest is None or src is None:
+                self.xmm[reg] = None
+            else:
+                a, b = struct.unpack("<4i", dest), struct.unpack("<4i", src)
+                self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x > y else 0 for x, y in zip(a, b)])
+            return
         if len(key) == 2 and key[1] == 0x60 and insn.wide16 and not insn.rep:
             # 66 0F 60 punpcklbw: the low eight bytes of dest and of
             # the xmm/m128 source interleave into dest (dest byte i
