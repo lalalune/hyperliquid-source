@@ -380,6 +380,43 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    # serialize/pconfig (0F 01 E8/C5), enqcmd/enqcmds
+    # (F2/F3 0F 38 F8 /r, memory source), hreset
+    # (F3 0F 3A F0 C0 imm8) and umonitor/umwait/tpause
+    # (F3/F2/66 0F AE /6, mod=11 register operand).
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] == 0x01 and window[pos + 1] == 0xE8:
+        pos += 2
+        return finish("serialize")
+    if byte == 0x0F and not opsize and not rep and not repne and not rex and window[pos] == 0x01 and window[pos + 1] == 0xC5:
+        pos += 2
+        return finish("pconfig")
+    if byte == 0x0F and repne and not opsize and not rep and window[pos] == 0x38 and window[pos + 1] == 0xF8:
+        pos += 2
+        reg, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("enqcmd register operand at %#x" % va)
+        return finish("enqcmd", ("r", reg), rm, width)
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0x38 and window[pos + 1] == 0xF8:
+        pos += 2
+        reg, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("enqcmds register operand at %#x" % va)
+        return finish("enqcmds", ("r", reg), rm, width)
+    if byte == 0x0F and rep and not opsize and not repne and not rex and window[pos] == 0x3A and window[pos + 1] == 0xF0 and window[pos + 2] == 0xC0:
+        pos += 3
+        return finish("hreset", cc=immediate(1) & 0xFF)
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0xAE and 0xF0 <= window[pos + 1] <= 0xF7:
+        rm = (window[pos + 1] & 7) | ((rex & 1) << 3)
+        pos += 2
+        return finish("tpause", ("r", rm), w=4)
+    if byte == 0x0F and rep and not opsize and not repne and window[pos] == 0xAE and 0xF0 <= window[pos + 1] <= 0xF7:
+        rm = (window[pos + 1] & 7) | ((rex & 1) << 3)
+        pos += 2
+        return finish("umonitor", ("r", rm), w=4)
+    if byte == 0x0F and repne and not opsize and not rep and window[pos] == 0xAE and 0xF0 <= window[pos + 1] <= 0xF7:
+        rm = (window[pos + 1] & 7) | ((rex & 1) << 3)
+        pos += 2
+        return finish("umwait", ("r", rm), w=4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1455,6 +1492,20 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("serialize", "hreset", "tpause", "umonitor", "umwait"):
+            # serialize is ordering only (like the fences);
+            # tpause/umwait only wait, umonitor only arms a
+            # monitor and hreset only resets predictor
+            # history.  None changes registers, flags or
+            # memory in this single-threaded model.
+            pass
+        elif op in ("pconfig", "enqcmd", "enqcmds"):
+            # pconfig is privileged and reports status in
+            # EAX; enqcmd/enqcmds enqueue a device command
+            # and report success in ZF.  Neither effect can
+            # be modelled honestly here, so execution halts
+            # instead of silently pretending success.
+            raise Halt("%s at %#x" % (op, row.va))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
