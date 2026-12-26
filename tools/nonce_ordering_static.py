@@ -114,9 +114,14 @@ def analyze(data):
         for site,row in o['rip_bindings'].items():
             site=int(site);prefix=bytes.fromhex(row['prefix']);code=read(data,site,len(prefix)+4)[1]
             if code[:len(prefix)]!=prefix or site+len(code)+struct.unpack_from('<i',code,len(prefix))[0]!=row['target']:raise ValueError('nonce RIP binding changed')
-    s=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    secs=[s for s in sections(data) if s['name']=='.rela.dyn']
+    if len(secs)!=1:raise ValueError('nonce expected exactly one .rela.dyn section')
+    s=secs[0]
+    body=data[s['offset']:s['offset']+s['size']]
+    if s['offset']<0 or s['size']<0 or len(body)!=s['size'] or len(body)%24:
+        raise ValueError('nonce .rela.dyn section is truncated')
     rels={}
-    for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']]):
+    for a,i,v in struct.iter_unpack('<QQq',body):
         # A second record for one slot silently shadowed the
         # first in the dict comprehension: a conflicting earlier
         # record beside the genuine later one still certified
