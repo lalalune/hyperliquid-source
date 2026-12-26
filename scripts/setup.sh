@@ -5,6 +5,7 @@ for tool in git python3 rg gpg rustup git-lfs; do
   command -v "$tool" >/dev/null || { echo "Missing prerequisite: $tool" >&2; exit 1; }
 done
 python3 -c 'import sys; assert sys.version_info >= (3,11), "Python 3.11+ required"'
+python3 -c 'import ensurepip, venv' 2>/dev/null || { echo "Missing prerequisite: python3 venv/ensurepip (install python3-venv)" >&2; exit 1; }
 git lfs version
 git lfs install --local
 git submodule update --init --recursive
