@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """Static, digest-pinned RE-001 binding for one node #115 leaf (Python 3.10+)."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import hashlib
 import json
@@ -50,7 +96,7 @@ def decode(body):
         tokens = [pattern[i:i+2] for i in range(0, len(pattern), 2)]
         part = body[pos:pos+len(tokens)]
         need(len(part) == len(tokens), 'truncated instruction')
-        need(all(t == '..' or int(t,16) == b for t,b in zip(tokens,part)), 'unexpected instruction encoding')
+        need(all(t == '..' or strict_int(t, 16) == b for t,b in zip(tokens,part)), 'unexpected instruction encoding')
         pc = START + pos
         row = {'address':hex(pc), 'bytes':part.hex(), 'operation':mnemonic}
         if '..' in tokens:
@@ -60,7 +106,7 @@ def decode(body):
         rows.append(row)
         pos += len(part)
     need(pos == len(body), 'unconsumed body bytes')
-    need(set(int(r['address'],16) for r in rows) >= set(BRANCHES.values()), 'branch into instruction interior')
+    need(set(strict_int(r['address'], 16) for r in rows) >= set(BRANCHES.values()), 'branch into instruction interior')
     return rows
 
 
@@ -109,7 +155,7 @@ def caller_scan(data):
                 result.append({'site':hex(va), 'kind':'call' if opcode == 0xe8 else 'jmp',
                                'bytes':data[p:p+5].hex()})
             p = data.find(bytes([opcode]),p+1,end-4)
-    return sorted(result,key=lambda x:int(x['site'],16))
+    return sorted(result,key=lambda x:strict_int(x['site'], 16))
 
 
 def source_context(data):
@@ -180,7 +226,7 @@ def model(a0,a1,a2,b0,b1,b2,current,other,base):
     less = (signed(a0),a1,a2) < (signed(b0),b1,b2)
     if not less and current >= other:
         return 2
-    return int(current >= min(2**64-1,base+5000))
+    return strict_int(current >= min(2**64-1,base+5000))
 
 
 def main():
