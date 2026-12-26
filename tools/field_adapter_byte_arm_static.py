@@ -161,7 +161,7 @@ def direct_callers(data):
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     count=0;index=body.find(b'\xe8')
     while index!=-1:
-        if base+index+5+struct.unpack_from('<i',body,index+1)[0]==OWNER[0]:
+        if index+5<=len(body) and base+index+5+struct.unpack_from('<i',body,index+1)[0]==OWNER[0]:
             count+=1
         index=body.find(b'\xe8',index+1)
     return count
