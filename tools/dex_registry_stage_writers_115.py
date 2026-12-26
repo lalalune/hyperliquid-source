@@ -285,9 +285,21 @@ def decode(image, va):
             byte_reg_ok(rm)
         kw.update(mn='movzx', a=('r', reg), b=rm, imm=1 if op == 0x0fb6 else 2)
     elif two and op in (0x0f10, 0x0f11, 0x0f28, 0x0f29):
+        if rep and op in (0x0f28, 0x0f29):
+            raise Reject('f3 prefix on movaps form at 0x%x' % va)
         reg, rm, _ = modrm()
-        kw.update(mn='movaps' if op in (0x0f28, 0x0f29) else 'movups', size=16,
-                  a=('x', reg) if op in (0x0f10, 0x0f28) else rm, b=rm if op in (0x0f10, 0x0f28) else ('x', reg))
+        if rm[0] == 'r':
+            rm = ('x', rm[1])
+        if rep and not p66 and op in (0x0f10, 0x0f11):
+            # F3 0F 10/11 is scalar MOVSS, not a 128-bit move: a
+            # register source merges only the low dword, a memory
+            # load zeroes the upper bits, a store writes 4 bytes.
+            kw.update(mn='movss', size=4,
+                      a=('x', reg) if op == 0x0f10 else rm,
+                      b=rm if op == 0x0f10 else ('x', reg))
+        else:
+            kw.update(mn='movaps' if op in (0x0f28, 0x0f29) else 'movups', size=16,
+                      a=('x', reg) if op in (0x0f10, 0x0f28) else rm, b=rm if op in (0x0f10, 0x0f28) else ('x', reg))
     elif two and op == 0x0ffe:
         if not p66 or rep:
             raise Reject('paddd without a lone 66 prefix at 0x%x' % va)
@@ -531,6 +543,14 @@ class Machine:
                     self.put(ins.a, sx(self.get(ins.b, 4), 32), 8)
                 else:
                     self.put(ins.a, self.get(ins.b, size), size)
+            elif mn == 'movss':
+                if ins.a[0] == 'x' and ins.b[0] == 'x':
+                    self.xmm[ins.a[1]] = (self.xmm[ins.a[1]] & ~0xffffffff
+                                          | self.xmm[ins.b[1]] & 0xffffffff)
+                elif ins.a[0] == 'x':
+                    self.xmm[ins.a[1]] = self.get(ins.b, 4) & 0xffffffff
+                else:
+                    self.put(ins.a, self.xmm[ins.b[1]] & 0xffffffff, 4)
             elif mn in ('movups', 'movaps'):
                 if mn == 'movaps':
                     o = ins.a if ins.a[0] == 'm' else ins.b
