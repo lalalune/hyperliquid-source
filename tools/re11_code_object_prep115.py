@@ -657,8 +657,8 @@ def generate(out):
             inp += f",p1={c['p1']:#x}"
         lg = "|".join(e[0] for e in want[5]) if len(want) > 5 else "-"
         lines.append(f"{i}\t{c['func']:#x}\t{c['kind']}\t{inp}\t{oc}\t{(got[1] if len(got) > 1 else 0):#x}\t{lg}\t{digest(got)}\t{'yes' if ok else 'NO'}")
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
-    (out / "outcome-classes.tsv").write_text("class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)))
+    (out / "cases.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    (out / "outcome-classes.tsv").write_text("class\tcases\n" + "".join(f"{k}\t{classes[k]}\n" for k in sorted(classes)), encoding="utf-8", newline="\n")
     seen = m.seen
     rows = ["function\taddress\tlength\tbytes\topcode\texecuted"]
     covered = {}
@@ -667,19 +667,19 @@ def generate(out):
         covered[f"{f:#x}"] = [hit, len(insns)]
         for va, fm in insns:
             rows.append(f"{f:#x}\t{va:#x}\t{fm['len']}\t{fm['bytes'].hex()}\t{fm['op']:#x}\t{int(va in seen)}")
-    (out / "decoded-instructions.tsv").write_text("\n".join(rows) + "\n")
+    (out / "decoded-instructions.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
     ctl, dead = controls(image, decoded, sample)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding="utf-8", newline="\n")
     (out / "undetected-code-mutants.tsv").write_text(
-        "function\tjcc_address\n" + "".join(f"{f:#x}\t{va:#x}\n" for f, va in dead))
-    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
+        "function\tjcc_address\n" + "".join(f"{f:#x}\t{va:#x}\n" for f, va in dead), encoding="utf-8", newline="\n")
+    (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     det = sum(r[2] for r in ctl)
     summary = {"binary_sha256": SHA256, "cases": n, "mismatches": bad, "covered_instructions": covered,
                "negative_controls": {"total": len(ctl), "detected": det}, "undetected_jcc_mutants": len(dead)}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (out / "measure.json").write_text(json.dumps({"cases": n, "negative_controls": len(ctl), "negative_detected": det},
-                                                 indent=2, sort_keys=True) + "\n")
+                                                 indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return summary
 
 
