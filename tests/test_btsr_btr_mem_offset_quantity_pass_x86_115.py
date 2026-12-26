@@ -24,7 +24,7 @@ class FakeMemory:
         self.data[off:off + count] = (value & ((1 << (8 * count)) - 1)).to_bytes(count, "little")
 
 
-class BtsrBtrMemoryOffsetTests(unittest.TestCase):
+class BtsBtrMemoryOffsetTests(unittest.TestCase):
     def make_machine(self):
         m = target.Machine.__new__(target.Machine)
         m.regs = [0] * 16
@@ -32,7 +32,7 @@ class BtsrBtrMemoryOffsetTests(unittest.TestCase):
         m.cf = m.of = m.zf = m.sf = m.pf = False
         return m
 
-    def test_btsr_and_btr_signed_memory_bit_offsets(self):
+    def test_bts_and_btr_signed_memory_bit_offsets(self):
         for width in (2, 4, 8):
             bits = 8 * width
             mask = (1 << bits) - 1
@@ -47,7 +47,7 @@ class BtsrBtrMemoryOffsetTests(unittest.TestCase):
                     m.step(target.Insn(0, 4, "btr", a=mem_op, b=("r", 1), width=width))
                     self.assertIs(m.cf, False)
 
-                    m.step(target.Insn(0, 4, "btsr", a=mem_op, b=("r", 1), width=width))
+                    m.step(target.Insn(0, 4, "bts", a=mem_op, b=("r", 1), width=width))
                     self.assertIs(m.cf, False)
                     expected_byte_idx = 32 + (offset >> 3)
                     expected_bit_mask = 1 << (offset & 7)
@@ -56,16 +56,17 @@ class BtsrBtrMemoryOffsetTests(unittest.TestCase):
 
                     m.step(target.Insn(0, 4, "btr", a=mem_op, b=("r", 1), width=width))
                     self.assertIs(m.cf, True)
-                    m.step(target.Insn(0, 4, "btsr", a=mem_op, b=("r", 1), width=width))
-                    self.assertIs(m.cf, True)
+                    # BTR cleared the bit, so BTS sees it clear again.
+                    m.step(target.Insn(0, 4, "bts", a=mem_op, b=("r", 1), width=width))
+                    self.assertIs(m.cf, False)
 
-    def test_btsr_and_btr_register_operand_still_masks_modulo_width(self):
+    def test_bts_and_btr_register_operand_still_masks_modulo_width(self):
         for width in (2, 4, 8):
             bits = 8 * width
             m = self.make_machine()
             m.regs[0] = 0
             m.regs[1] = bits + 3
-            m.step(target.Insn(0, 4, "btsr", a=("r", 0), b=("r", 1), width=width))
+            m.step(target.Insn(0, 4, "bts", a=("r", 0), b=("r", 1), width=width))
             self.assertIs(m.cf, False)
             self.assertEqual(m.regs[0], 1 << 3)
             m.step(target.Insn(0, 4, "btr", a=("r", 0), b=("r", 1), width=width))

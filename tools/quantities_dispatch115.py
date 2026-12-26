@@ -446,7 +446,7 @@ def decode(read, va):
             return finish("psrlq", rm, ("i", value), 16)
         if two == 0xAB:
             reg, rm = modrm()
-            return finish("btsr", rm, ("r", reg), width)
+            return finish("bts", rm, ("r", reg), width)
         if two in (0xA3, 0xB3, 0xBB):
             reg, rm = modrm()
             return finish({0xA3: "bt", 0xB3: "btr", 0xBB: "btc"}[two],
@@ -461,7 +461,7 @@ def decode(read, va):
             if reg & 7 not in (4, 5, 6, 7):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
+            return finish({4: "bt", 5: "bts", 6: "btr", 7: "btc"}[reg & 7],
                           rm, ("i", value), width)
         if two == 0x1F:
             modrm()
@@ -1027,7 +1027,7 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
-        elif op in ("bt", "btsr", "btr", "btc"):
+        elif op in ("bt", "bts", "btr", "btc"):
             raw = self.get(row.b, width)
             if row.a[0] == "m" and row.b[0] == "r":
                 # A register index into memory is a signed bit offset from
@@ -1041,7 +1041,7 @@ class Machine:
                 where, bit = None, raw & (8 * width - 1)
                 value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
-            if op == "btsr":
+            if op == "bts":
                 value |= 1 << bit
             elif op == "btr":
                 value &= ~(1 << bit)
