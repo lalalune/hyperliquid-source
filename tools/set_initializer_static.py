@@ -175,11 +175,15 @@ def _relocations(data):
     s = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
     if s is None:
         raise ValueError('missing.rela.dyn section')
+    if s['type'] != 4:
+        raise ValueError('invalid .rela.dyn section')
     if s['size'] % 24 != 0:
         raise ValueError('truncated.rela.dyn section')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
+        if offset in out:
+            raise ValueError(f'duplicate relocation offset {offset:#x}')
         out[offset] = {'type': info & 0xffffffff,
                        'symbol': info >> 32, 'addend': addend}
     return out
