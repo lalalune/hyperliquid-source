@@ -1059,7 +1059,7 @@ def _decode(sections_, data, start, end):
     for line in out.splitlines():
         m = _LINE.match(line)
         if m:
-            rows[int(m.group(1), 16)] = (m.group(2).replace(' ', ''), m.group(3).strip())
+            rows[int(m.group(1), 16)] = (m.group(2).replace(' ', ''), m.group(3).strip(" \t\r\n"))
     return rows
 
 
@@ -1253,8 +1253,8 @@ def analyze(data):
                 raise PacketError(f'site {site:#x}: position pin does not load the position slot')
             if not shl_row[1].startswith('shl') or '$0x6' not in shl_row[1]:
                 raise PacketError(f'site {site:#x}: scale pin is not a shift by 6 (x0x40)')
-            dst = shl_row[1].rsplit(',', 1)[-1].strip()
-            if pos_row[1].rsplit(',', 1)[-1].strip() != dst or add_row[1].rsplit(',', 1)[-1].strip() != dst:
+            dst = shl_row[1].rsplit(',', 1)[-1].strip(" \t\r\n")
+            if pos_row[1].rsplit(',', 1)[-1].strip(" \t\r\n") != dst or add_row[1].rsplit(',', 1)[-1].strip(" \t\r\n") != dst:
                 raise PacketError(f'site {site:#x}: consumption triple does not share one register')
             if not add_row[1].startswith('add') or f'{info["base"] + 0x8:#x}(%rsp)' not in add_row[1]:
                 raise PacketError(f'site {site:#x}: add pin does not add the node slot')
