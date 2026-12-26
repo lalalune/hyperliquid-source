@@ -110,6 +110,25 @@ For capacity 14 the fixed-storage adapter can reclaim with six live rows.
 Seven requires replacement and returns Rehash. The proposed strict greater-than
 test fails this case in [controls.log](controls.log).
 
+### Reproducing the fee identity check on main
+
+At `dc642856bd8e8b560d63889144c9fc6f8c9a42f1` the fee verifier stopped
+before comparison on one global overlap. The two Foundation registrations
+at `0x159ce70..0x159d51e` named the same 1,710 bytes, source slice,
+target digest and relocation record. See [the comparison and both verifier
+results](registration.log). The verifier requires a disjoint registry,
+so the existing tools could not run the fee audit with both entries.
+
+The fix retains the hash-pinned `swarm-unknown-large-1226.json` entry and
+removes only the repeated row from `re-002-i11389-vendor-wave9.json`.
+The second function at 0x173edc0, both code bodies, the imported evidence,
+the verifier and the fee denominator are unchanged. To reproduce from the
+root, run the following on the named base and then on this revision.
+
+```sh
+python3 -B research/work-items/RE-004-node115-agy-fees-identity-closure/verify.py --self-test
+```
+
 ## Results and limitations
 
 No new gate requested. The [existing identity comparison](../RE-004-node115-agy-fees-identity-closure/)
