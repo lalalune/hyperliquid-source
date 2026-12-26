@@ -19,6 +19,13 @@ concrete x86-64 evaluator of tools/re11_transient_storage115.py (no external pro
 compares every case with one pure-Python reconstruction.  Negative controls show that wrong reconstructions and corrupted
 code bytes are detected.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -633,7 +640,7 @@ def static_evidence(image):
         fail("lock prefix of the reference decrement moved")
     checks = {}
     for va, hx, what in CHECKED:
-        want = bytes.fromhex(hx)
+        want = strict_fromhex(hx)
         if image.code(va, len(want)) != want:
             fail(f"expected bytes changed at {va:#x}")
         checks[f"{va:#x}"] = {"bytes": want.hex(), "meaning": what}
