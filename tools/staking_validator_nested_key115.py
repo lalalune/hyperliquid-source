@@ -353,6 +353,28 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0xC5:
+        pos += 1
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("pextrw memory operand at %#x" % va)
+        value = immediate(1) & 0xFF
+        return finish("pextrw", ("r", reg), rm, 4, target=value)
+    if (byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x3A
+            and window[pos + 1] in (0x14, 0x16, 0x20, 0x22)):
+        two = window[pos + 1]
+        pos += 2
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if two in (0x14, 0x16):
+            name = "pextrb" if two == 0x14 else "pextrq" if wide else "pextrd"
+            if rm[0] != "x":
+                raise EvidenceError("pextr source register at %#x" % va)
+            return finish(name, ("r", reg), rm, 8 if name == "pextrq" else 4,
+                          target=value)
+        name = "pinsrb" if two == 0x20 else "pinsrq" if wide else "pinsrd"
+        src = rm if rm[0] == "m" else ("r", rm[1])
+        return finish(name, ("x", reg), src, 16, target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1063,6 +1085,17 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("pextrb", "pextrw", "pextrd", "pextrq"):
+            size = {"pextrb": 1, "pextrw": 2, "pextrd": 4, "pextrq": 8}[op]
+            shift = 8 * size * (row.target & (16 // size - 1))
+            self.put(row.a, 8 if op == "pextrq" else 4,
+                     (self.xmm[row.b[1]] >> shift) & MASK[size])
+        elif op in ("pinsrb", "pinsrd", "pinsrq"):
+            size = {"pinsrb": 1, "pinsrd": 4, "pinsrq": 8}[op]
+            shift = 8 * size * (row.target & (16 // size - 1))
+            value = self.get(row.b, size)
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~(MASK[size] << shift)
+                                  | value << shift)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
