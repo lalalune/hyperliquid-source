@@ -356,6 +356,17 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and pos + 3 < len(window) and window[pos] & 0x1F == 0x13 and window[pos + 1] & 7 == 5 and window[pos + 2] == 8 and window[pos + 3] == 0x25:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_x = window[pos] & 0x40
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        name = "vpternlogq" if window[pos + 1] & 0x80 else "vpternlogd"
+        pos += 4
+        reg, rm = modrm(True)
+        if rm[0] == "x" and not evex_x:
+            raise EvidenceError("vpternlog xmm16+ register at %#x" % va)
+        value = immediate(1) & 0xFF
+        return finish(name, ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -1443,6 +1454,28 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpternlogd", "vpternlogq"):
+            # AVX512F ternary logic (EVEX.128.66.0F3A 25 imm8,
+            # W=0 vpternlogd / W=1 vpternlogq, k=0, L'L=00):
+            # dest (row.a) is also the first input, src1 is
+            # EVEX.vvvv (row.cc), src2 the xmm/memory operand
+            # (row.b) and imm8 is row.target.  Per bit, the
+            # result bit is imm8 indexed by
+            # (dest_bit << 2) | (src1_bit << 1) | src2_bit.
+            # d and q differ only in element size for masking
+            # and broadcast, both excluded here, so the 128-bit
+            # bitwise result is identical.
+            dest = self.xmm[row.a[1]]
+            src1 = self.xmm[row.cc]
+            src2 = self.vector(row.b)
+            full = (1 << 128) - 1
+            result = 0
+            for index in range(8):
+                if row.target >> index & 1:
+                    result |= ((dest if index & 4 else full ^ dest)
+                               & (src1 if index & 2 else full ^ src1)
+                               & (src2 if index & 1 else full ^ src2))
+            self.xmm[row.a[1]] = result & full
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
