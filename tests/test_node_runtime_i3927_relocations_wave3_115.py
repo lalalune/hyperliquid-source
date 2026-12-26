@@ -24,7 +24,7 @@ _SPEC.loader.exec_module(mod)
 class NodeRuntimeI3927RelocationsWave3115Tests(unittest.TestCase):
     def test_manifest_integrity(self):
         entries = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
-        self.assertEqual(len(entries), 4)
+        self.assertEqual({rel for _, rel in entries}, {'README.md', 'comparison.json', 'placed.bin', 'rebuild.py'})
         for expected, rel in entries:
             p = PACKET_DIR / rel
             self.assertTrue(p.is_file(), f"Missing manifest file: {rel}")
