@@ -188,7 +188,25 @@ def check_tests():
     print("ok: model tests")
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['FDE record for the realloc-insert window (from .eh_frame, CIE at the', '.eh_frame start, file offset 0xca6ed8, augmentation "zR"; FDE', 'initial_location uses pcrel sdata4, range uses sdata4):', '', 'grow 0x5d9ee20..0x5d9efa5 (389 bytes):  FDE file offset 0xff34fc, total 76 bytes, length field 0x48, no LSDA field', '', 'caller 0x5f78060..0x5f780bf (95 bytes):  FDE file offset 0x10057c0, total 40 bytes, length field 0x24, no LSDA field']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+EXPECTED_RELOCATIONS_TXT_EXACT = ['Relocations for the realloc-insert window (from .rela.dyn and .rela.plt):', '', 'grow 0x5d9ee20: no R_X86_64_RELATIVE record carries it as addend;', '  no whole-file stored qword equals it', '', 'The window is reached only through its 26 direct calls (see census.py', 'output, reproduced by verify.py); it is never tail-jumped to and never', 'referenced through a function-pointer slot.', '', 'caller 0x5f78060: no R_X86_64_RELATIVE record carries it as addend;', '  no whole-file stored qword equals it', '', 'The caller is reached through 3 direct calls (0x5f539e4, 0x5f53a84,', '0x5f53b24, sites only) and 1 tail jump (0x5f45dcd, site only).']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
