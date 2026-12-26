@@ -348,6 +348,28 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x8D:
+        # AVX512BW/DQ 128-bit EVEX permute forms (EVEX.128.66
+        # .0F38 8D /r: W=0 vpermb, W=1 vpermw).  Only the
+        # unmasked 128-bit form is modelled: P2 must be
+        # exactly 0x08 (z=0, L'L=00, b=0, V'=1 so the index
+        # register stays below xmm16, aaa=000 no masking);
+        # masked, wider, broadcast or xmm16+ forms fall
+        # through to EvidenceError, as do a wrong map (mm),
+        # prefix (pp), reserved bits or opcode.  P0 carries
+        # the inverted R/X/B bits and R' (bit 4, inverted):
+        # R'=0 would put the destination at xmm16+, which
+        # this emulator does not model, so reject it.
+        if not window[pos] & 0x10:
+            raise EvidenceError("EVEX xmm16+ destination at %#x" % va)
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        op = "vpermw" if window[pos + 1] & 0x80 else "vpermb"
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 4
+        reg, rm = modrm(True)
+        return finish(op, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1482,6 +1504,25 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpermb", "vpermw"):
+            # AVX512BW/DQ 128-bit EVEX permute (EVEX.128.66
+            # .0F38 8D: W=0 vpermb, W=1 vpermw), unmasked
+            # form only.  The index vector is EVEX.vvvv
+            # (row.cc) and the table is r/m (row.b, register
+            # or m128): dest byte i = table byte
+            # (index byte i & 0xF) for vpermb, dest word i =
+            # table word (index word i & 0x7) for vpermw,
+            # per Intel SDM.  High index bits are ignored.
+            index = self.xmm[row.cc]
+            table = self.vector(row.b)
+            size = 1 if op == "vpermb" else 2
+            mask = 15 if size == 1 else 7
+            value = 0
+            for lane in range(16 // size):
+                pick = (index >> (8 * size * lane)) & mask
+                value |= ((table >> (8 * size * pick))
+                          & MASK[size]) << (8 * size * lane)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
