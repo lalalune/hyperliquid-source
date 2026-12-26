@@ -382,6 +382,15 @@ def decode(read, va):
     if byte == 0xEB:
         rel = immediate(1)
         return finish("jmp", target=va + pos + rel)
+    if 0xE0 <= byte <= 0xE3:
+        # LOOPNE/LOOPE/LOOP/JRCXZ rel8: RCX is the counter in
+        # 64-bit mode (no 67h address-size prefix is modelled);
+        # 66h/REX do not change the counter width. The rel8 is
+        # read directly so imm_at stays None, like a branch.
+        rel = struct.unpack_from("<b", window, pos)[0]
+        pos += 1
+        return finish({0xE0: "loopne", 0xE1: "loope", 0xE2: "loop",
+                       0xE3: "jrcxz"}[byte], w=8, target=va + pos + rel)
     if byte == 0xD7:
         return finish("xlat", w=1)
     if byte in (0xF6, 0xF7):
@@ -907,6 +916,16 @@ class Machine:
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
+        elif op in ("loopne", "loope", "loop", "jrcxz"):
+            # LOOP* decrement RCX first and branch on the result
+            # (LOOPE also needs ZF=1, LOOPNE ZF=0); JRCXZ only
+            # tests RCX. None of them modifies the flags.
+            if op == "jrcxz":
+                return row.target if self.regs[RCX] == 0 else row.next
+            self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+            taken = self.regs[RCX] != 0 and (
+                op == "loop" or (op == "loope") == self.zf)
+            return row.target if taken else row.next
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
