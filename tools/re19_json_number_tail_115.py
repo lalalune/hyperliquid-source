@@ -373,6 +373,33 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x40:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        imm8 = immediate(1) & 0xFF
+        return finish("vdpps", ("x", reg), rm, 16, cc=vex_v | imm8 << 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x41:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        imm8 = immediate(1) & 0xFF
+        return finish("vdppd", ("x", reg), rm, 16, cc=vex_v | imm8 << 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 3 and not window[pos + 1] & 0x04 and not window[pos + 1] & 0x80 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x44:
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        imm8 = immediate(1) & 0xFF
+        return finish("vpclmulqdq", ("x", reg), rm, 16, cc=vex_v | imm8 << 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1458,6 +1485,53 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vdpps", "vdppd", "vpclmulqdq"):
+            # Dot product / carryless multiply, 128-bit
+            # (VEX.66.0F3A 40 vdpps, 41 vdppd, 44
+            # vpclmulqdq, each with imm8 packed above the
+            # vvvv source index in row.cc). vdpps/vdppd:
+            # imm8 low bits select the multiplied lanes,
+            # imm8 bits 7:4 (5:4 for vdppd) mask the
+            # destination lanes receiving the sum, other
+            # destination lanes are zero. vpclmulqdq:
+            # imm8 bit 0 / bit 4 select the high 64-bit
+            # half of the first / second source for the
+            # carryless 64x64 -> 128 multiply (Intel SDM).
+            imm8 = row.cc >> 4
+            first = self.xmm[row.cc & 15]
+            second = self.vector(row.b)
+            if op == "vpclmulqdq":
+                a = (first >> (64 if imm8 & 1 else 0)) & MASK[8]
+                b = (second >> (64 if imm8 & 16 else 0)) & MASK[8]
+                value = 0
+                while b:
+                    if b & 1:
+                        value ^= a
+                    a <<= 1
+                    b >>= 1
+                self.xmm[row.a[1]] = value & ((1 << 128) - 1)
+            else:
+                size = 4 if op == "vdpps" else 8
+                fmt = "<f" if size == 4 else "<d"
+                total = 0.0
+                for lane in range(16 // size):
+                    if imm8 >> lane & 1:
+                        x = struct.unpack(
+                            fmt, struct.pack(
+                                "<Q", (first >> (8 * size * lane))
+                                & MASK[size])[:size])[0]
+                        y = struct.unpack(
+                            fmt, struct.pack(
+                                "<Q", (second >> (8 * size * lane))
+                                & MASK[size])[:size])[0]
+                        total += x * y
+                bits = struct.unpack(
+                    "<Q", struct.pack(fmt, total).ljust(8, b"\0"))[0]
+                value = 0
+                for lane in range(16 // size):
+                    if imm8 >> (4 + lane) & 1:
+                        value |= bits << (8 * size * lane)
+                self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
