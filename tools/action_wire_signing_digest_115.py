@@ -379,6 +379,74 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 7 == 5 and not window[pos + 2] & 0xF7 and window[pos + 3] in (0x70, 0x71, 0x72, 0x73):
+        # AVX512VBMI2 variable funnel shifts, 128-bit unmasked
+        # (EVEX.128.66.0F38 70 vpshldvw W=1, 71 vpshldvd/q,
+        # 72 vpshrdvw W=1, 73 vpshrdvd/q): dest in the ModRM
+        # reg field (EVEX.R/R'), the second data source in
+        # EVEX.vvvv/V' (carried in cc), and per-element shift
+        # counts in the r/m operand.  Only aaa=0, z=0, b=0,
+        # L'L=00 is accepted (checked by the 0xF7 mask above,
+        # which leaves only V' free); these emulators have no
+        # k-register state, so a masked form cannot be modelled
+        # and falls through to EvidenceError, as do registers
+        # above xmm15.  EVEX disp8 is scaled by 16.
+        evex_w = window[pos + 1] >> 7
+        op = {(0x70, 1): "vpshldvw", (0x71, 0): "vpshldvd",
+              (0x71, 1): "vpshldvq", (0x72, 1): "vpshrdvw",
+              (0x73, 0): "vpshrdvd",
+              (0x73, 1): "vpshrdvq"}.get((window[pos + 3], evex_w))
+        if op is None:
+            raise EvidenceError("vpshldv/vpshrdv W at %#x" % va)
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("vpshldv/vpshrdv register at %#x" % va)
+        if mod == 3:
+            counts = ("x", rm | evex_b | (evex_x << 1))
+            if counts[1] > 15:
+                raise EvidenceError("vpshldv/vpshrdv register at %#x" % va)
+            return finish(op, ("x", dest), counts, 16, cc=src)
+        base, index, scale, rip = None, None, 1, False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | evex_x
+            if index == 4:
+                index = None
+            base = (sib & 7) | evex_b
+            if sib & 7 == 5 and mod == 0:
+                base = None
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return finish(op, ("x", dest),
+                              ("m", base, index, scale, disp, False),
+                              16, cc=src)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base = rm | evex_b
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0] * 16
+            pos += 1
+        elif mod == 2 or rip:
+            if rip:
+                rip_at = pos
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        return finish(op, ("x", dest),
+                      ("m", base, index, scale, disp, rip), 16,
+                      cc=src)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1463,6 +1531,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpshldvw", "vpshldvd", "vpshldvq", "vpshrdvw", "vpshrdvd", "vpshrdvq"):
+            # AVX512VBMI2 variable funnel shifts, 128-bit
+            # unmasked (EVEX.128.66.0F38 70/71 vpshldvw/d/q,
+            # 72/73 vpshrdvw/d/q): per element, the old
+            # destination element and the EVEX.vvvv source
+            # element (row.cc) are concatenated and shifted by
+            # the low bits of the count element in row.b (count
+            # masked to the element width).  vpshldv* puts the
+            # destination element in the high half and shifts
+            # left, keeping the high window; vpshrdv* puts the
+            # source element in the high half and shifts right,
+            # keeping the low window.
+            size = 2 if op in ("vpshldvw", "vpshrdvw") else (4 if op in ("vpshldvd", "vpshrdvd") else 8)
+            bits = 8 * size
+            old = self.xmm[row.a[1]]
+            src = self.xmm[row.cc]
+            counts = self.vector(row.b)
+            value = 0
+            for lane in range(16 // size):
+                shift = 8 * size * lane
+                old_elem = old >> shift & MASK[size]
+                src_elem = src >> shift & MASK[size]
+                count = counts >> shift & (bits - 1)
+                if op in ("vpshldvw", "vpshldvd", "vpshldvq"):
+                    elem = ((old_elem << bits | src_elem) << count) >> bits & MASK[size]
+                else:
+                    elem = (src_elem << bits | old_elem) >> count & MASK[size]
+                value |= elem << shift
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
