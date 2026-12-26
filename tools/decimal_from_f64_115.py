@@ -52,6 +52,25 @@ class Machine(cpu.Machine):
 
 
     def two_byte(self, insn, key, bits, rexr, here):
+        if len(key) == 2 and key[1] == 0xd7:
+            # pmovmskb (66 0f d7): the destination general register
+            # receives the sign bit of each of the 16 source xmm bytes,
+            # bit i from byte i.  The 66h prefix is mandatory (without
+            # it the opcode is the MMX form, not modelled here) and
+            # F2/F3 prefixes are #UD.  The source is register-only
+            # (mod=3); a memory form is #UD.  REX.W widens the
+            # destination to 64 bits, otherwise the 32-bit write
+            # zero-extends, as the mask fits in 16 bits either way.
+            if not insn.wide16 or insn.rep:
+                raise cpu.ToolError(f"pmovmskb without 66h prefix at {here:#x} is not modelled")
+            operand = self.operand(insn)
+            if operand[0] != "r":
+                raise cpu.ToolError(f"pmovmskb memory form at {here:#x} is not modelled")
+            reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr
+            src = self.xmm[operand[1]]
+            mask = None if src is None else sum((byte >> 7) << i for i, byte in enumerate(src))
+            self.put(reg, 64 if insn.rex & 8 else 32, mask)
+            return
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         if len(key) == 2 and key[1] in (0x54, 0x56):
             # andps/orps (0f 54/56) and andpd/orpd (66 0f 54/56): the 66h
