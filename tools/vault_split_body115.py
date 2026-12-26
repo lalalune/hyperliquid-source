@@ -14,6 +14,52 @@ Standard library only.
     python3 tools/vault_split_body115.py --out <dir>
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import collections
 import hashlib
@@ -153,7 +199,7 @@ def f2i(value):
         value = 9223372036854775808.0
     if value > 9223372036854774784.0:
         return MAX64
-    return int(value)
+    return strict_int(value)
 
 
 def flt(value):
@@ -219,7 +265,7 @@ def cast(value, flags):
     if "cast_inf_saturates" in flags and value in (math.inf, -math.inf):
         return MAX64 if value > 0 else MIN64
     if "cast_rounds_to_nearest" in flags and value == value and abs(value) < 9e18:
-        return int(round(value))
+        return strict_int(round(value))
     return f2i(value)
 
 
@@ -592,7 +638,7 @@ class Harness:
         try:
             machine.run(ENTRY, {RDI: OUT, RSI: STATE, RDX: KEY, RCX: case.limit & M64, R8: case.other & M64, R9: CTX})
         except Panicked as problem:
-            return ("panic", int(str(problem))), self.log, self.final_memory(case)
+            return ("panic", strict_int(str(problem))), self.log, self.final_memory(case)
         out = memory.bytes_at(OUT, OUT_SIZE)
         tag = struct.unpack_from("<Q", out)[0]
         mem = self.final_memory(case)
