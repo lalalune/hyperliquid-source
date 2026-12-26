@@ -1,0 +1,18 @@
+RE-001 #3906 Foundation, Linux x86-64
+python3 -B research/work-items/RE-001-i3906-foundation-diagnostics/replay.py --twice
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+218 objects, 4274 raw-equal bytes, 654 flips rejected
+1058 LEAs, 247 Location slots
+PASS 8f47120a3e47c2805931086eb210e5bb4d074cbe8cae0a6aded71e59387e0d66
+python3 -B tools/run_tests.py --only tests/test_foundation_diagnostics_115.py
+
+[1/1] test_foundation_diagnostics_115.py
+test_registered_payloads (test_foundation_diagnostics_115.FoundationDiagnostics.test_registered_payloads) ... ok
+test_rip_targets (test_foundation_diagnostics_115.FoundationDiagnostics.test_rip_targets) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.083s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

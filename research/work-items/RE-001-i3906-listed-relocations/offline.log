@@ -1,0 +1,39 @@
+RE-001 #3906 Foundation on Linux x86-64
+python3 -B research/work-items/RE-001-i3906-listed-relocations/replay.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x15d2ed0 rust-std 180 / 212 fields 8 e4ba4dc3a3ba60cc0aa7c4fc254f8e00647be96b131c29c0cdf08ecc5c8b6ab3
+0x15d3400 rust-std 1333 / 1501 fields 42 1ef59db0144f6a70b752f213cd5b00d12d49f1d399232e2a01d387b88b741a75
+0x15d3a10 rust-std 1381 / 1501 fields 30 ffd22b972193bf9416b7fb94f7707f42438e4b3dda5b5030ab462a50e658d313
+0x15d40f0 rust-std 1382 / 1501 fields 30 449698fd8433fe889c7ba3267142763b6a09e26f41431e4796e78e1ffef92bb3
+0x15d46d0 rust-std 1381 / 1501 fields 30 1a05c50a75a03a311c20ea8ebfdaed109aa5cfd30029309d8fcbe3c104c108cd
+0x15d8450 rust-core 184 / 212 fields 7 cdeb1204919f7f4a3d7c714f14779523c4b05f3879fbff812dde8bc1fb5b71a9
+0x15d8530 rust-core 275 / 340 fields 17 4362c692053c722abdd86812d5076c26ca4e2f17d7307d0b1fa3c7c76803815a
+0x2327610 first-party 474 / 500 fields 7 30c54fa1121ce84d4eed3b4a54d5985c0cc9bac05415cc11928dd771ede32752
+0x23fdb60 first-party 3523 / 3764 fields 61 62aed9b5e67ded3fd7f9743acc9fd3f7cf96e1852180752531ab53438508e425
+0x2b1d460 vendored-crates 1095 / 1331 fields 58 fb55aaff9671a37bace8b19bdc547d48b1c28567069e5bac9d6966aa3870e65f
+0x2b27960 vendored-crates 1071 / 1304 fields 58 08a0807fb0cf93639d6e8e1c29d9cdefec9f9b1b7f889eb57c5583ece24ca5dc
+0x2b2b3f0 vendored-crates 1033 / 1262 fields 57 5f9116841f074fffc9fb80a5891b21802eb19d63594f7c9b19eecb38385c58bb
+0x2cf08b0 vendored-crates 544 / 650 fields 29 463f2254fb91fed394ca7c108e958b8682aab0e9944edd477d07b8bbf3a57168
+0x3fc1c70 first-party 1505 / 1706 fields 51 c8c9508e027597422acde5b580b6e123bceae304f7e2d60f034b84dc321f7bcf
+0x476a390 rust-std 1355 / 1501 fields 37 b91c02037f5a291bc4b9fce6e1790a013ce2cb5ec1462b565c47d1362f704e6d
+0x4fc1660 first-party 1350 / 1528 fields 47 7555ddacf81a5605bd86afcc913e2cce36eac0abeeb02fc1a1a2165422041a43
+0x596f010 vendored-crates 1055 / 1119 fields 20 42d3707980cb2f4bdbdec5614b78d1b103b1687e63cfb64a2a21f883b82f89ab
+0x598b6c0 vendored-crates 605 / 651 fields 13 c08a7f65e38400adbcddf233127891828b7ce6fc6f4ebc79bfe05d4fc04ce737
+0x598fa00 vendored-crates 1346 / 1415 fields 20 ecd0bd373d4ecf3d71821612865b2c81054ea5594a8b68dcdfb411b4126dd011
+0x59acf10 vendored-crates 753 / 809 fields 16 8f6cc96b67a49f465a59ddaa6c0a0033a350c67149d6ae63b9affadab83364cf
+0x59adf80 vendored-crates 511 / 553 fields 12 cb77f82db0b602424dd2bbbaab0fc11e63f5315a1bd7fc796bff5d89c14c12b6
+types [(2, 209), (4, 160), (9, 263), (22, 6), (23, 12)]
+bodies 21 raw before 22336 after 24861 fields 650
+python3 -B tools/run_tests.py --only tests/test_foundation_listed_relocations_115.py
+
+[1/1] test_foundation_listed_relocations_115.py
+test_call_destination_and_overlap (test_foundation_listed_relocations_115.FoundationListedRelocations.test_call_destination_and_overlap) ... ok
+test_full_fdes (test_foundation_listed_relocations_115.FoundationListedRelocations.test_full_fdes) ... ok
+test_tls_controls (test_foundation_listed_relocations_115.FoundationListedRelocations.test_tls_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.974s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-foundation-bug-alert-ack-1596860",
+      "target": "node115",
+      "component": "foundation",
+      "start": 22636640,
+      "end": 22639283,
+      "label": "JSON BugAlertAck visitor for StrRead (0x1596860)",
+      "source_kind": "Rust 1.95.0 ThinLTO, serde_json 1.0.152, 68 ELF RELA fields placed with observed #115 destinations",
+      "boundary_basis": "Complete deserialize_struct symbol and #115 FDE with matching CFA, CIE and LSDA, including 29 call-site entries",
+      "target_body_sha256": "bfb2892331181898274737571c6f2ecff27bb793e6c55c0664ec5878ef45ae64",
+      "evidence": "research/work-items/RE-001-i3906-bug-alert-reader/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-bug-alert-reader/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2643,
+        "body_sha256": "bfb2892331181898274737571c6f2ecff27bb793e6c55c0664ec5878ef45ae64"
+      }
+    }
+  ]
+}

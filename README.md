@@ -79,7 +79,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,897 of 5,913 | 9,233 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **98%** | 388 of 389 | 500 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,509 of 6,551 | 4,946 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,515 of 6,555 | 4,948 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 854 of 862 | 1,570 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 271 of 275 | 429 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,031 of 1,048 | 1,201 KB |
@@ -101,6 +101,21 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 <!-- END GENERATED PROGRESS -->
 
 ## What works today
+
+### Foundation on Linux node #115
+
+[Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**. The
+[BugAlertAck JSON reader](research/work-items/RE-001-i3906-bug-alert-reader/)
+matches all 2,643 code bytes after placement. Its compiler source paths
+still differ. The [relocation comparison](research/work-items/RE-001-i3906-listed-relocations/)
+accounts for all 24,861 bytes in four first-party and 17 dependency functions
+using observed #115 destinations.
+
+The [diagnostic probe](research/work-items/RE-001-i3906-foundation-diagnostics/)
+adds 125 disjoint data windows. Of [101 unwind comparisons](research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/),
+99 match exactly and two differ in padding. [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
+pending full function ownership, code, data, callee and unwind comparisons
+and independent review.
 
 ### Storage on Linux node #115
 
@@ -125,7 +140,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 
 | Module | Matched code | In the running node |
 | --- | --- | --- |
-| Foundation utilities | 5,937 functions after masking, 254 byte-equal; about 540 known functions not compared | `node115-base` time, guards, short strings and addresses |
+| Foundation utilities | [Current #115 evidence](#foundation-on-linux-node-115) and [provisional function list](research/work-items/RE-001-node115-foundation-binary-inventory/) | `node115-base` time, guards, short strings and addresses |
 | Serialization fork | All 192 functions in its declared scope, 103 byte-equal | `bincode-fork` for the node's own record formats, not #115's |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | 142 of 142 first-party functions match after placement | Local checkpoints, RocksDB archive writes and [offline SST lookups](research/work-items/RE-009-i3910-sstlookup45/) |
 | Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |

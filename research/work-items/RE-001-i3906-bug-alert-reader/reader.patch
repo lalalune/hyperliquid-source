@@ -1,0 +1,29 @@
+--- a/l/src/lib.rs
++++ b/l/src/lib.rs
+@@ -76,8 +76,10 @@
+     #[cfg(feature = "alerts-json")]
+     {
+         let s = std::str::from_utf8(b).unwrap_or("");
+-        let _ = black_box(serde_json::from_str::<BugAlertAck>(s));
++        <serde_json::Value as AlertReader>::read(s);
+         let _ = black_box(serde_json::from_str::<Ignore>(s));
++        let _ = black_box(serde_json::from_str::<Vec<BugAlertAck>>(s));
++        let _ = black_box(serde_json::from_str::<Texts>(s));
+         let _ = black_box(serde_json::from_str::<(u64, u64)>(s));
+     }
+     #[cfg(feature = "snapshot")]
+@@ -94,3 +96,14 @@
+         let _ = black_box(serde_json::from_str::<InvalidRequest>(std::str::from_utf8(b).unwrap_or("")));
+     }
+ }
++
++trait AlertReader {
++    fn read(s: &str);
++}
++
++impl AlertReader for serde_json::Value {
++    #[inline(never)]
++    fn read(s: &str) {
++        let _ = black_box(serde_json::from_str::<BugAlertAck>(s));
++    }
++}
