@@ -513,6 +513,14 @@ def decode(read, va):
             if opsize:
                 return finish("sqrtpd", ("x", reg), rm, 16)
             return finish("sqrtps", ("x", reg), rm, 16)
+        if two in (0x52, 0x53) and not opsize and not repne:
+            # RSQRTPS/RCPPS (0F 52/53) and RSQRTSS/RCPSS (F3 0F 52/53):
+            # single-precision approximate reciprocals. The 66/F2 forms
+            # are #UD, so they stay undecodable here.
+            reg, rm = modrm(True)
+            name = {0x52: "rsqrt", 0x53: "rcp"}[two]
+            return finish(name + ("ss" if rep else "ps"), ("x", reg), rm,
+                          4 if rep else 16)
         if two == 0x5A:
             reg, rm = modrm(True)
             if rep:
@@ -1354,6 +1362,36 @@ class Machine:
             else:
                 src = self.vector(row.b)
                 self.xmm[row.a[1]] = sum(sqrt_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane) for lane in range(4))
+        elif op in ("rsqrtps", "rsqrtss", "rcpps", "rcpss"):
+            # Approximate reciprocals: scalar forms change only the low
+            # lane and preserve the rest of the destination; packed
+            # forms work lane by lane. The model uses the correctly
+            # rounded value, inside the Intel SDM maximum relative
+            # error of 1.5 * 2**-12 for these approximations. A
+            # signalling NaN is quieted; rsqrt of a negative operand
+            # gives the indefinite QNaN, and the zero/infinity poles
+            # keep the operand sign, per Intel SDM.
+            def approx_lane(bits):
+                bits &= MASK[4]
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return bits | (1 << 22)
+                value = struct.unpack("<f", struct.pack("<I", bits))[0]
+                sign = bits & (1 << 31)
+                if op.startswith("rsqrt") and value < 0:
+                    return 0xFFC00000
+                if value == 0:
+                    return sign | 0x7F800000
+                if math.isinf(value):
+                    return sign
+                result = (1.0 / math.sqrt(value) if op.startswith("rsqrt")
+                          else 1.0 / value)
+                return struct.unpack("<I", struct.pack("<f", result))[0]
+            if op in ("rsqrtss", "rcpss"):
+                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | approx_lane(src)
+            else:
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = sum(approx_lane((src >> (32 * lane)) & MASK[4]) << (32 * lane) for lane in range(4))
         elif op in ("cvtss2sd", "cvtsd2ss", "cvtpd2ps", "cvtps2pd"):
             # Precision conversions: scalar forms change only the low
             # lane and preserve the rest of the destination; cvtpd2ps
