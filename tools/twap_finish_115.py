@@ -520,9 +520,14 @@ def decode(read, va):
             return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
+            # MOVAPS/MOVAPD (0F28/29) and MOVDQA (66 0F6F/7F) require a
+            # 16-byte-aligned memory operand (#GP otherwise); MOVUPS/MOVUPD
+            # (0F10/11) and MOVDQU (F3 0F6F/7F) do not. cc=1 marks aligned.
+            aligned = two in (0x28, 0x29) or (
+                two in (0x6F, 0x7F) and opsize and not rep and not repne)
             if two in (0x10, 0x28, 0x6F):
-                return finish("movx", ("x", reg), rm, 16)
-            return finish("movx", rm, ("x", reg), 16)
+                return finish("movx", ("x", reg), rm, 16, cc=1 if aligned else None)
+            return finish("movx", rm, ("x", reg), 16, cc=1 if aligned else None)
         if two == 0xC2 and opsize and not rep and not repne:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1138,6 +1143,10 @@ class Machine:
             else:  # flags stay; a 32-bit register's upper half clears
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "movx":
+            if row.cc:
+                mem = row.b if row.a[0] == "x" else row.a
+                if mem[0] == "m" and self.address(mem) & 15:
+                    raise EvidenceError("unaligned aligned-SSE move at %#x" % row.va)
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":
