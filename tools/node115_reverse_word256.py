@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Authenticate and bind a #115 32-byte reverse-and-append leaf; never execute it."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -57,7 +64,7 @@ def digest(data):
 def decode(body):
     rows, pos = [], 0
     for expected, meaning in OPS:
-        code = bytes.fromhex(expected)
+        code = strict_fromhex(expected)
         if body[pos:pos + len(code)] != code:
             raise ValueError('instruction or operand mismatch at %#x' % (START + pos))
         if code[0] == 0x77:
@@ -234,8 +241,8 @@ Before: no local packet bound this entry's rule. After: one complete {size}-byte
 '''.format(sha=record['target_sha256'], revision=record['base_revision'], start=w['start'],
            end=w['end'], size=w['size'], offset=w['file_offset'], body=w['body_sha256'],
            fde=w['fde']['fde'], fdeoff=w['fde_record']['file_offset'], cie=w['fde']['cie'],
-           cieoff=w['cie_record']['file_offset'], before=len(bytes.fromhex(w['padding_before'])),
-           after=len(bytes.fromhex(w['padding_after'])), walk=walk, callees=len(record['callees']),
+           cieoff=w['cie_record']['file_offset'], before=len(strict_fromhex(w['padding_before'])),
+           after=len(strict_fromhex(w['padding_after'])), walk=walk, callees=len(record['callees']),
            callers=len(record['direct_rel32_candidates']), relocs=len(record['relative_relocations']),
            insns=len(record['instructions']))
 
