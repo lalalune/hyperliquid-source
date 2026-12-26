@@ -203,6 +203,8 @@ def read(data,va,n):
 
 def relocations(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    if sec['size']%24 or sec['offset']<0 or sec['offset']+sec['size']>len(data):
+        raise ValueError('.rela.dyn section is truncated')
     by_offset={}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         by_offset.setdefault(a,[]).append((i&0xffffffff,i>>32,v))
@@ -223,6 +225,8 @@ def dynsym_name(data, index):
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     st = secs[sh_link]
+    if ds['offset']<0 or st['offset']<0 or ds['offset']+ds['size']>len(data) or st['offset']+st['size']>len(data):
+        raise ValueError('.dynsym/.dynstr section is truncated')
     name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
     if name_off >= st['size']:
         raise ValueError(f'dynsym name offset {name_off} outside string table')
@@ -367,6 +371,8 @@ def direct_call_census(data):
     traced targets, each attributed to its containing FDE."""
     sec=next(s for s in sections(data) if s['name']=='.text')
     body=bytes(data[sec['offset']:sec['offset']+sec['size']])
+    if len(body)!=sec['size']:
+        raise ValueError('.text section is truncated')
     base=sec['address']
     targets={CONSUMER:'large_consumer',INSERT:'map_insert',
              DELEGATE:'insert_delegate',COLLECT:'collect_helper'}
