@@ -15,7 +15,14 @@ ITER_DEST=(0x64df4a0,)*4+(0x64a36e8,0x64df830,0x64a37a8,0x64df830)
 def destinations(code,start,fields):
     return tuple(start+p+4+struct.unpack_from('<i',code,p)[0] for p in fields)
 
+EXPECTED_PROVENANCE_EXACT = {'source_commit': '8c8afa0b93dc9747fbf5c51559119e6772b4530f', 'base_tree': 'f975edb318fff2aeb5b11668de52ab4252435764', 'rustc': 'rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n', 'python': 'Python 3.12.3', 'capstone': '5.0.7', 'pyelftools': '0.33', 'inputs': {'src/node115-base/src/l1_map.rs': 'f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e', 'src/node115-base/Cargo.toml': '9229e88748a62235e1d262b8af9b68eb4b59ad429fe2c65708ecc231fe88e71b', 'src/node115-base/Cargo.lock': 'dd37e88441bdffab21e73bab356e2fe8238a9082cc32a0407f1f505234432a93', 'research/work-items/RE-001-node115-l1map-scalar-removal/build.sh': '04eb1082ba3d28bfedfee39ac5bf41ebbdc1be1a4ea942f7d38e801257eb2c8a', 'research/work-items/RE-001-node115-l1map-scalar-removal/verify.py': '4cbf1cdc8ef58346f46d1045b1a7e1fcba91aa0e33e4215ea551fb9f7605d1e0', 'research/work-items/RE-001-node115-foundation-l1map-exchange/Cargo.toml': '3463b9d5a7adde51c43494674b6d998dba98ff77e467fc050d3110840b6edb20', 'research/work-items/RE-001-node115-foundation-l1map-exchange/Cargo.lock': '4da201b8ea4d5ad08bbd2fc36a6edfa5fc873f6a55917af89375628c2263350f', 'research/work-items/RE-001-node115-foundation-map-call-bindings/verify.py': 'a4e9db929458971757a716ebda14463716d6cb51b69629aad13d44a44b26765b', 'tools/bole_rate115.py': 'da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36', 'tools/fde_extents.py': 'd0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2', 'tools/elf_index.py': '3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03'}}
+
+def provenance_exact_mismatch(value):
+    return None if value == EXPECTED_PROVENANCE_EXACT else 'provenance.json'
+
 def verify():
+    assert not provenance_exact_mismatch(json.loads((HERE / 'provenance.json').read_text())), 'provenance.json exact mismatch'
+
     provenance=json.loads((HERE/'provenance.json').read_text())
     for file,digest in provenance['inputs'].items():
         assert C.sha((C.ROOT/file).read_bytes())==digest, 'changed input: '+file
