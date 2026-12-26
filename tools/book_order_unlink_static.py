@@ -20,6 +20,13 @@ pins those facts, and regenerates the packet. It does not execute the
 node.
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -334,7 +341,7 @@ def check_locations(data, section_list, relas):
 
 def check_owner(body, base, spec):
     for offset, text in SHARED_SITES:
-        raw = bytes.fromhex(text)
+        raw = strict_fromhex(text)
         require(body[offset:offset + len(raw)] == raw,
                 f'Shared site changed at {hx(base + offset)}')
     for offset, length, kind in DIFF_SITES:
