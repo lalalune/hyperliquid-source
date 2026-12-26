@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
 """Reproduce selected node 115 precompile lookup evidence without executing code."""
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import csv
 import hashlib
@@ -341,7 +348,7 @@ def read_va(data, secs, va, size, *, executable=False):
 
 
 def check_pin(data, secs, va, expected):
-    expected = bytes.fromhex(expected) if isinstance(expected, str) else expected
+    expected = strict_fromhex(expected) if isinstance(expected, str) else expected
     actual, off, name = read_va(data, secs, va, len(expected), executable=True)
     if actual != expected:
         raise ValueError('instruction predicate mismatch at ' + hex(va))
@@ -349,7 +356,7 @@ def check_pin(data, secs, va, expected):
 
 
 def rel32_or_rel8(data, secs, va, prefix):
-    op = bytes.fromhex(prefix)
+    op = strict_fromhex(prefix)
     if len(op) == 1 and op[0] in (0xe8, 0xe9):
         n = 4
     elif len(op) == 2 and op[0] == 0x0f and 0x80 <= op[1] <= 0x8f:
@@ -369,7 +376,7 @@ def rel32_or_rel8(data, secs, va, prefix):
 
 
 def rip_relative(data, secs, va, prefix):
-    op = bytes.fromhex(prefix)
+    op = strict_fromhex(prefix)
     raw, off, _ = read_va(data, secs, va, len(op) + 4, executable=True)
     if not raw.startswith(op):
         raise ValueError('unexpected RIP opcode at ' + hex(va))
@@ -379,7 +386,7 @@ def rip_relative(data, secs, va, prefix):
 
 
 def movabs_immediate(data, secs, va, prefix, expected):
-    op = bytes.fromhex(prefix)
+    op = strict_fromhex(prefix)
     raw, off, _ = read_va(data, secs, va, len(op) + 8, executable=True)
     if not raw.startswith(op):
         raise ValueError('unexpected immediate opcode at ' + hex(va))
@@ -458,10 +465,10 @@ def diagnostic_entry(data, secs, index):
 
 def default_selector(data, secs):
     """Recover the selected constructor's local default and caller stack offsets."""
-    init = bytes.fromhex(check_pin(data, secs, 0x5be792e, 'c64424700d')['bytes'])
-    copy = bytes.fromhex(check_pin(data, secs, 0x5be7ce0, '0f104424680f118360020000')['bytes'])
-    base = bytes.fromhex(check_pin(data, secs, 0x29a12be, '488dbc24100b0000')['bytes'])
-    load = bytes.fromhex(check_pin(data, secs, 0x29a12e1, '0fb6ac24780d0000')['bytes'])
+    init = strict_fromhex(check_pin(data, secs, 0x5be792e, 'c64424700d')['bytes'])
+    copy = strict_fromhex(check_pin(data, secs, 0x5be7ce0, '0f104424680f118360020000')['bytes'])
+    base = strict_fromhex(check_pin(data, secs, 0x29a12be, '488dbc24100b0000')['bytes'])
+    load = strict_fromhex(check_pin(data, secs, 0x29a12e1, '0fb6ac24780d0000')['bytes'])
     field = int.from_bytes(copy[8:12], 'little') + init[3] - copy[4]
     caller_base = int.from_bytes(base[4:8], 'little')
     caller_load = int.from_bytes(load[4:8], 'little')
@@ -784,7 +791,7 @@ def collect(data):
         raw, off, sec = read_va(data, secs, va, size)
         literals.append({'name': name, 'va': hex(va), 'file_offset': hex(off),
                          'section': sec, 'bytes': raw.hex()})
-    if int.from_bytes(bytes.fromhex(literals[0]['bytes'])[:8], 'little') != SENTINEL:
+    if int.from_bytes(strict_fromhex(literals[0]['bytes'])[:8], 'little') != SENTINEL:
         raise ValueError('direct table sentinel mismatch')
     # Source location descriptors contain a relocation, a length and line/column.
     sources = []
