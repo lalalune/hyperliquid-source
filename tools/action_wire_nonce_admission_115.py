@@ -361,6 +361,73 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x26, 0x27) and (window[pos + 3] == 0x27 or window[pos + 1] & 0x78 == 0x78):
+        # AVX512F/VL mantissa extraction, 128-bit unmasked
+        # (EVEX.128.66.0F3A: 26 vgetmantps/pd, 27
+        # vgetmantss/sd, W=0 single / W=1 double, imm8):
+        # dest in ModRM reg (EVEX.R/R'), source in r/m,
+        # scalar first source in EVEX.vvvv/V' (cc; packed
+        # vvvv must be 1111), imm8 in target (as pshufd).
+        # Only aaa=0, z=0, b=0, L'L=00 (P2 exactly 0x08)
+        # accepted; registers above xmm15 raise
+        # EvidenceError (no k registers).  Disp8 scaled by
+        # operand size: 16 packed, 4 scalar single, 8
+        # scalar double.
+        op = {(0x26, 0): "vgetmantps", (0x26, 1): "vgetmantpd",
+              (0x27, 0): "vgetmantss", (0x27, 1): "vgetmantsd"}[
+                  (window[pos + 3], window[pos + 1] >> 7)]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        disp_scale = 16 if window[pos + 3] == 0x26 else (8 if window[pos + 1] & 0x80 else 4)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("vgetmant register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vgetmant register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = immediate(1) & 0xFF
+        return finish(op, ("x", dest), operand, 16,
+                      cc=src if op in ("vgetmantss", "vgetmantsd") else None,
+                      target=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1446,6 +1513,66 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vgetmantps", "vgetmantpd", "vgetmantss", "vgetmantsd"):
+            # AVX512F/VL mantissa extraction, 128-bit
+            # unmasked (EVEX.128.66.0F3A 26/27, imm8 in
+            # row.target): imm8[1:0] selects the
+            # normalization interval for the mantissa m
+            # in [1, 2) of |x| = m * 2**E: 0 -> [1, 2)
+            # (m), 1 -> [0.5, 2) (m/2 when E is odd, else
+            # m), 2 -> [0.5, 1) (m/2), 3 -> [0.75, 1.5)
+            # (m/2 when m >= 1.5, else m).  imm8[2] forces
+            # a zero sign; imm8[3] gives a negative QNaN
+            # for negative inputs except zero.  Zero and
+            # infinity give a mantissa of 1 (sign per
+            # imm8[2]/source), NaN gives NaN.  Upper imm8
+            # bits are ignored by hardware.  Scalar forms
+            # take the low element from r/m and preserve
+            # upper bits of the vvvv source (row.cc).
+            # Native-verified: ps imm0 [10.5, 1.8, 1.2,
+            # -10.5] -> [1.3125, 1.8, 1.2, -1.3125], imm1
+            # 10.5 -> 0.65625 and 6 -> 1.5, imm3 1.8 ->
+            # 0.9, imm8 -10.5 -> -NaN but -0 -> -1,
+            # zero/inf -> +/-1, pd 1000.5 -> 1.9541015625.
+            double = op in ("vgetmantpd", "vgetmantsd")
+            scalar = op in ("vgetmantss", "vgetmantsd")
+            bits = 64 if double else 32
+            fmt = "<d" if double else "<f"
+            pack_fmt = "<Q" if double else "<I"
+            count = 1 if scalar else 128 // bits
+            imm8 = row.target or 0
+            src = self.vector(row.b)
+            result = (self.xmm[row.cc] & ~((1 << bits) - 1)
+                      if scalar else 0)
+            for lane in range(count):
+                elem = (src >> (bits * lane)) & ((1 << bits) - 1)
+                value = struct.unpack(fmt, struct.pack(pack_fmt, elem))[0]
+                if math.isnan(value):
+                    mantissa = math.copysign(math.nan, value)
+                elif value == 0.0:
+                    mantissa = (-1.0 if math.copysign(1.0, value) < 0
+                                and not imm8 & 4 else 1.0)
+                elif imm8 & 8 and value < 0:
+                    mantissa = math.copysign(math.nan, -1.0)
+                else:
+                    if math.isinf(value):
+                        mantissa = 1.0
+                    else:
+                        frac, exponent = math.frexp(abs(value))
+                        mantissa = 2.0 * frac
+                        norm = imm8 & 3
+                        if norm == 1 and (exponent - 1) & 1:
+                            mantissa /= 2.0
+                        elif norm == 2:
+                            mantissa /= 2.0
+                        elif norm == 3 and mantissa >= 1.5:
+                            mantissa /= 2.0
+                    if value < 0 and not imm8 & 4:
+                        mantissa = -mantissa
+                result |= (struct.unpack(pack_fmt,
+                                         struct.pack(fmt, mantissa))[0]
+                           << (bits * lane))
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
