@@ -11,6 +11,52 @@ ring afterwards. Conditions are then flipped on the bytes to show that the compa
 text is parsed and the binary is never executed. Standard library only.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import argparse
 import bisect
 import fractions
@@ -907,7 +953,7 @@ class Machine:
             else:
                 self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
-            carry = int(self.cf) if op in ("adc", "sbb") else 0
+            carry = strict_int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
             if op != "cmp":
                 self.put(row.a, width, result)
@@ -973,7 +1019,7 @@ class Machine:
                     self.put(row.a, width, value)
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
-            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+            self.put(row.a, 4, strict_int(bool(value >> 63 & 1)) | strict_int(bool(value >> 127 & 1)) << 1)
         elif op == "pshuflw":
             source = self.vector(row.b)
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
@@ -1045,7 +1091,7 @@ class Machine:
             src = {"cwd": 2, "cdq": 4, "cqo": 8}[op]
             self.put(("r", RDX), src, MASK[src] if self.regs[RAX] & SIGN[src] else 0)
         elif op == "set":
-            self.put(row.a, 1, int(self.condition(row.cc)))
+            self.put(row.a, 1, strict_int(self.condition(row.cc)))
         elif op == "cmov":
             value = self.get(row.b, width)
             self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
@@ -1097,7 +1143,7 @@ class Machine:
                 else:
                     period = bits + 1
                     turn = count % period
-                    ring = value | (int(self.cf) << bits)
+                    ring = value | (strict_int(self.cf) << bits)
                     if op == "rcl":
                         ring = ((ring << turn) | (ring >> (period - turn))) & ((1 << period) - 1) if turn else ring
                     else:
@@ -1207,9 +1253,9 @@ class Machine:
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
-            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
-                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
-                     | int(self.of) << 11)
+            value = (strict_int(self.cf) | 1 << 1 | strict_int(self.pf) << 2
+                     | strict_int(self.zf) << 6 | strict_int(self.sf) << 7 | 1 << 9
+                     | strict_int(self.of) << 11)
             if width == 2:
                 self.regs[RSP] -= 2
                 self.memory.write(self.regs[RSP], 2, value)
@@ -1472,7 +1518,7 @@ class Machine:
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, row.width, int(value))
+                self.put(row.a, row.width, strict_int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
@@ -1661,7 +1707,7 @@ def saturate(value):
         raise ValueError('saturate requires exact float value')
     if value != value or value in (math.inf, -math.inf) or value <= 0.0:
         return 0
-    return MASK[8] if value >= 18446744073709551616.0 else int(value)
+    return MASK[8] if value >= 18446744073709551616.0 else strict_int(value)
 
 
 def duration_steps(duration):
@@ -2036,7 +2082,7 @@ def spec_advance(case, constants, default, variant=""):
         exponent_ok = (f64(quotient) >> 52) < 0x7FF
         seconds_f = rounded * constants["step"] if exponent_ok else 0.0
         events.append(("secs to duration", f64(seconds_f)))
-        whole_secs, whole_nanos = int(seconds_f), 0
+        whole_secs, whole_nanos = strict_int(seconds_f), 0
         total = min(whole_secs * NANOS + whole_nanos, (1 << 63) - 1)
         dsecs, dnanos = total // NANOS, total % NANOS
         events.append(("time add", moment[1], moment[2], dsecs, dnanos))
@@ -2228,7 +2274,7 @@ class AdvanceHarness:
         value = to_float(bits)
         if not 0.0 <= value < 18446744073709551616.0:
             raise Panicked(("duration", bits))
-        machine.regs[RAX] = int(value)
+        machine.regs[RAX] = strict_int(value)
         machine.regs[RDX] = 0
         machine.keep_rdx = True
 
