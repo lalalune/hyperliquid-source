@@ -109,6 +109,8 @@ class DblInsertTests(unittest.TestCase):
                     self.assertEqual(hashlib.sha256(fh.read()).hexdigest(), digest)
                 n += 1
         self.assertEqual(n, 16)
+        with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
+            self.assertEqual({line.strip().partition("  ")[2] for line in f if line.strip()}, {'README.md', 'EVIDENCE.md', 'records.json', 'di_entry.hex', 'di_entry.objdump.txt', 'di_cmp.hex', 'di_cmp.objdump.txt', 'di_insert.hex', 'di_insert.objdump.txt', 'di_evict.hex', 'di_evict.objdump.txt', 'di_call2.hex', 'di_call2.objdump.txt', '../../../tools/node115_lu_dblinsert.py', '../../../tests/test_node115_lu_dblinsert.py', '../../../tests/test_node115_lu_dblinsert_identity.py'})
 
 
 
