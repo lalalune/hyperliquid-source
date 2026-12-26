@@ -559,6 +559,12 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three in (0x29, 0x37) and opsize and not rep and not repne:
+                # SSE4.1 64-bit compares: 66 0F 38 29 PCMPEQQ, 66 0F 38 37
+                # PCMPGTQ (signed qword lanes)
+                reg, rm = modrm(True)
+                return finish("pcmpeqq" if three == 0x29 else "pcmpgtq",
+                              ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1797,27 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pcmpeqq":
+            # two 64-bit lanes: all ones when the lanes are equal
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in (0, 64):
+                if ((left >> at) & MASK[8]) == ((right >> at) & MASK[8]):
+                    lanes |= MASK[8] << at
+            self.xmm[row.a[1]] = lanes
+        elif op == "pcmpgtq":
+            # two signed 64-bit lanes: all ones when left is greater
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in (0, 64):
+                one, two = (left >> at) & MASK[8], (right >> at) & MASK[8]
+                if one & SIGN[8]:
+                    one -= 1 << 64
+                if two & SIGN[8]:
+                    two -= 1 << 64
+                if one > two:
+                    lanes |= MASK[8] << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
