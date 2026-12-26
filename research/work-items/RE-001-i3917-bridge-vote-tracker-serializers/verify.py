@@ -342,7 +342,19 @@ def stage(tmp, l1_map, patch_rmp, patch_newtype=None):
     return objs
 
 
+EXPECTED_OFFLINE_SHA256 = 'fdf41e92d8cd35ac058d4b590acf76adbdc0a28fbcb96709db39cf7d70865292'
+
+def offline_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_SHA256 else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
