@@ -107,13 +107,15 @@ def analyze(data):
         strings[addr] = got.decode('ascii')
 
     # 5. The single RELATIVE relocation that publishes the address.
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    rela = [s for s in sections(data) if s['name'] == '.rela.dyn']
+    if len(rela) != 1 or rela[0]['size'] % 24:
+        raise ValueError('error-str-select relocation section is truncated')
+    s = rela[0]
     slot = spec['vtable_slot']
-    found = None
-    for rva, info, add in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
-        if add == a and (info & 0xffffffff) == slot['reloc_info']:
-            found = rva
-    if found != slot['address']:
+    found = [rva for rva, info, add in
+             struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']])
+             if add == a and (info & 0xffffffff) == slot['reloc_info']]
+    if found != [slot['address']]:
         raise ValueError('error-str-select vtable relocation changed')
 
     # 6. FDE/CIE extents and raw bytes.
