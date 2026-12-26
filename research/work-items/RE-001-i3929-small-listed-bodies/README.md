@@ -32,12 +32,14 @@ The third row registered with this packet, `0x2330440` (5 B, abci, a jump to `0x
 `bodies.bin`, `records.json` and the node. It resolves every operand in the node and rejects one flipped bit in each compared byte.
 `offline.log` is its output.
 
-## Placement of the two remaining bodies
+## Observer placement and independent jump check
 
-The original compiler bytes remain in their packets and the registry keeps
-both prior candidates. The 114-byte observer gains 16 matching bytes and the
-five-byte forwarding jump gains three. The three-byte callback is unchanged.
-No new function interval is counted.
+The 114-byte observer gains 16 matching bytes. The registry keeps its
+original compiler candidate. The five-byte jump at 0x2330440 was
+already placed by the ABCI relocation wave. Its registry entry remains
+unchanged. The last five bytes of placed.bin are an independent check
+of that placement. The three-byte callback is unchanged. No new
+function interval is counted.
 
 The placement replay guards reads of both function intervals until all five
 fields have been resolved. The whole image is still authenticated by digest.

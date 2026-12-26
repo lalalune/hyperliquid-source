@@ -61,7 +61,11 @@ class SmallListedBodies(unittest.TestCase):
         for row in rows.values():
             self.assertTrue(measure(row)['raw_equal'], row['id'])
             if row['start'] != 0x59450a0:
-                prior = measure(row['prior_candidate'])
+                # A compact prior candidate inherits the current interval and target identity.
+                candidate = row['prior_candidate']
+                self.assertIn('source', candidate)
+                self.assertIn('relocations', candidate)
+                prior = measure({**row, **candidate})
                 self.assertTrue(prior['relocation_qualified'])
                 self.assertEqual(prior['raw_equal_bytes'], {0x15d86b0: 98, 0x2330440: 2}[row['start']])
 
