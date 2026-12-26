@@ -483,6 +483,8 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
             reg, rm = modrm(True)
             return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
+        if opsize and (rep or repne) and two in (0x14, 0x15, 0x54, 0x55, 0x56, 0x57):
+            raise EvidenceError("66h with F2/F3 prefix on a packed-double opcode at %#x" % va)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
