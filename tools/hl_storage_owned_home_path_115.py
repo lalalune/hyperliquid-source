@@ -8,6 +8,13 @@ evidence writers. The binary is never executed.
     python3 tools/hl_storage_owned_home_path_115.py --out research/work-items/RE-009-owned-db-home-path-scan-115
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import bisect
 import hashlib
 import math
@@ -2066,7 +2073,7 @@ def pipeline_cases(rig, ctor_list):
         if kind == "miss" and len(hay) % 5 == 0 and not fail:
             got, _ = run_ctor(rig, hay, cap, False, FILLS[0])
             if got[0] == "row":
-                yield "row", list(struct.unpack("<11Q", bytes.fromhex(got[2]))), len(hay) % 3
+                yield "row", list(struct.unpack("<11Q", strict_fromhex(got[2]))), len(hay) % 3
 
 
 # ---- comparisons --------------------------------------------------------------------------------------------------------------------
