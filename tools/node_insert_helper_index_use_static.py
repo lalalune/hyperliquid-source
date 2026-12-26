@@ -1359,7 +1359,7 @@ def generate(binary, output):
     ]
     require(len(lines) == len(report['frames']),
             'Retained readelf frame changed')
-    (output / 'frames.txt').write_text('\n'.join(lines) + '\n')
+    (output / 'frames.txt').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
     exports = {}
     for name, spec in list(OWNERS.items()) + list(LOOKUPS.items()):
         owner_exports = {}
@@ -1372,7 +1372,7 @@ def generate(binary, output):
             ], text=True)
             safe_name = f'{name}_{window_name}_{win_start:x}_{win_end:x}_objdump.txt'
             rendered = asm.replace(str(binary), '<authenticated-node115>')
-            (output / safe_name).write_text(rendered)
+            (output / safe_name).write_text(rendered, encoding="utf-8", newline="\n")
             owner_exports[window_name] = {
                 'file': safe_name,
                 'sha256': sha(rendered.encode()),
@@ -1380,7 +1380,7 @@ def generate(binary, output):
             }
         exports[name] = owner_exports
     report['source_exports'] = exports
-    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'records.json').write_text(json.dumps(report, indent=2) + '\n', encoding="utf-8", newline="\n")
     return report
 
 
