@@ -442,6 +442,13 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x10:
+            # PBLENDVB (66 0F 38 10): xmm0 is the implicit byte mask;
+            # a set mask sign bit selects the source byte, else the
+            # destination byte is kept.
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pblendvb", ("x", reg), rm, 16)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1681,6 +1688,13 @@ class Machine:
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
+        elif op == "pblendvb":
+            dest = self.xmm[row.a[1]].to_bytes(16, "little")
+            source = self.vector(row.b).to_bytes(16, "little")
+            mask = self.xmm[0].to_bytes(16, "little")
+            self.xmm[row.a[1]] = int.from_bytes(
+                bytes(source[i] if mask[i] & 0x80 else dest[i]
+                      for i in range(16)), "little")
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
