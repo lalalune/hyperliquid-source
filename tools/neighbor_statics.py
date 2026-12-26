@@ -78,6 +78,13 @@ reference to any of the three: no load, store, compare or
 branch use, no relocation addend naming any of them, no raw
 pointer stored in any allocated data section, no movabs.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -358,7 +365,7 @@ def bodies(data, fdes):
 def run_pins(data, role):
     start = BODIES[role]
     for rel, want, _ in PINS.get(role, []):
-        got = read(data, start + rel, len(bytes.fromhex(want)))
+        got = read(data, start + rel, len(strict_fromhex(want)))
         require(got.hex() == want,
                 f'{role} pin at {start + rel:#x} changed')
 
