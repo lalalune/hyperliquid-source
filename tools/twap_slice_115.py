@@ -11,6 +11,22 @@ bytes to show that the comparison can fail. No disassembler or ELF dump text is 
 never executed. Standard library only.
 """
 
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
+
 import argparse
 import bisect
 import fractions
@@ -1445,14 +1461,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            bound = float(1 << (8 * row.width - 1))
+            bound = strict_float(1 << (8 * row.width - 1))
             if value != value or not -bound <= value < bound:
                 self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
                 self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
-            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+            self.set_low(row.a[1], to_bits(strict_float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
             # SSE2 punpcklwd (66 0F 61), pcmpeqw (66 0F 75) and
             # signed pcmpgtb/w/d (66 0F 64/65/66), counterparts of
@@ -1646,7 +1662,7 @@ def duration_steps(duration):
 
 
 def round_half_away(value):
-    whole = float(math.floor(abs(value))) if abs(value) < 4503599627370496.0 else abs(value)
+    whole = strict_float(math.floor(abs(value))) if abs(value) < 4503599627370496.0 else abs(value)
     if abs(value) - whole >= 0.5:
         whole += 1.0
     return math.copysign(whole, value)
@@ -1654,7 +1670,7 @@ def round_half_away(value):
 
 def fused(left, right, extra):
     exact = fractions.Fraction(left) * fractions.Fraction(right) + fractions.Fraction(extra)
-    return float(exact) if exact else 0.0
+    return strict_float(exact) if exact else 0.0
 
 
 def five_figures(size):
@@ -1778,9 +1794,9 @@ def spec_slice(copy, case, variant=""):
     factor = 0.97 if order.side else 1.03
     if variant == "factor_swap":
         factor = 1.03 if order.side else 0.97
-    priced = max(round_half_away(factor * float(mid)), 0.0)
+    priced = max(round_half_away(factor * strict_float(mid)), 0.0)
     if variant == "trunc_price":
-        priced = float(int(factor * float(mid)))
+        priced = strict_float(int(factor * strict_float(mid)))
     limit = max(saturate(priced), 1)
     if row["family"] == PERP:
         events.append(("tick", MARKETS + dex * MARKET_STRIDE, asset, limit))
@@ -1792,15 +1808,15 @@ def spec_slice(copy, case, variant=""):
     price = units * case.tick
     price = max(MASK[8] if price > MASK[8] else price, 1)
     total, executed, counter = order.total, order.executed, order.counter
-    ratio = float(total) / float(steps)
+    ratio = strict_float(total) / strict_float(steps)
     if counter == steps:
         target = total
     else:
         if order.randomize and variant != "jitter_off":
             jitter = max(unix_millis(case.now), 0) % JITTER_MODULUS / 100.0 + -0.2
-            value = fused(ratio, float(counter), jitter * ratio)
+            value = fused(ratio, strict_float(counter), jitter * ratio)
         else:
-            value = float(counter) * ratio
+            value = strict_float(counter) * ratio
         target = saturate(math.floor(value) if value == value and abs(value) != math.inf else value)
     if target < executed:
         return {"events": events + [advance_call(case)], "tag": 2}
