@@ -13,6 +13,13 @@ them (grand_a path), and the seven FDEs that hold the twelve
 indirect call sites into the grand_b_caller FDE (grand_b path),
 without executing the captured code.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import bisect
 import hashlib
@@ -313,7 +320,7 @@ def _pin(body, base, va, hexbytes, what):
     # could match the wrong bytes or record a bad label.
     if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
         raise ValueError('_pin requires exact body/base/va/hexbytes/what')
-    want = bytes.fromhex(hexbytes)
+    want = strict_fromhex(hexbytes)
     if body[va - base:va - base + len(want)] != want:
         raise ValueError(f'byte pin failed for {what} at {va:#x}')
 
@@ -414,7 +421,7 @@ def raw_occurrences(data, va):
 def store_census_count(body, prefixes, modrms, disps):
     n = 0
     for prefix in prefixes:
-        pb = bytes.fromhex(prefix)
+        pb = strict_fromhex(prefix)
         for modrm in modrms:
             for disp in disps:
                 n += body.count(pb + bytes([modrm, disp]))
@@ -563,7 +570,7 @@ def analyze(data):
                                  'grand_b_caller slot')
     for role, counts in GB_COUNTS.items():
         for hexbytes, want, what in counts:
-            if bodies[role].count(bytes.fromhex(hexbytes)) != want:
+            if bodies[role].count(strict_fromhex(hexbytes)) != want:
                 raise ValueError(f'{role} {what} count mismatch')
     return {'target_sha256': TARGET_SHA256,
             'owners': [owners[r] for r in OWNERS],
