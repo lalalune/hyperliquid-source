@@ -188,6 +188,11 @@ SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
+    if window[0] == 0xC5 and window[2] == 0x77 and window[1] & 0x7B == 0x78:
+        # VZEROUPPER (C5 F8 77, VEX.L=0) / VZEROALL (C5 FC 77, VEX.L=1):
+        # pp=00 and VEX.vvvv=1111b are required; VEX.R is ignored. Other
+        # VEX opcodes stay undecodable. C5 is LDS only outside 64-bit mode.
+        return Insn(va, 3, "vzeroall" if window[1] & 4 else "vzeroupper")
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
     while True:
         byte = window[pos]
@@ -1392,9 +1397,13 @@ class Machine:
                         break
                     if row.target == 2 and self.zf:
                         break
-        elif op in ("nop", "lfence", "mfence", "sfence",
+        elif op in ("nop", "lfence", "mfence", "sfence", "vzeroupper",
                     "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
+            # VZEROUPPER zeroes bits 255:128 and preserves the low 128;
+            # only the low 128 is modeled here, so it changes nothing.
             pass
+        elif op == "vzeroall":
+            self.xmm = [0] * 16
         elif op == "crc32":
             # Reflected Castagnoli polynomial; source bytes feed low
             # first. Flags are not affected. The 32-bit result zero-
