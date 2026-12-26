@@ -2,6 +2,58 @@ import bisect
 import glob
 import hashlib
 import json
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_loads(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return _exact_json_read_check(json.loads(
+        text, object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 import os
 import re
 import struct
@@ -406,7 +458,7 @@ def main():
           hashlib.sha256(node).hexdigest() ==
           "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 
-    rec = json.loads(read(os.path.join(PACKET, "records.json")).decode())
+    rec = _exact_json_loads(read(os.path.join(PACKET, "records.json")).decode())
     check("records base", rec["base"] ==
           "05bc2de303c05525b71e7e257426e741bc66a390", str(rec.get("base")))
 
@@ -1203,7 +1255,7 @@ def main():
     if cache_path:
         try:
             with open(cache_path) as f:
-                cache = json.load(f)
+                cache = _exact_json_load(f)
             if cache.get("fingerprint") == fp:
                 priors = [tuple(x) for x in cache["priors"]]
                 pskipped = cache["pskipped"]
@@ -1214,7 +1266,7 @@ def main():
         for d in cand:
             try:
                 with open(d) as f:
-                    collect_ranges(json.load(f), priors, pskipped)
+                    collect_ranges(_exact_json_load(f), priors, pskipped)
             except Exception:
                 pass
         if cache_path:
@@ -1263,7 +1315,7 @@ def main():
             same_window = False
             try:
                 with open(os.path.join(d, "records.json")) as f:
-                    r2 = json.load(f)
+                    r2 = _exact_json_load(f)
                 ranges2 = []
                 collect_ranges(r2, ranges2, [])
                 if (START, END) in ranges2:
