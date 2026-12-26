@@ -376,6 +376,16 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x8F and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 8 and not window[pos + 1] & 0x84 and window[pos + 1] & 3 == 0 and window[pos + 2] in (0xCC, 0xCD, 0xCE, 0xCF, 0xEC, 0xED, 0xEE, 0xEF):
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0) | (2 if not window[pos] & 0x40 else 0) | (1 if not window[pos] & 0x20 else 0))
+        name = {0xCC: "vpcomb", 0xCD: "vpcomw", 0xCE: "vpcomd", 0xCF: "vpcomq", 0xEC: "vpcomub", 0xED: "vpcomuw", 0xEE: "vpcomud", 0xEF: "vpcomuq"}[window[pos + 2]]
+        pos += 3
+        reg, rm = modrm(True)
+        value = immediate(1) & 0xFF
+        if value & ~7:
+            raise EvidenceError("vpcom predicate at %#x" % va)
+        return finish(name, ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1455,33 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpcomb", "vpcomw", "vpcomd", "vpcomq", "vpcomub", "vpcomuw", "vpcomud", "vpcomuq"):
+            # AMD XOP packed compare (APM vol. 4): vpcomb/w/d/q
+            # (map 8, pp 0, L=0, W=0; opcodes CC/CD/CE/CF) and
+            # unsigned vpcomub/uw/ud/uq (EC/ED/EE/EF); dest,
+            # src1 in XOP.vvvv (row.cc), src2 in r/m and the
+            # imm8 predicate in row.target: 0 lt, 1 le, 2 gt,
+            # 3 ge, 4 eq, 5 neq, 6 false, 7 true.  Each lane
+            # of the destination is all ones when the predicate
+            # holds for src1 against src2, else all zero.
+            size = {"b": 1, "w": 2, "d": 4, "q": 8}[op[-1]]
+            unsigned = op.startswith("vpcomu")
+            left_vec = self.xmm[row.cc]
+            right_vec = self.vector(row.b)
+            result = 0
+            for at in range(0, 128, 8 * size):
+                lv = (left_vec >> at) & MASK[size]
+                rv = (right_vec >> at) & MASK[size]
+                if not unsigned:
+                    if lv & SIGN[size]:
+                        lv -= 1 << (8 * size)
+                    if rv & SIGN[size]:
+                        rv -= 1 << (8 * size)
+                hit = (lv < rv, lv <= rv, lv > rv, lv >= rv,
+                       lv == rv, lv != rv, False, True)[row.target]
+                if hit:
+                    result |= MASK[size] << at
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
