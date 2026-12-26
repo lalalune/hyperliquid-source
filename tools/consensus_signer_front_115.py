@@ -364,6 +364,16 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] == 0xC7 and not opsize and not rep and not repne:
+        kind = (window[pos + 1] >> 3) & 7
+        if kind != 1:
+            raise EvidenceError("unsupported group 9 opcode at %#x" % va)
+        pos += 1
+        reg, rm = modrm()
+        if rm[0] != "m":
+            raise EvidenceError("cmpxchg8b memory operand at %#x" % va)
+        return finish("cmpxchg16b" if wide else "cmpxchg8b", rm, None,
+                      16 if wide else 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1046,6 +1056,27 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("cmpxchg8b", "cmpxchg16b"):
+            size = 8 if op == "cmpxchg8b" else 16
+            addr = self.address(row.a)
+            current = int.from_bytes(self.memory.bytes_at(addr, size), "little")
+            if size == 8:
+                expect = self.regs[2] << 32 | self.regs[0] & 0xFFFFFFFF
+                update = self.regs[1] << 32 | self.regs[3] & 0xFFFFFFFF
+            else:
+                expect = self.regs[2] << 64 | self.regs[0]
+                update = self.regs[1] << 64 | self.regs[3]
+            self.zf = current == expect
+            if self.zf:
+                for offset in range(0, size, 8):
+                    self.memory.write((addr + offset) & MASK[8], 8,
+                                      update >> (8 * offset) & MASK[8])
+            elif size == 8:
+                self.regs[0] = current & 0xFFFFFFFF
+                self.regs[2] = current >> 32 & 0xFFFFFFFF
+            else:
+                self.regs[0] = current & MASK[8]
+                self.regs[2] = current >> 64 & MASK[8]
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
