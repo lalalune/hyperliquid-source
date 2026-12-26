@@ -1,0 +1,71 @@
+{
+ "builds": {
+  "tokens": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6,
+   "cargo": [
+    "--features",
+    "tokens,votes"
+   ]
+  },
+  "key20": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "cargo": [
+    "--features",
+    "tokens,votes,key20"
+   ]
+  }
+ },
+ "bindings": {
+  "^_rjem_sdallocx$": "0x635de30",
+  "^_rjem_malloc$": "0x6355830",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^memmove$": "memmove",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINt.*7reserve21do_reserve_and_handle.*$": "0x231e050",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_13info_rows_r3c6tokens8TokenOutEB.*$": "0x2310630",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_13info_rows_r3c6tokens8TokenOutEEB.*$": "0x2314b30",
+  "^memcpy$": "memcpy",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeyNtNtBa_7set_val9SetValZSTNtNtBe_5alloc6GlobalECs[0-9A-Za-z]+_13info_rows_r3c(\\.llvm\\.\\d+)?$": "0x245c110",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapyNtNtB4_7set_val9SetValZSTENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_13info_rows_r3c(\\.llvm\\.\\d+)?$": "0x24722c0",
+  "^_RNvXs0_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map.*6tokens5TokenENCNv.*6listed0E.*Iterator4next.*$": "0x229b520",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251"
+ },
+ "cases": [
+  {
+   "address": "0x229b520",
+   "symbol": "4core4iter8adapters3map.*6tokens5TokenENCNv.*6listed0E.*Iterator4next",
+   "build": "tokens",
+   "component": "info-api",
+   "label": "Map::next of the token reply collector: clones one 0x78-byte token row into a 0x70-byte reply (two strings, two words, two ordered sets of 8-byte keys)"
+  },
+  {
+   "address": "0x245c110",
+   "symbol": "clone_subtreeyNtNt.*7set_val9SetValZST",
+   "build": "tokens",
+   "component": "foundation",
+   "label": "BTreeMap::clone::clone_subtree for a set of 8-byte keys (compared, registered elsewhere)",
+   "registered_elsewhere": true
+  },
+  {
+   "address": "0x24722c0",
+   "symbol": "^_RNvXNtNtNt.*8BTreeMapyNtNt.*7set_val9SetValZSTE.*4Drop4drop",
+   "build": "tokens",
+   "component": "foundation",
+   "label": "Drop of a BTreeMap that is a set of 8-byte keys (compared, registered elsewhere)",
+   "registered_elsewhere": true
+  },
+  {
+   "address": "0x2310630",
+   "symbol": "13drop_in_placeNtNt.*6tokens8TokenOutEB",
+   "build": "tokens",
+   "component": "foundation",
+   "label": "drop_in_place of one 0x70-byte token reply (compared, registered elsewhere)",
+   "registered_elsewhere": true
+  }
+ ]
+}
