@@ -346,6 +346,11 @@ def decode(img, va):
     elif op in (0xe8, 0xe9):
         ins.rel = p
         ins.op, ins.b = ('call' if op == 0xe8 else 'jmp'), sx(imm(4), 32)
+    elif op in (0x98, 0x99):
+        # CBW/CWDE/CDQE (98h) sign-extend the accumulator from half
+        # width; CWD/CDQ/CQO (99h) sign-fill rdx from it. Operand
+        # width follows 66h/REX.W (REX.W wins), flags unchanged.
+        ins.op = 'cbw' if op == 0x98 else 'cwd'
     elif op == 0xc3:
         ins.op = 'ret'
     elif op == 0x90:
@@ -755,6 +760,10 @@ class World:
             res = w if v == 0 else (v & -v).bit_length() - 1
             self.flags['c'], self.flags['z'] = int(v == 0), int(res == 0)
             self.put(ins.a, w, res, nxt)
+        elif op == 'cbw':
+            self.put(('r', 0), w, sx(self.get(('r', 0), w // 2, nxt), w // 2), nxt)
+        elif op == 'cwd':
+            self.put(('r', 2), w, -1 if self.get(('r', 0), w, nxt) >> (w - 1) else 0, nxt)
         elif op == 'mov':
             self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op == 'lea':
