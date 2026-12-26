@@ -249,6 +249,8 @@ def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
             or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
+    if length < len(prefix) + 4:
+        raise ValueError('rip target window shorter than prefix + rel32')
     _, raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -290,7 +292,15 @@ def frame(fdes, va):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text lookup requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    # The census bytes must come from the one allocated PROGBITS .text:
+    # a NOTE or non-alloc section merely named .text, or a second
+    # .text, must not silently supply them, and a missing .text is a
+    # clean refusal rather than a raw StopIteration.
+    matches = [s for s in sections(data) if s['name'] == '.text'
+               and s['type'] == 1 and s['flags'] & 2]
+    if len(matches) != 1:
+        raise ValueError('expected one allocated PROGBITS .text section')
+    sec = matches[0]
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
