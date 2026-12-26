@@ -58,13 +58,42 @@ class AbciUnwindLedger(unittest.TestCase):
 
     def test_new_objects_and_mutations(self):
         records = json.loads((PACKET / "frames.json").read_bytes())["records"]
-        self.assertEqual(len(records), 5)
+        self.assertEqual(len(records), 21)
+        padding = {0x41F9720, 0x36C6100, 0x24856A0, 0x450E130, 0x450E540, 0x450EB50,
+                   0x57B9970, 0x22A00C0, 0x5ABA6E0}
+        results = {r["start"]: r["result"] for r in self.rows}
         for r in records:
             want = self.target.frame(r["start"])
             have = r["compiled"]
-            self.assertEqual(ledger.classify(have, want), "padding" if r["start"] == 0x41f9720 else "equal")
+            expected = "padding" if r["start"] in padding else "equal"
+            self.assertEqual(ledger.classify(have, want), expected)
+            self.assertEqual(results[hex(r["start"])], expected)
             with self.assertRaisesRegex(ValueError, "unlinked"):
                 ledger.classify(dict(have, start=r["start"]), want)
             for change in (dict(range=have["range"] + 1), dict(cie="00"), dict(lsda="00"),
                            dict(personality="other"), dict(types=["other"])):
                 self.assertEqual(ledger.classify(dict(have, **change), want), "different")
+
+    def test_reused_code_checked_at_both_quorum_readers(self):
+        records = json.loads((PACKET / "frames.json").read_bytes())["records"]
+        pair = [r for r in records if r["start"] in (0x1E452A0, 0x1F6EAF0)]
+        self.assertEqual(len(pair), 2)
+        self.assertEqual(pair[0]["source_body_sha256"], pair[1]["source_body_sha256"])
+        for record in pair:
+            frame = self.target.frame(record["start"])
+            self.assertEqual((frame["range"], len(frame["lsda"])), (5186, 253))
+            self.assertEqual(ledger.classify(record["compiled"], frame), "equal")
+            self.assertEqual(ledger.classify(dict(record["compiled"], lsda=None), frame), "different")
+
+    def test_hst_placed_records_and_alignment(self):
+        rows = json.loads((ledger.ITEMS / ledger.HST).read_bytes())["records"]
+        self.assertEqual({r["start"] for r in rows}, {0x4000C30, 0x40FD150})
+        for row in rows:
+            ledger.check_placed(self.target, row)
+            self.assertEqual(len(self.target.frame(row["start"])["lsda"]), 397)
+            for field, offset in (("placed_cie", 0), ("placed_fde", 16), ("lsda", 0), ("lsda", 399)):
+                changed = bytearray.fromhex(row["unwind"][field])
+                changed[offset] ^= 1
+                altered = dict(row["unwind"], **{field: changed.hex()})
+                with self.assertRaises(ValueError):
+                    ledger.check_placed(self.target, dict(row, unwind=altered))

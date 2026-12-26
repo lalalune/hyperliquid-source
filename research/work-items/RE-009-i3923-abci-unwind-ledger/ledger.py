@@ -77,6 +77,19 @@ def supplement(target, source):
     return classify(compiled, frame)
 
 
+def source_digest(name, va):
+    source = bp.loads_evidence((ITEMS / name / "records.json").read_bytes())
+    require(source["target_sha256"] == uc.SHA256, "source target")
+    if name == "RE-009-node115-hash-quorum-json":
+        model, = [r for r in source["models"] if int(r["address"], 16) == va]
+        return model["body_sha256"]
+    original, = [r for r in source["records"] if r["start"] == va]
+    if name in ("RE-002-node115-elf-root-sets", "RE-009-node115-abci-root-thunk-visitors"):
+        model = source["models"][original["model"]]
+        return hashlib.sha256(bytes.fromhex(model["body"])).hexdigest()
+    return original["source_body_sha256"]
+
+
 def rebuilt(target):
     doc = bp.loads_evidence((HERE / "frames.json").read_bytes())
     require(doc["target_sha256"] == uc.SHA256, "rebuild target")
@@ -86,13 +99,34 @@ def rebuilt(target):
         require(va not in seen and row["end"] == target.fdes[va]["end"], "rebuild extent")
         seen.add(va)
         name = row["packet"]
-        require(Path(name).name == name and name.startswith("RE-009-"), "rebuild packet")
-        source = bp.loads_evidence((ITEMS / name / "records.json").read_bytes())
-        original, = [r for r in source["records"] if r["start"] == va]
-        require(row["source_body_sha256"] == original["source_body_sha256"], "compiler digest")
+        require(Path(name).name == name and (name.startswith("RE-009-") or
+                name == "RE-002-node115-elf-root-sets"), "rebuild packet")
+        require(row["source_body_sha256"] == source_digest(name, va), "compiler digest")
         body = target.body(va, row["end"] - va)
         require(row["target_body_sha256"] == hashlib.sha256(body).hexdigest(), "rebuild body")
         yield va, classify(row["compiled"], target.frame(va)), f"frames.json#{i}"
+
+
+HST = "RE-009-i3923-abci-json-hst/census.json"
+
+
+def check_placed(target, row):
+    """The HST packet preserves compiler CIE and FDE bytes after pointer placement."""
+    va = row["start"]
+    frame = target.frame(va)
+    require(row["end"] == va + frame["range"], "placed extent")
+    body = target.body(va, frame["range"])
+    require(hashlib.sha256(body).hexdigest() == row["target_body_sha256"], "placed body")
+    source = row["unwind"]
+    for key, address in (("placed_cie", frame["cie_va"]), ("placed_fde", frame["fde"])):
+        require(bytes.fromhex(source[key]) == target._record_bytes(address), key)
+    # Check the entire section from the compiler, including alignment after
+    # the parsed LSDA. Count only the parsed size, like the shared importer.
+    offset = target._offset(".gcc_except_table", frame["lsda_va"])
+    size = len(frame["lsda"])
+    table = bytes.fromhex(source["lsda"])
+    require(len(table) == (size + 3) // 4 * 4 and table == target.data[offset:offset + len(table)],
+            "placed LSDA")
 
 
 def scope():
@@ -109,6 +143,11 @@ def scope():
 def reconcile(target, windows, sources):
     imported = registry.import_ledgers(target)
     choices = {}
+    hst = bp.loads_evidence((ITEMS / HST).read_bytes())
+    require(hst["node115"] == uc.SHA256, "HST target")
+    for i, row in enumerate(hst["records"]):
+        check_placed(target, row)
+        choices[row["start"]] = [("equal", f"{HST}#{i}/unwind")]
     for va, verdict, pointer in rebuilt(target):
         choices.setdefault(va, []).append((verdict, pointer))
     seen = set()

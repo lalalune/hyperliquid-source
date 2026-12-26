@@ -7,14 +7,12 @@ It is read as data only. No captured or rebuilt program is run.
 
 | Result | Functions | FDE bytes | Exception table bytes |
 | --- | ---: | ---: | ---: |
-| Equal | 2,226 | 107,160 | 25,735 |
-| Padding difference | 23 | 1,956 | 852 |
-| Open | 143 | 11,236 | 6,210 |
+| Equal | 2,236 | 107,928 | 27,329 |
+| Padding difference | 31 | 2,604 | 1,079 |
+| Open | 125 | 9,820 | 4,389 |
 
-The remaining 166 rows are selected by `--remaining`. For example,
-`0x4000c30` and `0x40fd150` each have a 397-byte exception table with
-no full comparison here. A matching exception table alone does not
-establish a matching call frame program.
+The remaining 156 rows are selected by `--remaining`. A matching
+exception table alone does not establish a matching call frame program.
 
 ## Scope and evidence
 
@@ -39,13 +37,37 @@ Every selected extent must match a target FDE and the registered body digest.
    starts and resolves two earlier padding differences. For `0x1f3d760`
    the earlier JSON restore build differs in range and LSDA, while the
    state JSON visitor matches. Both observations remain in the supplement.
-3. [rebuild.py](rebuild.py) reuses five locked Rust builds, selects the
+3. [rebuild.py](rebuild.py) checks 21 functions from ten Rust probes. It selects the
    object function by extent and original unlinked body SHA-256 and checks
    its code against the target outside the object relocation fields.
    [frames.json](frames.json) records the parsed compiler fields.
-   State setup `0x548ce30`, vote collector `0x50ee500`, vote step
-   `0x54cae80` and recording step `0x54ca6b0` match. Weighted median
-   `0x41f9720` differs in padding.
+   Twelve frames agree exactly. These are state setup, the vote collector,
+   both vote steps, three apply callers, three table loads and two JSON
+   readers. Nine differ in padding only. These are the weighted median,
+   five set visitors, two list visitors and the table expansion helper.
+
+4. The [HST restore packet](../RE-009-i3923-abci-json-hst/README.md)
+   stores two compiler records after pointer placement. The checker
+   compares the entire CIE, FDE and 400-byte exception section with
+   the target for each of `0x4000c30` and `0x40fd150`. Each parsed
+   exception table spans 397 bytes. The trailing three alignment
+   bytes are verified but excluded from the totals above.
+
+### Resolving repeated bodies
+
+The two JSON readers use a single Rust symbol from the quorum packet.
+The verifier selects it using that packet's symbol pattern and the
+unlinked body digest. It compares the frame separately at each target
+address. Both 253-byte exception tables match. The three table readers
+share unlinked bytes but call different scan shims. The verifier follows
+each shim's relocation to its external scan symbol before selecting the
+compiler frame.
+
+The quorum probe uses a temporary copy of its workspace with path
+overrides to vendored crates. The new offline lock must keep the original
+package names, versions and dependency edges. This checks the dependency
+graph, not the provenance of the crate archives. No original lockfile is
+changed. The other probes reuse their packet build functions or scripts.
 
 Each start counts once. An exact comparison takes precedence over a
 padding difference or other mismatch. Open means no complete record was
