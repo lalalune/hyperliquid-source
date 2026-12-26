@@ -46,6 +46,68 @@ ENTRY_SP = cpu.STACK - 0x7F8  # as after a call: RSP + 8 is 16-byte aligned
 STEP_LIMIT = 20000
 
 
+def _exact_json_value(value, path="$"):
+    """Return value as an exact JSON value or refuse it.
+
+    Evidence packets must not silently rewrite what the analysis
+    produced: json.dumps by default emits the invalid JSON tokens
+    NaN/Infinity, coerces non-string dict keys to strings (so 1 and
+    True collide and one entry silently overwrites the other), and
+    passes lone-surrogate escapes through to the packet file.  Only
+    exact JSON values are accepted here; anything else is refused
+    before any packet text is produced.
+    """
+    kind = type(value)
+    if value is None or kind is bool or kind is int:
+        return value
+    if kind is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError(
+                "exact JSON packet refuses non-finite float at %s: %r"
+                % (path, value))
+        return value
+    if kind is str:
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            raise ValueError(
+                "exact JSON packet refuses lone surrogate at %s" % path)
+        return value
+    if kind is list or kind is tuple:
+        return [_exact_json_value(item, "%s[%d]" % (path, index))
+                for index, item in enumerate(value)]
+    if kind is dict:
+        exact = {}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError(
+                    "exact JSON packet refuses non-string key at %s: %r "
+                    "(json.dumps would coerce it and colliding keys "
+                    "would silently overwrite each other)" % (path, key))
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in key):
+                raise ValueError(
+                    "exact JSON packet refuses lone-surrogate key at %s"
+                    % path)
+            exact[key] = _exact_json_value(item, "%s.%s" % (path, key))
+        return exact
+    raise ValueError(
+        "exact JSON packet refuses %s at %s: %r (it has no exact JSON "
+        "form and must not be stringified into the packet)"
+        % (kind.__name__, path, value))
+
+
+def _exact_json_text(value, **kwargs):
+    """json.dumps for evidence packets, with exactness enforced first.
+
+    Well-formed packets render byte-for-byte as json.dumps rendered
+    them; fabricated values are refused with ValueError instead of
+    being written as invalid or lossy JSON.  A default= stringifier
+    is dropped: after exact validation it could only mask a value
+    that should have been refused.
+    """
+    kwargs.pop("default", None)
+    kwargs["allow_nan"] = False
+    return json.dumps(_exact_json_value(value), **kwargs)
+
+
 class Fail(Exception):
     pass
 
@@ -729,7 +791,7 @@ def generate(out_dir):
     files["mutants.tsv"] = "\n".join(mut_lines) + "\n"
     files["locations.tsv"] = "\n".join(loc_lines) + "\n"
     files["calls.tsv"] = "\n".join(call_lines) + "\n"
-    files["summary.json"] = json.dumps(summary, indent=1, sort_keys=True) + "\n"
+    files["summary.json"] = _exact_json_text(summary, indent=1, sort_keys=True) + "\n"
     for name, text in files.items():
         (out_dir / name).write_text(text)
     return summary
