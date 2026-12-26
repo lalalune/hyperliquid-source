@@ -517,7 +517,9 @@ def select_fields(data, secs):
 
 def select_relocations(data, secs):
     sec = named_section(secs, '.rela.dyn')
-    require(sec['size'] % 24 == 0, 'malformed RELA section')
+    require(sec['size'] % 24 == 0 and sec['offset'] >= 0
+            and sec['offset'] + sec['size'] <= len(data),
+            'malformed RELA section: truncated')
     wanted = {slot: (label, info, add) for label, slot, info, add in RELOCATIONS}
     require(len(wanted) == len(RELOCATIONS), 'duplicate relocation selection')
     found = {}
