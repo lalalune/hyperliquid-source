@@ -7,6 +7,22 @@ and mistyped records fail with a single clean message instead of a raw
 ``KeyError``/``TypeError`` traceback, a silently last-wins duplicate, or
 a bool/float that Python equality conflates with the recorded size.
 """
+
+
+def strict_float(value):
+    import re as _re
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValueError(f"malformed packet float: {value!r}")
+    if isinstance(value, str) and not _re.fullmatch(
+            r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]-?[0-9]+)?", value):
+        raise ValueError(f"malformed packet float: {value!r}")
+    try:
+        result = float(value)
+    except OverflowError:
+        raise ValueError(f"non-finite packet float: {value!r}") from None
+    if result != result or result in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite packet float: {value!r}")
+    return result
 import json
 import math
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -32,7 +48,7 @@ def _unique_object(pairs):
 
 
 def _finite_float(text):
-    value = float(text)
+    value = strict_float(text)
     if not math.isfinite(value):
         raise ValueError(f'non-finite JSON number {text!r}')
     return value
