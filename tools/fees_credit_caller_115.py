@@ -368,6 +368,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and window[pos] & 0x7F == 0x7b and window[pos + 1] == 0x12:
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vmovddup", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7F == 0x7b and window[pos + 2] == 0x12:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vmovddup", ("x", reg), rm, 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and window[pos] & 0x7F == 0x7a and window[pos + 1] == 0x12:
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vmovsldup", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7F == 0x7a and window[pos + 2] == 0x12:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vmovsldup", ("x", reg), rm, 16)
+    if byte == 0xC5 and not opsize and not rep and not repne and pos + 1 < len(window) and window[pos] & 0x7F == 0x7a and window[pos + 1] == 0x16:
+        rex = 0 if window[pos] & 0x80 else 4
+        pos += 2
+        reg, rm = modrm(True)
+        return finish("vmovshdup", ("x", reg), rm, 16)
+    if byte == 0xC4 and not opsize and not rep and not repne and pos + 2 < len(window) and window[pos] & 0x1F == 1 and window[pos + 1] & 0x7F == 0x7a and window[pos + 2] == 0x16:
+        rex = ((0 if window[pos] & 0x80 else 4) | (0 if window[pos] & 0x40 else 2) | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(True)
+        return finish("vmovshdup", ("x", reg), rm, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1482,28 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vmovddup", "vmovsldup", "vmovshdup"):
+            # AVX duplicate moves (Intel SDM): vmovddup
+            # (VEX.128.F2.0F.WIG 12), vmovsldup (VEX.128.F3.0F.WIG
+            # 12) and vmovshdup (VEX.128.F3.0F.WIG 16), VEX.vvvv
+            # reserved.  vmovddup duplicates the low qword of the
+            # source (an m64 memory operand reads only 8 bytes)
+            # into both halves; vmovsldup duplicates each even
+            # dword into the following lane and vmovshdup each
+            # odd dword into the preceding lane.
+            if op == "vmovddup" and row.b[0] != "x":
+                src = self.memory.read(self.address(row.b), 8)
+            else:
+                src = self.vector(row.b)
+            if op == "vmovddup":
+                low = src & MASK[8]
+                result = low | (low << 64)
+            else:
+                picks = (0, 0, 2, 2) if op == "vmovsldup" else (1, 1, 3, 3)
+                result = 0
+                for lane, pick in enumerate(picks):
+                    result |= ((src >> (32 * pick)) & MASK[4]) << (32 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
