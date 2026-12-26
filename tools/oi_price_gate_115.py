@@ -547,10 +547,10 @@ def decode(read, va):
             if value != 0:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmpeqsd", ("x", reg), rm, 8)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x70 and (opsize or repne or rep):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+            return finish("pshufhw" if rep else "pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             if rm[0] != "x":
@@ -1531,6 +1531,13 @@ class Machine:
         elif op == "punpcklbw":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             self.xmm[row.a[1]] = sum((((left >> (8 * at)) & 0xFF) | ((right >> (8 * at)) & 0xFF) << 8) << (16 * at) for at in range(8))
+        elif op == "pshufhw":
+            # F3 0F 70 shuffles the high four words and copies the low
+            # qword (F2 0F 70 pshuflw below is the mirror image).
+            source = self.vector(row.b)
+            words = [(source >> (64 + 16 * index)) & 0xFFFF for index in range(4)]
+            high = sum(words[(row.target >> (2 * index)) & 3] << (64 + 16 * index) for index in range(4))
+            self.xmm[row.a[1]] = (source & MASK[8]) | high
         elif op == "pshuflw":
             source = self.vector(row.b)
             words = sum(((source >> (16 * ((row.target >> (2 * at)) & 3))) & 0xFFFF) << (16 * at) for at in range(4))
