@@ -336,7 +336,7 @@ def _decode(sections_, data, start, end):
             ['objdump', '-D', '-b', 'binary', '-m', 'i386:x86-64',
              f'--adjust-vma={start:#x}', path], text=True)
     finally:
-        Path(path).unlink()
+        Path(path).unlink(missing_ok=True)
     _foundation_decode(out, start, end, body)
     rows = {}
     for line in out.splitlines():
@@ -666,7 +666,7 @@ def _frames(data):
     try:
         out = subprocess.check_output(['readelf', '-wf', path], text=True)
     finally:
-        Path(path).unlink()
+        Path(path).unlink(missing_ok=True)
     ranges = [(U32TWIN_START, U32TWIN_END)] + [v[0] for v in BOUNDARIES.values()]
     kept = []
     for line in out.splitlines():
@@ -690,7 +690,7 @@ def _u32_twin_export(data):
              f'--start-address={U32TWIN_START:#x}',
              f'--stop-address={U32TWIN_END:#x}', path], text=True)
     finally:
-        Path(path).unlink()
+        Path(path).unlink(missing_ok=True)
     if f'{U32TWIN_START:x}:' not in out:
         raise PacketError('u32 twin export does not cover the body')
     return out.replace(path, '<authenticated-node115>').encode()
