@@ -981,7 +981,7 @@ def analyze(data):
 
 def executable(path, args, marker=None):
     out = subprocess.run([str(path), *args], capture_output=True, text=True,
-                         check=False)
+                         check=False, encoding="utf-8")
     require(out.returncode == 0, f'{path} failed: {out.stderr.strip()}')
     if marker is not None:
         require(marker in out.stdout, f'{path} output changed')
