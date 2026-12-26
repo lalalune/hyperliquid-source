@@ -17,6 +17,13 @@ Four comparisons, all offline on the ELF bytes (the binary is never executed):
     python3 tools/re003_x86_115_check.py --out <dir>
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import argparse
 import collections
 import contextlib
@@ -528,7 +535,7 @@ def run_probes(shared, image, stop=False):
     entry = image.named[".text"]["address"]
     rows = []
     for name, code, cases in PROBES:
-        raw = bytes.fromhex(code.replace(" ", ""))
+        raw = strict_fromhex(code.replace(" ", ""))
         for index, (regs, memory, expect) in enumerate(cases):
             machine = shared.Machine(image, {entry + at: byte for at, byte in enumerate(raw)})
             for address, (size, value) in memory.items():
