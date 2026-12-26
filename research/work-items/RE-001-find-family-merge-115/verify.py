@@ -365,6 +365,11 @@ def check_census():
 # --- 10. model constants + GOT ----------------------------------------------
 
 
+EXPECTED_VERIFIED_CONSTANTS = 61
+EXPECTED_SKIPPED_ROUTINES = [('0x6080a71', 'plain_table_cleanup'), ('0x608183a', 'block_table_cleanup'), ('0x6098a9c', 'element_scan_host_cleanup'), ('0x609d08e', 'host_a_cleanup'), ('0x60be160', 'enum_60be160'), ('0x60be2b0', 'enum_60be2b0'), ('0x60be400', 'enum_60be400'), ('0x60be550', 'enum_60be550'), ('0x60be6a0', 'enum_60be6a0'), ('0x60be7f0', 'enum_60be7f0'), ('0x60be940', 'enum_60be940'), ('0x60bea8c', 'host_b_catch')]
+def model_constants_mismatch(verified, skipped):
+    return None if verified == EXPECTED_VERIFIED_CONSTANTS and list(skipped) == EXPECTED_SKIPPED_ROUTINES else "records.json routines"
+
 def check_model_constants():
     sys.path.insert(0, str(ROOT / "tools"))
     import find_family_merge_115 as m
@@ -372,18 +377,20 @@ def check_model_constants():
     ok = True
     detail = []
     verified = 0
+    skipped = []
     for addr in records["routines"]:
         name = records["routines"][addr]["name"]
         const = getattr(m, name.upper(), None)
         if const is None:
             # The routine is reached through a class or a
             # helper name, not a top-level constant.
+            skipped.append((addr, name))
             continue
         verified += 1
         if const != int(addr, 16):
             ok = False
             detail.append((name, hex(const), addr))
-    ok = ok and verified >= 60
+    ok = ok and model_constants_mismatch(verified, skipped) is None
     ok = ok and m.HASH_SEED == 0xC70F6907
     ok = ok and m.LINEAR_WALK_LIMIT == 20
     ok = ok and m.LIBC_SINGLE_THREADED == 0x64ED290
