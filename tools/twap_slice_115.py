@@ -359,6 +359,8 @@ def decode(read, va):
         return finish("cqo" if wide else "cwd" if opsize else "cdq")
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
+    if byte == 0xCC:
+        return finish("int3")
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -529,6 +531,9 @@ def decode(read, va):
         if two == 0x6C and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish("punpcklqdq", ("x", reg), rm, 16)
+        if two in (0x58, 0x5E) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x58: "addpd", 0x5E: "divpd"}[two], ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x54, True): "andpd", (0x55, False): "andnps", (0x54, False): "andps", (0x56, False): "orps", (0x15, False): "unpckhps", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -1047,6 +1052,23 @@ class Machine:
         elif op in ("cwd", "cdq", "cqo"):
             src = {"cwd": 2, "cdq": 4, "cqo": 8}[op]
             self.put(("r", RDX), src, MASK[src] if self.regs[RAX] & SIGN[src] else 0)
+        elif op == "int3":
+            raise Halt("int3 at %#x" % row.va)
+        elif op in ("addpd", "divpd"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = []
+            for shift in (0, 64):
+                one = to_float((left >> shift) & MASK[8])
+                two = to_float((right >> shift) & MASK[8])
+                if op == "addpd":
+                    lanes.append(to_bits(one + two))
+                elif two:
+                    lanes.append(to_bits(one / two))
+                elif one == one and one:
+                    lanes.append(to_bits(math.copysign(math.inf, one) * math.copysign(1.0, two)))
+                else:
+                    lanes.append(to_bits(math.nan))
+            self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
