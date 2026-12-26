@@ -556,6 +556,14 @@ def decode(read, va):
         if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
             modrm()                                                   # hint nop
             return finish("nop")
+        if two == 0x3A and opsize and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            if three != 0x0D:
+                raise EvidenceError("undecodable 0f3a opcode %#x at %#x" % (three, va))
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("blendpd", ("x", reg), rm, 16, target=value)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1788,6 +1796,14 @@ class Machine:
             self.set_low(row.a[1], MASK[8] if left == right else 0)
         elif op == "andnpd":
             self.xmm[row.a[1]] = (~self.xmm[row.a[1]] & ((1 << 128) - 1)) & self.vector(row.b)
+        elif op == "blendpd":
+            # imm[0]/imm[1] select each qword lane from the source
+            # (1) or keep the destination lane (0).
+            source = self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                ((source if row.target >> index & 1 else self.xmm[row.a[1]])
+                 >> (64 * index) & MASK[8]) << (64 * index)
+                for index in range(2))
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
