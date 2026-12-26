@@ -308,6 +308,8 @@ def rela_map(data):
     dynsym = None
     for sh_type, sh_offset, sh_size, sh_link, sh_entsize in sections:
         if sh_type == 11:  # SHT_DYNSYM
+            if dynsym is not None:
+                raise ValueError('duplicate .dynsym section')
             dynsym = (sh_offset, sh_size, sh_link, sh_entsize)
     sym_names = {}
     if dynsym:
@@ -318,6 +320,8 @@ def rela_map(data):
         if str_off + str_size > len(data):
             raise ValueError('dynsym string table escapes ELF image')
         str_end = str_off + str_size
+        if s_entsize != 24 or s_size % s_entsize or s_off < 0 or s_off + s_size > len(data):
+            raise ValueError('truncated .dynsym section')
         for j in range(s_size // s_entsize):
             st_name = struct.unpack_from(
                 '<I', data, s_off + j * s_entsize)[0]
@@ -332,14 +336,21 @@ def rela_map(data):
     for sh_type, sh_offset, sh_size, _link, sh_entsize in sections:
         if sh_type != 4:  # SHT_RELA
             continue
+        if sh_entsize != 24 or sh_size % sh_entsize or sh_offset < 0 \
+                or sh_offset + sh_size > len(data):
+            raise ValueError('truncated relocation section')
         for j in range(sh_size // sh_entsize):
             r_offset, r_info, r_addend = struct.unpack_from(
-                '<QqQ', data, sh_offset + j * sh_entsize)
+                '<QQq', data, sh_offset + j * sh_entsize)
             r_type = r_info & 0xffffffff
             r_sym = r_info >> 32
             if r_type == 8:  # R_X86_64_RELATIVE
+                if r_offset in rel:
+                    raise ValueError(f'duplicate relative relocation at {r_offset:#x}')
                 rel[r_offset] = r_addend
             elif r_type == 6:  # R_X86_64_GLOB_DAT
+                if r_offset in glob:
+                    raise ValueError(f'duplicate GLOB_DAT relocation at {r_offset:#x}')
                 glob[r_offset] = sym_names.get(r_sym, '')
     return rel, glob
 
