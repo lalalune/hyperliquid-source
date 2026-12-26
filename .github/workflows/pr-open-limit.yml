@@ -35,6 +35,7 @@ jobs:
         run: |
           import json
           import os
+          import sys
           from datetime import datetime
           from urllib.parse import quote, urlencode
           from urllib.request import build_opener, HTTPRedirectHandler, Request
@@ -178,8 +179,18 @@ jobs:
               if EVENT == "schedule" and len(queue) > 80:
                   offset = (int(os.environ["GITHUB_RUN_NUMBER"]) * 79) % len(queue)
                   queue = (queue[offset:] + queue[:offset])[:80]
+              errors = []
               for pr in queue:
-                  check(pr, since)
+                  try:
+                      check(pr, since)
+                  except Exception as error:
+                      # One bad record or transient API failure must not
+                      # leave every later overflow PR in this queue open.
+                      errors.append(error)
+                      print(f"#{pr.get('number')} check failed: {error}",
+                            file=sys.stderr)
+              if errors:
+                  raise RuntimeError(f"{len(errors)} PR limit checks failed")
 
           if __name__ == "__main__":
               main()
