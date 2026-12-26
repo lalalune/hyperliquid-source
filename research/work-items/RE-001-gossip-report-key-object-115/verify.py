@@ -14,7 +14,32 @@ def binding_check(im):
    c.require(a not in seen,'duplicate binding');seen[a]=(i,t)
  for a,t in c.BINDINGS.items():c.require(seen.get(a)==(8,t),'changed binding: '+hex(a))
 
+EXPECTED_QUALIFICATION_EXACT = {'captured_code_executed_or_emulated': False, 'exported_bytes': 365, 'exported_instructions': 93, 'full_fdes': 1, 'identity_controls_rejected': 2, 'import_writer_mutations_rejected': [], 'instruction_corruptions_rejected': ['key_framing', 'value_handoff', 'reserve_routes'], 'relocation_addend_corruptions_rejected': [], 'retained_records_equal': True, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'}
+
+def qualification_exact_mismatch(value):
+    return None if value == EXPECTED_QUALIFICATION_EXACT else 'qualification.json'
+
+EXPECTED_TOOLS_EXACT = {'capstone': '5.0.7', 'llvm-objdump': 'LLVM version 23.1.4', 'objdump': 'GNU objdump (GNU Binutils) 2.45', 'python': '3.14.5', 'readelf': 'GNU readelf (GNU Binutils) 2.45'}
+
+def tools_exact_mismatch(value):
+    return None if value == EXPECTED_TOOLS_EXACT else 'tools.json'
+
+EXPECTED_SCOPE_EXACT = {'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'pins': [{'name': 'key_framing', 'va': '0x5a2ff52', 'bytes': '4839330f84a7000000488b4308c604307b48ffc6488973104839330f84b0000000488b4308c604302248ffc648897310488d3577a2f0faba020000004889dfe87a3567ff488b73104839330f84a1000000488b4308c604302248ffc648897310'}, {'name': 'value_handoff', 'va': '0x5a2ffb2', 'bytes': '4839330f84aa000000488b4308c604303a48ffc6488973104c89ff4c89f6e8fb2a67ff4885c074065b415e415fc3488b73104839330f8499000000488b4b08c604317d48ffc6488973105b415e415fc3'}, {'name': 'reserve_routes', 'va': '0x5a30002', 'bytes': 'ba01000000b90100000041b8010000004889dfe8f639f3ff488b7310e938ffffffba01000000b90100000041b8010000004889dfe8d539f3ff488b7310e92fffffffba01000000b90100000041b8010000004889dfe8b439f3ff488b7310e93effffffba01000000b90100000041b8010000004889dfe89339f3ff488b7310e935ffffffba01000000b90100000041b8010000004889df4989c6e86f39f3ff4c89f0488b7310e940ffffff'}], 'data_pins': []}
+
+def scope_exact_mismatch(value):
+    return None if value == EXPECTED_SCOPE_EXACT else 'scope.json'
+
+
 def verify():
+ from pathlib import Path as _ExactPath
+ import json as _exact_json
+ _exact_dir = _ExactPath(__file__).resolve().parent
+ if qualification_exact_mismatch(_exact_json.load(open(_exact_dir / 'qualification.json'))):
+     raise AssertionError('qualification.json exact mismatch')
+ if tools_exact_mismatch(_exact_json.load(open(_exact_dir / 'tools.json'))):
+     raise AssertionError('tools.json exact mismatch')
+ if scope_exact_mismatch(_exact_json.load(open(_exact_dir / 'scope.json'))):
+     raise AssertionError('scope.json exact mismatch')
  raw=c.TARGET.read_bytes();im=c.Image(raw);record,exports=c.collect(raw,True)
  for name,text in exports.items():c.require(text==(c.PACKET/name).read_text(),'native export differs '+name)
  c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
