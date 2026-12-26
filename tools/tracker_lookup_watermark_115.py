@@ -780,7 +780,7 @@ def generate(out_dir):
              "summary.json": json.dumps(summary, indent=1, sort_keys=True) + "\n",
              "measure.json": json.dumps(measure, indent=1, sort_keys=True) + "\n"}
     for name, text in files.items():
-        (out_dir / name).write_text(text)
+        (out_dir / name).write_text(text, encoding="utf-8", newline="\n")
     summary["measure"] = measure
     return summary
 
