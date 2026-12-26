@@ -444,11 +444,12 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("cmppd", ("x", reg), rm, 16, target=value)
-        if two == 0x50 and opsize:
+        if two == 0x50 and (opsize or not (rep or repne)):
             reg, rm = modrm(True)
+            name = "movmskpd" if opsize else "movmskps"
             if rm[0] != "x":
-                raise EvidenceError("movmskpd memory operand at %#x" % va)
-            return finish("movmskpd", ("r", reg), rm, 4)
+                raise EvidenceError("%s memory operand at %#x" % (name, va))
+            return finish(name, ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (4, 6):
@@ -1633,6 +1634,10 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "movmskps":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(((value >> (32 * at + 31)) & 1) << at
+                                   for at in range(4)))
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):

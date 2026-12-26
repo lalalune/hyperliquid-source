@@ -551,11 +551,12 @@ def decode(read, va):
             if value != 2:
                 raise EvidenceError("unsupported compare predicate at %#x" % va)
             return finish("cmplepd", ("x", reg), rm, 16)
-        if two == 0x50 and last == 0x66:
+        if two == 0x50 and last in (None, 0x66):
             reg, rm = modrm(True)
+            name = "movmskpd" if last == 0x66 else "movmskps"
             if rm[0] != "x":
-                raise EvidenceError("movmskpd memory operand at %#x" % va)
-            return finish("movmskpd", ("r", reg), rm, 4)
+                raise EvidenceError("%s memory operand at %#x" % (name, va))
+            return finish(name, ("r", reg), rm, 4)
         if two == 0x73 and last == 0x66:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1470,6 +1471,10 @@ class Machine:
         elif op == "movmskpd":
             source = self.xmm[row.b[1]]
             self.put(row.a, 4, (source >> 63 & 1) | (source >> 127 & 1) << 1)
+        elif op == "movmskps":
+            source = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(((source >> (32 * at + 31)) & 1) << at
+                                    for at in range(4)))
         elif op == "psrlq":
             source = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = sum(((source >> at & MASK[8]) >> row.b[1]) << at for at in (0, 64))
