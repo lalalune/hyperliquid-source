@@ -360,6 +360,49 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1C == 0x10 and window[pos + 2] == 0x08 and ((window[pos] & 3 == 1 and window[pos + 3] in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and window[pos + 1] & 0x87 in (0x04, 0x85)) or (window[pos] & 3 == 2 and window[pos + 3] == 0xC4 and window[pos + 1] & 0x7F == 0x7D)) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # EVEX.128 packed FP arithmetic (0F 58 vadd,
+        # 59 vmul, 5C vsub, 5D vmin, 5E vdiv, 5F vmax;
+        # ps is W=0/pp=00, pd is W=1/pp=01) and
+        # VPCONFLICTD/Q (66.0F38.W0/W1 C4).  Only the
+        # unmasked 128-bit form is modelled: L'L=00,
+        # b=0, aaa=0, z=0, V' set and R' set (with X
+        # set for a register r/m) so every vector
+        # register stays in xmm0-15; masked, broadcast
+        # and wider forms fall through to
+        # EvidenceError.  FP destination is ModRM.reg,
+        # SRC1 is EVEX.vvvv (carried in row.cc), SRC2
+        # is r/m; VPCONFLICT destination is ModRM.reg
+        # with SRC in r/m and reserved vvvv=1111.  A
+        # memory operand uses the EVEX compressed
+        # disp8 scaled by 16.
+        wide = bool(window[pos + 1] & 0x80)
+        if window[pos + 3] == 0xC4:
+            op = "vpconflictq" if wide else "vpconflictd"
+            src1 = None
+        else:
+            op = {(0x58, False): "vaddps",
+                  (0x58, True): "vaddpd",
+                  (0x59, False): "vmulps",
+                  (0x59, True): "vmulpd",
+                  (0x5C, False): "vsubps",
+                  (0x5C, True): "vsubpd",
+                  (0x5D, False): "vminps",
+                  (0x5D, True): "vminpd",
+                  (0x5E, False): "vdivps",
+                  (0x5E, True): "vdivpd",
+                  (0x5F, False): "vmaxps",
+                  (0x5F, True): "vmaxpd"}[(window[pos + 3], wide)]
+            src1 = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        return finish(op, ("x", reg), rm, 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1417,6 +1460,113 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vaddps", "vaddpd", "vsubps", "vsubpd", "vmulps", "vmulpd", "vdivps", "vdivpd", "vmaxps", "vmaxpd", "vminps", "vminpd", "vpconflictd", "vpconflictq"):
+            # EVEX.128 unmasked packed FP arithmetic and
+            # VPCONFLICTD/Q: decode only accepts aaa=0
+            # with z=0.  FP DEST is row.a, SRC1 is the
+            # xmm register in row.cc (EVEX.vvvv), SRC2
+            # is row.b; lanes are four f32 (ps) or two
+            # f64 (pd), computed with the module FP
+            # lane helpers (first NaN operand wins and is
+            # quieted, a fresh NaN is indefinite;
+            # vmax/vmin return SRC2 unless SRC1 is
+            # strictly greater/less, per Intel SDM).
+            # VPCONFLICT DEST lane i is a mask whose
+            # bit j (j < i) is set when SRC lane i
+            # equals SRC lane j.
+            if op in ("vpconflictd", "vpconflictq"):
+                src = self.vector(row.b)
+                size = 4 if op == "vpconflictd" else 8
+                lanes = [(src >> (size * 8 * i)) & MASK[size]
+                         for i in range(16 // size)]
+                dest = 0
+                for i, lane in enumerate(lanes):
+                    mask = 0
+                    for j in range(i):
+                        if lanes[j] == lane:
+                            mask |= 1 << j
+                    dest |= mask << (size * 8 * i)
+                self.xmm[row.a[1]] = dest
+            elif op.endswith("pd"):
+                left, right = self.xmm[row.cc], self.vector(row.b)
+                out = 0
+                for shift in (0, 64):
+                    a = (left >> shift) & MASK[8]
+                    b = (right >> shift) & MASK[8]
+                    if op in ("vmaxpd", "vminpd"):
+                        fa, fb = to_float(a), to_float(b)
+                        lane = a if (fa > fb if op == "vmaxpd"
+                                     else fa < fb) else b
+                    else:
+                        lane = None
+                        for bits in (a, b):
+                            if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                                lane = bits | (1 << 51)
+                                break
+                        if lane is None:
+                            fa, fb = to_float(a), to_float(b)
+                            if op == "vaddpd":
+                                result = fa + fb
+                            elif op == "vsubpd":
+                                result = fa - fb
+                            elif op == "vmulpd":
+                                result = fa * fb
+                            elif fb == 0:
+                                result = (math.copysign(
+                                    math.inf,
+                                    math.copysign(1.0, fa)
+                                    * math.copysign(1.0, fb))
+                                    if fa != 0 else math.nan)
+                            else:
+                                result = fa / fb
+                            lane = (0xFFF8000000000000
+                                    if result != result
+                                    else to_bits(result))
+                    out |= lane << shift
+                self.xmm[row.a[1]] = out
+            else:
+                def f32(bits):
+                    return struct.unpack(
+                        "<f", struct.pack("<I", bits & MASK[4]))[0]
+
+                def arith(a, b):
+                    fa, fb = f32(a), f32(b)
+                    if op == "vmaxps":
+                        return a if fa > fb else b
+                    if op == "vminps":
+                        return a if fa < fb else b
+                    for bits in (a, b):
+                        if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                            return bits | (1 << 22)
+                    if op == "vaddps":
+                        result = fa + fb
+                    elif op == "vsubps":
+                        result = fa - fb
+                    elif op == "vmulps":
+                        result = fa * fb
+                    elif fb == 0:
+                        result = (math.copysign(
+                            math.inf,
+                            math.copysign(1.0, fa)
+                            * math.copysign(1.0, fb))
+                            if fa != 0 else math.nan)
+                    else:
+                        result = fa / fb
+                    if result != result:
+                        return 0xFFC00000
+                    try:
+                        return struct.unpack(
+                            "<I", struct.pack("<f", result))[0]
+                    except OverflowError:
+                        return (0xFF800000 if result < 0
+                                else 0x7F800000)
+
+                left, right = self.xmm[row.cc], self.vector(row.b)
+                out = 0
+                for i in range(4):
+                    out |= arith((left >> (32 * i)) & MASK[4],
+                                 (right >> (32 * i)) & MASK[4]) << (32 * i)
+                self.xmm[row.a[1]] = out
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
