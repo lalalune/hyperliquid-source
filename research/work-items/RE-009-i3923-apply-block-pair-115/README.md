@@ -1,4 +1,4 @@
-# RE-009 · #3923 · Compiling the two apply_block layouts
+# RE-009 · #3923 · Compiling all three apply_block functions
 
 Component abci, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -6,21 +6,22 @@ Base `e558ef9e57044b574eaedf34351c5647cdc0fb97`.
 
 ## Result
 
-[One Rust body](apply.rs) compiles for both state layouts. This takes
+[One Rust body](apply.rs) compiles for both state layouts and catch-up. This takes
 the [offline emulation](../RE-009-i3923-apply-block-emulation-115/README.md)
 and the [behavior model](../../../src/node115-abci/src/apply_block_115.rs)
 as inputs. Each comparison covers a complete indexed FDE and a complete
-unlinked compiler function. Both are extent mismatches. Neither receives
+unlinked compiler function. All three are extent mismatches. None receives
 aligned byte credit, a relocation mask or a gate change.
 
 | Node address | Node bytes / instructions | Rust bytes / instructions | Selected call sites | Edges including entry and return |
 | --- | ---: | ---: | ---: | ---: |
-| 0x5a04e40 | 6,072 / 1,183 | 6,432 / 1,301 | 21 | 44 |
-| 0x5a06600 | 6,326 / 1,247 | 6,500 / 1,306 | 25 | 56 |
+| 0x5a04e40 | 6,072 / 1,183 | 6,470 / 1,305 | 21 | 44 |
+| 0x5a06600 | 6,326 / 1,247 | 6,653 / 1,332 | 25 | 56 |
+| 0x2d23610 | 8,204 / 1,580 | 8,551 / 1,638 | 31 | 82 |
 
 ## What was checked
 
-The [verifier](verify.py) decodes both node functions and both Rust
+The [verifier](verify.py) decodes all three node functions and their Rust
 sections. It identifies selected node calls by direct destination or
 RIP-relative slot and compiler calls by ELF relocation symbol. A compiler
 can load a function address once outside a loop. The verifier tracks
@@ -60,8 +61,39 @@ the source values of those stores.
 
 [records.json](records.json) contains section hashes, selected call
 offsets relative to the function start, next-call sets, first pad
-offsets, output stores and actual compiler relocations. The two binary
+offsets, output stores and actual compiler relocations. The three binary
 files contain only the Rust compiler's unlinked function sections.
+
+## Catch-up at 0x2d23610
+
+The [catch-up transition](../RE-009-node115-abci-catchup-transition/README.md)
+and [writer analysis](../RE-009-node115-abci-writer-replacement/README.md)
+describe a third specialization. It shares the compact state's guard
+offsets. Its call sequence differs enough to need a separate role map.
+
+- After begin at 0x2bdf270, the stored clock at +0x60 and +0x68
+  supplies the cutoff for queue +0x40c0. The receipt collector at
+  0x231bf90 follows the queue call. Check the two clock loads, queue
+  address and 328-byte iterator stride in each body.
+- Insertion runs inside the caller. Both bodies compare the row count
+  against 32 before demotion and 64 after searching the ring. The
+  projection follows both ring and tree paths to the action summary.
+- The digest loop selects a time bucket, may create and replace a
+  writer, and can skip publication if no writer is present. The
+  projection follows the writer calls through the optional flush,
+  including a check for the +0x32a byte comparison after the write.
+- The two split calls are 0x2dd0b50 and 0x2dd1b80. The post call
+  goes to the catch-up selector at 0x2d25620. The ordinary and
+  expanded selectors have different addresses.
+
+The comparison checks the presence and order of these operands and
+calls. It does not track every argument through memory, prove the
+threshold predicates for every input or compare writer contents.
+The executor, queue, receipt, map and writer interfaces are inferred.
+There is no file access in the probe. The shared mismatch save is
+represented by a 32-byte request and a separate flag. All three
+variants were compiled together. This changes the first two compiler
+extents without changing their selected next-call sets.
 
 ## Limits and reproduction
 
@@ -70,8 +102,7 @@ niches, resource ownership, type identities and formatting are not
 recovered exactly. The logging interface is a boundary and allocator,
 panic and drop paths differ. There is no link to a live implementation.
 The mismatch path contains the observed filename literals only. Neither
-the node nor the generated object is executed. Catch-up at 0x2d23610
-remains separate.
+the node nor the generated object is executed.
 
 From the repository root on Linux x86-64 with Rust 1.95.0, Python 3.12,
 Capstone 5.0.7, pyelftools 0.33 and a writable work directory:

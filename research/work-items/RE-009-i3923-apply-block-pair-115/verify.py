@@ -14,7 +14,18 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import unwind_compare_115 as uc
 
-LAYOUTS = {"compact": (0x5A04E40, 6072, 0), "expanded": (0x5A06600, 6326, 0xB70)}
+LAYOUTS = {"catchup": (0x2D23610, 8204, 0), "compact": (0x5A04E40, 6072, 0), "expanded": (0x5A06600, 6326, 0xB70)}
+CATCHUP = {
+    0x5C842E0: "monotonic", 0x150BFD0: "tls_depth", 0x2BDF270: "start_catchup",
+    0x64E4F00: "pending", 0x231BF90: "receipts", 0x22ED710: "apply_catchup",
+    0x26A1E90: "join_catchup", 0x2372650: "demote", 0x24C8560: "action_search",
+    0x23B8E90: "promote", 0x24BE7C0: "ring_insert", 0x26DDC70: "tree_insert",
+    0x236EAA0: "finish_catchup", 0x22ED900: "end_catchup", 0x64E0990: "utc_now",
+    0x64E0AE8: "warn", 0x64E0F80: "rotate", 0x64E0020: "create_writer",
+    0x2DF6940: "release_writer", 0x25F4BE0: "write_digest", 0x14C3950: "lazy",
+    0x1533E80: "flush", 0x24C7660: "query_catchup", 0x26A25F0: "save_catchup",
+    0x2DD0B50: "prune_raw", 0x2DD1B80: "prune_digest", 0x2D25620: "select_catchup",
+}
 FIXED = {
     0x5C842E0: "monotonic", 0x150BFD0: "tls_depth", 0x4E44EF0: "zip_results",
     0x4DD0010: "insert", 0x5B232A0: "release_element", 0x5B785D0: "after_actions",
@@ -100,6 +111,35 @@ def hoisted(code, resolve):
             if i.mnemonic == "call" and i.op_str in state.get(pc, {})}
 
 
+def catchup_checks(code, calls, base):
+    """Check operands independently of the selected call graph."""
+    def between(a, b):
+        return [i for pc, i in code.items() if calls[a] < pc - base < calls[b]]
+
+    def one(instructions, predicate, message):
+        matches = [i for i in instructions if predicate(i)]
+        require(len(matches) == 1, message)
+        return matches[0]
+
+    pre = between("start_catchup", "pending")
+    queue = one(pre, lambda i: (i.mnemonic, i.op_str) == ("add", "rsi, 0x40c0") or
+                (i.mnemonic == "lea" and i.op_str.startswith("rsi, [") and i.op_str.endswith(" + 0x40c0]")),
+                "pending queue")
+    for width, offset in (("qword", 0x60), ("dword", 0x68)):
+        one(pre, lambda i: i.mnemonic == "mov" and (", " + width + " ptr [") in i.op_str
+            and i.op_str.endswith(f" + {offset:#x}]"), "stored clock")
+    stride = one(between("pending", "receipts"),
+                 lambda i: i.mnemonic == "imul" and i.op_str.endswith(", 0x148"), "pending stride")
+    thresholds = []
+    for start, end, n in (("join_catchup", "demote", 32), ("action_search", "promote", 64)):
+        cmp = one(between(start, end), lambda i: i.mnemonic == "cmp" and i.op_str.endswith(f", {n:#x}"),
+                  "map threshold")
+        thresholds.append(cmp.address - base)
+    gate = one(between("write_digest", "lazy"),
+               lambda i: i.mnemonic == "cmp" and " + 0x32a]," in i.op_str, "flush gate")
+    return dict(queue=queue.address-base, stride=stride.address-base, thresholds=thresholds, gate=gate.address-base)
+
+
 def project(body, name, pad, fields=None):
     va, _, shift = LAYOUTS[name]
     base = va if fields is None else 0
@@ -112,6 +152,11 @@ def project(body, name, pad, fields=None):
     destinations.update({pair[int(bool(shift))]: role for role, pair in PAIRS.items()})
     symbols = {s: s for s in FIXED.values()}
     symbols.update({s + suffix: s for s in PAIRS})
+    begin, post = "begin", "post"
+    if name == "catchup":
+        destinations = CATCHUP
+        symbols = {s: s for s in destinations.values()}
+        begin, post = "start_catchup", "select_catchup"
     refs = {off: (kind, add, sym) for off, kind, add, sym in fields or []}
     def load(i):
         if fields is None:
@@ -182,15 +227,15 @@ def project(body, name, pad, fields=None):
     require(replay.op_str.endswith(" + 0x10]"), "counter displacement")
     tag, = [i for i in ins if i.mnemonic == "cmp" and
             i.op_str.endswith(f" + {0xb9a + shift:#x}], 3")]
-    require(tag.address < base + calls["begin"], "feature guard")
+    require(tag.address < base + calls[begin], "feature guard")
     for displacement in (0x10e8 + shift, 0x10f0 + shift):
         hits = [i.address - base for i in ins if i.op_str.endswith(f" + {displacement:#x}]")]
-        require(any(pc < calls["begin"] for pc in hits) and any(pc > calls["post"] for pc in hits),
+        require(any(pc < calls[begin] for pc in hits) and any(pc > calls[post] for pc in hits),
                 "freeze comparison")
     stores = []
     ret, = [i.address for i in ins if i.mnemonic == "ret"]
     for i in ins:
-        if not base + calls["post"] < i.address < ret or not i.mnemonic.startswith("mov"):
+        if not base + calls[post] < i.address < ret or not i.mnemonic.startswith("mov"):
             continue
         dst = i.operands[0]
         if dst.type == capstone.x86.X86_OP_MEM and i.reg_name(dst.mem.base) == "rax":
@@ -198,7 +243,8 @@ def project(body, name, pad, fields=None):
             stores.append([i.address - base, dst.mem.disp, dst.size])
     covered = sorted(n for _, at, size in stores for n in range(at, at + size))
     require(covered == list(range(249)) and stores[-1][1:] == [248, 1], "result stores")
-    return dict(size=len(body), sha256=digest(body), instructions=len(code), calls=calls, edges=edges,
+    extra = {"catchup": catchup_checks(code, calls, base)} if name == "catchup" else {}
+    return dict(**extra, size=len(body), sha256=digest(body), instructions=len(code), calls=calls, edges=edges,
                 first_pad=pad, timing=timing, replay=replay.address-base, tag=tag.address-base, stores=stores)
 
 

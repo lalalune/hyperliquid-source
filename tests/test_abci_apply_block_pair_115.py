@@ -21,13 +21,18 @@ class ApplyBlockPair(unittest.TestCase):
 
     def test_recompute(self):
         self.assertEqual(self.doc, json.loads((PACKET / "records.json").read_bytes()))
-        for key, size, n, count in (("compact", 6432, 21, 44), ("expanded", 6500, 25, 56)):
+        for key, size, n, count in (("compact", 6470, 21, 44), ("expanded", 6653, 25, 56), ("catchup", 8551, 31, 82)):
             rec = self.doc["layouts"][key]
             self.assertEqual(rec["compiler"]["size"], size)
             for side in ("target", "compiler"):
                 row = rec[side]
                 self.assertEqual(len(row["calls"]), n)
                 self.assertEqual(sum(map(len, row["edges"].values())), count)
+                if key == "catchup":
+                    self.assertEqual(row["edges"]["save_catchup"], [])
+                    self.assertIn("save_catchup", row["edges"]["query_catchup"])
+                    self.assertEqual(row["edges"]["prune_digest"], ["select_catchup"])
+                    continue
                 self.assertEqual(row["edges"]["save_bad"], [])
                 self.assertEqual(row["edges"]["zip_results"], ["after_actions", "insert"])
                 self.assertIn("save_bad", row["edges"]["binary_search"])
@@ -65,6 +70,8 @@ class ApplyBlockPair(unittest.TestCase):
 
     def test_hoisted_pointer(self):
         for key, (body, fields, pad) in self.compiled.items():
+            if key == "catchup":
+                continue
             for symbol in ("release_element", "binary_search", "record"):
                 altered = copy.deepcopy(fields)
                 field, = [r for r in altered if r[3] == symbol]
@@ -75,8 +82,8 @@ class ApplyBlockPair(unittest.TestCase):
     def test_exchanged_calls(self):
         for key, (body, fields, pad) in self.compiled.items():
             altered = copy.deepcopy(fields)
-            a, = [r for r in altered if r[3] == "split_raw"]
-            b, = [r for r in altered if r[3] == "split_digest"]
+            a, = [r for r in altered if r[3] == ("prune_raw" if key == "catchup" else "split_raw")]
+            b, = [r for r in altered if r[3] == ("prune_digest" if key == "catchup" else "split_digest")]
             a[3], b[3] = b[3], a[3]
             changed = v.project(body, key, pad, altered)
             with self.assertRaisesRegex(ValueError, "adjacency"):
@@ -86,7 +93,7 @@ class ApplyBlockPair(unittest.TestCase):
         for key, (va, n, _) in v.LAYOUTS.items():
             rec = self.doc["layouts"][key]["target"]
             body = bytearray(self.target.body(va, n))
-            body[rec["calls"]["begin"] + 1] ^= 1
+            body[rec["calls"]["start_catchup" if key == "catchup" else "begin"] + 1] ^= 1
             with self.assertRaisesRegex(ValueError, "call roles"):
                 v.project(bytes(body), key, rec["first_pad"])
 
@@ -98,6 +105,48 @@ class ApplyBlockPair(unittest.TestCase):
             bad[pc-4] = 0
             with self.assertRaisesRegex(ValueError, "timing arguments"):
                 v.project(bytes(bad), "expanded", pad, fields)
+
+    def test_queue_and_writer(self):
+        for side in ("target", "compiler"):
+            edges = self.doc["layouts"]["catchup"][side]["edges"]
+            self.assertEqual(edges["start_catchup"], ["pending"])
+            self.assertEqual(edges["pending"], ["receipts"])
+            self.assertEqual(edges["receipts"], ["apply_catchup"])
+            self.assertEqual(edges["create_writer"], ["release_writer"])
+            self.assertEqual(edges["release_writer"], ["write_digest"])
+            self.assertEqual(edges["lazy"], ["flush"])
+            self.assertIn("promote", edges["action_search"])
+            self.assertIn("tree_insert", edges["promote"])
+
+    def test_catchup_operands(self):
+        for side in ("target", "compiler"):
+            info = self.doc["layouts"]["catchup"][side]
+            sites = info["catchup"]
+            lo, hi = sites["thresholds"]
+            body, fields, pad = self.compiled["catchup"]
+            if side == "target":
+                va, n, _ = v.LAYOUTS["catchup"]
+                body, fields, pad = self.target.body(va, n), None, info["first_pad"]
+            for pc, value, message in [(sites["queue"], 0x40c0, "pending queue"),
+                                       (sites["stride"], 328, "pending stride"),
+                                       (lo, 32, "map threshold"), (hi, 64, "map threshold"),
+                                       (sites["gate"], 0x32a, "flush gate")]:
+                bad = bytearray(body)
+                needle = value.to_bytes(4 if value > 255 else 1, "little")
+                at = bad.index(needle, pc + 2, pc + 12)
+                bad[at] ^= 1
+                with self.assertRaisesRegex(ValueError, message):
+                    v.project(bytes(bad), "catchup", pad, fields)
+
+    def test_stored_clock(self):
+        body, fields, pad = self.compiled["catchup"]
+        calls = self.doc["layouts"]["catchup"]["compiler"]["calls"]
+        for disp in (0x60, 0x68):
+            bad = bytearray(body)
+            pc = bad.index(bytes([disp]), calls["start_catchup"] + 6, calls["pending"])
+            bad[pc] ^= 1
+            with self.assertRaisesRegex(ValueError, "stored clock"):
+                v.project(bytes(bad), "catchup", pad, fields)
 
     def test_registry(self):
         import byte_progress
