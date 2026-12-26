@@ -62,6 +62,8 @@ class Elf:
             h = headers[self.sections.index(sec)]
             symbols = headers[h[6]]
             names = headers[symbols[6]]
+            if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+                raise ValueError('truncated relocation section')
             for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
                 address, info, addend = struct.unpack_from('<QQq', data, off)
                 symbol = info >> 32
@@ -71,6 +73,8 @@ class Elf:
                     noff = struct.unpack_from('<I', data, symoff)[0]
                     begin = names[4] + noff
                     name = data[begin:data.index(b'\0', begin)].decode('ascii')
+                if any(r['address'] == address for r in self.relas):
+                    raise ValueError(f'duplicate relocation at {address:#x}')
                 self.relas.append(dict(address=address, kind=info & 0xffffffff,
                                        addend=addend, symbol=name, file_offset=off))
 
@@ -86,6 +90,8 @@ class Elf:
         if sec['type'] == 8:
             return bytes(size)
         off = sec['offset'] + va - sec['address']
+        if off < 0 or size < 0 or off + size > len(self.data):
+            raise ValueError('truncated section: read window escapes image')
         return self.data[off:off + size]
 
     def fde(self, va):
