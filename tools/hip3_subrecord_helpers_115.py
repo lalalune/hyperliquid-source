@@ -311,6 +311,17 @@ def decode(image, va):
         if rm[0] != 'reg' or rm[1] != reg:
             raise Reject('unsupported xorps form at 0x%x' % va)
         kw.update(op='xorps', reg=reg, size=16)
+    elif two and op == 0x0f2b:
+        # MOVNTPS m128, xmm (0F 2B /r) and MOVNTPD m128, xmm
+        # (66 0F 2B /r): the non-temporal siblings of the
+        # modelled MOVUPS store (0F 11 /r).  The destination
+        # is memory only (mod == 3 is #UD) and must be
+        # 16-byte aligned (#GP otherwise), so execution joins
+        # the aligned movups_store path; flags untouched.
+        reg, rm, _ = modrm()
+        if rm[0] != 'mem':
+            raise Reject('register movntps/movntpd destination at 0x%x' % va)
+        kw.update(op='movups_store', reg=reg, rm=rm, size=16, ext='aligned')
     elif two and op in (0x0f28, 0x0f29) and not opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f28 else 'movups_store', reg=reg, rm=rm, size=16, ext='aligned')

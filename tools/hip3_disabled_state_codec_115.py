@@ -362,6 +362,17 @@ def decode(image, va):
                 # touch the wrong register's low byte.
                 raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8' if op == 0x0fb6 else 'movzx16', reg=reg, rm=rm)
+    elif two and op == 0x0f2b:
+        # MOVNTPS m128, xmm (0F 2B /r) and MOVNTPD m128, xmm
+        # (66 0F 2B /r): the non-temporal siblings of the
+        # modelled MOVUPS store (0F 11 /r).  The destination
+        # is memory only (mod == 3 is #UD) and must be
+        # 16-byte aligned (#GP otherwise), so execution joins
+        # the aligned movups_store path; flags untouched.
+        reg, rm, _ = modrm()
+        if rm[0] != 'mem':
+            raise Reject('register movntps/movntpd destination at 0x%x' % va)
+        kw.update(op='movups_store', reg=reg, rm=rm, size=16, ext='aligned')
     elif two and op in (0x0f10, 0x0f11) and not opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f10 else 'movups_store', reg=reg, rm=rm, size=16)
@@ -576,7 +587,10 @@ class Machine:
                 if ins.rm[0] == 'reg':
                     self.xmm[ins.rm[1]] = self.xmm[ins.reg]
                 else:
-                    self.store(self.ea(ins.rm), self.xmm[ins.reg], 16)
+                    addr = self.ea(ins.rm)
+                    if ins.ext == 'aligned' and addr % 16:
+                        raise Reject('misaligned movntps/movntpd at 0x%x' % pc)
+                    self.store(addr, self.xmm[ins.reg], 16)
             elif op == 'movd':
                 self.xmm[ins.reg] = self.get(ins.rm, ins.size)
             elif op == 'pcmpeqb':
