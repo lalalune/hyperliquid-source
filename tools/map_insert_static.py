@@ -201,6 +201,8 @@ def _direct_call(data, site, target, label):
 
 def _relocations(data):
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    if s['size'] % 24 or s['offset'] < 0 or s['offset'] + s['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
@@ -221,6 +223,10 @@ def _dynsym_names(data):
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     strs = secs[sh_link]
+    if sym['size'] % 24 or sym['offset'] < 0 or strs['offset'] < 0 or \
+            sym['offset'] + sym['size'] > len(data) or \
+            strs['offset'] + strs['size'] > len(data):
+        raise ValueError('.dynsym/.dynstr section is truncated')
     str_end = strs['offset'] + strs['size']
     names = {}
     for i in range(sym['size'] // 24):
@@ -262,9 +268,11 @@ def direct_call_census(data, targets):
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text')
     raw = data[text['offset']:text['offset'] + text['size']]
+    if len(raw) != text['size']:
+        raise ValueError('.text section is truncated')
     base = text['address']
     found = {t: [] for t in targets}
-    for i in range(len(raw) - 5):
+    for i in range(len(raw) - 4):
         if raw[i] == 0xe8:
             disp = struct.unpack_from('<i', raw, i + 1)[0]
             tgt = base + i + 5 + disp
