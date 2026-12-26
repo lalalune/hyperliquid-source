@@ -1,0 +1,6 @@
+$ python3 -B verify.py --check
+check: 8 unwind records as in results.tsv
+exit 0
+$ python3 -B verify.py --self-test
+self-test: 41 corrupted inputs refused
+exit 0
