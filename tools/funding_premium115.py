@@ -521,6 +521,38 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x38 and window[pos] == 0x04 and opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pmaddubsw", ("x", reg), rm, 16)
+        if two == 0x70 and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pshufhw", ("x", reg), rm, 16, target=value)
+        if two == 0xE7 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntdq register operand at %#x" % va)
+            return finish("movntdq", rm, ("x", reg), 16)
+        if two == 0x2B and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntps register operand at %#x" % va)
+            return finish("movntps", rm, ("x", reg), 16)
+        if two == 0x2B and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntpd register operand at %#x" % va)
+            return finish("movntpd", rm, ("x", reg), 16)
+        if two == 0x5B and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("cvtdq2ps", ("x", reg), rm, 16)
+        if two == 0x5B and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("cvtps2dq", ("x", reg), rm, 16)
+        if two == 0x5B and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            return finish("cvttps2dq", ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1458,6 +1490,63 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmaddubsw", "pshufhw", "movntdq", "movntps", "movntpd", "cvtdq2ps", "cvtps2dq", "cvttps2dq"):
+            # SSE2/SSSE3 misc: pmaddubsw (66 0F38 04) multiplies
+            # unsigned destination bytes by signed source bytes in
+            # adjacent pairs and saturates the pair sums to int16;
+            # pshufhw (F3 0F 70) shuffles the high four words of
+            # the source by imm8, low qword copied; movntdq /
+            # movntps / movntpd (66 0F E7, 0F 2B, 66 0F 2B) store
+            # the full xmm register (non-temporal hint only, same
+            # value as a plain store in this model); cvtdq2ps
+            # (0F 5B) converts int32 lanes to float32, cvtps2dq
+            # (66 0F 5B) converts back rounding to nearest even,
+            # cvttps2dq (F3 0F 5B) truncating, with the indefinite
+            # 0x80000000 for NaN/out-of-range lanes (Intel SDM).
+            if op in ("movntdq", "movntps", "movntpd"):
+                self.memory.write(self.address(row.a), 16,
+                                  self.xmm[row.b[1]])
+            else:
+                left = self.xmm[row.a[1]]
+                right = self.vector(row.b)
+                value = 0
+                if op == "pmaddubsw":
+                    for lane in range(8):
+                        total = 0
+                        for half in range(2):
+                            index = 2 * lane + half
+                            unsigned = left >> (8 * index) & 0xFF
+                            signed = right >> (8 * index) & 0xFF
+                            if signed & 0x80:
+                                signed -= 0x100
+                            total += unsigned * signed
+                        total = min(max(total, -0x8000), 0x7FFF)
+                        value |= (total & 0xFFFF) << (16 * lane)
+                elif op == "pshufhw":
+                    value = right & MASK[8]
+                    for lane in range(4):
+                        pick = (row.target >> (2 * lane)) & 3
+                        word = right >> (16 * (4 + pick)) & 0xFFFF
+                        value |= word << (16 * (4 + lane))
+                else:
+                    for lane in range(4):
+                        bits = right >> (32 * lane) & MASK[4]
+                        if op == "cvtdq2ps":
+                            item = bits - (1 << 32)                                 if bits & SIGN[4] else bits
+                            lane_bits = struct.unpack(
+                                "<I", struct.pack(
+                                    "<f", float(item)))[0]
+                        else:
+                            number = struct.unpack(
+                                "<f", struct.pack("<I", bits))[0]
+                            if number != number or                                     abs(number) >= 2147483648.0:
+                                lane_bits = 0x80000000
+                            elif op == "cvtps2dq":
+                                lane_bits = round(number) & MASK[4]
+                            else:
+                                lane_bits = int(number) & MASK[4]
+                        value |= lane_bits << (32 * lane)
+                self.xmm[row.a[1]] = value & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
