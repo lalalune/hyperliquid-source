@@ -28,7 +28,9 @@ class PlainWriters(unittest.TestCase):
         self.assertTrue({'rmp-0.8.15', 'rmp-serde-1.3.0'} <= {row.split()[0] for row in rows})
 
     def test_manifests(self):
+        expected = {PACKET: {'README.md', 'bodies.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/base/Cargo.toml', 'probe/base/src/l1_map.rs', 'probe/base/src/lib.rs', 'probe/lib.rs', 'probe/main.rs', 'records.json', 'vendored.txt', 'verify.py'}, FIELDS: {'README.md', 'comparison.json', 'offline.log', 'packet.json', 'placed.bin', 'previous.json', 'rebuild.py', 'rows.txt', 'witnesses.json'}}
         for packet in (PACKET, FIELDS):
+            self.assertEqual({line.split(None, 1)[1].strip().lstrip('*') for line in (packet / 'MANIFEST.sha256').read_text().splitlines() if line.strip()}, expected[packet])
             for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
                 digest, path = line.split('  ', 1)
                 self.assertEqual(hashlib.sha256((packet / path).read_bytes()).hexdigest(), digest, path)
