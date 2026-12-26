@@ -880,25 +880,25 @@ def main(argv=None):
             digest = hashlib.sha256(repr(expected).encode()).hexdigest()[:12]
             lines.append("%d\t%s\t%s:cap%d:len%d:body%s:%s" % (n, spec_text(spec), got[0], expected[2], expected[4],
                                                            expected[5][:8], digest))
-    (out / "cases.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (out / "outcomes.tsv").write_text("function\ttermination\treturn_word\tcases\n" + "".join(
-        "%s\t%s\t%d\t%d\n" % (f, how, ret, c) for (f, how, ret), c in sorted(outcomes.items())))
+        "%s\t%s\t%d\t%d\n" % (f, how, ret, c) for (f, how, ret), c in sorted(outcomes.items())), encoding="utf-8", newline="\n")
     cov_lines = ["function\tstart\tbytes\tinstructions\texecuted\tunexecuted_runs"]
     for name, start, size, total, live, runs in coverage_rows(image, executed):
         cov_lines.append("%s\t%#x\t%d\t%d\t%d\t%s" % (name, start, size, total, live,
                          ",".join("%x-%x:%s" % (a, b, kind) for a, b, kind in runs) or "-"))
-    (out / "coverage.tsv").write_text("\n".join(cov_lines) + "\n")
+    (out / "coverage.tsv").write_text("\n".join(cov_lines) + "\n", encoding="utf-8", newline="\n")
     controls = run_controls()
     detected = sum(1 for row in controls if row[2])
     equivalent = [row for row in controls if not row[2]]
     (out / "controls.tsv").write_text("kind\tmutation\tdetected\n" + "".join(
-        "%s\t%s\t%d\n" % (kind, label, 1 if hit else 0) for kind, label, hit in controls if hit))
+        "%s\t%s\t%d\n" % (kind, label, 1 if hit else 0) for kind, label, hit in controls if hit), encoding="utf-8", newline="\n")
     (out / "equivalent-mutants.tsv").write_text("mutation\treason\n" + "".join(
         "%s\t%s\n" % (label, EQUIVALENT_REASON.get(label, "no executed path depends on it"))
-        for kind, label, hit in equivalent))
+        for kind, label, hit in equivalent), encoding="utf-8", newline="\n")
     summary = {"cases": n, "mismatches": mismatches, "negative_controls": len(controls),
                "negative_detected": detected, "equivalent": len(equivalent), "per_function": counts}
-    (out / "measure.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(summary, sort_keys=True))
     return 0 if mismatches == 0 else 1
 
