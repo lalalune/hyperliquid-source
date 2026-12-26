@@ -44,6 +44,28 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def records_mismatch(records):
+    """None iff records.json carries the recorded identity/census.
+
+    The old check only required the top-level keys to be present,
+    so records naming a different routine address/FDE or census
+    counts still verified.
+    """
+    census = records.get("census") or {}
+    routine = records.get("routine") or {}
+    ok = (records.get("task") == "RE-001"
+          and records.get("target") == "node #115"
+          and records.get("target_sha256") == DIGEST
+          and routine.get("address") == "0x5d4fce0"
+          and routine.get("fde") == "0x5d4fce0..0x5d4fd97"
+          and census.get("direct_calls") == 112
+          and census.get("tail_jumps") == 0
+          and census.get("distinct_caller_fdes") == 53
+          and census.get("relative_relocations") == 0
+          and census.get("stored_qwords") == 0)
+    return None if ok else "records.json"
+
+
 # 1. Binary digest + provenance binding.
 if sha256(BIN) != DIGEST:
     fail("binary digest mismatch")
@@ -140,6 +162,8 @@ for key in ("task", "target", "routine", "clone_callee", "gates",
             "record_layout", "order", "transfers", "census", "unknowns"):
     if key not in records:
         fail(f"records.json missing {key}")
+if records_mismatch(records):
+    fail("records.json identity/census mismatch")
 
 # 9. Model spot checks.
 spec = importlib.util.spec_from_file_location(
