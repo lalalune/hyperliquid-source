@@ -954,9 +954,9 @@ def generate(data, output):
         ('dispatch-cases.tsv', ['tag','index','inside_selected_table'], command_vectors, set()),
     ]
     for name, columns, rows, keys in specs:
-        (output / name).write_text(rows_tsv(columns, hexrows(rows, keys)), encoding='utf-8')
-    (output / 'constants.json').write_text(json.dumps(constants, indent=2, sort_keys=True) + '\n', encoding='utf-8')
-    (output / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+        (output / name).write_text(rows_tsv(columns, hexrows(rows, keys)), encoding='utf-8', newline="\n")
+    (output / 'constants.json').write_text(json.dumps(constants, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
+    (output / 'summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline="\n")
     return summary
 
 
