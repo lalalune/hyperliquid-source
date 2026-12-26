@@ -31,6 +31,7 @@ class LocusParallel115(unittest.TestCase):
     def test_identity_and_manifest(self):
         self.assertEqual(self.doc["target_sha256"], "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual(digest(self.image),self.doc["target_sha256"])
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'tables.bin', 'witnesses.bin', 'records.json', 'offline.log', 'build.py', 'check_locus.py', 'nested.rs', 'parallel.rs', 'tests.rs', 'fields.tsv'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             checksum, path = line.split(None,1)
             self.assertEqual(digest((PACKET/path).read_bytes()),checksum,path)
