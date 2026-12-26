@@ -69,6 +69,13 @@ node/src/utils.rs), and opposite ends of the call graph (a
 callback reached through a registration table vs the callee of
 the process main).
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -419,7 +426,7 @@ def body_of(data, role):
 def run_pins(data, role):
     base, body = body_of(data, role)
     for va, hexs, message in PINS.get(role, []):
-        pin(body, va - base, bytes.fromhex(hexs), f'{role} {message}')
+        pin(body, va - base, strict_fromhex(hexs), f'{role} {message}')
     return base, body
 
 
