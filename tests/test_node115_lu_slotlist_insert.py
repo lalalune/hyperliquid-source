@@ -112,7 +112,7 @@ class TestSlotlistInsert(unittest.TestCase):
     def test_manifest_hashes(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as _f:
             man = _f.read().strip().splitlines()
-        self.assertEqual(len(man), 18)
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in man}, {'README.md', 'EVIDENCE.md', 'records.json', 'in_entry.hex', 'in_entry.objdump.txt', 'in_zero.hex', 'in_zero.objdump.txt', 'in_splice.hex', 'in_splice.objdump.txt', 'in_size.hex', 'in_size.objdump.txt', 'in_empty.hex', 'in_empty.objdump.txt', 'in_over.hex', 'in_over.objdump.txt', '../../../tools/node115_lu_slotlist_insert.py', '../../../tests/test_node115_lu_slotlist_insert.py', '../../../tests/test_node115_lu_slotlist_insert_identity.py'})
         for line in man:
             h, path = line.split(None, 1)
             full = os.path.normpath(os.path.join(PACKET, path.strip().lstrip("*")))
