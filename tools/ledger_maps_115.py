@@ -828,12 +828,16 @@ class Machine:
 
     def call(self, ins):
         o = ins.ops[0]
-        target = o[1] if o[0] == 't' else self.ea(o)
-        if o[0] != 't' and target in PANIC_SLOTS:
+        # FF /2 register form (call rax / call r8) targets the full
+        # 64-bit register contents; only the memory form names a
+        # slot whose address keys the panic/stub tables.  Feeding a
+        # register operand to ea() crashed on the operand tuple.
+        target = o[1] if o[0] == 't' else self.regs[o[1]] if o[0] == 'r' else self.ea(o)
+        if o[0] == 'm' and target in PANIC_SLOTS:
             loc = self.regs[R['rdx']] if target == 0x64df620 else self.regs[R['rdi']]
             raise Panic(loc)
         stub = self.stubs.get(target)
-        if stub is None and o[0] == 't' and target in self.code:
+        if stub is None and o[0] != 'm' and target in self.code:
             self.regs[4] -= 8
             self.run(target)
             return
