@@ -657,14 +657,14 @@ def generate(binary, outdir):
         'frames.txt': frames(payload),
     }
     for name, text in files.items():
-        (outdir / name).write_text(text)
+        (outdir / name).write_text(text, encoding="utf-8", newline="\n")
     manifest = []
     for name in sorted(files):
         digest = hashlib.sha256(
             (outdir / name).read_bytes()).hexdigest()
         manifest.append(f'{digest}  {name}')
     (outdir / 'MANIFEST.sha256').write_text(
-        '\n'.join(manifest) + '\n')
+        '\n'.join(manifest) + '\n', encoding="utf-8", newline="\n")
     return payload
 
 
@@ -674,7 +674,7 @@ def main():
         print(f'packet written to {PACKET}')
         return 0
     payload = analyze(TARGET.read_bytes())
-    retained = json.loads((PACKET / 'records.json').read_text())
+    retained = json.loads((PACKET / 'records.json').read_text(encoding="utf-8"))
     if payload != retained:
         print('records drift', file=sys.stderr)
         return 1
