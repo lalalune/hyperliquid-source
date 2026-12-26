@@ -280,7 +280,7 @@ def decode(read, va):
         # BEXTR (VEX.NDS.LZ.0F38.W0/W1 F7 /r): extract the bit
         # field of r/m selected by the VEX.vvvv control register
         # (start in bits 7:0, length in bits 15:8) into ModRM.reg,
-        # flags untouched, unlike SHR. Only this VEX form decodes;
+        # CF/OF cleared, ZF from the result (SDM). Only this VEX form decodes;
         # other maps/prefixes/L=1 stay undecodable. The control
         # register rides in target (no third operand slot).
         vex2, vex3, opcode = window[pos], window[pos + 1], window[pos + 2]
@@ -1002,8 +1002,8 @@ class Machine:
                 self.cf = self.of = product >> (8 * width) != 0
         elif op == "bextr":
             # BEXTR: field of the source at control start/length;
-            # length 0 yields 0, a start past the operand yields 0,
-            # and no flag is written (SHR would set CF/SF/ZF/PF).
+            # length 0 yields 0, a start past the operand yields 0.
+            # SDM flags: CF=OF=0, ZF=(result==0); SF/AF/PF undefined.
             # Read both inputs before writing the destination.
             control = self.regs[row.target]
             start, length = control & 0xFF, (control >> 8) & 0xFF
@@ -1016,6 +1016,8 @@ class Machine:
             else:
                 value = (source >> start) & ((1 << length) - 1)
             self.put(row.a, width, value)
+            self.cf = self.of = False
+            self.zf = value == 0
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]

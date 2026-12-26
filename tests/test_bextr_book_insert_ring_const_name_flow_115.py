@@ -67,18 +67,21 @@ class BextrTests(unittest.TestCase):
             # Sibling SHR still decodes.
             self.assertEqual(decode(mod, bytes.fromhex("48d3e8")).op, "shr")
 
-    def test_execute_64_flags_preserved(self):
+    def test_execute_64_flags(self):
         for mod in MODULES:
             # start=4, length=8 over 0x123456789ABCDEF0 -> 0xEF.
             emu, _ = run(mod, bytes.fromhex("c4e2f0f7c3"),
                          rcx=0x0804, rbx=0x123456789ABCDEF0)
             self.assertEqual(emu.regs[0], 0xEF)
-            self.assertTrue(emu.cf and emu.of and emu.zf and emu.sf
-                            and emu.pf)
+            # SDM: CF=OF=0, ZF=(result==0); SF/PF undefined (kept).
+            self.assertFalse(emu.cf or emu.of or emu.zf)
+            self.assertTrue(emu.sf and emu.pf)
             # Length 0 and start past the operand both yield 0.
             emu, _ = run(mod, bytes.fromhex("c4e2f0f7c3"),
                          rcx=0x0004, rbx=0xFFFFFFFFFFFFFFFF)
             self.assertEqual(emu.regs[0], 0)
+            self.assertFalse(emu.cf or emu.of)
+            self.assertTrue(emu.zf)
             emu, _ = run(mod, bytes.fromhex("c4e2f0f7c3"),
                          rcx=0x0840, rbx=0xFFFFFFFFFFFFFFFF)
             self.assertEqual(emu.regs[0], 0)
