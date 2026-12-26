@@ -554,6 +554,31 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x08:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("roundps", ("x", reg), rm, 16, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x09:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("roundpd", ("x", reg), rm, 16, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x0A:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("roundss", ("x", reg), rm, 16, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x0B:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("roundsd", ("x", reg), rm, 16, target=value)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x0C:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("blendps", ("x", reg), rm, 16, target=value)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1432,6 +1457,64 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("roundps", "roundpd", "roundss", "roundsd", "blendps"):
+            # SSE4.1 rounding and blend (66 0F 3A 08 roundps,
+            # 09 roundpd, 0A roundss, 0B roundsd, 0C blendps,
+            # imm8): imm[1:0] selects nearest-even / floor /
+            # ceil / truncate (imm[2] set means MXCSR, taken
+            # as its nearest-even default); scalar forms
+            # replace only the low lane of the destination;
+            # blendps takes source lanes where imm bits set.
+            import math as _math
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            imm = row.target & 0xFF
+            if op == "blendps":
+                self.xmm[row.a[1]] = sum(
+                    (((right if imm >> i & 1 else left)
+                      >> (32 * i)) & MASK[4]) << (32 * i)
+                    for i in range(4))
+            else:
+                mode = 0 if imm & 4 else imm & 3
+                def _round(value):
+                    if _math.isnan(value) or _math.isinf(value):
+                        return value
+                    if mode == 0:
+                        out = float(round(value))
+                    elif mode == 1:
+                        out = float(_math.floor(value))
+                    elif mode == 2:
+                        out = float(_math.ceil(value))
+                    else:
+                        out = float(_math.trunc(value))
+                    if out == 0:
+                        out = _math.copysign(0.0, value)
+                    return out
+                if op in ("roundps", "roundss"):
+                    count = 4 if op == "roundps" else 1
+                    result = left
+                    for i in range(count):
+                        bits = (right >> (32 * i)) & MASK[4]
+                        value = struct.unpack(
+                            "<f", struct.pack("<I", bits))[0]
+                        packed = struct.unpack(
+                            "<I", struct.pack(
+                                "<f", _round(value)))[0]
+                        result = ((result & ~(MASK[4] << (32 * i)))
+                                  | packed << (32 * i))
+                    self.xmm[row.a[1]] = result
+                else:
+                    count = 2 if op == "roundpd" else 1
+                    result = left
+                    for i in range(count):
+                        bits = (right >> (64 * i)) & MASK[8]
+                        value = struct.unpack(
+                            "<d", struct.pack("<Q", bits))[0]
+                        packed = struct.unpack(
+                            "<Q", struct.pack(
+                                "<d", _round(value)))[0]
+                        result = ((result & ~(MASK[8] << (64 * i)))
+                                  | packed << (64 * i))
+                    self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
