@@ -2374,7 +2374,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     files, flawed = render(result)
     for name, text in files.items():
-        (out / name).write_text(text)
+        (out / name).write_text(text, encoding="utf-8", newline="\n")
     print(files["measure.json"], end="")
     if flawed:
         print("unexplained or stale mutant entries; see evidence.json", file=sys.stderr)
