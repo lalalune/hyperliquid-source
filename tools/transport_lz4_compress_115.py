@@ -381,6 +381,11 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC9:
+        # LEAVE (Intel SDM Vol. 2): RSP <- RBP, then pop RBP. It
+        # was not decoded, so the standard frame epilogue was
+        # refused even though push/pop rbp already execute.
+        return finish("leave")
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1087,6 +1092,9 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op == "leave":
+            self.regs[RSP] = self.regs[RBP]
+            self.regs[RBP] = self.pop()
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
