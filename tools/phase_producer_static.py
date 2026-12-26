@@ -956,7 +956,7 @@ def classify_accesses(text, regs):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = int(m.group(1), 16), m.group(2).strip(" \t\r\n")
         if ' ' not in ins:
             continue
         mnem, ops = ins.split(None, 1)
