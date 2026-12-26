@@ -566,6 +566,23 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two == 0x31 and not opsize and not rep and not repne:
+            return finish("rdtsc", w=4)
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] == 0xF9:
+            pos += 1
+            return finish("rdtscp", w=4)
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] == 0xD0:
+            pos += 1
+            return finish("xgetbv", w=4)
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] == 0xCA:
+            pos += 1
+            return finish("clac", w=4)
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] == 0xCB:
+            pos += 1
+            return finish("stac", w=4)
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] == 0xF8:
+            pos += 1
+            return finish("swapgs", w=4)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1463,6 +1480,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("rdtsc", "rdtscp", "xgetbv", "clac", "stac", "swapgs"):
+            # Timer/system forms: RDTSC (0F 31), RDTSCP, XGETBV,
+            # CLAC, STAC, SWAPGS (0F 01 F9/D0/CA/CB/F8). The
+            # timestamp counter is a deterministic per-machine
+            # counter that advances on every read, so ordering
+            # checks behave; RDTSCP reports TSC_AUX 0, XGETBV
+            # reports XCR0 x87|SSE|AVX for ECX 0, and AC/GS-swap
+            # state is tracked on the machine.
+            if op in ("rdtsc", "rdtscp"):
+                self.tsc = getattr(self, "tsc", 0) + 1
+                self.regs[0] = self.tsc & MASK[4]
+                self.regs[2] = (self.tsc >> 32) & MASK[4]
+                if op == "rdtscp":
+                    self.regs[1] = 0
+            elif op == "xgetbv":
+                value = 7 if self.regs[1] & MASK[4] == 0 else 0
+                self.regs[0] = value
+                self.regs[2] = 0
+            elif op in ("clac", "stac"):
+                self.ac = op == "stac"
+            else:  # swapgs
+                self.gs_swapped = not getattr(
+                    self, "gs_swapped", False)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
