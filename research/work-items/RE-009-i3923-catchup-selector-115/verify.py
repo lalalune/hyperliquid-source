@@ -210,7 +210,85 @@ def cleanup(body, fields=None):
     return drops
 
 
-def report(target, functions):
+def replacements(target, body, fields, sites):
+    """Compare producer-relative qwords on normal return and LSDA cleanup."""
+    import importlib.util
+
+    path = HERE.parent / "RE-009-i3923-pair23-B-history-unwind/verify.py"
+    spec = importlib.util.spec_from_file_location("history_unwind", path)
+    u = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(u)
+    native = u.proof(VA, u.decode(VA, target.body(VA, END - VA)), target.frame(VA))
+    ins = u.decode(0, body)
+    calls = {at - 1: name for at, kind, add, name in fields
+             if kind == 4 and add == -4 and at - 1 in ins and ins[at - 1].bytes[0] == 0xe8}
+    producers = [(pc, name) for pc, name in calls.items()
+                 if "9from_iter17h" in name or "9split_off17h" in name]
+    drops = [(pc, name) for pc, name in calls.items()
+             if "10dying_next17h" in name or "drop_in_place$LT$end_root..l1_map..L1Map" in name]
+    require(len(native) == len(producers) == len(drops) == 6, "replacement count")
+    rows = []
+    for rec, (prod, source), (call, dest) in zip(native, producers, drops, strict=True):
+        kind, off = rec["kind"], int(rec["map_offset"], 16)
+        marker = {"collect": "vec..spec_from_iter", "promote": "btree..map..BTreeMap",
+                  "split": "end_root..Split"}[kind]
+        owner = "Raw" if off == 0x400 else "Linked"
+        require(marker in source and prod < call, "replacement producer")
+        if kind == "split":
+            require("drop_in_place" in dest and f"end_root..{owner}$GT$" in dest, "split destructor")
+        else:
+            require("IntoIter" in dest and "10dying_next17h" in dest, "drain iterator")
+        rows.append((off, kind, prod, source, call, dest))
+
+    states = u.trace(0, ins, rows)
+    records = []
+    for rec, (off, kind, prod, _, call, _) in zip(native, rows, strict=True):
+        args, before = states[prod], states[call]
+        require(args["rdi"][0] == "stack" and before["rsp"] == ("stack", 0), "stack origins")
+        state = u.transfer(ins[call], before, {})
+        if kind == "split":
+            require(args["rsi"] == before["rdi"] == ("ctx", off), "whole map drop")
+        else:
+            # An unresolved ET_REL call does not carry the node's dying_next VA.
+            # Kill the output and iterator scratch before following either exit.
+            for reg, width in (("rdi", 48), ("rsi", 72)):
+                space, base = before[reg]
+                require(space == "stack", "drain scratch")
+                for at in range(base, base + width, 8):
+                    state.pop(at, None)
+        pad = u.landing(0, {"sites": sites}, ins[call])
+        require(pad in ins and (ins[pad].mnemonic, ins[pad].op_str) == ("mov", "r12, rax"),
+                "cleanup entry")
+        expected = {off + n * 8: word.replace(rec["producer"], hex(prod)) if isinstance(word, str) else word
+                    for n, word in enumerate(rec["words"])}
+        paths = {}
+        for route, start in (("normal", call + ins[call].size), ("cleanup", pad)):
+            writes, pc, current = {}, start, state
+            paths[route] = []
+            for _ in range(16):
+                i = ins[pc]
+                paths[route].append(pc)
+                if route == "normal" and kind != "split" and len(paths[route]) <= 2:
+                    if pc == start:
+                        require(i.mnemonic == "cmp" and u.pointer(i, i.operands[0], current) == before["rdi"]
+                                and i.operands[1].imm == 0, "drain result")
+                    else:
+                        require(i.mnemonic == "jne" and i.operands[0].imm < call, "drain loop")
+                else:
+                    require(i.mnemonic in ("mov", "movabs", "movups", "movaps"), "install instruction")
+                current = u.transfer(i, current, {}, writes)
+                pc += i.size
+                if len(writes) >= 4:
+                    break
+            require(writes == expected, "replacement words")
+        records.append(dict(kind=kind, map_offset=off, producer=prod, output=args["rdi"][1], old_drop=call,
+                            pad=pad, target_drop=rec["old_drop"], target_pad=rec["pad"],
+                            words=[expected[off + j * 8] for j in range(4)], **paths))
+    require(len({r["pad"] for r in records}) == 6, "distinct cleanup pads")
+    return records
+
+
+def report(target, functions, sites):
     placed, drop = drop_record(functions)
     require(target.fdes[DROP]["end"] == DROP + len(placed) and target.body(DROP, len(placed)) == placed,
             "drop target")
@@ -227,6 +305,7 @@ def report(target, functions):
     native["cleanup"] = cleanup(target.body(VA, END - VA))
     compiled["cleanup"] = cleanup(body, fields)
     require(len(native["cleanup"]) == len(compiled["cleanup"]) == 5, "cleanup count")
+    compiled["replacements"] = replacements(target, body, fields, sites)
     helpers = helper_checks(target, functions, compiled)
     require(len(body) != END - VA, "recheck aligned body")
     return dict(target_sha256=uc.SHA256, start=VA, end=END, caller=CALLER, compiler_symbol=name,
@@ -238,9 +317,9 @@ def encode(doc):
     return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode()
 
 
-def pack(functions):
+def pack(functions, sites):
     name, = [k for k in functions if "8selector17h" in k]
-    return {k: dict(fields=fields, body=body.hex() if k != name else None)
+    return {k: dict(fields=fields, body=body.hex() if k != name else None, **({"sites": sites} if k == name else {}))
             for k, (body, fields) in functions.items()}
 
 
@@ -249,7 +328,7 @@ def load_saved():
     name, = [k for k in doc if "8selector17h" in k]
     require(doc[name]["body"] is None, "selector stored separately")
     doc[name]["body"] = (HERE / "selector.bin").read_bytes().hex()
-    return unpack(doc)
+    return unpack(doc), doc[name]["sites"]
 
 
 def signature(functions):
@@ -293,15 +372,15 @@ def main():
     args = parser.parse_args()
     if args.rebuild:
         import build
-        functions = build.compile_case()
-        require(functions == build.compile_case(), "nondeterministic objects")
+        functions, sites = build.compile_with_sites()
+        require((functions, sites) == build.compile_with_sites(), "nondeterministic objects")
         variants = controls(build)
     else:
-        functions = load_saved()
+        functions, sites = load_saved()
         variants = json.loads((HERE / "controls.json").read_bytes())
     require(not signature(functions)["separate_map_inserts"], "out-of-line map insert")
-    doc, body = report(uc.load_target(), functions)
-    files = {"selector.bin": body, "drop.bin": drop_record(functions)[0], "objects.json": encode(pack(functions)), "records.json": encode(doc),
+    doc, body = report(uc.load_target(), functions, sites)
+    files = {"selector.bin": body, "drop.bin": drop_record(functions)[0], "objects.json": encode(pack(functions, sites)), "records.json": encode(doc),
              "controls.json": encode(variants)}
     if args.stdout:
         require(args.rebuild, "rebuild required")

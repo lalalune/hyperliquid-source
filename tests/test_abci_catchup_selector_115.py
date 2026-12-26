@@ -17,11 +17,11 @@ class CatchupSelector(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.target = v.uc.load_target()
-        cls.functions = v.load_saved()
+        cls.functions, cls.sites = v.load_saved()
         cls.saved = json.loads((PACKET / "records.json").read_bytes())
 
     def test_complete_extents_no_aligned_credit(self):
-        observed, body = v.report(self.target, self.functions)
+        observed, body = v.report(self.target, self.functions, self.sites)
         self.assertEqual(self.saved, observed)
         self.assertEqual(observed["comparison_mode"], "extent-mismatch")
         self.assertIsNone(observed["aligned_bytes"])
@@ -97,6 +97,35 @@ class CatchupSelector(unittest.TestCase):
         self.assertEqual(len(controls["outlined"]["separate_map_inserts"]), 2)
         self.assertEqual(controls["short"]["steps"], [44, 45])
         self.assertEqual(controls["swapped"]["steps"], [46, 45])
+
+    def test_replacement_routes(self):
+        rows = self.saved["compiler"]["replacements"]
+        self.assertEqual([(r["map_offset"], r["kind"]) for r in rows],
+                         [(off, kind) for off in (0x400, 0x3e0) for kind in ("collect", "promote", "split")])
+        body, fields = self.functions[self.saved["compiler_symbol"]]
+        for row, other in zip(rows, rows[3:] + rows[:3], strict=True):
+            bad = copy.deepcopy(self.sites)
+            site, = [s for s in bad if s[0] <= row["old_drop"] + 4 < s[0] + s[1]]
+            self.assertEqual(site[2:], [row["pad"], 0])
+            site[2] = other["pad"]
+            with self.assertRaises(ValueError):
+                v.replacements(self.target, body, fields, bad)
+            site[2:] = [row["pad"], 1]
+            with self.assertRaisesRegex(ValueError, "cleanup pad"):
+                v.replacements(self.target, body, fields, bad)
+
+    def test_replacement_stores(self):
+        body, fields = self.functions[self.saved["compiler_symbol"]]
+        code = {i.address: i for i in v.decode(body, 0)}
+        for row in self.saved["compiler"]["replacements"]:
+            for path in ("normal", "cleanup"):
+                pc = row[path][-1]
+                store = code[pc]
+                self.assertIn("ptr [", store.op_str.split(",")[0])
+                bad = bytearray(body)
+                bad[pc:pc + store.size] = b"\x90" * store.size
+                with self.assertRaisesRegex(ValueError, "install instruction"):
+                    v.replacements(self.target, bytes(bad), fields, self.sites)
 
     def test_registry(self):
         import byte_progress

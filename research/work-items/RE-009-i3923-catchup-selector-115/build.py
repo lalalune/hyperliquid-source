@@ -119,3 +119,23 @@ if __name__ == "__main__":
         print(variant)
         for name, (body, fields) in compile_case(**variant).items():
             print(name, len(body), len(fields), hashlib.sha256(body).hexdigest())
+
+
+def compile_with_sites():
+    import unwind_compare_115 as uc
+
+    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+        paths = objects(Path(tmp))
+        functions = extract(paths)
+        name, = [k for k in functions if "8selector17h" in k]
+        frames = []
+        for path in paths:
+            obj = uc.Object(path.read_bytes())
+            for names, section, offset, size in obj.functions():
+                if name in names:
+                    frame = obj.frame(section, offset)
+                    if frame["range"] != size or obj.body(section, offset, size)[0] != functions[name][0]:
+                        raise ValueError("selector frame")
+                    frames.append(frame["sites"])
+        sites, = frames
+        return functions, sites

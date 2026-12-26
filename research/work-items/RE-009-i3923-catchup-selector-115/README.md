@@ -84,6 +84,40 @@ matches 59/59 bytes, up from 55/59. Its previous registration is
 preserved under prior_candidate. No helper bytes count toward
 the selector.
 
+## Replacement on unwind
+
+A failed drop can leave a new descriptor installed. The [prior history
+analysis](../RE-009-i3923-pair23-B-history-unwind/README.md) established
+the node paths. Here the verifier runs that analysis again and compares
+the Rust selector's own call sites and stores against its result.
+The offsets below are relative to the start of the unlinked selector.
+Each cleanup comes from the action-zero call-site row covering the
+last byte of the old owner's call. The rebuild reads that table from
+the same object section's frame and checks the selector bytes and size.
+
+| History | Operation | Producer | Old owner call | Cleanup | Node cleanup |
+| --- | --- | --- | --- | --- | --- |
+| Raw | Collect | 0x209 | 0x296 | 0x1e74 | 0x2d274d3 |
+| Raw | Promote | 0x366 | 0x4f6 | 0x1dff | 0x2d2745f |
+| Raw | Split | 0xbc4 | 0xbce | 0x1d25 | 0x2d273b2 |
+| Linked | Collect | 0xf3f | 0xfc6 | 0x1e3b | 0x2d2749a |
+| Linked | Promote | 0x1082 | 0x11e6 | 0x1d9a | 0x2d273fa |
+| Linked | Split | 0x1860 | 0x1868 | 0x1cf3 | 0x2d27387 |
+
+Label successive producer outputs A through D. On both normal return
+and cleanup the four words installed at engine +0x400 or +0x3e0 are
+[A, B, 0, C] for collection, [1 << 63, A, B, C] for promotion and
+[A, B, C, D] for splitting. The checker tracks register and fixed stack
+origins through the normal graph, discards drain scratch at the old
+owner call and follows both continuations through the fourth store.
+Controls swap cleanup entries between histories, set nonzero actions
+and remove the final store from each of the twelve paths.
+
+The node's split path drops the inner tree at map +8. The compiler
+calls the whole map destructor at map +0. The descriptor result assumes
+the indicated producers and normal drain-loop exit. It does not prove
+equal destructor behavior, equal reachability or an identical unwind table.
+
 ## Implementation and limits
 
 [build.py](build.py) stages the [compact selector](../RE-009-node115-abci-end-root/probe/end_root.rs),
@@ -100,7 +134,7 @@ fail the expected call-order check.
 
 [selector.bin](selector.bin) is the complete unplaced selector body.
 [objects.json](objects.json) retains its relocation list and the helper
-bodies and fields. Only numeric ThinLTO suffixes on anonymous constants
+bodies, fields and selector call-site table. Only numeric ThinLTO suffixes on anonymous constants
 are removed from labels. No instruction bytes are changed. The
 [comparison](records.json) uses target VAs and compiler section offsets.
 [controls.json](controls.json) records the four alternate builds.
