@@ -108,6 +108,8 @@ def _census(data, secs, fdes, starts, targets, rows_of):
     text = next(s for s in secs if s["name"] == ".text")
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
+    if len(blob) != size:
+        raise ValueError('.text section is truncated')
     raw = {t: [] for t in targets}
     for m in re.finditer(rb"\xe8", blob):
         i = m.start()
@@ -163,6 +165,8 @@ def _store450_census(data, secs, fdes, starts, rows_of):
     text = next(s for s in secs if s["name"] == ".text")
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
+    if len(blob) != size:
+        raise ValueError('.text section is truncated')
     disp = struct.pack("<i", 0x450)
     candidates = set()
     for m in re.finditer(re.escape(disp), blob):
