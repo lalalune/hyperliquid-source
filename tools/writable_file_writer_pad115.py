@@ -1793,6 +1793,35 @@ def case_outcome(case):
         return _binding_outcome(case)
     return run_case(case)
 
+def _zero_census_relocations(body, relocations):
+    """Zero census relocation fields in `body`, refusing any field
+    that is not whole-in-body or overlaps another: slice assignment
+    would otherwise silently extend/wrap the buffer and the source
+    hash would attest bytes that are not the function body."""
+    zeroed = bytearray(body)
+    seen = []
+    for rel in relocations:
+        o, w = rel["offset"], rel["width"]
+        if type(o) is not int or type(w) is not int or o < 0 \
+                or w <= 0 or o + w > len(body):
+            raise ValueError(
+                "truncated census relocation at offset %r width %r"
+                % (o, w))
+        if any(o < end and start < o + w for start, end in seen):
+            raise ValueError(
+                "duplicate/overlapping census relocation at %d" % o)
+        seen.append((o, o + w))
+        zeroed[o:o + w] = b"\x00" * w
+        if rel.get("relaxation") == "gotpcrelx-mov-lea":
+            # GOTPCRELX relaxation: restore the source MOV (0x8B)
+            # over the linker's relaxed LEA (0x8D).
+            if o < 2:
+                raise ValueError(
+                    "truncated census relocation relaxation at %d" % o)
+            assert zeroed[o - 2] == 0x8D
+            zeroed[o - 2] = 0x8B
+    return zeroed
+
 
 def _binding_outcome(case):
     kind = case["kind"]
@@ -1805,17 +1834,15 @@ def _binding_outcome(case):
         start = int(p["start"], 16)
         rec = json.load(open(ROOT / CENSUS_PATH))["records"]
         by_start = {r["start"]: r for r in rec}
+        if len(by_start) != len(rec):
+            raise ValueError("duplicate census record start")
         end = by_start[start]["end"]
+        if type(end) is not int or end <= start:
+            raise ValueError("truncated census body range")
         body = data[_va_to_off(start):_va_to_off(end)]
-        zeroed = bytearray(body)
-        for rel in p["relocations"]:
-            o, w = rel["offset"], rel["width"]
-            zeroed[o:o + w] = b"\x00" * w
-            if rel.get("relaxation") == "gotpcrelx-mov-lea":
-                # GOTPCRELX relaxation: restore the source MOV (0x8B)
-                # over the linker's relaxed LEA (0x8D).
-                assert zeroed[o - 2] == 0x8D
-                zeroed[o - 2] = 0x8B
+        if len(body) != end - start:
+            raise ValueError("truncated census body")
+        zeroed = _zero_census_relocations(body, p["relocations"])
         return {"ok": True,
                 "body_sha256": hashlib.sha256(body).hexdigest(),
                 "source_sha256": hashlib.sha256(bytes(zeroed)).hexdigest(),
