@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+      "comparison_mode": "extent-mismatch",
+      "component": "abci",
+      "end": 47339036,
+      "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/records.json",
+      "id": "node115-i3923-apply-block-catchup-2d23610",
+      "label": "Apply block catchup state layout (0x2d23610)",
+      "source": {
+        "body_sha256": "2416e1c78230c7a1f9b97d9fba8432cd3d38a746d133cfc39bf2d012ff59cc7a",
+        "encoding": "binary",
+        "length": 8551,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3923-apply-block-pair-115/catchup.bin"
+      },
+      "source_kind": "Rust 1.95.0 generic apply_block projection with extern call boundaries",
+      "start": 47330832,
+      "target": "node115",
+      "target_body_sha256": "fe32b7bdcd444d83c31778a02e84a04f2724ad20512c3471fbc2a9dccc831cc5"
+    },
+    {
+      "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+      "comparison_mode": "extent-mismatch",
+      "component": "abci",
+      "end": 94397944,
+      "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/records.json",
+      "id": "node115-i3923-apply-block-compact-5a04e40",
+      "label": "Apply block compact state layout (0x5a04e40)",
+      "source": {
+        "body_sha256": "c7c331ca8b15cad819861bf1c6a4ec96a58211165b75f51c4fa73cc677d48c4b",
+        "encoding": "binary",
+        "length": 6470,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3923-apply-block-pair-115/compact.bin"
+      },
+      "source_kind": "Rust 1.95.0 generic apply_block projection with extern call boundaries",
+      "start": 94391872,
+      "target": "node115",
+      "target_body_sha256": "0b02c1aa991621342fe2b8142673bcc4df5b8f4bc7e692779b2802870b114388"
+    },
+    {
+      "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+      "comparison_mode": "extent-mismatch",
+      "component": "abci",
+      "end": 94404278,
+      "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/records.json",
+      "id": "node115-i3923-apply-block-expanded-5a06600",
+      "label": "Apply block expanded state layout (0x5a06600)",
+      "source": {
+        "body_sha256": "2af5907226fd17760323a223364f3c6f0bea898e5153e8af0adc2493c3097af3",
+        "encoding": "binary",
+        "length": 6653,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3923-apply-block-pair-115/expanded.bin"
+      },
+      "source_kind": "Rust 1.95.0 generic apply_block projection with extern call boundaries",
+      "start": 94397952,
+      "target": "node115",
+      "target_body_sha256": "72ae4b6f83000868dd11ffa25ebb6737f1a8437a3b8b0e3198f923a6616645fc"
+    },
+    {
+      "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+      "comparison_mode": "extent-mismatch",
+      "component": "abci",
+      "dependency": "rust-alloc",
+      "end": 36812518,
+      "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/typed.json",
+      "id": "node115-i3923-join-collector-231b370",
+      "label": "Action join collector catchup (0x231b370)",
+      "source": {
+        "body_sha256": "9c604a3f8f59f12570d7895f4bf9a3e594c5f88b194b7a72562caaafe8142b21",
+        "encoding": "binary",
+        "length": 602,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3923-apply-block-pair-115/catchup_collector.bin"
+      },
+      "source_kind": "Rust 1.95.0 alloc Vec collection from zip_equal",
+      "start": 36811632,
+      "target": "node115",
+      "target_body_sha256": "96734418d8187d4ab1a85bd33b931524d135e80967f5fbc1d6c0ce0269e842cd"
+    },
+    {
+      "boundary_basis": "Complete indexed #115 FDE vs whole unlinked ET_REL Rust STT_FUNC",
+      "comparison_mode": "extent-mismatch",
+      "component": "abci",
+      "dependency": "rust-alloc",
+      "end": 95620899,
+      "evidence": "research/work-items/RE-009-i3923-apply-block-pair-115/typed.json",
+      "id": "node115-i3923-join-collector-5b30c10",
+      "label": "Action join collector live (0x5b30c10)",
+      "source": {
+        "body_sha256": "b16e06925d6cf5b7ac891330ccf94b8148e402c7784014f9808ba8fa2d66200a",
+        "encoding": "binary",
+        "length": 763,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3923-apply-block-pair-115/live_collector.bin"
+      },
+      "source_kind": "Rust 1.95.0 alloc Vec collection from zip_equal",
+      "start": 95620112,
+      "target": "node115",
+      "target_body_sha256": "f1a5e073b1202a6aff4e0e067a251c8c1abb92fe1bf167316a6ff6499e7d6eda"
+    }
+  ]
+}
