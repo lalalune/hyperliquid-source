@@ -126,7 +126,18 @@ def check(c, pool, img):
     print("windows %d bytes %d raw equal %d" % (c["window_count"], c["total_bytes"], c["total_raw_equal_bytes"]))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 -B research/work-items/RE-001-node115-foundation-dupkey-visitors-p02/verify.py --build --write', 'rebuild equals census', '0x2b5c070 880 B raw equal 786 relocation fields 23, 742 single-byte controls rejected', 'windows 1 bytes 880 raw equal 786', 'OK', '', '$ python3 -B research/work-items/RE-001-node115-foundation-dupkey-visitors-p02/verify.py', '0x2b5c070 880 B raw equal 786 relocation fields 23, 742 single-byte controls rejected', 'windows 1 bytes 880 raw equal 786', 'OK', '', '$ scratch listing of equal-length visit_seq bodies in the same build (TMPDIR/hits.py: build(), byte_progress.compare per body)', 'visit_seq bodies 24', "isitor$GT$9visit_seq17h33513adaec7adf90E True 786 1b1fae13af03 ['_RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11R", "isitor$GT$9visit_seq17hf45be13448b2b8cbE True 786 1b1fae13af03 ['_RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11R", '', '$ overlaps.py   (repo root)', '200065 windows 0 overlaps']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--write", action="store_true")
