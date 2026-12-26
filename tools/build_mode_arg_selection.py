@@ -80,6 +80,13 @@ static or its getter occurs in the artifact: the only naming
 evidence is the module path `base/src/build_mode.rs` and the
 assertion's local name `arg`.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import hashlib
 import json
 import struct
@@ -509,7 +516,7 @@ def analyze(data):
 
     pins = {}
     for va, want in BYTE_PINS.items():
-        got = va_bytes(data, secs, va, len(bytes.fromhex(want))).hex()
+        got = va_bytes(data, secs, va, len(strict_fromhex(want))).hex()
         if got != want:
             raise ValueError(
                 f'byte pin drift at {va:#x}: {got} != {want}')
