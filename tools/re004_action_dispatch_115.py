@@ -382,6 +382,56 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0xf2:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("andn", ("r", reg), rm,
+                      8 if vex_w else 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0xf7:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("bextr", ("r", reg), rm,
+                      8 if vex_w else 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0xF3 and (window[pos + 3] >> 3) & 7 == 3:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("blsi", ("r", vex_v), rm,
+                      8 if vex_w else 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0xF3 and (window[pos + 3] >> 3) & 7 == 2:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("blsmsk", ("r", vex_v), rm,
+                      8 if vex_w else 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 2 and not window[pos + 1] & 4 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0xF3 and (window[pos + 3] >> 3) & 7 == 1:
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm()
+        return finish("blsr", ("r", vex_v), rm,
+                      8 if vex_w else 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1495,41 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("andn", "bextr", "blsi", "blsmsk", "blsr"):
+            # BMI1 (VEX.0F38): andn (F2, dest = ~vvvv & src),
+            # bextr (start/length from the vvvv register), and
+            # the blsi/blsmsk/blsr group (dest in vvvv). Flags
+            # follow the SDM: CF/OF cleared for andn and bextr;
+            # blsi CF = src != 0, blsmsk and blsr CF = src == 0.
+            width = row.width
+            source = self.get(row.b, width)
+            if op == "andn":
+                value = ~self.regs[row.cc] & source & MASK[width]
+                self.cf = self.of = False
+            elif op == "bextr":
+                control = self.regs[row.cc]
+                start = control & 0xFF
+                length = (control >> 8) & 0xFF
+                value = ((source >> start)
+                         & ((1 << length) - 1 if length else 0)
+                         & MASK[width]) if start < 8 * width else 0
+                self.cf = self.of = False
+            elif op == "blsi":
+                value = source & -source & MASK[width]
+                self.cf = source != 0
+                self.of = False
+            elif op == "blsmsk":
+                value = source ^ (source - 1) & MASK[width]
+                self.cf = source == 0
+                self.of = False
+            else:  # blsr
+                value = source & (source - 1) & MASK[width]
+                self.cf = source == 0
+                self.of = False
+            self.put(row.a, width, value)
+            self.zf = value == 0
+            self.sf = bool(value & SIGN[width])
+            self.pf = bin(value & 0xFF).count("1") % 2 == 0
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
