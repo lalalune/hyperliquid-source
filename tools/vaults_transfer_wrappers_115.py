@@ -360,6 +360,54 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 0 and window[pos + 1] == 0x50:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("vmovmskps memory operand at %#x" % va)
+        return finish("vmovmskps", ("r", reg), rm, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 0 and window[pos + 2] == 0x50:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("vmovmskps memory operand at %#x" % va)
+        return finish("vmovmskps", ("r", reg), rm, 4)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0x50:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("vmovmskpd memory operand at %#x" % va)
+        return finish("vmovmskpd", ("r", reg), rm, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0x50:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("vmovmskpd memory operand at %#x" % va)
+        return finish("vmovmskpd", ("r", reg), rm, 4)
+    if byte == 0xC5 and not opsize and not rep and not repne and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and window[pos] & 3 == 1 and window[pos + 1] == 0xd7:
+        rex = 4 if not window[pos] & 0x80 else 0
+        pos += 2
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("vpmovmskb memory operand at %#x" % va)
+        return finish("vpmovmskb", ("r", reg), rm, 4)
+    if byte == 0xC4 and not opsize and not rep and not repne and window[pos] & 0x1F == 1 and window[pos + 1] & 0x78 == 0x78 and not window[pos + 1] & 0x04 and window[pos + 1] & 3 == 1 and window[pos + 2] == 0xd7:
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        pos += 3
+        reg, rm = modrm(True)
+        if rm[0] != "x":
+            raise EvidenceError("vpmovmskb memory operand at %#x" % va)
+        return finish("vpmovmskb", ("r", reg), rm, 4)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1417,6 +1465,24 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vmovmskps", "vmovmskpd", "vpmovmskb"):
+            # Sign-mask extract to GPR, 128-bit (VEX.128.0F 50
+            # vmovmskps, VEX.128.66.0F 50 vmovmskpd, D7
+            # vpmovmskb): each result bit is the sign bit of the
+            # matching 32-bit (vmovmskps), 64-bit (vmovmskpd) or
+            # 8-bit (vpmovmskb) lane of the source register; the
+            # 32-bit destination is zero-extended (Intel SDM).
+            src = self.xmm[row.b[1]]
+            if op == "vmovmskps":
+                value = sum(((src >> (32 * i + 31)) & 1) << i
+                            for i in range(4))
+            elif op == "vmovmskpd":
+                value = sum(((src >> (64 * i + 63)) & 1) << i
+                            for i in range(2))
+            else:  # vpmovmskb
+                value = sum(((src >> (8 * i + 7)) & 1) << i
+                            for i in range(16))
+            self.put(row.a, 4, value)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
