@@ -282,7 +282,25 @@ def encoded(value):
     return json.dumps(value, indent=2, sort_keys=True) + '\n'
 
 
+EXPECTED_RELATIONS_JSON_EXACT = {'counterfactuals': [{'mutated': {'budget': 8, 'calls': 2, 'count': 1, 'kind': 'pending', 'register': True}, 'new_byte': 1, 'original': {'budget': 8, 'calls': 2, 'count': 1, 'kind': 'terminal', 'register': True}, 'va': '0x2ced819'}, {'mutated': {'budget': 8, 'calls': 1, 'count': 1, 'kind': 'item', 'register': False}, 'new_byte': 3, 'original': {'budget': 8, 'calls': 1, 'count': 2, 'kind': 'item', 'register': False}, 'va': '0x2ced7eb'}, {'mutated': [0, 0, 0], 'new_byte': 32, 'original': [1, 0, 0], 'va': '0x2ccf3a4'}], 'limits': 'Current-block matched index and valid state/queue memory; payload/registration/scheduler helpers normally return. This is a local return projection, not a concurrency, wakeup-liveness or ownership proof. No target execution/emulation.', 'native_operands': {'closed_value': 1, 'counter_step': 2, 'pending_state': 3, 'queue_ready': 1, 'slot_mask': 31, 'terminal_below': 2, 'terminal_shift': 33}, 'queue_bit_cases': 768, 'receive_cases': 1440}
+
+def relations_json_exact_mismatch(value):
+    return None if value == EXPECTED_RELATIONS_JSON_EXACT else 'relations.json'
+
+EXPECTED_VALIDATION_JSON_EXACT = {'base_commit': '8fd8db680ec4bfef40996e5616bce3d5156d0b86', 'platform': 'macOS arm64; static analysis of Linux x86-64 ELF', 'tools': {'python': ['Python 3.14.7'], 'capstone': ['5.0.7'], 'gnu': ['GNU objdump (GNU Binutils) 2.47.20260726', 'Copyright (C) 2026 Free Software Foundation, Inc.'], 'llvm': ['Homebrew LLVM version 18.1.4', '  Optimized build.']}, 'baseline': {'command': 'make doctor verify test catalogue-check reproduce', 'result': 'PASS', 'test_modules': 76, 'reported_cases': 382, 'skips': 3, 'provenance': 'Reused completed full baseline from the identical unchanged main and same environment, retained in prior #2523. Fresh make doctor verify passed for this batch before edits. No new full baseline run claimed.', 'log': 'baseline.log.gz'}, 'documented_skips': ['Pinned official libcore archive not supplied (HL_RE014_LIBCORE).', 'Nonce-ring test requires explicit Rust compiler and Capstone 5.0.6; host static checker uses Capstone 5.0.7.', 'Native JDK does not have a separate nested JRE.'], 'agent_metadata': {'provider': 'OpenAI', 'model': 'gpt-6-astra', 'client': 'codex-desktop', 'client_version': '26.1027.61615', 'client_version_source': 'CFBundleShortVersionString previously observed in this ongoing desktop session'}, 'contribution_checks': {'command': 'make doctor verify test catalogue-check reproduce', 'result': 'PASS', 'test_modules': 77, 'reported_cases': 386, 'skips': 3, 'log': 'validation.log.gz', 'log_redactions': 'Local home and analysis-venv paths only.'}, 'packet_checks': {'bodies': 2, 'bytes': 1016, 'instructions': 246, 'deep_corruption_rejections': 32}, 'captured_code_executed_or_emulated': False, 'hosted_ci': 'not observed', 'container_validation': 'not performed', 'progress_gates': 'unchanged', 'final_metadata_check': {'command': 'make doctor verify catalogue-check reproduce', 'recording': 'Run again after recording the suite result and audit; output is retained outside the self-hashed packet and reported in the PR.'}}
+
+def validation_json_exact_mismatch(value):
+    return None if value == EXPECTED_VALIDATION_JSON_EXACT else 'validation.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relations_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'relations.json'))):
+        raise AssertionError('relations.json exact mismatch')
+    if validation_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'validation.json'))):
+        raise AssertionError('validation.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--controls', action='store_true')
