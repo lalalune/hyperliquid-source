@@ -50,6 +50,30 @@ def parse_node(root: Path):
     return raw, secs, rela_dyn
 
 
+def check_record_layout(recs: list, total_bytes: int) -> None:
+    """Pin data.bin layout: contiguous offsets, distinct ids/addresses, and
+    distinct relocation slots per record.
+
+    verify_all() otherwise trusts each record's data_offset and folds
+    relocation offsets into a set, so a duplicated relocation entry inflates
+    the audited-slot count and shifted/overlapping data_offset slices are
+    only caught indirectly by hash luck.
+    """
+    offset = 0
+    for rec in recs:
+        check(rec["data_offset"] == offset,
+              f"data_offset {rec['data_offset']} != contiguous offset {offset} for {rec['id']}")
+        offset += int(rec["size"])
+        relocs = list(rec["relocations"] or [])
+        if rec["section"] != ".data.rel.ro":
+            check(not relocs, f"non-.data.rel.ro record {rec['id']} carries relocations")
+        offsets = [r["offset"] for r in relocs]
+        check(len(set(offsets)) == len(offsets), f"duplicate relocation offset in {rec['id']}")
+    check(offset == total_bytes, f"record sizes sum to {offset}, not total_bytes {total_bytes}")
+    check(len({r["id"] for r in recs}) == len(recs), "record ids are not distinct")
+    check(len({int(r["address"]) for r in recs}) == len(recs), "record addresses are not distinct")
+
+
 def verify_all(root: Path = ROOT, *, flip_idx=None, bad_addend_idx=None, drop_reloc_idx=None, bad_jt_idx=None):
     raw, secs, rela_dyn = parse_node(root)
     doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
@@ -60,6 +84,7 @@ def verify_all(root: Path = ROOT, *, flip_idx=None, bad_addend_idx=None, drop_re
     check(doc["target_sha256"] == TARGET_SHA256, "records target_sha256 mismatch")
     check(len(recs) == 26 and len(wins) == 26, f"expected 26 records/windows, got {len(recs)}/{len(wins)}")
     check(len(data_bin) == doc["total_bytes"], "data.bin length mismatch")
+    check_record_layout(recs, doc["total_bytes"])
 
     new_spans = []
     reloc_slots = 0
