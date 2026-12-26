@@ -1071,10 +1071,13 @@ def slot_reads_for(texts, base):
     result = {}
     for slot in (base, base + 8, base + 0x10, base + 0x18):
         needle = f'{slot:#x}(%rsp)'
+        # Boundary match: -0x30(%rsp) contains 0x30(%rsp) as a
+        # substring but names a different slot below rsp.
+        pattern = re.compile(r'(?<![-\w])' + re.escape(needle))
         reads = []
         for addr in sorted(texts):
             text = texts[addr]
-            if needle not in text:
+            if not pattern.search(text):
                 continue
             if text.startswith('lea'):
                 continue
@@ -1200,7 +1203,7 @@ def analyze(data, binary):
         text = texts.get(test, '')
         base = RECORD_BASES[name]
         require(text.startswith('cmp')
-                and f'{base:#x}(%rsp)' in text,
+                and re.search(r'(?<![-\w])' + re.escape(f'{base:#x}(%rsp)'), text),
                 f'flag test changed at {test:#x}')
         flag_tests[hx(site)] = hx(test)
     require({int(s, 16) for s in flag_tests} == set(FLAG_TESTS),
