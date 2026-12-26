@@ -1,0 +1,210 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 87911216,
+   "end": 87911500,
+   "role": "clear a passed vote round without thresholds",
+   "symbol": "_ZN4vote11clear_round17h3afaee494b6970d2E",
+   "source_offset": 0,
+   "source_body_sha256": "db216afcd25b54a9dae5a0520b6dc456149e61997151bd5613c9fff57999c0dd",
+   "target_body_sha256": "5900bc8ed71a9ce9ac5601fda6614d25a41d5d4010ab9dcc3598d4363af1ad14",
+   "relocations": [
+    {
+     "offset": 16,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 25,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 71,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 102,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 109,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 204,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 222,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 232,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 247,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 253,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 266,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 274,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 280,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x10",
+     "node": "0x64efc80",
+     "build": "_ZN7support11CHAIN_THREE17h97039a56319b0de6E",
+     "slot": "0x64dfff8",
+     "check": "data equal outside its pointers (48 bytes)",
+     "note": "panel of chain 3, lazily initialized"
+    },
+    {
+     "offset": "0x19",
+     "node": "0x64efcb0",
+     "build": "_ZN7support12OTHER_CHAINS17hbf0bac2c464cdaa3E",
+     "slot": "0x64e0000",
+     "check": "data equal outside its pointers (48 bytes)",
+     "note": "panel of all other chains, lazily initialized"
+    },
+    {
+     "offset": "0x47",
+     "node": "0x522d980",
+     "build": ".text._ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h8e2b0d2cb600c164E",
+     "check": "other body: node 968 bytes, build 981",
+     "note": "the clone of a B-tree set of 20-byte keys, registered as clone_subtree; same function, this build allocates registers differently"
+    },
+    {
+     "offset": "0x66",
+     "node": "0x64a7f68",
+     "build": ".data.rel.ro..Lanon.75619fde43643629498e2e2512a0e7cd.1",
+     "check": "data equal outside its pointers (40 bytes)",
+     "note": "vtable of the initialization closure"
+    },
+    {
+     "offset": "0x6d",
+     "node": "0x64a7f90",
+     "build": ".data.rel.ro..Lanon.75619fde43643629498e2e2512a0e7cd.3",
+     "location": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20",
+     "check": "same location"
+    },
+    {
+     "offset": "0x80",
+     "node": "0x5c87d50",
+     "build": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "slot": "0x64df9f0",
+     "check": "body equal outside its fields (540 bytes)"
+    },
+    {
+     "offset": "0xcc",
+     "node": "0x5375fa0",
+     "build": ".text._ZN4vote5Votes6finish17h86d75e64aeae0965E",
+     "check": "other body: node 1433 bytes, build 18",
+     "note": "stand-in for the removal; the body itself is matched in RE-001-i3914-single-event-vote-finish"
+    },
+    {
+     "offset": "0xde",
+     "node": "0x5247710",
+     "build": ".text._ZN4core3ptr141drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$20$u5d$$C$alloc..collections..btree..set_val..SetValZST$GT$$GT$17h2415a6f78f431590E",
+     "check": "other body: node 845 bytes, build 845",
+     "note": "the drop of a B-tree set of 20-byte keys, registered as drop_in_place; same length, 3 moves scheduled differently in this build"
+    },
+    {
+     "offset": "0xe8",
+     "node": "0x5247710",
+     "build": ".text._ZN4core3ptr141drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$20$u5d$$C$alloc..collections..btree..set_val..SetValZST$GT$$GT$17h2415a6f78f431590E",
+     "check": "other body: node 845 bytes, build 845",
+     "note": "the drop of a B-tree set of 20-byte keys, registered as drop_in_place; same length, 3 moves scheduled differently in this build"
+    },
+    {
+     "offset": "0xf7",
+     "node": "0x64a3eb8",
+     "build": ".data.rel.ro..Lanon.75619fde43643629498e2e2512a0e7cd.16",
+     "location": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46",
+     "check": "same location"
+    },
+    {
+     "offset": "0xfd",
+     "node": "0x1680c10",
+     "build": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "slot": "0x64df830",
+     "check": "body equal outside its fields (25 bytes)"
+    },
+    {
+     "offset": "0x10a",
+     "node": "0x5247710",
+     "build": ".text._ZN4core3ptr141drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$20$u5d$$C$alloc..collections..btree..set_val..SetValZST$GT$$GT$17h2415a6f78f431590E",
+     "check": "other body: node 845 bytes, build 845",
+     "note": "the drop of a B-tree set of 20-byte keys, registered as drop_in_place; same length, 3 moves scheduled differently in this build"
+    },
+    {
+     "offset": "0x112",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x118",
+     "node": "0x1680cab",
+     "build": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "check": "body equal outside its fields (20 bytes)"
+    }
+   ],
+   "comparison": {
+    "bytes": 284,
+    "raw_equal_bytes": 228,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 228,
+    "equal_non_relocation_bytes": 228,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

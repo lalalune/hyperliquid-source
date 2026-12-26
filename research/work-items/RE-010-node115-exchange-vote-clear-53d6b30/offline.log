@@ -1,0 +1,18 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x53d6b30 clear a passed vote round without thresholds: 284 bytes, raw equal 228, outside fields 228/228, 228 byte changes rejected
+  +0x010 0x64efc80 data equal outside its pointers (48 bytes) (panel of chain 3, lazily initialized)
+  +0x019 0x64efcb0 data equal outside its pointers (48 bytes) (panel of all other chains, lazily initialized)
+  +0x047 0x522d980 other body: node 968 bytes, build 981 (the clone of a B-tree set of 20-byte keys, registered as clone_subtree; same function, this build allocates registers differently)
+  +0x066 0x64a7f68 data equal outside its pointers (40 bytes) (vtable of the initialization closure)
+  +0x06d 0x64a7f90 same location [/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20]
+  +0x080 0x5c87d50 body equal outside its fields (540 bytes)
+  +0x0cc 0x5375fa0 other body: node 1433 bytes, build 18 (stand-in for the removal; the body itself is matched in RE-001-i3914-single-event-vote-finish)
+  +0x0de 0x5247710 other body: node 845 bytes, build 845 (the drop of a B-tree set of 20-byte keys, registered as drop_in_place; same length, 3 moves scheduled differently in this build)
+  +0x0e8 0x5247710 other body: node 845 bytes, build 845 (the drop of a B-tree set of 20-byte keys, registered as drop_in_place; same length, 3 moves scheduled differently in this build)
+  +0x0f7 0x64a3eb8 same location [/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46]
+  +0x0fd 0x1680c10 body equal outside its fields (25 bytes)
+  +0x10a 0x5247710 other body: node 845 bytes, build 845 (the drop of a B-tree set of 20-byte keys, registered as drop_in_place; same length, 3 moves scheduled differently in this build)
+  +0x112 0x63f0a50 defined outside the build
+  +0x118 0x1680cab body equal outside its fields (20 bytes)
