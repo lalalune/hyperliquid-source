@@ -308,7 +308,9 @@ def _exact_section_rows(rows):
 
 def _exact_tsv(headers, rows):
     if type(headers) not in (list, tuple) or not headers \
-            or any(type(h) is not str for h in headers):
+            or any(type(h) is not str or any(c in h for c in '\t\r\n"')
+                   or any(0xd800 <= ord(c) <= 0xdfff for c in h)
+                   for h in headers):
         raise ValueError('invalid TSV header')
     if type(rows) not in (list, tuple):
         raise ValueError('invalid TSV rows')
@@ -316,6 +318,14 @@ def _exact_tsv(headers, rows):
         if type(row) not in (list, tuple) or len(row) != len(headers):
             raise ValueError('invalid TSV rows')
         if any(type(cell) not in (str, int) for cell in row):
+            raise ValueError('invalid TSV rows')
+        # csv.writer would quote a cell/header containing a tab,
+        # newline or quote, so a TSV reader splitting on tabs
+        # would read back a different (quoted) value; a lone
+        # surrogate is not UTF-8 text at all. Refuse both.
+        if any(type(cell) is str and (any(c in cell for c in '\t\r\n"')
+                or any(0xd800 <= ord(c) <= 0xdfff for c in cell))
+               for cell in row):
             raise ValueError('invalid TSV rows')
     return rows
 
@@ -387,8 +397,8 @@ def unique_section(sec_rows, name, expected_type=None):
     if type(name) is not str or (expected_type is not None
                                   and (type(expected_type) is not int or expected_type < 0)):
         raise ValueError('section name and expected type must be exact')
-    matches = [s for s in sec_rows if s['name'] == name]
-    if len(matches) != 1 or matches[0]['type'] == 8:
+    matches = [s for s in sec_rows if s['name'] == name and s['type'] not in (0, 8)]
+    if len(matches) != 1:
         raise ValueError('missing, duplicate, or fileless section')
     if expected_type is not None and matches[0]['type'] != expected_type:
         raise ValueError('unexpected section type')
@@ -400,7 +410,7 @@ def file_mapping(sec_rows, address, size, executable=False):
     if type(address) is not int or type(size) is not int or type(executable) is not bool \
             or address < 0 or size <= 0:
         raise ValueError('invalid address or size')
-    matches = [s for s in sec_rows if s['type'] != 8 and s.get('flags', 2) & 2
+    matches = [s for s in sec_rows if s['type'] not in (0, 8) and s.get('flags', 2) & 2
                and (not executable or s['flags'] & 4)
                and s['address'] <= address and address + size <= s['address'] + s['size']]
     if len(matches) != 1:
