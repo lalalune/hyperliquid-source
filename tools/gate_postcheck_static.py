@@ -33,6 +33,52 @@ the 1,820 B builder and the 1,136 B phase callee) are
 exported in full.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import re
@@ -429,7 +475,7 @@ def owners(data):
     extents = {(f['start'], f['end']): f for f in fdes}
     records = {}
     for role, (start, end, digest) in OWNERS.items():
-        start, end = int(start, 16), int(end, 16)
+        start, end = strict_int(start, 16), strict_int(end, 16)
         check((start, end) in extents, f'missing FDE {role}')
         offset, body = read(start, data, end - start)
         check(sha(body) == digest, f'body hash mismatch {role}')
@@ -437,7 +483,7 @@ def owners(data):
             fva = extents[(start, end)][kind]
             size = struct.unpack('<I', read(fva, data, 4)[1])[0] + 4
             want = FRAMES[role][kind]
-            check(int(want['va'], 16) == fva and
+            check(strict_int(want['va'], 16) == fva and
                   read(fva, data, size)[1].hex() == want['bytes_hex'],
                   f'frame mismatch {role} {kind}')
         records[role] = {
@@ -461,14 +507,14 @@ def frame_lines(data):
         Path(name).unlink()
     wanted = []
     for start, end, _ in OWNERS.values():
-        needle = (f'pc={int(start, 16):016x}..{int(end, 16):016x}')
+        needle = (f'pc={strict_int(start, 16):016x}..{strict_int(end, 16):016x}')
         wanted += [ln for ln in text.splitlines() if needle in ln]
     check(len(wanted) == len(OWNERS), 'owner frame lines missing')
     return [line + '\n' for line in wanted]
 
 
 def objdump_text(data, role):
-    start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
+    start, end = strict_int(OWNERS[role][0], 16), strict_int(OWNERS[role][1], 16)
     offset, body = read(start, data, end - start)
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin', delete=False) as tmp:
@@ -519,7 +565,7 @@ def classify_accesses(text, regs):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = strict_int(m.group(1), 16), m.group(2).strip()
         if ' ' not in ins:
             continue
         mnem, ops = ins.split(None, 1)
@@ -581,7 +627,7 @@ def rip_map(data, role):
         m = _ALIGNED.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = strict_int(m.group(1), 16), m.group(2).strip()
         rm = _RIP.search(ins)
         if rm:
             if ins.startswith('call'):
@@ -590,11 +636,11 @@ def rip_map(data, role):
                 kind = 'lea'
             else:
                 kind = 'use'
-            rip[hex(va)] = (kind, hex(int(rm.group(1), 16)))
+            rip[hex(va)] = (kind, hex(strict_int(rm.group(1), 16)))
             continue
         dm = _DIRECT.match(ins)
         if dm:
-            direct[hex(va)] = hex(int(dm.group(1), 16))
+            direct[hex(va)] = hex(strict_int(dm.group(1), 16))
     return rip, direct
 
 
@@ -2231,8 +2277,8 @@ def slot_census(data):
 def tables_census(data):
     records = {}
     for role, spec in TABLES_SPEC.items():
-        lo = int(OWNERS[role][0], 16)
-        hi = int(OWNERS[role][1], 16)
+        lo = strict_int(OWNERS[role][0], 16)
+        hi = strict_int(OWNERS[role][1], 16)
         per = {}
         for name, ts in spec.items():
             raw = read(ts['base'], data, ts['count'] * 4)[1]
@@ -2259,13 +2305,13 @@ def funnel_census(data, role):
         m = _LINE.match(ln)
         if not m:
             continue
-        va, ins = int(m.group(1), 16), m.group(2).strip()
+        va, ins = strict_int(m.group(1), 16), m.group(2).strip()
         if ins == 'ret':
             rets.append(va)
             continue
         jm = _JUMP.match(ins)
         if jm:
-            target = int(jm.group(2), 16)
+            target = strict_int(jm.group(2), 16)
             if lo_e <= target <= ret:
                 jumps.append({'site': hex(va),
                               'target': hex(target),
@@ -2279,9 +2325,9 @@ def funnel_census(data, role):
             m = _LINE.match(ln)
             if not m:
                 continue
-            va, ins = int(m.group(1), 16), m.group(2).strip()
+            va, ins = strict_int(m.group(1), 16), m.group(2).strip()
             jm = _JUMP.match(ins)
-            if jm and int(jm.group(2), 16) == tail:
+            if jm and strict_int(jm.group(2), 16) == tail:
                 extra.append({'site': hex(va),
                               'target': hex(tail),
                               'kind': jm.group(1)})
