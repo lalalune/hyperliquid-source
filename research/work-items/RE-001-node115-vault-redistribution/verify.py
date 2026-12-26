@@ -19,6 +19,27 @@ ROOT = HERE.parents[2]
 PIN = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
+
+EXPECTED_RECORDS = {'issue': 3925, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows': [('0x44aee1e', '0x44aee51', ['0x44ae810', '0x44af2e1'], '60ee424b3e4f2985f559ee1cda2958464e5a53b698fbc5fb1d6ba9c19841ac61', 11), ('0x44ad9e0', '0x44ae31f', ['0x44ad9e0', '0x44ae31f'], '9f0a86b1faa630a216dd9eb8e301bf2799c88ae7d62e7a501de44a51f9da38ab', 543), ('0x3bcc440', '0x3bcc5a2', ['0x3bcc440', '0x3bcc5a2'], '20aba388c9fce007bb04a2d83983211e12bc0b4b2e84a5c46329ede188a933a7', 85), ('0x3dda220', '0x3dda5ae', ['0x3dda220', '0x3dda5ae'], 'b2f9f8c57e80bf5520b6bf46e798d317b922f76bc1f4e96ac0f8319d59924e35', 210), ('0x3cd3dd0', '0x3cd421f', ['0x3cd3dd0', '0x3cd421f'], 'dcbbdb75578d4d721d85c0ca440cf18f2a4f1f5262e481d9b5371ac884ee5226', 252), ('0x3f170d0', '0x3f171d0', ['0x3f170d0', '0x3f171d0'], 'f36be03e02d733e95992d31240a4a5cfff9a9a3bcbb9af2b3f258c3301134e29', 71), ('0x3cd3550', '0x3cd39af', ['0x3cd3550', '0x3cd39af'], '4b9fca81b56fd8834c8f91f21c2cf7696fc6536cb541387f029ec63dac49e9a1', 253), ('0x3f19c20', '0x3f19d48', ['0x3f19c20', '0x3f19d48'], 'afa291537e65f8ba5db14b7451d31e5925fb8cdbaf65f5e11ae48c1a46ec7173', 77)], 'facts_sha256': '9ea7ee30d38abf711d327aa4cbe472451404d9f5bdc3ce8b598c0dd9a5816306', 'facts': 183, 'controls_sha256': '09244b741e843a9844518d4121309caa54eeec47a44bbf28cfcc86d76067a4d2', 'controls': 28, 'method_sha256': '3bf8d4ab2e41bdae46c6a4adeddfeaa39076e77e91e70ec54d0d7c6b57256a7f', 'limitations_sha256': '78a8206616dedf3f29072b43363ac8a89372930fa149c311c119a8b52d832b96'}
+
+
+def _records_sha(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def records_summary(packet):
+    return {"issue": packet.get("issue"), "target_sha256": packet.get("target_sha256"),
+            "windows": [(w.get("start"), w.get("end"), w.get("fde"), w.get("sha256"), len(w.get("rows") or []))
+                        for w in packet.get("windows") or []],
+            "facts_sha256": _records_sha(packet.get("facts")), "facts": len(packet.get("facts") or []),
+            "controls_sha256": _records_sha(packet.get("controls")), "controls": len(packet.get("controls") or []),
+            "method_sha256": _records_sha(packet.get("method")),
+            "limitations_sha256": _records_sha(packet.get("limitations"))}
+
+
+def records_mismatch(summary):
+    return None if summary == EXPECTED_RECORDS else 'records.json'
+
 def require(condition, label):
     if not condition:
         raise ValueError(label)
@@ -89,6 +110,7 @@ def main():
     packet = json.loads((HERE / "records.json").read_text())
     data = args.target.read_bytes()
     require(hashlib.sha256(data).hexdigest() == PIN == packet["target_sha256"], "target SHA-256")
+    require(records_mismatch(records_summary(packet)) is None, "records.json mismatch")
     require(capstone.__version__ == "5.0.7", "use recorded Capstone 5.0.7")
     helper_path = ROOT / "research/work-items/RE-001-node115-registry-row-labels/verify.py"
     spec = importlib.util.spec_from_file_location("node115_elf_support", helper_path)
