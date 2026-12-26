@@ -733,14 +733,25 @@ class Machine:
         self.cf = self.zf = self.sf = self.of = self.pf = None
         self.i_ret(())
 
+    def stub_arg(self, idx, mask=MASK):
+        # The stubs read argument registers directly, bypassing rd(); an
+        # argument no instruction wrote still holds the reset value 0, so
+        # without this check an unset count/destination is silently
+        # guessed as 0 instead of refused like every other unset read.
+        if self.known[idx] & mask != mask:
+            raise Unmodelled(f'read of unset {REG64[idx]} at {self.pc:#x}')
+        return self.regs[idx] & mask
+
     def memset(self):
-        dst, val, n = self.regs[RDI], self.regs[RSI] & 0xff, self.regs[RDX]
+        dst = self.stub_arg(RDI)
+        val = self.stub_arg(RSI, 0xff)
+        n = self.stub_arg(RDX)
         for i in range(n):
             self.store(dst + i, 1, val)
         self.after_stub(dst)
 
     def memcpy(self):
-        dst, src, n = self.regs[RDI], self.regs[RSI], self.regs[RDX]
+        dst, src, n = self.stub_arg(RDI), self.stub_arg(RSI), self.stub_arg(RDX)
         for i in range(n):
             self.store(dst + i, 1, self.load(src + i, 1))
         self.after_stub(dst)
