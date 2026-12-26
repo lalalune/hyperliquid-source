@@ -37,6 +37,52 @@ re-derives it from the binary (verified rip-relative references to
 the slot, grouped by FDE body) and fails if the derived set differs
 from the pinned set in any start, end, or body hash.
 """
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import bisect
 import hashlib
@@ -207,7 +253,7 @@ def disp_candidates(data, sec, target):
     disp = np.where(disp >= 0x80000000, disp - 0x100000000, disp)
     dvals = disp + (base_va + np.arange(n, dtype=np.int64)) + 4
     cand = np.nonzero((dvals >= target - 8) & (dvals <= target))[0]
-    return [(off + int(j), base_va + int(j), int(target - dvals[j]))
+    return [(off + strict_int(j), base_va + strict_int(j), strict_int(target - dvals[j]))
             for j in cand]
 
 
@@ -271,8 +317,8 @@ def rel32_sites(data, exec_secs, targets, md):
             rel = np.where(rel >= 0x80000000, rel - 0x100000000, rel)
             tgt = sec['address'] + pos + 5 + rel
             for j in np.nonzero(np.isin(tgt, sorted(targets)))[0]:
-                candidates.append((int(sec['address'] + pos[j]), op,
-                                   int(tgt[j])))
+                candidates.append((strict_int(sec['address'] + pos[j]), op,
+                                   strict_int(tgt[j])))
     segs = load_segments(data)
     verified = []
     for site, op, tgt in candidates:
@@ -719,8 +765,8 @@ def analyze(data):
 def frames_lines(data, records):
     secs = sections(data)
     _, fdes = eh_frame_records(data, secs)
-    wanted = {int(c['body']['start'], 16) for c in records['callers']}
-    wanted |= {int(c['body']['start'], 16)
+    wanted = {strict_int(c['body']['start'], 16) for c in records['callers']}
+    wanted |= {strict_int(c['body']['start'], 16)
                for c in records['consumers']}
     frame_sec = next(s for s in secs if s['name'] == '.eh_frame')
     lines = []
