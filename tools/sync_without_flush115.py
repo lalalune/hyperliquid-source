@@ -333,6 +333,33 @@ class StackCheckFailed(Exception):
         self.effects = effects.copy()
 
 
+def _fde_range(line):
+    """(start, end) for a whole readelf FDE row, else None.
+
+    Reading the pc= range out of a line without validating the rest
+    of the row also accepts garbage/CIE/non-FDE lines carrying pc=
+    text and rows whose offset/length/id/cie fields are garbage, so
+    a malformed frame line could enter the extent table or be
+    retained as native frame evidence.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return None
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return None
+    if not parts[5].startswith("pc="):
+        return None
+    bounds = parts[5][3:].split("..")
+    if len(bounds) != 2:
+        return None
+    hexdigits = "0123456789abcdef"
+    fields = parts[:3] + [parts[4][4:]] + bounds
+    if not all(field and all(c in hexdigits for c in field)
+               for field in fields):
+        return None
+    return int(bounds[0], 16), int(bounds[1], 16)
+
+
 def _ok_status():
     return {"code": 0, "subcode": 0, "sev": 0, "retryable": False,
             "data_loss": False, "scope": 0, "state": None}
@@ -887,9 +914,9 @@ def live_check():
         ["readelf", "--debug-dump=frames-interp", str(BIN)]).decode()
     fdes = {}
     for line in out2.splitlines():
-        mm = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
-        if mm:
-            fdes[int(mm.group(1), 16)] = int(mm.group(2), 16)
+        rng = _fde_range(line)
+        if rng is not None:
+            fdes[rng[0]] = rng[1]
     import bisect
     starts = sorted(fdes)
 
