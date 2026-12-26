@@ -147,6 +147,30 @@ def collect_claimed(root):
     return claimed
 
 
+def e8_e9_census(text, base_va):
+    """E8/E9 census of dispatcher/sweep sites over .text bytes.
+
+    A 5-byte rel32 transfer starting at len(text) - 5 ends exactly at
+    the end of .text and is in range, so the last start scanned is
+    len(text) - 5 (range stop len(text) - 4); range(len(text) - 5)
+    stopped one start earlier and could miss a call/jump in the
+    final five bytes, reporting a false empty census.
+    """
+    e8_disp, e9_disp, e8_sweep, e9_sweep = set(), set(), set(), set()
+    for i in range(len(text) - 4):
+        op = text[i]
+        if op not in (0xE8, 0xE9):
+            continue
+        rel = struct.unpack("<i", text[i + 1: i + 5])[0]
+        tgt = base_va + i + 5 + rel
+        site = base_va + i
+        if tgt == DISP_START:
+            (e8_disp if op == 0xE8 else e9_disp).add(site)
+        elif tgt == 0x63A5BF0:
+            (e8_sweep if op == 0xE8 else e9_sweep).add(site)
+    return e8_disp, e9_disp, e8_sweep, e9_sweep
+
+
 def main():
     data = read_binary()
     check("binary size", len(data) == EXPECT_SIZE, str(len(data)))
@@ -182,18 +206,7 @@ def main():
     # Censuses: E8/E9 scans + rela addend scans.
     base_va, base_off = 0x1419300, 0x1418300
     text = data[base_off: base_off + 0x4FD7700]
-    e8_disp, e9_disp, e8_sweep, e9_sweep = set(), set(), set(), set()
-    for i in range(len(text) - 5):
-        op = text[i]
-        if op not in (0xE8, 0xE9):
-            continue
-        rel = struct.unpack("<i", text[i + 1: i + 5])[0]
-        tgt = base_va + i + 5 + rel
-        site = base_va + i
-        if tgt == DISP_START:
-            (e8_disp if op == 0xE8 else e9_disp).add(site)
-        elif tgt == 0x63A5BF0:
-            (e8_sweep if op == 0xE8 else e9_sweep).add(site)
+    e8_disp, e9_disp, e8_sweep, e9_sweep = e8_e9_census(text, base_va)
     check("dispatcher E8 census", e8_disp == EXPECT_E8,
           "%d sites" % len(e8_disp))
     check("dispatcher E9 census", len(e9_disp) == 0)
