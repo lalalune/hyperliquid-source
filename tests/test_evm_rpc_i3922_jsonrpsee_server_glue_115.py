@@ -15,7 +15,7 @@ DEPENDENCY_STARTS = {0x2D0E8B0, 0x2D0E980, 0x2D0EA50, 0x2D0F2E0, 0x2D0F5A0}
 class TestJsonrpseeServerGlue115(unittest.TestCase):
     def test_manifest(self):
         rows = [line.split(None, 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
-        self.assertGreaterEqual(len(rows), 10)
+        self.assertEqual({name for _, name in rows}, {'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/filler.rs', 'harness/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'README.md', 'records.json', 'targets.json', 'verify.py'})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
