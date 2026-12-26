@@ -2,7 +2,8 @@
 """MOVNTPS/MOVNTPD (0F 2B / 66 0F 2B) in node #115 evaluators.
 
 Intel SDM: MOVNTPS/MOVNTPD store the source xmm register to m128 using a
-non-temporal hint; the destination must be memory (mod=11 is #UD). Both
+non-temporal hint; the destination must be memory (mod=11 is #UD) and
+16-byte aligned (unaligned is #GP). Both
 tools decoded the sibling MOVAPS store (0F 29) but refused 0f 2b 00 and
 66 0f 2b 00 as undecodable. The F2/F3 forms stay refused.
 """
@@ -67,6 +68,15 @@ class Movnt(unittest.TestCase):
             self.assertEqual(mach.memory.read(mod.HEAP_BASE, 16), VAL)
             mach, row, _ = run(mod, "0f2900", xmm={0: VAL})
             self.assertEqual(mach.memory.read(mod.HEAP_BASE, 16), VAL)
+
+    def test_unaligned_destination_refused(self):
+        for mod in TOOLS:
+            for code in ("0f2b00", "660f2b00"):
+                mach = mod.Machine(FakeImage(bytes.fromhex(code) + b"\x90" * 16))
+                mach.xmm[0] = VAL
+                mach.regs[0] = mod.HEAP_BASE + 8
+                with self.assertRaises(mod.Halt):
+                    mach.step(mod.decode(mach.read_code, 0x1000))
 
     def test_register_operand_and_prefixes_refused(self):
         for mod in TOOLS:

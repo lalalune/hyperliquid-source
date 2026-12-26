@@ -1151,8 +1151,12 @@ class Machine:
                 raise Halt("unmodelled vector move")
         elif op in ("movntps", "movntpd"):
             # Non-temporal store: the cache bypass has no interpreter
-            # state, so this is the same 16-byte store as movaps/movapd.
-            self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
+            # state, so this is the same 16-byte store as movaps/movapd,
+            # including the #GP on a destination not 16-byte aligned.
+            address = self.address(row.a)
+            if address % 16:
+                raise Halt("movntps/movntpd unaligned destination %#x" % address)
+            self.memory.write(address, 16, self.xmm[row.b[1]])
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "cbw":
