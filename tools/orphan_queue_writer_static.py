@@ -37,6 +37,52 @@ Location count, byte pin or initial value fails
 verification rather than silently rewriting the packet.
 """
 
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
+
 import hashlib
 import json
 import re
@@ -209,8 +255,8 @@ def fde_table():
     for line in text.splitlines():
         m = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
         if m:
-            table.append((int(m.group(1), 16),
-                          int(m.group(2), 16)))
+            table.append((strict_int(m.group(1), 16),
+                          strict_int(m.group(2), 16)))
     table.sort()
     return table
 
@@ -267,15 +313,15 @@ def rip_scan(data, secs, table):
         vals = ends + disp
         for name, tgt in final_targets.items():
             for idx in np.nonzero(vals == tgt)[0]:
-                record(name, start + int(idx), 0)
+                record(name, start + strict_int(idx), 0)
         for name in trail_targets:
             tgt = GLOBALS[name]
             for k in range(1, 9):
                 for idx in np.nonzero(vals == tgt - k)[0]:
-                    record(name + '_trail', start + int(idx),
+                    record(name + '_trail', start + strict_int(idx),
                            k)
     for sites in out.values():
-        sites.sort(key=lambda s: (int(s['disp_end'], 16),
+        sites.sort(key=lambda s: (strict_int(s['disp_end'], 16),
                                   s['k']))
     return out
 
@@ -300,7 +346,7 @@ def rel32_census(data, secs, table, targets):
                     'kind': 'call' if op == 0xe8 else 'jmp',
                     'in_body': hex(fde[0]) if fde else None})
     for sites in out.values():
-        sites.sort(key=lambda s: int(s['site'], 16))
+        sites.sort(key=lambda s: strict_int(s['site'], 16))
     return out
 
 
@@ -313,7 +359,7 @@ def rela_map():
                      r'\s+([0-9a-f]+)(?:\s+(.*))?$', line)
         if not m:
             continue
-        off = int(m.group(1), 16)
+        off = strict_int(m.group(1), 16)
         if off in SLOTS.values():
             out[hex(off)] = {'type': m.group(3),
                              'addend_or_sym': m.group(5) or ''}
