@@ -188,7 +188,25 @@ def check_tests():
     print("ok: model tests")
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['FDE records for the pipeline/trim windows (from .eh_frame, CIE at the', '.eh_frame start, file offset 0xca6ed8, augmentation "zR"; FDE', 'initial_location uses pcrel sdata4, range uses sdata4):', '', 'trim 0x5f6bc20..0x5f6bc61 (65 bytes):  FDE file offset 0x1004d28, total 20 bytes, length field 0x10, no LSDA field', 'pipeline 0x5f884b0..0x5f88544 (148 bytes):  FDE file offset 0x1005f08, total 56 bytes, length field 0x34, no LSDA field']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+EXPECTED_RELOCATIONS_TXT_EXACT = ['Relocations for the pipeline/trim windows (from .rela.dyn and .rela.plt):', '', 'trim 0x5f6bc20: no R_X86_64_RELATIVE record carries it as addend;', '  no whole-file stored qword equals it', 'pipeline 0x5f884b0: no R_X86_64_RELATIVE record carries it as addend;', '  no whole-file stored qword equals it', '', 'The trim is reached only through its single direct call at 0x5f884c9', '(inside the pipeline itself); the pipeline is reached only through', 'the tail jump at 0x5f8857c (see census.py output, reproduced by', 'verify.py).']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
