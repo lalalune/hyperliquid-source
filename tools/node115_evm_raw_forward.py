@@ -1,5 +1,51 @@
 #!/usr/bin/env python3
 """Reproduce selected node 115 raw-transaction forwarding observations from ELF bytes."""
+
+
+def strict_int(value, base=None):
+    if base is not None:
+        if isinstance(base, bool) or not isinstance(base, int):
+            raise TypeError("strict_int() base must be an int")
+        if base != 0 and not 2 <= base <= 36:
+            raise ValueError("strict_int() base must be 0 or 2..36")
+    if isinstance(value, bool):
+        raise TypeError("strict_int() refuses bool packet integers")
+    if isinstance(value, int):
+        if base is not None:
+            raise TypeError("int() can't convert non-string with explicit base")
+        return int(value)
+    if not isinstance(value, str):
+        raise TypeError(
+            f"strict_int() refuses {type(value).__name__} packet integers")
+    effective = 10 if base is None else base
+    body = value[1:] if value.startswith("-") else value
+    if not body:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    digits, digit_base = body, effective
+    prefix = body[:2].lower()
+    if prefix in ("0x", "0o", "0b"):
+        prefix_base = {"0x": 16, "0o": 8, "0b": 2}[prefix]
+        if effective not in (0, prefix_base):
+            raise ValueError(f"malformed packet integer: {value!r}")
+        digits, digit_base = body[2:], prefix_base
+    elif effective == 0:
+        digit_base = 10
+        if len(body) > 1 and body[0] == "0":
+            raise ValueError(f"malformed packet integer: {value!r}")
+    if not digits:
+        raise ValueError(f"malformed packet integer: {value!r}")
+    for char in digits:
+        if "0" <= char <= "9":
+            digit = ord(char) - 48
+        elif "a" <= char <= "z":
+            digit = ord(char) - 87
+        elif "A" <= char <= "Z":
+            digit = ord(char) - 55
+        else:
+            raise ValueError(f"malformed packet integer: {value!r}")
+        if digit >= digit_base:
+            raise ValueError(f"malformed packet integer: {value!r}")
+    return int(value, effective)
 import argparse
 import csv
 import hashlib
@@ -546,7 +592,7 @@ def checked_sum_u64(left, right):
     if any(type(x) is not int or not 0 <= x < 1 << 64 for x in (left, right)):
         raise EvidenceError('invalid unsigned body length')
     total = left + right
-    return (total & ((1 << 64) - 1), int(total >= 1 << 64))
+    return (total & ((1 << 64) - 1), strict_int(total >= 1 << 64))
 
 
 def selected_body_writes(image):
@@ -743,7 +789,7 @@ def generate(data, out):
         if not within_pinned(site, len(raw)):
             raise EvidenceError('branch not covered by a checked window')
         flows.append((name, source['name'], hex(site), op, hex(target), raw.hex()))
-    flows.sort(key=lambda row: (int(row[2], 16), row[0]))
+    flows.sort(key=lambda row: (strict_int(row[2], 16), row[0]))
 
     tables = []
     for name, site, table, count, start in JUMP_TABLES:
@@ -770,7 +816,7 @@ def generate(data, out):
         if any(flag != (table[byte] == 255) for flag in flags):
             raise EvidenceError('vector classifier disagrees with binary lookup table')
         character_rows.append((f'{byte:02x}', '-' if table[byte] == 255 else table[byte],
-                               int(table[byte] != 255), ''.join('1' if f else '0' for f in flags)))
+                               strict_int(table[byte] != 255), ''.join('1' if f else '0' for f in flags)))
     # The vector decode's per-character arithmetic is checked for all accepted pairs.
     valid = [v for v in range(256) if table[v] != 255]
     arithmetic_pairs = 0
@@ -809,7 +855,7 @@ def generate(data, out):
                         (False, b','), (False, b',  '), (False, b',]'),
                         (False, b', \t]'), (False, b', 255'), (False, b' 1'),
                         (False, b'\x0b]'))
-    delimiter_rows = [(int(first), raw.hex(), *array_delimiter_case(first, raw, whitespace_mask))
+    delimiter_rows = [(strict_int(first), raw.hex(), *array_delimiter_case(first, raw, whitespace_mask))
                       for first, raw in delimiter_inputs]
 
     range1 = struct.unpack('<I', image.read(0x1705883, 4, 4))[0]
@@ -842,7 +888,7 @@ def generate(data, out):
                 break
             fork_rows.append((token.decode('ascii'), hex(sec['address'] + pos), hex(sec['offset'] + pos), len(token)))
             pos += len(token)
-    fork_rows.sort(key=lambda x: (x[0], int(x[1], 16)))
+    fork_rows.sort(key=lambda x: (x[0], strict_int(x[1], 16)))
 
     code_sites = (0x17482ed, 0x174ab1a, 0x174ad19)
     packed = [struct.unpack('<Q', image.read(site + 2, 8, 4))[0] for site in code_sites]
