@@ -210,7 +210,25 @@ def rebuild(packet, image, spec, source):
     return bodies, json.dumps(doc, indent=1) + "\n"
 
 
+EXPECTED_OFFLINE_EXACT = ['$ python3 research/work-items/RE-001-node115-foundation-seqmap-debug-direct/verify.py', 'rebuilt twice with identical bodies: 1 distinct functions', 'packet: RE-001-node115-foundation-seqmap-debug-direct', 'functions: 2', 'bytes: 264', 'relocation_fields: 14', 'compared_bytes: 208', 'fields_reaching_a_function: 12', 'destinations_inside_packet: 0', 'rebuilt_callee_equals_destination: 2', 'rebuilt_callee_differs: 6', 'rejected_byte_flips: 208', 'rejected_shifts: 2', 'PASS', '$ python3 research/work-items/RE-001-node115-foundation-seqmap-debug-direct/verify.py --static', 'packet: RE-001-node115-foundation-seqmap-debug-direct', 'functions: 2', 'bytes: 264', 'relocation_fields: 14', 'compared_bytes: 208', 'fields_reaching_a_function: 12', 'destinations_inside_packet: 0', 'rebuilt_callee_equals_destination: 2', 'rebuilt_callee_differs: 6', 'rejected_byte_flips: 208', 'rejected_shifts: 2', 'PASS']
+
+def offline_exact_mismatch(value):
+    return None if list(value) == EXPECTED_OFFLINE_EXACT else 'offline.log'
+
+EXPECTED_SPEC_EXACT = [{'id': 'node115-foundation-seqmap-debug-direct-2b47620', 'label': '<SeqMap<K, V> as Debug>::fmt (direct, not through a reference): collect borrowed entries into a sorted L1Map and format it, 32-byte entries, u64 key after the value (layout representative; vtable slot 0x643b660) (0x2b47620)', 'component': 'foundation', 'start': '0x2b47620', 'symbol': '_ZN85_$LT$p..SeqMap$LT$p..KeyLast$LT$3_usize$C$u64$GT$$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h67236430b5efda54E'}, {'id': 'node115-foundation-seqmap-debug-direct-4ecf2c0', 'label': '<SeqMap<K, V> as Debug>::fmt (direct, not through a reference): collect borrowed entries into a sorted L1Map and format it, 32-byte entries, u64 key after the value (layout representative; second copy, vtable slot 0x649ce88) (0x4ecf2c0)', 'component': 'foundation', 'start': '0x4ecf2c0', 'symbol': '_ZN85_$LT$p..SeqMap$LT$p..KeyLast$LT$3_usize$C$u64$GT$$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h67236430b5efda54E'}]
+
+def spec_exact_mismatch(value):
+    return None if value == EXPECTED_SPEC_EXACT else 'spec.json'
+
+def _exact_packet_check():
+    _packet = __import__('pathlib').Path(__file__).resolve().parent
+    if offline_exact_mismatch((_packet / 'offline.log').read_text().splitlines()):
+        raise SystemExit('offline.log exact mismatch')
+    if spec_exact_mismatch(__import__('json').loads((_packet / 'spec.json').read_text())):
+        raise SystemExit('spec.json exact mismatch')
+
 def main(packet, source="probe.rs"):
+    _exact_packet_check()
     image = Image()
     spec = json.loads((packet / "spec.json").read_text())
     if "--static" not in sys.argv:
