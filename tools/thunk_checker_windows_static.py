@@ -357,9 +357,14 @@ def relocations(data):
     out = {}
     for name in ('.rela.dyn', '.rela.plt'):
         sec = secs[name]
+        if sec['type'] != 4 or sec['size'] % 24:
+            raise ValueError(f'invalid relocation section {name}')
         for i in range(sec['size'] // 24):
             off, info, add = struct.unpack_from(
                 '<QQq', data, sec['offset'] + i * 24)
+            if off in out:
+                raise ValueError(
+                    f'duplicate relocation offset {off:#x}')
             out[off] = (info & 0xFFFFFFFF, info >> 32, add)
     dsym = secs['.dynsym']
     dstr = secs['.dynstr']
