@@ -23,6 +23,13 @@ indirect call resolving to a non-grant GOT slot).
 Usage: python3 tools/node115_lu_grant_callers.py [binary-path]
 """
 
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
+
 import hashlib
 import json
 import struct
@@ -200,7 +207,7 @@ def verify(data=None):
 
     # packet references
     hex_text = (PACKET / "fde52e0.hex").read_text()
-    if bytes.fromhex("".join(hex_text.split())) != fde:
+    if strict_fromhex("".join(hex_text.split())) != fde:
         raise ValueError("Body reference changed")
     record = json.loads((PACKET / "records.json").read_text())
     fde_rec = record["fde"]
@@ -235,7 +242,7 @@ def verify(data=None):
         if data[TEXT_OFF(xor_addr):TEXT_OFF(xor_addr) + 2] != bytes.fromhex("31f6"):
             raise ValueError("site xor changed: %s" % entry["site"])
         w = int(entry["rdi_writer"], 16)
-        want = bytes.fromhex(entry["rdi_writer_bytes"])
+        want = strict_fromhex(entry["rdi_writer_bytes"])
         if data[TEXT_OFF(w):TEXT_OFF(w) + len(want)] != want:
             raise ValueError("rdi writer changed: %s" % entry["site"])
         if entry["kind"] == "jmp" and entry["site"] != "0x4fb53e8":
