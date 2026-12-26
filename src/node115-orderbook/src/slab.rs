@@ -146,9 +146,12 @@ impl OrderSlab {
     }
 
     /// Insert `order` into the slab (reusing `next_free` or pushing at the end, matching
-    /// `slab.rs:78`) and link it into `level` either before `insert_before` (when `Some(slot)`
-    /// points to an occupied slot) or at the level tail, updating `caller_total` and `level`
-    /// with saturating arithmetic (`RE-006-book-slab-link-115`).
+    /// `slab.rs:78`) and link it into `level` either before `insert_before` or, when it is
+    /// `None`, at the level tail, updating `caller_total` and `level` with saturating
+    /// arithmetic (`RE-006-book-slab-link-115`). A `Some(slot)` that is vacant or out of
+    /// bounds is a stale splice target (the priority splice at `0x5911890` only ever names
+    /// a live level slot): it returns `MissingNeighbour` before mutating anything instead
+    /// of silently resting the order at the tail, behind the orders it should precede.
     pub fn insert_and_link(
         &mut self,
         mut order: OrderRecord,
@@ -158,7 +161,12 @@ impl OrderSlab {
         sink: &mut impl OverflowSink,
     ) -> Result<SlabIndex, SlabError> {
         // Determine linkage target and validate all preconditions before mutating state.
-        let before_slot = insert_before.filter(|&slot| self.get(slot).is_some());
+        if let Some(slot) = insert_before
+            && self.get(slot).is_none()
+        {
+            return Err(SlabError::MissingNeighbour(slot));
+        }
+        let before_slot = insert_before;
         let (prev_idx, next_idx) = if let Some(target) = before_slot {
             let old_prev = self.get(target).unwrap().prev;
             (old_prev, Some(target))

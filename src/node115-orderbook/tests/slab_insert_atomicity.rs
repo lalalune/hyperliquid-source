@@ -71,3 +71,54 @@ fn insert_rejects_missing_prev_without_self_cycle_or_partial_mutation() {
     assert_eq!(total2, Sz(10));
     assert_eq!(level2, level2_before);
 }
+
+#[test]
+fn insert_before_vacant_or_missing_slot_is_rejected_without_mutation() {
+    // A stale splice target must not silently degrade to a tail append:
+    // the priority splice names a live slot, so a vacant/missing target
+    // is MissingNeighbour and nothing rests.
+    for target in [0usize, 99] {
+        let mut slab = OrderSlab::default();
+        let mut level = Level::default();
+        let mut total = Sz::ZERO;
+        let mut sink = RecordingOverflowSink::default();
+        assert_eq!(
+            slab.insert_and_link(
+                make_record(1, 100, 50),
+                &mut level,
+                Some(target),
+                &mut total,
+                &mut sink
+            ),
+            Err(SlabError::MissingNeighbour(target))
+        );
+        assert_eq!(slab.len(), 0);
+        assert_eq!(slab.slot_len(), 0);
+        assert_eq!(total, Sz::ZERO);
+        assert_eq!(level, Level::default());
+    }
+
+    // Same after a slot is vacated: splicing before the freed slot fails
+    // and leaves the surviving level untouched.
+    let mut slab = OrderSlab::default();
+    let mut level = Level::default();
+    let mut total = Sz::ZERO;
+    let mut sink = RecordingOverflowSink::default();
+    let s0 = slab
+        .insert_and_link(make_record(1, 100, 50), &mut level, None, &mut total, &mut sink)
+        .unwrap();
+    let s1 = slab
+        .insert_and_link(make_record(2, 100, 30), &mut level, None, &mut total, &mut sink)
+        .unwrap();
+    slab.unlink(s0, Some(&mut level), &mut total, &mut sink)
+        .unwrap();
+    let level_before = level.clone();
+    assert_eq!(
+        slab.insert_and_link(make_record(3, 100, 25), &mut level, Some(s0), &mut total, &mut sink),
+        Err(SlabError::MissingNeighbour(s0))
+    );
+    assert_eq!(slab.len(), 1);
+    assert!(slab.get(s1).is_some());
+    assert_eq!(total, Sz(30));
+    assert_eq!(level, level_before);
+}
