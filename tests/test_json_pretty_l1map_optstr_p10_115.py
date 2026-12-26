@@ -25,7 +25,10 @@ class JsonPrettyL1MapOptStr(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             rebuild.replay(image, self.code, self.report)
-        self.assertIn(out.getvalue(), (PACKET / 'offline.log').read_text())
+        log_lines = (PACKET / 'offline.log').read_text().splitlines()
+        out_lines = out.getvalue().splitlines()
+        self.assertTrue(out_lines)
+        self.assertTrue(any(log_lines[i:i + len(out_lines)] == out_lines for i in range(len(log_lines) - len(out_lines) + 1)))
         broken = json.loads(json.dumps(self.report))
         operand = next(o for r in broken['records'] for o in r['operands'] if o['role'] == 'callee')
         operand['address'] = hex(int(operand['address'], 16) + 16)
