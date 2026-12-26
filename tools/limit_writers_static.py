@@ -83,6 +83,13 @@ references; their direct callers are two (bulk a), two
 (twin a), one (bulk b) and two (twin b) sites, recorded in
 records.json.
 """
+
+
+def strict_fromhex(value):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return bytes.fromhex(value)
 import argparse
 import hashlib
 import json
@@ -370,7 +377,7 @@ def body_of(data, role):
 def run_pins(data, role):
     base, body = body_of(data, role)
     for rel, hexs, message in PINS[role]:
-        pin(body, rel, bytes.fromhex(hexs), f'{role} {message}')
+        pin(body, rel, strict_fromhex(hexs), f'{role} {message}')
     for va, target in CALL_TARGETS[role].items():
         rel = va - base
         require(body[rel] == 0xe8, f'{role} call opcode changed '
