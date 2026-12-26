@@ -559,6 +559,11 @@ def decode(read, va):
         if two == 0x38:
             three = window[pos]
             pos += 1
+            if three == 0x2B and opsize and not rep and not repne:
+                # SSE4.1 PACKUSDW (66 0F 38 2B): unsigned saturating dword
+                # to word pack of the destination then the source
+                reg, rm = modrm(True)
+                return finish("packusdw", ("x", reg), rm, 16)
             if three in (0xF0, 0xF1) and not rep:
                 reg, rm = modrm()
                 if repne:
@@ -1791,6 +1796,17 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "packusdw":
+            # four dwords from each source, unsigned-saturating to words:
+            # a negative dword becomes 0, anything above 0xFFFF becomes 0xFFFF
+            words = []
+            for value in (self.xmm[row.a[1]], self.vector(row.b)):
+                for index in range(4):
+                    lane = (value >> (32 * index)) & MASK[4]
+                    if lane & SIGN[4]:
+                        lane = 0
+                    words.append(min(lane, 0xFFFF))
+            self.xmm[row.a[1]] = sum(word << (16 * index) for index, word in enumerate(words))
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
