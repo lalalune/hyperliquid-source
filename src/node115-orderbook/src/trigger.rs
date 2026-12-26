@@ -134,18 +134,34 @@ impl TriggerBook {
             .collect()
     }
 
-    /// Link two resting trigger orders as mutual OCO peers (matching `relations::link_peers`).
+    /// Link two resting trigger orders as mutual OCO peers.
+    ///
+    /// The link is atomic: both orders must already rest for `user` and be
+    /// distinct, otherwise nothing changes. Naming an absent OID would
+    /// leave a one-way pointer that cancels an unrelated order reusing
+    /// that OID when this order fires, and relinking must clear the
+    /// previous peer's backlink or the old peer would still cancel an
+    /// order that is now paired with someone else.
     pub fn link_oco_peers(&mut self, user: &UserAddress, first_oid: u64, second_oid: u64) {
-        if let Some(a) = self.orders.get_mut(&first_oid)
-            && &a.user == user
-        {
-            a.peer_oid = Some(second_oid);
+        if first_oid == second_oid {
+            return;
         }
-        if let Some(b) = self.orders.get_mut(&second_oid)
-            && &b.user == user
-        {
-            b.peer_oid = Some(first_oid);
+        let both_owned = [first_oid, second_oid]
+            .iter()
+            .all(|oid| self.orders.get(oid).is_some_and(|o| &o.user == user));
+        if !both_owned {
+            return;
         }
+        for (oid, order) in self.orders.iter_mut() {
+            if *oid != first_oid
+                && *oid != second_oid
+                && matches!(order.peer_oid, Some(peer) if peer == first_oid || peer == second_oid)
+            {
+                order.peer_oid = None;
+            }
+        }
+        self.orders.get_mut(&first_oid).unwrap().peer_oid = Some(second_oid);
+        self.orders.get_mut(&second_oid).unwrap().peer_oid = Some(first_oid);
     }
 
     /// Cancel a resting trigger order after verifying the 20-byte owner.
