@@ -1388,7 +1388,7 @@ def generate(binary, output):
     ]
     require(len(lines) == len(report['frames']),
             'Retained readelf frame changed')
-    (output / 'frames.txt').write_text('\n'.join(lines) + '\n')
+    (output / 'frames.txt').write_text('\n'.join(lines) + '\n', encoding="utf-8", newline="\n")
     exports = {}
     for name, spec in OWNERS.items():
         start, end = spec['range']
@@ -1400,7 +1400,7 @@ def generate(binary, output):
         ], text=True)
         safe_name = f'{name}_full_body_{start:x}_{end:x}_objdump.txt'
         rendered = asm.replace(str(binary), '<authenticated-node115>')
-        (output / safe_name).write_text(rendered)
+        (output / safe_name).write_text(rendered, encoding="utf-8", newline="\n")
         exports[name] = {
             'full_body': {
                 'file': safe_name,
@@ -1410,7 +1410,7 @@ def generate(binary, output):
         }
     report['source_exports'] = exports
     (output / 'records.json').write_text(
-        json.dumps(report, indent=2) + '\n')
+        json.dumps(report, indent=2) + '\n', encoding="utf-8", newline="\n")
     return report
 
 
@@ -1423,7 +1423,7 @@ def main():
         data = ARTIFACT.read_bytes()
         authenticate(data)
         report = analyze(data, ARTIFACT)
-        retained = json.loads((PACKET_DIR / 'records.json').read_text())
+        retained = json.loads((PACKET_DIR / 'records.json').read_text(encoding="utf-8"))
         require(report == {k: v for k, v in retained.items()
                            if k != 'source_exports'},
                 'retained records drifted from the binary')
