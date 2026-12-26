@@ -240,6 +240,58 @@ upstream.
 
 import hashlib
 import json
+
+
+def _exact_json_read_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('json read requires unique object keys')
+        obj[key] = value
+    return obj
+
+
+def _exact_json_read_constant(name):
+    raise ValueError('json read refuses non-finite constant %s' % name)
+
+
+def _exact_json_read_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError('json read refuses non-finite numbers')
+    return value
+
+
+def _exact_json_read_check(value):
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('json read requires UTF-8 text') from None
+    elif type(value) is dict:
+        for key, item in value.items():
+            _exact_json_read_check(key)
+            _exact_json_read_check(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json_read_check(item)
+    return value
+
+
+def _exact_json_loads(text):
+    if type(text) is bytes:
+        text = text.decode('utf-8')
+    if type(text) is not str:
+        raise ValueError('json read requires exact str/bytes text')
+    return _exact_json_read_check(json.loads(
+        text, object_pairs_hook=_exact_json_read_object,
+        parse_constant=_exact_json_read_constant,
+        parse_float=_exact_json_read_float))
+
+
+def _exact_json_load(handle):
+    return _exact_json_loads(handle.read())
+
 import random
 import struct
 import subprocess
@@ -1672,8 +1724,8 @@ def _hex_window(addr, size):
 def _replay_binding(row):
     """Verify one binding row against the node #115 binary / pinned
     source / model constants. Returns (ok, detail)."""
-    param = json.loads(row["param"])
-    expected = json.loads(row["expected"])
+    param = _exact_json_loads(row["param"])
+    expected = _exact_json_loads(row["expected"])
     kind = row["scenario"]
     key = param.get("key")
     value = expected.get("value")
@@ -1740,8 +1792,8 @@ def replay_case(row):
     Returns (ok, detail)."""
     if row["group"] == "bindings":
         return _replay_binding(row)
-    param = json.loads(row["param"])
-    expected = json.loads(row["expected"])
+    param = _exact_json_loads(row["param"])
+    expected = _exact_json_loads(row["expected"])
     actual = _run_scenario(param)
     return (actual == expected, "scenario replay")
 
@@ -1758,7 +1810,7 @@ def cases_tsv_rows(cases):
     rows = []
     full_block = {"buffered_path": 0, "direct_path": 0, "sequences": 0}
     for c in cases:
-        param = json.loads(c["param"])
+        param = _exact_json_loads(c["param"])
         skip = False
         if c["group"] in full_block:
             script = (param.get("read_script")
