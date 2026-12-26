@@ -374,6 +374,40 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1C == 0x10 and window[pos] & 3 == 2 and window[pos + 1] & 0x7F == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] in (0x88, 0x89, 0x8A, 0x8B) and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # AVX-512 compress/expand, 128-bit unmasked forms
+        # (EVEX.128.66.0F38 88 vexpandps/pd, 89
+        # vpexpandd/q, 8A vcompressps/pd, 8B
+        # vpcompressd/q; W selects ps/d (W=0) vs pd/q
+        # (W=1)).  Only the unmasked form is modelled:
+        # L'L=00, b=0, aaa=0, z=0, vvvv=1111, and
+        # R'/V' set (with X set for a register r/m) so
+        # every vector register stays in xmm0-15; masked,
+        # broadcast and wider forms fall through to
+        # EvidenceError.  Expand destination is ModRM.reg
+        # with SRC in r/m; compress destination is r/m
+        # with SRC in ModRM.reg.  A memory operand uses
+        # the EVEX compressed disp8 scaled by 16.
+        wide = bool(window[pos + 1] & 0x80)
+        op = {(0x88, False): "vexpandps",
+              (0x88, True): "vexpandpd",
+              (0x89, False): "vpexpandd",
+              (0x89, True): "vpexpandq",
+              (0x8A, False): "vcompressps",
+              (0x8A, True): "vcompresspd",
+              (0x8B, False): "vpcompressd",
+              (0x8B, True): "vpcompressq"}[(window[pos + 3], wide)]
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        if "compress" in op:
+            return finish(op, rm, ("x", reg), 16)
+        return finish(op, ("x", reg), rm, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1525,6 +1559,23 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vexpandps", "vexpandpd", "vpexpandd", "vpexpandq", "vcompressps", "vcompresspd", "vpcompressd", "vpcompressq"):
+            # AVX-512 compress/expand, 128-bit unmasked
+            # (EVEX.128.66.0F38 88/89/8A/8B): decode only
+            # accepts aaa=0 with z=0, so no element is
+            # selected out or zeroed and every form copies
+            # all 128 bits from SRC to DEST unchanged.
+            # Expand DEST is row.a (xmm) and SRC is row.b;
+            # compress DEST is row.a (xmm or memory) and
+            # SRC is the xmm register in row.b.
+            if op in ("vexpandps", "vexpandpd",
+                      "vpexpandd", "vpexpandq"):
+                self.xmm[row.a[1]] = self.vector(row.b)
+            elif row.a[0] == "x":
+                self.xmm[row.a[1]] = self.xmm[row.b[1]]
+            else:
+                self.memory.write(self.address(row.a), 16,
+                                  self.xmm[row.b[1]])
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
