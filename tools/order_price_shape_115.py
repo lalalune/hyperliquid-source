@@ -415,6 +415,34 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_pp == 1 and not evex_ll
+                and ((evex_map == 2 and evex_op in (0x14, 0x15))
+                     or (evex_map == 1 and evex_op == 0x72
+                         and window[pos + 4] >> 6 == 3
+                         and (window[pos + 4] >> 3) & 7 in (0, 1)))):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            if evex_op == 0x72:
+                name = {(1, 0): "vprold", (1, 1): "vprolq",
+                        (0, 0): "vprord", (0, 1): "vprorq"}[(reg & 7, evex_w)]
+                count = immediate(1) & 255
+                return finish(name, ("x", evex_v), rm, 16, target=count)
+            name = {(0x15, 0): "vprolvd", (0x15, 1): "vprolvq",
+                    (0x14, 0): "vprorvd",
+                    (0x14, 1): "vprorvq"}[(evex_op, evex_w)]
+            return finish(name, ("x", reg), rm, 16, cc=evex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1245,6 +1273,28 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vprolvd", "vprolvq", "vprorvd", "vprorvq",
+                    "vprold", "vprolq", "vprord", "vprorq"):
+            size = 8 if op.endswith("q") else 4
+            bits = 8 * size
+            if row.target is not None:
+                values = self.vector(row.b)
+                counts = [row.target] * (16 // size)
+            else:
+                values = self.xmm[row.cc]
+                count_source = self.vector(row.b)
+                counts = [(count_source >> (bits * lane)) & MASK[size]
+                          for lane in range(16 // size)]
+            result = 0
+            for lane in range(16 // size):
+                value = (values >> (bits * lane)) & MASK[size]
+                count = counts[lane] & (bits - 1)
+                if op.startswith("vprol"):
+                    rotated = ((value << count) | (value >> (bits - count))) & MASK[size] if count else value
+                else:
+                    rotated = ((value >> count) | (value << (bits - count))) & MASK[size] if count else value
+                result |= rotated << (bits * lane)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
