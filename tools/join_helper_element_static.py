@@ -46,6 +46,21 @@ flip fails the specific check); generate() authenticates first and
 regenerates records.json, frames.txt and the two full-body exports
 byte-for-byte.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import re
@@ -815,7 +830,7 @@ def analyze(data):
                            SLOT_CENSUS['mov_opcode_refs']):
         raise AssertionError(
             f'helper slot opcode census differs: {n_call}/{n_mov}')
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     text_blob = _section_bytes(data, secs, text_sec['address'],
                                text_sec['address'] + text_sec['size'])
     direct = []
