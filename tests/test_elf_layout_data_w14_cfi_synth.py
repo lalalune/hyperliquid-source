@@ -53,7 +53,7 @@ class TestCfiModel(unittest.TestCase):
 class TestPacket(unittest.TestCase):
     def test_manifest_sha256(self):
         lines = [l for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 8)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'cfi.py', 'eh_frame.bin', 'hdr.bin', 'offline.log', 'README.md', 'records.tsv', 'register.py', 'summary.json'})
         for line in lines:
             want, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
