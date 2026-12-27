@@ -477,24 +477,26 @@ def analyze(binary, objdump='objdump'):
 def island_row(island, refs):
     mine = [r for r in refs if r['island'] == island['start']]
     entries = sorted({r['target'] for r in mine if r['role'] == 'entry'})
+    slot_entries = sorted({r['target'] for r in mine if r['role'] == 'slot_reader'})
     pointers = sorted({r['target'] for r in mine if r['role'] == 'pointer_without_landing_pad'})
     if island['zero_bytes_only']:
         kind = 'zero_bytes'
-    elif entries:
+    elif entries or slot_entries:
+        # A relocation slot read is an entry path (see role()): an island
+        # reached only that way is entered, not unreferenced.
         kind = 'entered'
     elif pointers:
         kind = 'pointer_operand_only'
     else:
         kind = 'unreferenced'
-    reached = set(entries) | {r['target'] for r in mine if r['role'] == 'internal_call'}
+    reached = set(entries) | set(slot_entries) | {r['target'] for r in mine if r['role'] == 'internal_call'}
     return {'start_va': hex(island['start']), 'end_va': hex(island['end']), 'gap_va': hex(island['gap_start']),
             'bytes': island['end'] - island['start'], 'class': kind, 'sha256': island['sha256'],
             'instructions': island['instructions'], 'invalid_encodings': island['invalid_encodings'],
             'endbr64': len(island['endbr64']),
             'endbr64_not_entered': len([v for v in island['endbr64'] if v not in reached]),
             'entrypoints': [hex(v) for v in entries],
-            'entrypoints_with_slot_reader': [hex(v) for v in sorted({r['target'] for r in mine
-                                                                     if r['role'] == 'slot_reader'})],
+            'entrypoints_with_slot_reader': [hex(v) for v in slot_entries],
             'pointer_targets_without_landing_pad': [hex(v) for v in pointers],
             'roles': dict(sorted(collections.Counter(r['role'] for r in mine).items()))}
 
