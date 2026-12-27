@@ -37,11 +37,22 @@ def _exact(value, name="field"):
     return value
 
 
+def _pinned():
+    # MASK/SIGN64 are the qword width and sign bit: rebound,
+    # fields truncated to a foreign width and spans flipped
+    # sign.
+    if globals().get("MASK") != (1 << 64) - 1 or \
+            globals().get("SIGN64") != 1 << 63:
+        raise ValueError("getter constants are not pinned")
+
+
 def _wrap64(value):
+    _pinned()
     return _exact(value) & MASK
 
 
 def _signed64(value):
+    _pinned()
     value = _exact(value) & MASK
     return value - (1 << 64) if value & SIGN64 else value
 
