@@ -18,6 +18,18 @@ if not __debug__:
 sys.path.insert(0, "tools")
 from byte_progress import compare
 
+EXPECTED_VALIDATION_LOG_EXACT = ['+ p=research/work-items/RE-001-node115-i3906-pair-a', '+ git rev-parse HEAD', 'c46f43fc0e5afb0a7209083e0039c82aabd73194', '+ uname -sm', 'Linux x86_64', '+ readelf --version', '+ head -1', 'GNU readelf (GNU Binutils) 2.47', '+ sha256sum artifacts/node/115/hl-node', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node', '+ python3 -B research/work-items/RE-001-node115-i3906-pair-a/verify.py', 'RE-001-node115-i3906-pair-a #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'Python 3.14.10 Capstone 5.0.7', 'rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'rustc +1.95.0 --edition=2021 --crate-type=cdylib --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=8 -Clto=thin -Csave-temps -Csymbol-mangling-version=v0 probe.rs', 'Two fresh builds agree on three whole Rust symbols and relocation lists.', 'Only qualified insertion in .text: 0x3900ef0', '0x3d3a190 145 / 161 raw, 145 outside fields, all equal', '0x3900ef0 369 / 377 raw, 369 outside fields, all equal', '0x3706460 261 / 285 raw, 261 outside fields, all equal', 'same-build call 0x3d3a1da -> 0x3900ef0', 'same-build call 0x390103f -> 0x3706460', 'Release slot, memcmp import and unwind PLT verified.', '161/161 placed. Rejected four masked call-byte flips. 19-byte suffix fails insert +0xb7.', 'PASS records.json c5ae8fcd3ee9d339ac0259cb95e7b019810c887c501acef007e39379ef4baa7f']
+
+def validation_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_LOG_EXACT else 'validation.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if validation_log_exact_mismatch(open(_exact_dir / 'validation.log').read().splitlines()):
+    raise AssertionError('validation.log exact mismatch')
+
+
 packet = Path(__file__).resolve().parent
 work = Path("work/i3906-pair-a")
 work.mkdir(exist_ok=True, parents=True)
