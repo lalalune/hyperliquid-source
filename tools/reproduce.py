@@ -97,7 +97,7 @@ def _check(kind, value, source, field):
     else:  # pragma: no cover - the tables above are closed
         raise AssertionError(kind)
     if not valid:
-        _fail(source, f'{field} is not a valid {kind}: {value!r}')
+        _fail(source, f'{field} is not a valid {kind}')
 
 
 def validate_inventory(value, source):
