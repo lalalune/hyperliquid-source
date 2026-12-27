@@ -135,7 +135,8 @@ class Sources:
             b = (ROOT / s['path']).read_bytes()
             self.blobs[s['path']] = bytes.fromhex(b.decode('ascii')) if s['encoding'] == 'hex' else b
         o = s.get('offset', 0)
-        b = self.blobs[s['path']][o:o + s.get('length', w['end'] - w['start'])]
+        length = s['length'] if 'length' in s else w['end'] - w['start']
+        b = self.blobs[s['path']][o:o + length]
         if gone and sha(b) != s['body_sha256']:
             return None
         assert sha(b) == s['body_sha256'], w['id']

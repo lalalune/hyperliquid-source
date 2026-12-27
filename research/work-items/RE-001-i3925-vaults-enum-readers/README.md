@@ -136,3 +136,27 @@ The three option readers already belong to vaults in agreed-vaults-moves.tsv.
 Run `python3 -B "$P/registry.py"` after the build checks above. Use
 `--emit` to regenerate placed.bin before registration. The equality applies
 only to these four code windows, subject to the placement assumptions above.
+
+## RE-001 #3925 · Copy registry validation at b14743e9c16
+
+The registry check must reach the differing-callee reader
+`node115-dcopy-4515ea0` after the strict-copy group. It stopped first
+at 0x3d1df90 because an archived source has an explicit length but no
+window endpoints. Python evaluated the missing endpoint fallback even
+with that length present. The source reader now calculates a fallback
+only when the length is absent.
+
+The next stop was 0x415a7e0. In 33 strict copies an equal body has been
+placed in a different file, with the same evidence path. Their original
+source and mask pointers are still in prior_candidate. Before comparing
+these pointers with the frozen records, the check requires the new file
+to be pinned and both bodies to be byte-for-byte equal to each other
+and the target. No records or registry ownership changed in this check.
+
+[Offline test output](copies.log) covers both groups and all four vault
+reader placements. Run from the root with Python 3.14.
+
+```sh
+python3 -B tools/run_tests.py --only tests/test_exact_copy_registration_115.py
+python3 -B research/work-items/RE-001-i3925-vaults-enum-readers/registry.py
+```

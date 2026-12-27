@@ -165,6 +165,15 @@ class ExactCopyRegistration115(unittest.TestCase):
                 if ident in by_id and w['evidence'] != rel:
                     self.check_refreshed(registry, w, r, rel, i, sources, image)
                     continue
+                # A raw placement may retain this packet's evidence pointer and
+                # archive just the original source and masks. Verify both bodies.
+                prior = w.get('prior_candidate', {})
+                if 'relocations' not in w and prior.get('relocations', {}).get('path') == rel:
+                    source = w['source']['path']
+                    self.assertEqual(registry['evidence_sha256'][source], hashlib.sha256((ROOT / source).read_bytes()).hexdigest())
+                    self.assertEqual(sources.body(w), image.read(w['start'], w['end'] - w['start']), ident)
+                    self.assertEqual(sources.body(w), sources.body(prior), ident)
+                    w = {**w, 'source': prior['source'], 'relocations': prior['relocations']}
                 for key in ('start', 'end', 'component', 'target_body_sha256', 'source'):
                     self.assertEqual(w[key], r[key], w['id'])
                 self.assertEqual(w.get('dependency'), r.get('dependency'))
