@@ -16,6 +16,8 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 class OrderbookBooksWave2Test(unittest.TestCase):
     def test_manifest_and_records_bind_node115(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-i3915-books-order-eval-and-pair-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'main.rs', 'records.json', 'stubs.rs', 'verify.py'])
         lines = [l.strip() for l in manifest.read_text(encoding="utf-8").splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
