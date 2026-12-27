@@ -25,6 +25,17 @@ import re
 import struct
 import sys
 from collections import Counter
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 SLUG = "RE-001-node115-lu-bintableinit-caller-5sites-walk"
 ROOT = os.environ.get("HL279_ROOT") or os.path.dirname(
@@ -681,12 +692,12 @@ def prior_records():
             _path(d, "prior root")
     else:
         dirs = [os.path.join(ROOT, "research", "work-items")]
-        dirs += glob.glob(os.path.join(os.path.expanduser("~"), "workspace",
+        dirs += _sorted_paths(glob.glob(os.path.join(os.path.expanduser("~"), "workspace",
                                        "hl-wt-calls*", "research",
-                                       "work-items"))
+                                       "work-items")))
     found = []
     for d in dirs:
-        for path in glob.glob(os.path.join(d, "*", "records.json")):
+        for path in _sorted_paths(glob.glob(os.path.join(d, "*", "records.json"))):
             if os.path.isfile(path):
                 found.append(path)
     return sorted(found)
@@ -854,9 +865,9 @@ def main(argv=()):
     collision = False
     roots = os.environ.get("HL279_PRIOR_ROOTS")
     dirs = roots.split(os.pathsep) if roots else [
-        os.path.join(ROOT, "research", "work-items")] + glob.glob(
+        os.path.join(ROOT, "research", "work-items")] + _sorted_paths(glob.glob(
         os.path.join(os.path.expanduser("~"), "workspace",
-                      "hl-wt-calls*", "research", "work-items"))
+                      "hl-wt-calls*", "research", "work-items")))
     for d in dirs:
         cand = os.path.join(d, SLUG, "records.json")
         if os.path.isfile(cand):
