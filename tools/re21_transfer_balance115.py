@@ -17,6 +17,17 @@ programs, the binary is never executed) and compares every case with one pure-Py
 the map hash and the probe.  Negative controls show that wrong reconstructions and corrupted code bytes are
 detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1704,7 +1715,7 @@ def static_evidence(image):
                  f"{TRACE:#x}": {"0x43234b1": "0x4355f10", "0x43234d4": "0x63f0a50"}}
     if calls != want_calls:
         fail(f"call graph changed: {calls}")
-    slots_seen = {int(v.split("->")[0], 16): int(v.split("->")[1], 16) for d in ind.values() for v in d.values()}
+    slots_seen = strict_dict_comp(((int(v.split("->")[0], 16)), (int(v.split("->")[1], 16))) for d in (ind.values()) for v in (d.values()))
     if slots_seen != INDIRECT:
         fail(f"indirect calls changed: {slots_seen}")
     seed = {"slot": f"{SEED_GOT:#x}", "relocation": "RELATIVE", "target": f"{image.word(SEED_GOT):#x}",
