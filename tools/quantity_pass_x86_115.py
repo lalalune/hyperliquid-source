@@ -370,6 +370,80 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and ((window[pos] & 0x1F == 0x03 and window[pos + 1] == 0x79 and window[pos + 2] == 0x05) or (window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x0D)):
+        # AVX VEX.128 permute packed
+        # double-precision floats
+        # (vpermilpd, pp=66, L=0, W=0):
+        # imm8 form VEX.128.66.0F3A 05
+        # /r ib (VEX.vvvv must be 1111,
+        # imm8 in target, cc None) and
+        # register-control form
+        # VEX.128.66.0F38 0D /r (first
+        # source xmm in VEX.vvvv, stored
+        # in target with cc=1, control
+        # in r/m).  Dest xmm is ModRM
+        # reg (VEX.R inverted), source
+        # or control is r/m (xmm/mem128,
+        # VEX.B inverted, VEX.X for SIB
+        # index).  W=1, L=1 (256-bit ymm
+        # form, valid on CPU but out of
+        # scope, modules store 128-bit
+        # xmm only), pp other than 66,
+        # wrong m-mmmm, VEX.vvvv != 1111
+        # in imm8 form, legacy prefix
+        # or REX before VEX, and EVEX
+        # are rejected (#UD natively
+        # where applicable).  Memory
+        # disp8/disp32 unscaled,
+        # RIP-relative disp32, 16 bytes.
+        op = "vpermilpd"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        imm_form = window[pos] & 0x1F == 0x03
+        vvvv = (~window[pos + 1] >> 3) & 15
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        if imm_form:
+            imm8 = window[pos]
+            pos += 1
+            return finish(op, ("x", reg | vex_r), operand, 16, target=imm8)
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=1, target=vvvv)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1454,6 +1528,46 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpermilpd":
+            # AVX VEX.128 permute packed
+            # doubles: imm8 form (cc None,
+            # VEX.128.66.0F3A 05 /r ib):
+            # dest low qword is source
+            # high qword if imm bit0 else
+            # source low, dest high qword
+            # is source high if imm bit1
+            # else source low; imm bits
+            # 7:2 ignored (native imm 0xff
+            # = imm 3, imm 0x04 = imm 0).
+            # Register form (cc=1,
+            # VEX.128.66.0F38 0D /r): first
+            # source is xmm[row.target]
+            # (VEX.vvvv), control is row.b
+            # (xmm/mem128); each dest
+            # qword is first-source high
+            # qword if bit1 of the matching
+            # control qword is set, else
+            # first-source low qword; all
+            # other control bits ignored
+            # (native ctl 1/2 and ~0/~2).
+            # Sources read before dest
+            # written, dest may alias any
+            # source.  Native-verified
+            # incl. mem128, high regs,
+            # aliasing, W=1/pp!=66/wrong
+            # m-mmmm/imm vvvv!=1111/legacy
+            # prefix or REX before VEX
+            # #UD, L=1 ymm out of scope.
+            if row.cc:
+                source = self.xmm[row.target]
+                control = self.vector(row.b)
+                select = (control >> 1) & 1, (control >> 65) & 1
+            else:
+                source = self.vector(row.b)
+                select = row.target & 1, (row.target >> 1) & 1
+            lanes = source & 0xFFFFFFFFFFFFFFFF, source >> 64
+            self.xmm[row.a[1]] = (lanes[select[0]]
+                                  | lanes[select[1]] << 64)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
