@@ -213,6 +213,11 @@ def teardown_composite(obj):
     if second_buffer_size is not None:
         second_buffer_size = _qword("second_buffer_size",
                                     second_buffer_size)
+        if second_buffer_size < len(second_plan) * 0x30:
+            # Elements are 0x30-stride inside the buffer:
+            # its capacity end cannot lie below their span.
+            raise ValueError(
+                "second_buffer_size below element span")
     head_count = _qword("head_count", _field(obj, "head_count", "object"))
     ptr_begin = _identity("ptr_begin", _field(obj, "ptr_begin", "object"))
     ptr_end = _identity("ptr_end", _field(obj, "ptr_end", "object"))
