@@ -1,0 +1,48 @@
+RE-006 #3915 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bytes sha256 instructions calls 8586 474b529d63960b7e1a07a68047b2451b51582989ca4731dbbc2ac520ccfacca3 1709 88
+0x23d207a e8616c9e00 call 0x2db8ce0
+0x23d2097 83bc249005000001 cmp dword ptr [rsp + 0x590], 1
+0x23d209f 750e jne 0x23d20af
+0x23d20a1 4885c0 test rax, rax
+0x23d20a4 0f85f7000000 jne 0x23d21a1
+0x23d20aa e95d020000 jmp 0x23d230c
+0x23d2115 4885c0 test rax, rax
+0x23d2118 0f8493000000 je 0x23d21b1
+0x23d2183 e8c89d3000 call 0x26dbf50
+0x23d2198 4885c0 test rax, rax
+0x23d219b 0f8463010000 je 0x23d2304
+0x23d21ac e988010000 jmp 0x23d2339
+0x23d2258 e8e37c0e00 call 0x24b9f40
+Rust inputs 56 115d4af030483aae830a3e6ad445b77612062da40ede901e8dece701a65fef81
+rustc 1.95.0 (59807616e 2026-04-14)
+explicit spot match False threshold 400
+PLT32 0xbab -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0xbb3 -4 _ZN11book_unlink6l1_map18Entry$LT$K$C$V$GT$10or_default17h8acab0710dec032cE
+PLT32 0x1c42 -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0x1c4f -4 _ZN11book_unlink6l1_map18Entry$LT$K$C$V$GT$10or_default17h8acab0710dec032cE
+RELA 98
+bytes sha256 instructions calls 8500 7e068e75b023c863e7976a5746a84d5c9bd6918e9281eb9fd25f8e5cc84c2db9 1724 87
+explicit spot match True threshold 150
+PLT32 0x773 -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0x77b -4 _ZN11book_unlink6l1_map18Entry$LT$K$C$V$GT$10or_default17h8acab0710dec032cE
+PLT32 0x1a98 -4 _ZN11book_unlink6l1_map18L1Map$LT$K$C$V$GT$5entry17h79b8ba5ee962042fE
+PLT32 0x1ba6 -4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hce4ffd468d5b38cdE
+PLT32 0x1c7b -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h05f5218107aa7751E
+RELA 98
+bytes sha256 instructions calls 8547 4df136988f15683272b4b811ce4f1415eb6fe6d9798fcbc834e2565b6f283386 1702 85
+0x1a97 e800000000 call 0x1a9c
+0x1ab9 83bc243005000001 cmp dword ptr [rsp + 0x530], 1
+0x1ac1 750e jne 0x1ad1
+0x1ac3 4885c0 test rax, rax
+0x1ac6 0f85f7000000 jne 0x1bc3
+0x1acc e9b8010000 jmp 0x1c89
+0x1b37 4885c0 test rax, rax
+0x1b3a 0f8493000000 je 0x1bd3
+0x1ba5 e800000000 call 0x1baa
+0x1bba 4885c0 test rax, rax
+0x1bbd 0f84be000000 je 0x1c81
+0x1bce e9e2000000 jmp 0x1cb5
+0x1c7a e800000000 call 0x1c7f
+rejected old
+rejected swapped insertion roles
+rejected inverted vacant branch

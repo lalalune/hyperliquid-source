@@ -1,0 +1,39 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B verify.py --rebuild --controls
+set_margin_table_and_leverage 0x4204f00..0x42051ca 714 B | rebuilt | live #115
+raw 681/714, non-relocation 678/678 (100.00%), diffs [], 9 bindings, placed SHA-256 c78a960bcf1b1100c90a7022efc629d690e8a951d3f979ddcb11ad9f1dd43632
+FDE 0xe89140, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 53d64124c09fefe1d0f3f3e27311b8ba68e5febc1a5469dba49ea6e522688824
+rejected {'literal_flips': 678, 'operand_flips': 36, 'structural': 9}
+$ python3 -B verify.py --check --controls (live)
+set_margin_table_and_leverage 0x4204f00..0x42051ca 714 B | committed | live #115
+raw 681/714, non-relocation 678/678 (100.00%), diffs [], 9 bindings, placed SHA-256 c78a960bcf1b1100c90a7022efc629d690e8a951d3f979ddcb11ad9f1dd43632
+FDE 0xe89140, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 53d64124c09fefe1d0f3f3e27311b8ba68e5febc1a5469dba49ea6e522688824
+rejected {'literal_flips': 678, 'operand_flips': 36, 'structural': 9}
+$ python3 -B verify.py --check --controls (LFS pointer)
+set_margin_table_and_leverage 0x4204f00..0x42051ca 714 B | committed | digest replay
+raw 681/714, non-relocation 678/678 (100.00%), diffs [], 9 bindings, placed SHA-256 c78a960bcf1b1100c90a7022efc629d690e8a951d3f979ddcb11ad9f1dd43632
+FDE 0xe89140, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 53d64124c09fefe1d0f3f3e27311b8ba68e5febc1a5469dba49ea6e522688824
+rejected {'literal_flips': 678, 'operand_flips': 36, 'structural': 9}
+$ CARGO_BUILD_JOBS=1 cargo test --offline --locked
+   Compiling risk-set-margin-table-and-leverage-115 v0.1.0 (<repo>/research/work-items/RE-007-node115-risk-set-margin-table-and-leverage-4204f00/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.78s
+     Running unittests src/lib.rs (<target>/debug/deps/risk_set_margin_table_and_leverage_115-2ff29f1f3eb05328)
+
+running 5 tests
+test tests::hit_updates_table_and_leverage_while_preserving_state_and_skipping_metadata ... ok
+test tests::invalid_partition_or_index_panics_before_insert ... ok
+test tests::measured_offsets ... ok
+test tests::miss_inserts_and_overrides_table_and_leverage_for_both_modes_and_maps ... ok
+test tests::nonzero_count_transitions_and_bounds ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ CARGO_BUILD_JOBS=1 cargo build --release --offline --locked
+   Compiling risk-set-margin-table-and-leverage-115 v0.1.0 (<repo>/research/work-items/RE-007-node115-risk-set-margin-table-and-leverage-4204f00/harness)
+    Finished `release` profile [optimized] target(s) in 0.48s
