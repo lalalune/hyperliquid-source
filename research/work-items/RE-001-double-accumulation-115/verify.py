@@ -182,7 +182,18 @@ def check_model_tests():
     print("ok: model tests")
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['FDE records for the double-accumulation windows (from .eh_frame, file offset', '0xca6ed8; FDE initial_location uses pcrel sdata4, range uses sdata4):', '', 'main   0x5f6c750..0x5f6cb28 (984 bytes): FDE file offset 0x1004ea4, total 76 bytes, length field 0x48, CIE file offset 0xca6ed8 (augmentation "zR"), no LSDA field', 'helper 0x5f6b720..0x5f6b736 (22 bytes):  FDE file offset 0x1004c8c, total 20 bytes, length field 0x10, CIE file offset 0xca6ed8 (augmentation "zR"), no LSDA field', 'leaf   0x5f6c740..0x5f6c750 (16 bytes):  FDE file offset 0x1004e90, total 20 bytes, length field 0x10, CIE file offset 0xca6ed8 (augmentation "zR"), no LSDA field']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
