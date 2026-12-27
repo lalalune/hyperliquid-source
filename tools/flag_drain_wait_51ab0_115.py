@@ -153,6 +153,16 @@ class DrainWait:
                      _field(self, "on_unlock_700")):
             if not callable(hook):
                 raise ValueError("hooks must be callable")
+        # Lock/teardown/wait offsets are pinned: rebound,
+        # the routine drained foreign fields.
+        if globals().get("LOCK_SLOT") != 0x700 or \
+            globals().get("FLAG_DRAIN") != 0x489 or \
+            globals().get("FLAG_WAIT") != 0x48A or \
+            globals().get("TEARDOWN_ARG") != 0xD40 or \
+            globals().get("CONDVAR_OFFSET") != 0x14B0 or \
+            globals().get("MUTEX_OFFSET") != 0x14E0 or \
+            globals().get("WATCHED_OFFSET") != 0x1508:
+            raise ValueError("flag drain constants are not pinned")
         # Entry: call the five-byte no-op stub 0x60d5390 on H+0x700.
         _field(self, "trace").append(("entry_noop", LOCK_SLOT))
         # Drain path: if the drain flag byte reads nonzero, release
