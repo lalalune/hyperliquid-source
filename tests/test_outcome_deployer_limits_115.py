@@ -12,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-007-i3920-outcome-deployer-limits"
 
 class OutcomeDeployerLimits(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3920-outcome-deployer-limits/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-007-i3920-outcome-deployer-limits/README.md', 'research/work-items/RE-007-i3920-outcome-deployer-limits/bodies.bin', 'research/work-items/RE-007-i3920-outcome-deployer-limits/build.py', 'research/work-items/RE-007-i3920-outcome-deployer-limits/census.json', 'research/work-items/RE-007-i3920-outcome-deployer-limits/harness/Cargo.lock', 'research/work-items/RE-007-i3920-outcome-deployer-limits/harness/Cargo.toml', 'research/work-items/RE-007-i3920-outcome-deployer-limits/harness/b/Cargo.toml', 'research/work-items/RE-007-i3920-outcome-deployer-limits/harness/b/src/main.rs', 'research/work-items/RE-007-i3920-outcome-deployer-limits/harness/rust-toolchain.toml', 'research/work-items/RE-007-i3920-outcome-deployer-limits/harness/st/Cargo.toml', 'research/work-items/RE-007-i3920-outcome-deployer-limits/harness/st/src/lib.rs', 'research/work-items/RE-007-i3920-outcome-deployer-limits/offline.log', 'research/work-items/RE-007-i3920-outcome-deployer-limits/plan.json', 'tests/test_outcome_deployer_limits_115.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), want, name)
