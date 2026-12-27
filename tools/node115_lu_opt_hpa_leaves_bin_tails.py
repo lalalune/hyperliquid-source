@@ -23,6 +23,31 @@ import re
 import struct
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 FAILS = []
 PASSES = [0]
@@ -183,15 +208,14 @@ def main():
         off = va_to_off(data, s)
         check(off is not None and data[off:off + len(raw)] == raw,
               "%s: hex bytes differ from binary" % name)
-        lines = open(os.path.join(packet_dir, e["objdump"])).read() \
-            .splitlines()
+        lines = _split_ascii_lines(open(os.path.join(packet_dir, e["objdump"])).read())
         check(strict_count(lines) == e["strict_instructions"],
               "%s: strict count %d != records %d" % (
                   name, strict_count(lines), e["strict_instructions"]))
-        regen = subprocess.run(
+        regen = _split_ascii_lines(subprocess.run(
             ["objdump", "-d", "--start-address=%s" % hex(s),
              "--stop-address=%s" % hex(en), binary],
-            capture_output=True, text=True).stdout.splitlines()
+            capture_output=True, text=True).stdout)
         check(strip_header(regen) == strip_header(lines),
               "%s: objdump regeneration differs" % name)
         claimed.append((s, en))
@@ -303,8 +327,7 @@ def main():
     ]
     allowed_outside = {0x63bd2c0, 0x63bcd20, 0x6364880}
     for e, (ws, we, fs, fe, want_rets) in zip(exhibits, fde_of_window):
-        lines = open(os.path.join(packet_dir, e["objdump"])).read() \
-            .splitlines()
+        lines = _split_ascii_lines(open(os.path.join(packet_dir, e["objdump"])).read())
         rets = 0
         for l in lines:
             m = INSN_RE.match(l)
@@ -373,8 +396,7 @@ def main():
                   "overlap with explicit prior %#x..%#x" % (s, en))
 
     # 12. MANIFEST hashes.
-    man = open(os.path.join(packet_dir, "MANIFEST.sha256")).read() \
-        .splitlines()
+    man = _split_ascii_lines(open(os.path.join(packet_dir, "MANIFEST.sha256")).read())
     check(len(man) == 21, "MANIFEST entry count %d != 21" % len(man))
     for line in man:
         h, path = line.split(None, 1)
