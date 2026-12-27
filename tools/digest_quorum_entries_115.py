@@ -39,6 +39,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, direct_calls, fixed, frame, read_va, render
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-digest-quorum-entries-115'
@@ -146,7 +171,7 @@ def bind(data, fdes):
         fixed(data, va, expect)
 
     def calls(target):
-        return [hex(v) for v in direct_calls(data, target)]
+        return [_hex_strict(v) for v in direct_calls(data, target)]
 
     census = {
         'produce_a': calls(PRODUCE_A), 'produce_b': calls(PRODUCE_B),
@@ -180,31 +205,31 @@ def bind(data, fdes):
         'component': 'abci',
         'slice_origin': {
             'wrapper_a': '%s: lea rdi,[rsp+0x160]; call %s; slice ptr [rsp+0x180] = result +0x20, len [rsp+0x188] = result +0x28; 0x68 stride at 0x5a05686'
-                         % (hex(WRAPPER_A), hex(PRODUCE_A)),
-            'wrapper_b': '%s: lea rdi,[rsp+0x160]; call %s (twin)' % (hex(WRAPPER_B), hex(PRODUCE_B)),
+                         % (_hex_strict(WRAPPER_A), _hex_strict(PRODUCE_A)),
+            'wrapper_b': '%s: lea rdi,[rsp+0x160]; call %s (twin)' % (_hex_strict(WRAPPER_B), _hex_strict(PRODUCE_B)),
             'result_copy': '0x54897e0 rsp+0xc0..0xd8 -> rsp+0x48..0x60 (0x548c019) -> result +0x18..+0x30 (0x548c204..0x548c231)',
         },
         'builders': {
-            'take': {'fn': hex(TAKE), 'a': 'store box +0x3d98, aux box +0x3f08, time rsp+0x220 (0x548bf13)',
+            'take': {'fn': _hex_strict(TAKE), 'a': 'store box +0x3d98, aux box +0x3f08, time rsp+0x220 (0x548bf13)',
                      'b': 'store box +0x4908, aux box +0x4a78 (0x5488dd2)'},
-            'take2': {'fn': hex(TAKE2), 'a': 'store box +0x3e50 -> result +0x30..+0x48 (0x548bf4b)',
+            'take2': {'fn': _hex_strict(TAKE2), 'a': 'store box +0x3e50 -> result +0x30..+0x48 (0x548bf4b)',
                       'b': 'store box +0x49c0 (0x5488e0c)', 'fill_helper': '0x4de0540'},
             'take_logic': 'threshold = max(0, store +0x78 - 1000); %s(store +0x60, ctx); take Vec store +0x48 leaving {0,8,0}; keep entries with qword +0x20 != 0; drop others via %s(entry +0x8)'
-                          % (hex(FILL_HELPER), hex(FIELD_DROP)),
+                          % (_hex_strict(FILL_HELPER), _hex_strict(FIELD_DROP)),
         },
         'entry': {
             'size': hex(0x68),
             'fields': {'+0x0': 'height (u64, #6023 key)', '+0x8': 'owned buffer, freed as len * 0x60 by 0x5b0d830',
                        '+0x20': 'qword; zero entries are dropped by 0x5afa1f0', '+0x48..+0x68': 'quorum digest (#6023)'},
-            'drop_glue': hex(ENTRY_DROP),
+            'drop_glue': _hex_strict(ENTRY_DROP),
         },
         'producer': {
-            'insert': '%s: store +0x60 map insert via %s (0x5afa6eb)' % (hex(INSERT), hex(MAP_INSERT)),
+            'insert': '%s: store +0x60 map insert via %s (0x5afa6eb)' % (_hex_strict(INSERT), _hex_strict(MAP_INSERT)),
             'dispatch': '%s: 0x5afa5d0(box +0x3d98, box, box +0x3f08, ...) at 0x54cb058; 0x5afa3b0(box +0x3e50, ...) at 0x54cb078'
-                        % hex(INSERT_DISPATCH),
+                        % _hex_strict(INSERT_DISPATCH),
             'dispatch_callers': census['insert_dispatch'],
             'dispatch_b': '0x54ca6b0: 0x5afa5d0(box +0x4908, box, box +0x4a78, ...) at 0x54ca888',
-            'dispatcher_a': '%s calls %s with esi = 0, 1, 2, 3 (0x539200b..0x5392032)' % (hex(DISPATCHER_A), hex(INSERT_DISPATCH)),
+            'dispatcher_a': '%s calls %s with esi = 0, 1, 2, 3 (0x539200b..0x5392032)' % (_hex_strict(DISPATCHER_A), _hex_strict(INSERT_DISPATCH)),
         },
         'state_membership': {'hash_input_builder': '0x4e34ce0 lea [r15+0x3d98] 0x4e35128, [r15+0x3e50] 0x4e35137',
                              'rmp_serialiser': '0x5480950 lea [r15+0x3d98] 0x54815ff'},
