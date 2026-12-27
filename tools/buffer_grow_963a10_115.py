@@ -148,9 +148,9 @@ def new_capacity(capacity, length, additional, elem_size):
     if elem_size == 0:
         raise GrowthFailure("element size 0")
     needed = length + additional
-    if needed > MASK64:
+    if needed > (1 << 64) - 1:
         raise GrowthFailure("length + additional overflow")
-    doubled = (2 * capacity) & MASK64
+    doubled = (2 * capacity) & ((1 << 64) - 1)
     return max(doubled, needed, min_capacity(elem_size))
 
 
