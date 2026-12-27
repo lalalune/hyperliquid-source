@@ -604,7 +604,7 @@ def key_rows(data, secs):
 
 def selected_relocations(data, secs):
     rela = named_section(secs, '.rela.dyn')
-    if rela['size'] % 24:
+    if rela['size'] % 24 or rela['offset'] < 0 or rela['offset'] + rela['size'] > len(data):
         raise ValueError('truncated relocation section')
     desired = {
         0x64e2580: ('unsigned_decoder', 8, 0, 0x348e980),
@@ -635,6 +635,9 @@ def selected_relocations(data, secs):
         raise ValueError('selected copy relocation differs')
     dynsym = named_section(secs, '.dynsym')
     dynstr = named_section(secs, '.dynstr')
+    if dynsym['offset'] < 0 or dynsym['offset'] + dynsym['size'] > len(data) \
+            or dynstr['offset'] < 0 or dynstr['offset'] + dynstr['size'] > len(data):
+        raise ValueError('truncated dynamic symbol/string section')
     if (symbol + 1) * 24 > dynsym['size']:
         raise ValueError('dynamic symbol outside section')
     symoff = dynsym['offset'] + symbol * 24
@@ -1097,7 +1100,7 @@ def build(data, expected_digest=DIGEST):
 
 def historical_location(old, secs):
     rela = named_section(secs, '.rela.dyn')
-    if rela['size'] % 24:
+    if rela['size'] % 24 or rela['offset'] < 0 or rela['offset'] + rela['size'] > len(old):
         raise ValueError('historical relocation section is truncated')
     selected = {}
     for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
