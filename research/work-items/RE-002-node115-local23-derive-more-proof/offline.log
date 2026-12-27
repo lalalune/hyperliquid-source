@@ -1,0 +1,28 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde e335b4 38be030..38be494 1124
+fde 121f9f0 38e3b40..38e3ced 429
+key=0000000000000000000000000000000000000809 lea@38be2f0=646e620 call@38be477 RELATIVE[646e638]=38e3b40
+source f7145b7035bb329e2aa421577897db428d0e566c6288ae1f29060dff70c7a58a
+target 13140101350388de26fa832d001925e1372137936c100c0d31bd66603f84b675
+raw_equal 385 of 429 differing_disp32 0x6c 0x83 0xbb 0xcc 0xd4 0x122 0x15a 0x17c 0x18c 0x1a1 0x1a9
+null paths (edi,esi)=(1,32),(8,32) slot=64df498
+38e3baa slot=64df480 dest=6355830
+38e3bc1 slot=64df480 dest=6355830
+38e3bf9 slot=64df4a0 dest=635de30
+38e3bd3 480fcd bswap rbp
+38e3bd6 48c70020000000 mov qword ptr [rax], 0x20
+38e3be0 0f1103 movups xmmword ptr [rbx], xmm0
+38e3be3 48c7431000000000 mov qword ptr [rbx + 0x10], 0
+38e3beb 48896b18 mov qword ptr [rbx + 0x18], rbp
+38e3bf4 4889c7 mov rdi, rax
+38e3c1c 48895c2410 mov qword ptr [rsp + 0x10], rbx
+38e3c8a 49894f08 mov qword ptr [r15 + 8], rcx
+rejected 0x38e3bed 0x38e3beb mov qword ptr [rax + 0x18], rbp
+rejected 0x38e3bee 0x38e3beb mov qword ptr [rbx + 0x19], rbp
+rejected 0x38e3c8d 0x38e3c8a mov qword ptr [r15 + 0x18], rcx
+derive_more 2.1.1 f11dd5e6c080995c76e0916fc4e573b57457d145aff5c26e7bdcf243481a014c
+derive_more-impl 2.1.1 a9c5ce200f3ea3822be272c1af53129a992b9e31f51b08c928ff340740d7c1c5
+MIR IntBitCount<64>::tokenize_uint <alloy_primitives::FixedBytes<32> as IndexMut<core::ops::RangeFrom<usize>>>::index_mut
+native alloc(size,align)=A(32,1),B(32,8) free=B Bytes.ptr=A
+words 67 of 67 sample 0000000000000000000000000000000000000000000000000102030405060708
+PASS
