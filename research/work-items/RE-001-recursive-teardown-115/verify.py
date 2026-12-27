@@ -74,7 +74,25 @@ def raw_at(data, address, length):
     return data[address - 0x1000:address - 0x1000 + length]
 
 
+EXPECTED_RECORDS_JSON_EXACT = {'argument': 'chain-head pointer in rdi; returns void; null head returns at once', 'artifact': {'path': 'work/hl-node-115.bin', 'provenance_entry': 'artifacts/node/115/hl-node', 'sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'}, 'behavior': {'null_child': 'no-op via the entry null check', 'order': 'depth-first, children before parents, siblings in chain order', 'rule': 'teardown(chain): for each node N in the +0x10 chain from chain, first teardown the chain at N+0x18, then operator_delete(N, 0x30); next and child are read before the delete', 'worked_order': {'delete_order': ['E', 'C', 'D', 'A', 'B'], 'tree': 'A -> B siblings; A child chain C -> D; C child E'}}, 'calls_in_window': {'other_direct_calls': [], 'self_call': '0x5f53fe1', 'self_call_bytes': 'e86affffff'}, 'census': {'direct_calls': ['0x5f53fe1', '0x5f54f8e'], 'qword_hits_in_text': [], 'qword_hits_whole_file': [], 'relative_addend_hits': [], 'tail_jumps': []}, 'delete_call': {'size_argument': '0x30', 'symbol': '_ZdlPvm@plt', 'target': '0x63f0d80'}, 'delete_sites': ['0x5f53ff2', '0x5f5400d', '0x5f54028', '0x5f5404d', '0x5f5406b', '0x5f54091', '0x5f540b4', '0x5f540d4', '0x5f540f6'], 'environment_notes': {'plt_calls_in_window': ['_ZdlPvm@plt only'], 'rip_relative_references_in_window': [], 'stack_canary': False}, 'external_caller': {'argument': 'list node + 0x18', 'call_site': '0x5f54f8e', 'call_site_bytes': 'e8bdefffff', 'caller_action_after_return': 'deletes the list node itself', 'function': '0x5f54ee0', 'mapped_by': '#2232'}, 'implementation_shape': {'note': 'the unrolling and the direct recursion have identical observable delete order', 'recursive_call': '0x5f53fe1', 'recursive_call_argument': 'r13 + 0x18', 'unrolled_first_child_levels': ['head', 'stack slot', 'r14', 'r15', 'rbx', 'r12', 'rbp', 'rdx', 'r13']}, 'node': 115, 'node_layout': {'fields_never_read': ['+0x00..+0x0f', '+0x20..+0x2f'], 'first_child': '+0x18', 'next_sibling': '+0x10', 'size_bytes': '0x30'}, 'task': 'RE-001', 'unknowns': ['node type names (no usable symbol for this function)', 'contents of fields +0x00..+0x0f and +0x20..+0x2f', 'callers computing the address arithmetically (not covered by the census)'], 'window': {'end_exclusive': '0x5f54119', 'fde': {'cie': 0, 'cie_pointer_field_offset': '0x35c748', 'eh_frame_offset': '0x35c744', 'length': '0x48', 'lsda': False}, 'size_bytes': 457, 'start': '0x5f53f50'}}
+
+def records_json_exact_mismatch(value):
+    return None if value == EXPECTED_RECORDS_JSON_EXACT else 'records.json'
+
+EXPECTED_RELOCATIONS_TXT_EXACT = ['RELA scan (whole file, .rela.dyn file range 0x6be8+0x163cc8, .rela.plt 0x16a8b0+0x1a10):', 'rela.dyn: addend hits for the window start 0x5f53f50: none', 'rela.plt: addend hits for the window start 0x5f53f50: none', '', 'In-window rip-relative references: none in 0x5f53f50', '(no rip-relative operand appears in the excerpt).', 'PLT calls in-window: nine to _ZdlPvm@plt (operator delete, size 0x30) at', '0x5f53ff2, 0x5f5400d, 0x5f54028, 0x5f5404d, 0x5f5406b, 0x5f54091,', '0x5f540b4, 0x5f540d4 and 0x5f540f6; no other PLT call.', 'Direct calls in-window: exactly one, the self-call at 0x5f53fe1.', 'Whole-file qword scan for 0x5f53f50 (8-byte little-endian): no occurrence.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if records_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'records.json'))):
+        raise AssertionError('records.json exact mismatch')
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = BINARY.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("binary digest mismatch")
