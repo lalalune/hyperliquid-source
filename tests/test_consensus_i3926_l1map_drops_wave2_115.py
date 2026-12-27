@@ -24,6 +24,8 @@ def load_verify_module():
 
 class ConsensusL1MapDropsWave2Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3926-consensus-l1map-drops-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'consensus_drops_harness/Cargo.lock', 'consensus_drops_harness/Cargo.toml', 'consensus_drops_harness/src/main.rs', 'records.json', 'verify.py'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 7)
