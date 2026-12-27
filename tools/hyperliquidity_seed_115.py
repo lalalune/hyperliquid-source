@@ -165,12 +165,26 @@ class Machine(cpu.Machine):
             self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]  # ucomisd PF=1 iff unordered
             self.pf = unordered
             return
-        if two == 0x2c and mand == 0xf2 and insn.rex & 8:
-            value = self.xd(self.operand(insn))
-            if value != value or not -(2.0 ** 63) <= value < 2.0 ** 63:
-                self.put(reg, 64, 1 << 63)
+        if two == 0x2c and mand == 0xf2:
+            # F2 0F 2C cvttsd2si writes r32 (indefinite
+            # 0x80000000, upper half cleared); F2 REX.W 0F 2C
+            # writes r64. An unknown source stays unknown.
+            width = 64 if insn.rex & 8 else 32
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+                raw = None if src is None else struct.unpack("<Q", src[:8])[0]
             else:
-                self.put(reg, 64, int(value) & U64)
+                raw = self.load(self.address(operand), 8)
+            if raw is None:
+                self.put(reg, width, None)
+                return
+            value = struct.unpack("<d", struct.pack("<Q", raw))[0]
+            bound = 2.0 ** (width - 1)
+            if value != value or not -bound <= value < bound:
+                self.put(reg, width, 1 << (width - 1))
+            else:
+                self.put(reg, width, int(value) & ((1 << width) - 1))
             return
         if two == 0x57 and mand in (0xf2, 0xf3):
             raise cpu.ToolError("xorpd/xorps with F2/F3 mandatory prefix at %#x" % here)
