@@ -78,6 +78,11 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
             slot98=KNOWN_PRODUCER, slot_c8=KNOWN_HANDLER, waiter_byte=0):
     """Run the 0x5d50030 behaviour; return (counter, exit, ops)."""
     ops = []
+    # A non-null counter is the stored qword: on the replace
+    # arm its value is unread, so a bool/non-integer spelling
+    # passed as a live counter. Refuse it at entry.
+    if counter is not None:
+        _exact(counter, "counter")
     if counter is None:
         flag21 = _byte(flag21, "flag21")
         # Null-counter path: phase A skipped; slot 0x98 still called
