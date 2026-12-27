@@ -15,6 +15,18 @@ sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
 
+EXPECTED_OFFLINE_LOG_EXACT = ['start bytes raw non_field slot direct_calls', '0x15bc370 31 27 27 0x64df4a0 5', '0x16b7ad0 31 27 27 0x64df4a0 5', '0x2aa8830 31 27 27 0x64df4a0 7']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 extract = runpy.run_path(str(here.parents[1] / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-weak-values.json")
