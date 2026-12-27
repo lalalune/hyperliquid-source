@@ -38,6 +38,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -146,7 +171,7 @@ def jumps(data):
     for site, (op, length, target) in JUMPS.items():
         if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
             raise ValueError(f'branch at {site:#x} is not to {target:#x}')
-        out[hex(site)] = hex(target)
+        out[_hex_strict(site)] = _hex_strict(target)
     return out
 
 
@@ -157,7 +182,7 @@ def leas(data):
             raise ValueError(f'lea at {site:#x} is not to {target:#x}')
         if text is not None and read_va(data, target, len(text)) != text:
             raise ValueError(f'string at {target:#x} is not {text!r}')
-        out[hex(site)] = hex(target)
+        out[_hex_strict(site)] = _hex_strict(target)
     return out
 
 
@@ -183,7 +208,7 @@ def slot_call(data):
     target = relocation(data, SLOT)
     if target != READER:
         raise ValueError(f'slot {SLOT:#x} is relocated to {target:#x}, not {READER:#x}')
-    return {'site': hex(SLOT_CALL), 'slot': hex(SLOT), 'relocated_to': hex(target)}
+    return {'site': _hex_strict(SLOT_CALL), 'slot': _hex_strict(SLOT), 'relocated_to': _hex_strict(target)}
 
 
 def markers(data):
@@ -192,7 +217,7 @@ def markers(data):
         got = TABLE + struct.unpack('<i', read_va(data, TABLE + 4 * (marker - 0xc0), 4))[0]
         if got != target:
             raise ValueError(f'table entry for marker {marker:#x} is {got:#x}, not {target:#x}')
-        out[hex(marker)] = {'arm': hex(got), 'meaning': meaning}
+        out[_hex_strict(marker)] = {'arm': _hex_strict(got), 'meaning': meaning}
     return out
 
 
@@ -204,7 +229,7 @@ def holders(data):
         i = bisect.bisect_right(starts, site) - 1
         if i < 0 or starts[i] != func or not site < entries[i]['next_index_upper_bound']:
             raise ValueError(f'site {site:#x} is not in function {func:#x}')
-        out[hex(site)] = hex(func)
+        out[_hex_strict(site)] = _hex_strict(func)
     return out
 
 
@@ -214,15 +239,15 @@ def bind(data):
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'field': {'locus_index': 14, 'key': 'pmu', 'arm': hex(ARM), 'visitor': hex(LOCUS)},
+        'field': {'locus_index': 14, 'key': 'pmu', 'arm': _hex_strict(ARM), 'visitor': _hex_strict(LOCUS)},
         'value': {
             'reader': slot_call(data),
             'kind': 'u64 visitor: non-negative integers kept; negative, float, bool and nil rejected',
             'stored_at': 'rsp+0x2a8 (8 bytes)',
             'markers': markers(data),
         },
-        'duplicate': {'branch': hex(DUPLICATE), 'name': 'pmu'},
-        'missing': {'error_builder': hex(ERROR_BUILDER), 'template': hex(TEMPLATE),
+        'duplicate': {'branch': _hex_strict(DUPLICATE), 'name': 'pmu'},
+        'missing': {'error_builder': _hex_strict(ERROR_BUILDER), 'template': _hex_strict(TEMPLATE),
                     'default': 'none'},
         'branches': jumps(data),
         'references': leas(data),
