@@ -63,6 +63,9 @@ def finish_witnesses(blob, reg):
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = True
     pairs = {}
+    # Some formatters have only the spaced suffix. They must agree on
+    # its address but cannot witness the bare closing brace.
+    spaced = set()
     for w in reg["windows"]:
         if w.get("component") == "vaults" or w.get("relocations") is not None:
             continue
@@ -76,10 +79,14 @@ def finish_witnesses(blob, reg):
                 if nx.mnemonic == "mov" and nx.op_str == f"edx, {n}" and blob[d:d + n] == lit:
                     found.setdefault(lit, set()).add(d)
         if b" }" in found:
-            key = (tuple(sorted(found[b" }"])), tuple(sorted(found.get(b"}", ()))))
+            spaced.update(found[b" }"])
+            if b"}" not in found:
+                continue
+            key = (tuple(sorted(found[b" }"])), tuple(sorted(found[b"}"])))
             pairs.setdefault(key, []).append(w["id"])
     assert len(pairs) == 1, pairs
     (sp,), (cb,) = next(iter(pairs))
+    assert spaced == {sp}, spaced
     return {" }": sp, "}": cb}, sorted(next(iter(pairs.values())))
 
 
