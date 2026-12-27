@@ -27,7 +27,8 @@ pub(crate) struct ReferralLinks {
 type Payment = ((Address, u64), (u64, u64, (u64, u64)));
 
 impl ReferralLinks {
-    /// `collected` has what each builder got in all, the map at +0x138 of the fee state.
+    /// `collected` has what each builder got in all, over every token, from
+    /// the map at +0x138 of the fee state.
     pub fn load(&mut self, collected: &mut BTreeMap<Address, u64>, venue: &mut Venue, mode: u8) {
         let live = &mut venue.live;
         live.mode = mode;
@@ -35,7 +36,8 @@ impl ReferralLinks {
         live.accounts.fees.referrer_keep = self.terms.referrer_keep;
         live.accounts.referred = std::mem::take(&mut self.users);
         venue.ex.fee_ledger.primary_cells = std::mem::take(&mut self.fees);
-        // Fees here are in the collateral of the main DEX only, token 0.
+        // The total goes back under token 0; `store` sums the tokens again,
+        // so a fill in another collateral token keeps the total whole.
         venue.ex.fee_ledger.secondary_credits =
             std::mem::take(collected).into_iter().map(|(user, amount)| ((user, 0), amount)).collect();
     }
@@ -43,10 +45,7 @@ impl ReferralLinks {
     pub fn store(&mut self, collected: &mut BTreeMap<Address, u64>, venue: &mut Venue) {
         self.users = std::mem::take(&mut venue.live.accounts.referred);
         self.fees = std::mem::take(&mut venue.ex.fee_ledger.primary_cells);
-        *collected = std::mem::take(&mut venue.ex.fee_ledger.secondary_credits)
-            .into_iter()
-            .map(|((user, _), amount)| (user, amount))
-            .collect();
+        *collected = collected_totals(std::mem::take(&mut venue.ex.fee_ledger.secondary_credits));
         // fee_volume_credit reads the authoritative first word from
         // referrals.volume_rows. Keep only the other words here.
         self.fees.retain(|_, cell| {
@@ -113,5 +112,37 @@ impl ReferralLinks {
             fees.insert(key, cell);
         }
         Ok(Self { terms, users, fees })
+    }
+}
+
+/// What each builder got in all. The secondary map is keyed by
+/// `(builder, token)` — a fill credits it under the quote token of its
+/// market (`credit_perp_fill`) — so one builder can hold a row per token
+/// and the rows must add up, not replace each other.
+fn collected_totals(secondary: BTreeMap<(Address, u64), u64>) -> BTreeMap<Address, u64> {
+    let mut totals = BTreeMap::new();
+    for ((user, _token), amount) in secondary {
+        let total = totals.entry(user).or_insert(0);
+        *total = total.saturating_add(amount);
+    }
+    totals
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn collected_builder_fees_add_up_over_tokens() {
+        let builder = [7; 20];
+        let other = [8; 20];
+        let secondary = BTreeMap::from([((builder, 0), 100), ((builder, 7), 30), ((other, 0), 5)]);
+        assert_eq!(
+            collected_totals(secondary),
+            BTreeMap::from([(builder, 130), (other, 5)])
+        );
+        assert_eq!(collected_totals(BTreeMap::new()), BTreeMap::new());
+        let full = BTreeMap::from([((builder, 0), u64::MAX), ((builder, 1), 1)]);
+        assert_eq!(collected_totals(full), BTreeMap::from([(builder, u64::MAX)]));
     }
 }
