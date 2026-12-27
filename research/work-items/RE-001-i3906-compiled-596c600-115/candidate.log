@@ -1,0 +1,47 @@
+CANDIDATE
+rustc --target x86_64-unknown-linux-gnu --crate-type=lib --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 reader.rs -o reader.o
+layout (72, 24, 48, 48, 32, 32) extent 1494 sha256 d4b77600905386ef887b63b807deeb6edb75bd2f374adbe8d41cbc62749d2b58
+203 ff9424e0000000 call qword ptr [rsp + 0xe0]
+20a 807c244809 cmp byte ptr [rsp + 0x48], 9
+20f 0fb6442454 movzx eax, byte ptr [rsp + 0x54]
+214 8844240c mov byte ptr [rsp + 0xc], al
+218 0f854f020000 jne 0x46d
+21e 0fb644244f movzx eax, byte ptr [rsp + 0x4f]
+223 88442416 mov byte ptr [rsp + 0x16], al
+227 0fb644244e movzx eax, byte ptr [rsp + 0x4e]
+22c 88442417 mov byte ptr [rsp + 0x17], al
+230 0fb644244d movzx eax, byte ptr [rsp + 0x4d]
+235 88442415 mov byte ptr [rsp + 0x15], al
+239 0fb644244c movzx eax, byte ptr [rsp + 0x4c]
+23e 88442414 mov byte ptr [rsp + 0x14], al
+242 0fb644244b movzx eax, byte ptr [rsp + 0x4b]
+247 88442413 mov byte ptr [rsp + 0x13], al
+24b 0fb644244a movzx eax, byte ptr [rsp + 0x4a]
+250 8844240e mov byte ptr [rsp + 0xe], al
+254 0fb6442449 movzx eax, byte ptr [rsp + 0x49]
+259 8844240d mov byte ptr [rsp + 0xd], al
+25d 0fb6442453 movzx eax, byte ptr [rsp + 0x53]
+262 8844240f mov byte ptr [rsp + 0xf], al
+266 0fb6442452 movzx eax, byte ptr [rsp + 0x52]
+26b 88442410 mov byte ptr [rsp + 0x10], al
+26f 0fb6442451 movzx eax, byte ptr [rsp + 0x51]
+274 88442411 mov byte ptr [rsp + 0x11], al
+278 0fb6442450 movzx eax, byte ptr [rsp + 0x50]
+27d 88442412 mov byte ptr [rsp + 0x12], al
+281 488b6c2455 mov rbp, qword ptr [rsp + 0x55]
+286 488d7c2448 lea rdi, [rsp + 0x48]
+28b 488bb42490000000 mov rsi, qword ptr [rsp + 0x90]
+293 4889da mov rdx, rbx
+296 31c9 xor ecx, ecx
+298 ff9424d8000000 call qword ptr [rsp + 0xd8]
+29f 448b6c246c mov r13d, dword ptr [rsp + 0x6c]
+2a4 4585ed test r13d, r13d
+2a7 0f84fe010000 je 0x4ab
+30 4181fce3380000 cmp r12d, 0x38e3
+hint, error offset, sentinel, scalar indices (14563, 36, 0, [11, 6, 5, 4, 3, 2, 1, 0, 10, 9, 8, 7])
+first ten fallthrough instructions 0x21e 0fb644244f884424160fb644244e884424170fb644244d884424150fb644244c884424140fb644244b88442413
+reader relocations 9 in run 0
+vault vs focus signature True exact scalar instructions 9 /12 ten instructions identical True
+vault vs sibling signature False exact scalar instructions 0 /12 ten instructions identical False
+swapped key indices signature False exact scalar instructions 9 /12 ten instructions identical True
+45 single-byte mutations rejected by raw equality

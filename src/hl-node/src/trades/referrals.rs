@@ -27,18 +27,26 @@ pub(crate) struct ReferralLinks {
 type Payment = ((Address, u64), (u64, u64, (u64, u64)));
 
 impl ReferralLinks {
-    pub fn load(&mut self, venue: &mut Venue, mode: u8) {
+    /// `collected` has what each builder got in all, the map at +0x138 of the fee state.
+    pub fn load(&mut self, collected: &mut BTreeMap<Address, u64>, venue: &mut Venue, mode: u8) {
         let live = &mut venue.live;
         live.mode = mode;
         live.accounts.referral_period_ms = self.terms.bucket_millis;
         live.accounts.fees.referrer_keep = self.terms.referrer_keep;
         live.accounts.referred = std::mem::take(&mut self.users);
         venue.ex.fee_ledger.primary_cells = std::mem::take(&mut self.fees);
+        // Fees here are in the collateral of the main DEX only, token 0.
+        venue.ex.fee_ledger.secondary_credits =
+            std::mem::take(collected).into_iter().map(|(user, amount)| ((user, 0), amount)).collect();
     }
 
-    pub fn store(&mut self, venue: &mut Venue) {
+    pub fn store(&mut self, collected: &mut BTreeMap<Address, u64>, venue: &mut Venue) {
         self.users = std::mem::take(&mut venue.live.accounts.referred);
         self.fees = std::mem::take(&mut venue.ex.fee_ledger.primary_cells);
+        *collected = std::mem::take(&mut venue.ex.fee_ledger.secondary_credits)
+            .into_iter()
+            .map(|((user, _), amount)| (user, amount))
+            .collect();
         // fee_volume_credit reads the authoritative first word from
         // referrals.volume_rows. Keep only the other words here.
         self.fees.retain(|_, cell| {

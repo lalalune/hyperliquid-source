@@ -176,7 +176,8 @@ pub struct PerpMatchStep {
     pub fill: Option<(PerpFill, SettledPerpFill)>,
 }
 
-pub(crate) fn fill_builder(record: &OrderBuilder) -> Builder {
+/// The builder of a stored order, as a request carries it.
+pub fn fill_builder(record: &OrderBuilder) -> Builder {
     Builder {
         builder: record.recipient,
         fee: record.fee,

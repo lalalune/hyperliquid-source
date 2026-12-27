@@ -134,7 +134,7 @@ fn a_user_whose_row_may_be_missing_refuses_the_block() {
 
 /// `0x285d0bd` inserts the row of a new sub-account, and a deposit from the bridge marks one (`0x2c01127`).
 #[test]
-fn a_new_sub_account_and_a_marked_account_have_a_row() {
+fn a_sub_account_and_a_marked_account_have_a_row() {
     let mut ledgers = traded();
     let (sub, marked) = (sub_account(0, START), [0x5a; 20]);
     let buy = |beneficiary| Step::ReserveWeight(Request { weight: 7, beneficiary: Some(beneficiary) });
@@ -144,6 +144,11 @@ fn a_new_sub_account_and_a_marked_account_have_a_row() {
     let results = [ActionResult::SubAccountCreated(sub), APPLIED, APPLIED];
     assert_eq!(stored(&mut ledgers, OWNER, START, actions), results);
     assert_eq!(restarted(&ledgers).replay.reserved, [(sub, 7), (marked, 7)].into());
+    // An older hl-node did not store the row of the sub-account, and still counted all moves.
+    assert_eq!(ledgers.replay.usage.remove(&sub), Some(ExpiryUsage::default()));
+    assert!(ledgers.coverage.rows);
+    assert_eq!(stored(&mut ledgers, OWNER, START + 1_000, [buy(sub)]), [APPLIED]);
+    assert_eq!(ledgers.replay.reserved(&sub), 14);
 }
 
 /// The two requirements of the plan, and the start from a state file, which has neither.
@@ -205,24 +210,27 @@ fn a_state_file_gives_the_weight_and_refuses_the_action() {
     assert_eq!(weights(&node), expected);
 }
 
-/// `Ledgers::encode` at 33e378f808, with every field, before the reserve had a section. It loads, and stays as it is
-/// until a user buys weight.
+/// `Ledgers::encode` of a ledger with every field, before the reserve had a section: at 33e378f808, and at
+/// 7b14c9361d, which has three more sections. Each loads, and stays as it is until a user buys weight.
 #[test]
-fn a_ledger_of_before_loads_byte_for_byte() {
-    let old = include_bytes!("../../../../../research/work-items/RE-010-i3924-reserve-request-weight-blocks/main-ledger.bin");
-    let mut ledgers = Ledgers::decode(ChainName::Testnet, old).unwrap();
-    assert!(ledgers.replay.reserved.is_empty());
-    assert_eq!(ledgers.encode(), old);
-    // Nothing bought is nothing stored.
-    ledgers.replay.reserve(USER, 0);
-    assert_eq!(ledgers.encode(), old);
-    ledgers.replay.reserve(USER, 5);
-    let new = ledgers.encode();
-    assert!(new.starts_with(old));
-    assert_eq!(new[old.len()..], [&[1][..], &USER, &[5]].concat());
-    assert_eq!(restarted(&ledgers).replay.reserved, [(USER, 5)].into());
-    // Two spellings of a state without a reserve are refused.
-    for more in [vec![0], [&[1][..], &USER, &[0]].concat()] {
-        assert!(Ledgers::decode(ChainName::Testnet, &[&old[..], &more].concat()).is_err());
+fn ledgers_of_before_load_byte_for_byte() {
+    let older = include_bytes!("../../../../../research/work-items/RE-010-i3924-reserve-request-weight-blocks/older-ledger.bin");
+    let main = include_bytes!("../../../../../research/work-items/RE-010-i3924-reserve-request-weight-blocks/main-ledger.bin");
+    // The zeros are the three sections without anything in them: classes, builders and the four parts of spot trades.
+    for (old, between) in [(&older[..], &[0; 6][..]), (&main[..], &[])] {
+        let mut ledgers = Ledgers::decode(ChainName::Testnet, old).unwrap();
+        assert_eq!(ledgers.spot_trades.volumes.is_empty(), !between.is_empty());
+        assert!(ledgers.replay.reserved.is_empty());
+        assert_eq!(ledgers.encode(), old);
+        // Nothing bought is nothing stored.
+        ledgers.replay.reserve(USER, 0);
+        assert_eq!(ledgers.encode(), old);
+        ledgers.replay.reserve(USER, 5);
+        assert_eq!(ledgers.encode(), [old, between, &[1], &USER, &[5]].concat());
+        assert_eq!(restarted(&ledgers).replay.reserved, [(USER, 5)].into());
+        // Two spellings of a state without a reserve are refused.
+        for more in [vec![0], [&[1][..], &USER, &[0]].concat()] {
+            assert!(Ledgers::decode(ChainName::Testnet, &[old, between, &more].concat()).is_err());
+        }
     }
 }

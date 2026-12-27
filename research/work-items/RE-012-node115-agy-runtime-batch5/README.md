@@ -15,4 +15,5 @@ Target: Linux x86-64 Node #115 (`artifacts/node/115/hl-node`, SHA-256 `a6e2897cd
 - Dependencies: 100% repo-vendored (`src/net-utils/vendor/parking_lot-0.12.3` + transitive crates; zero Cargo deps for `ips.rs`), zero `registry+` entries in `harness/deps/Cargo.lock`, verified with empty `CARGO_HOME`.
 - Replay: `python3 -B research/work-items/RE-012-node115-agy-runtime-batch5/verify.py`
 - Deterministic rebuild + controls: `CARGO_HOME=/tmp/empty-cargo-home python3 -B research/work-items/RE-012-node115-agy-runtime-batch5/verify.py --rebuild --controls`
+  (compiler hashes in symbol names depend on the folder of the build and are not compared)
 - Pure-stdlib unit test: `python3 -B -m unittest tests.test_agy_runtime_batch5_115 -v`

@@ -1,4 +1,4 @@
-//! Fresh `userVaultEquities` and `vaultSummaries` for standalone vaults with no positions.
+//! Fresh `userVaultEquities` and `vaultSummaries` for standalone vaults on the main DEX.
 //! See RE-012-i11361-user-vault-equities and RE-012-node115-vault-summaries-{response,cache-read}.
 
 use super::Vaults;
@@ -11,7 +11,7 @@ use exchange::action_dispatch::set_referrer::Moment;
 use exchange::action_dispatch::vault::Vault;
 use info_api::response::extended::{LeadingVaultEntry, UserVaultEquityEntry};
 use info_api::response::vault_summaries::{VaultRelationship, VaultSummary, VaultSummarySource};
-use vaults::amount::vault_amount;
+use vaults::amount::{ConversionMode, ConversionRow, base_entry_amount, vault_amount};
 use vaults::deposit::DepositorRecord;
 use vaults::withdraw::WithdrawDepositor;
 
@@ -122,8 +122,8 @@ impl Vaults {
     }
 }
 
-/// Exact #115 `0x44a9430` / `0x44aad40` equity for a standalone vault without
-/// open positions, isolated margin, parent child aggregation, or lending rows.
+/// #115 `0x44a9430` / `0x44aad40` on the main DEX without child or lending rows.
+/// See RE-010-i3925-vaults-position-equity for the price-word controls.
 fn standalone_vault_equity(
     vault: &Vault,
     perps: &PerpLedger,
@@ -134,21 +134,29 @@ fn standalone_vault_equity(
     }
     let trading = perps.trading.as_ref().ok_or("missing trading data")?;
     let account = &vault.address;
-    if trading
-        .positions_of(account)
-        .any(|(_, p)| p.size != 0 || p.isolated_balance != 0)
-    {
-        return Err("a vault position requires valuation");
+    let mut base = *perps.balances.get(account).ok_or("missing vault cash balance")?;
+    // 0x3beb980 starts with cash and saturates after each market in key
+    // order. Only the first accumulator contributes to vault equity.
+    for (asset, held) in trading.positions_of(account) {
+        let choice = perps.leverages.get(&(*account, asset)).ok_or("a position without a leverage")?;
+        let market = perps.markets.get(asset as usize).ok_or("missing vault market")?;
+        let row = ConversionRow {
+            tag: u32::from(!choice.is_cross),
+            divisor: u64::from(choice.leverage),
+            offset: held.isolated_balance,
+            multiplier: held.size,
+            precision: 0, // unused in direct division
+        };
+        let entry = base_entry_amount(row, market.mark_px, ConversionMode::DirectDivisor, 0, |_, _, _| {
+            unreachable!("direct division")
+        })
+        .map_err(|_| "invalid vault position value")?;
+        base = base.saturating_add(entry.first);
     }
-    let cash = perps
-        .balances
-        .get(account)
-        .copied()
-        .ok_or("missing vault cash balance")?;
     // 0x44a9430 adds token zero's total divided by 100 to the Main
     // account base. This engine has no borrow/lend supply rows.
     let total = spot.user_balance(account, 0).total;
-    Ok(vault_amount(Some(cash), 0, total, false, 0, 0).value)
+    Ok(vault_amount(Some(base), 0, total, false, 0, 0).value)
 }
 
 /// Whole Unix milliseconds floored at zero, matching #115 `0x2ed79a0..0x2ed7a47`

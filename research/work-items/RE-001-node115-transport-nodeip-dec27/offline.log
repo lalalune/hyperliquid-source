@@ -1,0 +1,39 @@
+RE-001-node115-transport-nodeip-dec27 #3911 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B research/work-items/RE-001-node115-transport-nodeip-dec27/verify.py --root "$ROOT"
+Darwin arm64 Python 3.12.14 Capstone 5.0.7 pyelftools 0.33
+node-ip -> 0x15b1290 -> option +0x58 -> +0x118 -> +0x1e9 -> value +0x220
+error 0x64aade0+24 -> 0x564d6e0 NodeIpParseError, consumer node/src/hl_node.rs:131:9
+c_staking +0xd88 validator_to_profile +0xd0 = +0xe58. Ring stride 112, value +24, node_ip +56
+0x2ae4998 compares both IPv4 words. 0x2ae4abe selects 0x15b0bf0 for both -> 0x15b8aa0 -> 0x16885f0
+root_node_ips -> 0x5a2fb10 -> 0x50a2560, reserved_peer_ips -> 0x50a2560
+profile 0x27703f0 NodeIp@0x5f430e Ip@0x5f3ede array@0x6437308 pretty 0x2770f80->0x26a7330
+profile 0x4226db0 NodeIp@0x7c95c3 Ip@0x7c821b array@0x6483b68 pretty 0x4227590->0x422fb10
+profile 0x51a8cd0 NodeIp@0x93a9f1 Ip@0x93a200 array@0x64b7cb8 pretty 0x51a9ae0->0x5a2fb10
+R1-name-write 16 0x25c2150 0x25c9e80 0x25c25e0 0x25ca390 0x25c3680 0x4673060 0x4678390 0x4673d10 0x46779a0 0x4674e90 0x4675ba0 0x50a68d0 0x50af3c0 0x50a6e80 0x50adcf0 0x50a9010
+R1-name-read 4 0x22ac770 0x4517ff0 0x4d45730 0x58c7c90
+R1-array 5 0x263d300 0x41dd740 0x263d470 0x41dd630 0x59f0c60
+R1-profile 3 0x26a7330 0x422fb10 0x5a2fb10
+R2b-sequence 3 0x2223fa0 0x4186170 0x5278fd0
+base FDE 0xcb9ecc [0x15b1290,0x15b12f8) 3b7a710dbfcdb28c5d13a48a9068bc214bf5b24854169061065c524d204d5ce8
+base FDE 0xcb9e24 [0x15b0bf0,0x15b0c2a) 51febe2f1b2562433559dcd0676ee6988ae4e6c9770eba2000b3c66e8584cb72
+File: no direct Location in either base body. No .rodata hits for node_ip.rs nodeip.rs node_ip/mod.rs nodeip/mod.rs
+types.tsv NodeIp transport transport T4 strong same table row reviewed
+type-owners.tsv NodeIp component:transport reviewed  transport:3
+core references raw-equal: 0x167ccb0 Parser::read_ipv4_addr, 0x16885f0 Ipv4Addr Display
+current allocations [(('action-wire', 'vendored-crates'), 8), (('foundation', 'vendored-crates'), 19), (('staking', '-'), 4)]
+audit 12837/13467, 630 differing. Current 31/31 raw-equal (13467/13467)
+0x15b1290 StructOpt model 101/104, differing offsets [32, 33, 34]
+0x15b0bf0 const-oid 0.9.6 ObjectIdentifier Debug 48/58, differing offsets [19, 20, 38, 39, 40, 41, 49, 50, 51, 52]
+REJECT 0x64e14f8 other parser
+REJECT 0x64aadf8 other error formatter
+REJECT 0x2ae4998 signer instead of IP
+REJECT 0x64e14e8 bare IPv4 formatter
+REJECT 0x2c7a0de next state map
+REJECT 0x5096aef plain reserved peer path
+REJECT 0x6437308 different Ip copy
+REJECT 0x2770444 wrong typed field
+REJECT 0x25c218a longer type name
+REJECT 0x22ac824 extra variant
+REJECT 0x263d321 IP instead of Ip
+REJECT 0x5279166 missing enum header
+PASS static witnesses. Inference T1 foundation (probable), R1=28 R2b=3. No placement or gate change.

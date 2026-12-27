@@ -138,7 +138,7 @@ fn only_the_next_fee_selection_reassigns_the_stake() {
         let tiers = t.fee_tiers.as_ref().unwrap();
         [OWNER, USER].map(|user| {
             let reply = tiers
-                .user_fees(t.base_rates(), &user, &[], fee_tiers::day(l.replay.time_ms))
+                .user_fees(t.base_rates(), &user, &[], fee_tiers::day(l.replay.time_ms), &l.spot_trades)
                 .unwrap();
             reply.active_staking_discount.bps_of_max_supply
         })

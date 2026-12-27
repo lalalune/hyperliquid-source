@@ -5,6 +5,8 @@ import subprocess
 import sys
 import unittest
 
+from replaced_rows import DEPENDENCY_WAVES, unfilled
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-015-i3921-info-api-outer-drops-115"
 
@@ -18,7 +20,7 @@ class OuterDrops(unittest.TestCase):
     def test_census_candidates_preserved(self):
         windows = json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
         for row in json.loads((PACKET / "records.json").read_text())["records"]:
-            window, = [w for w in windows if w["id"] == row["id"]]
+            window, = [unfilled(w, DEPENDENCY_WAVES) for w in windows if w["id"] == row["id"]]
             prior = window["prior_candidate"]
             i = prior["relocations"]["pointer"][1]
             original = json.loads((ROOT / prior["evidence"]).read_text())["records"][i]

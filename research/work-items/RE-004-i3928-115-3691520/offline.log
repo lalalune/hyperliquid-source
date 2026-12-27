@@ -1,0 +1,52 @@
+RE-004-i3928-115-3691520 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x11eee68 0x3691520..0x36920b4 65a55cc704d00bb1f0b67fdf37083cea7c99d771bc84b0a3afeca9a0967210a8
+FDE 0xe036d4 0x36cf7f0..0x36cf817 12d0fe2022e57ee7067126875f755575b9506f41723e8b38646994a444f25f30
+FDE 0x1226d54 0x392cc20..0x392cf6d c47369f5e96087ef6015f342ca918ac7929eecaaeccb8c3796b78a3b35a7d51f
+0x3691958 488d7c2460 lea rdi, [rsp + 0x60]
+0x369196d ff159573e502 call qword ptr [rip + 0x2e57395]
+0x36919f2 4c396c2460 cmp qword ptr [rsp + 0x60], r13
+0x36919f7 0f85fa010000 jne 0x3691bf7
+0x3691a28 488d7060 lea rsi, [rax + 0x60]
+0x3691a31 0fb7803e010000 movzx eax, word ptr [rax + 0x13e]
+0x3691a59 ba14000000 mov edx, 0x14
+0x3691aa9 488b84e840010000 mov rax, qword ptr [rax + rbp*8 + 0x140]
+0x3691b2e 488d7c2468 lea rdi, [rsp + 0x68]
+0x3691b33 e8e8b02900 call 0x392cc20
+0x3691bf7 488d7c2460 lea rdi, [rsp + 0x60]
+0x3691c04 e8c723ec00 call 0x4553fd0
+0x3691edd 488d7c2460 lea rdi, [rsp + 0x60]
+0x3691ee2 e809d90300 call 0x36cf7f0
+0x3691fa1 48c1e605 shl rsi, 5
+0x3692056 488d7c2460 lea rdi, [rsp + 0x60]
+0x369205b e890d70300 call 0x36cf7f0
+0x36cf7fb 4883c708 add rdi, 8
+0x36cf7ff e91cd42500 jmp 0x392cc20
+0x36cf80a 48c1e605 shl rsi, 5
+0x392cc4a 41bf40010000 mov r15d, 0x140
+0x392cc79 0fb78f3e010000 movzx ecx, word ptr [rdi + 0x13e]
+rustc 1.95.0 (59807616e 2026-04-14)
+rustc --target=x86_64-unknown-linux-gnu --emit=obj --crate-type=lib -O layout.rs
+body 155 613c4f8dac06c14e998aee065e0d453afbe1b9930287c285b3df4673f6553fe9
+rustc --target=x86_64-unknown-linux-gnu --emit=obj --crate-type=lib -O -Cllvm-args=-inline-threshold=600 layout.rs
+body 845 95b5258dfa304dcadb18721f72281b923c573df9b203457ca6fec279a09a62ee
+rustc --target=x86_64-unknown-linux-gnu --emit=obj --crate-type=lib -O -Cllvm-args=-inline-threshold=600 layout.rs
+body 845 95b5258dfa304dcadb18721f72281b923c573df9b203457ca6fec279a09a62ee
+producer 0x64e8d08 -> 0x4224b30
+0x33 9 -4 _rjem_sdallocx 0x64df4a0 0x635de30
+0x2b2 9 -4 _rjem_sdallocx 0x64df4a0 0x635de30
+0x30d 9 -4 _rjem_sdallocx 0x64df4a0 0x635de30
+0x338 9 -4 _rjem_sdallocx 0x64df4a0 0x635de30
+alloc/src/collections/btree/navigate.rs 95 600 48
+0x33f 2 -4 Location 0x646ebc0 0x43a956
+0x345 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830 0x1680c10
+raw differing offsets [51, 52, 53, 54, 67, 68, 69, 70, 72, 73, 74, 270, 271, 272, 274, 500, 501, 502, 503, 505, 506, 507, 690, 691, 692, 693, 781, 782, 783, 784, 824, 825, 826, 827, 831, 832, 833, 834, 837, 838, 839, 840]
+outside relocations [67, 68, 69, 70, 72, 73, 74, 270, 271, 272, 274, 500, 501, 502, 503, 505, 506, 507]
+0x43 object [('b800000000', 'mov', 'eax, 0'), ('4889df', 'mov', 'rdi, rbx')] target [('4889df', 'mov', 'rdi, rbx'), ('b800000000', 'mov', 'eax, 0')]
+0x10e object [('4531ed', 'xor', 'r13d, r13d'), ('31c0', 'xor', 'eax, eax')] target [('31c0', 'xor', 'eax, eax'), ('4531ed', 'xor', 'r13d, r13d')]
+0x1f4 object [('b800000000', 'mov', 'eax, 0'), ('4889df', 'mov', 'rdi, rbx')] target [('4889df', 'mov', 'rdi, rbx'), ('b800000000', 'mov', 'eax, 0')]
+rejected single-bit changes 821
+rustc --target=x86_64-unknown-linux-gnu --emit=obj --crate-type=lib -O -Cllvm-args=-inline-threshold=600 --cfg=control layout.rs
+body 849 7bbdb24fd8d43b03d046a9a8b8837e72362ce565a340de9e2be8456c3f07898e
+0x2a 41bf70010000 mov r15d, 0x170
+0x59 0fb78f6a010000 movzx ecx, word ptr [rdi + 0x16a]
+PASS static layout evidence, this transparent-key probe remains unmatched

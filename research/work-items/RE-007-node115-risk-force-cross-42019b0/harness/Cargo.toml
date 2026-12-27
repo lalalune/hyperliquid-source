@@ -1,0 +1,15 @@
+[package]
+name = "risk-force-cross-115"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+doctest = false
+
+[profile.release]
+overflow-checks = true
+codegen-units = 16
+
+[workspace]

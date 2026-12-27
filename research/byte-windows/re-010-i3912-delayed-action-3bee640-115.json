@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3912-delayed-action-3bee640",
+   "label": "DelayedAction Serialize, owned MessagePack buffer, transparent address",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 62842432,
+   "end": 62843687,
+   "target_body_sha256": "eb5f3d513b1e7c77e15975388316e1fe6741440faa77fa346338f9ee22bdb9cc",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-delayed-action-3bee640-115/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1255,
+    "body_sha256": "eb5f3d513b1e7c77e15975388316e1fe6741440faa77fa346338f9ee22bdb9cc"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node #115 FDE. Filled 26 displacements from checked #115 destinations. The prior candidate is the unlinked object.",
+   "evidence": "research/work-items/RE-010-i3912-delayed-action-3bee640-115/records.json",
+   "prior_candidate": {
+    "id": "node115-i3912-delayed-action-3bee640",
+    "label": "DelayedAction Serialize, owned MessagePack buffer, transparent address",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 62842432,
+    "end": 62843687,
+    "target_body_sha256": "eb5f3d513b1e7c77e15975388316e1fe6741440faa77fa346338f9ee22bdb9cc",
+    "source": {
+     "path": "research/work-items/RE-010-i3912-delayed-action-3bee640-115/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 1255,
+     "body_sha256": "e60db3776e95041df81c0ea2de3dc1a008bb0fae4e62f48a7e12f89df4e6a5e2"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete #115 FDE. All fixed bytes and CFI match with transparent address serialization.",
+    "evidence": "research/work-items/RE-010-i3912-delayed-action-3bee640-115/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-010-i3912-delayed-action-3bee640-115/relocations.json",
+     "pointer": []
+    }
+   }
+  }
+ ]
+}

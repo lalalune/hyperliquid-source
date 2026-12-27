@@ -1,0 +1,29 @@
+# RE-011-i3922-alloy-bits-ser-298d2f0 offline verification log
+# Target: artifacts/node/115/hl-node (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+# Two clean builds (stage/a == stage/b) verified identical bodies.bin: 59411cc873816ab833a8d23fe6d93e4c05f1c8d89954d7bbe49aecdbef4264e9
+
+$ python3 -B research/work-items/RE-011-i3922-alloy-bits-ser-298d2f0/verify.py
+0x298d2f0..0x298d9a7 1719 B: raw=1571/1719 (prior 1567), fixed=1563/1563 (0 diffs), relocs=39, cfi=OK, lsda=OK
+0x298e150..0x298e7fe 1710 B: raw=1562/1710 (prior 1558), fixed=1554/1554 (0 diffs), relocs=39, cfi=OK, lsda=OK
+VERIFIED 2 FDEs, 3429 B, 0 non-relocation diffs
+
+$ python3 -B research/work-items/RE-011-i3922-alloy-bits-ser-298d2f0/verify.py --self-test
+manifest OK (12 files)
+rejected target_sha256: REJECT node digest mismatch
+rejected opcode_298d2f0: REJECT 0x298d2f0 fixed bytes differ at ['0x0']
+rejected opcode_298e150: REJECT 0x298e150 fixed bytes differ at ['0x0']
+rejected store_order_298d2f0: REJECT 0x298d2f0 fixed bytes differ at ['0x243', '0x245', '0x247', '0x249']
+rejected store_order_298e150: REJECT 0x298e150 fixed bytes differ at ['0x252', '0x254', '0x256', '0x258']
+rejected reloc_omission: REJECT 0x298d2f0 reloc count 38
+rejected binding_swap: REJECT 0x298d2f0 symbol binding mismatch _RNvMs3_NtCshDIX2sH0ngH_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE13parse_integerCsh7fsmXgTFNf_22evm_rpc_alloy_bits_ser ['0x1d76380'] 0x1d75420
+rejected extent_shift: REJECT 0x298d2f0 source length mismatch 1718 1719
+rejected cfi_tamper: REJECT 0x298d2f0 CFI mismatch
+rejected lsda_tamper: REJECT 0x298d2f0 LSDA mismatch
+rejected jump_table_tamper: REJECT 0x298d2f0 jump table entry 0
+rejected panic_location_tamper: REJECT 0x298d2f0 object mismatch 0x6444378 {'kind': 'location', 'file': 'src/global-constants/vendor/serde_json-1.0.152/src/read.rs', 'line': 571, 'column': 9} {'kind': 'location', 'file': '/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs', 'line': 570, 'column': 9}
+rejected vtable_tamper: REJECT 0x298d2f0 object mismatch 0x6433f90 {'kind': 'vtable', 'size': 1, 'align': 1} {'kind': 'vtable', 'size': 0, 'align': 1}
+rejected manifest_tamper: REJECT manifest digest mismatch README.md
+PASS 2 FDEs, 3429 B, 14/14 controls rejected
+
+$ python3 -B research/work-items/RE-011-i3922-alloy-bits-ser-298d2f0/register.py
+Verified 2 superseded windows: ['0x298d2f0', '0x298e150']

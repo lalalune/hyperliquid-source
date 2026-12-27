@@ -14,7 +14,7 @@ EDITS = [
     ("src/hl-node/src/block_actions.rs", "ledgers.perps.prices.renew_post_only(self.chain as u8, precise, height);", "",
      "blocks do not set the end"),
     ("src/hl-node/src/block_actions.rs", "            venue.opening = opening;\n", "", "orders and withdrawals do not ask"),
-    ("src/hl-node/src/block_actions.rs", "PROTECTED_VAULT_SET_A.contains(&signer) || ", "", "one list of addresses is left out"),
+    ("src/hl-node/src/block_actions.rs", "PROTECTED_VAULT_SET_A.contains(user) || ", "", "one list of addresses is left out"),
     ("src/hl-node/src/withdraw3.rs", "        open_height: opening.from_height,\n", "", "withdrawals do not read the height"),
     ("src/hl-node/src/modify.rs", "venue.opening.apply(ledger.order_context(user, time_ms)?)", "ledger.order_context(user, time_ms)?",
      "modifications do not ask"),

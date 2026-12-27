@@ -1,0 +1,49 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+first build
+    Finished `release` profile [optimized] target(s) in 37.57s
+attempts.bin 6140 66a6052898453d8d320ebfe0a01acc11bf5ac07e25b40eb7612f9e454d5794fa
+relocations.json 10422 c7982ee06b094ad5d6d1b36c750378c8fc2681ea715a50250ae8a803b223ca8f
+second build
+    Finished `release` profile [optimized] target(s) in 4.37s
+attempts.bin 6140 66a6052898453d8d320ebfe0a01acc11bf5ac07e25b40eb7612f9e454d5794fa
+relocations.json 10422 c7982ee06b094ad5d6d1b36c750378c8fc2681ea715a50250ae8a803b223ca8f
+
+[1/1] test_l1_shared_bole_retries_115.py
+test_paired_reserve_searches (test_l1_shared_bole_retries_115.RetrySelection.test_paired_reserve_searches) ... first raw difference 0x9c before first ELF field node 3805000003000000 Rust 4005000000000000
+0x2bb52a0 5686 raw identical False
+0x35bf460 146 raw identical True
+0x4556410 308 raw identical True
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 75 paired retry cases
+empty 104 paired cases, 0 search calls, 0 equity calls per image
+tree 104 paired cases, 211 search calls, 55 equity calls per image
+linear 104 paired cases, 211 search calls, 55 equity calls per image
+wrapped 104 paired cases, 211 search calls, 55 equity calls per image
+Rust 0x386 tree stride corruption detected
+Rust 0x490 tree stride corruption detected
+Rust 0x3e0 wrapped stride corruption detected
+Rust 0x576 wrapped stride corruption detected
+Rust 0x525 changed 35 cases
+Rust 0x514 changed 49 cases
+Rust 0xb9 changed 32 cases
+Rust 0xd7 changed 28 cases
+ok
+test_target_vectors (test_l1_shared_bole_retries_115.RetrySelection.test_target_vectors) ... node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bb52a0..0x2bb68d6 75 vectors, factor ceiling 1.01
+0x2bb59f5 changed 35 vectors
+0x2bb59e4 changed 49 vectors
+0x2bb5365 changed 32 vectors
+0x2bb5383 changed 28 vectors
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 8.042s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

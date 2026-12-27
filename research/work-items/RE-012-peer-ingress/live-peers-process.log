@@ -1,0 +1,122 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+GNU objdump excerpt, linked addresses, no byte masks
+ 5a86a00:	f2 0f 10 05 c8 29 9d 	movsd  xmm0,QWORD PTR [rip+0xfffffffffa9d29c8]        # 4593d0
+ 5a86a07:	fa
+ 5a86a08:	f2 0f 11 83 c0 02 00 	movsd  QWORD PTR [rbx+0x2c0],xmm0
+ 5a86a0f:	00
+ 5a86a25:	e8 36 8d fa ff       	call   5a2f760
+ 5a86a77:	e9 8a e8 ff ff       	jmp    5a85306
+Contents of section .rodata:
+ 4593d0 00000000 00001440
+verify.py --self-test
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows=11 identical=11 row_instructions=13 controls=2
+
+Linux QEMU TCG, one vCPU, -icount shift=0,sleep=off. Prior test fixture
+e98541302b6ad85b2b0a9cdb41d65fc476699ddc1a4a99b7a0d87c0f13bc3ab9  /bin/hl-node
+199f5040904d71bf912f9ef163d5cb73ed350a8a1423932a19fdbeff33e262a4  /bin/test-live_stream_processes
+running 5 tests
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+
+thread 'a_failed_peer_is_dialed_again_and_then_another_one' (1511) panicked at tests/live_stream_processes.rs:312:9:
+15.007466523 for 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test a_node_that_does_not_listen_opens_no_stream ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... gossip override loaded: chain=Testnet roots=1 reserved=0
+ok
+test failed_greeting_closes_the_socket_before_redial ... gossip built-in roots=2
+failed greeting closed after 113.469µs
+replacement greeting after 2.000278515s
+ok
+test two_nodes_follow_each_other ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+
+failures:
+
+failures:
+    a_failed_peer_is_dialed_again_and_then_another_one
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 65.53s
+
+live exit=101
+guest tests finished
+[  146.648443] reboot: Power down
+
+Rebuilt test, same hl-node, same guest settings
+e98541302b6ad85b2b0a9cdb41d65fc476699ddc1a4a99b7a0d87c0f13bc3ab9  /bin/hl-node
+23de8537a5d880210ab9c4903409e4ea47d3072191fd29e38054401262b79ade  /bin/test-live_stream_processes
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+
+running 6 tests
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+empty Peers to next root: 5.007250994s
+ok
+test a_node_that_does_not_listen_opens_no_stream ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... gossip override loaded: chain=Testnet roots=1 reserved=0
+ok
+test failed_greeting_closes_the_socket_before_redial ... gossip built-in roots=2
+failed greeting closed after 113.507µs
+replacement greeting after 2.000281556s
+ok
+test two_nodes_follow_each_other ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test unavailable_peers_rpc_precedes_the_five_second_queue_delay ... gossip built-in roots=2
+unreachable Peers to next root: 15.007355807s
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 91.16s
+
+live process exit=0
+guest tests finished
+[   93.373953] reboot: Power down
+
+Initial two-vCPU wall-clock observer and sync excerpts
+6b7a87a9c25bc91b090a42a9aa71c862b0a88c7ff946ed92f92b6022d3f0a4cb  /bin/hl-node
+415ea51a83ef20bc7c0c977fb6aa90a534d8128e42a822f41229915cc6358463  /bin/test-observe_gossip
+56287b210156ba8351d746b0ed024d3c165aeb7580ad54a652bfb355bcf29bd0  /bin/test-sync_gossip
+live=127.134.177.84 status, claim, blocks=[127.134.177.84, 127.134.177.84, 127.134.177.84]
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 422.05s
+observe_gossip exit=0
+thread 'follow_discards_pending_blocks_on_reconnect_and_advances_from_the_durable_tip' (3311) panicked at tests/sync_gossip.rs:709:44:
+called `Result::unwrap()` on an `Err` value: Os { code: 32, kind: BrokenPipe, message: "Broken pipe" }
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 442.52s
+sync_gossip exit=101
+
+Superseded wall-clock process run with the pre-change executable and original fixture, stopped after the first timeout
+running 5 tests
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+
+thread 'a_failed_peer_is_dialed_again_and_then_another_one' (5183) panicked at tests/live_stream_processes.rs:312:9:
+19.841477 for 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+Combined sync repeats, one vCPU, -icount shift=0,sleep=off
+69411e1f81931392d1a8dcda67d3b4ef22b948813281c07a0020bf0cb016abdd  /bin/test-sync_gossip
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+
+running 4 tests
+test follow_discards_pending_blocks_on_reconnect_and_advances_from_the_durable_tip ... ok
+test follow_retries_failed_replay_from_the_last_persisted_page_row ... {"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":1,"kind":"checkpoint","local_abci_root":"0xfffcb88d4a4d5abb8b3c1bc9b946bbc263bab7ac4de2fd4894d9157ad1e374b9","network_root_verified":false,"peer":"127.128.86.13","requested_chain":"Testnet","round":1}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xa8cb705add267dd599b1e7afcdcb0560240b64fa79cc6b9d12207ce33f8e313d","network_root_verified":false,"peer":"127.128.86.13","requested_chain":"Testnet","round":2}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":3,"kind":"checkpoint","local_abci_root":"0x8f74c2b89236ebf631a0067895fa964a0b86bc04b1a2da0c792bb287ee367148","network_root_verified":false,"peer":"127.128.86.13","requested_chain":"Testnet","round":3}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":4,"kind":"checkpoint","local_abci_root":"0x9bcc093067cf0fd04c3f21598b6e6e109e5314b7e47dd700c832ce840a026b19","network_root_verified":false,"peer":"127.128.86.13","requested_chain":"Testnet","round":4}
+ok
+test follow_stops_on_fork_mismatch_and_local_checkpoint_failure ... ok
+test recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest ... {"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x938879895b1b5ed3fccc0ccb03c7da602ffa8eb1694afccb9bf1ad28e56afc81","network_root_verified":false,"peer":"127.128.86.10","requested_chain":"Testnet","round":2}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":3,"kind":"checkpoint","local_abci_root":"0x36ba63d138d4ac54baf927d1d167a38906db4e404086d87b6d1197cb072a4416","network_root_verified":false,"peer":"127.128.86.10","requested_chain":"Testnet","round":3}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":4,"kind":"checkpoint","local_abci_root":"0x6b274c8d922f6e94868983a8ad9c31460bfa5554d8fd39537c9ab976ce2cb397","network_root_verified":false,"peer":"127.128.86.10","requested_chain":"Testnet","round":4}
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 14.25s
+
+sync recheck exit=0
+guest tests finished
+[   16.479599] reboot: Power down

@@ -4,7 +4,8 @@
   The reply is `userRateLimit` (#11361).
 - Target release and full SHA-256: Linux x86-64 node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
   Addresses are linked VAs.
-- Source commit / reference commit: base `33e378f808`.
+- Source commit / reference commit: written on `33e378f808`, then merged with `7b14c9361d`. The results are from the merged
+  sources.
 - Claim status: observation for what `verify.py` interprets and for the anchors it checks. "Inferred" marks inferences, and
   "read" means read in the disassembly only.
 - Scope included and excluded: router arm 66 (tag `0xc8`) from its wrapper to the last balance it changes, its weight, its
@@ -79,12 +80,15 @@ changes, and that exactly the signer and the users of the fee routes are marked 
   action. The balance and the fee routes are the functions that other actions use (`usd::withdrawable`,
   `Venue::post_fee`). `post_fee` was the inner part of `share_fee` and now also runs for 0.
 - The reserve is a map in `ReplayLedger`, stored in a new last section of `ledgers.bin`, which is left out if it is empty.
-  `main-ledger.bin` is a ledger with every field, written by hl-node at `33e378f808`. It loads, and encodes to the same
-  bytes.
+  `main-ledger.bin` was written by hl-node at `7b14c9361d`, and `older-ledger.bin` at `33e378f808`, before the sections for
+  classes, builders of orders and spot trades. Each is the ledger `full()` of the tests in `ledgers.rs`, which has every
+  field but those of a start from a state file. Both load, and encode to the same bytes.
 - hl-node has no table of these rows. Of the 22 calls that insert one
-  ([RE-012-i11361-user-table-role](../RE-012-i11361-user-table-role/README.md)), it records the charges and the counted
-  moves of money. A new sub-account has a row too (`0x285d0bd`), and so has an account with the mark of a deposit
-  (`0x2c01127`). The other calls are for users with a perpetual or a spot account, whose row may be missing here.
+  ([RE-012-i11361-user-table-role](../RE-012-i11361-user-table-role/README.md)), it records the charges, the counted
+  moves of money and new sub-accounts (`0x285d0bd`,
+  [RE-010-i11358-sub-account-ust](../RE-010-i11358-sub-account-ust/README.md)). A sub-account in a ledger from before that
+  has a row too, and so has an account with the mark of a deposit (`0x2c01127`). The other calls are for users with a
+  perpetual or a spot account, whose row may be missing here.
 - `userRateLimit` reports the reserve. Of the ten calls of the row lookup `0x2a8a600`, only the one in the budget
   `0x2b91990` of this reply reads `+0x28`. The other nine take the byte at `+0x3c` (read).
 - Both loaders of `ust` rows now take field `r` ([row +0x28](../RE-012-i11358-state-file-locus-ust/README.md)). A state file

@@ -42,7 +42,7 @@ fn run(ledgers: &mut Ledgers, time: u64, op: &str) -> String {
     let f: Vec<_> = op.split(' ').collect();
     let id = |text| OrderId::Numeric(number(text));
     let step = match f[0] {
-        "place" => Step::Order(perp_ledger::batch(&[limit(&f[2..])], Grouping::Na, false).unwrap()),
+        "place" => Step::Order(perp_ledger::batch(&[limit(&f[2..])], Grouping::Na, None).unwrap()),
         "modify" => {
             let row = Modification { oid: id(f[2]), order: limit(&f[3..]) };
             Step::Modify(modify::Request::new(&[row], f[9] == "1", true).unwrap())

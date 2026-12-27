@@ -75,8 +75,9 @@ five times the weight and rejected with 0xd0. Row +0x08 is the request count fro
   `/info` answers `userRateLimit` from it through the info-api writer for arm 22:
   `cumVlm` = total / 100, `nRequestsUsed` = max(charged - reserved, 0), `nRequestsCap` =
   10000 + total / 100, `nRequestsSurplus` = max(reserved - charged, 0). The total is the
-  scaled volume of the user. In this engine that is the Main perp volume: spot orders are
-  refused, so the spot lane is zero, and the third fill amount that `0x2b91990` sums over the
+  scaled volume of the user. In this engine that is the Main perp volume and, since
+  [RE-004-i3913-node-fees](../RE-004-i3913-node-fees/README.md), that of spot
+  trades. The third fill amount that `0x2b91990` sums over the
   perp DEXes (row +0x60, written at `0x4489f1d`) is zero on Main because its scale is 0.0
   (`fill_scales(Main)` in node115-fees). The reserved weight was zero then. hl-node now runs
   `reserveRequestWeight` and reports what it added

@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3915-internal-placed-2d1ea60",
+   "label": "Orderbook: clone a placed order, pass it to the internal book insert and map the result to an optional success (0x2d1ea60)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 47311456,
+   "end": 47312469,
+   "source": {
+    "path": "research/work-items/RE-006-i3915-internal-placed-insert/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1013,
+    "body_sha256": "aac8a98bcc36b9dedfbbaa0175c41b321d38e8f9492dd23d53465c573e221279"
+   },
+   "boundary_basis": "Complete FDE and parsed exception table, with 15 compiler fields resolved before comparing the wrapper",
+   "source_kind": "Rust 1.95.0 after target-assisted placement from peer calls and dynamic linkage. Engine is a stand-in.",
+   "evidence": "research/work-items/RE-006-i3915-internal-placed-insert/records.json",
+   "target_body_sha256": "aac8a98bcc36b9dedfbbaa0175c41b321d38e8f9492dd23d53465c573e221279",
+   "unwind": {
+    "result": "equal",
+    "record": "3a15366778f01419",
+    "fde_bytes": 84,
+    "lsda_bytes": 27,
+    "evidence": "research/work-items/RE-006-i3915-internal-placed-insert/records.json",
+    "harness": "research/work-items/RE-006-i3915-internal-placed-insert/probe_insert.py",
+    "symbol": "_ZN9placedins7wrapper17h6e467b8d64fe3f7aE"
+   },
+   "prior_candidate": {
+    "id": "node115-i3915-internal-placed-2d1ea60",
+    "label": "Orderbook: clone a placed order, pass it to the internal book insert and map the result to an optional success (0x2d1ea60)",
+    "component": "orderbook",
+    "target": "node115",
+    "start": 47311456,
+    "end": 47312469,
+    "source": {
+     "path": "research/work-items/RE-006-i3915-internal-placed-insert/objects.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 1013,
+     "body_sha256": "bf6ac1ef0d0dfbccd1816662690860c376848941550aa31792b9aa05eb029bf1"
+    },
+    "boundary_basis": "Whole private Rust symbol. Identical #115 FDE extent and parsed unwind.",
+    "source_kind": "Rust 1.95.0 private adapter, two codegen units, ThinLTO, unplaced. Engine is a stand-in.",
+    "evidence": "research/work-items/RE-006-i3915-internal-placed-insert/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-006-i3915-internal-placed-insert/records.json",
+     "pointer": [
+      "private",
+      "fields"
+     ]
+    },
+    "target_body_sha256": "aac8a98bcc36b9dedfbbaa0175c41b321d38e8f9492dd23d53465c573e221279"
+   }
+  }
+ ]
+}

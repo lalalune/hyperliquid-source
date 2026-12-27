@@ -18,9 +18,10 @@ pub(super) struct Request {
 }
 
 /// Whether #115 has a row for `user` at `+0x968`, or `None` if that is not known. Of the calls that insert
-/// one (`RE-012-i11361-user-table-role`), hl-node records the charge of an action and each counted move. A
-/// new sub-account gets one (`0x285d0bd`), and so does an account with the mark of a deposit (`0x2c01127`).
-/// The calls that are not recorded are for users with a perpetual or a spot account.
+/// one (`RE-012-i11361-user-table-role`), hl-node records the charge of an action, each counted move and a
+/// new sub-account (`0x285d0bd`). An older ledger can have a sub-account without its row. An account with the
+/// mark of a deposit has one too (`0x2c01127`). The calls that are not recorded are for users with a perpetual
+/// or a spot account.
 fn has_row(state: &State<'_>, user: &Address) -> Result<Option<bool>, String> {
     if state.sub_accounts.owner(user).is_some() || state.l1_validators.unpaid.contains(user) {
         return Ok(Some(true));

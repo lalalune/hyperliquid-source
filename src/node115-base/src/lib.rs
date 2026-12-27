@@ -32,6 +32,7 @@ pub mod fod_age;
 pub mod guards;
 pub mod iso_calendar_date;
 pub mod l1_map;
+pub mod latency_rounds;
 pub mod lazy_mutex;
 pub mod limited_display;
 pub mod liner;

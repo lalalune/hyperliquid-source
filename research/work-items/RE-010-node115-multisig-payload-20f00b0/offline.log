@@ -1,0 +1,43 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-010-node115-multisig-payload-20f00b0/verify.py --rebuild --controls
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x20f00b0..0x20f128a (4570 B)
+rebuild: 2 independent clean offline builds identical (sha256=d167e879e1d9cc5998de5062c19700b33c3b6e3b75d99fb3f8e350044943cf1c, unwind_compare_115=equal, object .eh_frame/LSDA controls rejected)
+control rejected: git lfs stub: target artifact is an unmaterialized Git LFS pointer stub
+control rejected: flipped body byte: non-relocation bytes differ: 1
+control rejected: truncated -1B body: extent 0x20f00b0..0x20f1289 != 0x20f00b0..0x20f128a
+control rejected: extended +1B extent: extent 0x20f00b0..0x20f128b != 0x20f00b0..0x20f128a
+control rejected: wrong target digest: record target digest mismatch
+control rejected: shifted start VA: extent 0x20f00c0..0x20f128a != 0x20f00b0..0x20f128a
+control rejected: dropped relocation: expected 101 relocations, got 100
+control rejected: bad relocation width: Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TPOFF32/TLS-relaxed fields are supported
+control rejected: bad relocation kind: Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TPOFF32/TLS-relaxed fields are supported
+control rejected: shifted relocation offset: non-relocation bytes differ: 4
+control rejected: wrong PLT32 callee: destination mismatch at +582: 0x20f00b0
+control rejected: wrong callee size: GOT callee extent mismatch at 0x64e0910
+control rejected: flat address model: symbol _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct17h4fd9555f4f6305edE maps to two destinations
+control rejected: wrong GOT import: GOT import mismatch at 0x64df508
+control rejected: wrong GOT relative target: GOT relative target mismatch at 0x64e0910
+control rejected: mutated .rodata string: .rodata literal mismatch at +546 (0x616893)
+control rejected: mutated jump table arm: jump table arms mismatch: [437, 1601, 1601, 651, 1601, 1601, 1601, 1601, 1601, 1601, 1601, 729, 520, 591, 573]
+control rejected: wrong parent caller site: unexpected parent callers list: [34639952, 34643473]
+control rejected: corrupted CIE: unwind does not match node #115: other-personality
+control rejected: corrupted FDE: unwind does not match node #115: cfa-program
+control rejected: corrupted LSDA: unwind does not match node #115: landing-pads
+control rejected: historical 70-byte open-reader candidate: non-relocation bytes differ: 70
+action-wire: 1 window, 4570 B, raw=4210/4570, non-reloc=4166/4166, relocs=101 (404 B), diffs=0, unwind=equal (0461f5b59f566021, FDE=84 B, LSDA=213 B), 4166 exhaustive byte flips rejected
+directly referenced built callees: 16/23 equal outside relocations
+  callee extent diff: 0x21dae40 compiled=669 B vs #115=1582 B (_ZN4core3ptr67drop_in_place$LT$alloc..boxed..Box$LT$deps_requests..Action$GT$$GT$17he20f47d693eef80fE)
+  callee extent diff: 0x2b817d0 compiled=11005 B vs #115=11157 B (_ZN10serde_core2de5impls84_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..boxed..Box$LT$T$GT$$GT$11deserialize17hd49d3f9fc9179f23E)
+  callee extent diff: 0x2bd6070 compiled=71 B vs #115=74 B (_ZN13deps_requests1_79_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$deps_requests..Action$GT$11deserialize17h9d1f6bae3600c634E.llvm.3475233749526454394)
+  callee extent diff: 0x2c97a00 compiled=460 B vs #115=4192 B (_ZN4core3ptr42drop_in_place$LT$deps_requests..Action$GT$17h457dcc7626c9fc21E.llvm.3475233749526454394)
+  callee extent diff: 0x2d12830 compiled=403 B vs #115=416 B (_ZN192_$LT$deps_requests..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$deps_requests..types..MultiSigPayload$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytes17hba85379f375cfab1E)
+  callee extent diff: 0x6355830 compiled=6 B vs #115=194 B (_rjem_je_malloc)
+  callee extent diff: 0x635de30 compiled=6 B vs #115=165 B (_rjem_je_sdallocx)

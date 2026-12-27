@@ -1,0 +1,76 @@
+RE-012 #3927 | Linux x86-64 node #115 | tested base with the following local changes
+cf8c778ce95e204f948f4c85b32fb93e8e35ddda
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+20408cfdeb06182adb1bab7421bb8ab39741d6e3b393661a124347c308286869  research/work-items/RE-012-i3927-address-set-reserve/rebuild.py
+171e74fd5dbbeb8bdde26e97a4cfad550d715cc580f53ff5bf82f52efc50ffa4  research/work-items/RE-012-i3927-address-set-reserve/objects.json
+1bbeaa2c240c2900f2507f546da2b4a8ffeb13422ce12021aeffdfcd1d86b8bd  research/work-items/RE-012-i3927-address-set-reserve/comparison.json
+3edc922b4fcc9af8b9e05268e7f932f5abd66beeab6144e0ee919c728139db03  research/work-items/RE-012-i3927-address-set-reserve/placed.bin
+f05e35d5f6c4623017c3f9c91d201b154901a3dcd609fb9f38f1f636adf34d69  tests/test_node_runtime_address_set_reserve_115.py
+f8d62484d4225fc2b703df517250921091834c0df2ad8b89bd1fda0f53039cfd  research/work-items/RE-001-node115-address-set-rebuilds/verify.py
+cb4e09d246ee840e1b03f22b160d73aef39fb640450fde7a17936e5264c8cc50  research/work-items/RE-001-node115-address-set-rebuilds/bodies.bin
+0084e1fc7dac0a64a54b21d80044348ef6b47e8e94bff5f5130f02c7248d6102  research/work-items/RE-001-node115-address-set-rebuilds/records.json
+14ea0a76240dc504e13daab8a0cca2392f754657495eda827228ff28c7fba5a8  research/work-items/RE-001-node115-address-set-rebuilds/harness/src/main.rs
+$ HLM_TARGET="$PWD/work/addr3927" python3 -B research/work-items/RE-001-node115-address-set-rebuilds/verify.py --rebuild --controls
+rebuilt 3 bodies equal to bodies.bin
+0x22b9bf0 993 bytes 920 raw equal 20 fields 80 lsda
+0x22bd170 993 bytes 920 raw equal 20 fields 80 lsda
+0x22c0f80 1025 bytes 952 raw equal 20 fields 80 lsda
+verified 3 functions 3011 bytes
+controls rejected: 18 not applicable: 9
+Original reserve evidence from the first Rust build
+0x231e050 different body: 127 bytes built, 142 in the node
+0x231e050 different body: 127 bytes built, 142 in the node
+$ python3 -B research/work-items/RE-012-i3927-address-set-reserve/rebuild.py --rebuild
+RE-012 #3927 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rebuilt three objects
+Changed offsets [698, 699, 700]
+0x22bd170 993 raw equal 3edc922b4fcc9af8b9e05268e7f932f5abd66beeab6144e0ee919c728139db03
+0x231e050 142 raw equal 7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484
+0x231dc90 233 raw equal 0f2a47db215d48ed81fac04f08e22546bfb8d33b1e80a6e642d495c292cf7966
+$ python3 -B research/work-items/RE-012-i3927-address-set-reserve/rebuild.py
+RE-012 #3927 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Replayed three objects
+Changed offsets [698, 699, 700]
+0x22bd170 993 raw equal 3edc922b4fcc9af8b9e05268e7f932f5abd66beeab6144e0ee919c728139db03
+0x231e050 142 raw equal 7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484
+0x231dc90 233 raw equal 0f2a47db215d48ed81fac04f08e22546bfb8d33b1e80a6e642d495c292cf7966
+$ python3 -B tools/run_tests.py --only test_node_runtime_address_set_reserve_115.py test_node_runtime_broadcast_placement_115.py test_node_runtime_history_ownership_115.py
+
+[1/3] test_node_runtime_address_set_reserve_115.py
+test_changed_code_or_unwind (test_node_runtime_address_set_reserve_115.AddressSetReserve.test_changed_code_or_unwind) ... ok
+test_linked_chain (test_node_runtime_address_set_reserve_115.AddressSetReserve.test_linked_chain) ... ok
+test_registry_chain (test_node_runtime_address_set_reserve_115.AddressSetReserve.test_registry_chain) ... ok
+test_wrong_reserve_copy (test_node_runtime_address_set_reserve_115.AddressSetReserve.test_wrong_reserve_copy) ... ok
+test_wrong_symbol_and_addend (test_node_runtime_address_set_reserve_115.AddressSetReserve.test_wrong_symbol_and_addend) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.243s
+
+OK
+
+[2/3] test_node_runtime_broadcast_placement_115.py
+test_all_fields_and_zero_preconditions (test_node_runtime_broadcast_placement_115.BroadcastPlacement.test_all_fields_and_zero_preconditions) ... ok
+test_registry_preserves_compiler_object (test_node_runtime_broadcast_placement_115.BroadcastPlacement.test_registry_preserves_compiler_object) ... ok
+test_reject_redirected_got_and_plt (test_node_runtime_broadcast_placement_115.BroadcastPlacement.test_reject_redirected_got_and_plt) ... ok
+test_unmasked_fde_and_callees (test_node_runtime_broadcast_placement_115.BroadcastPlacement.test_unmasked_fde_and_callees) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.171s
+
+OK
+
+[3/3] test_node_runtime_history_ownership_115.py
+test_capture (test_node_runtime_history_ownership_115.HistoryOwnership.test_capture) ... ok
+test_delayed_release (test_node_runtime_history_ownership_115.HistoryOwnership.test_delayed_release) ... ok
+test_eviction_cannot_drop_an_occupied_copy (test_node_runtime_history_ownership_115.HistoryOwnership.test_eviction_cannot_drop_an_occupied_copy) ... ok
+test_lost_temporary_marker (test_node_runtime_history_ownership_115.HistoryOwnership.test_lost_temporary_marker) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.265s
+
+OK
+
+Isolated unittest discovery: 3 files attempted; 0 failed.

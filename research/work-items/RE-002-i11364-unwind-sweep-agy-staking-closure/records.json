@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "staking",
+  "total_records": 3,
+  "records": [
+    {
+      "start": "0x1f9ad20",
+      "packet": "research/work-items/RE-002-node115-serde-l1-vote-stakes",
+      "result": "equal",
+      "record": "b980221528c50430",
+      "symbol": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<L1VoteStakes>",
+      "compiled": {
+        "range": 3352,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ee00283078c068d058e048f038602038a070e38410e30420e28420e20420e18420e10410e08410ee0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9bdc0101d401008f0200008f02a002d01900ab050dbe1800e2060bc31800ed06ba010000a7080dcb1900b4086e0000a20908b31900f10908ca1800bd0a0fe51800d70b11cb1900e80bb9010000a10d08a11900ec0d08c81800f40dc2010000b60fe501e518009b11780000931211ac1800d31205cb1900d812600000b8130dcb190083140da41800c9140dcb1900d61498010000ee159901cb1900a8170da41800d0170dcb1900dd1729000086180d8f190095180dfd1800af180a921a01b9182f0000e8180af71801801943c51901801a0a921a018a1a0e00007f0000000000",
+        "types": []
+      }
+    },
+    {
+      "start": "0x25d9810",
+      "packet": "research/work-items/RE-008-node115-agy-staking-batch1",
+      "result": "equal",
+      "record": "c4ed1b53e3cd4cec",
+      "symbol": "_ZN20staking_open_writers1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$staking_open_writers..StakingLink$GT$9serialize17h279ebf9446d0421aE",
+      "compiled": {
+        "range": 1248,
+        "cfa": "00410e10420e18420e20410e28440e4083058e048f0386020363020e28410e20420e18420e10410e08410e40",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null
+      }
+    },
+    {
+      "start": "0x3c322c0",
+      "packet": "research/work-items/RE-008-node115-agy-staking-batch1",
+      "result": "equal",
+      "record": "2322ceb6d2444049",
+      "symbol": "_ZN20staking_open_writers1_87_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$staking_open_writers..Proposal$GT$9serialize17h78b276f584a6e0c6E",
+      "compiled": {
+        "range": 1171,
+        "cfa": "00410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203e4010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null
+      }
+    }
+  ]
+}

@@ -41,7 +41,7 @@ use exchange::hard_policy::HardPolicy;
 use exchange::trading::OrderError;
 use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
-use action_dispatch::checks::FROZEN_TOKEN;
+use action_dispatch::checks::{FROZEN_TOKEN, Market};
 use action_dispatch::display_name_state::{self, Status as NameStatus};
 use action_dispatch::{referral_code, set_referrer};
 use action_dispatch::selection::DispatchError;
@@ -89,10 +89,12 @@ use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
 use crate::trades::{Due, Venue, advance, main_dex};
 use crate::spot_orders::{self, FIRST_SPOT_ASSET};
+use crate::spot_trades::{self, SPOT_ASSETS, SpotTrades};
 use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
 use crate::state_start::Started;
+use crate::state_start::orders::{Place, TAG_NO_SPOT};
 use crate::sub_accounts::{self, SubAccounts};
 use crate::user_vaults::{self, Vaults};
 use crate::usd;
@@ -173,6 +175,7 @@ enum Step {
     BigBlocks(bool),
     DisplayName(String),
     ClaimRewards,
+    StartFeeTrial([String; 4]),
     LinkStakingUser { user: Address, is_finalize: bool },
     DisableTradingUser(Address),
     RegisterReferrer(String),
@@ -677,6 +680,16 @@ fn plan_step(action: &[u8], body: &NamedAction<'_>, chain: ChainName, ledgers: &
                 Some(UserAction::LinkStakingUser { user, is_finalize, .. }) => Step::LinkStakingUser { user, is_finalize },
                 _ => return Err(refuse("malformed")),
             },
+            ("startFeeTrial", _) if ledgers.perps.trading.as_ref().is_some_and(|t| t.fee_tiers.is_some()) => {
+                match body.l1_action() {
+                    Some(L1Action::StartFeeTrial {
+                        perp_cross_base_rate, perp_add_base_rate, spot_cross_base_rate, spot_add_base_rate,
+                    }) => Step::StartFeeTrial([
+                        perp_cross_base_rate, perp_add_base_rate, spot_cross_base_rate, spot_add_base_rate,
+                    ].map(str::to_owned)),
+                    _ => return Err(refuse("malformed fee trial")),
+                }
+            }
             ("claimRewards", _) => match body.l1_action() {
                 Some(L1Action::ClaimRewards {}) => Step::ClaimRewards,
                 _ => return Err(refuse("malformed")),
@@ -814,10 +827,10 @@ fn plan_step(action: &[u8], body: &NamedAction<'_>, chain: ChainName, ledgers: &
                 cancels.iter().map(|c| (c.asset, OrderId::Client(c.cloid))).collect(),
             ),
             (_, Some(OrderAction::Order { orders, grouping, builder }))
-                if !ledgers.perps.markets.is_empty() =>
+                if !ledgers.perps.markets.is_empty() || orders.first().is_some_and(|o| SPOT_ASSETS.contains(&o.asset)) =>
             {
                 Step::Order(
-                    perp_ledger::batch(&orders, grouping, builder.is_some())
+                    perp_ledger::batch(&orders, grouping, builder)
                         .map_err(|reason| refuse(reason))?,
                 )
             }
@@ -858,6 +871,11 @@ fn approval(action: &NamedAction<'_>) -> Option<Step> {
     Some(Step::ApproveBuilder { builder, fee })
 }
 
+/// The 16 addresses of `0x421a520` and `0x421a3c0`.
+fn is_hlp(user: &Address) -> bool {
+    PROTECTED_VAULT_SET_A.contains(user) || PROTECTED_VAULT_SET_B.contains(user)
+}
+
 impl Plan {
     /// Whether a state from a #115 state file has all that these actions need
     /// (`state_start`).
@@ -865,6 +883,7 @@ impl Plan {
         // 0x54838a6 compares the last word when date and seconds agree.
         // Keep the existing stricter policy of refusing a non-advance.
         let start = ledgers.started.as_ref().ok_or("missing state-file clock")?;
+        start.classes()?;
         if (self.time_ms, self.sub_ms_ns) <= (ledgers.replay.time_ms, start.current_ns) {
             return Err("the block time is not after that of the state".into());
         }
@@ -1001,8 +1020,9 @@ impl Plan {
         let native_token = native_token(&ledgers.spot);
         let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
             || !ledgers.twaps.meta.is_empty();
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, l1_to_evm, outcomes, started, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, collected_builder_fees, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, l1_to_evm, outcomes, started, spot_trades, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
+            spot_trades.lend(venue);
             venue.opening = opening;
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -1037,7 +1057,7 @@ impl Plan {
             }
             // A registration sees fee credits from earlier fills in this very block.
             std::mem::swap(venue.live.referrals(), referrals);
-            referral_links.load(venue, chain_to_staking_chain(self.chain) as u8);
+            referral_links.load(collected_builder_fees, venue, chain_to_staking_chain(self.chain) as u8);
             let mut state = State {
                 height,
                 time_ms,
@@ -1070,6 +1090,7 @@ impl Plan {
                 outcomes,
                 started,
                 deployment,
+                spot_trades,
                 has_twaps,
                 chain: self.chain,
                 staking: Staking {
@@ -1085,7 +1106,8 @@ impl Plan {
             };
             let results = bundles::run(self.bundles, actions, clock, &mut state);
             std::mem::swap(state.venue.live.referrals(), referrals);
-            referral_links.store(state.venue);
+            referral_links.store(collected_builder_fees, state.venue);
+            state.spot_trades.take_back(state.venue);
             let results = results?;
             // #115 cancels those of the market. Stored ones do not name it.
             if state.triggers.iter().any(|order| state.venue.live.closed.contains(&order.user)) {
@@ -1225,6 +1247,7 @@ struct State<'a> {
     /// The queues of the EVM, when hl-node knows what fills them.
     l1_to_evm: &'a mut Option<L1ToEvm>,
     deployment: &'a mut Option<perp_deploy::Deployment>,
+    spot_trades: &'a mut SpotTrades,
     has_twaps: bool,
     freeze: &'a mut Freeze,
     disabled_nodes: &'a mut DisabledNodes,
@@ -1259,6 +1282,7 @@ impl State<'_> {
             validators: self.l1_validators,
             vaults: self.vaults,
             native: *native_token,
+            open_pairs: &mut self.spot_trades.open_pairs,
             chain: self.chain,
             venue: self.venue,
             unnamed_orders: self.has_twaps || !self.triggers.is_empty(),
@@ -1349,7 +1373,15 @@ fn select_fees(ledgers: &mut Ledgers, chain: StakingChain, previous_ms: u64) -> 
         fee_tiers::stake_level(chain, delegation::delegated(&ledgers.delegations, source), supply)
     };
     let users = ledgers.perps.balances.keys().chain(ledgers.spot.user_states.keys()).copied().collect();
-    trading.select_fees(&users, &ledgers.sub_accounts, level, now_ms)
+    let carry = trading.select_fees(
+        &users, &ledgers.sub_accounts, level, now_ms, &mut ledgers.referral_links, &ledgers.spot_trades,
+    )?;
+    // 0x54c85ab..0x54c85e5, after the last batch.
+    if carry != 0 {
+        let total = ledgers.spot.token_fees_collected.entry(0).or_default();
+        *total = total.saturating_add(carry);
+    }
+    Ok(())
 }
 
 const DAY_MS: u64 = 86_400_000;
@@ -1552,6 +1584,7 @@ impl Planned {
             | Step::SubAccountSpotSend(_)
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
+            | Step::StartFeeTrial(_)
             | Step::ClaimRewards
             | Step::LinkStakingUser { .. }
             | Step::DisableTradingUser(_)
@@ -1626,7 +1659,9 @@ impl Planned {
         let result = match self.step {
             Step::Noop => ActionResult::Noop,
             Step::Cancel(rows) if rows.len() > MAX_CANCELS => ActionResult::Rejected(TAG_TOO_LONG),
-            Step::Cancel(rows) if state.started.is_some() => state.cancel_in_file(&signer, rows)?,
+            Step::Cancel(rows) if state.started.is_some() => {
+                state.cancel_in_file(&signer, rows, [clock.date as u32, clock.seconds, clock.nanos])?
+            }
             Step::Cancel(rows) if state.is_frozen(&signer, rows.iter().map(|(asset, _)| *asset)) => {
                 ActionResult::Rejected(FROZEN_TOKEN)
             }
@@ -1635,7 +1670,7 @@ impl Planned {
                     return Err("cancelling an order with these links is not implemented".into());
                 }
                 // `0x5568890..0x55688b9`, whatever becomes of the rows.
-                if PROTECTED_VAULT_SET_A.contains(&signer) || PROTECTED_VAULT_SET_B.contains(&signer) {
+                if is_hlp(&signer) {
                     state.venue.hlp_cancel = Some([clock.date as u32, clock.seconds, clock.nanos]);
                 }
                 ActionResult::Cancelled(
@@ -1748,7 +1783,15 @@ impl Planned {
                     .map_or_else(ActionResult::Rejected, ActionResult::PricesSet)
             }
             Step::SubAccount(request) => {
-                match state.sub_accounts.run(state.venue, state.staking.spot, &mut moves, signer, state.time_ms, &request)? {
+                match state.sub_accounts.run(
+                    state.venue,
+                    state.staking.spot,
+                    state.replay,
+                    &mut moves,
+                    signer,
+                    state.time_ms,
+                    &request,
+                )? {
                     Err(tag) => ActionResult::Rejected(tag),
                     Ok(None) => ActionResult::Applied,
                     Ok(Some(address)) => ActionResult::SubAccountCreated(address),
@@ -1916,6 +1959,10 @@ impl Planned {
                 if on { users.insert(signer) } else { users.remove(&signer) };
                 ActionResult::Applied
             }
+            Step::StartFeeTrial(rates) => {
+                crate::fee_tiers::start_trial(&mut state.venue.live, state.sub_accounts, signer, state.time_ms, rates)?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
             Step::ClaimRewards => claim_rewards::apply(state, signer)?,
             Step::RegisterReferrer(code) => {
                 // 0x285c730 tests the string length before 0x3c193d0 can read the fee row.
@@ -1973,9 +2020,13 @@ impl Planned {
                     },
                 }
             }
+            Step::Order(batch) if matches!(batch.first_market, Market::Spot(_)) => state.place_spot(signer, &batch)?,
             Step::Order(batch) => {
-                perp_ledger::place(state.venue, state.perps, signer, state.time_ms, &batch)?
-                    .map_or_else(ActionResult::Rejected, ActionResult::Placed)
+                let builders = state.builder_terms(&signer, &batch)?;
+                std::mem::swap(&mut state.venue.ex.builder_approvals, state.approvals);
+                let placed = perp_ledger::place(state.venue, state.perps, signer, state.time_ms, &batch, &builders);
+                std::mem::swap(&mut state.venue.ex.builder_approvals, state.approvals);
+                placed?.map_or_else(ActionResult::Rejected, ActionResult::Placed)
             }
         };
         state.count(moves);
@@ -2011,6 +2062,50 @@ impl State<'_> {
         self.restricted.contains(user) || self.restricted.contains(&self.effective_user(user))
     }
 
+    /// An order action whose first row is a spot order. The central entry `0x2c168e0` checks the
+    /// markets, then the frozen tokens; the consumer of spot orders does the rest.
+    fn place_spot(&mut self, user: Address, batch: &Batch) -> Result<ActionResult, String> {
+        if self.started.is_some() {
+            return Err("spot orders after a state file are not implemented".into());
+        }
+        let is_vault = |user: &Address| self.vaults.get(user).is_some();
+        if is_vault(&user) {
+            return Err("a spot order of a vault is not implemented".into());
+        }
+        if self.deployment.as_ref().is_some_and(|d| d.hip3_dexes().next().is_some()) && spot_trades::assets(batch).any(|asset| asset >= SPOT_ASSETS.end) {
+            return Err("a spot order with one of a HIP-3 DEX is not implemented".into());
+        }
+        let market = self.deployment.as_ref().and_then(|deployment| deployment.spot_market.as_ref());
+        let market = market.ok_or("the spot market is not known")?;
+        if let Err(tag) = spot_trades::select(batch, market.pairs.pairs.len(), self.perps.markets.len())? {
+            return Ok(ActionResult::Rejected(tag));
+        }
+        if self.is_frozen(&user, spot_trades::assets(batch)) {
+            return Ok(ActionResult::Rejected(FROZEN_TOKEN));
+        }
+        if self.perps.trading.as_ref().is_none_or(|trading| trading.fee_tiers.is_none()) {
+            return Err("the fees of spot trades are not known".into());
+        }
+        let context = self.venue.opening.apply(self.perps.order_context(user, self.time_ms)?);
+        let mut spot = spot_trades::Spot {
+            trades: self.spot_trades,
+            market,
+            quotes: self.quote_tokens.as_ref().ok_or("quote_token_to_status is not known")?,
+            balances: self.staking.spot,
+            books: self.books,
+            prices: &self.claims.prices.entry,
+        };
+        let placed = spot.place(self.venue, &context, batch, is_vault)?;
+        if placed.is_ok() {
+            // `0x3bf61d0` prices a token by its book. hl-node does not know the new price.
+            for asset in spot_trades::assets(batch).filter(|asset| SPOT_ASSETS.contains(asset)) {
+                let base = market.pairs.pairs[(asset - SPOT_ASSETS.start) as usize].base;
+                self.claims.prices.valuation.remove(&base);
+            }
+        }
+        Ok(placed.map_or_else(ActionResult::Rejected, ActionResult::Placed))
+    }
+
     /// `0x2c202b0`, for actions that name markets: a frozen account can do nothing
     /// in a spot pair that has the token on either side.
     fn is_frozen(&self, user: &Address, mut assets: impl Iterator<Item = u32>) -> bool {
@@ -2033,6 +2128,26 @@ impl State<'_> {
         let dex = self.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
         Ok(dex.clearinghouse.funding.accounts.contains_key(user)
             || self.staking.spot.user_states.contains_key(user))
+    }
+
+    /// What decides about the builder fee of an order of `user`. An error refuses the block.
+    fn builder_terms(&self, user: &Address, batch: &Batch) -> Result<perp_ledger::BuilderTerms, String> {
+        let mut spot_users = BTreeSet::new();
+        if let Some(builder) = &batch.builder {
+            if self.vaults.get(user).is_some() {
+                return Err("a builder fee on an order of a vault is not implemented".into());
+            }
+            if !builder.shares.is_empty() {
+                // A share can go to any account of any DEX, and here only the main one is known.
+                if self.deployment.as_ref().is_some_and(|d| d.hip3_dexes().next().is_some()) {
+                    return Err("shares of a builder fee with a HIP-3 DEX are not implemented".into());
+                }
+                spot_users = self.staking.spot.user_states.keys().copied().collect();
+            }
+        }
+        // `0x59308b0` reads the index of the sub-accounts (+0x3ca0) and nothing else.
+        let owner = self.sub_accounts.owner(user).unwrap_or(*user);
+        Ok(perp_ledger::BuilderTerms { owner, spot_users })
     }
 
     /// `0x55f43a0`. A removal is not checked against the balance.
@@ -2088,20 +2203,34 @@ impl State<'_> {
         false
     }
 
-    /// A cancel of orders of the state file. #115 looks up the assets of all rows
-    /// before the first cancel, and only then asks if a token is frozen.
-    fn cancel_in_file(&mut self, user: &Address, rows: Vec<(u32, OrderId)>) -> Result<ActionResult, String> {
+    /// A cancel of orders of the state file. #115 looks up the assets of all rows first. Then it
+    /// asks if a token is frozen (`0x5551140`) and if the account may use the markets
+    /// (`0x5551540`). The rest is in `0x5568930` and `0x556f420`: the time of the last HLP
+    /// cancel, whatever becomes of the rows, and the cancels.
+    fn cancel_in_file(&mut self, user: &Address, rows: Vec<(u32, OrderId)>, now: [u32; 3]) -> Result<ActionResult, String> {
         let owner = self.effective_user(user);
-        let orders = &mut self.started.as_mut().ok_or("no state file")?.orders;
+        let started = self.started.as_mut().ok_or("no state file")?;
+        let classes = started.classes.as_mut().ok_or("no classes of the accounts")?;
+        let orders = &mut started.orders;
         let mut places = Vec::with_capacity(rows.len());
         for (asset, id) in rows {
             match orders.place(asset)? {
+                Ok(Place::Spot(pair)) if classes.is_closed(pair) => return Ok(ActionResult::Rejected(TAG_NO_SPOT)),
                 Ok(place) => places.push((place, id)),
                 Err(tag) => return Ok(ActionResult::Rejected(tag)),
             }
         }
         if places.iter().any(|(place, _)| orders.is_frozen(&owner, *place)) {
             return Ok(ActionResult::Rejected(FROZEN_TOKEN));
+        }
+        // A spot pair has no class.
+        if places.iter().any(|(place, _)| matches!(place, Place::Perp(_))) {
+            if let Err(tag) = classes.admit(user) {
+                return Ok(ActionResult::Rejected(tag));
+            }
+        }
+        if is_hlp(user) {
+            self.venue.hlp_cancel = Some(now);
         }
         let cancelled = places.into_iter().map(|(place, id)| orders.cancel(user, place, id));
         Ok(ActionResult::Cancelled(cancelled.collect::<Result<_, _>>()?))
@@ -2232,15 +2361,19 @@ mod tests {
     mod cap_markets_vote;
     mod claim_rewards;
     mod disable_trader;
+    mod fee_service;
     mod hard_policy;
     mod halt_market;
     mod link_staking;
+    mod builder_fees;
     mod linked_trades;
     mod post_only;
     mod register_referrer;
     mod reserve_weight;
     mod set_global;
     mod set_referrer;
+    mod spot_orders;
+    mod state_clocks;
     mod state_orders;
 
     use super::*;
@@ -2670,7 +2803,7 @@ mod tests {
             order_type: OrderType::Limit(TimeInForce::Gtc),
             cloid,
         };
-        Step::Order(perp_ledger::batch(&[order], Grouping::Na, false).unwrap())
+        Step::Order(perp_ledger::batch(&[order], Grouping::Na, None).unwrap())
     }
 
     /// `OWNER` and `USER` have each traded 1,000,000 USD at `START`, and both
@@ -2778,6 +2911,42 @@ mod tests {
         ledgers.perps.markets.clear();
         let error = plan(&payload, ChainName::Testnet, &ledgers).unwrap_err();
         assert_eq!(error, "action 3: subAccountTransfer is not implemented");
+    }
+
+    #[test]
+    fn sub_account_creation_checks_ust_before_volume_and_name() {
+        let mut ledgers = traded();
+        let taken = crate::sub_accounts::next_address(AGENT, 0, START);
+        // A row alone is enough, even without a balance or any charged weight.
+        ledgers.replay.ensure_ust_row(taken);
+        assert!(!ledgers.spot.user_states.contains_key(&taken));
+        assert!(!ledgers.perps.balances.contains_key(&taken));
+        assert_eq!(stored(&mut ledgers, AGENT, START, [create("")]), [ActionResult::Rejected(0xe7)]);
+        assert!(ledgers.sub_accounts.of(&AGENT).is_empty());
+        assert_eq!(ledgers.replay.usage[&taken], ExpiryUsage::default());
+
+        // The same collision also stops an otherwise admissible creation.
+        let first = sub_account(0, START);
+        ledgers.replay.ensure_ust_row(first);
+        assert_eq!(stored(&mut ledgers, OWNER, START, [create("a")]), [ActionResult::Rejected(0xe7)]);
+        assert!(ledgers.sub_accounts.of(&OWNER).is_empty());
+        assert!(!ledgers.spot.user_states.contains_key(&first));
+    }
+
+    #[test]
+    fn sub_account_creation_persists_only_the_successful_child_in_ust() {
+        let mut ledgers = traded();
+        let first = sub_account(0, START);
+        let second = sub_account(1, START);
+        assert!(!ledgers.replay.has_ust_row(&first));
+        let results = stored(&mut ledgers, OWNER, START, [create("a"), create("A")]);
+        assert_eq!(results, [ActionResult::SubAccountCreated(first), ActionResult::Rejected(0xe6)]);
+        assert!(ledgers.replay.has_ust_row(&first));
+        assert!(!ledgers.replay.has_ust_row(&second));
+        let restored = Ledgers::decode(ChainName::Testnet, &ledgers.encode()).unwrap();
+        assert_eq!(restored.replay.usage[&first], ExpiryUsage::default());
+        assert!(!restored.replay.has_ust_row(&second));
+        assert!(!restored.replay.rings.contains_key(&first));
     }
 
     #[test]
@@ -2924,7 +3093,7 @@ mod tests {
             cloid: None,
         };
         let orders = [order(3), order(1), order(3)];
-        let step = Step::Order(perp_ledger::batch(&orders, Grouping::Na, false).unwrap());
+        let step = Step::Order(perp_ledger::batch(&orders, Grouping::Na, None).unwrap());
         assert_eq!(named_assets(&step), Ok(Ok(vec![3, 1, 3])));
         let row = |asset| Modification { oid: OrderId::Numeric(1), order: order(asset) };
         let modify = |rows: &[Modification], is_batch| Step::Modify(modify::Request::new(rows, false, is_batch).unwrap());
@@ -3704,7 +3873,7 @@ mod tests {
             order_type: OrderType::Limit(TimeInForce::Gtc),
             cloid: Some(cloid),
         };
-        let placed = Step::Order(perp_ledger::batch(&[resting], Grouping::Na, false).unwrap());
+        let placed = Step::Order(perp_ledger::batch(&[resting], Grouping::Na, None).unwrap());
         let results = at(&mut ledgers, START + 1_000, vec![(OWNER, START + 1_000, placed)]);
         let [ActionResult::Placed(rows)] = &results[..] else { panic!("{results:?}") };
         let oid = rows[0].unwrap();

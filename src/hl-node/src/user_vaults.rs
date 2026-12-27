@@ -121,7 +121,8 @@ struct VaultBook<'a> {
 /// The checkpoint keeps the child IDs on the resting parent and peer IDs on
 /// triggers. Check both ends before releasing any margin. A peer outside
 /// the subtree survives without the link (RE-010-i3925-vaults-trigger-peer).
-/// The market for a client ID cannot be recovered from the trigger row.
+/// The parent belongs to this market. Its stored children use the same
+/// book's client-ID tracker (RE-010-i3925-vaults-trigger-client).
 fn stored_children(book: &Book, triggers: &TriggerBook, user: &Address, oid: u64) -> Option<BTreeSet<u64>> {
     let (mut pending, mut seen) = (vec![oid], BTreeSet::new());
     let mut stored = BTreeSet::new();
@@ -141,7 +142,7 @@ fn stored_children(book: &Book, triggers: &TriggerBook, user: &Address, oid: u64
             pending.extend(&order.child_oids);
         } else {
             let trigger = triggers.get(id)?;
-            if &trigger.user != user || trigger.cloid.is_some() {
+            if &trigger.user != user {
                 return None;
             }
             stored.insert(id);
@@ -178,6 +179,12 @@ impl VaultBook<'_> {
         if cancelled.is_some() {
             for &id in &stored {
                 let child = self.triggers.cancel(&self.vault, id).ok_or("missing trigger child")?;
+                if let Some(cloid) = child.cloid {
+                    // A later order can own this ID. Removing the newer
+                    // mapping never reinstates the older one.
+                    let book = self.venue.ex.perp_books.get_mut(&asset).ok_or("missing vault order book")?;
+                    book.untrack_cloid(self.vault, cloid, id);
+                }
                 if let Some(peer) = child.peer_oid.filter(|oid| !stored.contains(oid)) {
                     let mut survivor = self.triggers.get(peer).ok_or("missing trigger peer")?.clone();
                     survivor.peer_oid = None;

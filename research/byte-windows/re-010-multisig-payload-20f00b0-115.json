@@ -1,0 +1,69 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3912-multisig-payload-20f00b0",
+   "label": "action-wire: serde::private::de::content::ContentDeserializer::<serde_json::Error>::deserialize_struct for MultiSigPayload (multiSigUser: User, outerSigner: Address, action: Box<Action>); complete FDE, 101 ELF relocations, and equal CIE/FDE/LSDA (0x20f00b0)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 34537648,
+   "end": 34542218,
+   "target_body_sha256": "ee919e57f4fd43b8a32050c15484a9b6c52cec96aa0affc37ce2ce3c0c5fbd9f",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-buffered-reader-placement-115/20f00b0.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 4570,
+    "body_sha256": "ee919e57f4fd43b8a32050c15484a9b6c52cec96aa0affc37ce2ce3c0c5fbd9f"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 FDE. Filled 101 displacements from decoded #115 destinations. The prior candidate is the unlinked object.",
+   "evidence": "research/work-items/RE-010-node115-multisig-payload-20f00b0/records.json",
+   "unwind": {
+    "result": "equal",
+    "record": "0461f5b59f566021",
+    "fde_bytes": 84,
+    "lsda_bytes": 213,
+    "evidence": "research/work-items/RE-010-node115-multisig-payload-20f00b0/records.json",
+    "harness": "research/work-items/RE-010-node115-multisig-payload-20f00b0/build.sh",
+    "symbol": "_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17he187d78e7f551580E"
+   },
+   "prior_candidate": {
+    "id": "node115-i3912-multisig-payload-20f00b0",
+    "label": "action-wire: serde::private::de::content::ContentDeserializer::<serde_json::Error>::deserialize_struct for MultiSigPayload (multiSigUser: User, outerSigner: Address, action: Box<Action>); complete FDE, 101 ELF relocations, and equal CIE/FDE/LSDA (0x20f00b0)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 34537648,
+    "end": 34542218,
+    "target_body_sha256": "ee919e57f4fd43b8a32050c15484a9b6c52cec96aa0affc37ce2ce3c0c5fbd9f",
+    "source": {
+     "path": "research/work-items/RE-010-node115-multisig-payload-20f00b0/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 4570,
+     "body_sha256": "d167e879e1d9cc5998de5062c19700b33c3b6e3b75d99fb3f8e350044943cf1c"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete node #115 .text FDE (0x20f00b0..0x20f128a), equal CIE/FDE (84 B) and .gcc_except_table LSDA (213 B), and whole rustc 1.95.0 post-ThinLTO STT_FUNC (4,166/4,166 non-relocation bytes equal, zero diffs)",
+    "evidence": "research/work-items/RE-010-node115-multisig-payload-20f00b0/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-010-node115-multisig-payload-20f00b0/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    },
+    "unwind": {
+     "result": "equal",
+     "record": "0461f5b59f566021",
+     "fde_bytes": 84,
+     "lsda_bytes": 213,
+     "evidence": "research/work-items/RE-010-node115-multisig-payload-20f00b0/records.json",
+     "harness": "research/work-items/RE-010-node115-multisig-payload-20f00b0/build.sh",
+     "symbol": "_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17he187d78e7f551580E"
+    }
+   }
+  }
+ ]
+}

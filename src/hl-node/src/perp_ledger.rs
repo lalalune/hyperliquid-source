@@ -8,13 +8,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use action_wire::Address;
-use action_wire::user::orders::{Grouping, Order, OrderId, OrderType, TimeInForce};
+use action_wire::user::orders::{Builder, Grouping, Order, OrderId, OrderType, TimeInForce};
 use chrono::{DateTime, Datelike, Timelike};
 use clearinghouse::leverage_aggregate::{Row, User, Users};
 use clearinghouse::margin_user_state::MarginTier;
 use dex_registry::registry::Pdi;
 use dex_registry::schema::DexMetadata;
-use exchange::action_dispatch::aliases::AliasTable;
+use exchange::action_dispatch::aliases::{AliasRow, AliasTable};
 use exchange::action_dispatch::checks::Market as FirstMarket;
 use exchange::action_dispatch::order_batch::Batch;
 use exchange::builder_fees::OrderAccounts;
@@ -33,6 +33,7 @@ use node115_orderbook::{Book, Books, OrderRecord, would_cross};
 use node115_orderbook::matching::CancelError;
 use vaults::deposit::PROTECTED_VAULT_SET_B;
 
+use crate::spot_trades::{self, SPOT_ASSETS};
 use crate::global_prices::{Opening, PriceLedger};
 use crate::ledgers::{put, take};
 use crate::leverage::Choice;
@@ -430,23 +431,38 @@ pub(crate) fn row(order: &Order) -> Option<[u8; 56]> {
 }
 
 /// Read an order action that this engine can run.
-pub(crate) fn batch(orders: &[Order], grouping: Grouping, builder: bool) -> Result<Batch, &'static str> {
+pub(crate) fn batch(orders: &[Order], grouping: Grouping, builder: Option<Builder>) -> Result<Batch, &'static str> {
+    // The first row selects the path. A later spot row is an error on this one.
+    let first = orders.first().map_or(0, |order| order.asset);
+    if SPOT_ASSETS.contains(&first) {
+        return spot_trades::batch(orders, grouping, builder);
+    }
     if grouping != Grouping::Na {
         return Err("order grouping is not implemented");
     }
-    if builder {
-        return Err("builder fees on orders are not implemented");
-    }
-    // The first row selects the path. A later spot row is an error on this one.
-    let first = orders.first().map_or(0, |order| order.asset);
-    if (10_000..110_000).contains(&first) {
-        return Err("spot orders are not implemented");
-    }
     let rows = orders.iter().map(row).collect::<Option<_>>().ok_or("trigger orders are not implemented")?;
-    Ok(Batch { first_market: FirstMarket::Perp(first as usize), rows, grouping, builder: None })
+    Ok(Batch { first_market: FirstMarket::Perp(first as usize), rows, grouping, builder })
 }
 
-/// Place a batch. The outer error refuses the block, and the inner one rejects
+/// What the check of a builder fee (`0x59308b0`) reads besides the approvals.
+#[derive(Debug)]
+pub(crate) struct BuilderTerms {
+    /// Whose approval counts: the owner of a sub-account (`+0x3ca0`), or else the user.
+    pub owner: Address,
+    /// The users that can get a share without an account of the main DEX. Only read for a
+    /// builder with shares.
+    pub spot_users: BTreeSet<Address>,
+}
+
+impl BuilderTerms {
+    #[cfg(test)]
+    pub fn of(owner: Address) -> Self {
+        Self { owner, spot_users: BTreeSet::new() }
+    }
+}
+
+/// Place a batch. `venue` has the approvals of builder fees.
+/// The outer error refuses the block, and the inner one rejects
 /// the whole action with its #115 tag. A placed order gives its ID.
 pub(crate) fn place(
     venue: &mut Venue,
@@ -454,11 +470,19 @@ pub(crate) fn place(
     user: Address,
     time_ms: u64,
     batch: &Batch,
+    builders: &BuilderTerms,
 ) -> Result<Result<Vec<Result<u64, OrderError>>, u16>, String> {
     let context = venue.opening.apply(ledger.order_context(user, time_ms)?);
-    let aliases = AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] };
+    let alias = [AliasRow { hash: 0, key: user, target: builders.owner }];
+    let aliases = AliasTable { rows: &alias, controls: &[], buckets: &[], seeds: [0; 2] };
+    let perp_users = match &batch.builder {
+        Some(builder) if !builder.shares.is_empty() => {
+            vec![main_dex(&mut venue.ex)?.funding.accounts.keys().copied().collect()]
+        }
+        _ => Vec::new(),
+    };
     let accounts =
-        OrderAccounts { aliases: &aliases, perp_users: &[], spot_users: &Default::default() };
+        OrderAccounts { aliases: &aliases, perp_users: &perp_users, spot_users: &builders.spot_users };
     let inputs = PerpPretrade { context: &context, priority_alo: false, risk_flag: false };
     let mut stop = None;
     let placed = venue.ex.submit_ordinary_perp_orders(
@@ -669,8 +693,8 @@ mod tests {
     fn cancelled_orders_return_their_margin() {
         let (mut perps, mut books) = (ledger(), Books::new());
         let mut run = |perps: &mut PerpLedger, orders: &[Order]| {
-            let batch = batch(orders, Grouping::Na, false).unwrap();
-            perps.with_exchange(&mut books, |ex, perps, _| place(ex, perps, USER, NOW, &batch))
+            let batch = batch(orders, Grouping::Na, None).unwrap();
+            perps.with_exchange(&mut books, |ex, perps, _| place(ex, perps, USER, NOW, &batch, &BuilderTerms::of(USER)))
         };
         // Each order is 10 USD and holds 1 USD. The second has no margin left.
         let reason = OrderError::Market { external: 0, reason: 1 << 63 | 3 };
@@ -690,8 +714,8 @@ mod tests {
         assert_eq!((perps.reserved_margin(&USER), perps.open_orders[&USER]), (0, 0));
 
         let mut run = |perps: &mut PerpLedger, orders: &[Order]| {
-            let batch = batch(orders, Grouping::Na, false).unwrap();
-            perps.with_exchange(&mut books, |ex, perps, _| place(ex, perps, USER, NOW, &batch))
+            let batch = batch(orders, Grouping::Na, None).unwrap();
+            perps.with_exchange(&mut books, |ex, perps, _| place(ex, perps, USER, NOW, &batch, &BuilderTerms::of(USER)))
         };
         assert_eq!(run(&mut perps, &[order(true, 10_000, None)]), Ok(Ok(vec![Ok(98)])));
     }
@@ -700,8 +724,8 @@ mod tests {
     fn the_margin_of_resting_orders_cannot_leave() {
         let (mut perps, mut books) = (ledger(), Books::new());
         let mut spot = SpotClearinghouse::default();
-        let batch = batch(&[order(true, 10_000, None)], Grouping::Na, false).unwrap();
-        perps.with_exchange(&mut books, |ex, perps, _| place(ex, perps, USER, NOW, &batch)).unwrap().unwrap();
+        let batch = batch(&[order(true, 10_000, None)], Grouping::Na, None).unwrap();
+        perps.with_exchange(&mut books, |ex, perps, _| place(ex, perps, USER, NOW, &batch, &BuilderTerms::of(USER))).unwrap().unwrap();
         // 1.5 USD, of which the order holds 1.
         let mut withdraw = |perps: &mut PerpLedger, amount| {
             perps.with_exchange(&mut books, |ex, _, _| {

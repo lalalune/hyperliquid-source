@@ -1,0 +1,27 @@
+[workspace]
+members = ["l", "b"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[patch.crates-io]
+autocfg = { path = "@ROOT@/src/node-runtime/vendor/autocfg-1.5.1" }
+byteorder = { path = "@ROOT@/src/node-runtime/vendor/byteorder-1.5.0" }
+equivalent = { path = "@ROOT@/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "@ROOT@/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "@ROOT@/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+num-traits = { path = "@ROOT@/src/node-runtime/vendor/num-traits-0.2.19" }
+paste = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }
+proc-macro2 = { path = "@ROOT@/src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "@ROOT@/src/node-runtime/vendor/quote-1.0.47" }
+rmp = { path = "@ROOT@/src/node115-db/vendor/rmp-0.8.14" }
+rmp-serde = { path = "@RMPS@" }
+serde = { path = "@ROOT@/src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "@ROOT@/src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "@ROOT@/src/node-runtime/vendor/serde_derive-1.0.229" }
+syn = { path = "@ROOT@/src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "@ROOT@/src/node-runtime/vendor/unicode-ident-1.0.27" }
