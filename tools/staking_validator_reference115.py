@@ -348,6 +348,74 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x4E, 0x4F):
+        # AVX512F/VL approximate reciprocal sqrt, 128-bit
+        # unmasked (EVEX.128.66.0F38: 4E vrsqrt14ps/pd
+        # packed, 4F vrsqrt14ss/sd scalar, W=0 single /
+        # W=1 double): dest in ModRM reg (EVEX.R/R'),
+        # source in r/m; packed forms are not NDS so
+        # EVEX.vvvv must be 1111b, scalar forms are NDS
+        # with the first source in EVEX.vvvv/V' (cc).
+        # Only aaa=0, z=0, b=0, L'L=00 (P2 exactly 0x08)
+        # accepted; registers above xmm15 raise
+        # EvidenceError (no k registers).  Disp8 scaled
+        # by operand size: 16 packed, 4 scalar single,
+        # 8 scalar double.
+        op = {(0x4E, 0): "vrsqrt14ps", (0x4E, 1): "vrsqrt14pd",
+              (0x4F, 0): "vrsqrt14ss", (0x4F, 1): "vrsqrt14sd"}[
+                  (window[pos + 3], window[pos + 1] >> 7)]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        if window[pos + 3] == 0x4E and src != 0:
+            raise EvidenceError("vrsqrt14 vvvv at %#x" % va)
+        disp_scale = 16 if window[pos + 3] == 0x4E else (8 if window[pos + 1] & 0x80 else 4)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("vrsqrt14 register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vrsqrt14 register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", dest), operand, 16,
+                      cc=src if op in ("vrsqrt14ss", "vrsqrt14sd") else None)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1482,6 +1550,47 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vrsqrt14ps", "vrsqrt14pd", "vrsqrt14ss", "vrsqrt14sd"):
+            # AVX512F/VL approximate reciprocal sqrt,
+            # 128-bit unmasked (EVEX.128.66.0F38 4E/4F):
+            # dest = 1/sqrt(src r/m) per element.  The
+            # hardware result is an approximation with
+            # maximum relative error 2**-14; this
+            # emulator computes the exact reciprocal
+            # square root, which lies inside that bound
+            # (native ps [1,4,2,0] -> [1,0.5,0.7070694,
+            # inf], exact lane 2 is 0.7071068).  Special
+            # cases match native execution: negative
+            # input (including -inf) gives a QNaN with
+            # the input sign, +-0 gives +-inf, +inf
+            # gives +0, NaN gives NaN.  Scalar forms
+            # take the low element of r/m and preserve
+            # upper bits of the first source (row.cc).
+            double = op in ("vrsqrt14pd", "vrsqrt14sd")
+            scalar = op in ("vrsqrt14ss", "vrsqrt14sd")
+            bits = 64 if double else 32
+            fmt = "<d" if double else "<f"
+            pack_fmt = "<Q" if double else "<I"
+            count = 1 if scalar else 128 // bits
+            src = self.vector(row.b)
+            result = (self.xmm[row.cc] & ~((1 << bits) - 1)
+                      if scalar else 0)
+            for lane in range(count):
+                mask = (1 << bits) - 1
+                b = struct.unpack(fmt, struct.pack(
+                    pack_fmt, (src >> (bits * lane)) & mask))[0]
+                if math.isnan(b) or b < 0.0:
+                    value = math.copysign(math.nan, b)
+                elif b == 0.0:
+                    value = math.copysign(math.inf, b)
+                elif math.isinf(b):
+                    value = 0.0
+                else:
+                    value = 1.0 / math.sqrt(b)
+                packed = struct.unpack(
+                    pack_fmt, struct.pack(fmt, value))[0]
+                result |= packed << (bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
