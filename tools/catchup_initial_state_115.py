@@ -153,7 +153,7 @@ def disp_sites(raw):
             sites[i + 1] = i + 5
         if raw[i:i + 2] == b'\xff\x15' and i + 6 <= len(raw):
             sites[i + 2] = i + 6
-        if (raw[i] in (0x48, 0x4c) and i + 7 <= len(raw) and raw[i + 1] in (0x8b, 0x8d)
+        if (raw[i] in (0x48, 0x49, 0x4c, 0x4d) and i + 7 <= len(raw) and raw[i + 1] in (0x8b, 0x8d)
                 and raw[i + 2] & 0xc7 == 0x05):
             sites[i + 3] = i + 7
     return sites
@@ -197,7 +197,7 @@ def census(data):
             t = base + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
             if t in want_calls:
                 want_calls[t].append(base + i)
-        elif (c in (0x48, 0x4c) and i + 7 <= len(code)
+        elif (c in (0x48, 0x49, 0x4c, 0x4d) and i + 7 <= len(code)
               and code[i + 1] == 0x8d and code[i + 2] & 0xc7 == 0x05):
             t = base + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
             if t in want_lea:
