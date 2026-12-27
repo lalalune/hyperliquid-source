@@ -38,7 +38,7 @@ fn block(ledgers: &mut Ledgers, chain: ChainName, (ms, ns, height): (u64, u32, u
         step,
     };
     let actions = steps.into_iter().enumerate().map(planned).collect();
-    let results = Plan { chain, time_ms, sub_ms_ns: ns, actions }.run(ledgers, height).unwrap();
+    let results = Plan { chain, time_ms, sub_ms_ns: ns, bundles: Vec::new(), actions }.run(ledgers, height).unwrap();
     *ledgers = Ledgers::decode(chain, &ledgers.encode()).unwrap();
     results
 }

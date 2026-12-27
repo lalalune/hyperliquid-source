@@ -12,6 +12,7 @@
 
 pub mod account_class;
 pub mod move_token;
+mod bundles;
 mod claim_rewards;
 pub use claim_rewards::{ClaimEvent, RewardPrices};
 pub(crate) use claim_rewards::Claims;
@@ -237,6 +238,9 @@ pub(crate) struct Plan {
     // INFERRED #115 RE-012-peer-ingress. The remainder belongs to the
     // signed clock. Nonce windows and bucket indices still use millis.
     sub_ms_ns: u32,
+    /// Those of the block in order. Together they hold all `actions`. Empty for
+    /// a block in the format of hl-node, which has no bundles.
+    bundles: Vec<bundles::Bundle>,
     actions: Vec<Planned>,
 }
 
@@ -398,8 +402,6 @@ pub(crate) fn plan(
 ) -> Result<Option<Plan>, String> {
     static CURVE: LazyLock<RecoveryContext> = LazyLock::new(|| verification_primitives().curve);
     let mut bundles = Vec::new();
-    // One for each action of a bundle.
-    let mut senders = Vec::new();
     let mut sub_ms_ns = 0;
     let (time_ms, records) = if let Some(rest) = payload.strip_prefix(&MAGIC) {
         let (time, batch) = rest.split_first_chunk().ok_or("truncated action payload")?;
@@ -424,7 +426,6 @@ pub(crate) fn plan(
         } else if bundles.is_empty() {
             return Ok(None);
         }
-        senders.extend(bundles.iter().flat_map(|bundle| bundle.actions().map(|_| bundle.broadcaster)));
         let records = bundles.iter().flat_map(|bundle| bundle.actions()).collect();
         let secs = u64::try_from(client_payload.timestamp_secs)
             .map_err(|_| "block time out of range".to_owned())?;
@@ -437,6 +438,13 @@ pub(crate) fn plan(
         return Ok(None);
     };
     clock(time_ms).ok_or("block time out of range")?;
+    let sent = bundles.iter().map(|bundle| bundles::Bundle {
+        broadcaster: bundle.broadcaster,
+        nonce: bundle.broadcaster_nonce,
+        actions: bundle.actions().count(),
+    });
+    let sent: Vec<_> = sent.collect();
+    let senders: Vec<_> = sent.iter().flat_map(|bundle| vec![bundle.broadcaster; bundle.actions]).collect();
     let mut actions = Vec::with_capacity(records.len());
     for (index, record) in records.iter().enumerate() {
         let refuse = |reason: &str| format!("action {index}: {reason}");
@@ -483,7 +491,7 @@ pub(crate) fn plan(
             step,
         });
     }
-    Ok(Some(Plan { chain, time_ms, sub_ms_ns, actions }))
+    Ok(Some(Plan { chain, time_ms, sub_ms_ns, bundles: sent, actions }))
 }
 
 fn plan_step(action: &[u8], body: &NamedAction<'_>, chain: ChainName, ledgers: &Ledgers) -> Result<Step, String> {
@@ -1046,10 +1054,7 @@ impl Plan {
                     spot,
                 },
             };
-            let run = |(index, (who, action)): (usize, (Result<Who, u16>, Planned))| {
-                action.run(who, clock, &mut state).map_err(|reason| format!("action {index}: {reason}"))
-            };
-            let results = actions.into_iter().enumerate().map(run).collect::<Result<_, _>>();
+            let results = bundles::run(self.bundles, actions, clock, &mut state);
             std::mem::swap(state.venue.live.referrals(), referrals);
             referral_links.store(state.venue);
             let results = results?;
@@ -2179,6 +2184,7 @@ impl ReplayLedger {
 #[cfg(test)]
 mod tests {
     mod begin_block_active;
+    mod bundles;
     mod cap_markets_vote;
     mod claim_rewards;
     mod disable_trader;
@@ -2265,7 +2271,7 @@ mod tests {
             step,
         };
         let actions = rows.into_iter().enumerate().map(plan).collect();
-        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, actions }.run(ledgers, 1).unwrap()
+        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, bundles: Vec::new(), actions }.run(ledgers, 1).unwrap()
     }
 
     const APPLIED: ActionResult = ActionResult::Applied;
@@ -2310,7 +2316,7 @@ mod tests {
             step,
         };
         let actions = rows.into_iter().map(plan).collect();
-        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, actions }.run(ledgers, 1)
+        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, bundles: Vec::new(), actions }.run(ledgers, 1)
     }
 
     fn approve(agent: Address, name: Option<&str>) -> Step {
@@ -2358,7 +2364,7 @@ mod tests {
             named: None,
             step: Step::Noop,
         };
-        let plan = Plan { chain: ChainName::Testnet, time_ms: START, sub_ms_ns: 0, actions: vec![expired] };
+        let plan = Plan { chain: ChainName::Testnet, time_ms: START, sub_ms_ns: 0, bundles: Vec::new(), actions: vec![expired] };
         assert_eq!(plan.run(&mut ledgers, 1).unwrap(), [ActionResult::Rejected(0xd0)]);
         assert_eq!(ledgers.replay.usage.keys().copied().collect::<Vec<_>>(), [OWNER]);
     }
@@ -2385,7 +2391,7 @@ mod tests {
             };
             let step = Step::Modify(modify::Request::new(&vec![row; rows], false, is_batch).unwrap());
             let expired = Planned { context, signer: Ok(OWNER), known_user: true, named: None, multi_sig: None, broadcaster: None, step };
-            let plan = Plan { chain: ChainName::Testnet, time_ms: START, sub_ms_ns: 0, actions: vec![expired] };
+            let plan = Plan { chain: ChainName::Testnet, time_ms: START, sub_ms_ns: 0, bundles: Vec::new(), actions: vec![expired] };
             assert_eq!(plan.run(&mut ledgers, 1).unwrap(), [ActionResult::Rejected(0xd0)]);
             // An expired action is charged five times its weight.
             assert_eq!(ledgers.replay.usage[&OWNER].weight, 5 * weight);
@@ -2819,7 +2825,7 @@ mod tests {
             named,
             step,
         };
-        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, actions: rows.into_iter().map(plan).collect() }.run(ledgers, 1)
+        Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, bundles: Vec::new(), actions: rows.into_iter().map(plan).collect() }.run(ledgers, 1)
     }
 
     #[test]

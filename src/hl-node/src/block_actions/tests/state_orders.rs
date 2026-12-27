@@ -6,7 +6,7 @@ use node115_abci::state::named_checkpoint_typed::{NamedCheckpoint, decode_named_
 use super::*;
 use crate::state_start;
 
-const START: &[u8] = include_bytes!("../../../../../research/work-items/RE-012-i11358-state-file-cancels/orders.rmp");
+pub(super) const START: &[u8] = include_bytes!("../../../../../research/work-items/RE-012-i11358-state-file-cancels/orders.rmp");
 const STEPS: &str = include_str!("../../../../../research/work-items/RE-012-i11358-state-file-cancels/steps.tsv");
 
 /// A step of the table, with the block time, the key and the broadcaster of the bundle.
@@ -20,22 +20,27 @@ struct Row {
     sha256: &'static str,
 }
 
+pub(super) fn address(name: &str) -> Address {
+    match name {
+        "A" => [0x91; 20],
+        "B" => [0x23; 20],
+        "C" => [0x12; 20],
+        "D" => [0x71; 20],
+        "E" => [0x9d; 20],
+        "F" => [0x0f; 20],
+        "G" => [0x44; 20],
+        "P" => [0x31; 20],
+        "Q" => [0x32; 20],
+        "R" => [0x33; 20],
+        // Known to nobody.
+        "X" => [0x77; 20],
+        _ => panic!("account {name}"),
+    }
+}
+
 fn rows() -> Vec<Row> {
     let row = |line: &'static str| {
         let [time, name, kind, args, result, sha256] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
-        let address = |name: &str| match name {
-            "A" => [0x91; 20],
-            "B" => [0x23; 20],
-            "C" => [0x12; 20],
-            "D" => [0x71; 20],
-            "E" => [0x9d; 20],
-            "F" => [0x0f; 20],
-            "G" => [0x44; 20],
-            "P" => [0x31; 20],
-            "Q" => [0x32; 20],
-            "R" => [0x33; 20],
-            _ => panic!("account {name}"),
-        };
         let (who, sender) = name.split_once('@').map_or((name, None), |(who, sender)| (who, Some(sender)));
         // `D+P`: the key P of D.
         let key = who.split_once('+').map_or(who, |(_, key)| key);
@@ -46,24 +51,28 @@ fn rows() -> Vec<Row> {
 }
 
 fn step(row: &Row) -> Step {
+    step_of(row.kind, &row.args)
+}
+
+pub(super) fn step_of(kind: &str, args: &[&str]) -> Step {
     let pairs = |id: fn(u64) -> OrderId| {
         let pair = |arg: &&str| {
             let (asset, n) = arg.split_once(':').unwrap();
             (asset.parse().unwrap(), id(n.parse().unwrap()))
         };
-        Step::Cancel(row.args.iter().map(pair).collect())
+        Step::Cancel(args.iter().map(pair).collect())
     };
-    match row.kind {
+    match kind {
         "cancel" => pairs(OrderId::Numeric),
         "cloid" => pairs(|n| OrderId::Client(u128::from(n).to_be_bytes())),
         "noop" | "old" => Step::Noop,
-        "name" => Step::DisplayName(row.args[0].into()),
-        "big" => Step::BigBlocks(row.args[0] == "true"),
+        "name" => Step::DisplayName(args[0].into()),
+        "big" => Step::BigBlocks(args[0] == "true"),
         kind => panic!("step {kind}"),
     }
 }
 
-fn text(result: &ActionResult) -> String {
+pub(super) fn text(result: &ActionResult) -> String {
     match result {
         ActionResult::Rejected(tag) => format!("refused {tag:#x}"),
         ActionResult::Cancelled(rows) => {
@@ -75,20 +84,19 @@ fn text(result: &ActionResult) -> String {
     }
 }
 
-struct Node {
-    ledgers: Ledgers,
+pub(super) struct Node {
+    pub ledgers: Ledgers,
     state: NamedCheckpoint,
     blocks: u64,
 }
 
 impl Node {
-    fn new(state: NamedCheckpoint) -> Self {
+    pub fn new(state: NamedCheckpoint) -> Self {
         Self { ledgers: state_start::ledgers(&state, [7; 32]).unwrap(), state, blocks: 0 }
     }
 
     /// One block. The ledgers then go through their stored form, as in a restart.
     fn block(&mut self, (time_ms, sub_ms_ns): (u64, u32), action: Option<&Row>) -> Result<Vec<ActionResult>, String> {
-        self.blocks += 1;
         let planned = |row: &Row| {
             let nonce = if row.kind == "old" { time_ms - 5 * 86_400_000 } else { time_ms };
             Planned {
@@ -101,7 +109,12 @@ impl Node {
                 step: step(row),
             }
         };
-        let plan = Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns, actions: action.into_iter().map(planned).collect() };
+        let plan = Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns, bundles: Vec::new(), actions: action.into_iter().map(planned).collect() };
+        self.run(plan)
+    }
+
+    pub fn run(&mut self, plan: Plan) -> Result<Vec<ActionResult>, String> {
+        self.blocks += 1;
         plan.check_started(&self.ledgers)?;
         let ctx = &self.state.locus.ctx;
         let results = plan.run(&mut self.ledgers, ctx.round + self.blocks)?;
@@ -109,7 +122,7 @@ impl Node {
         Ok(results)
     }
 
-    fn after(&self) -> NamedCheckpoint {
+    pub fn after(&self) -> NamedCheckpoint {
         let mut state = self.state.clone();
         let ctx = &state.locus.ctx;
         let (height, round) = (ctx.height + self.blocks, ctx.round + self.blocks);
@@ -124,7 +137,7 @@ impl Node {
     }
 }
 
-fn sha256(state: &NamedCheckpoint) -> String {
+pub(super) fn sha256(state: &NamedCheckpoint) -> String {
     crate::evm::sha256::sha256(&state.encode().unwrap()).iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
@@ -187,6 +200,8 @@ fn a_scheduled_cancel_falls_due_at_its_nanosecond() {
 }
 
 /// Each action has the broadcaster of its own bundle. Any signature gives some address.
+/// The first bundle is not from a broadcaster, so the gate refuses it before its actions
+/// are looked at (`G/0: D/0 noop | E/0: D/0 noop` of RE-009-i3923-bundle-admission).
 #[test]
 fn accounts_without_a_row_come_in_with_the_bundle_of_a_broadcaster() {
     use crate::client_block_sync::{decode_signed_action_bundle, encode_signed_action_bundle};
@@ -203,7 +218,7 @@ fn accounts_without_a_row_come_in_with_the_bundle_of_a_broadcaster() {
         expires_after: None,
     };
     let bundles = [vec![noop(time_ms), noop(time_ms + 1)], vec![noop(time_ms + 2)]]
-        .map(|actions| encode_signed_action_bundle(&actions, 7, |_| signature).unwrap());
+        .map(|actions| encode_signed_action_bundle(&actions, time_ms, |_| signature).unwrap());
     let mut payload = b"HL115CB1".to_vec();
     payload.extend([0; 16]);
     payload.extend((time_ms / 1_000).to_le_bytes());
@@ -226,7 +241,7 @@ fn accounts_without_a_row_come_in_with_the_bundle_of_a_broadcaster() {
     }
     planned.check_started(&ledgers).unwrap();
     let results = planned.run(&mut ledgers, 1).unwrap();
-    assert_eq!(results.iter().map(text).collect::<Vec<_>>(), ["refused 0x36", "refused 0x36", "done"]);
+    assert_eq!(results.iter().map(text).collect::<Vec<_>>(), ["refused 0xc6", "refused 0xc6", "done"]);
 }
 
 /// Cancels inside a `multiSig` were not compared, so a block with one is refused.
@@ -244,7 +259,7 @@ fn a_cancel_inside_a_multi_sig_is_refused() {
             broadcaster: None,
             step,
         };
-        let plan = Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, actions: vec![action] };
+        let plan = Plan { chain: ChainName::Testnet, time_ms, sub_ms_ns: 0, bundles: Vec::new(), actions: vec![action] };
         assert_eq!(plan.check_started(&ledgers).is_ok(), runs);
     }
 }

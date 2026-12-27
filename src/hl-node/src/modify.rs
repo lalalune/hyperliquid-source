@@ -61,6 +61,11 @@ impl Request {
         (self.is_batch && self.rows.len() > 10_000) || self.rows.iter().all(|(_, order)| order[0x36] != 0)
     }
 
+    /// `0x36c5680`: arm 12, and for arm 2 the list `0x41d5d10`.
+    pub fn is_post_only(&self) -> bool {
+        (1..=10_000).contains(&self.rows.len()) && self.rows.iter().all(|(_, order)| order[0] == 0 && order[9] == 2)
+    }
+
     /// The asset of each new order.
     pub fn assets(&self) -> impl Iterator<Item = u32> + '_ {
         self.rows.iter().map(|(_, order)| u32::from_le_bytes(order[32..36].try_into().expect("four bytes")))
