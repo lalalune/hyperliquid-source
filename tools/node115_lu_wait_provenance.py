@@ -78,6 +78,17 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-wait-provenance")
@@ -1884,7 +1895,7 @@ def main():
         # before, claimed ranges never alias inexact spellings.
         paths = set()
         work = Path(ROOT) / "research" / "work-items"
-        for path in work.glob("*/records.json"):
+        for path in _sorted_paths(work.glob("*/records.json")):
             paths.add(os.path.realpath(path))
         claimed = set()
         for p in sorted(paths):
