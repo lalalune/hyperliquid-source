@@ -7,6 +7,7 @@ instruction semantics) predicts every row word and every overflow-log call. Gene
 specifications, corrupted inputs and killed byte mutants show that the comparison can tell. No objdump or readelf output is parsed,
 and the binary is never executed. Standard library plus the two repository parsers only.
 """
+import os
 
 import argparse
 import bisect
@@ -2345,4 +2346,20 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
