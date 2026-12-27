@@ -18,6 +18,8 @@ from verify_packets import parse_manifest, resolved
 class TestInfoApiI3921EnumAndCtxRawEqual115(unittest.TestCase):
     def test_manifest_sha256(self):
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3921-info-api-enum-and-ctx-raw-equal/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'comparison.json', 'placed.bin', 'previous.json', 'rebuild.py'])
         rows = parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 5)
         for expected_digest, rel in rows:
