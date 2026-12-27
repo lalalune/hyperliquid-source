@@ -401,6 +401,25 @@ def decode(read, va):
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 2 and vex_pp == 1 and not vex_l and not vex_w
+                and vex_op in (0x8C, 0x8E)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            if rm[0] != "m":
+                raise EvidenceError("vpmaskmovd register operand at %#x" % va)
+            if vex_op == 0x8C:
+                return finish("vpmaskmovd", ("x", reg), rm, 16, cc=vex_v)
+            return finish("vpmaskmovd", rm, ("x", reg), 16, cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1214,6 +1233,22 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vpmaskmovd":
+            mask = self.xmm[row.cc]
+            if row.a[0] == "x":
+                base = self.address(row.b)
+                result = 0
+                for lane in range(4):
+                    if mask >> (32 * lane + 31) & 1:
+                        result |= self.memory.read(base + 4 * lane, 4) << (32 * lane)
+                self.xmm[row.a[1]] = result
+            else:
+                base = self.address(row.a)
+                source = self.xmm[row.b[1]]
+                for lane in range(4):
+                    if mask >> (32 * lane + 31) & 1:
+                        self.memory.write(base + 4 * lane, 4,
+                                          source >> (32 * lane) & MASK[4])
         else:
             self.step_vector(row, op)
         return row.next
