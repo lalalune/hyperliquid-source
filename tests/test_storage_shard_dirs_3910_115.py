@@ -11,6 +11,7 @@ PACKET = ROOT / 'research/work-items/RE-009-i3910-storage-shard-dirs'
 
 class StorageShardDirs(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/dirs/Cargo.toml', 'harness/dirs/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         self.assertEqual(len(rows), 10)
         for digest, name in rows:
