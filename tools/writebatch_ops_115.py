@@ -314,6 +314,13 @@ def check_putentity_sizes(key_len, entity_len):
     (not resolved here); the caller supplies it, modelled as
     key length + value length. Returns a Status, or None when
     both sizes are within bounds."""
+    # Lengths cannot be negative: masking -1 to a u64 turned a
+    # malformed length into a plausible 'too large' Status
+    # instead of refusing it like other malformed shapes.
+    if type(key_len) is not int or key_len < 0:
+        raise ValueError('key length must be a non-negative exact int')
+    if type(entity_len) is not int or entity_len < 0:
+        raise ValueError('entity size must be a non-negative exact int')
     if _exact(key_len, (1 << 64) - 1, "key length") > 0xFFFFFFFF:
         return Status(INVALID_ARGUMENT, message=KEY_TOO_LARGE_MSG)
     if _exact(entity_len, (1 << 64) - 1, "entity size") > 0xFFFFFFFF:
