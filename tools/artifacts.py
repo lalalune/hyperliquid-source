@@ -270,7 +270,7 @@ def gpg_path(path):
 def verify_signatures(root, manifest):
     fingerprint = manifest['signing_fingerprint']
     pairs = signature_pairs(manifest)
-    with tempfile.TemporaryDirectory(prefix='hl-verify-') as home:
+    with tempfile.TemporaryDirectory(prefix='hl-verify-', ignore_cleanup_errors=True) as home:
         # This workflow imports only a public verification key. It must not
         # require starting a secret-key agent or other helper in a sandbox.
         base = ['gpg', '--batch', '--no-options', '--no-autostart', '--homedir', gpg_path(home)]
