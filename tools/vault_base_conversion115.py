@@ -1218,12 +1218,16 @@ class Machine:
                     value = to_float(bits)
                     if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
                         return bits | (1 << 51)
+                    if value == 0:
+                        return bits
                     if value < 0:
                         return 0xFFF8000000000000
                     return to_bits(value ** 0.5)
                 value = struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
                 if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
                     return bits | (1 << 22)
+                if value == 0:
+                    return bits & MASK[4]
                 if value < 0:
                     return 0xFFC00000
                 return struct.unpack("<I", struct.pack("<f", value ** 0.5))[0]
