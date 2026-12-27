@@ -55,6 +55,60 @@
     ]
    },
    "dependency": "vendored-crates"
+  },
+  {
+   "id": "sw1226-unknown-small-3fbb420",
+   "component": "evm",
+   "target": "node115",
+   "start": 66827296,
+   "end": 66827916,
+   "label": "Method of the block builder's sink that releases a block row (block, receipts, system transactions, precompile calls) and does nothing else (0x3fbb420)",
+   "target_body_sha256": "51b0d65522f67a50e3c558ab2495c4dcad3e0387cb5c59da8f674939e667870e",
+   "source": {
+    "path": "research/work-items/RE-001-node115-block-sink-and-result-take/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 620,
+    "body_sha256": "8f8b7858409b5c7754406f6d63e120db60ade97f2e6b8ade77e82228398462de"
+   },
+   "source_kind": "rustc 1.95.0, 16 codegen units (same body at 8), thin LTO, legacy symbol mangling; harness row/ with the block row of RE-011-node115-evm-block-node-176cc20 and transaction declarations modelled after reth and alloy-consensus (MIT OR Apache-2.0)",
+   "boundary_basis": "Whole FDE; unwind program and exception table equal. Component evm not proved: reached only through GOT slot 0x64e6e70 from the block builder 0x29a6b90 and 0x5605ee0. Callees bound by place only, their harness bodies differ: 0x3f2e610 (446 bytes against 429)",
+   "evidence": "research/work-items/RE-001-node115-block-sink-and-result-take/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-block-sink-and-result-take/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "sw1226-unknown-small-3f10ac0",
+   "component": "assets",
+   "target": "node115",
+   "start": 66128576,
+   "end": 66128912,
+   "label": "Takes a simulated loan result: replaces the state map, inserts the 176-byte row under its key, returns the amount; 0 without a result (0x3f10ac0)",
+   "target_body_sha256": "d7c86cd56d991a055f838ca5f34dff560da20e906b0841985493f08f3fadca66",
+   "source": {
+    "path": "research/work-items/RE-001-node115-block-sink-and-result-take/bodies.bin",
+    "encoding": "binary",
+    "offset": 620,
+    "length": 336,
+    "body_sha256": "be7e9b67d9b83c5ddd5f3e1871f4ebe22f9ea5e1880e9bb1dd8df446711c6d67"
+   },
+   "source_kind": "rustc 1.95.0, 16 codegen units, thin LTO, legacy symbol mangling; harness take/, where insert_fill and state_rows are build devices that keep the insert and the map iterator out of line",
+   "boundary_basis": "Whole FDE; unwind program and exception table equal. Component assets not proved: function-owners status lead, callers 0x2c619b0 and 0x55debb0. Callees bound by place only, their harness bodies differ: 0x39077c0 (958 bytes against 938), 0x3ce15b0 (1242 bytes against 353)",
+   "evidence": "research/work-items/RE-001-node115-block-sink-and-result-take/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-block-sink-and-result-take/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
   }
  ]
 }
