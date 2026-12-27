@@ -110,7 +110,18 @@ def describe(x):
     return s + ":" + ("equal" if x.get("callee_equal") else ("differs" if "callee_equal" in x else "external"))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)', '$ python3 -B research/work-items/RE-001-node115-gossip-timer-future-drop/verify.py --build', 'two builds equal', '0x2a95c40 253 B raw equal 216 relocation fields 10, 213 single-byte controls rejected outside them; callees +0x44:0x5ce8da0(GOT 0x64dfdc8):external +0x73:0x5ce8da0(GOT 0x64dfdc8):external +0x97:0x5ce86d0(GOT 0x64dfdb8):external +0xb3:0x5ce86d0(GOT 0x64dfdb8):external +0xc5:0x2abc7e0:external +0xd4:0x2abc7e0:external +0xdc:0x1680cab(GOT 0x64df4c0):external +0xeb:0x2abc7e0:external +0xf3:0x63f0a50:external +0xf9:0x1680cab(GOT 0x64df4c0):external', 'windows 1 bytes 253 raw equal 216', '$ python3 -B research/work-items/RE-001-node115-gossip-timer-future-drop/verify.py', '0x2a95c40 253 B raw equal 216 relocation fields 10, 213 single-byte controls rejected outside them; callees +0x44:0x5ce8da0(GOT 0x64dfdc8):external +0x73:0x5ce8da0(GOT 0x64dfdc8):external +0x97:0x5ce86d0(GOT 0x64dfdb8):external +0xb3:0x5ce86d0(GOT 0x64dfdb8):external +0xc5:0x2abc7e0:external +0xd4:0x2abc7e0:external +0xdc:0x1680cab(GOT 0x64df4c0):external +0xeb:0x2abc7e0:external +0xf3:0x63f0a50:external +0xf9:0x1680cab(GOT 0x64df4c0):external', 'windows 1 bytes 253 raw equal 216', '0x2a95c40 253 B raw equal 216 relocation fields 10, 213 single-byte controls rejected outside them; callees +0x44:0x5ce8da0(GOT 0x64dfdc8):external +0x73:0x5ce8da0(GOT 0x64dfdc8):external +0x97:0x5ce86d0(GOT 0x64dfdb8):external +0xb3:0x5ce86d0(GOT 0x64dfdb8):external +0xc5:0x2abc7e0:external +0xd4:0x2abc7e0:external +0xdc:0x1680cab(GOT 0x64df4c0):external +0xeb:0x2abc7e0:external +0xf3:0x63f0a50:external +0xf9:0x1680cab(GOT 0x64df4c0):external', 'windows 1 bytes 253 raw equal 216']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--write", action="store_true")
