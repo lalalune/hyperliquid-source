@@ -325,7 +325,8 @@ class Decoder:
                 rel = struct.unpack_from('<i', c, pos)[0]
                 return done('j' + CCS[op2 - 0x80], [('t', self.base + pos + 4 + rel)], pos + 4)
             if p66 and op2 in (0x6e, 0x7e):
-                pos, reg, rm, _ = self.modrm(pos, rex, 4, 0)
+                # 66 48 0F 6E/7E is MOVQ (64-bit), not MOVD (32-bit).
+                pos, reg, rm, _ = self.modrm(pos, rex, 8 if rex & 8 else 4, 0)
                 x = ('x', reg)
                 return done('movd', [x, rm] if op2 == 0x6e else [rm, x], pos)
             if p66 and op2 == 0xc4:
@@ -493,11 +494,13 @@ class Machine(eng.Machine):
     def i_movd(self, ops):
         dst, src = ops
         if dst[0] == 'x':
-            self.xmm[dst[1]] = self.rd(src) & 0xffffffff
+            size = src[2] if src[0] == 'r' else src[1]
+            self.xmm[dst[1]] = self.rd(src) & ((1 << (8 * size)) - 1)
         else:
             if self.xmm[src[1]] is None:
                 raise eng.Unmodelled(f'read of unset xmm at {self.pc:#x}')
-            self.wr(dst, self.xmm[src[1]] & 0xffffffff)
+            size = dst[2] if dst[0] == 'r' else dst[1]
+            self.wr(dst, self.xmm[src[1]] & ((1 << (8 * size)) - 1))
 
     def i_pinsrw(self, ops):
         dst, src, imm = ops
