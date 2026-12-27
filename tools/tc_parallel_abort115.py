@@ -281,7 +281,7 @@ def main():
     args = p.parse_args()
     with gzip.open(PACKET / 'bindings.json.gz', 'rt') as f:
         expected = json.load(f)
-    print(json.dumps(verify(args.target.read_bytes(), expected), indent=2))
+    print(json.dumps(verify(args.target.read_bytes(), expected), indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
