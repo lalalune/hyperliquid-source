@@ -88,6 +88,17 @@ registers and reloads the control pointer and the mask
 from the map.  Static evidence only; no captured code is
 executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -318,7 +329,7 @@ def _text(data):
 
 def direct_call_census(data, targets):
     raw, base = _text(data)
-    found = {t: [] for t in targets}
+    found = strict_dict_comp(((t), ([])) for t in (targets))
     for m in re.finditer(rb'\xe8', raw):
         i = m.start()
         if i + 5 > len(raw):
@@ -327,7 +338,7 @@ def direct_call_census(data, targets):
         tgt = base + i + 5 + disp
         if tgt in found:
             found[tgt].append(base + i)
-    return {hex(k): [hex(x) for x in v] for k, v in found.items()}
+    return strict_dict_comp(((hex(k)), ([hex(x) for x in v])) for k, v in (found.items()))
 
 
 def slot_call_census(data, slot):
@@ -419,21 +430,19 @@ def analyze(data):
         raise ValueError('grow slot census changed')
     if fnv1a_ff_empty() != '0xaf64724c8602eb6e':
         raise ValueError('empty-key hash constant mismatch')
-    cap_samples = {str(b): capacity(b)
-                   for b in (1, 2, 4, 8, 16, 32, 128, 256)}
+    cap_samples = strict_dict_comp(((str(b)), (capacity(b))) for b in ((1, 2, 4, 8, 16, 32, 128, 256)))
     if cap_samples != {'1': 0, '2': 1, '4': 3, '8': 7, '16': 14,
                        '32': 28, '128': 112, '256': 224}:
         raise ValueError('capacity model mismatch')
-    bucket_samples = {str(c): buckets_for(c)
-                      for c in (0, 3, 4, 7, 8, 14, 15, 28, 29,
-                                100, 112, 113)}
+    bucket_samples = strict_dict_comp(((str(c)), (buckets_for(c))) for c in ((0, 3, 4, 7, 8, 14, 15, 28, 29,
+                                100, 112, 113)))
     if bucket_samples != {'0': 4, '3': 4, '4': 8, '7': 8,
                           '8': 16, '14': 16, '15': 32, '28': 32,
                           '29': 64, '100': 128, '112': 128,
                           '113': 256}:
         raise ValueError('bucket-choice model mismatch')
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
