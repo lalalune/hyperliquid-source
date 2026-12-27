@@ -159,9 +159,9 @@ def decode(code, va):
         if code[p] == 0x66:
             opsize, p66 = 16, True
         if code[p] == 0xf3:
-            rep = True
+            rep, f2 = True, False  # last F2/F3 mandatory prefix wins
         if code[p] == 0xf2:
-            f2 = True
+            f2, rep = True, False
         if code[p] == 0x64:
             fs = True
         p += 1
@@ -870,7 +870,7 @@ class Machine:
                 fail(f"unsupported 0f6e form at {va:#x}")
             self.xmm[f["reg"]] = self.get(f["rm"], 32, f, va)
         elif op in (0x0f60, 0x0f76, 0x0ffb, 0x0f70, 0x0fc6):
-            if not (f["p66"] or (op == 0x0f70 and f["f2"])):
+            if not (f["p66"] or (op == 0x0f70 and (f["f2"] or f["rep"]))):
                 fail(f"unsupported SSE form {op:#x} at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
@@ -890,6 +890,10 @@ class Machine:
                           if (a >> (32 * i)) & 0xffffffff == (b >> (32 * i)) & 0xffffffff)
             elif op == 0x0ffb:  # psubq
                 res = (((a & M64) - (b & M64)) & M64) | ((((a >> 64) - (b >> 64)) & M64) << 64)
+            elif op == 0x0f70 and f["rep"]:  # pshufhw (F3 wins over a redundant 66)
+                imm = f["imm"]
+                words = [(b >> (16 * (i + 4))) & 0xffff for i in range(4)]
+                res = (b & M64) | sum(words[(imm >> (2 * i)) & 3] << (16 * (i + 4)) for i in range(4))
             elif op == 0x0f70 and f["f2"]:  # pshuflw
                 imm = f["imm"]
                 words = [(b >> (16 * i)) & 0xffff for i in range(4)]
