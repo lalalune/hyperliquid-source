@@ -164,9 +164,9 @@ def decode(read, va):
         if byte == 0x66:
             opsize, last = True, last or byte
         elif byte == 0xF3:
-            rep, last = True, byte
+            rep, repne, last = True, False, byte
         elif byte == 0xF2:
-            repne, last = True, byte
+            rep, repne, last = False, True, byte
         elif byte != 0x2E:
             break
         pos += 1
