@@ -93,16 +93,14 @@ def release(ref, events):
     if _is_null_qword(ref):
         return
     name = _validate_ref(ref, allow_new_object=True)
-    if ref.owners == 0:
-        # Zero owners is the state after the destroying release
-        # (or before any incref): releasing again decremented to
-        # -1, recorded a release, and never destroyed, leaving an
-        # impossible negative count later pairs would absorb.
-        # Refuse before any decrement or event.
-        raise ValueError("cannot release a zero-owner ref")
-    ref.owners -= 1
+    # The count is the same wrapping dword incref() increments:
+    # decrement its low 32 bits and destroy only when the old
+    # dword was 1 (a wrapped-to-zero count releases back to
+    # 0xffffffff without destroying).
+    old = ref.owners & MASK32
+    ref.owners = (old - 1) & MASK32
     events.append(("release", name))
-    if ref.owners == 0:
+    if old == 1:
         ref.destroyed = True
         events.append(("destroy", name))
 
