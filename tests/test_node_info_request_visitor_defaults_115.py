@@ -46,7 +46,7 @@ class NodeInfoRequestVisitorDefaults115Tests(unittest.TestCase):
         self.assertEqual(_sha(self.target), TARGET_SHA256)
         self.mod.verify()
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
-        self.assertGreaterEqual(len(entries), 10)
+        self.assertEqual({rel.strip().lstrip('*') for _, rel in entries}, {'bodies.bin', 'census.json', 'census.py', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/lib/Cargo.toml', 'harness/lib/src/lib.rs', 'offline.log', 'README.md'})
         for digest, rel in entries:
             self.assertEqual(_sha((PACKET / rel).read_bytes()), digest, rel)
 
