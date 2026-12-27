@@ -1,0 +1,305 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 44601552,
+   "end": 44602090,
+   "role": "backstop withdrawal",
+   "symbol": "_ZN8withdraw8Backstop8withdraw17h388bfe5a8e6b075aE",
+   "source_offset": 0,
+   "source_body_sha256": "4d6bf6730fa88e4e6a477e5b0bee80c490ed9922f15a2978d5e13b03069a8eda",
+   "target_body_sha256": "595213e6922a37d88993b974bf44a0963dbfacc24f3425ffc22e92a3ce9e94af",
+   "relocations": [
+    {
+     "offset": 166,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 222,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 254,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 331,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 469,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 519,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0xa6",
+     "node": "0x27622f0",
+     "build": ".text._ZN8withdraw8simulate17hf1cb4b9469793e51E",
+     "check": "other body: node 630 bytes, build 133",
+     "note": "stand-in for the simulation"
+    },
+    {
+     "offset": "0xde",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0xfe",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0x14b",
+     "node": "0x2a89500",
+     "build": ".text._ZN8withdraw5store17h1ba3daaf331445adE",
+     "check": "other body: node 2816 bytes, build 361",
+     "note": "stand-in for the store"
+    },
+    {
+     "offset": "0x1d5",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x207",
+     "node": "0x2444fa0",
+     "build": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h81a178def576d788E.llvm.14688417673423809707",
+     "check": "other body: node 938 bytes, build 958",
+     "note": "next node of a consumed B-tree map of 40-byte rows"
+    }
+   ],
+   "comparison": {
+    "bytes": 538,
+    "raw_equal_bytes": 516,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 514,
+    "equal_non_relocation_bytes": 514,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "start": 89784192,
+   "end": 89784730,
+   "role": "backstop withdrawal, second copy",
+   "symbol": "_ZN8withdraw8Backstop8withdraw17h388bfe5a8e6b075aE",
+   "source_offset": 538,
+   "source_body_sha256": "4d6bf6730fa88e4e6a477e5b0bee80c490ed9922f15a2978d5e13b03069a8eda",
+   "target_body_sha256": "e935cc87d1d70421f3c8103e35e44ab062475e92aa6e50f856e538c92220bbc6",
+   "relocations": [
+    {
+     "offset": 166,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 222,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 254,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 331,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 469,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 519,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0xa6",
+     "node": "0x5491190",
+     "build": ".text._ZN8withdraw8simulate17hf1cb4b9469793e51E",
+     "check": "other body: node 4772 bytes, build 133",
+     "note": "stand-in for the simulation"
+    },
+    {
+     "offset": "0xde",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0xfe",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0x14b",
+     "node": "0x55a12e0",
+     "build": ".text._ZN8withdraw5store17h1ba3daaf331445adE",
+     "check": "other body: node 2816 bytes, build 361",
+     "note": "stand-in for the store"
+    },
+    {
+     "offset": "0x1d5",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x207",
+     "node": "0x51e06d0",
+     "build": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h81a178def576d788E.llvm.14688417673423809707",
+     "check": "other body: node 938 bytes, build 958",
+     "note": "next node of a consumed B-tree map of 40-byte rows"
+    }
+   ],
+   "comparison": {
+    "bytes": 538,
+    "raw_equal_bytes": 519,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 514,
+    "equal_non_relocation_bytes": 514,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "start": 89784736,
+   "end": 89785274,
+   "role": "backstop withdrawal, third copy",
+   "symbol": "_ZN8withdraw8Backstop8withdraw17h388bfe5a8e6b075aE",
+   "source_offset": 1076,
+   "source_body_sha256": "4d6bf6730fa88e4e6a477e5b0bee80c490ed9922f15a2978d5e13b03069a8eda",
+   "target_body_sha256": "ecb821c3f2b409280ce5b8eed9e5be48fc0634f154d9001a6ff6a40dd31c49fb",
+   "relocations": [
+    {
+     "offset": 166,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 222,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 254,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 331,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 469,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 519,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0xa6",
+     "node": "0x5491190",
+     "build": ".text._ZN8withdraw8simulate17hf1cb4b9469793e51E",
+     "check": "other body: node 4772 bytes, build 133",
+     "note": "stand-in for the simulation"
+    },
+    {
+     "offset": "0xde",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0xfe",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0x14b",
+     "node": "0x55a07e0",
+     "build": ".text._ZN8withdraw5store17h1ba3daaf331445adE",
+     "check": "other body: node 2816 bytes, build 361",
+     "note": "stand-in for the store"
+    },
+    {
+     "offset": "0x1d5",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x207",
+     "node": "0x51e06d0",
+     "build": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h81a178def576d788E.llvm.14688417673423809707",
+     "check": "other body: node 938 bytes, build 958",
+     "note": "next node of a consumed B-tree map of 40-byte rows"
+    }
+   ],
+   "comparison": {
+    "bytes": 538,
+    "raw_equal_bytes": 519,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 514,
+    "equal_non_relocation_bytes": 514,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

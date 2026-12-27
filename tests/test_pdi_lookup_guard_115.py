@@ -26,12 +26,12 @@ class PdiLookupGuard(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("120 node instructions, 119 rebuild instructions, 17 differing lines", run.stdout)
 
-    def test_registered_once_as_candidate(self):
+    def test_row_moved_to_the_matching_packet(self):
         plan = json.loads((PACKET / "plan.json").read_text())
         rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text())["windows"]
         self.assertEqual([(w["start"], w["end"]) for w in rows], [(0x2a890d0, 0x2a892ea)])
         self.assertEqual({w["component"] for w in rows}, {"exchange"})
-        self.assertTrue(all("unmatched same-extent candidate" in w["label"] for w in rows))
+        self.assertIn("RE-010-node115-exchange-backstop-withdraw-2a890d0", rows[0]["evidence"])
 
 
 if __name__ == "__main__":
