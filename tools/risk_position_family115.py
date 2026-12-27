@@ -24,6 +24,25 @@ import pathlib
 import re
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -111,7 +130,7 @@ class Image:
         if rela["size"] % 24:
             raise EvidenceError("truncated RELA section")
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
-            slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
+            slot, info, addend = _unpack_from_strict("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def relative(self):
@@ -121,7 +140,7 @@ class Image:
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
-        size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
+        size, line, column = _unpack_from_strict("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/", "/z_vendor/"):
@@ -205,7 +224,7 @@ def decode(read, va):
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
                 base = None
-                disp = struct.unpack_from("<i", window, pos)[0]
+                disp = _unpack_from_strict("<i", window, pos)[0]
                 pos += 4
                 return reg, ("m", base, index, scale, disp, False)
         elif rm == 5 and mod == 0:
@@ -214,18 +233,18 @@ def decode(read, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from("<b", window, pos)[0]
+            disp = _unpack_from_strict("<b", window, pos)[0]
             pos += 1
         elif mod == 2 or rip:
             if rip:
                 rip_at = pos
-            disp = struct.unpack_from("<i", window, pos)[0]
+            disp = _unpack_from_strict("<i", window, pos)[0]
             pos += 4
         return reg, ("m", base, index, scale, disp, rip)
 
     def immediate(size):
         nonlocal pos, imm
-        value = struct.unpack_from({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
+        value = _unpack_from_strict({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
         imm = (pos, size)
         pos += size
         return value
@@ -1648,7 +1667,7 @@ class Sites:
         self.test_fmt_a = (r(0x469BC55), 0x2B, r(0x469BC5C), r(0x469BC63))
         self.test_fmt_b = (r(0x469BC7A), 0x2B, r(0x469BC81), r(0x469BC88))
         self.map_index, self.probe_index = r(0x4716CA3), r(0x3EE685F)
-        self.consts = {name: struct.unpack_from("<d", image.blob, image.offset(at))[0] for name, at in (("low", LOW), ("one", ONE), ("bound", BOUND), ("top", TOPF))}
+        self.consts = {name: _unpack_from_strict("<d", image.blob, image.offset(at))[0] for name, at in (("low", LOW), ("one", ONE), ("bound", BOUND), ("top", TOPF))}
 
     def text(self, at, count):
         offset = self.image.offset(at)
