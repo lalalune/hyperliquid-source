@@ -6,6 +6,21 @@ Byte reads only; never executes the target binary. Run from the repository root:
 Exit 0 when every check passes, nonzero otherwise.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import bisect
 import hashlib
 import json
@@ -716,8 +731,8 @@ def main(argv=()):
                 k -= 1
             check(f"block {block} test {reg}",
                   k >= 0 and re.search(rf"test\s+%{reg},%{reg}", obj_lines[k]) is not None)
-        idx = next(i for i, l in enumerate(obj_lines)
-                   if l.strip().startswith(block + ":"))
+        idx = _next_required((i for i, l in enumerate(obj_lines)
+                   if l.strip().startswith(block + ":")), 'i matching l.strip().startswith(block + ":")')
         block_lines = obj_lines[idx:idx + 3]
         check(f"block {block} rdi plain rsp",
               any("mov    %rsp," in l for l in block_lines) and
