@@ -17,6 +17,7 @@ class P06L1mapInsertFamily(unittest.TestCase):
         self.assertIn(", 0 differences outside 115 relocation fields", r.stdout)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'bodies.bin', 'build.sh', 'Cargo.lock', 'Cargo.toml', 'offline.log', 'packet.json', 'README.md', 'records.json', 'src/l1_map/entry.rs', 'src/l1_map/mod.rs', 'src/lib.rs', 'tools/cmpsym.py', 'tools/packet.py', 'tools/relmatch.py', 'tools/relnode.py', 'tools/relobj.py', 'tools/xrefs.py'})
         r = subprocess.run(["sha256sum", "-c", "--quiet", "MANIFEST.sha256"], cwd=PACKET, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
