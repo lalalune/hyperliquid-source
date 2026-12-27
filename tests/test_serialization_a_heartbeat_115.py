@@ -19,6 +19,8 @@ class Heartbeat115(unittest.TestCase):
         cls.saved = json.loads((ITEM / "records.json").read_text())
 
     def test_static_replay_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-ser-a-heartbeat/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/probe.rs', 'harness/rows.rs', 'offline.log', 'records.json', 'verify.py'])
         subprocess.run(["sha256sum", "--check", "--quiet", "MANIFEST.sha256"], cwd=ITEM, check=True)
         V["verify"](self.saved, self.tgt, self.image)
 
