@@ -371,6 +371,85 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x07 == 0x00 and window[pos] & 0x78 == 0x78 and window[pos + 1] == 0x51) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x07 == 0x00 and window[pos + 1] & 0x78 == 0x78 and window[pos + 2] == 0x51)):
+        # AVX VEX.128 packed single
+        # precision square root
+        # (VEX.128.0F.WIG 51 /r
+        # vsqrtps, pp=none; canonical
+        # encoding is the 2-byte VEX
+        # C5 form, the 3-byte VEX C4
+        # form with m-mmmm=0F is also
+        # accepted and is required for
+        # a high r/m xmm via VEX.B;
+        # L=1 is the separate ymm form,
+        # pp=66/F3/F2 are vsqrtpd/
+        # vsqrtss/vsqrtsd, opcode 50
+        # vmovmskps, 52 vrsqrtps and
+        # 53 vrcpps, m-mmmm 0F38/0F3A
+        # and any legacy prefix or REX
+        # before the VEX prefix are
+        # all rejected; the EVEX form
+        # is a separate encoding not
+        # handled here): two operands
+        # only, dest xmm in ModRM reg
+        # field (VEX.R inverted) and
+        # source r/m xmm/mem (VEX.B
+        # inverted in the C4 form,
+        # VEX.X for SIB index).
+        # VEX.vvvv is unused and must
+        # be 1111 (native #UD
+        # otherwise, so no cc), VEX.W
+        # is ignored (WIG, C4 form),
+        # L must be 0.  Memory
+        # disp8/disp32 are unscaled,
+        # RIP-relative disp32.
+        op = "vsqrtps"
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = vex_b = 0
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1432,6 +1511,38 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vsqrtps":
+            # AVX VEX.128 packed single
+            # precision square root
+            # (VEX.128.0F.WIG 51 /r,
+            # pp=none): each dest f32
+            # lane is sqrt of the
+            # corresponding source lane
+            # (row.b).  A NaN input is
+            # quieted with its payload
+            # preserved, a negative
+            # input (incl. -inf) gives
+            # the indefinite QNaN
+            # 0xFFC00000, sqrt(-0) is -0
+            # and sqrt(+inf) is +inf.
+            # Source is read before dest
+            # is written, so dest may
+            # alias the source.  Native-
+            # verified incl. C4 W=1
+            # (WIG), NaN/negative/-0/inf
+            # lanes, aliasing and memory
+            # source.
+            def vsqrt_lane(bits):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return bits | (1 << 22)
+                value = struct.unpack("<f", struct.pack("<I", bits))[0]
+                if value < 0:
+                    return 0xFFC00000
+                if value == 0:
+                    return bits
+                return struct.unpack("<I", struct.pack("<f", math.sqrt(value)))[0]
+            source = self.vector(row.b)
+            self.xmm[row.a[1]] = sum(vsqrt_lane((source >> (32 * lane)) & 0xFFFFFFFF) << (32 * lane) for lane in range(4))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
