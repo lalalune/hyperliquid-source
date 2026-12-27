@@ -340,6 +340,12 @@ def main(argv=None):
     metadata = json.loads((package / 'package.json').read_text(encoding='utf-8'))
     if 'version' not in CONFIG:
         raise ValueError('config/rea.json missing version')
+    # Version alone is not the pinned package identity: any other
+    # package unpacked into node_modules/rea-agents with the same
+    # version string would be launched as the pinned REA.
+    if not isinstance(metadata, dict) or (
+            'package' in CONFIG and metadata.get('name') != CONFIG['package']):
+        raise ValueError('REA package name differs from config/rea.json; run make rea-install')
     if metadata.get('version') != CONFIG['version']:
         raise ValueError('REA package version differs from config/rea.json; run make rea-install')
     command = [str(node), str(package / 'scripts/rea.mjs'), *(args or ['--help'])]
