@@ -21,7 +21,18 @@ REFS = [(re.compile(r'^masked twin of FDE (0x[0-9a-f]+) '), 'start'),
         (re.compile(r'^exact copy of ([\w.-]+) \('), 'id')]
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ git rev-parse HEAD', 'f5847c3589a26d5d3d15bf2bb53eefa6e99fa14e', '$ python3 verify.py   (registry as on main)', '{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "copies_examined": 731, "verdicts": {"original untagged": {"windows": 173, "bytes": 20772}, "same function, tag added": {"windows": 89, "bytes": 15215}, "same function, tag present": {"windows": 233, "bytes": 28773}, "tag present, bodies differ": {"windows": 236, "bytes": 52982}}}', '$ python3 verify.py --apply', '{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "copies_examined": 731, "verdicts": {"original untagged": {"windows": 173, "bytes": 20772}, "same function, tag added": {"windows": 89, "bytes": 15215}, "same function, tag present": {"windows": 233, "bytes": 28773}, "tag present, bodies differ": {"windows": 236, "bytes": 52982}}}', "tagged 89 windows in ['research/byte-windows.json']", '$ python3 verify.py   (after tagging)', '{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "copies_examined": 731, "verdicts": {"original untagged": {"windows": 173, "bytes": 20772}, "same function, tag present": {"windows": 322, "bytes": 43988}, "tag present, bodies differ": {"windows": 236, "bytes": 52982}}}', '$ cut -f6,7 review.tsv | sort | uniq -c', '      1 original_dependency\tverdict', '    173 \toriginal untagged', '     51 rust-alloc\tsame function, tag present', '     10 rust-alloc\ttag present, bodies differ', '    229 rust-core\tsame function, tag present', '     96 rust-core\ttag present, bodies differ', '      8 rust-std\tsame function, tag present', '     15 rust-std\ttag present, bodies differ', '     34 vendored-crates\tsame function, tag present', '    115 vendored-crates\ttag present, bodies differ', '$ wc -l tagged.tsv', '90 tagged.tsv']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     apply = '--apply' in sys.argv
     out = Path(sys.argv[sys.argv.index('--out') + 1]) if '--out' in sys.argv else PACKET
     blob = ELF.read_bytes()
