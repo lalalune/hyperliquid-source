@@ -5,6 +5,37 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -136,11 +167,11 @@ def extract(data, *, expected_digest=TARGET_SHA256):
         literal_evidence[hex(va)] = raw.decode('ascii')
 
     schema_path = ROOT / 'research/work-items/action-wire-typed-data-structs-115/eip712.tsv'
-    schema_rows = [line.split('\t') for line in schema_path.read_text(encoding='utf-8').splitlines()]
+    schema_rows = [line.split('\t') for line in _split_ascii_lines(schema_path.read_text(encoding='utf-8'))]
     require(any(len(row) >= 2 and row[0] == '0x44290c0' and row[1] == EIP712_TYPE
                 for row in schema_rows), 'existing typed-data evidence lacks the exact d1 builder schema')
     arms_path = ROOT / 'research/work-items/RE-010-action-serialize-tag-dispatch-115/arms.tsv'
-    arm_rows = [line.split('\t') for line in arms_path.read_text(encoding='utf-8').splitlines()]
+    arm_rows = [line.split('\t') for line in _split_ascii_lines(arms_path.read_text(encoding='utf-8'))]
     require(any(len(row) == 11 and row[0] == '0x2bce570' and row[1] == '75'
                 and row[4] == 'SendToEvmWithData' and row[9] == '0x240eef0'
                 for row in arm_rows), 'existing action serializer evidence lacks the d1 payload serializer binding')
