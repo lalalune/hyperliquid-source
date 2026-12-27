@@ -669,6 +669,14 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xC2 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("cmpps", ("x", reg), rm, 16, target=value)
+        if two in (0x5D, 0x5F) and not rep and not repne and not (two == 0x5F and opsize):
+            reg, rm = modrm(True)
+            name = {(0x5D, False): "minps", (0x5D, True): "minpd", (0x5F, False): "maxps"}[(two, opsize)]
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1265,6 +1273,30 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("cmpps", "minps", "maxps", "minpd"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            double = op == "minpd"
+            size = 8 if double else 4
+            def lane(value, index):
+                raw = (value >> (8 * size * index)) & MASK[size]
+                if double:
+                    return to_float(raw)
+                return struct.unpack("<f", struct.pack("<I", raw))[0]
+            out = 0
+            for index in range(16 // size):
+                a, b = lane(left, index), lane(right, index)
+                if op == "cmpps":
+                    pred = row.target & 7
+                    hit = (a == b, a < b, a <= b, a != a or b != b,
+                           a != b, not a < b, not a <= b,
+                           a == a and b == b)[pred]
+                    value = MASK[size] if hit else 0
+                elif op.startswith("min"):
+                    value = (left >> (8 * size * index)) & MASK[size] if a < b else (right >> (8 * size * index)) & MASK[size]
+                else:
+                    value = (left >> (8 * size * index)) & MASK[size] if a > b else (right >> (8 * size * index)) & MASK[size]
+                out |= value << (8 * size * index)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
