@@ -35,6 +35,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, direct_calls, fixed, frame, read_va, relative_relocations, rip_target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-ctr-flag-setter-115'
 
@@ -167,19 +192,19 @@ def bind(data, fdes):
                              % hex(0x55821af),
         },
         'setter': {
-            'fn': hex(SETTER),
-            'direct_calls': [hex(v) for v in setter_calls],
-            'caller_frames': sorted({hex(frame(fdes, v)) for v in setter_calls}),
+            'fn': _hex_strict(SETTER),
+            'direct_calls': [_hex_strict(v) for v in setter_calls],
+            'caller_frames': sorted({_hex_strict(frame(fdes, v)) for v in setter_calls}),
             'key_tag': '[r9] - 2 with floor 1 selects the path; tag 2 → key = rdx (%s)' % hex(0x5581897),
             'membership': 'box +0x6c8 == 0x8000000000000000 → vector form (+0x6d0/+0x6d8); else map; present → tail',
-            'check_calls': [hex(v) for v in check_calls],
+            'check_calls': [_hex_strict(v) for v in check_calls],
             'check_r8': {hex(0x5581946): 3, hex(0x5581a37): 0, hex(0x5581ac0): 3, hex(0x5581b7d): 3},
-            'blp_slot': hex(BLP_SLOT) + ' -> 0x369b360 on Locus blp (+0x670); true → second check',
-            'tail': hex(0x5581c1c) + ' call move_token ' + hex(MOVE_TOKEN),
-            'results': 'non-%s results dropped through %s; nothing returned to the caller' % (hex(OK_TAG), hex(DROP)),
+            'blp_slot': _hex_strict(BLP_SLOT) + ' -> 0x369b360 on Locus blp (+0x670); true → second check',
+            'tail': hex(0x5581c1c) + ' call move_token ' + _hex_strict(MOVE_TOKEN),
+            'results': 'non-%s results dropped through %s; nothing returned to the caller' % (_hex_strict(OK_TAG), _hex_strict(DROP)),
         },
         'move_token': {
-            'fn': hex(MOVE_TOKEN),
+            'fn': _hex_strict(MOVE_TOKEN),
             'strings': [s[1:].decode() for s in STRINGS.values()],
             'registry_locations': ['%s:%d:%d' % (p.decode(), l, c) for p, l, c in LOCATIONS.values()],
         },
