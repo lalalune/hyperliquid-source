@@ -13,6 +13,31 @@ import re
 import shutil
 import subprocess
 import unittest
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 
 # One validated identity reader for the whole family: the tool name, the
@@ -47,7 +72,7 @@ def validated_banner(name, text):
     # attesting a tool whose --version text never said so.
     if _validated_name(name) is None or type(text) is not str:
         return None
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
+    lines = [candidate for candidate in _split_ascii_lines(text) if candidate.strip()]
     if not lines or re.fullmatch(_banner_pattern(name), lines[0]) is None:
         return None
     return lines[0]
@@ -83,7 +108,7 @@ def gnu_tool(name):
     except (OSError, subprocess.SubprocessError) as exc:
         return None, f"{name} --version failed: {exc}"
     text = (proc.stdout or "") + (proc.stderr or "")
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
+    lines = [candidate for candidate in _split_ascii_lines(text) if candidate.strip()]
     line = lines[0] if lines else "(empty --version)"
     # The canonical banner of the named GNU program, read whole: not any
     # line mentioning "GNU" (LLVM's banner, a negation, or the sibling
