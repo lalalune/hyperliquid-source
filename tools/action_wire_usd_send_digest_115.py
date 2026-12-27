@@ -8,6 +8,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -299,16 +324,16 @@ def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
         hits = [f for f in fdes if f["start"] <= va < f["end"]]
         if len(hits) != 1 or (hits[0]["start"], hits[0]["end"]) != expected:
             raise ValueError(f"unexpected FDE extent at {va:#x}: {hits}")
-        fde_facts[hex(va)] = {"start": hex(hits[0]["start"]), "end": hex(hits[0]["end"]), "section": hits[0]["section"]}
+        fde_facts[_hex_strict(va)] = {"start": _hex_strict(hits[0]["start"]), "end": _hex_strict(hits[0]["end"]), "section": hits[0]["section"]}
     relocs = _relocations(data, secs)
     for slot, target in RELOCS_EXPECTED.items():
         if relocs.get(slot) != target:
             raise ValueError(f"relocation {slot:#x}: got {relocs.get(slot)!r}, expected {target:#x}")
     call_bytes = {}
     for va, slot in INDIRECT_CALLS.items():
-        call_bytes[hex(va)] = {"slot": hex(slot), "bytes": _check_call(data, secs, va, slot, True)}
+        call_bytes[_hex_strict(va)] = {"slot": _hex_strict(slot), "bytes": _check_call(data, secs, va, slot, True)}
     for va, target in DIRECT_CALLS.items():
-        call_bytes[hex(va)] = {"target": hex(target), "bytes": _check_call(data, secs, va, target, False)}
+        call_bytes[_hex_strict(va)] = {"target": _hex_strict(target), "bytes": _check_call(data, secs, va, target, False)}
     _, name_off = _section_for_va(data, secs, DOMAIN_NAME_VA, len(DOMAIN_NAME))
     _, prefix_off = _section_for_va(data, secs, PREFIX_VA, len(PREFIX))
     if data[name_off:name_off + len(DOMAIN_NAME)] != DOMAIN_NAME:
@@ -329,10 +354,10 @@ def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
         "fde_count": fde_summary["fde_records"],
         "fde_extents_are_unwind_ranges_not_validated_function_bounds": True,
         "selected_fdes": fde_facts,
-        "relative_relocations": {hex(k): hex(relocs[k]) for k in sorted(RELOCS_EXPECTED)},
+        "relative_relocations": {_hex_strict(k): _hex_strict(relocs[k]) for k in sorted(RELOCS_EXPECTED)},
         "call_bytes": call_bytes,
-        "literals": {"domain_name_va": hex(DOMAIN_NAME_VA), "domain_name": DOMAIN_NAME.decode(),
-                     "final_prefix_va": hex(PREFIX_VA), "final_prefix": hex0(PREFIX)},
+        "literals": {"domain_name_va": _hex_strict(DOMAIN_NAME_VA), "domain_name": DOMAIN_NAME.decode(),
+                     "final_prefix_va": _hex_strict(PREFIX_VA), "final_prefix": hex0(PREFIX)},
         "mutations": negative,
         "vector": vector,
         "interpretation": {
