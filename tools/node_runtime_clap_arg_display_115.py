@@ -375,6 +375,76 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x4C:
+        # AVX VEX.128 variable blend of
+        # packed bytes
+        # (VEX.NDS.128.66.0F3A.W0 4C /r
+        # ib vpblendvb; L=1 is the
+        # separate ymm form, W=1 faults,
+        # pp none/F3/F2, m-mmmm 0F/0F38
+        # and any legacy prefix or REX
+        # before the VEX prefix are all
+        # rejected; there is no EVEX
+        # form of vpblendvb): dest xmm
+        # in ModRM reg field (VEX.R
+        # inverted), first source xmm in
+        # VEX.vvvv (inverted), second
+        # source in r/m (VEX.B inverted,
+        # VEX.X for SIB index), and the
+        # blend-mask xmm is the fourth
+        # operand encoded in imm8[7:4]
+        # (is4; imm8[3:0] is ignored).
+        # Unlike legacy pblendvb there
+        # is no implicit xmm0 mask.  The
+        # mask register index is carried
+        # in target, matching the imm8
+        # convention.  Memory disp8/
+        # disp32 are unscaled, RIP-
+        # relative disp32.
+        op = "vpblendvb"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        cc = (~(window[pos + 1] >> 3)) & 15
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        mask = (immediate(1) & 0xFF) >> 4
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=cc, target=mask)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1453,6 +1523,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpblendvb":
+            # AVX VEX.128 variable blend
+            # of packed bytes
+            # (VEX.NDS.128.66.0F3A.W0 4C
+            # /r ib): for each byte, if
+            # the mask byte's sign bit
+            # (mask xmm in target, the
+            # imm8[7:4] fourth operand)
+            # is set the dest byte comes
+            # from the second source
+            # (row.b), else from the first
+            # source (xmm in cc).  All
+            # three sources are read
+            # before dest is written, so
+            # dest may alias any of them,
+            # including the mask.
+            # Native-verified incl.
+            # memory source, aliasing,
+            # imm8 low nibble ignored and
+            # W=1 faulting.
+            source1 = self.xmm[row.cc & 15]
+            source2 = self.vector(row.b)
+            mask = self.xmm[row.target & 15]
+            result = 0
+            for index in range(16):
+                shift = 8 * index
+                chosen = source2 if mask >> (shift + 7) & 1 else source1
+                result |= ((chosen >> shift) & 0xFF) << shift
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
