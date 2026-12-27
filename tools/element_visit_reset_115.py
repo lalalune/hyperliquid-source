@@ -80,6 +80,12 @@ def element_visit_reset(obj, visit):
     visited = []
     cursor = begin
     while cursor != end:
+        # The advance happens after the visit callback: a
+        # visit rebinding STEP/MASK64 strode the range at a
+        # foreign step/width.
+        if globals().get("STEP") != 0x180 or \
+                globals().get("MASK64") != (1 << 64) - 1:
+            raise ValueError("visit constants are not pinned")
         visit(cursor)
         visited.append(cursor)
         cursor = (cursor + STEP) & MASK64
