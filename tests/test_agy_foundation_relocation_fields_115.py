@@ -70,7 +70,8 @@ class TestAgyFoundationRelocationFields115(unittest.TestCase):
         moves = ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"
         before = runpy.run_path(str(moves))["before"]
         restore = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-function-owners/moved.py"))["restore"]
-        by_id = {w["id"]: w if w["component"] == "foundation" else restore([w])[0] for w in before(reg["windows"])}
+        by_id = {w["id"]: w for w in before(w for w in reg["windows"] if w["id"] in promoted_ids)}
+        by_id.update((w["id"], w) for w in restore([w for w in by_id.values() if w["component"] != "foundation"]))
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
             w = by_id[wid]

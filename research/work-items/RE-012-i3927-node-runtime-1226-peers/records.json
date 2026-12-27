@@ -1,0 +1,341 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x4dfe550",
+   "end": "0x4dfe6c6",
+   "label": "execution publisher constructor: observer \"execution_sender\", 30 s refresh, validator key, shared handles",
+   "symbol": "9publisher9publisher9publisher17h",
+   "component": "node-runtime",
+   "dependency": null,
+   "build": "publisher",
+   "bytes": 374,
+   "raw_equal": 334,
+   "fields": [
+    {
+     "offset": 68,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon.f5e576c2e9be59b46fa7fc58229e4332.0",
+     "target": "0x455ee0",
+     "data": "657865637574696f6e5f73656e646572"
+    },
+    {
+     "offset": 81,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI8_0",
+     "target": "0x458e48",
+     "data": "7b14ae47e17a843f"
+    },
+    {
+     "offset": 94,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base4sync8Observer3new17he5e9c5c62deb5075E",
+     "target": "0x1548bb0",
+     "slot": "0x64e1020"
+    },
+    {
+     "offset": 161,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "slot": "0x64df508"
+    },
+    {
+     "offset": 298,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h32918ac4ea38722dE",
+     "target": "0x5a8da20",
+     "slot": "0x64e72b8"
+    },
+    {
+     "offset": 326,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h84a6c6cdb6992c6dE",
+     "target": "0x5a8ca60",
+     "slot": "0x64e6f20"
+    },
+    {
+     "offset": 348,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h72e90919eb69de2aE",
+     "target": "0x5a8b840",
+     "slot": "0x64e7240"
+    },
+    {
+     "offset": 356,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr78drop_in_place$LT$base..sync..Counted$LT$publisher..publisher..PeerView$GT$$GT$17hfe148d8b090234eaE",
+     "target": "0x4de6f50"
+    },
+    {
+     "offset": 364,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 370,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470eb00583078c068d058e048f03860202f70e38410e30420e28420e20420e18420e10410e08410eb005",
+   "lsda": "ff9b190115412193020062be010000a00248f00201e8020e00007f0000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "140e56f4f76d49026202d50ddc0e62eaf603aea59d87d187f294b8aca3621e85",
+   "body_sha256": "b94e047aa78ebb6d06adcb0b5b22280a8c7e966ac346ff6e3af4899d0a896be7",
+   "source_offset": 0
+  },
+  {
+   "address": "0x561b550",
+   "end": "0x561b84f",
+   "label": "closure: owner whose hash vote signature recovers to the signer registered for it",
+   "symbol": "FnMut\\$LT\\$A\\$GT\\$.*8call_mut17h",
+   "component": "node-runtime",
+   "dependency": null,
+   "build": "votes",
+   "bytes": 767,
+   "raw_equal": 751,
+   "fields": [
+    {
+     "offset": 100,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp",
+     "target": "memcmp",
+     "slot": "0x64dfb50"
+    },
+    {
+     "offset": 280,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h7dd4c2065df4b1faE",
+     "target": "0x57faad0"
+    },
+    {
+     "offset": 553,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4base10rmp_blake317h0e1a486b3951e4a3E",
+     "target": "0x38d2920"
+    },
+    {
+     "offset": 570,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base9Signature7recover17h96a7bc3d63043903E",
+     "target": "0x1536a90",
+     "slot": "0x64e0ad8"
+    },
+    {
+     "offset": 717,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr39drop_in_place$LT$base..error..Error$GT$17hef88762fc444f3c6E.llvm.13636858796416206865",
+     "target": "0x5630000"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470e800483078c068d058e048f03860203ce020e38410e30420e28420e20420e18420e10410e08410e8004",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "df1c7d124b20fcfc10ce4bbfb05ef3f8e6d01b5ada7676f90580bbe5136d1ecb",
+   "body_sha256": "610d2190ae4e8b6e04011116f3e5ffb801987e3b46c294c684b72c116b64d2b9",
+   "source_offset": 374
+  },
+  {
+   "address": "0x2cc00c0",
+   "end": "0x2cc02cd",
+   "label": "vote tracker entry: refuse rounds below the floor, count the vote, prune and raise the floor after a decision",
+   "symbol": "7Tracker3add17h",
+   "component": "consensus",
+   "dependency": null,
+   "build": "tracker",
+   "bytes": 525,
+   "raw_equal": 478,
+   "fields": [
+    {
+     "offset": 64,
+     "kind": 2,
+     "addend": 20,
+     "symbol": ".data._ZN7tracker7tracker10BUILD_MODE17he91aedbed1a36035E",
+     "target": "0x64f01c0"
+    },
+    {
+     "offset": 209,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN7tracker7tracker6Rounds3add17heb8cf77896303a9aE",
+     "target": "0x28b1ab0"
+    },
+    {
+     "offset": 273,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN7tracker7tracker6Rounds5prune17hc68feb359e873c12E",
+     "target": "0x28ad910"
+    },
+    {
+     "offset": 303,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 440,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN7tracker7tracker10BUILD_MODE17he91aedbed1a36035E",
+     "target": "0x64f01c0"
+    },
+    {
+     "offset": 459,
+     "kind": 2,
+     "addend": 20,
+     "symbol": ".data._ZN7tracker7tracker10BUILD_MODE17he91aedbed1a36035E",
+     "target": "0x64f01c0"
+    },
+    {
+     "offset": 466,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.bbcc6c27ce62caab819d48a266c142fc.0",
+     "target": "0x63fe250"
+    },
+    {
+     "offset": 473,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.bbcc6c27ce62caab819d48a266c142fc.2",
+     "target": "0x63fe278"
+    },
+    {
+     "offset": 489,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "target": "0x5c87d50",
+     "slot": "0x64df9f0"
+    },
+    {
+     "offset": 507,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr74drop_in_place$LT$core..option..Option$LT$tracker..tracker..Decided$GT$$GT$17h21233e772507f66bE",
+     "target": "0x2c94910"
+    },
+    {
+     "offset": 515,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 521,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f03860202ab2e10520eb802420ec002490eb002562e10440eb8025d0ec002490eb002522e00027f0e38410e30420e28420e20420e18420e10410e08410eb002532e006d2e004a2e00482e",
+   "lsda": "ff9b21011c00ef010000ef012af203009902dc010000f5030a870401ff030e00007f000000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "d6268b7f3e3763758723685e97fabe800e3cf4f502049ea5695b2673e1f36a43",
+   "body_sha256": "0330ae848a0da2dd6199fcb88b948e178a1c7a7194631fae06f7e502127c7477",
+   "source_offset": 1141
+  },
+  {
+   "address": "0x543d2b0",
+   "end": "0x543d4be",
+   "label": "Map::fold over an owned L1Map<Address, u64>: inserts every key into the signer set",
+   "symbol": "3map.*8iterator8Iterator\\$GT\\$4fold17h|adapters\\.\\.map\\.\\.Map.*4fold17h",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "build": "signers",
+   "bytes": 526,
+   "raw_equal": 496,
+   "fields": [
+    {
+     "offset": 173,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h18528d62538bfcb9E",
+     "target": "0x51d2e70"
+    },
+    {
+     "offset": 311,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h82b977af1653282eE.llvm.10597482519001492519",
+     "target": "0x51dcbd0"
+    },
+    {
+     "offset": 381,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h18528d62538bfcb9E",
+     "target": "0x51d2e70"
+    },
+    {
+     "offset": 432,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 471,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h82b977af1653282eE.llvm.10597482519001492519",
+     "target": "0x51dcbd0"
+    },
+    {
+     "offset": 508,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr59drop_in_place$LT$base..Owned$LT$base..Address$C$u64$GT$$GT$17ha4fa44ecbb984d9eE.llvm.16840021286739201138",
+     "target": "0x5624e00"
+    },
+    {
+     "offset": 516,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 522,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f03860203aa010e38410e30420e28420e20420e18420e10410e08410ec001",
+   "lsda": "ff9b21011ca6010be40300b00251f303008103750000f6030a88040180040e00007f000000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "0b8ea8f23fd603e51c61c4de0ddf6cc03d1949eb541d4771155c1717b1b2b569",
+   "body_sha256": "c5c6ade5950e8aff1ae82a57b2b37230a446265d55417d2e47f477ac40221381",
+   "source_offset": 1666
+  }
+ ]
+}

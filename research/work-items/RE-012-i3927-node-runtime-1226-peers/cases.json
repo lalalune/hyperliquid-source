@@ -1,0 +1,87 @@
+{
+ "builds": {
+  "publisher": {
+   "library": "publisher",
+   "units": 16
+  },
+  "votes": {
+   "library": "votes",
+   "units": 16
+  },
+  "tracker": {
+   "library": "tracker",
+   "units": 16
+  },
+  "signers": {
+   "library": "signers",
+   "units": 8
+  }
+ },
+ "bindings": {
+  "_Unwind_Resume$": "0x63f0a50",
+  "16panic_in_cleanup$": "0x1680cab",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^memcpy$": "memcpy",
+  "^memcmp$": "memcmp"
+ },
+ "cases": [
+  {
+   "address": "0x4dfe550",
+   "build": "publisher",
+   "symbol": "9publisher9publisher9publisher17h",
+   "component": "node-runtime",
+   "label": "execution publisher constructor: observer \"execution_sender\", 30 s refresh, validator key, shared handles",
+   "bindings": {
+    "8Observer3new17h": "0x1548bb0",
+    "9drop_slow17h": [
+     "0x5a8da20",
+     "0x5a8ca60",
+     "0x5a8b840"
+    ],
+    "drop_in_place.*Counted.*PeerView": "0x4de6f50"
+   }
+  },
+  {
+   "address": "0x561b550",
+   "build": "votes",
+   "symbol": "FnMut\\$LT\\$A\\$GT\\$.*8call_mut17h",
+   "component": "node-runtime",
+   "label": "closure: owner whose hash vote signature recovers to the signer registered for it",
+   "bindings": {
+    "16binary_search_by17h": "0x57faad0",
+    "10rmp_blake317h": "0x38d2920",
+    "9Signature7recover17h": "0x1536a90",
+    "drop_in_place.*error\\.\\.Error": "0x5630000"
+   }
+  },
+  {
+   "address": "0x2cc00c0",
+   "build": "tracker",
+   "symbol": "7Tracker3add17h",
+   "component": "consensus",
+   "label": "vote tracker entry: refuse rounds below the floor, count the vote, prune and raise the floor after a decision",
+   "bindings": {
+    "^\\.data\\..*10BUILD_MODE17h": "0x64f01c0",
+    "6Rounds3add17h": "0x28b1ab0",
+    "6Rounds5prune17h": "0x28ad910",
+    "^\\.data\\.rel\\.ro\\.\\.Lanon\\.\\w+\\.0$": "0x63fe250",
+    "^\\.data\\.rel\\.ro\\.\\.Lanon\\.\\w+\\.2$": "0x63fe278",
+    "5futex.*4Once4call$": "0x5c87d50",
+    "drop_in_place.*Option.*Decided": "0x2c94910"
+   }
+  },
+  {
+   "address": "0x543d2b0",
+   "build": "signers",
+   "symbol": "3map.*8iterator8Iterator\\$GT\\$4fold17h|adapters\\.\\.map\\.\\.Map.*4fold17h",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "Map::fold over an owned L1Map<Address, u64>: inserts every key into the signer set",
+   "bindings": {
+    "BTreeMap.*6insert17h": "0x51d2e70",
+    "10dying_next17h": "0x51dcbd0",
+    "drop_in_place.*Owned": "0x5624e00"
+   }
+  }
+ ]
+}
