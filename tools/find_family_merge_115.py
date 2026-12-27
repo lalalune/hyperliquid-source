@@ -1,5 +1,20 @@
 
 
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
+
 # --- Pinned addresses (node #115) -------------------------------------
 
 ENTRY = 0x609A740
@@ -327,7 +342,7 @@ class OptionsMap:
         if target * mlf < need:
             target += 1
         target = max(target, 2 * self.bucket_count)
-        new_count = next(p for p in self.PRIMES if p >= target)
+        new_count = _next_required((p for p in self.PRIMES if p >= target), 'p matching p >= target')
         nodes = list(self._nodes())
         groups = {}
         order = []
@@ -1726,7 +1741,7 @@ class NameSet:
         if target * mlf < need:
             target += 1
         target = max(target, 2 * self.bucket_count)
-        new_count = next(p for p in self.PRIMES if p >= target)
+        new_count = _next_required((p for p in self.PRIMES if p >= target), 'p matching p >= target')
         nodes = list(self._nodes())
         groups = {}
         order = []
