@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Extract selected node-115 result-container and delivery evidence, without execution."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -358,7 +366,7 @@ def check_window(raw, expected_digest):
 def check_operand(raw, expected_hex, offset, width, kind):
     if type(raw) is not bytes or type(offset) is not int or type(width) is not int:
         raise ValueError('operand bytes, offset, and width must be exact')
-    if raw != bytes.fromhex(expected_hex):
+    if raw != strict_fromhex(expected_hex):
         raise ValueError('selected operand instruction changed')
     if offset < 0 or width <= 0 or offset + width > len(raw):
         raise ValueError('operand outside instruction')
@@ -395,7 +403,7 @@ def decode_transfer(va, raw):
 
 
 def checked_transfer(va, raw, expected_hex):
-    if raw != bytes.fromhex(expected_hex):
+    if raw != strict_fromhex(expected_hex):
         raise ValueError('selected transfer changed')
     return decode_transfer(va, raw)
 
@@ -428,7 +436,7 @@ def decode_drop_table(raw, table_va, count):
     entries = []
     for tag, expected in enumerate(DROP_WORDS):
         word = raw[tag*4:tag*4+4]
-        if word != bytes.fromhex(expected):
+        if word != strict_fromhex(expected):
             raise ValueError('drop table entry changed')
         target = table_va + struct.unpack('<i', word)[0]
         if not 0x5b232a0 <= target < 0x5b2343a:
@@ -717,7 +725,7 @@ def collect(data):
         matches = [r for r in call_sites[role] if r[0] <= address < r[1]]
         if len(matches) > 1:
             raise ValueError('overlapping call-site records')
-        if matches and address + len(bytes.fromhex(rawhex)) > matches[0][1]:
+        if matches and address + len(strict_fromhex(rawhex)) > matches[0][1]:
             raise ValueError('call instruction crosses LSDA record')
         fde = next(selected[start] for name, start, _ in FUNCTIONS if name == role)
         status = 'listed' if matches else ('no_lsda' if fde['lsda'] is None else 'not_listed')
