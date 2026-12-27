@@ -489,7 +489,8 @@ class Image:
     def read(self, va, n, executable=False):
         _require_fields(self, "data", "secs")
         offset = va_offset(self.secs, va, n, executable)
-        require(offset + n <= len(self.data), 'mapped range outside input')
+        require(0 <= offset and offset + n <= len(self.data),
+                'mapped range outside input')
         return bytes(self.data[offset:offset + n])
 
     def offset(self, va, n=1, executable=False):
@@ -512,6 +513,9 @@ class Image:
             return self._relocs
         section = named_section(self.secs, '.rela.dyn')
         require(section['size'] % 24 == 0, 'truncated RELA table')
+        require(0 <= section['offset']
+                and section['offset'] + section['size'] <= len(self.data),
+                'truncated RELA table')
         wanted = set(RELATIVE) | set(IMPORTS)
         records = {}
         for off in range(section['offset'], section['offset'] + section['size'], 24):
@@ -525,6 +529,10 @@ class Image:
         require(set(records) == wanted, 'missing selected relocation')
         sym = named_section(self.secs, '.dynsym')
         strings = named_section(self.secs, '.dynstr')
+        require(0 <= sym['offset'] and sym['offset'] + sym['size'] <= len(self.data)
+                and 0 <= strings['offset']
+                and strings['offset'] + strings['size'] <= len(self.data),
+                'truncated dynamic symbol or string section')
         require(sym['size'] % 24 == 0, 'truncated dynamic symbols')
         for slot, row in records.items():
             require(self.read(slot, 8) == bytes(8), 'relocation slot has unexpected file bytes')
