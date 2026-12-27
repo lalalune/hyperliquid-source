@@ -598,6 +598,11 @@ def decode(image, va):
             kw['size'] = 1
             if not rex and (reg & 7) >= 4:
                 raise Reject('legacy high-byte register at 0x%x' % va)
+        if op == 0x8d and rm[0] == 'reg':
+            # LEA r, r/m with mod=3 is #UD natively; the source
+            # must be a memory operand, and ea() cannot resolve
+            # a register operand.
+            raise Reject('lea with a register operand at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
