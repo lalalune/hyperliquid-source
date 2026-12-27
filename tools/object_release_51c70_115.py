@@ -106,6 +106,11 @@ class ReleaseObject:
                     "member/element token must be an exact string or None")
         if buffer is not None and type(buffer) is not str:
             raise TypeError("buffer token must be an exact string or None")
+        # One token is one owned object: spelling it in two
+        # slots released the same object twice.
+        seen = [t for t in [head, single] + elements if t is not None]
+        if len(set(seen)) != len(seen):
+            raise ValueError("the same token occupies two release slots")
         capacity_slots = _qword("capacity_slots", capacity_slots)
         if len(elements) > capacity_slots:
             raise ValueError("vector length exceeds capacity_slots")
@@ -160,6 +165,9 @@ def release_object(obj):
                 "member/element token must be an exact string or None")
     if buffer is not None and type(buffer) is not str:
         raise TypeError("buffer token must be an exact string or None")
+    seen = [t for t in [head, single] + elements if t is not None]
+    if len(set(seen)) != len(seen):
+        raise ValueError("the same token occupies two release slots")
     if len(elements) > capacity_slots:
         raise ValueError("vector length exceeds capacity_slots")
     if buffer is None and (elements or capacity_slots):
