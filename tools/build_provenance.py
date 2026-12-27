@@ -12,6 +12,25 @@ from pathlib import Path
 import re
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import load_manifest
@@ -83,19 +102,19 @@ def program_headers(data):
         shentsize = struct.unpack_from('<H', data, 58)[0]
         if shentsize < 64 or shoff + 64 > len(data):
             raise ValueError('Invalid or unsupported ELF64 program-header table')
-        count = struct.unpack_from('<I', data, shoff + 44)[0]
+        count = _unpack_from_strict('<I', data, shoff + 44)[0]
     if not count:
         return []
     if entsize != 56 or phoff < 64 or phoff + entsize * count > len(data):
         raise ValueError('Invalid or unsupported ELF64 program-header table')
-    return [struct.unpack_from('<IIQQQQQQ', data, phoff + i * entsize) for i in range(count)]
+    return [_unpack_from_strict('<IIQQQQQQ', data, phoff + i * entsize) for i in range(count)]
 
 
 def _section_header(data, index):
     """Raw section header fields sections() does not retain (link/entsize/align)."""
     shoff = struct.unpack_from('<Q', data, 40)[0]
     shentsize = struct.unpack_from('<H', data, 58)[0]
-    return struct.unpack_from('<IIQQQQIIQQ', data, shoff + index * shentsize)
+    return _unpack_from_strict('<IIQQQQIIQQ', data, shoff + index * shentsize)
 
 
 def _exact_text(raw, context):
@@ -147,7 +166,7 @@ def dynamic(data, by_name, secs=()):
         raise ValueError('Incomplete .dynamic entry')
     tags = []
     for i in range(0, len(raw) - 15, 16):
-        tag = struct.unpack_from('<qQ', raw, i)
+        tag = _unpack_from_strict('<qQ', raw, i)
         if tag[0] == 0:  # DT_NULL ends the dynamic array; later slots are not entries
             break
         tags.append(tag)
@@ -181,14 +200,14 @@ def has_gnu_property_note(data, secs):
     for index, sec in enumerate(secs):
         if sec['type'] != 7:  # SHT_NOTE is file-backed; sections() checks its span.
             continue
-        alignment = struct.unpack_from('<Q', data, shoff + index * shentsize + 48)[0]
+        alignment = _unpack_from_strict('<Q', data, shoff + index * shentsize + 48)[0]
         if alignment not in (4, 8):
             raise ValueError('Note section alignment is not 4 or 8')
         offset, end = sec['offset'], sec['offset'] + sec['size']
         while offset < end:
             if end - offset < 12:
                 raise ValueError('Note header outside section')
-            namesz, descsz, kind = struct.unpack_from('<III', data, offset)
+            namesz, descsz, kind = _unpack_from_strict('<III', data, offset)
             name_start = offset + 12
             name_end = name_start + namesz
             desc_start = sec['offset'] + ((name_end - sec['offset'] + alignment - 1) // alignment) * alignment
@@ -205,7 +224,7 @@ def has_gnu_property_note(data, secs):
                 while pos < desc_end:
                     if desc_end - pos < 8:
                         raise ValueError('GNU property record outside descriptor')
-                    _pr_type, pr_datasz = struct.unpack_from('<II', data, pos)
+                    _pr_type, pr_datasz = _unpack_from_strict('<II', data, pos)
                     pos += 8 + pr_datasz
                     # ELF64 property records pad to 8 bytes (gABI),
                     # whatever the note section alignment declares.
