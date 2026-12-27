@@ -38,6 +38,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, read_va, relative_relocations, rip_target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -238,22 +263,22 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'root': {
-            'fn': hex(ROOT_FN),
+            'fn': _hex_strict(ROOT_FN),
             'config': '+0x8 dword 0x400, +0xc byte 0 (0x41c5185, 0x41c518d)',
             'dispatch': 'tag byte 1 -> node encoder %s (node at +0x8); else leaf string of 32 bytes at +0x1'
-                        % hex(NODE),
+                        % _hex_strict(NODE),
         },
         'node': {
-            'fn': hex(NODE),
-            'header': 'array header with the Vec length via %s' % hex(ARRAY_LEN),
-            'elements': '0x30-byte stride, each via %s' % hex(ELEMENT),
-            'direct_calls': [hex(v) for v in node_calls],
+            'fn': _hex_strict(NODE),
+            'header': 'array header with the Vec length via %s' % _hex_strict(ARRAY_LEN),
+            'elements': '0x30-byte stride, each via %s' % _hex_strict(ELEMENT),
+            'direct_calls': [_hex_strict(v) for v in node_calls],
         },
         'element': {
-            'fn': hex(ELEMENT),
+            'fn': _hex_strict(ELEMENT),
             'layout': 'index u64 at +0x0; child tag byte at +0x8; node Vec at +0x10; leaf digest at +0x9',
-            'encoding': 'array header 2 (config byte +0xc != 2), index via %s -> %s, child' % (hex(INDEX), hex(UINT)),
-            'direct_calls': [hex(v) for v in element_calls],
+            'encoding': 'array header 2 (config byte +0xc != 2), index via %s -> %s, child' % (_hex_strict(INDEX), _hex_strict(UINT)),
+            'direct_calls': [_hex_strict(v) for v in element_calls],
         },
         'markers': {
             'array': {'len < 0x10': '0x90 | len', 'len < 0x10000': '0xdc + u16', 'else': '0xdd + u32'},
@@ -263,8 +288,8 @@ def bind(data, fdes):
             'label': 'MessagePack (rmp) markers (inference from values)',
         },
         'leaf': {
-            'hex_fn': hex(HEX) + ' via slot ' + hex(HEX_SLOT),
-            'format': '"0x" + 64 lowercase hex digits (table %s), 66 bytes, header 0xd9 0x42' % hex(HEX_TABLE),
+            'hex_fn': _hex_strict(HEX) + ' via slot ' + _hex_strict(HEX_SLOT),
+            'format': '"0x" + 64 lowercase hex digits (table %s), 66 bytes, header 0xd9 0x42' % _hex_strict(HEX_TABLE),
             'callers_pass': 'esi 0x42, ecx 0x20, r8d 0 (both callers)',
         },
         'derived_example': derived_example(),
