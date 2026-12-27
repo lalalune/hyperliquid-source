@@ -1,0 +1,69 @@
+{
+  "work_item": "RE-001-i3908-assets-withdraw-callback-ctor-2bdd230",
+  "issue": "#3908",
+  "related_issues": [
+    "#3912"
+  ],
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x2bdd230",
+    "va_end": "0x2bdd250",
+    "file_offset": "0x2bdc230",
+    "bytes": 32,
+    "body_sha256": "5c353d9ad5b84909bae6ad6a3171f7916d1bee8904a0badef7f310432159c869",
+    "fde_index": 37794,
+    "fde_va": "0xd857e4",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_call_count": 0,
+    "tail_call_count": 0,
+    "rela_dyn_ref_count": 0,
+    "lea_ref_sites": [
+      {
+        "lea_site_va": "0x2c47120",
+        "caller_fde_index": 38013,
+        "caller_va_start": "0x2c46270",
+        "caller_va_end": "0x2c472b3",
+        "sink_call_site": "0x2c47148",
+        "sink_va_start": "0x2a80930",
+        "sink_va_end": "0x2a80bb5",
+        "sink_fde_index": 35506,
+        "sink_window_id": "node115-fp-i3908-b7-assets-2a80930"
+      }
+    ]
+  },
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": {
+      "opt_level": 3,
+      "lto": "thin",
+      "codegen_units": 16
+    },
+    "forbid_unsafe_code": true,
+    "external_crates": 0,
+    "symbol": "_ZN37assets_withdraw_callback_ctor_2bdd23034construct_withdraw_callback_record17hHASH_REDACTED_E",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "bytes": 32,
+    "body_sha256": "5c353d9ad5b84909bae6ad6a3171f7916d1bee8904a0badef7f310432159c869",
+    "has_lsda": false,
+    "relocations": []
+  },
+  "comparison": {
+    "bytes": 32,
+    "raw_equal_bytes": 32,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 32,
+    "equal_non_relocation_bytes": 32,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "raw_equal": true,
+  "registered_in_byte_windows": false,
+  "external_witnesses": []
+}
