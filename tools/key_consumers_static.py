@@ -38,6 +38,7 @@ read from the artifact's .data section.  Bodies over ~4 KB
 are hash- and pin-pinned only; the lookup callee (1,541 B)
 and its helper (247 B) are exported in full.
 """
+import os
 
 import hashlib
 import json
@@ -1187,4 +1188,20 @@ HELPER_DIRECT = {'0x14c2c18': '0x154c4e0',
  '0x14c2c42': '0x63f0a50'}
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
