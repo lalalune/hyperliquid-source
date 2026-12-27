@@ -27,6 +27,7 @@ class BolePoolJson(unittest.TestCase):
         return self.pool[w['offset']:w['offset'] + w['end'] - w['start']]
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'bole.rs', 'census.json', 'harness.py', 'offline.log', 'plan.json', 'replay.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
