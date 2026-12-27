@@ -25,8 +25,14 @@ def need(ok, what):
 def relocations():
     """{clone: {offset: relocation of the compiled object}}"""
     value = json.loads((W / 'RE-010-node115-vault-clone-51d10d0/records.json').read_text()); rows = json.loads((W / 'RE-010-node115-exchange-state-clones/records.json').read_text())
-    found = {value['records'][0]['start']: value['functions'][0]['relocations'], **{int(m['address'], 16): m['fields'] for m in rows['models']}}
-    return {a: {r['offset']: r for r in f} for a, f in found.items()}
+    found = {value['records'][0]['start']: value['functions'][0]['relocations']}
+    for m in rows['models']:
+        a = int(m['address'], 16); need(a not in found, 'duplicated clone address'); found[a] = m['fields']
+    out = {}
+    for a, f in found.items():
+        need(len({r['offset'] for r in f}) == len(f), 'duplicated relocation offset')
+        out[a] = {r['offset']: r for r in f}
+    return out
 
 
 def proved(rows):
@@ -61,6 +67,7 @@ def count(img, table, clones, listed):
     for a in sorted(set(listed) - set(old)):
         three[a] = clone(img, std, a, listed[a], rel[a]); late |= {(a, str(o)) for o in three[a]}
         lines += [(a, str(o), k, c) for o, (k, c) in three[a].items()]
+    need(len({(a, o) for a, o, _k, _c in lines}) == len(lines), 'duplicated operand row')
     kinds = collections.defaultdict(collections.Counter); classes = collections.defaultdict(set)
     for a, o, k, c in lines: kinds[k][c] += 1; classes[a].add(c)
     classes = dict(classes)
