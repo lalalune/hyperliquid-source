@@ -26,6 +26,7 @@ class FirstPartyWave5Consolidation115Tests(unittest.TestCase):
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
 
     def test_packet_verifies_and_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'consolidate.py'])
         self.mod.verify()
         lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 4)
