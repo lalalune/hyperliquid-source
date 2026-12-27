@@ -20,6 +20,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -192,21 +211,21 @@ class Emu:
             if base & 7 == 5 and mod == 0:
                 # SIB with mod=0 and base=101: no base register, a
                 # disp32 follows the SIB byte instead.
-                addr = (0 if idx == 4 else self.r[idx] * scale) + struct.unpack_from('<i', d, i)[0]
+                addr = (0 if idx == 4 else self.r[idx] * scale) + _unpack_from_strict('<i', d, i)[0]
                 i += 4
                 return reg, ('m', addr & MASK), i
             addr = self.r[base] + (0 if idx == 4 else self.r[idx] * scale)
         elif rm == 5 and mod == 0:
-            disp = struct.unpack_from('<i', d, i)[0]
+            disp = _unpack_from_strict('<i', d, i)[0]
             i += 4
             return reg, ('m', (self.rip + i + size_imm + disp) & MASK), i
         else:
             addr = self.r[rm | (8 if rex & 1 else 0)]
         if mod == 1:
-            addr += struct.unpack_from('<b', d, i)[0]
+            addr += _unpack_from_strict('<b', d, i)[0]
             i += 1
         elif mod == 2:
-            addr += struct.unpack_from('<i', d, i)[0]
+            addr += _unpack_from_strict('<i', d, i)[0]
             i += 4
         return reg, ('m', addr & MASK), i
 
@@ -358,13 +377,13 @@ class Emu:
             reg, loc, i = self.ea(d, i, rex, size_imm)
             ext = reg & 7
             if op == 0x83:
-                imm = struct.unpack_from('<b', d, i)[0]
+                imm = _unpack_from_strict('<b', d, i)[0]
             elif op == 0x80:
                 imm = d[i]
             elif opsz == 2:
-                imm = struct.unpack_from('<H', d, i)[0]
+                imm = _unpack_from_strict('<H', d, i)[0]
             else:
-                imm = struct.unpack_from('<i', d, i)[0]
+                imm = _unpack_from_strict('<i', d, i)[0]
             i += size_imm
             size = 1 if op == 0x80 else opsz
             if op == 0x80 and not rex and loc[0] == 'r' and loc[1] in (4, 5, 6, 7):
@@ -409,7 +428,7 @@ class Emu:
             return fin(i)
         if op == 0x6B:
             reg, loc, i = self.ea(d, i, rex, 1)
-            imm = struct.unpack_from('<b', d, i)[0]
+            imm = _unpack_from_strict('<b', d, i)[0]
             i += 1
             bits = 8 * opsz
             a = self.get(loc, opsz)
@@ -424,12 +443,12 @@ class Emu:
             dst = ('r', (op - 0xB8) | (8 if rex & 1 else 0))
             if rex & 8:
                 # REX.W B8 is MOVABS r64, imm64: eight immediate bytes.
-                self.put(dst, 8, struct.unpack_from('<Q', d, i)[0])
+                self.put(dst, 8, _unpack_from_strict('<Q', d, i)[0])
                 return fin(i + 8)
             if opsz == 2:
-                self.put(dst, 2, struct.unpack_from('<H', d, i)[0])
+                self.put(dst, 2, _unpack_from_strict('<H', d, i)[0])
                 return fin(i + 2)
-            self.put(dst, 4, struct.unpack_from('<I', d, i)[0])
+            self.put(dst, 4, _unpack_from_strict('<I', d, i)[0])
             return fin(i + 4)
         if 0xB0 <= op <= 0xB7:
             if not rex and (op - 0xB0) in (4, 5, 6, 7):
@@ -472,19 +491,19 @@ class Emu:
                 return None
             raise Fault('ff ext %d' % ext)
         if op == 0xE8:
-            rel = struct.unpack_from('<i', d, i)[0]
+            rel = _unpack_from_strict('<i', d, i)[0]
             self.record('call', (start + i + 4 + rel) & MASK)
             r[0] = 0
             return fin(i + 4)
         if op in (0xE9, 0xEB):
             if op == 0xE9:
-                rel, n = struct.unpack_from('<i', d, i)[0], 4
+                rel, n = _unpack_from_strict('<i', d, i)[0], 4
             else:
-                rel, n = struct.unpack_from('<b', d, i)[0], 1
+                rel, n = _unpack_from_strict('<b', d, i)[0], 1
             self.rip = (start + i + n + rel) & MASK
             return None
         if op in (0x74, 0x75):
-            rel = struct.unpack_from('<b', d, i)[0]
+            rel = _unpack_from_strict('<b', d, i)[0]
             take = self.zf if op == 0x74 else not self.zf
             self.rip = (start + i + 1 + (rel if take else 0)) & MASK
             return None
