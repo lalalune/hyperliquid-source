@@ -357,6 +357,68 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] in (0x20, 0x21, 0x23):
+        # AVX512BW+VL signed-saturating downconvert,
+        # 128-bit source, unmasked (EVEX.128.F3.0F38
+        # 20/21/23): source xmm in ModRM reg, dest
+        # xmm/m64 (vpmovswb/vpmovsdw) or xmm/m32
+        # (vpmovsdb) in r/m.  P1 must be exactly 0x7E
+        # (W=0, vvvv=1111, U=1, pp=F3; native CPU
+        # raises #UD for W=1, vvvv!=1111, U=0, pp!=F3)
+        # and P2 exactly 0x08 (aaa=0, z=0, b=0,
+        # L'L=00, V'=1, so masked/zeroing/broadcast/
+        # 256-bit forms are rejected; no k registers).
+        # Disp8 scaled by the dest size (8 or 4).
+        op = {0x20: "vpmovswb", 0x21: "vpmovsdb",
+              0x23: "vpmovsdw"}[window[pos + 3]]
+        dest_bytes = 4 if op == "vpmovsdb" else 8
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        src = reg | evex_r | evex_rr
+        if src > 15:
+            raise EvidenceError("%s register at %#x" % (op, va))
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("%s register at %#x" % (op, va))
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * dest_bytes
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, operand, ("x", src), dest_bytes)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1473,6 +1535,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovswb", "vpmovsdb", "vpmovsdw"):
+            # AVX512BW+VL signed-saturating downconvert,
+            # 128-bit source, unmasked (EVEX.128.F3.0F38
+            # 20/21/23): vpmovswb packs 8 signed words
+            # to 8 signed bytes, vpmovsdb packs 4 signed
+            # dwords to 4 signed bytes, vpmovsdw packs
+            # 4 signed dwords to 4 signed words, each
+            # lane clamped to the dest signed range.
+            # Register dest upper bits are zeroed; a
+            # memory dest writes exactly 8 bytes
+            # (swb/sdw) or 4 bytes (sdb).  Native-
+            # verified: words [-32768 -129 -128 -1 0
+            # 127 128 32767] -> bytes [80 80 80 ff 00
+            # 7f 7f 7f]; dwords [-100000 -129 0 100000]
+            # -> sdb bytes [80 80 00 7f]; dwords
+            # [-2^31 -32769 32767 2^31-1] -> sdw words
+            # [8000 8000 7fff 7fff].  Source is read
+            # before dest is written, so dest may
+            # alias the source register.
+            src = self.xmm[row.b[1]]
+            in_bits, out_bits = {"vpmovswb": (16, 8),
+                                  "vpmovsdb": (32, 8),
+                                  "vpmovsdw": (32, 16)}[op]
+            lo = -(1 << (out_bits - 1))
+            hi = (1 << (out_bits - 1)) - 1
+            result = 0
+            for lane in range(128 // in_bits):
+                value = (src >> (in_bits * lane)) & ((1 << in_bits) - 1)
+                if value >= 1 << (in_bits - 1):
+                    value -= 1 << in_bits
+                value = lo if value < lo else hi if value > hi else value
+                result |= (value & ((1 << out_bits) - 1)) << (out_bits * lane)
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = result
+            else:
+                self.memory.write(self.address(row.a), row.width, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
