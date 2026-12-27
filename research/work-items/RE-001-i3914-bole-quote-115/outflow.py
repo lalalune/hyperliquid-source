@@ -6,7 +6,7 @@ from paired import Trace, Other, SECOND
 from settlement import Settlement
 from verify import ENTRY, HERE, POS, REGISTRY, ROW, SCALE, SHA, cpu, require
 
-HEALTH = {ENTRY: 0x2BBD0B0, SECOND: 0x5493C30, Settlement.entry: 0x2BBBBA0}
+HEALTH = {ENTRY: 0x2BBD0B0, SECOND: 0x5493C30, Settlement.entry: 0x2BBBBA0, 0x55DEFD0: 0x5493080}
 
 
 def setup(machine):
@@ -20,7 +20,7 @@ def setup(machine):
     return machine
 
 
-def trial(machines, op, mode, enabled, ltv, debt, held, borrowed, supplied, cash, index, price):
+def fixture(op, mode, enabled, ltv, debt, held, borrowed, supplied, cash, index, price):
     def prepare(mem):
         mem.put_bytes(ROW + 8, struct.pack("<QQ", int(ltv is not None), ltv or 0))
         mem.write(POS + 16, 8, debt)
@@ -29,6 +29,11 @@ def trial(machines, op, mode, enabled, ltv, debt, held, borrowed, supplied, cash
 
     active, other = (borrowed, supplied) if op == 0 else (supplied, borrowed)
     case = (op, 0, 0, 109, active, 3000, 1000, index, other, cash, 3, 4, price, 1)
+    return case, mode, prepare
+
+
+def trial(machines, *inputs):
+    case, mode, prepare = fixture(*inputs)
     first, second, nested = machines
     a = first.trial(case, mode, prepare)
     if second is None:

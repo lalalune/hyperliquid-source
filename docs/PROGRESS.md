@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17843 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17844 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 3/23 | 13.04% |
 | Target .text bytes compared | 79,007,790/83,719,936 | 94.37154% |
-| Target .text bytes raw-equal | 77,950,627/83,719,936 | 93.10880% |
+| Target .text bytes raw-equal | 77,950,630/83,719,936 | 93.10880% |
 | Target .text bytes relocation-qualified | 78,968,711/83,719,936 | 94.32486% |
 | Non-.text file-backed bytes compared | 20,468,886/22,176,096 | 92.30158% |
 | Non-.text file-backed bytes raw-equal | 20,468,886/22,176,096 | 92.30158% |
 | Whole-ELF bytes compared | 99,476,676/105,896,032 | 93.93806% |
-| Whole-ELF bytes raw-equal | 98,419,513/105,896,032 | 92.93976% |
+| Whole-ELF bytes raw-equal | 98,419,516/105,896,032 | 92.93976% |
 | First-party .text bytes compared | 30,728,214/83,719,936 | 36.70358% |
 | Indexed unwind starts with a comparison window at the same address | 134,491/135,313 | 99.39252% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,741/17,843 | 99.43% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,742/17,844 | 99.43% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,7 +81,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,134,788/7,134,788 (100.00%) | 12,349/12,349 (100.00%) | 12,349/12,349 (100.00%) |
-| node115 | rust-alloc | 7,506,805/7,511,815 (99.93%) | 10,936/11,148 (98.10%) | 11,145/11,148 (99.97%) |
+| node115 | rust-alloc | 7,506,808/7,511,815 (99.93%) | 10,937/11,148 (98.11%) | 11,145/11,148 (99.97%) |
 | node115 | rust-core | 7,943,000/7,945,169 (99.97%) | 21,208/21,282 (99.65%) | 21,281/21,282 (100.00%) |
 | node115 | rust-std | 535,329/535,329 (100.00%) | 1,263/1,263 (100.00%) | 1,263/1,263 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -125,7 +125,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 79,007,790/83,719,936 bytes (94.37154%). Raw-equal positions: 77,950,627/83,719,936 (93.10880%). Whole ELF reproduced: no.
+Compared .text: 79,007,790/83,719,936 bytes (94.37154%). Raw-equal positions: 77,950,630/83,719,936 (93.10880%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,468,886/22,176,096 bytes (92.30158%). Raw-equal positions: 20,468,886/22,176,096 (92.30158%).
 
@@ -125860,7 +125860,7 @@ Of 135,313 node #115 unwind-index entries, 134,491 start at the address of a com
 | [Account state reporter: comparison of two account states [model names] (0x50fc160)](../research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json) | `0x50fc160..0x50fc35f` | audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified | 511/511 (100.00%) |
 | [Account state reporter: next of the flattened list of (address, account state) row vectors [model names] (0x4fea6a0)](../research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json) | `0x4fea6a0..0x4fea9fe` | audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified | 862/862 (100.00%) |
 | [<alloc::collections::btree::set::BTreeSet<node115_address_keys::Address> as core::iter::traits::collect::FromIterator<no (0x22b9bf0)](../research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json) | `0x22b9bf0..0x22b9fd1` | Independent Rust 1.95.0 probe | 986/993 (99.30%) |
-| [<alloc::collections::btree::set::BTreeSet<node115_address_keys::Address> as core::iter::traits::collect::FromIterator<no (0x22bd170)](../research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json) | `0x22bd170..0x22bd551` | Independent Rust 1.95.0 probe | 990/993 (99.70%) |
+| [<alloc::collections::btree::set::BTreeSet<node115_address_keys::Address> as core::iter::traits::collect::FromIterator<no (0x22bd170)](../research/work-items/RE-012-i3927-address-set-reserve/comparison.json) | `0x22bd170..0x22bd551` | Rust 1.95.0 address-set collector with rebuilt reserve and finish_grow | 993/993 (100.00%) |
 | [<alloc::collections::btree::set::BTreeSet<node115_address_keys::Address> as core::iter::traits::collect::FromIterator<no (0x22c0f80)](../research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json) | `0x22c0f80..0x22c1381` | Independent Rust 1.95.0 probe | 1,018/1,025 (99.32%) |
 | [<core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::iter::Iter<((l1map_copies_bytes20_u6 [stand-in type (0x4fe3110)](../research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json) | `0x4fe3110..0x4fe3283` | Rust 1.95.0 rebuild of a committed harness at another codegen-unit count | 371/371 (100.00%) |
 | [<alloc::vec::Vec<(l1map_rows_probe::Bytes<20>, alloc::vec::Vec<u64>)> as alloc::vec::spec_from_iter::Spec [stand-in type (0x235e650)](../research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json) | `0x235e650..0x235e971` | Rust 1.95.0 rebuild of a committed harness at another codegen-unit count | 797/801 (99.50%) |

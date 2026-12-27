@@ -25,3 +25,8 @@ class BoleQuote(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         script = root / "research/work-items/RE-001-i3914-bole-quote-115/outflow.py"
         subprocess.run([sys.executable, "-B", str(script)], check=True, cwd=root)
+
+    def test_in_place_outflows(self):
+        root = Path(__file__).resolve().parents[1]
+        script = root / "research/work-items/RE-001-i3914-bole-quote-115/inline.py"
+        subprocess.run([sys.executable, "-B", str(script)], check=True, cwd=root)
