@@ -391,6 +391,13 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and opsize and not rep and not repne and not rex
+            and window[pos] == 0x3A and window[pos + 1] in (0x40, 0x41)):
+        name = "dpps" if window[pos + 1] == 0x40 else "dppd"
+        pos += 2
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish(name, ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1162,6 +1169,34 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("dpps", "dppd"):
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 16))
+            dst = self.xmm[row.a[1]]
+            size = 4 if op == "dpps" else 8
+            fmt = "<f" if size == 4 else "<d"
+            pack_fmt = "<I" if size == 4 else "<Q"
+            count = 16 // size
+            if op == "dpps":
+                select = row.target >> 4
+                store = row.target & 0xF
+            else:
+                select = (row.target >> 4) & 3
+                store = row.target & 3
+            total = 0.0
+            for index in range(count):
+                if select >> index & 1:
+                    pair = []
+                    for value in (dst, src):
+                        lane = (value >> (8 * size * index)) & ((1 << (8 * size)) - 1)
+                        pair.append(struct.unpack(fmt, struct.pack(pack_fmt, lane))[0])
+                    total += pair[0] * pair[1]
+            result = 0
+            for index in range(count):
+                if store >> index & 1:
+                    result |= struct.unpack(
+                        pack_fmt, struct.pack(fmt, total))[0] << (8 * size * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
