@@ -14,6 +14,25 @@ import struct
 
 import elf_index
 import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -695,7 +714,7 @@ def operand_bytes(raw, prefix_hex, fmt, expected=None):
     except (struct.error, TypeError):
         raise ValueError('operand fmt is not a valid struct format')
     require(n > 0 and len(raw) >= len(prefix) + n, 'truncated operand')
-    values = struct.unpack_from('<' + fmt, raw, len(prefix))
+    values = _unpack_from_strict('<' + fmt, raw, len(prefix))
     require(len(values) == 1, 'operand fmt must yield exactly one value')
     value = values[0]
     require(expected is None or value == expected, 'operand value mismatch')
@@ -765,7 +784,7 @@ def relocations(data, sections, wanted):
         _entsize = struct.unpack_from('<H', data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(sections) or sections[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         dynstr = sections[_sh_link]
@@ -778,7 +797,7 @@ def relocations(data, sections, wanted):
             'bad relocation/symbol size')
     found = {}
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot not in wanted:
             continue
         require(slot not in found, 'duplicate selected relocation')
@@ -792,7 +811,7 @@ def relocations(data, sections, wanted):
         elif typ == 6:
             require(symbol < dynsym['size'] // 24 and addend == 0, 'bad dynamic symbol')
             symbol_off = dynsym['offset'] + symbol * 24
-            name_off = struct.unpack_from('<I', data, symbol_off)[0]
+            name_off = _unpack_from_strict('<I', data, symbol_off)[0]
             require(name_off < dynstr['size'], 'dynamic symbol name out of range')
             start = dynstr['offset'] + name_off
             end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
