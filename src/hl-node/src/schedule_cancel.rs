@@ -4,6 +4,8 @@
 //! day are those of `node115-schedule-cancel`. This module runs the cancels,
 //! which `0x2bf9910` makes before the actions of a block, and stores the times.
 
+use std::collections::BTreeSet;
+
 use action_wire::Address;
 use action_wire::user::orders::OrderId;
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
@@ -65,6 +67,23 @@ pub(crate) fn request(
         Outcome::Accepted => Ok(()),
         refused => Err(refused.native_tag()),
     }
+}
+
+/// A time with the nanoseconds below its millisecond.
+pub(crate) fn precise(time_ms: u64, sub_ms_ns: u32) -> Option<Moment> {
+    let (days, seconds, nanos) = moment(time_ms)?.fields();
+    Moment::new(days, seconds, nanos + sub_ms_ns)
+}
+
+/// The accounts whose time has come, in the order of #115. Each counts as fired,
+/// and a new day clears the counts as in [`expire`].
+pub(crate) fn take_due(tracker: &mut Tracker, previous_ms: u64, (now_ms, sub_ms_ns): (u64, u32)) -> BTreeSet<Address> {
+    let now = precise(now_ms, sub_ms_ns).expect("block times are checked in `plan`");
+    let due = schedule_cancel::collect_due(tracker, now);
+    if previous_ms / DAY_MS < now_ms / DAY_MS {
+        schedule_cancel::reset_counts(tracker);
+    }
+    due
 }
 
 /// Cancel the orders of all accounts whose time has come (`0x2be22ca`). `books`
