@@ -16,6 +16,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -758,7 +783,7 @@ def main(argv=()):
     check("bsr sites",
           sorted(addr_of(l) for l in bsr) ==
           [0x6364042, 0x6364080, 0x636410D, 0x6364150],
-          str(sorted(hex(addr_of(l)) for l in bsr)))
+          str(sorted(_hex_strict(addr_of(l)) for l in bsr)))
     locks = [(mnemonic_of(l), operands_of(l)) for l in lines
              if mnemonic_of(l) == "lock"]
     check("lock lines 0", len(locks) == 0, str(locks))
@@ -821,12 +846,12 @@ def main(argv=()):
                   0x63641F3, 0x6364202, 0x6364215, 0x6364222]
     check("all 8 slot compares are cmp",
           all(mnemonic_of(by_addr[a]) == "cmp" for a in slot_addrs),
-          str([(hex(a), mnemonic_of(by_addr[a])) for a in slot_addrs
+          str([(_hex_strict(a), mnemonic_of(by_addr[a])) for a in slot_addrs
                if mnemonic_of(by_addr[a]) != "cmp"]))
     check("exactly one reversed-operand slot compare (slot 6)",
           [a for a in slot_addrs
            if operands_of(by_addr[a]).startswith("%")] == [0x6364215],
-          str([(hex(a), operands_of(by_addr[a])) for a in slot_addrs]))
+          str([(_hex_strict(a), operands_of(by_addr[a])) for a in slot_addrs]))
     check("move-to-front block",
           "mov" in by_addr[0x636417F] and "%r8d,%r9d" in by_addr[0x636417F])
     check("lu-miss lea 0x6511a00",
