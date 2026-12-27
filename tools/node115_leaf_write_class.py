@@ -6,6 +6,17 @@ Byte reads only; the node binary is never executed. Coordinate rules:
 .rodata = VA as-is. Strict counts are mnemonic lines (address + bytes
 field + tab + mnemonic); objdump byte-continuation lines are excluded.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import glob
 import hashlib
@@ -180,8 +191,8 @@ def main():
         "prof.log_stop": 0x63777C0, "thread.prof.active": 0x636DE60,
         "tls_slow": 0x63EF8E0, "completion": 0x6368E40,
     }
-    inv = {v: k for k, v in targets.items()}
-    found = {k: {"E8": [], "E9": []} for k in targets}
+    inv = strict_dict_comp(((v), (k)) for k, v in (targets.items()))
+    found = strict_dict_comp(((k), ({"E8": [], "E9": []})) for k in (targets))
     for off in range(lo, hi - 5):
         byte = data[off]
         if byte in (0xE8, 0xE9):
