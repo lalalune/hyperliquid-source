@@ -15,6 +15,25 @@ import json
 import os
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET_RELATIVE = os.path.join("artifacts", "node", "115", "hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -216,7 +235,7 @@ def read_dynamic(data, sections):
     for index in range(section["size"] // 16):
         entry_offset = section["offset"] + index * 16
         need(entry_offset + 16 <= len(data), ".dynamic entry is outside the file")
-        tag, value = struct.unpack_from("<qQ", data, entry_offset)
+        tag, value = _unpack_from_strict("<qQ", data, entry_offset)
         if terminated:
             need(tag == DT_NULL and value == 0,
                  "entry after the .dynamic DT_NULL terminator")
@@ -327,7 +346,7 @@ def read_symbols(data, sections, dynamic, indices, dynstr=None):
         entry["index"] for found in sections.values() for entry in found)
     need(count == symbol_count,
          "version index count %d does not match %d dynamic symbols" % (count, symbol_count))
-    table = struct.unpack_from("<%dH" % count, data, version["offset"])
+    table = _unpack_from_strict("<%dH" % count, data, version["offset"])
     carriers = 0
     defined = 0
     for index in range(symbol_count):
