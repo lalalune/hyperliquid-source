@@ -127,7 +127,7 @@ def _destroy_chain(head, events, seen):
             name, nested = node
             if not _is_null_pointer(nested, "nested"):
                 events.append(("nested", name))
-            events.append(("delete", name, _NODE_SIZE))
+            events.append(("delete", name, 0x58))  # pinned node size
             continue
         if _is_null_pointer(node, "next"):
             continue
