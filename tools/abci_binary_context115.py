@@ -8,6 +8,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -254,7 +273,7 @@ def transfer(data, secs, va, kind):
         raise ValueError('unsupported transfer kind')
     if not raw.startswith(prefix):
         raise ValueError('transfer opcode differs')
-    target = va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
+    target = va + len(raw) + _unpack_from_strict('<i', raw, len(prefix))[0]
     return target, raw, off
 
 
@@ -275,7 +294,7 @@ def rip_relative(data, secs, va, prefix):
     raw, off = read_va(data, secs, va, len(prefix) + 4)
     if raw[:len(prefix)] != prefix:
         raise ValueError('RIP-relative opcode differs')
-    return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0], raw, off
+    return va + len(raw) + _unpack_from_strict('<i', raw, len(prefix))[0], raw, off
 
 
 def table_rows(data, secs):
@@ -284,7 +303,7 @@ def table_rows(data, secs):
     for name, base, count, start, end in TABLES:
         raw, off = read_va(data, secs, base, 4 * count)
         for index in range(count):
-            delta = struct.unpack_from('<i', raw, index * 4)[0]
+            delta = _unpack_from_strict('<i', raw, index * 4)[0]
             target = base + delta
             if not start <= target < end:
                 raise ValueError('table destination outside selected range: ' + name)
@@ -616,7 +635,7 @@ def selected_relocations(data, secs):
     }
     found = {}
     for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, pos)
+        slot, info, addend = _unpack_from_strict('<QQq', data, pos)
         if slot not in desired and slot != 0x64df508:
             continue
         if slot in found:
@@ -638,7 +657,7 @@ def selected_relocations(data, secs):
     if (symbol + 1) * 24 > dynsym['size']:
         raise ValueError('dynamic symbol outside section')
     symoff = dynsym['offset'] + symbol * 24
-    name_off, _, _, shndx, _, _ = struct.unpack_from('<IBBHQQ', data, symoff)
+    name_off, _, _, shndx, _, _ = _unpack_from_strict('<IBBHQQ', data, symoff)
     if shndx != 0 or name_off >= dynstr['size']:
         raise ValueError('invalid copy symbol')
     begin = dynstr['offset'] + name_off
@@ -1101,7 +1120,7 @@ def historical_location(old, secs):
         raise ValueError('historical relocation section is truncated')
     selected = {}
     for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', old, pos)
+        slot, info, addend = _unpack_from_strict('<QQq', old, pos)
         if slot not in (0x56dfbf8, 0x57755a8):
             continue
         if slot in selected:
@@ -1152,7 +1171,7 @@ def check_historical(old, current):
         raise ValueError('cross-release length-table references differ')
     table_bytes, _ = read_va(old, secs, old_table, 14 * 4)
     for i in range(14):
-        target = old_table + struct.unpack_from('<i', table_bytes, i * 4)[0]
+        target = old_table + _unpack_from_strict('<i', table_bytes, i * 4)[0]
         if not 0x21e4170 <= target < 0x21e4663:
             raise ValueError('historical selector table destination outside FDE')
     old_results = []
