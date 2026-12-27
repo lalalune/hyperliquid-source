@@ -1,0 +1,16 @@
+$ python3 -B research/work-items/RE-006-node115-orderbook-placed-insert-5187640/verify.py --rebuild --self-test
+rebuild: 2 independent builds identical (2 windows, sha256=0505ad2eb1d93c8f9f507032069a5e4889453944e4d3f4e007a00ef043b85f72)
+control rejected: flipped body byte: non-relocation bytes differ at 0x5187640: 1
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: FDE extent differs at 0x5187650
+control rejected: dropped relocation: non-relocation bytes differ at 0x5187640: 4
+control rejected: wrong callee size: callee at 0x5187980
+control rejected: wrong callee: destination at 0x5187980
+control rejected: wrong got import: got import mismatch at 0x64df508
+control rejected: corrupted lsda digest: LSDA digest at 0x392b50
+control rejected: duplicate window: duplicate window
+orderbook: 2 windows, 2288 bytes, 2176 raw-equal, 2168/2168 non-relocation bytes equal, 0 non-relocation diffs, 2168 byte flips rejected
+  0x5187640..0x5187ab8: 1144 B, raw=1089, non-reloc=1084/1084, relocs=15, LSDA 0x392b50 (40 B) equal=True
+  0x5187ac0..0x5187f38: 1144 B, raw=1087, non-reloc=1084/1084, relocs=15, LSDA 0x392b78 (40 B) equal=True
+calls: 6, of which 4 reach a callee this build also reproduces byte-equal
+callees not reproduced here (stand-in inner): 0x5905cf0/15921 0x590da50/15921

@@ -1,0 +1,20 @@
+Node #115 RE-006 #3915
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+Build a
+build reproduces bodies.bin and census.json
+0x58eeb20 display row of a resting trailing spot order: 1889 bytes, raw equal 1687, outside fields 1657/1657, 1657 byte changes rejected
+start	packet	result	record	fde_bytes	lsda_bytes	symbol
+58eeb20	RE-006-node115-orderbook-trailing-row-58eeb20	equal	ec08a7d09aa3f8d7	84	77	mapped_row
+Build b
+build reproduces bodies.bin and census.json
+0x58eeb20 display row of a resting trailing spot order: 1889 bytes, raw equal 1687, outside fields 1657/1657, 1657 byte changes rejected
+start	packet	result	record	fde_bytes	lsda_bytes	symbol
+58eeb20	RE-006-node115-orderbook-trailing-row-58eeb20	equal	ec08a7d09aa3f8d7	84	77	mapped_row
+python3 -B research/work-items/RE-006-i3915-trailing-row-destinations/verify.py
+0x58eeb20 1687 -> 1889 placed fields 58
+scale differs at [215, 216, 217, 218, 684, 685, 686, 687, 1347, 1348, 1349, 1350]
+vector differs at [1801, 1802, 1803, 1804]
+normal differs at [49, 50, 51, 52]
+describe differs at [717, 718, 719, 720]

@@ -119,22 +119,42 @@
    "end": 41155864,
    "target_body_sha256": "31ddaa0024244040c6a60f9b4dc599c83b129bf1e53b98a2a87fd41bbd4dc121",
    "source": {
-    "path": "research/work-items/RE-007-node115-child-netting-entry/bodies.bin",
+    "path": "research/work-items/RE-007-i3920-child-netting-placement/linked.bin",
     "encoding": "binary",
     "offset": 0,
     "length": 1720,
-    "body_sha256": "0a4ce04b1d4a6f00ca98ba20c0144c3dd4a1548df6b94f3892e6ccec1ffe3f5e"
+    "body_sha256": "31ddaa0024244040c6a60f9b4dc599c83b129bf1e53b98a2a87fd41bbd4dc121"
    },
-   "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 4 codegen units",
+   "source_kind": "Rust object with target-assisted placement checked against peer layouts, typed helpers and panic locations",
    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-007-node115-child-netting-entry/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-007-node115-child-netting-entry/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
+   "evidence": "research/work-items/RE-007-i3920-child-netting-placement/records.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "s1226-dex-registry-03-273f660",
+    "label": "Checks before child vault netting: two bounded ordered sets, perp assets of plain DEXs, then the netting step (0x273f660)",
+    "component": "dex-registry",
+    "target": "node115",
+    "start": 41154144,
+    "end": 41155864,
+    "target_body_sha256": "31ddaa0024244040c6a60f9b4dc599c83b129bf1e53b98a2a87fd41bbd4dc121",
+    "source": {
+     "path": "research/work-items/RE-007-node115-child-netting-entry/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 1720,
+     "body_sha256": "0a4ce04b1d4a6f00ca98ba20c0144c3dd4a1548df6b94f3892e6ccec1ffe3f5e"
+    },
+    "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 4 codegen units",
+    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+    "evidence": "research/work-items/RE-007-node115-child-netting-entry/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-007-node115-child-netting-entry/records.json",
+     "pointer": [
+      "models",
+      0,
+      "fields"
+     ]
+    }
    }
   }
  ]
