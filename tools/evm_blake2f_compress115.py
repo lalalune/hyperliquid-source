@@ -637,6 +637,15 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSSE3 horizontal subtracts; other 66 0F38 forms stay
+            # undecodable here.
+            three = window[pos]
+            if three in (0x05, 0x06, 0x07):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish({5: "phsubw", 6: "phsubd",
+                               7: "phsubsw"}[three], ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1220,6 +1229,25 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("phsubw", "phsubd", "phsubsw"):
+            # Adjacent signed lane pairs of the destination first, then
+            # of the source, each pair subtracted first minus second;
+            # phsubsw saturates to a signed word.
+            size = 4 if op == "phsubd" else 2
+            result_lanes = []
+            for value in (self.xmm[row.a[1]], self.vector(row.b)):
+                words = []
+                for shift in range(0, 128, 8 * size):
+                    lane = (value >> shift) & MASK[size]
+                    words.append(lane - (1 << (8 * size))
+                                 if lane & SIGN[size] else lane)
+                result_lanes.extend(words[index] - words[index + 1]
+                                    for index in range(0, len(words), 2))
+            if op == "phsubsw":
+                result_lanes = [max(-0x8000, min(0x7FFF, lane))
+                                for lane in result_lanes]
+            self.xmm[row.a[1]] = sum((lane & MASK[size]) << (8 * size * index)
+                                     for index, lane in enumerate(result_lanes))
         else:
             self.step_vector(row, op)
         return row.next
