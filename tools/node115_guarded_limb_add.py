@@ -71,6 +71,8 @@ def decode(body):
 def scan_transfers(data, text_section, target=START):
     """Scan every byte offset, not only decoded instruction boundaries."""
     off, size, base = (text_section[k] for k in ('offset', 'size', 'address'))
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError('.text section is truncated')
     result = []
     for op in (0xe8, 0xe9):
         cursor = off
