@@ -14,6 +14,18 @@ from byte_progress import compare, load_registry
 from elf_index import sections
 from packet_files import unchanged
 
+EXPECTED_OFFLINE_LOG_EXACT = ['0x1898120 four calls 192-byte buckets 248 mutations']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 shard = Path("research/byte-windows/foundation-settled-result.json")
