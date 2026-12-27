@@ -110,8 +110,14 @@ def proportional_share(obj):
     # early-return arm stay unread, as before.
     if type(obj) is not ShareObject:
         raise ValueError("obj is not an exact ShareObject")
+    # A dict-subclass __dict__ can answer __contains__ for
+    # fields never stored; only the exact instance dict
+    # spells the stored fields.
+    state = obj.__dict__
+    if type(state) is not dict:
+        raise ValueError("obj state is not an exact dict")
     for field in ("total", "hi", "lo", "count", "entries"):
-        if field not in obj.__dict__:
+        if field not in state:
             raise ValueError("obj is missing field %r" % field)
     total = _qword(obj.total, "total")
     if total == 0:
