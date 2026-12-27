@@ -504,6 +504,11 @@ def frame_has_checksum(frame):
     """True iff the zstd frame descriptor carries the checksum flag
     (bit 0x04 of the descriptor byte, which follows the 4-byte
     little-endian magic 0xFD2FB528)."""
+    # frame is a byte buffer: a list of ints with the magic
+    # prefix was accepted as a frame, and an int/None frame
+    # crashed raw in len() instead of refusing.
+    if type(frame) not in (bytes, bytearray):
+        raise ValueError('frame must be exact bytes or bytearray')
     if len(frame) < 5 or frame[:4] != b"\x28\xb5\x2f\xfd":
         return False
     return bool(frame[4] & 0x04)
