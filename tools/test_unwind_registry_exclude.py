@@ -2,7 +2,7 @@
 """import_ledgers(exclude=...) must leave out every named ledger, bulk included."""
 import os, sys, tempfile, types, unittest
 from pathlib import Path
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 stub = types.ModuleType("unwind_compare_115")
 stub.FIELDS = ["cfa", "lsda"]
 sys.modules.setdefault("unwind_compare_115", stub)
