@@ -109,12 +109,12 @@ class Status:
     """The 16-byte Status: code, subcode, message (or None)."""
 
     def __init__(self, code=OK, subcode=0, message=None):
-        # Code/subcode are the bytes at +0x00/+0x01.
+        # Code is the u16 at +0x00, subcode the u32 at +0x02.
         for value in (code, subcode):
             if type(value) is not int:
                 raise ValueError("status code/subcode must be integers")
-        self.code = code & 0xFF
-        self.subcode = subcode & 0xFF
+        self.code = code & 0xFFFF
+        self.subcode = subcode & 0xFFFFFFFF
         self.message = message
 
     def ok(self):
@@ -125,7 +125,7 @@ class Status:
     def copy(self):
         return Status(self.code, self.subcode,
                       None if _is_null_qword(self.message)
-                      else str(self.message))
+                      else str(self.message).split("\0", 1)[0])
 
 
 def state_init_bytes():
