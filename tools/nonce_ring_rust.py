@@ -3,6 +3,24 @@ from pathlib import Path
 import hashlib,itertools,json,random,subprocess,time
 import evm_amount_scale as engine
 import nonce_ordering_static as native
+
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
 ROOT=Path(__file__).resolve().parents[1]
 CRATE=ROOT/'src/node115-nonce-ring'
 PACKET=ROOT/'research/work-items/RE-001-node115-nonce-ring-rust'
@@ -108,7 +126,7 @@ def measured_inputs():
     if not source.endswith(ARRAY_EXPORT):
         raise ValueError('Unexpected nonce-ring module boundary')
     scalar = source[:-len(ARRAY_EXPORT)]
-    measured = json.loads((PACKET/'migration-validation.json').read_bytes())['source_sha256']
+    measured = _strict_json_loads((PACKET/'migration-validation.json').read_bytes())['source_sha256']
     for name, data in (('src/lib.rs',scalar),('Cargo.toml',files['Cargo.toml']),('Cargo.lock',files['Cargo.lock'])):
         if hashlib.sha256(data).hexdigest()!=measured[name]:
             raise ValueError('Changed measured input: '+name)
@@ -157,7 +175,7 @@ def verify(rustc,output,*,live_195=False):
     if live!=build('live-independent',source,full=True).read_bytes():
         raise ValueError('Repeated live objects differ')
     check_live_section(live,body)
-    if hashlib.sha256(body).hexdigest()!=json.loads((PACKET/'migration-validation.json').read_bytes())['own_code_sha256']:
+    if hashlib.sha256(body).hexdigest()!=_strict_json_loads((PACKET/'migration-validation.json').read_bytes())['own_code_sha256']:
         raise ValueError('Changed compiled predicate')
     original,params=bind_native(native.TARGET.read_bytes())
     started=time.monotonic();counts={'exhaustive':0,'layouts':0};max_steps=0
