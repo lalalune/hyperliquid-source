@@ -50,6 +50,17 @@ Answers, all static and re-derived by analyze() below:
     state 1 marking completion for the join body, which tests
     state bit 0 and returns the pair in rax:rdx.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -422,7 +433,7 @@ def check_pins(data):
                        len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
-        records[role] = {hex(va): expected for va, expected in rows}
+        records[role] = strict_dict_comp(((hex(va)), (expected)) for va, expected in (rows))
     return records
 
 
@@ -438,8 +449,7 @@ def rela_entries(data):
 
 
 def relative_map(data):
-    return {off: add for off, rows in rela_entries(data).items()
-            for typ, add in rows if typ == 8}
+    return strict_dict_comp(((off), (add)) for off, rows in (rela_entries(data).items()) for typ, add in (rows) if (typ == 8))
 
 
 def tables(data):
@@ -584,7 +594,7 @@ def idiom_census(data):
             cand.setdefault(body, set()).add(name)
     bodies = sorted(b for b, kinds in cand.items()
                     if kinds == {'imm1', 'r14', 'r15'})
-    role_by_start = {v[0]: k for k, v in OWNERS.items()}
+    role_by_start = strict_dict_comp(((v[0]), (k)) for k, v in (OWNERS.items()))
     records = []
     for body in bodies:
         end = None
@@ -654,7 +664,7 @@ def call_census(data):
                'dispatcher_v4': OWNERS['dispatcher_v4'][0],
                'cell_payload_drop': OWNERS['cell_payload_drop'][0],
                'thread_start': OWNERS['thread_start'][0]}
-    out = {k: [] for k in targets}
+    out = strict_dict_comp(((k), ([])) for k in (targets))
     for m in re.finditer(rb'\xe8', tb):
         va = base + m.start()
         disp = struct.unpack_from('<i', tb, m.start() + 1)[0]
