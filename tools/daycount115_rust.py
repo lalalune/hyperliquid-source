@@ -4,6 +4,31 @@ import sys
 
 import evm_amount_scale as engine
 import daycount115_static as target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 class NoExternalMemory:
     def in_rodata(self,*args): return False
@@ -188,7 +213,7 @@ def verify(rustc,output):
         obj=build(name,source.replace(old,new,1));model,mutant,_=own_machine(obj)
         expected=oracle.date(day);actual=evaluate_day(model,day)
         if actual==expected:raise ValueError('Source corruption was not detected')
-        controls.append(dict(control=name,day=day,target_expected=hex(expected),mutant_actual=hex(actual),
+        controls.append(dict(control=name,day=day,target_expected=_hex_strict(expected),mutant_actual=_hex_strict(actual),
                              rejected=True,mutant_code_sha256=hashlib.sha256(mutant).hexdigest()))
     native_controls=[]
     for name,va,new,raw in [('offset',0x1628f55,(364).to_bytes(4,'little'),719163),('cycle',0x1628f7b,(146096).to_bytes(4,'little'),145732),('year_bias',0x162904d,(-262144).to_bytes(4,'little',signed=True),beginning(-262143)),('year_flag',target.TABLE2_VA+370,bytes([oracle.flags[370]^1]),719163)]:
@@ -198,14 +223,14 @@ def verify(rustc,output):
         else:raise ValueError('Mutated native target accepted')
         expected=oracle.date(raw);actual=NativeDateOracle(bytes(patched),strict=False).date(raw)
         if expected==actual:raise ValueError('Inactive native operand counterexample '+name)
-        native_controls.append(dict(control=name,va=hex(va),raw_day=raw,expected=expected,changed=actual,rejected=True))
+        native_controls.append(dict(control=name,va=_hex_strict(va),raw_day=raw,expected=expected,changed=actual,rejected=True))
     _,fdes=eh_frame_records(data);owner=[f for f in fdes if f['start']==target.START]
     if len(owner)!=1 or owner[0]['end']!=target.END:raise ValueError('Original constructor FDE changed')
-    reader=oracle.reader;native_owner=dict(start=hex(target.START),end_exclusive=hex(target.END),
+    reader=oracle.reader;native_owner=dict(start=_hex_strict(target.START),end_exclusive=_hex_strict(target.END),
                                         sha256=hashlib.sha256(reader.read(target.START,target.END-target.START)).hexdigest())
     for kind in ('fde','cie'):
         va=owner[0][kind];size=struct.unpack('<I',reader.read(va,4))[0]+4
-        native_owner[kind]=hex(va);native_owner[kind+'_raw']=reader.read(va,size).hex()
+        native_owner[kind]=_hex_strict(va);native_owner[kind+'_raw']=reader.read(va,size).hex()
     record=dict(target_sha256=target.SHA256,native_owner=native_owner,
                 source_sha256={name:hashlib.sha256((CRATE/name).read_bytes()).hexdigest() for name in ('Cargo.toml','Cargo.lock','src/lib.rs')},
                 checker_source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
