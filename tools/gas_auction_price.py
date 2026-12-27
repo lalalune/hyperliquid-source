@@ -613,6 +613,22 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] in (0x14, 0x16, 0x20, 0x22):
+            # SSE4.1 byte/dword extract and insert with an imm8 lane
+            # selector; pextr writes r/m, pinsr reads r/m.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            value = immediate(1) & 0xFF
+            name = {0x14: "pextrb", 0x16: "pextrd",
+                    0x20: "pinsrb", 0x22: "pinsrd"}[third]
+            if third in (0x14, 0x16):
+                return finish(name, rm, ("x", reg),
+                              1 if third == 0x14 else 4, target=value)
+            return finish(name, ("x", reg), rm,
+                          1 if third == 0x20 else 4, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1240,6 +1256,25 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pextrb", "pextrd", "pinsrb", "pinsrd"):
+            size = 1 if op.endswith("b") else 4
+            lane = row.target & (15 if size == 1 else 3)
+            if op.startswith("pextr"):
+                value = (self.xmm[row.b[1]] >> (8 * size * lane)) \
+                    & MASK[size]
+                if row.a[0] == "r":
+                    self.regs[row.a[1]] = value
+                else:
+                    self.memory.write(self.address(row.a), size, value)
+            else:
+                if row.b[0] == "r":
+                    value = self.regs[row.b[1]] & MASK[size]
+                else:
+                    value = self.memory.read(self.address(row.b), size)
+                shift = 8 * size * lane
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]]
+                                      & ~(MASK[size] << shift)) \
+                    | (value << shift)
         else:
             self.step_vector(row, op)
         return row.next
