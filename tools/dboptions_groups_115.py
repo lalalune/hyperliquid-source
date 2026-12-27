@@ -163,6 +163,16 @@ def build_dboptions_configurable() -> GroupVector:
     The vector starts empty (begin=end=capacity-end=0), so both calls
     take the growth path.
     """
+    # Registered maps/geometry are pinned: rebound,
+    # foreign DB option groups were registered.
+    if globals().get("SSO_LIMIT") != 15 or \
+            globals().get("ELEMENT_SIZE") != 0x30 or \
+            globals().get("MAX_SIZE") != (2**63 - 1) // 48 or \
+            globals().get("MUTABLE_MAP") != 0x6506DC0 or \
+            globals().get("MUTABLE_ENTRIES") != 19 or \
+            globals().get("IMMUTABLE_MAP") != 0x6506D80 or \
+            globals().get("IMMUTABLE_ENTRIES") != 81:
+        raise ValueError("dboptions constants are not pinned")
     vec = GroupVector()
     vec.register("MutableDBOptions", 0x20, MUTABLE_MAP, MUTABLE_ENTRIES)
     vec.register("ImmutableDBOptions", 0x98, IMMUTABLE_MAP, IMMUTABLE_ENTRIES)
