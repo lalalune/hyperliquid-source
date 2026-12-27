@@ -370,6 +370,71 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and not window[pos] & 0x04 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] in (0x32, 0x34, 0x35):
+        # AVX512F/VL truncating quadword down-convert,
+        # 128-bit source, unmasked (EVEX.128.0F38,
+        # P1 exactly 0x7E fixes W=0, the reserved
+        # EVEX.vvvv=1111 and pp; opcode 35 vpmovqd,
+        # 34 vpmovqw, 32 vpmovqb).  Only aaa=0, z=0,
+        # b=0, L'L=00, V'=1 (P2 exactly 0x08)
+        # accepted; registers above xmm15 raise
+        # EvidenceError (no k regs).  Operand order
+        # is store-like: ModRM.reg is the xmm source,
+        # ModRM.r/m is the narrower destination,
+        # either an xmm register (upper bits zeroed)
+        # or memory (m64/m32/m16).  EVEX disp8 is
+        # scaled by the destination size (8/4/2).
+        op = {0x35: "vpmovqd", 0x34: "vpmovqw",
+              0x32: "vpmovqb"}[window[pos + 3]]
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        disp_scale = {"vpmovqd": 8, "vpmovqw": 4,
+                      "vpmovqb": 2}[op]
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        source = reg | evex_r | evex_rr
+        if source > 15:
+            raise EvidenceError("vpmovq register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpmovq register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, operand, ("x", source), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1454,6 +1519,32 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovqd", "vpmovqw", "vpmovqb"):
+            # AVX512F/VL truncating quadword
+            # down-convert, 128-bit source, unmasked
+            # (EVEX.128.0F38 35/34/32): each of the
+            # two source quadwords keeps only its low
+            # 32/16/8 bits, packed low lane first.
+            # A register destination is zeroed above
+            # the packed 64/32/16 bits; a memory
+            # destination stores exactly m64/m32/m16
+            # and leaves neighbouring bytes untouched.
+            # Source is read before the destination
+            # is written, so they may alias.
+            # Native-verified against AVX512F/VL
+            # execution.
+            src = self.xmm[row.b[1]]
+            bits = {"vpmovqd": 32, "vpmovqw": 16,
+                     "vpmovqb": 8}[op]
+            result = 0
+            for lane in range(2):
+                value = (src >> (64 * lane)) & ((1 << bits) - 1)
+                result |= value << (bits * lane)
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = result
+            else:
+                self.memory.write(self.address(row.a),
+                                  bits // 4, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
