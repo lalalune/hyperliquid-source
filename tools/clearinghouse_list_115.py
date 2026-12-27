@@ -207,6 +207,11 @@ def render(result):
         raise ValueError('render requires exact dict result')
 
     def check(value, path=()):
+        # Depth is bounded: acyclic evidence nested thousands
+        # deep recursed into a raw RecursionError instead of
+        # this refusal. Real packets nest a few levels.
+        if len(path) > 100:
+            raise ValueError('render requires evidence nested at most 100 deep')
         # Evidence values are exact JSON spellings only: a tuple
         # would silently render as an array, an int key as a
         # string key, NaN as invalid JSON, and bytes would crash
