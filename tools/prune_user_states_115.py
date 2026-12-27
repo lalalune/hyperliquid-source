@@ -1020,9 +1020,7 @@ class Machine:
         elif op in ("rol", "ror", "rcl", "rcr"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            if not count:  # flags stay; a 32-bit register's upper half clears
-                self.put(row.a, width, value)
-            else:
+            if count:  # masked count 0 is a no-op: destination and flags unchanged
                 bits = 8 * width
                 if op in ("rol", "ror"):
                     n = count % bits
@@ -1074,7 +1072,8 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
-            self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
+            if count:  # masked count 0 is a no-op: destination and flags unchanged
+                self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
@@ -1136,8 +1135,7 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
-            else:  # a zero count still clears the upper half of a 32-bit register
-                self.put(row.a, width, self.get(row.a, width))
+            # masked count 0 is a no-op: destination and flags unchanged
         elif op == "xadd":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, self.add_sub(first, second, 0, width, False))
