@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-001: node115 capacity guard, encoded state and conditional CAS step."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -131,7 +142,7 @@ def analyze(data):
         code=read(data,site,5)[1]
         if code[0]!=0xe8 or site+5+struct.unpack_from('<i',code,1)[0]!=target:
             raise ValueError('permit provider/cleanup call changed')
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs};owners=[]
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs));owners=[]
     for role,(a,b,sha) in OWNERS.items():
         if (a,b) not in fdes:
             raise ValueError('permit FDE extent changed')
@@ -150,8 +161,8 @@ def analyze(data):
             'local_failure_output_tags':{'odd_gate':0,'empty_gate':1,'provider_zero':'provider byte propagated'},
             'provider_success_output':'owner pointer at+0; dword1 at+8; provider word at+0x10 and dword at+0x18',
             'provider_failure_followup':'after raw output stores, byte CAS at owner+0x10 then opaque call5ce5310 with (owner+0x10,1,owner+0x10), then owner decrement',
-            'relative_bindings':{hex(a):hex(v) for a,v in BINDINGS.items()},
-            'direct_bindings':{hex(a):hex(v) for a,v in DIRECT.items()},
+            'relative_bindings':strict_dict_comp(((hex(a)), (hex(v))) for a,v in (BINDINGS.items())),
+            'direct_bindings':strict_dict_comp(((hex(a)), (hex(v))) for a,v in (DIRECT.items())),
             'captured_code_executed':False,
             'limits':'Static constructor initialization prefix and conditional packed-state attempt only. No complete constructor return, IP/key/cache policy, original Rust layout/error ABI, all callers, helper/rollback/unwind closure, concurrency fairness/exclusion guarantee or gate. No post-INC signed-value interpretation of JLE is assumed.'}
 
