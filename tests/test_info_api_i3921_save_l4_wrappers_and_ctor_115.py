@@ -27,7 +27,7 @@ _SPEC.loader.exec_module(rebuild)
 class InfoApiI3921SaveL4Wrappers115Tests(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
         manifest = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
-        self.assertGreaterEqual(len(manifest), 9)
+        self.assertEqual({rel.strip().lstrip('*') for _, rel in manifest}, {'README.md', 'bodies.bin', 'offline.log', 'rebuild.py', 'records.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/l4_bin/Cargo.toml', 'harness/l4_bin/src/main.rs', 'harness/l4_lib/Cargo.toml', 'harness/l4_lib/src/lib.rs'})
         for expected, rel_name in manifest:
             target = PACKET_DIR / rel_name
             self.assertTrue(target.exists(), f"Missing manifest file: {rel_name}")
