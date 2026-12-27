@@ -13,6 +13,17 @@ fields every later element of each slice comes from:
 
 No captured code is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -126,7 +137,7 @@ def tier_loop(data):
     match(data, 0x36a1f10, '498b5c2410' '493b1c24')
     match(data, 0x36a1f24, '498b442408' 'f20f10442408' 'f20f1104d8' '48ffc3' '49895c2410')
     match(data, 0x36a1fd0, 'f20f11442408' '498b5c2410' '493b1c24')
-    by_slot = {v['slot']: off for off, v in fields.items()}
+    by_slot = strict_dict_comp(((v['slot']), (off)) for off, v in (fields.items()))
     by_slot[fields[0]['copy_slot']] = 0
     appends = []
     for s in states:
@@ -147,7 +158,7 @@ def tier_loop(data):
         require(len(seq) <= STATES, 'dispatch does not terminate per record')
     return {'list': {'pointer': 'input+0x08', 'length': 'input+0x10', 'stride': stride},
             'state_sequence_per_record': seq,
-            'fields': {hex(k): {'kind': v['kind'], 'slot': hex(v['slot'])} for k, v in sorted(fields.items())},
+            'fields': strict_dict_comp(((hex(k)), ({'kind': v['kind'], 'slot': hex(v['slot'])})) for k, v in (sorted(fields.items()))),
             'jump_table': hex(JUMP_TABLE), 'state_targets': [hex(t) for t in targets],
             'appends_per_record_in_state_order': appends}
 
@@ -239,8 +250,7 @@ def certificate(data):
 
 def slice_sources(cert, gate_cert):
     """Join decoded appends with the gate packet's slice pointer slots."""
-    appended = {a['pointer_slot']: f"tier[i]+{a['record_field']}"
-                for a in cert['tier_loop']['appends_per_record_in_state_order']}
+    appended = strict_dict_comp(((a['pointer_slot']), (f"tier[i]+{a['record_field']}")) for a in (cert['tier_loop']['appends_per_record_in_state_order']))
     for g in cert['second_list']['extends']:
         fs = set(g['body_fields_mod16']) | {g['remainder_field'], g['unrolled_field']}
         appended[g['pointer_slot']] = f'second[i]+{fs.pop():#x}' if len(fs) == 1 else 'INCONSISTENT'
