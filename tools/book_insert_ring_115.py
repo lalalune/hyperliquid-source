@@ -961,8 +961,11 @@ class Machine:
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
-            value = self.get(row.b, width)
-            self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
+            # A not-taken CMOVcc leaves the destination untouched,
+            # including bits 63:32 of a 32-bit register; only a taken
+            # move writes (and zero-extends an r32 destination).
+            if self.condition(row.cc):
+                self.put(row.a, width, self.get(row.b, width))
         elif op in ("inc", "dec"):
             carry = self.cf
             value = self.add_sub(self.get(row.a, width), 1, 0, width, op == "dec")
