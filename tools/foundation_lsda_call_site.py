@@ -49,8 +49,8 @@ _SECTION_IDENTITY = {
 }
 _RAW_CODES = {0x02: '<H', 0x0A: '<h', 0x03: '<I', 0x0B: '<i',
               0x00: '<Q', 0x04: '<Q', 0x0C: '<q'}
-_AUGMENTATION = re.compile(r'^(?:|z[PLRS]+)$')
-_MANIFEST_LINE = re.compile(r'^([0-9a-f]{64})  ([A-Za-z0-9._-]+)$')
+_AUGMENTATION = re.compile('^(?:|z[PLRS]+)\\Z', flags=re.ASCII)
+_MANIFEST_LINE = re.compile('^([0-9a-f]{64})  ([A-Za-z0-9._-]+)\\Z', flags=re.ASCII)
 _PACKET_FILES = ('README.md', 'evidence.json')
 _EVIDENCE_KEYS = {'task', 'component', 'claim_status', 'question', 'tool',
                   'target', 'derived'}
