@@ -397,7 +397,7 @@ def canon(op):
         return "rbx"
     if base in PLAIN_REGS:
         return base
-    if re.match(r"r\d+[dwb]$", base):
+    if re.match('r\\d+[dwb]\\Z', base, flags=re.ASCII):
         return base[:-1]
     return None
 
