@@ -26,6 +26,14 @@ the FDE extent is a recorded readelf value and is not re-derived by this checker
 """
 from __future__ import annotations
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import hashlib
 import json
@@ -141,7 +149,7 @@ def as_int(value):
 def hex_bytes(value, name="recorded bytes"):
     require(type(value) is str and bool(_HEX_BYTES.match(value)),
             "%s %r is not canonical lowercase hex" % (name, value))
-    return bytes.fromhex(value)
+    return strict_fromhex(value)
 
 
 def _exact_keys(record, keys, name):
@@ -718,7 +726,7 @@ def validate_evidence(evidence, window, callsite):
         for site in records["sites"])
     require(recorded_sites == RECORD_SITES,
             "recorded record sites are not the pinned sites")
-    require(spans == [(va, va + len(bytes.fromhex(raw)))
+    require(spans == [(va, va + len(strict_fromhex(raw)))
                        for va, raw, _kind in RECORD_SITES],
             "record site spans differ")
     _exact_str(records["note"], "recorded records note")
