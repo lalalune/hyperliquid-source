@@ -34,6 +34,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, read_va, fixed, direct_calls, frame, relative_relocations
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-move-token-paired-sites-115'
 MOVE_TOKEN = 0x5580d10
@@ -110,7 +129,7 @@ def _index_reg(data, site):
     found = None
     for i in range(len(win) - 6):
         if win[i:i + 2] == b'\xff\x15':
-            target = lo + i + 6 + struct.unpack_from('<i', win, i + 2)[0]
+            target = lo + i + 6 + _unpack_from_strict('<i', win, i + 2)[0]
             if target == CLS_SLOT:
                 hit = _mov_to(win, 6, i)
                 if hit:
