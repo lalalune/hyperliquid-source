@@ -19,6 +19,21 @@ must be caught.
 Only the standard library, the repository's shared ELF/unwind parsers and the
 merged margin-mode tool are used.  The capture is never executed.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -672,13 +687,13 @@ def damage_sites(rows):
     sites = []
     cmp22 = [r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == 0x22]
     first_cmp22, quote_cmp = cmp22[0], cmp22[-1]
-    mask = next(r for r in rows if r.op == 'movimm' and r.size == 8)
+    mask = _next_required((r for r in rows if r.op == 'movimm' and r.size == 8), "r matching r.op == 'movimm' and r.size == 8")
     sites.append(('mask_drops_tab', mask.va + 2 + 1, (mask.imm >> 8 & 0xff) ^ 0x02))
     sites.append(('mask_drops_space', mask.va + 2 + 4, 0x00))
     sites.append(('bound_guard_cmp_0x22', first_cmp22.va + first_cmp22.length - 1, 0x23))
     sites.append(('quote_compare', quote_cmp.va + quote_cmp.length - 1, 0x23))
     for ln in (6, 7, 0xe):
-        r = next(r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == ln and r.rm[0] == 'reg')
+        r = _next_required((r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == ln and r.rm[0] == 'reg'), "r matching r.op == 'cmp' and r.ext == 'imm' and r.imm == ln and r.rm[0] == 'reg'")
         sites.append(('length_%d' % ln, r.va + r.length - 1, ln + 1))
     return sites
 
@@ -816,9 +831,9 @@ def build(data, step=4):
     for va, kind, pool, stubs, rows in plan:
         battery = inputs[kind][::17]
         sites = damage_sites(rows)
-        lit = next(r for r in rows if r.op == 'xor' and r.ext == 'to_reg' and r.rm[0] == 'mem' and r.rm[5])
+        lit = _next_required((r for r in rows if r.op == 'xor' and r.ext == 'to_reg' and r.rm[0] == 'mem' and r.rm[5]), "r matching r.op == 'xor' and r.ext == 'to_reg' and r.rm[0] == 'mem' and r.rm[5]")
         sites.append(('first_name_literal_byte', lit.rm[4], image.read(lit.rm[4], 1)[0] ^ 0x01))
-        code_store = next(r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8)
+        code_store = _next_required((r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8), "r matching r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8")
         sites.append(('code_store_immediate', code_store.va + code_store.length - 8, (code_store.imm & 0xff) ^ 0x01))
         for label, addr, newbyte in sites:
             bad = PatchedImage(data, {addr: newbyte})
