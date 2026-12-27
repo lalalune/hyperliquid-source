@@ -42,12 +42,12 @@ Byte figures include open-source dependency windows; see the generated tables be
 <!-- END SWARM TRACKER -->
 
 <!-- BEGIN SWARM HOURLY AUDIT -->
-### Hourly swarm progress audit (2026-12-25 07:51 UTC)
+### Hourly swarm progress audit (2026-12-27 00:33 UTC)
 
-- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`598580077`](https://github.com/lalalune/hyperliquid-source/commit/598580077a1e156df136e4258e8ba144325a01d2) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-25/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-25/history.tsv)
-- **Overall completion:** **64/102 (62.75%, ≈63%)** honest reviewed milestones (23 build + 18 mapping + 18 behavior + 2 identity + 3/9 delivery (RR-05, RR-06, RR-07; +RR-11 conditional) independently verified; **2/23 complete** (`serialization`, `constants`); 0/1 whole-ELF) · **71/92 (77.17%)** gate registry (2/23 identity; 2/23 complete components).
-- **Target `.text` & whole-ELF coverage:** **77,486,580/83,719,936 B (92.55451%, +47,284,114 B)** `.text` compared · **74,299,018 B (88.74710%, +44,562,385 B)** `.text` raw-equal · **90.62%** whole-ELF (`.text` + 18,475,800 B data) · **24,480,771 B (29.24127%, +22,623,162 B)** first-party (5,429/25,748 raw-equal windows; 53 extent mismatches) · **133,685/135,313 (98.79686%)** unwind starts.
-- **Velocity & fleet:** **266** commits on `main` in the last hour (37,208 since baseline `c3d6659cd`) · **38** open issues · **96** open PRs (87 merged in last hour) · Dec 25 07:50 UTC: 16/16 32GB Boat boxes LIVE & health=ok (32/32 tmux claude workers LIVE across fleet-core, fleet-trading, fleet-chain, fleet-delivery 8/8 each; OAUTH_OK_DEC25 valid ~11:25Z, TTLs +24h, 23-104G free; wallet $-79.95 depleted/grace; data-coverage sharded 598580077a).
+- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`f1794ad58`](https://github.com/lalalune/hyperliquid-source/commit/f1794ad58cc340ece566e6663d1749e153e32ab3) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-27/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-27/history.tsv)
+- **Overall completion:** **71/102 (69.61%, ≈70%)** honest reviewed milestones (23 build + 19 mapping + 19 behavior + 7 identity + 3/9 delivery (RR-05, RR-06, RR-07; +RR-11 conditional) independently verified; **7/23 complete** (`serialization`, `storage`, `transport`, `fees`, `vaults`, `bridge`, `constants`); 0/1 whole-ELF) · **76/92 (82.61%)** gate registry (7/23 identity; 7/23 complete components).
+- **Target `.text` & whole-ELF coverage:** **78,723,125/83,719,936 B (94.03152%, +48,520,659 B)** `.text` compared · **77,315,898 B (92.35064%, +47,579,265 B)** `.text` raw-equal · **93.65%** whole-ELF (`.text` + 20,443,650 B data) · **30,450,645 B (36.37204%, +28,593,036 B)** first-party (27,350/27,394 raw-equal windows; 20 extent mismatches) · **134,271/135,313 (99.22993%)** unwind starts.
+- **Velocity & fleet:** **106** commits on `main` in the last hour (47,499 since baseline `c3d6659cd`) · **52** open issues · **1902** open PRs (37 merged in last hour) · Dec 27 00:08 UTC: 100% local mode on 18-core/48GB Mac (Boat fleet retired; native rustc 1.95.0 + x86_64-unknown-linux-gnu; 4+ local module-closing workers + @verifier + @progress-reporter; 94 GiB free).
 <!-- END SWARM HOURLY AUDIT -->
 
 <!-- BEGIN GENERATED PROGRESS -->

@@ -1,0 +1,883 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-27T00:33:00Z",
+  "target": {
+    "release": 115,
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "text_bytes": 83719936,
+    "file_bytes": 105896032
+  },
+  "git": {
+    "head": "f1794ad58cc340ece566e6663d1749e153e32ab3",
+    "head_short": "f1794ad58",
+    "swarm_baseline": "c3d6659cd",
+    "commits_since_baseline": 47499,
+    "commits_last_hour": 106,
+    "recent_commits": [
+      "f1794ad58c RE-001 #3914: recalculate the maximum on each uncapped #115 BOLE retry",
+      "48dfe9cedc RE-010 #3925: reconstruct vaultDistribution events and replay all three #115 distribution paths",
+      "7b1fc44379 RE-010 #3912: validate #115 nonce decoder through both placement records",
+      "34c4662094 RE-010 #3919: match the outcome template keyword check 0x4492f10",
+      "77af6de2ae Merge current main and regenerate coverage for #115 L1 data and code",
+      "cca6de9bcc Merge current main and regenerate coverage for #115 L1 data and code",
+      "caafbe0c21 RE-010 #3912: match #115 GasAuctionChange JSON reader and unwind, remeasure after vaults moves",
+      "43b6d25bdb Merge upstream #115 registry additions and rebuild catalogue with L1 comparisons",
+      "88cdc1f656 RE-001 #3906: regenerate #115 coverage for placed Foundation functions and data",
+      "50192f0957 Merge upstream main with node #115 Foundation placements (#3906)",
+      "13ad60130e Merge main and regenerate #115 catalogue with four restored L1 matches",
+      "9ca4910ffa RE-001 #3906: regenerate #115 coverage for placed Foundation functions and data"
+    ]
+  },
+  "milestones": {
+    "honest_supported": 71,
+    "honest_total": 102,
+    "honest_pct": 69.61,
+    "registry_accepted_gates": 76,
+    "registry_total_gates": 92,
+    "registry_pct": 82.61,
+    "complete_components": 7,
+    "total_components": 23,
+    "delivery_requirements_completed": 3,
+    "delivery_requirements_approved": [
+      "RR-05",
+      "RR-06",
+      "RR-07"
+    ],
+    "delivery_requirements_total": 9,
+    "whole_elf_reproduced": false
+  },
+  "coverage": {
+    "text_compared_bytes": 78723125,
+    "text_compared_pct": 94.03152,
+    "text_raw_equal_bytes": 77315898,
+    "text_raw_equal_pct": 92.35064,
+    "data_compared_bytes": 20443650,
+    "data_raw_equal_bytes": 20443650,
+    "data_windows": 217627,
+    "whole_elf_compared_bytes": 99166775,
+    "whole_elf_compared_pct": 93.64541,
+    "whole_elf_raw_equal_bytes": 97759548,
+    "whole_elf_raw_equal_pct": 92.31654,
+    "first_party_compared_bytes": 30450645,
+    "first_party_compared_pct": 36.37204,
+    "first_party_raw_equal_bytes": 30447060,
+    "first_party_raw_equal_pct": 36.36775,
+    "total_windows": 134289,
+    "raw_equal_windows": 94595,
+    "relocation_qualified_windows": 134265,
+    "first_party_windows": 27394,
+    "first_party_raw_equal_windows": 27350,
+    "unwind_starts_matched": 134271,
+    "unwind_starts_total": 135313,
+    "unwind_starts_pct": 99.22993,
+    "extent_mismatches": 20,
+    "progress_raw_equal_bodies": 13696,
+    "progress_normalized_only_bodies": 11276
+  },
+  "deltas_vs_swarm_baseline": {
+    "baseline_commit": "c3d6659cd",
+    "text_compared_bytes": 48520659,
+    "text_raw_equal_bytes": 47579265,
+    "first_party_compared_bytes": 28593036,
+    "first_party_raw_equal_bytes": 28700626,
+    "total_windows": 55817,
+    "raw_equal_windows": 35389,
+    "first_party_windows": 22067,
+    "first_party_raw_equal_windows": 26662,
+    "unwind_starts_matched": 55812,
+    "extent_mismatches": -12,
+    "progress_raw_equal_bodies": 13684,
+    "open_prs": 1845
+  },
+  "github": {
+    "fetched_at": "2026-12-27T00:09:45Z",
+    "repo": "lalalune/hyperliquid-source",
+    "open_issues": 52,
+    "open_prs": 1902,
+    "merged_last_hour": 37,
+    "merged_last_hour_prs": [
+      {
+        "mergedAt": "2026-12-27T00:01:40Z",
+        "number": 39291,
+        "title": "RE-001 #3906: static binary witness and clean-room rustc 1.95.0 reconstruction for foundation HybridMap Debug::fmt 0x4d9a780"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:44Z",
+        "number": 38379,
+        "title": "RE-001 #3922: static binary witness and clean-room rustc 1.95.0 match for margin-band function FDE 0x3671530"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:51Z",
+        "number": 38373,
+        "title": "RE-001 #3922: static binary witness and clean-room rustc 1.95.0 match for [u128] hex-quantity JSON array serializer FDE 0x2967b00"
+      },
+      {
+        "mergedAt": "2026-12-26T23:59:15Z",
+        "number": 33222,
+        "title": "RE-002 #11390: reconstruct two-source Vec collection and split cleanup on node #115 (+789 .text bytes)"
+      },
+      {
+        "mergedAt": "2026-12-26T23:47:57Z",
+        "number": 32743,
+        "title": "RE-012 #3927: reconstruct cancellation across four suspension points on node #115 (+493 .text bytes)"
+      },
+      {
+        "mergedAt": "2026-12-26T23:59:15Z",
+        "number": 31835,
+        "title": "RE-001 #3906: resolve plain, traced and nested delay cleanup on node #115 (+1,163 .text bytes)"
+      },
+      {
+        "mergedAt": "2026-12-26T23:59:15Z",
+        "number": 31652,
+        "title": "RE-002 #11389: recover the six-field UserState JSON reader on node #115 (+7,492 .text bytes)"
+      },
+      {
+        "mergedAt": "2026-12-26T23:59:15Z",
+        "number": 31283,
+        "title": "RE-002 #11389: identify the 20-byte JSON set reader in node #115 (+1,133 .text bytes)"
+      },
+      {
+        "mergedAt": "2026-12-26T23:47:57Z",
+        "number": 31282,
+        "title": "RE-012 #3927 and RE-002 #11389: reconstruct two node #115 cleanup paths (+692 .text bytes)"
+      },
+      {
+        "mergedAt": "2026-12-26T23:59:15Z",
+        "number": 30897,
+        "title": "RE-001/002 #3929 #3906 #11390: register eight node #115 Foundation functions (+2,517 .text bytes)"
+      },
+      {
+        "mergedAt": "2026-12-26T23:14:09Z",
+        "number": 30445,
+        "title": "RE-001 #3929: account for the 19-byte difference in the node #115 history collector"
+      },
+      {
+        "mergedAt": "2026-12-26T23:14:17Z",
+        "number": 30376,
+        "title": "RE-001 #3929: trace a JSON vector element from the shared file reader to six ordered stores on node #115"
+      },
+      {
+        "mergedAt": "2026-12-26T23:14:24Z",
+        "number": 30228,
+        "title": "RE-002 #3929: resolve the second descriptor list through four nested node #115 root maps"
+      },
+      {
+        "mergedAt": "2026-12-26T23:14:33Z",
+        "number": 30181,
+        "title": "RE-001 #3929: recover the inline HIP-3 deposit pair and cross-check three node #115 writers"
+      },
+      {
+        "mergedAt": "2026-12-26T23:14:41Z",
+        "number": 30165,
+        "title": "RE-001 #3929: bind the two Annotation row projections to three node #115 MessagePack writers"
+      },
+      {
+        "mergedAt": "2026-12-26T23:18:14Z",
+        "number": 30098,
+        "title": "RE-001 #3929: resolve the JSON Book vector stride through four node #115 unwind sites"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:28Z",
+        "number": 30048,
+        "title": "RE-001 #3929: resolve the apparent second tuple headers in the node #115 rate writer"
+      },
+      {
+        "mergedAt": "2026-12-26T23:12:54Z",
+        "number": 30025,
+        "title": "RE-001 #3929: trace the signed spot scale and distinguish last-square overflow in node #115"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:00Z",
+        "number": 29932,
+        "title": "RE-001 #3929: link the node #115 startup height diagnostic to the Result formatter and bound its rows"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:05Z",
+        "number": 29908,
+        "title": "RE-001 #3929: distinguish Spot and Perp Book readers through their fifth field in node #115"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:12Z",
+        "number": 29871,
+        "title": "RE-001 #3929: trace eight consensus error tags through both field writers and their reserve branches"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:17Z",
+        "number": 29839,
+        "title": "RE-001 #3929: distinguish the RPC label length and two clock origins in the node #115 consensus poll"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:23Z",
+        "number": 29565,
+        "title": "RE-001 #3929: trace four node #115 clock unwinds through connection cleanup and paired releases"
+      },
+      {
+        "mergedAt": "2026-12-26T23:12:23Z",
+        "number": 28481,
+        "title": "RE-001 #3906: restore foundation code reference and ownership replay for 6,263 windows"
+      },
+      {
+        "mergedAt": "2026-12-27T00:08:19Z",
+        "number": 27109,
+        "title": "RE-009 #3923: compile all three apply_block variants and compare selected call paths (partial)"
+      },
+      {
+        "mergedAt": "2026-12-27T00:08:19Z",
+        "number": 26056,
+        "title": "RE-009 #3923: derive catch-up iterator runs from nth_back and compare the full 8,099-byte selector"
+      },
+      {
+        "mergedAt": "2026-12-26T23:12:28Z",
+        "number": 24732,
+        "title": "RE-009 #3923: trace 22 direct references and identify owners for seven ABCI call targets"
+      },
+      {
+        "mergedAt": "2026-12-27T00:08:19Z",
+        "number": 24587,
+        "title": "RE-009 #3923 #11364: place the 1,033-byte checkpoint and match all 2,392 registered ABCI unwind records"
+      },
+      {
+        "mergedAt": "2026-12-26T23:59:15Z",
+        "number": 24516,
+        "title": "RE-009 #3923: match the alloc collector called by the weighted median at 0x3d6c790 (+1,033 B)"
+      },
+      {
+        "mergedAt": "2026-12-27T00:08:19Z",
+        "number": 24309,
+        "title": "RE-009 #3923 #11363: compile and compare the two-map Visit descriptor at 0x6430200 (+40 B)"
+      },
+      {
+        "mergedAt": "2026-12-26T23:12:37Z",
+        "number": 24286,
+        "title": "RE-009 RE-012 #3923 #3927: reconcile ABCI and node-runtime ownership and refresh both inventories"
+      },
+      {
+        "mergedAt": "2026-12-26T23:12:43Z",
+        "number": 24234,
+        "title": "RE-001 #3906: validate 21 foundation compiler records after later placements"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:36Z",
+        "number": 24232,
+        "title": "PR-limit queue aborts on first failing PR, leaving later overflow PRs open"
+      },
+      {
+        "mergedAt": "2026-12-26T23:12:48Z",
+        "number": 24143,
+        "title": "RE-009 #3923: replay compiler shards and validate nested placement histories"
+      },
+      {
+        "mergedAt": "2026-12-26T23:59:16Z",
+        "number": 24026,
+        "title": "RE-001 #3929: place the 114-byte observer and preserve the upstream jump (+16 raw-equal bytes)"
+      },
+      {
+        "mergedAt": "2026-12-26T23:14:00Z",
+        "number": 23919,
+        "title": "RE-001 #3922: static binary witness and clean-room rustc 1.95.0 match for evm-rpc signed tx signature & hash map serializer FDE 0x298a000"
+      },
+      {
+        "mergedAt": "2026-12-26T23:12:17Z",
+        "number": 23830,
+        "title": "RE-009 #3910: restore the standalone directory drop body for the storage Wave 2 replay"
+      }
+    ],
+    "recent_merged_prs": [
+      {
+        "mergedAt": "2026-12-27T00:01:40Z",
+        "number": 39291,
+        "title": "RE-001 #3906: static binary witness and clean-room rustc 1.95.0 reconstruction for foundation HybridMap Debug::fmt 0x4d9a780"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:44Z",
+        "number": 38379,
+        "title": "RE-001 #3922: static binary witness and clean-room rustc 1.95.0 match for margin-band function FDE 0x3671530"
+      },
+      {
+        "mergedAt": "2026-12-26T23:13:51Z",
+        "number": 38373,
+        "title": "RE-001 #3922: static binary witness and clean-room rustc 1.95.0 match for [u128] hex-quantity JSON array serializer FDE 0x2967b00"
+      },
+      {
+        "mergedAt": "2026-12-26T22:41:24Z",
+        "number": 38367,
+        "title": "RE-001 #3929: static binary witness and clean-room rustc 1.95.0 match for JSON trigger-order newtype-variant deserializer FDE 0x21cea90"
+      },
+      {
+        "mergedAt": "2026-12-26T22:41:20Z",
+        "number": 38365,
+        "title": "RE-001 #3929: static binary witness and clean-room rustc 1.95.0 match for trigger-order newtype-variant deserializer twins FDE 0x21cded0 and 0x579c740"
+      },
+      {
+        "mergedAt": "2026-12-26T22:41:16Z",
+        "number": 38360,
+        "title": "RE-001 #3923: static binary witness and clean-room rustc 1.95.0 match for abci BLP mode dispatch twins FDE 0x5609df0 and 0x5609fb0"
+      },
+      {
+        "mergedAt": "2026-12-26T22:41:11Z",
+        "number": 38344,
+        "title": "RE-001 #3922: static binary witness and clean-room rustc 1.95.0 match for evm-rpc EVM log MessagePack serializer FDE 0x50b4430"
+      },
+      {
+        "mergedAt": "2026-12-26T22:41:07Z",
+        "number": 38340,
+        "title": "RE-001 #3922: static binary witness and clean-room rustc 1.95.0 match for evm-rpc signed EIP-7702 tx JSON map serializer FDE 0x2989610"
+      },
+      {
+        "mergedAt": "2026-12-26T22:40:52Z",
+        "number": 38339,
+        "title": "RE-001 #3922: static binary witness and clean-room rustc 1.95.0 match for evm-rpc signed EIP-1559 tx JSON map serializer FDE 0x2989880"
+      },
+      {
+        "mergedAt": "2026-12-26T22:40:49Z",
+        "number": 38336,
+        "title": "RE-001 #3922: static binary witness and clean-room rustc 1.95.0 match for evm-rpc signed EIP-2930 tx JSON map serializer FDE 0x298a150"
+      }
+    ],
+    "open_pr_list": [
+      {
+        "isDraft": false,
+        "number": 39405,
+        "title": "fix(exchange-freeze-115-rust-exists-guard): pair exists() with is_symlink()/is_file() so dangling links and directories cannot bypass the guard"
+      },
+      {
+        "isDraft": false,
+        "number": 39404,
+        "title": "fix(re004-action-dispatch-115): decode and execute extrq/insertq imm8 forms (66 0F 78 / F2 0F 2A) (#145)"
+      },
+      {
+        "isDraft": false,
+        "number": 39403,
+        "title": "fix(lu-lazylock-global-static-tempdir-cleanup): ignore TemporaryDirectory cleanup errors so they cannot mask the result"
+      },
+      {
+        "isDraft": false,
+        "number": 39402,
+        "title": "fix(staking-validator-reference115): decode and execute vpclmulqdq imm8 (VEX.128.66.0F3A 44) (#145)"
+      },
+      {
+        "isDraft": false,
+        "number": 39401,
+        "title": "fix(hl-storage-owned-home-path-115): decode and execute vcvtps2pd/vcvtpd2ps/vcvtss2sd/vcvtsd2ss (VEX.128 0F 5A) (#145)"
+      },
+      {
+        "isDraft": false,
+        "number": 39400,
+        "title": "fix(staking-validator-snapshot115): decode monitorx/mwaitx/hreset (0F 01 FA/FB, F3 0F 3A F0) and halt on execute (#145)"
+      },
+      {
+        "isDraft": false,
+        "number": 39399,
+        "title": "fix(decimal96-rust-exists-guard): pair exists() with is_symlink()/is_file() so dangling links and directories cannot bypass the guard"
+      },
+      {
+        "isDraft": false,
+        "number": 39398,
+        "title": "fix(transport-hpack-decode-115): decode and execute vgatherdps/vpgatherdd (VEX.128.66.0F38 92/90) (#145)"
+      },
+      {
+        "isDraft": false,
+        "number": 39397,
+        "title": "fix(hl-quantities-ring-map-115): decode and execute vcvtph2ps/vcvtps2ph (VEX.128.66 0F38 13 / 0F3A 1D imm8) (#145)"
+      },
+      {
+        "isDraft": false,
+        "number": 39396,
+        "title": "fix(limit-writers-static-tempdir-cleanup): ignore TemporaryDirectory cleanup errors so they cannot mask the result"
+      },
+      {
+        "isDraft": false,
+        "number": 39395,
+        "title": "fix(transport-hpack-encode-115): decode and execute psrldq/psllq/pslldq imm8 (66 0F 73 /3,/6,/7) (#145)"
+      },
+      {
+        "isDraft": false,
+        "number": 39394,
+        "title": "fix(hl-quantities-deploy-dispatch-115): decode and execute xresldtrk/xsusldtrk (F2 0F 01 E8/E9) (#145)"
+      },
+      {
+        "isDraft": false,
+        "number": 39393,
+        "title": "fix(checksum115-exists-guard): pair exists() with is_symlink()/is_file() so dangling links and directories cannot bypass the guard"
+      },
+      {
+        "isDraft": false,
+        "number": 39392,
+        "title": "fix(transport-lz4-compress-115): decode and execute vmread/vmwrite (0F 78/79) (#145)"
+      },
+      {
+        "isDraft": false,
+        "number": 39391,
+        "title": "fix(gas-auction-price): decode and execute MMX movntq store (0F E7) (#145)"
+      }
+    ]
+  },
+  "fleet": {
+    "active_workers": 4,
+    "boxes_32gb": 1,
+    "summary": "Dec 27 00:08 UTC: 100% local mode on 18-core/48GB Mac (Boat fleet retired; native rustc 1.95.0 + x86_64-unknown-linux-gnu; 4+ local module-closing workers + @verifier + @progress-reporter; 94 GiB free)"
+  },
+  "modules": [
+    {
+      "component": "foundation",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 4801046,
+      "fp_raw_bytes": 4801046,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 6515,
+      "fp_raw_windows": 6515,
+      "raw_equal_bodies": 281,
+      "normalized_only_bodies": 5454,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "serialization",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 101429,
+      "fp_raw_bytes": 101429,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 192,
+      "fp_raw_windows": 192,
+      "raw_equal_bodies": 192,
+      "normalized_only_bodies": 0,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "storage",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 111507,
+      "fp_raw_bytes": 111507,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 130,
+      "fp_raw_windows": 130,
+      "raw_equal_bodies": 130,
+      "normalized_only_bodies": 0,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "transport",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 148917,
+      "fp_raw_bytes": 148917,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 238,
+      "fp_raw_windows": 238,
+      "raw_equal_bodies": 238,
+      "normalized_only_bodies": 0,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "consensus",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 365182,
+      "fp_raw_bytes": 365182,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 747,
+      "fp_raw_windows": 747,
+      "raw_equal_bodies": 181,
+      "normalized_only_bodies": 590,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "node-runtime",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 662156,
+      "fp_raw_bytes": 662156,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 849,
+      "fp_raw_windows": 849,
+      "raw_equal_bodies": 849,
+      "normalized_only_bodies": 0,
+      "extent_mismatches": 3
+    },
+    {
+      "component": "abci",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1090472,
+      "fp_raw_bytes": 1090472,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 2386,
+      "fp_raw_windows": 2386,
+      "raw_equal_bodies": 2390,
+      "normalized_only_bodies": 1,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "action-wire",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 9024647,
+      "fp_raw_bytes": 9024647,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 5898,
+      "fp_raw_windows": 5898,
+      "raw_equal_bodies": 5898,
+      "normalized_only_bodies": 0,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "action-dispatch",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 728021,
+      "fp_raw_bytes": 728021,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 727,
+      "fp_raw_windows": 727,
+      "raw_equal_bodies": 38,
+      "normalized_only_bodies": 692,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "exchange",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 2275663,
+      "fp_raw_bytes": 2274302,
+      "fp_raw_pct": 99.94,
+      "fp_windows": 1184,
+      "fp_raw_windows": 1171,
+      "raw_equal_bodies": 222,
+      "normalized_only_bodies": 354,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "orderbook",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 2199040,
+      "fp_raw_bytes": 2198328,
+      "fp_raw_pct": 99.97,
+      "fp_windows": 1680,
+      "fp_raw_windows": 1676,
+      "raw_equal_bodies": 729,
+      "normalized_only_bodies": 939,
+      "extent_mismatches": 8
+    },
+    {
+      "component": "risk",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 995638,
+      "fp_raw_bytes": 995038,
+      "fp_raw_pct": 99.94,
+      "fp_windows": 952,
+      "fp_raw_windows": 947,
+      "raw_equal_bodies": 364,
+      "normalized_only_bodies": 404,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "assets",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1124744,
+      "fp_raw_bytes": 1124744,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 1029,
+      "fp_raw_windows": 1029,
+      "raw_equal_bodies": 112,
+      "normalized_only_bodies": 466,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "fees",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 728298,
+      "fp_raw_bytes": 728298,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 486,
+      "fp_raw_windows": 486,
+      "raw_equal_bodies": 488,
+      "normalized_only_bodies": 0,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "vaults",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 404655,
+      "fp_raw_bytes": 404655,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 272,
+      "fp_raw_windows": 272,
+      "raw_equal_bodies": 272,
+      "normalized_only_bodies": 0,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "bridge",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 487350,
+      "fp_raw_bytes": 487350,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 388,
+      "fp_raw_windows": 388,
+      "raw_equal_bodies": 424,
+      "normalized_only_bodies": 0,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "evm",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1067038,
+      "fp_raw_bytes": 1067038,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 611,
+      "fp_raw_windows": 611,
+      "raw_equal_bodies": 167,
+      "normalized_only_bodies": 446,
+      "extent_mismatches": 3
+    },
+    {
+      "component": "staking",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1144156,
+      "fp_raw_bytes": 1144156,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 725,
+      "fp_raw_windows": 725,
+      "raw_equal_bodies": 372,
+      "normalized_only_bodies": 361,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "dex-registry",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 782580,
+      "fp_raw_bytes": 782534,
+      "fp_raw_pct": 99.99,
+      "fp_windows": 618,
+      "fp_raw_windows": 617,
+      "raw_equal_bodies": 146,
+      "normalized_only_bodies": 474,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "l1-shared",
+      "supported_gates": 1,
+      "supported_pct": 25.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 1492245,
+      "fp_raw_bytes": 1492245,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 854,
+      "fp_raw_windows": 854,
+      "raw_equal_bodies": 43,
+      "normalized_only_bodies": 420,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "info-api",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 396566,
+      "fp_raw_bytes": 396501,
+      "fp_raw_pct": 99.98,
+      "fp_windows": 663,
+      "fp_raw_windows": 662,
+      "raw_equal_bodies": 109,
+      "normalized_only_bodies": 480,
+      "extent_mismatches": 1
+    },
+    {
+      "component": "evm-rpc",
+      "supported_gates": 3,
+      "supported_pct": 75.0,
+      "registered_gates": 3,
+      "registered_pct": 75.0,
+      "gate_flags": "MBB.",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": false,
+      "fp_compared_bytes": 271978,
+      "fp_raw_bytes": 271978,
+      "fp_raw_pct": 100.0,
+      "fp_windows": 192,
+      "fp_raw_windows": 192,
+      "raw_equal_bodies": 13,
+      "normalized_only_bodies": 175,
+      "extent_mismatches": 0
+    },
+    {
+      "component": "constants",
+      "supported_gates": 4,
+      "supported_pct": 100.0,
+      "registered_gates": 4,
+      "registered_pct": 100.0,
+      "gate_flags": "MBBI",
+      "mapped": true,
+      "built": true,
+      "behavior": true,
+      "identity": true,
+      "fp_compared_bytes": 47317,
+      "fp_raw_bytes": 46516,
+      "fp_raw_pct": 98.31,
+      "fp_windows": 58,
+      "fp_raw_windows": 38,
+      "raw_equal_bodies": 38,
+      "normalized_only_bodies": 20,
+      "extent_mismatches": 0
+    }
+  ]
+}
