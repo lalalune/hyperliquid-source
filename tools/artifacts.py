@@ -12,6 +12,37 @@ import sys
 import tempfile
 import unicodedata
 import urllib.request
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,7 +59,7 @@ def is_lfs_pointer(path, item):
     """True when path is the Git LFS v1 pointer for exactly this item."""
     if path.stat().st_size > 1024:
         return False
-    lines = path.read_bytes().decode('ascii', 'replace').splitlines()
+    lines = _split_ascii_lines(path.read_bytes().decode('ascii', 'replace'))
     return (lines[:1] == ['version https://git-lfs.github.com/spec/v1']
             and f"oid sha256:{item['sha256']}" in lines and f"size {item['size']}" in lines)
 
@@ -282,15 +313,15 @@ def verify_signatures(root, manifest):
                 result = subprocess.run(base + ['--status-fd', '1', '--verify', gpg_path(_contained_path(root, signature)), gpg_path(binary)],
                                         check=True, capture_output=True, text=True, encoding='utf-8')
             except subprocess.CalledProcessError as error:
-                lines = [line for line in (error.stderr or '').strip().splitlines() if line.strip()]
+                lines = [line for line in _split_ascii_lines((error.stderr or '').strip()) if line.strip()]
                 detail = next((line for line in lines if 'BADSIG' in line or 'BAD signature' in line),
                               lines[0] if lines else f'gpg exited {error.returncode}')
                 raise ValueError(f'GPG verification failed: {relative}: {detail}') from None
-            valid = [line.split() for line in result.stdout.splitlines()
+            valid = [line.split() for line in _split_ascii_lines(result.stdout)
                      if line.startswith('[GNUPG:] VALIDSIG ')]
             if not any(row[2] == fingerprint or row[-1] == fingerprint for row in valid):
                 raise ValueError(f'Expected signing fingerprint not found: {relative}')
-            for line in result.stdout.splitlines():
+            for line in _split_ascii_lines(result.stdout):
                 fields = line.split()
                 if len(fields) > 1 and fields[0] == '[GNUPG:]' and fields[1] in {
                         'REVKEYSIG', 'EXPKEYSIG', 'KEYEXPIRED', 'SIGEXPIRED'}:
