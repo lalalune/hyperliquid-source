@@ -19,6 +19,14 @@ Continues #6099 (ExchangeMisc field offsets, box +0x3908 in layout A and
 
 The captured binary is not executed. objdump is not started.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import json
@@ -84,7 +92,7 @@ GATE_HANDLERS = (0x57c9f60, 0x57ca550, 0x57caa40, 0x57caf30)
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed requires exact bytes data, int va and str expect')
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
