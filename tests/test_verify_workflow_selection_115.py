@@ -72,11 +72,19 @@ class VerifyWorkflowSelection(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/verify.yml").read_text()
         self.assertIn(
             "git diff --name-only HEAD^1 HEAD -- .devcontainer/Dockerfile "
-            ".nvmrc package.json config/rea.json",
+            ".devcontainer/devcontainer.json .nvmrc package.json "
+            "config/rea.json",
             workflow,
         )
         self.assertIn(
             "echo tests/test_devcontainer_node_runtime.py >> changed.txt",
+            workflow,
+        )
+        # devcontainer.json itself (build dockerfile, platform,
+        # postCreateCommand) selected no test at all, so a change that
+        # broke the devcontainer merged unchecked.
+        self.assertIn(
+            "echo tests/test_devcontainer_config_115.py >> changed.txt",
             workflow,
         )
 
