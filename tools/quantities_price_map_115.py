@@ -385,6 +385,18 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex1, vex2 = window[pos], window[pos + 1]
+        if (vex1 & 31) in (2, 3) and (vex2 & 7) == 1 and ((vex1 & 31) == 2 and window[pos + 2] == 0x13 or (vex1 & 31) == 3 and window[pos + 2] == 0x1D):
+            _to_ps = (vex1 & 31) == 2
+            pos += 3
+            reg, rm = modrm(True)
+            if not vex1 & 0x80:
+                reg += 8
+            if _to_ps:
+                return finish("vcvtph2ps", ("x", reg), rm, 16)
+            value = immediate(1) & 0xFF
+            return finish("vcvtps2ph", rm, ("x", reg), 16, target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1115,6 +1127,22 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vcvtph2ps", "vcvtps2ph"):
+            import struct as _st
+            if op == "vcvtph2ps":
+                source = self.xmm[row.b[1]] & 0xFFFFFFFFFFFFFFFF if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+                _vals = [_st.unpack("<e", _st.pack("<H", (source >> (16 * _i)) & 0xFFFF))[0] for _i in range(4)]
+                self.xmm[row.a[1]] = int.from_bytes(_st.pack("<4f", *_vals), "little")
+            else:
+                _src = self.xmm[row.b[1]]
+                _vals = _st.unpack("<4f", _src.to_bytes(16, "little"))
+                _out = 0
+                for _i, _v in enumerate(_vals):
+                    _out |= _st.unpack("<H", _st.pack("<e", _v))[0] << (16 * _i)
+                if row.a[0] == "x":
+                    self.xmm[row.a[1]] = _out
+                else:
+                    self.memory.write(self.address(row.a), 8, _out)
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
