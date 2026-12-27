@@ -39,6 +39,46 @@ Usage: python3 -m tools.cfoptions_maps_115
 
 import math
 import re
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 if __package__:
     from . import optiontypeinfo_maps_115 as option
@@ -398,7 +438,7 @@ def _coerce(entry, raw):
             raise ValueError(f"unknown enum name: {raw!r}")
         return registry[raw]
     if t == 20:
-        return [v.strip() for v in raw.split(":")] if raw else []
+        return [_ascii_ws_strip(v) for v in raw.split(":")] if raw else []
     if t == 10:
         return option._parse_scalar(t, raw)
     if t in (9, 23):
@@ -452,12 +492,12 @@ def _parse_lines(map_name, lines, i, values, ignored):
     the top level rejects what is left over (see parse_section).
     """
     while i < len(lines):
-        line = lines[i].strip()
+        line = _ascii_ws_strip(lines[i])
         if not line or line.startswith("#"):
             i += 1
             continue
         if line.startswith("[") and line.endswith("]"):
-            section = line[1:-1].strip()
+            section = _ascii_ws_strip(line[1:-1])
             nested = ENTRIES.get((map_name, section))
             if nested is None or "sub_map" not in nested:
                 return i
@@ -468,7 +508,7 @@ def _parse_lines(map_name, lines, i, values, ignored):
         if "=" not in line:
             raise ValueError(f"bad line: {line!r}")
         key, raw = line.split("=", 1)
-        key, raw = key.strip(), raw.strip()
+        key, raw = _ascii_ws_strip(key), _ascii_ws_strip(raw)
         entry = lookup(map_name, key)
         if entry is None:
             return i
@@ -506,7 +546,7 @@ def parse_section(map_name, text):
     lines = text.splitlines()
     end = _parse_lines(map_name, lines, 0, values, ignored)
     if end < len(lines):
-        raise KeyError(f"unknown option: {lines[end].strip()!r} "
+        raise KeyError(f"unknown option: {_ascii_ws_strip(lines[end])!r} "
                        f"in {map_name}")
     return values, ignored
 
