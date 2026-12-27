@@ -4,6 +4,24 @@ import hashlib,json,random,struct,subprocess
 import evm_amount_scale as engine
 import tls_lock_id_static as native
 from fde_extents import eh_frame_records
+
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -91,7 +109,7 @@ def project(code,rows,key,counter,enabled):
 
 def native_record(data):
  require(len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA256,'Wrong node115 target')
- report=native.analyze(data);require(report==json.loads((native.PACKET/'records.json').read_bytes()),'Retained native certificate changed')
+ report=native.analyze(data);require(report==_strict_json_loads((native.PACKET/'records.json').read_bytes()),'Retained native certificate changed')
  image=engine.Image(data);_,frames=eh_frame_records(data)
  _,off,size=image.section('.rela.dyn');require(off+size<=len(data) and size%24==0,'Truncated relocation table');relocs=list(struct.iter_unpack('<QQq',data[off:off+size]))
  slots=set(native.BINDINGS)|set(native.LOCATIONS)|{0x64df9f8}
