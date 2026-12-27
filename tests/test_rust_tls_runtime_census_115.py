@@ -29,6 +29,8 @@ class RustTlsRuntimeCensus115Tests(unittest.TestCase):
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
 
     def test_packet_verifies_and_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-rust-tls-runtime-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'peer-overlap-replay.md', 'rt_cli_regex_par_crypto/Cargo.lock', 'rt_cli_regex_par_crypto/Cargo.toml', 'rt_cli_regex_par_crypto/src/main.rs', 'rt_deep_thinlto/Cargo.lock', 'rt_deep_thinlto/Cargo.toml', 'rt_deep_thinlto/src/main.rs', 'rt_http_h2_tls/Cargo.lock', 'rt_http_h2_tls/Cargo.toml', 'rt_http_h2_tls/src/main.rs', 'rt_rlib_tls_ovf/Cargo.lock', 'rt_rlib_tls_ovf/Cargo.toml', 'rt_rlib_tls_ovf/src/lib.rs', 'rt_sys_alt/Cargo.lock', 'rt_sys_alt/Cargo.toml', 'rt_sys_alt/src/main.rs', 'rt_tokio_tls_net/Cargo.lock', 'rt_tokio_tls_net/Cargo.toml', 'rt_tokio_tls_net/src/main.rs'])
         self.mod.verify()
         entries = verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256')
         self.assertGreaterEqual(len(entries), 23)
