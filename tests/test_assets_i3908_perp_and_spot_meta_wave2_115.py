@@ -40,6 +40,7 @@ class AssetsI3908PerpAndSpotMetaWave2Test(unittest.TestCase):
         cls.text = next(s for s in sections(cls.target) if s["name"] == ".text")
 
     def test_manifest_sha256_integrity(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'assets_wave2.rs', 'bodies.bin', 'census.py', 'l1/src/perp_meta.rs', 'offline.log', 'windows.json'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertGreaterEqual(len(lines), 5)
