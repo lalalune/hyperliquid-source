@@ -66,6 +66,46 @@ The model keeps observations, inferred names and unknowns separate: the
 +0x21b slot and the three OptionTypeInfo offsets that do not match the
 ImmutableDBOptions layout are recorded under OPEN_UNKNOWNS, not as facts.
 """
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 LOG_READAHEAD_SIZE_OFFSET = 0x220
 LOG_READAHEAD_SIZE_IMMUTABLE_OFFSET = 0x1A0
@@ -518,15 +558,15 @@ def parse_options_file(cfg, lines, file_readahead_size=None):
     out = DBOptions()
     section = None
     for raw in lines:
-        line = raw.strip()
+        line = _ascii_ws_strip(raw)
         if not line or line.startswith("#"):
             continue
         if line.startswith("[") and line.endswith("]"):
-            section = line[1:-1].split()[0]
+            section = _ascii_ws_split(line[1:-1])[0]
             continue
         if "=" not in line:
             raise ValueError("not a statement: %r" % raw)
-        name, value = (part.strip() for part in line.split("=", 1))
+        name, value = (_ascii_ws_strip(part) for part in line.split("=", 1))
         if section == "DBOptions" and name == "log_readahead_size":
             out.log_readahead_size = _qword(int(value),
                                             "log_readahead_size")
