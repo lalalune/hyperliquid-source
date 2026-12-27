@@ -4,6 +4,21 @@
 Static byte contracts only: no native execution, source type recovery or claims
 about the behavior of subsequent callees.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import json
 from pathlib import Path
@@ -127,7 +142,7 @@ def collect(data):
     # Reuse the independently established leaf and its full-text direct-call census.
     root = leaf.extract(data)
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     _, fdes = eh_frame_records(data, secs)
     if [r['site'] for r in root['raw_direct_branches_to_entry']] != [s['site'] for s in SPECS]:
         raise ValueError('Caller census differs')
