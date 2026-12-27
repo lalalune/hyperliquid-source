@@ -541,6 +541,7 @@ def module_code(root, components, coverage):
             replaced.add(hidden)
     inventoried = {c['id']: {} for c in components}
     inventoried_extents = {c['id']: [] for c in components}
+    all_inventoried_extents = []
     for path in paths:
         packet = INVENTORY_PACKET.fullmatch(path.parent.name)
         if not packet or packet[1] not in code or path.parent.name in replaced:
@@ -577,7 +578,23 @@ def module_code(root, components, coverage):
                 raise ValueError(f'Invalid inventory packet {path.parent.name}: '
                                  f'extent {start:#x}..{end:#x} overlaps another '
                                  f'inventoried extent for {packet[1]}')
+            # The same refusal across modules: a partial overlap between
+            # two modules' packets counted the shared bytes in both
+            # denominators (and twice in the merged total, which only
+            # deduplicates an identical start). An identical extent in
+            # two modules stays allowed -- it merges to one entry.
+            at_all = bisect.bisect_right(all_inventoried_extents,
+                                         (start, end, packet[1]))
+            for other_start, other_end, other_module in (
+                    all_inventoried_extents[max(0, at_all - 1):at_all + 1]):
+                if (other_start, other_end) != (start, end) \
+                        and other_start < end and start < other_end:
+                    raise ValueError(
+                        f'Invalid inventory packet {path.parent.name}: '
+                        f'extent {start:#x}..{end:#x} overlaps another '
+                        f'inventoried extent for {other_module}')
             extents.insert(at, (start, end))
+            all_inventoried_extents.insert(at_all, (start, end, packet[1]))
             inventoried[packet[1]][start] = size
             if left:
                 code[packet[1]][start] = (left, False)
