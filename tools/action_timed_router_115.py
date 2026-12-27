@@ -650,6 +650,15 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSE4.1 xmm0-masked blends; other 66 0F38 forms stay
+            # undecodable here.
+            three = window[pos]
+            if three in (0x10, 0x14, 0x15):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish({16: "pblendvb", 20: "blendvps",
+                               21: "blendvpd"}[three], ("x", reg), rm, 16)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1236,6 +1245,18 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pblendvb", "blendvps", "blendvpd"):
+            # The sign bit of each xmm0 lane selects the source lane
+            # when set and keeps the destination lane when clear
+            # (byte / dword / qword granularity).
+            size = {"pblendvb": 1, "blendvps": 4, "blendvpd": 8}[op]
+            source, result = self.vector(row.b), 0
+            for index in range(16 // size):
+                shift = 8 * size * index
+                chosen = source if self.xmm[0] >> (shift + 8 * size - 1) & 1 \
+                    else self.xmm[row.a[1]]
+                result |= ((chosen >> shift) & MASK[size]) << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
