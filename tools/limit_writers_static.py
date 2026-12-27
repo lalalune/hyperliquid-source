@@ -570,7 +570,7 @@ EXPECTED_CALLERS = {
 
 def exports(data):
     out = {}
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         snapshot = Path(td) / 'hl-node'
         snapshot.write_bytes(data)
         for role in EXPORTED:
@@ -697,7 +697,7 @@ def generate(binary, output):
     payload = analyze(data)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         snapshot = Path(td) / 'hl-node'
         snapshot.write_bytes(data)
         native = subprocess.check_output(
