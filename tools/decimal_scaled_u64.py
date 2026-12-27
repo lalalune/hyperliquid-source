@@ -897,6 +897,10 @@ class Machine:
                 fail(f"mmx move at {here:#x}")
             if two in (0x10, 0x11) and insn.rep:
                 fail(f"scalar float move at {here:#x}")
+            if two in (0x28, 0x29, 0x57) and insn.rep:
+                # F2/F3 0F 28/29/57 is #UD: MOVAPS/MOVAPD and
+                # XORPS/XORPD take no F2/F3 mandatory prefix.
+                fail(f"invalid F2/F3 mandatory prefix for 0f {two:#x} at {here:#x}")
             reg = ((data[insn.modrm] >> 3) & 7) | rexr
             operand = self.operand(insn)
             if two == 0x57:
