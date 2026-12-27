@@ -195,6 +195,8 @@ def read_va(data, va, size):
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
+    if off < 0 or size < 0 or off + size > len(data):
+        raise ValueError('truncated section: read window escapes image')
     return off, data[off:off + size]
 
 
@@ -223,12 +225,16 @@ def relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        if sec['size'] % 24:
+        if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
             raise ValueError(f"relocation section {sec['name']} is truncated")
         for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if info & 0xffffffff == 8:
+                if va in rel or va in glob:
+                    raise ValueError(f'duplicate relative relocation at {va:#x}')
                 rel[va] = addend
             elif info & 0xffffffff == 6:
+                if va in glob or va in rel:
+                    raise ValueError(f'duplicate relocation at {va:#x}')
                 glob[va] = info >> 32
     return rel, glob
 
@@ -237,11 +243,24 @@ def dynamic_symbol_name(data, index):
     if type(data) is not bytes or type(index) is not int:
         raise ValueError('dynamic symbol lookup requires exact bytes data and int index')
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    _ds = [s for s in secs if s['name'] == '.dynsym' and s['type'] != 8]
+    _dt = [s for s in secs if s['name'] == '.dynstr' and s['type'] != 8]
+    if len(_ds) != 1 or len(_dt) != 1:
+        raise ValueError('expected one .dynsym and one .dynstr section')
+    dynsym, dynstr = _ds[0], _dt[0]
+    if index < 0 or dynsym['offset'] < 0 or dynstr['offset'] < 0 \
+            or dynsym['offset'] + dynsym['size'] > len(data) \
+            or dynstr['offset'] + dynstr['size'] > len(data) \
+            or 24 * (index + 1) > dynsym['size']:
+        raise ValueError('truncated .dynsym/.dynstr section')
     name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
+    if name_off >= dynstr['size']:
+        raise ValueError('truncated .dynstr section: name outside section')
     start = dynstr['offset'] + name_off
-    return data[start:data.index(b'\0', start)]
+    end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+    if end < 0:
+        raise ValueError('truncated .dynstr section: unterminated name')
+    return data[start:end]
 
 
 def frame(fdes, va):
@@ -261,7 +280,12 @@ def frame(fdes, va):
 def direct_callers(data, target):
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('direct-caller census requires exact bytes data and int target')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    _secs = [s for s in sections(data) if s['name'] == '.text' and s['type'] != 8]
+    if len(_secs) != 1:
+        raise ValueError('expected one .text section')
+    sec = _secs[0]
+    if sec['offset'] < 0 or sec['size'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('truncated .text section')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = [], 0
     while True:
