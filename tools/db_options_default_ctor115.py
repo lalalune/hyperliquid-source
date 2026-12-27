@@ -855,8 +855,8 @@ def _sections(data):
     out = subprocess.check_output(["readelf", "-SW", str(_bin_path())]).decode()
     secs = {}
     for line in out.splitlines():
-        m = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
-                     line)
+        m = re.match('\\s*\\[\\s*\\d+\\]\\s+(\\S+)\\s+(\\S+)\\s+([0-9a-f]+)\\s+([0-9a-f]+)\\s+([0-9a-f]+)',
+                     line, flags=re.ASCII)
         if m:
             secs[m.group(1)] = (int(m.group(3), 16), int(m.group(4), 16),
                                 int(m.group(5), 16))
@@ -1028,7 +1028,7 @@ def _reparse_image(data, secs):
             masked[k] = 1
     lea_ptrs = {}
     for line in out.splitlines():
-        m = re.search(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t(.*)$", line)
+        m = re.search('^\\s*[0-9a-f]+:\\t[0-9a-f ]+\\t(.*)\\Z', line, flags=re.ASCII)
         if not m:
             continue
         insn = m.group(1).strip()
