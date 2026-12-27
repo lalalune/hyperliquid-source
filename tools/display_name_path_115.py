@@ -351,6 +351,8 @@ def relocations(image):
         strings = image.section('.dynstr')
     if section['size'] % 24 or symbols['size'] % 24:
         raise ValueError('malformed relocation or symbol table')
+    if section['offset'] < 0 or section['offset'] + section['size'] > len(image.data):
+        raise ValueError('.rela.dyn section is truncated')
     result = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', image.data, off)
