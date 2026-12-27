@@ -1,0 +1,49 @@
+GNU c++filt (GNU Binutils) 2.47
++ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/replay.py --objects work/pad-b
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+28 exact frames; 15599 code bytes
+relocations [(2, 90), (4, 209), (9, 157), (22, 16)]
+exception tables 28
+ledger sha256 00016418217923d08a91470cd5653f009ccc80df9d04867c84d9096bdec3fd45
++ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/replay.py --objects work/pad-c
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+28 exact frames; 15599 code bytes
+relocations [(2, 90), (4, 209), (9, 157), (22, 16)]
+exception tables 28
+ledger sha256 00016418217923d08a91470cd5653f009ccc80df9d04867c84d9096bdec3fd45
++ bash research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/build.sh work/pad-final
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.14.10 pyelftools 0.33
+RE-007-node115-risk-deficit-rows 8 objects
+RE-001-node115-untriggered-map-27ffea0 6 objects
++ bash research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/extra.sh work/pad-final
+built compact, text, map and nested blocking objects
++ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/replay.py --objects work/pad-final
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+28 exact frames; 15599 code bytes
+relocations [(2, 90), (4, 209), (9, 157), (22, 16)]
+exception tables 28
+ledger sha256 00016418217923d08a91470cd5653f009ccc80df9d04867c84d9096bdec3fd45
++ python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/replay.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+28 exact frames; 15599 code bytes
+relocations [(2, 90), (4, 209), (9, 157), (22, 16)]
+exception tables 28
+ledger sha256 00016418217923d08a91470cd5653f009ccc80df9d04867c84d9096bdec3fd45
++ python3 -B -m unittest -v tests/test_foundation_padding_frames_115.py
+test_ambiguous_instruction_match (tests.test_foundation_padding_frames_115.FoundationPaddingFrames.test_ambiguous_instruction_match) ... ok
+test_code_extent_and_relocation (tests.test_foundation_padding_frames_115.FoundationPaddingFrames.test_code_extent_and_relocation) ... ok
+test_complete_prior_set (tests.test_foundation_padding_frames_115.FoundationPaddingFrames.test_complete_prior_set) ... ok
+test_padding_is_significant (tests.test_foundation_padding_frames_115.FoundationPaddingFrames.test_padding_is_significant) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.525s
+
+OK

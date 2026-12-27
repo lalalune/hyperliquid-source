@@ -123,9 +123,11 @@ account for 22 more referenced addresses and 208 file bytes.
 The [new map and reader builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-readers/)
 add 42 exact unwind comparisons and resolve both padding differences
 from the [earlier map builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/).
-Across the full list, 4,824 unwind records match exactly, six differ in
-padding, and 417 lack a verdict. Another 286 referenced data addresses
-lack a registered comparison. [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
+[New map and blocking builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/)
+resolve the other six padding differences and add 22 comparisons.
+Across the full list, 4,852 unwind records match exactly and 395 lack a
+verdict. Another 286 referenced data addresses lack a registered comparison.
+[Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
 pending full function ownership, code, data, callee and unwind comparisons
 and independent review.
 
