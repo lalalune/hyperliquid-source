@@ -29,6 +29,21 @@ Negative controls (wrong reconstructions, corrupted code bytes, corrupted binary
 must all be detected.  `--out DIR` regenerates every evidence file; case listings are sampled (every
 10th row) and the full listings are pinned by SHA-256 in summary.json (`--full` writes them whole).
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import concurrent.futures
 import hashlib
@@ -91,7 +106,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
-        rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+        rela = _next_required((s for s in self.secs if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
@@ -100,7 +115,7 @@ class Image:
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
-        self.text = next(s for s in self.secs if s["name"] == ".text")
+        self.text = _next_required((s for s in self.secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
 
     def import_name(self, slot):
         _require_fields(self, 'secs', 'data', 'imports')
@@ -1247,14 +1262,14 @@ def sl_run_case(m, c):
     m.reset()
     events = sl_setup(m, c)
     keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo not in (SL_INTERP_AT, SL_STK_AT, STACK_TOP - 0x10000)}
-    before = bytes(next(buf for lo, hi, buf in m.regions if lo == SL_INTERP_AT))
-    stk_before = bytes(next(buf for lo, hi, buf in m.regions if lo == SL_STK_AT))
+    before = bytes(_next_required((buf for lo, hi, buf in m.regions if lo == SL_INTERP_AT), 'buf matching lo == SL_INTERP_AT'))
+    stk_before = bytes(_next_required((buf for lo, hi, buf in m.regions if lo == SL_STK_AT), 'buf matching lo == SL_STK_AT'))
     for k, v in zip((3, 12, 13, 14, 15, 5), SL_SAVED):
         m.regs[k] = v
     m.regs[7], m.regs[6] = SL_INTERP_AT, SL_HOST_AT
     got = {"events": events}
-    it = next(buf for lo, hi, buf in m.regions if lo == SL_INTERP_AT)
-    stk = next(buf for lo, hi, buf in m.regions if lo == SL_STK_AT)
+    it = _next_required((buf for lo, hi, buf in m.regions if lo == SL_INTERP_AT), 'buf matching lo == SL_INTERP_AT')
+    stk = _next_required((buf for lo, hi, buf in m.regions if lo == SL_STK_AT), 'buf matching lo == SL_STK_AT')
     try:
         m.run(c["entry"], limit=20000)
     except Boundary as b:
@@ -2692,7 +2707,7 @@ def tw_setup(m, c):
 
 
 def tw_snapshot(m, base):
-    return bytes(next(buf for lo, hi, buf in m.regions if lo == base))
+    return bytes(_next_required((buf for lo, hi, buf in m.regions if lo == base), 'buf matching lo == base'))
 
 
 def tw_run_case(m, c):
