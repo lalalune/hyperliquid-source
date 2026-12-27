@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Generate node #115 scope and evidence tables from authenticated inputs."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import csv
@@ -61,7 +72,7 @@ def render_progress_banner(inventory, coverage):
 def project_bytes(components, coverage):
     if not coverage:
         return None
-    targets = {c['id']: c['artifact'] for c in components}
+    targets = strict_dict_comp(((c['id']), (c['artifact'])) for c in (components))
     return summarize([r for r in coverage['windows'] if targets[r['component']] == r['target']])
 
 
@@ -245,7 +256,7 @@ def validate_progress(components, progress, root):
             p = (root / evidence).resolve()
             if not p.is_relative_to(root.resolve()) or not p.is_file():
                 raise ValueError('Missing or external progress evidence')
-    graph = {c['id']: c['depends_on'] for c in components}
+    graph = strict_dict_comp(((c['id']), (c['depends_on'])) for c in (components))
     visiting = set()
     visited = set()
     # Explicit stack, not recursion: a dependency chain a few
@@ -517,7 +528,7 @@ def module_code(root, components, coverage):
     An inventory whose records.json names packets in replaces_scope_of hides those packets.
     """
     root = Path(root).resolve()
-    code = {c['id']: {} for c in components}
+    code = strict_dict_comp(((c['id']), ({})) for c in (components))
     registered = set()
     registered_extents = []
     for w in coverage['windows']:
@@ -539,8 +550,8 @@ def module_code(root, components, coverage):
                 raise ValueError(f'Invalid inventory packet {path.parent.name}: '
                                  f'replaces_scope_of names undiscovered packet {hidden}')
             replaced.add(hidden)
-    inventoried = {c['id']: {} for c in components}
-    inventoried_extents = {c['id']: [] for c in components}
+    inventoried = strict_dict_comp(((c['id']), ({})) for c in (components))
+    inventoried_extents = strict_dict_comp(((c['id']), ([])) for c in (components))
     for path in paths:
         packet = INVENTORY_PACKET.fullmatch(path.parent.name)
         if not packet or packet[1] not in code or path.parent.name in replaced:
@@ -607,7 +618,7 @@ def render_readme_progress(components, progress, coverage, code, requirements):
     def share(stats):
         done, size = sum(n for n, matched in stats if matched), sum(n for n, _ in stats)
         return done, size, 100 * done / size if size else 0
-    merged = {start: value for c in components for start, value in code[c['id']].items()}
+    merged = strict_dict_comp(((start), (value)) for c in (components) for start, value in (code[c['id']].items()))
     done, size, percent = share(merged.values())
     milestones, milestone_total, approved, delivery = supported_milestones(progress, requirements)
     low = 100 * milestones / milestone_total
