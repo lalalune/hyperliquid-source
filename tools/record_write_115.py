@@ -150,7 +150,7 @@ def decode_varint32(buf, pos, limit=None):
     """
     if limit is None:
         limit = pos + 5
-    if pos >= limit or pos >= len(buf):
+    if pos < 0 or pos >= limit or pos >= len(buf):
         return None
     result = 0
     shift = 0
@@ -176,7 +176,7 @@ def parse_key_length(buf, pos):
     u32 varint at pos (limit pos + 5). Returns None on a
     decode failure.
     """
-    if pos >= len(buf):
+    if pos < 0 or pos >= len(buf):
         return None
     first = buf[pos]
     if first < 0x80:
@@ -247,6 +247,8 @@ def write_status(status, code):
     """Write a bare status code the way the 0x5f0fad7 /
     arm-0 paths do: dword code, word 0, qword 0; bytes
     6..7 preserved."""
+    if len(status) != 16:
+        raise ValueError("status record must be 16 bytes")
     status[0:4] = code.to_bytes(4, "little")
     status[4:6] = b"\x00\x00"
     status[8:16] = b"\x00" * 8
@@ -261,6 +263,8 @@ def move_record(dst, src):
     None). A move onto itself is a no-op."""
     if dst is src:
         return None
+    if len(dst) != 16 or len(src) != 16:
+        raise ValueError("status records must be 16 bytes")
     freed = int.from_bytes(dst[8:16], "little")
     dst[0:6] = src[0:6]
     dst[8:16] = src[8:16]
@@ -366,7 +370,7 @@ def parse_length_prefix(buffer, pos):
     """The validate window's length parse: one byte < 0x80,
     else the varint32 decoder (0x61bd4f0). Returns
     (length, payload_start) or None."""
-    if pos >= len(buffer):
+    if pos < 0 or pos >= len(buffer):
         return None
     first = buffer[pos]
     if first < 0x80:
