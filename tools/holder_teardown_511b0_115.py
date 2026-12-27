@@ -114,6 +114,16 @@ def _dispose_plan(item):
     return (ptr, size)
 
 
+def _cleared(container, key):
+    for name in container:
+        if type(name) is str and name == key:
+            value = container[name]
+            if type(value) is not bool:
+                raise ValueError("%s must be a bool" % key)
+            return value
+    return False
+
+
 def _record_plan(record):
     _exact_dict("record", record, {
         "inline_items", "heap_items", "inline_count", "ptrs_inline",
@@ -128,6 +138,14 @@ def _record_plan(record):
                             _field(record, "ptrs_inline"))
     ptrs_heap = _snapshot("ptrs_heap", _field(record, "ptrs_heap"))
     ptr_count = _qword("ptr_count", _field(record, "ptr_count"))
+    # A segment a prior teardown already cleared (its cleared
+    # flag is set, the list itself stays in place) must not be
+    # planned again: a second teardown deleted its heap items
+    # and pointer array a second time.
+    if _cleared(record, "heap_items_cleared"):
+        heap_items = []
+    if _cleared(record, "ptrs_heap_cleared"):
+        ptrs_heap = []
 
     # 1. Notify plan: virtual handler slots per visited item.
     notify = []
@@ -157,6 +175,8 @@ def _record_plan(record):
 def _pointer_list_plan(name, holder, inline_key, heap_key, count_key):
     inline = _snapshot(inline_key, _field(holder, inline_key))
     heap = _snapshot(heap_key, _field(holder, heap_key))
+    if _cleared(holder, heap_key + "_cleared"):
+        heap = []
     count = _qword(count_key, _field(holder, count_key))
     return [_pointer("ptr", ptr)
             for ptr in _list_elements(name, inline, heap, count)]
