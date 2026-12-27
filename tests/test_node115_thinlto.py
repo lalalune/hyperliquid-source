@@ -50,6 +50,31 @@ class BuildObjectsFlagsTests(unittest.TestCase):
                 [b"obj"],
             )
 
+    def test_crate_name_must_be_plain_identifier_once(self):
+        for bad in (
+            ["--crate-name", "../escape"],
+            ["--crate-name", "a/b"],
+            ["--crate-name", ".."],
+            ["--crate-name", "*"],
+            ["--crate-name", "-o"],
+            ["--crate-name", "good", "--crate-name", "../escape"],
+        ):
+            with self.subTest(bad=bad), mock.patch.object(
+                subject.subprocess, "run"
+            ) as run, self.assertRaisesRegex(ValueError, "plain crate identifier"):
+                subject.build_objects("src.rs", bad)
+            run.assert_not_called()
+
+    def test_hyphenated_crate_name_builds(self):
+        def fake_run(args, cwd, check):
+            (Path(cwd) / "my-crate.my-crate.abc.rcgu.o").write_bytes(b"obj")
+
+        with mock.patch.object(subject.subprocess, "run", fake_run):
+            self.assertEqual(
+                subject.build_objects("src.rs", ["--crate-name", "my-crate"]),
+                [b"obj"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
