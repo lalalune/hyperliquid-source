@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Static #115 finite-ratio certificate; Python 3.10+ stdlib, no target execution."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -220,7 +235,7 @@ def scan_direct(data, text, target):
 
 
 def relocations(data, secs):
-    section = next(s for s in secs if s['name'] == '.rela.dyn')
+    section = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     require(section['size'] % 24 == 0, 'malformed RELA size')
     rows = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
@@ -250,7 +265,7 @@ def inspect_static(data):
     if isinstance(data, mmap.mmap):
         data = data[:]  # The ELF reader requires an immutable snapshot.
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     require((text['address'], text['size'], text['offset'], text['flags']) ==
             (0x1419300, 0x4fd7700, 0x1418300, 6), 'text geometry changed')
     _, frames = eh_frame_records(data, secs)
