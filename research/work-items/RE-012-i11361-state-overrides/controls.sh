@@ -21,11 +21,13 @@ PY
     mv "$file.orig" "$file"
     touch "$file"
 }
+# Without a fault the same tests pass.
+$T state_overrides >/dev/null 2>&1 || { echo "the unchanged source fails"; exit 2; }
 status=0
 fault $D/state_overrides.rs "(Some(slots), None) => (true," "(Some(slots), None) => (false," "state keeps the old storage"
 fault $D/state_overrides.rs "(info.is_empty() && !slots.is_empty()," "(false," "new slots of an empty account keep the old storage"
 fault $D/state_overrides.rs "code.len() != 23" "code.len() < 23" "long delegation accepted"
 fault $D/state_overrides.rs " deny_unknown_fields," "" "unknown field ignored"
 fault $D/evm_call.rs "self.overlay.codes.get(code_hash)" "self.overlay.codes.get(&KECCAK_EMPTY)" "overridden code not used"
-fault $D/rpc_params.rs "Self::InvalidParams | Self::InvalidOverride(_) => (JSONRPC_INVALID_PARAMS, String::new())," "Self::InvalidParams => (JSONRPC_INVALID_PARAMS, String::new()), Self::InvalidOverride(_) => (JSONRPC_SERVER_ERROR, String::new())," "wrong error code"
+fault $D/rpc_params.rs "Self::Invalid(_) => (JSONRPC_INVALID_PARAMS," "Self::Invalid(_) => (JSONRPC_SERVER_ERROR," "wrong error code"
 exit $status

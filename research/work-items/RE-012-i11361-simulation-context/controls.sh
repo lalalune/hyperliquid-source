@@ -21,10 +21,12 @@ PY
     mv "$file.orig" "$file"
     touch "$file"
 }
+# Without a fault the same tests pass.
+$T >/dev/null 2>&1 || { echo "the unchanged source fails"; exit 2; }
 status=0
-fault $D/evm_call.rs "number: engine.latest_height() + 1," "number: engine.latest_height()," "head block instead of the next one"
+fault $D/evm_call.rs "number: engine.evm_head().saturating_add(1)," "number: engine.evm_head()," "head block instead of the next one"
 fault $D/evm_call.rs "latest_evm_parent_gas(true)" "latest_evm_parent_gas(false)" "fee of the small-block lane"
 fault $D/block_overrides.rs "unwrap_or(u64::MAX)" "unwrap_or(0)" "base fee does not saturate"
-fault $D/block_overrides.rs 'format!("0{text}")' "text.to_string()" "64 decimal digits read as hex"
+fault $D/state_params.rs 'format!("0{text}")' "text.to_string()" "64 decimal digits read as hex"
 fault $D/evm_call.rs "if let Some(hash) = self.block_hashes.get(&number) {" "if let Some(hash) = self.block_hashes.get(&(number + 1)) {" "wrong key for an overridden block hash"
 exit $status
