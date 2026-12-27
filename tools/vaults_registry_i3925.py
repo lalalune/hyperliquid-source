@@ -158,9 +158,29 @@ def read_index(path):
     shards = idx.get("shards", [])
     if type(shards) is not list:
         raise ValueError(f"{label}: shards must be a list")
+    # The index listed as its own shard materializes every inline
+    # window twice (once inline, once through the "shard"), so
+    # load() reads duplicate ids and overlaps() double-counts.
+    index_resolved = Path(path).resolve()
+    try:
+        index_stat = index_resolved.stat()
+        index_inode = (index_stat.st_dev, index_stat.st_ino)
+    except OSError:
+        index_inode = None
     seen = set()
     for shard in shards:
         resolved = _contained(shard, label)
+        if resolved == index_resolved:
+            raise ValueError(f"{label}: registry index listed as its own shard")
+        if index_inode is not None:
+            try:
+                shard_stat = resolved.stat()
+            except OSError:
+                pass
+            else:
+                if (shard_stat.st_dev, shard_stat.st_ino) == index_inode:
+                    raise ValueError(
+                        f"{label}: registry index listed as its own shard")
         # A respelled (``research/../research/x``), symlinked or
         # hardlinked repeat names the same shard file as an earlier
         # entry: the exact-string duplicate check this replaces let
