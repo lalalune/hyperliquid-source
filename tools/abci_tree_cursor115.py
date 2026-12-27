@@ -4,6 +4,17 @@
 All observations are static. The target is authenticated before any output;
 common repository ELF and unwind readers supply section and FDE metadata.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -377,7 +388,7 @@ def selected_relocations(data, secs, wanted):
     rel = names[0]
     require(rel['size'] % 24 == 0 and rel['offset'] + rel['size'] <= len(data),
             'invalid relocation size')
-    found = {a: [] for a in wanted}
+    found = strict_dict_comp(((a), ([])) for a in (wanted))
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
         target, info, addend = struct.unpack_from('<QQq', data, off)
         if target in found:
@@ -606,7 +617,7 @@ def analyse(data, expected_sha=SHA115):
     digest = checked_hash(data, expected_sha)
     secs, table = unwind_index(data)
     _, all_fdes = eh_frame_records(data, secs)
-    indexed = {x['start']: x for x in table}
+    indexed = strict_dict_comp(((x['start']), (x)) for x in (table))
     fdes_by_start = {}
     for fde in all_fdes:
         fdes_by_start.setdefault(fde['start'], []).append(fde)
@@ -733,7 +744,7 @@ def analyse(data, expected_sha=SHA115):
             for item in selected_lsda(data, secs, fde):
                 item['role'] = role
                 extra_unwind.append(item)
-    extra_by_role = {role: (start, end) for role, start, end, _ in EXTRA_BODIES}
+    extra_by_role = strict_dict_comp(((role), ((start, end))) for role, start, end, _ in (EXTRA_BODIES))
     for role, label, va, expected, expected_target in EXTRA_POINTS:
         start, end = extra_by_role[role]
         raw, off, section = read_va(data, secs, va, len(bytes.fromhex(expected)))
