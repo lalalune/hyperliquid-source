@@ -8,8 +8,6 @@ import sys
 import unittest
 from pathlib import Path
 
-from replaced_rows import packet_rows
-
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-i3928-exchange-user-known-115"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -36,8 +34,7 @@ class ExchangeUserKnown(unittest.TestCase):
         self.assertEqual(out.getvalue().count("unmasked one-bit flips rejected"), 3)
 
     def test_registry_rows_equal_the_packet(self):
-        rows = [w for w in byte_progress.load_registry(ROOT)["windows"] if w["id"].startswith(self.mod.PREFIX)]
-        rows = {w["id"]: w for w in packet_rows(ROOT, rows, PACKET.name)}
+        rows = {w["id"]: w for w in byte_progress.load_registry(ROOT)["windows"] if w["id"].startswith(self.mod.PREFIX)}
         self.assertEqual(sorted(rows), sorted(r["id"] for r in self.doc["records"]))
         for r in self.doc["records"]:
             w = rows[r["id"]]
@@ -54,6 +51,7 @@ class ExchangeUserKnown(unittest.TestCase):
         self.assertEqual(sorted(set(seen.values())), sorted(hex(v) for v in self.mod.CALLEES.values()))
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/comp.rs', 'harness/src/ex.rs', 'harness/src/main.rs', 'harness/src/types.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
