@@ -23,6 +23,18 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_LOG_EXACT = ['0x2aa6a40 1 0x2ac3a80 0x64e5be0 0x64df4a0 0x2aaf620 0x64df4a0 0x63f0a50 0x2abaac0 0x63f0a50 0x64df4c0', '0x5a45a90 1 0x5a57e10 0x64e5be0 0x64df4a0 0x5a4b050 0x64df4a0 0x63f0a50 0x5a50e20 0x63f0a50 0x64df4c0', 'registered 2 306 249 234']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-byte-sixty-eight-landing.json")
 index = Path("research/byte-windows.json")
