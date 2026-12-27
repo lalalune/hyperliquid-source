@@ -26,6 +26,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -988,7 +1013,7 @@ def main(argv=()):
             0x634970B, 0x634971E, 0x6349731, 0x634973E]
     check("scan all 8 slot compares are cmp",
           all(mnemonic_of(by_addr[a]) == "cmp" for a in slot),
-          str([(hex(a), mnemonic_of(by_addr[a])) for a in slot
+          str([(_hex_strict(a), mnemonic_of(by_addr[a])) for a in slot
                if mnemonic_of(by_addr[a]) != "cmp"]))
     check("scan slot offsets 0x100..0x170 step 0x10",
           [operands_of(by_addr[a]).split(",")[0] for a in slot] ==
@@ -998,7 +1023,7 @@ def main(argv=()):
     check("scan zero reversed-operand compares",
           [a for a in slot
            if operands_of(by_addr[a]).startswith("%rsi,")] == [],
-          str([(hex(a), operands_of(by_addr[a])) for a in slot]))
+          str([(_hex_strict(a), operands_of(by_addr[a])) for a in slot]))
     check("scan slot 7 compares memory directly",
           "cmp" in by_addr[0x634973E] and "0x170(%rdx),%rsi" in by_addr[0x634973E])
     check("scan slot-index movs r8d 1..7",
@@ -1008,7 +1033,7 @@ def main(argv=()):
            (0x63496F2, "$0x3,%r8d"), (0x6349705, "$0x4,%r8d"),
            (0x6349718, "$0x5,%r8d"), (0x634972B, "$0x6,%r8d"),
            (0x6349747, "$0x7,%r8d")],
-          str([(hex(a), operands_of(by_addr[a])) for a in
+          str([(_hex_strict(a), operands_of(by_addr[a])) for a in
                [0x6349670, 0x63496E3, 0x63496F2, 0x6349705, 0x6349718, 0x634972B, 0x6349747]]))
     check("scan slot 0 hit block mov top entry",
           "mov" in by_addr[0x6349639] and "0x108(%rdx),%r8" in by_addr[0x6349639])
@@ -1019,7 +1044,7 @@ def main(argv=()):
     check("scan slots 2-6 je shared mtf",
           all("je" in by_addr[a] and "634967f" in by_addr[a] for a in
               [0x63496F0, 0x63496FF, 0x6349712, 0x6349725, 0x6349738]),
-          str([(hex(a), by_addr[a]) for a in
+          str([(_hex_strict(a), by_addr[a]) for a in
                [0x63496F0, 0x63496FF, 0x6349712, 0x6349725, 0x6349738]
                if "634967f" not in by_addr[a]]))
     check("scan slot 1 jne slot 2 block",
@@ -1074,25 +1099,25 @@ def main(argv=()):
 
     check("miss path r10 written only at entry 0x63495b4",
           reg_writes("r10", miss_path) == [0x63495B4],
-          str([hex(a) for a in reg_writes("r10", miss_path)]))
+          str([_hex_strict(a) for a in reg_writes("r10", miss_path)]))
     check("miss path rcx never written (entry key at call)",
           reg_writes("rcx", miss_path) == [] and
           reg_writes("ecx", miss_path) == [],
-          str([hex(a) for a in reg_writes("rcx", miss_path)]))
+          str([_hex_strict(a) for a in reg_writes("rcx", miss_path)]))
     check("miss path rdx never written (entry table at call)",
           reg_writes("rdx", miss_path) == [],
-          str([hex(a) for a in reg_writes("rdx", miss_path)]))
+          str([_hex_strict(a) for a in reg_writes("rdx", miss_path)]))
     check("miss path r8d last write is $0x1 at 0x6349762",
           reg_writes("r8", miss_path)[-1] == 0x6349762,
-          str([hex(a) for a in reg_writes("r8", miss_path)]))
+          str([_hex_strict(a) for a in reg_writes("r8", miss_path)]))
     check("miss path r9d written only by xor at 0x634975f",
           reg_writes("r9", miss_path) == [0x634975F],
-          str([hex(a) for a in reg_writes("r9", miss_path)]))
+          str([_hex_strict(a) for a in reg_writes("r9", miss_path)]))
     check("r10 writes in whole window are entry + extract + shared-mtf only",
           sorted(a for a in by_addr
                  if dst_reg(by_addr[a]) in ("%r10", "%r10d", "%r10b")) ==
           [0x63495B4, 0x63495F2, 0x6349607, 0x6349619, 0x63496B3],
-          str([hex(a) for a in sorted(a for a in by_addr
+          str([_hex_strict(a) for a in sorted(a for a in by_addr
                if dst_reg(by_addr[a]) in ("%r10", "%r10d", "%r10b"))]))
 
     # Exit: single ret, rax = rbx (NOT 0).
@@ -1103,7 +1128,7 @@ def main(argv=()):
                   ("xor", "and", "mov", "movl", "add", "sub", "or", "lea")]
     check("eax writes exact list (entry xor + top-index and only)",
           eax_writes == [0x63495C1],
-          str([hex(a) for a in eax_writes]))
+          str([_hex_strict(a) for a in eax_writes]))
 
     # .bss section check (validated ELF reader): exact end asserted.
     secs = sections(node)
