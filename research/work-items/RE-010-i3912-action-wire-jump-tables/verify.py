@@ -1,4 +1,4 @@
-"""RE-010 #3912. Place compiler jump-table entries at nineteen action-wire references."""
+"""RE-010 #3912. Place compiler jump-table entries at thirty action-wire references."""
 from argparse import ArgumentParser
 import json
 from pathlib import Path
@@ -26,6 +26,15 @@ CASES = (
     (0x5fd44c, 0x2911730, 57, 'i3912-alt-serializers-layouts', None),
     (0x5fd468, 0x2912000, 57, 'i3912-alt-serializers-layouts', None),
     (0x5fd4a0, 0x2912e50, 63, 'i3912-vote-token', None),
+    (0x7a527c, 0x399d740, 372, 'action-order-2026bb0', 0x20c8420),
+    (0x7a68ac, 0x39dca30, 378, 'action-order-2026bb0', 0x2026bb0),
+    (0x7a7128, 0x39fa4c0, 469, 'i3912-buffered-actions', None),
+    (0x7a7cb8, 0x3a1f060, 423, 'i3912-decoders-unit-layouts', None),
+    (0x7a8654, 0x3a3e650, 441, 'i3912-buffered-actions', None),
+    (0x7bfa28, 0x3fd7b40, 420, 'i3912-json-delayed-action', None),
+    (0x7c77bc, 0x4220590, 17, 'grouping-outcomes-50d8800', 0x50d8490),
+    (0x9136b8, 0x4d3f940, 200, 'boxed-action-4d3f940', None),
+    (0x92f0d0, 0x571e250, 372, 'action-order-2026bb0', 0x20c8420),
 )
 
 
@@ -43,6 +52,10 @@ def compiled(name, origin, offset):
     if 'refers' in src:
         tag, entries = src['refers'][i]
         require(tag == 'table', 'compiler referent')
+    elif 'operands' in src:
+        operand, = [op for op in src['operands'] if op['offset'] == offset]
+        require(operand['kind'] == 'table', 'boxed Action switch')
+        entries = operand['entries']
     elif 'edges' in src:
         edge, = [e for e in src['edges'] if e['offset'] == offset]
         entries = edge.get('entries', edge.get('relative_entries'))
@@ -79,7 +92,7 @@ def place(node, address, user, offset, body, fields, entries):
             == (base, index, 4, 0), 'table indexing')
     require((add.operands[0].reg, add.operands[1].reg, jump.operands[0].reg)
             == (result, base, result), 'relative dispatch')
-    require(len(entries) in (4, 5, 6, 7, 15) and all(x in instructions for x in entries), 'instruction boundary')
+    require(len(entries) in (4, 5, 6, 7, 11, 12, 15, 92) and all(x in instructions for x in entries), 'instruction boundary')
     return b''.join(struct.pack('<i', user + x - address) for x in entries)
 
 
@@ -87,12 +100,14 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--objects', type=Path)
+    parser.add_argument('--requests', type=Path)
     args = parser.parse_args()
     node = close.Node()
     rows, blob, tests = [], bytearray(), 0
     print('Linux x86-64 #115', close.unwind.SHA256)
     inputs = [(addr, user, at, twin, *compiled(name, twin or user, at)) for addr, user, at, name, twin in CASES]
     inputs.extend(deploy.read(close.unwind.SHA256, args.objects, args.write))
+    inputs.extend(deploy.read(close.unwind.SHA256, args.requests, args.write, requests=True))
     for address, user, offset, twin, body, fields, entries, path in sorted(inputs):
         if twin:
             original = node.body(twin, node.ends[twin])
