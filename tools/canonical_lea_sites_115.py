@@ -153,8 +153,7 @@ def emulated_slot24(chain, node_id, out, value, invoked):
     out["code2"] = 0
     out["ptr"] = 0
     if node["flag48"]:
-        value["value"] = node["v30"]
-        value["value"] += scaled_add(node["v40"])
+        value["value"] = (node["v30"] + scaled_add(node["v40"])) & ((1 << 64) - 1)
         return out
     nxt = node["next"]
     if nxt is None:
@@ -167,7 +166,7 @@ def emulated_slot24(chain, node_id, out, value, invoked):
     out["ptr"] = temp_out["ptr"]
     value["value"] = temp_value["value"]
     if out["code"] == 0:
-        value["value"] += scaled_add(node["v40"])
+        value["value"] = (value["value"] + scaled_add(node["v40"])) & ((1 << 64) - 1)
     return out
 
 
@@ -247,10 +246,10 @@ def site_b_gate(obj):
     *(obj+0x271) byte 3, *(obj+0x438) nonzero, the
     (+0x1068 - +0x1060) span above 0x38, *(obj+0x10e0)
     byte 0. Any failure returns without walking."""
-    return (obj["b270"] == 0 and obj["b271"] == 3
-            and obj["x438"] != 0
+    return (obj["b270"] & 0xFF == 0 and obj["b271"] & 0xFF == 3
+            and obj["x438"] & ((1 << 64) - 1) != 0
             and (obj["x1068"] - obj["x1060"]) > 0x38
-            and obj["b10e0"] == 0)
+            and obj["b10e0"] & 0xFF == 0)
 
 
 def site_c_prologue(owner):
