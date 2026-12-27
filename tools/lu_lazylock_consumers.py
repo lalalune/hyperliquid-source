@@ -403,22 +403,26 @@ def decode_location(data, secs, rec_va):
 def analyze(data):
     secs = sections(data)
     extents = fde_extents(data)
-    assert slot_target(data, secs) == ACCESSOR[0]
+    if not (slot_target(data, secs) == ACCESSOR[0]):
+        raise AssertionError
     for va, hexs in BYTE_PINS.items():
         got = va_bytes(data, secs, va, len(hexs) // 2).hex()
-        assert got == hexs, f'byte pin at {va:#x}: {got} != {hexs}'
+        if not (got == hexs):
+            raise AssertionError(f'byte pin at {va:#x}: {got} != {hexs}')
     for va, ln, text in LITERALS:
         got = va_bytes(data, secs, va, ln).decode()
-        assert got == text, f'literal at {va:#x}: {got!r}'
+        if not (got == text):
+            raise AssertionError(f'literal at {va:#x}: {got!r}')
     sites = census(data, secs, extents)
     kinds = {}
     for s in sites:
         kinds[s['kind']] = kinds.get(s['kind'], 0) + 1
-    assert kinds == {'call': 100}, f'census kinds: {kinds}'
+    if not (kinds == {'call': 100}):
+        raise AssertionError(f'census kinds: {kinds}')
     site_vas = sorted(s['va'] for s in sites)
-    assert [int(k, 16) for k in sorted(
-        SITE_CONTEXT, key=lambda x: int(x, 16))] == site_vas, \
-        'classification keys do not match the census'
+    if not ([int(k, 16) for k in sorted(
+        SITE_CONTEXT, key=lambda x: int(x, 16))] == site_vas):
+        raise AssertionError('classification keys do not match the census')
     bodies = {}
     for s in sites:
         bodies.setdefault(s['body'], []).append(s)
@@ -440,10 +444,14 @@ def analyze(data):
         consumers.append(rec)
     loc28 = decode_location(data, secs, LOC_BUILD_MODE_28)
     loc30 = decode_location(data, secs, LOC_BUILD_MODE_30)
-    assert loc28['file'] == 'base/src/build_mode.rs'
-    assert (loc28['line'], loc28['column']) == (28, 13)
-    assert loc30['file'] == 'base/src/build_mode.rs'
-    assert (loc30['line'], loc30['column']) == (30, 26)
+    if not (loc28['file'] == 'base/src/build_mode.rs'):
+        raise AssertionError
+    if not ((loc28['line'], loc28['column']) == (28, 13)):
+        raise AssertionError
+    if not (loc30['file'] == 'base/src/build_mode.rs'):
+        raise AssertionError
+    if not ((loc30['line'], loc30['column']) == (30, 26)):
+        raise AssertionError
     return {
         'question': 'What do the 65 bodies that call the lu.rs '
                     'LazyLock accessor 0x1560a40 (GOT slot '
@@ -624,20 +632,22 @@ def main():
         print('packet regenerated')
         return
     data = TARGET.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == SHA
+    if not (hashlib.sha256(data).hexdigest() == SHA):
+        raise AssertionError
     payload = analyze(data)
     retained = json.loads((PACKET / 'records.json').read_text())
-    assert payload == retained, 'records.json does not match the ' \
-                                'artifact-derived payload'
+    if not (payload == retained):
+        raise AssertionError('records.json does not match the ' \
+                                'artifact-derived payload')
     import tempfile
     with tempfile.TemporaryDirectory() as td:
         generate(TARGET, td)
         for name in ('accessor.objdump.txt', 'init_fn.objdump.txt',
                      'consumer-windows.txt', 'frames.txt',
                      'MANIFEST.sha256'):
-            assert (Path(td) / name).read_bytes() == \
-                (PACKET / name).read_bytes(), \
-                f'{name} regeneration differs'
+            if not ((Path(td) / name).read_bytes() == \
+                (PACKET / name).read_bytes()):
+                raise AssertionError(f'{name} regeneration differs')
     print('OK: census, pins, classification and packet exports '
           'all re-derived from the artifact')
 
