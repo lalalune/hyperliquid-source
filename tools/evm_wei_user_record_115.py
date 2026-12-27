@@ -22,6 +22,7 @@ with RawVec::reserve, the rmp header / str writers and the value serializers rep
 and compares the ordered calls, every byte appended to the Vec, the final capacity and length, the serializer
 bytes, the 24-byte result record and the callee-saved registers. The binary is never executed.
 """
+import os
 import argparse
 import hashlib
 import json
@@ -2113,4 +2114,20 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
