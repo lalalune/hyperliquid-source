@@ -511,22 +511,60 @@ MODELS = {"grow": model_grow, "itoa_a": model_itoa, "itoa_b": model_itoa, "escap
 def decode2(code, va):
     """The repository decoder plus the two encodings it lacks: `66 c7` (16-bit immediate) and `66 0f d6` (movq store)."""
     code = bytes(code)
-    if code[0] == 0x66:
-        j = 2 if 0x40 <= code[1] <= 0x4f else 1
-        if code[j] == 0xc7 and not (j == 2 and code[1] & 8):  # REX.W overrides 66: plain imm32 form
-            f = ev.decode(code[1:] + b"\0\0", va + 1)
-            f["imm"] &= 0xffff
-            f["size"] = 16
-            f["len"] -= 1  # one prefix byte more, two immediate bytes fewer than the 32-bit decode
-            f["bytes"] = code[:f["len"]]
-            return f
-        if code[j] == 0x0f and code[j + 1] == 0xd6:
-            ba = bytearray(code)
-            ba[j + 1] = 0x29
-            f = ev.decode(bytes(ba), va)
-            f["op"] = 0xfd6
-            f["bytes"] = code[:f["len"]]
-            return f
+    # Legacy prefixes may repeat and appear in any order, and a REX
+    # byte not immediately before the opcode is ignored, so scan the
+    # whole sequence instead of matching one exact byte shape.  The
+    # mandatory prefix is the last F2/F3, else 66; REX counts only
+    # from immediately before the opcode.
+    legacy = []
+    i = 0
+    while i < len(code):
+        b = code[i]
+        if b in (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3):
+            legacy.append(b)
+            i += 1
+        elif 0x40 <= b <= 0x4f and i + 1 < len(code) and code[i + 1] in (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3):
+            i += 1  # ignored REX
+        else:
+            break
+    rex = 0
+    if i < len(code) and 0x40 <= code[i] <= 0x4f:
+        rex = code[i]
+        i += 1
+    mandatory = 0
+    for pre in legacy:
+        if pre in (0xf2, 0xf3):
+            mandatory = pre
+    if not mandatory and 0x66 in legacy:
+        mandatory = 0x66
+    # 67h/FS/GS change the effective address the form tuple does not
+    # model, so their memory forms fail closed; register forms decode.
+    addr_prefix = any(p in (0x67, 0x64, 0x65) for p in legacy)
+    if mandatory == 0x66 and i + 1 < len(code) and code[i] == 0x0f and code[i + 1] == 0xd6:
+        if addr_prefix and i + 2 < len(code) and code[i + 2] >> 6 != 3:
+            raise ToolError("movq store with an address-size/FS/GS prefix at %#x" % va)
+        canon = bytes([0x66] + ([rex] if rex else []) + [0x0f, 0x29]) + code[i + 2:]
+        f = ev.decode(canon, va)
+        f["op"] = 0xfd6
+        f["len"] += i - (2 if rex else 1)
+        if f["len"] > 15:
+            raise ToolError("instruction over the 15-byte length limit at %#x" % va)
+        f["bytes"] = code[:f["len"]]
+        return f
+    if 0x66 in legacy and not rex & 8 and i < len(code) and code[i] == 0xc7:
+        if addr_prefix and i + 1 < len(code) and code[i + 1] >> 6 != 3:
+            raise ToolError("16-bit immediate with an address-size/FS/GS prefix at %#x" % va)
+        canon = bytes([p for p in legacy if p != 0x66] + ([rex] if rex else [])) + code[i:]
+        f = ev.decode(canon + b"\0\0", va)
+        f["imm"] &= 0xffff
+        f["size"] = 16
+        # One 66h byte more than the canonical decode (which read a
+        # 32-bit immediate), two immediate bytes fewer.
+        f["len"] += i - (len(canon) - len(code[i:])) - 2
+        if f["len"] > 15:
+            raise ToolError("instruction over the 15-byte length limit at %#x" % va)
+        f["bytes"] = code[:f["len"]]
+        return f
     return ev.decode(code, va)
 
 
@@ -547,7 +585,10 @@ class Mach(ev.Machine):
         op = f["op"]
         nxt = (va + f["len"]) & M64
         if op == 0xfd6:
-            self.store(self.ea(f["rm"], f, va), 8, self.xmm[f["reg"]] & M64)
+            if f["rm"][0] == "r":
+                self.regs[f["rm"][1]] = self.xmm[f["reg"]] & M64
+            else:
+                self.store(self.ea(f["rm"], f, va), 8, self.xmm[f["reg"]] & M64)
             return nxt
         if op == 0x0f7e and f["rep"]:  # movq xmm, r/m64
             rm = f["rm"]
