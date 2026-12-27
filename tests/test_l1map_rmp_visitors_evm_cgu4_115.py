@@ -12,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-001-i3912-l1map-rmp-evm-cgu4"
 
 class L1MapRmpVisitorsEvmCgu4(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3912-l1map-rmp-evm-cgu4/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'offline.log', 'plan.json', 'visitors.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
