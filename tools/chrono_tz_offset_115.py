@@ -14,6 +14,21 @@ never executed. Standard library only.
     python3 tools/chrono_tz_offset_115.py --out <dir>
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import hashlib
 import json
@@ -941,7 +956,7 @@ def flag_rows(image, rows):
             continue
         owner = owner_of(image, site)
         body = rows.get(owner) or cpu.decode_range(image, owner, image.exact_fde(owner)[1])
-        position = next(i for i, row in enumerate(body) if row.va == site)
+        position = _next_required((i for i, row in enumerate(body) if row.va == site), 'i matching row.va == site')
         values = {}
         for row in reversed(body[max(0, position - 14):position]):
             if row.op in ("jcc", "jmp", "call"):
