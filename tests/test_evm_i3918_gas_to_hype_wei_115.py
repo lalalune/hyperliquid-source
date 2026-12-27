@@ -31,6 +31,7 @@ def has_rustc_195() -> bool:
 
 class TestEvmI3918GasToHypeWei115(unittest.TestCase):
     def test_manifest_sha256(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'comparison.json', 'evm_gas_fee.rs', 'placed.bin', 'unlinked.bin', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         rows = parse_manifest(manifest)
         self.assertGreaterEqual(len(rows), 6)
