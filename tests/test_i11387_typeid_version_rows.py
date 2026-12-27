@@ -51,6 +51,7 @@ class TypeIdVersionRows(unittest.TestCase):
             self.assertEqual(rows[directory]["features"]["resolved"], build["features"], directory)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'calibration.json', 'check_lock.py', 'generic.py', 'lock-check.log', 'offline.log', 'proven-rows.json', 'search/calibration.rs', 'search/graph_search.rs', 'search/url.tsv', 'search/url.vars', 'search/w2_search.py', 'types-w2.json', 'types.json', 'units-w2.tsv', 'units.tsv', 'verify.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(maxsplit=1)
             self.assertEqual(hashlib.sha256((PACKET / name.strip()).read_bytes()).hexdigest(), digest, name)
