@@ -39,7 +39,18 @@ def check(name, cond):
         raise SystemExit(1)
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['Node #115 work binary work/hl-node-115.bin, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.', "FDE extents decoded from the binary's own .eh_frame (readelf --debug-dump=frames;", 'file offsets below are the .eh_frame file offset 0xca6ed8 plus the readelf', 'section offset of each record; record lengths verified against the length', 'field stored at each file offset):', '- scanner 0x5d52bb0..0x5d52c6f (191 bytes): FDE record at file offset 0xff05a4, record length 0x48, CIE is the first CIE record at .eh_frame start (file offset 0xca6ed8). The range ends at the byte after the final return path; the following bytes are int3 padding / the next function.', '- stub 0x60d5390..0x60d5395 (5 bytes): FDE record at file offset 0x1013954, record length 0x10, CIE as above. The window is endbr64 followed by ret.', '- index leaf 0x5f6c740..0x5f6c750 (16 bytes): FDE record at file offset 0x1004e90, record length 0x10, CIE as above.', '- group sum 0x5f6c300..0x5f6c31b (27 bytes): FDE record at file offset 0x1004dc4, record length 0x10, CIE as above.', '- leaf 0x5da4de0..0x5da4e1e (62 bytes): FDE record at file offset 0xff37b4, record length 0x10, CIE as above.', "Each window's FDE end equals the byte after its last normal-path instruction. readelf's frames dump prints no separate LSDA line for these FDEs, so no LSDA address is claimed here."]
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
     data = BIN.read_bytes()
     check("artifact digest", hashlib.sha256(data).hexdigest() == DIGEST)
     manifest = {}
