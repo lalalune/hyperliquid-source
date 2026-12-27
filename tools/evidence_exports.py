@@ -81,7 +81,7 @@ def comparable_export(path):
                 raise ValueError('export manifest digest mismatch: ' + name)
             normalized = comparable_export(target)
             rows.append(hashlib.sha256(normalized).hexdigest() + '  ' + name)
-        return ('\n'.join(rows) + '\n').encode()
+        return ('\n'.join(sorted(rows)) + '\n').encode()
     if path.name.endswith('.objdump.txt'):
         # Only objdump's file-format headers carry the local filename: the
         # leading one, plus one per invocation when exports concatenate
