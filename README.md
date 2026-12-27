@@ -128,8 +128,10 @@ add 42 exact unwind comparisons and resolve both padding differences
 from the [earlier map builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/).
 [New map and blocking builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/)
 resolve the other six padding differences and add 22 comparisons.
-Across the full list, 4,852 unwind records match exactly and 395 lack a
-verdict. Another 286 referenced data addresses lack a registered comparison.
+The [alert builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-alerts/)
+add five exact comparisons. Across the full list, 4,857 unwind records match
+exactly and 390 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+account for 58 more data addresses, leaving 228 without a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
 pending full function ownership, code, data, callee and unwind comparisons
 and independent review.
