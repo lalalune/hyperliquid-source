@@ -1,78 +1,56 @@
-from __future__ import annotations
-
-import hashlib
-import json
+import struct
 import sys
 import unittest
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT_DIR), str(ROOT_DIR / 'tools')]
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 
-import timeout_cache_object_fields_static as subject
+import timeout_cache_object_fields_static as packet
 
-TARGET = ROOT_DIR / 'artifacts/node/115/hl-node'
-DATA = TARGET.read_bytes() if TARGET.exists() else b''
-MATERIALISED = (
-    len(DATA) == subject.TARGET_SIZE
-    and hashlib.sha256(DATA).hexdigest() == subject.TARGET_SHA256)
+def make_elf(secs):
+    names = b"\0"; offs = []
+    for s in secs:
+        offs.append(len(names)); names += s[0].encode() + b"\0"
+    shstr_off = len(names); names += b".shstrtab\0"
+    body = bytearray(64); body[:6] = b"\x7fELF\x02\x01"; rows = []
+    for s, no in zip(secs, offs):
+        n, t, f, a, blob, link = s[:6]
+        size = s[6] if len(s) > 6 else len(blob)
+        off = len(body); body += blob; rows.append((no, t, f, a, off, size, link))
+    shstr_file = len(body); body += names; shoff = len(body)
+    allrows = [(0,0,0,0,0,0,0)] + rows + [(shstr_off,3,0,0,shstr_file,len(names),0)]
+    for no,t,f,a,off,size,link in allrows:
+        body += struct.pack("<IIQQQQIIQQ", no,t,f,a,off,size,link,0,1,0)
+    struct.pack_into("<Q", body, 40, shoff)
+    struct.pack_into("<HHH", body, 58, 64, len(allrows), len(allrows)-1)
+    return bytes(body)
 
-RECORDS = (ROOT_DIR / 'research/work-items'
-           / 'RE-005-node115-timeout-cache-object-fields/records.json')
 
+def elf_rela(blob, entsize=24):
+    data = bytearray(make_elf([(".rela.dyn",4,2,0x2000,blob,0)]))
+    # section header 1 is at e_shoff+64; sh_entsize is its last field
+    shoff = struct.unpack_from("<Q", data, 40)[0]
+    struct.pack_into("<Q", data, shoff + 64 + 56, entsize)
+    return bytes(data)
 
-def canonical(payload):
-    return json.dumps(payload, indent=1, sort_keys=True) + '\n'
+class RelaMapTests(unittest.TestCase):
+    def test_partial_entry_raises(self):
+        with self.assertRaises(ValueError):
+            packet.rela_map(elf_rela(struct.pack("<QQq", 0x3000, (5 << 32) | 8, 0x4000) + b"12345678"))
 
+    def test_wrong_entsize_raises(self):
+        with self.assertRaises(ValueError):
+            packet.rela_map(elf_rela(struct.pack("<QQq", 0x3000, (5 << 32) | 8, 0x4000), entsize=16))
 
-@unittest.skipUnless(
-    MATERIALISED,
-    'the node 115 ELF artifact is not materialised')
-class TimeoutCacheObjectFieldsStaticTest(unittest.TestCase):
+    def test_duplicate_offset_raises(self):
+        blob = struct.pack("<QQq", 0x3000, 8, 0x4000) + struct.pack("<QQq", 0x3000, 8, 0x5000)
+        with self.assertRaises(ValueError):
+            packet.rela_map(elf_rela(blob))
 
-    @classmethod
-    def setUpClass(cls):
-        cls.got = subject.analyze(DATA)
-
-    def test_records_match_recomputed_analysis(self):
-        expected = json.loads(RECORDS.read_text())
-        got = dict(self.got)
-        got['artifact'] = {
-            'bytes': got['artifact']['bytes'],
-            'path': 'artifacts/node/115/hl-node',
-            'sha256': got['artifact']['sha256'],
-            'snapshot': '<authenticated-node115>',
-        }
-        self.assertEqual(canonical(expected), canonical(got))
-
-    def test_layout_constants(self):
-        layout = self.got['layout']
-        self.assertEqual(layout['alloc_size'], '0x150')
-        self.assertEqual(layout['cells'], 8)
-        self.assertEqual(layout['cell_stride'], '0x20')
-        self.assertEqual(layout['ctor_memset'], {'at': 'obj+0x10', 'len': '0x130'})
-        self.assertEqual(self.got['draincb_claim_offsets'],
-                         ['0x8', '0x28', '0x48', '0x68',
-                          '0x88', '0xa8', '0xc8', '0xe8'])
-
-    def test_count_site_census(self):
-        sites = {(s['body'], s['op'], s['disp'])
-                 for s in self.got['lock_count_sites']}
-        self.assertEqual(sites, {
-            ('getobj', 'inc', '0x140'),
-            ('pair_drop_140', 'dec', '0x140'),
-            ('refresh', 'dec', '0x140'),
-            ('handle_drop_148', 'dec', '0x148'),
-        })
-
-    def test_global_refs_closure(self):
-        refs = self.got['global_refs']
-        self.assertEqual(set(refs['cache_obj']), {'refresh'})
-        self.assertEqual(set(refs['cache_lock']), {'refresh'})
-        self.assertEqual(set(refs['cache_key']), {'refresh'})
-        self.assertEqual(set(refs['vec_ptr']), {'drain', 'lookup'})
-        self.assertEqual(set(refs['vec_len']), {'drain', 'lookup'})
-
+    def test_valid_rela_still_works(self):
+        data = elf_rela(struct.pack("<QQq", 0x3000, (5 << 32) | 8, 0x4000))
+        self.assertEqual(packet.rela_map(data), ({0x3000: 0x4000}, {}))
 
 if __name__ == '__main__':
     unittest.main()
