@@ -72,6 +72,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 
 def _require_fields(*names):
@@ -427,9 +446,9 @@ def live_check():
     eh_va, eh_off, _eh_size = (int(m.group(i), 16) for i in (1, 2, 3))
     sec = data[eh_off:]
     pos = FDE_SECTION_OFFSET
-    (length,) = struct.unpack_from("<I", sec, pos)
-    (init4,) = struct.unpack_from("<I", sec, pos + 8)
-    (rng,) = struct.unpack_from("<I", sec, pos + 12)
+    (length,) = _unpack_from_strict("<I", sec, pos)
+    (init4,) = _unpack_from_strict("<I", sec, pos + 8)
+    (rng,) = _unpack_from_strict("<I", sec, pos + 12)
     import ctypes
     pc = eh_va + pos + 8 + ctypes.c_int32(init4).value
     leg(length == FDE_LENGTH, f"FDE length 0x{length:x}")
@@ -511,7 +530,7 @@ def live_check():
             i = text.find(bytes([opcode]), i)
             if i < 0 or i + 5 > n:
                 break
-            disp = struct.unpack_from("<i", text, i + 1)[0]
+            disp = _unpack_from_strict("<i", text, i + 1)[0]
             site = text_va + i
             if site + width + disp == START:
                 if validate(site, kind, START) is not None:
@@ -524,7 +543,7 @@ def live_check():
             break
         modrm = text[i + 2]
         if modrm & 0xC7 == 0x05:
-            disp = struct.unpack_from("<i", text, i + 3)[0]
+            disp = _unpack_from_strict("<i", text, i + 3)[0]
             site = text_va + i
             if site + 7 + disp == START:
                 if validate(site, "lea", START) is not None:
