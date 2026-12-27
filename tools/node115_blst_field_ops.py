@@ -115,26 +115,35 @@ def decode(code, addr):
         pos += 1
         return code[pos - 1]
 
-    rep = False
-    b = byte()
-    if b == 0xf3:
-        rep = True
-        b = byte()
-    opsize16 = False
-    if b == 0x66:
-        # 66h is modelled only for CBW/CWD (98h/99h) below; every
-        # other 66h form stays outside the subset.
-        opsize16 = True
-        b = byte()
+    # Legacy prefixes may repeat and appear in any order, and a REX
+    # byte not immediately before the opcode is ignored.  66h is
+    # modelled only for CBW/CWD (98h/99h) and branch/ret forms below;
+    # every other 66h form stays outside the subset.
+    prefixes = []
     rex = 0
-    if 0x40 <= b <= 0x4f:
-        rex = b
+    while True:
         b = byte()
+        if b in (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3):
+            prefixes.append(b)
+        elif 0x40 <= b <= 0x4f and pos < len(code) and code[pos] in (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3):
+            pass  # ignored REX
+        elif 0x40 <= b <= 0x4f:
+            rex = b
+            b = byte()
+            break
+        else:
+            break
+    rep = 0xf3 in prefixes
+    opsize16 = 0x66 in prefixes
+    addr_prefix = any(p in (0x67, 0x64, 0x65) for p in prefixes)
+    mem_used = []
     w = 64 if rex & 8 else 32
     rr, rx, rb = (rex >> 2) & 1, (rex >> 1) & 1, rex & 1
 
     def modrm():
         m = byte()
+        if m >> 6 != 3:
+            mem_used.append(m)
         mod, reg, rm = m >> 6, ((m >> 3) & 7) | (rr << 3), m & 7
         if mod == 3:
             return mod, reg, ('r', rm | (rb << 3))
@@ -189,7 +198,7 @@ def decode(code, addr):
         if byte() != 0x1e or byte() != 0xfa:
             raise Fault('unsupported f3 0f sequence at 0x%x' % addr)
         op, args, text = 'nop', (), 'endbr64'
-    elif rep:
+    elif rep and b == 0x0f:
         raise Fault('unsupported rep prefix at 0x%x' % addr)
     elif b == 0xc3:
         op, args, text = 'ret', (), 'ret'
@@ -286,8 +295,12 @@ def decode(code, addr):
         op, args, text = 'jmp', (tgt,), 'jmp %#x' % tgt
     else:
         raise Fault('unsupported opcode %#x at 0x%x' % (b, addr))
-    if opsize16 and op not in ('cbw', 'cwd'):
+    if opsize16 and op not in ('cbw', 'cwd', 'jcc', 'call', 'jmp', 'ret', 'nop'):
         raise Fault('unsupported 66h form at 0x%x' % addr)
+    if addr_prefix and mem_used:
+        raise Fault('address-size/FS/GS prefix with a memory operand at 0x%x' % addr)
+    if pos - start > 15:
+        raise Fault('instruction over the 15-byte length limit at 0x%x' % addr)
     return Decoded(addr, pos - start, text, op, args)
 
 
