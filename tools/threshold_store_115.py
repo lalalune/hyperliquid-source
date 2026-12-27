@@ -160,6 +160,13 @@ def collection(obj):
     head = _exact_array(obj["coll_inline"], "coll_inline")[:min(size, 8)]
     tail = (_exact_array(obj["coll_heap"], "coll_heap")
             if size >= 8 else [])
+    if size >= 8 and _u64(obj["coll_heap_capacity"]) < len(tail):
+        # The heap vector's capacity (+0xe78 cap end) bounds its
+        # size (+0xe70 end): more heap records than capacity is a
+        # vector no append/growth sequence produces, so the
+        # rebuilt collection would spell records past the cap.
+        raise ThresholdStoreError(
+            "collection heap size past its capacity")
     return head + list(tail)
 
 
