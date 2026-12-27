@@ -158,6 +158,24 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-log-reader-read-more-115")
@@ -834,8 +852,8 @@ def replay_case(case):
     """Recompute a case's expected value from its param; returns
     (ok, detail)."""
     group = case["group"]
-    param = json.loads(case["param"])
-    expected = json.loads(case["expected"])
+    param = _strict_json_loads(case["param"])
+    expected = _strict_json_loads(case["expected"])
     if group in ("read_path", "drain_path", "sequences"):
         actual = _run_scenario(param)
         if actual != expected:
