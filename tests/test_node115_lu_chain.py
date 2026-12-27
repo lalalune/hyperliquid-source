@@ -99,6 +99,8 @@ class TestChain(unittest.TestCase):
             self.assertEqual(e8_target(site), 0x63B1B60)
 
     def test_manifest_coverage(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-chain/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_chain.py', '../../../tests/test_node115_lu_chain_identity.py', '../../../tools/node115_lu_chain.py', 'EVIDENCE.md', 'README.md', 'ch_exit.hex', 'ch_exit.objdump.txt', 'ch_head.hex', 'ch_head.objdump.txt', 'ch_join.hex', 'ch_join.objdump.txt', 'ch_mid.hex', 'ch_mid.objdump.txt', 'ch_next.hex', 'ch_next.objdump.txt', 'records.json'])
         manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         entries = {}
         for line in manifest:
