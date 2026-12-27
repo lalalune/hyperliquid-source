@@ -293,16 +293,16 @@ def decode(img, va):
         elif op2 == 0x7e and rep:
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'movq', reg, rm
-        elif op2 == 0x74 and opsz == 16:
+        elif op2 == 0x74 and opsz == 16 and not rep:  # F3 beats 66 as mandatory prefix
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'pcmpeqb', reg, rm
-        elif op2 == 0xdb and opsz == 16:
+        elif op2 == 0xdb and opsz == 16 and not rep:
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'pand', reg, rm
-        elif op2 == 0xd7 and opsz == 16:
+        elif op2 == 0xd7 and opsz == 16 and not rep:
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'pmovmskb', reg, rm
-        elif op2 == 0x6e and opsz == 16:
+        elif op2 == 0x6e and opsz == 16 and not rep:
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'movd', reg, rm
         else:
