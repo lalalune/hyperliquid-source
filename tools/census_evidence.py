@@ -1,5 +1,16 @@
 """Identify packet records that describe only disassembly of the target ELF."""
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 # Both exports have an instruction listing and a digest of the target. Exact
 # field sets keep entries with additional source or build evidence in the scan.
 _DISASSEMBLY_FIELDS = (
@@ -275,7 +286,7 @@ def _own_measurements(root, registry, prefix):
     from json import loads
     from pathlib import Path
 
-    own = {w['id']: w for w in _windows(root, registry) if w['id'].startswith(prefix)}
+    own = strict_dict_comp(((w['id']), (w)) for w in (_windows(root, registry)) if (w['id'].startswith(prefix)))
     result = set()
     waves = Path(root) / 'research/work-items'
     for file in sorted([*waves.glob('*relocations-wave*/comparison.json'), *waves.glob('*relocations-wave*/previous.json')]):
