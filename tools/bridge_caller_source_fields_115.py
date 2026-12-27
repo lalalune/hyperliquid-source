@@ -226,7 +226,7 @@ def write_packet(result: dict, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "tag5-spans.tsv").unlink(missing_ok=True)
     evidence = {key: value for key, value in result.items() if key != "instructions"}
-    (out / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    (out / "evidence.json").write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     with (out / "functions.tsv").open("w", encoding="utf-8", newline="") as f:
         f.write("start_va\tend_va\tbytes\tinstructions\tfile_offset\tsha256\n")
         for start, end, size, count, offset, digest in result["functions"]:
