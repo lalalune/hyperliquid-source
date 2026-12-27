@@ -192,6 +192,13 @@ def parse_section_headers(stdout):
             return None
         if align_value == 0 and expected_index != 1:
             return None
+        # sh_addralign is not just a power of two: ELF requires
+        # sh_addr congruent to 0 modulo it, and the span must not
+        # wrap the 64-bit address space.
+        if align_value > 1 and int(addr, 16) % align_value:
+            return None
+        if int(addr, 16) + int(size, 16) > 1 << 64:
+            return None
         if expected_index == 1:
             if name != "" or stype != "NULL" or flags:
                 return None
@@ -218,6 +225,8 @@ def text_section_from(stdout):
     if stype != "PROGBITS" or flags != "AX" or entsize != 0:
         return None
     if link != 0 or info != 0:
+        return None
+    if va == 0 or size == 0:
         return None
     return va, off, size
 
