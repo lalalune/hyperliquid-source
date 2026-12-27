@@ -54,7 +54,7 @@ class SysrootBtreeFromIterCensus115Tests(unittest.TestCase):
         self.assertEqual(_sha(self.node), TARGET_SHA256)
         self.assertEqual(self.doc['target']['sha256'], TARGET_SHA256)
         entries = verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256')
-        self.assertGreaterEqual(len(entries), 8)
+        self.assertEqual({rel.strip().lstrip('*') for _, rel in entries}, {'README.md', 'bodies.bin', 'build.sh', 'census.json', 'census.py', 'offline.log', 'harness/bt_big.rs', 'harness/jem_abi.rs', 'harness/main.rs'})
         for expected, rel in entries:
             self.assertEqual(_sha((PACKET / rel).read_bytes()), expected, rel)
 
