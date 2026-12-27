@@ -641,6 +641,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x29, 0x37, 0x28, 0x40, 0x2B):
+            # SSE4.1 qword compares, dword multiplies, packusdw.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            name = {0x29: "pcmpeqq", 0x37: "pcmpgtq", 0x28: "pmuldq",
+                    0x40: "pmulld", 0x2B: "packusdw"}[third]
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1247,6 +1255,38 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("pcmpeqq", "pcmpgtq", "pmuldq", "pmulld", "packusdw"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def signed(value, size, index):
+                bits = 8 * size
+                raw = (value >> (bits * index)) & ((1 << bits) - 1)
+                return raw - (1 << bits) if raw >> (bits - 1) else raw
+            if op in ("pcmpeqq", "pcmpgtq"):
+                lanes_out = []
+                for lane in range(2):
+                    if op == "pcmpeqq":
+                        hit = (left >> (64 * lane)) & MASK[8] == (right >> (64 * lane)) & MASK[8]
+                    else:
+                        hit = signed(left, 8, lane) > signed(right, 8, lane)
+                    lanes_out.append(MASK[8] if hit else 0)
+                self.xmm[row.a[1]] = lanes_out[0] | lanes_out[1] << 64
+            elif op == "pmuldq":
+                self.xmm[row.a[1]] = sum(
+                    (signed(left, 4, 2 * i) * signed(right, 4, 2 * i))
+                    & MASK[8] << (64 * i) for i in range(2))
+            elif op == "pmulld":
+                self.xmm[row.a[1]] = sum(
+                    (signed(left, 4, i) * signed(right, 4, i)) & MASK[4]
+                    << (32 * i) for i in range(4))
+            else:
+                lanes_out = []
+                for value in (left, right):
+                    for lane in range(4):
+                        lanes_out.append(
+                            min(0xFFFF, max(0, signed(value, 4, lane))))
+                self.xmm[row.a[1]] = sum(
+                    lane << (16 * index)
+                    for index, lane in enumerate(lanes_out))
         else:
             self.step_vector(row, op)
         return row.next
