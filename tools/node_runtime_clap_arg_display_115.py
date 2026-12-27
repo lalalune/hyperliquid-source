@@ -645,6 +645,15 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] in (0x08, 0x09, 0x0A, 0x0B):
+            # SSE4.1 rounding family, imm8 mode.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = {0x08: "roundps", 0x09: "roundpd",
+                    0x0A: "roundss", 0x0B: "roundsd"}[third]
+            return finish(name, ("x", reg), rm, 16, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1255,6 +1264,42 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("roundps", "roundpd", "roundss", "roundsd"):
+            def rounded(value, mode):
+                if value != value or math.isinf(value) or value == 0:
+                    return value
+                if mode == 1:
+                    return float(math.floor(value))
+                if mode == 2:
+                    return float(math.ceil(value))
+                if mode == 3:
+                    return float(math.trunc(value))
+                return float(round(value))
+            mode = 0 if row.target & 4 else row.target & 3
+            if op in ("roundps", "roundss"):
+                def single(bits):
+                    return struct.unpack(
+                        "<f", struct.pack("<I", bits & MASK[4]))[0]
+                def bits_of(value):
+                    if value != value:
+                        return 0xFFC00000
+                    return struct.unpack(
+                        "<I", struct.pack("<f", value))[0]
+                if op == "roundss":
+                    src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                    self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits_of(rounded(single(src), mode))
+                else:
+                    src = self.vector(row.b)
+                    self.xmm[row.a[1]] = sum(
+                        bits_of(rounded(single(src >> (32 * lane)), mode))
+                        << (32 * lane) for lane in range(4))
+            elif op == "roundsd":
+                self.set_low(row.a[1], to_bits(rounded(to_float(self.low(row.b)), mode)))
+            else:
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = (
+                    to_bits(rounded(to_float(src & MASK[8]), mode))
+                    | to_bits(rounded(to_float(src >> 64), mode)) << 64)
         else:
             self.step_vector(row, op)
         return row.next
