@@ -118,7 +118,15 @@ def group_sum(group):
 
 def level_line(index, group):
     """One "%3d %8d %8.0f\\n" line for level `index`."""
-    count = len(_elements(group))
+    # Count the leading non-null run leaf_sum walks: counting
+    # every slot also counted the null terminator and the
+    # elements past it, so the line's count and size described
+    # different element sets.
+    count = 0
+    for element in _elements(group):
+        if element is None:
+            break
+        count += 1
     total = group_sum(group)
     size_mb = float(total & _MASK64) * (2.0 ** -20)
     # %3d prints the %ebx loop index and %8d the low 32 bits of the
