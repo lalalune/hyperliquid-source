@@ -5,6 +5,21 @@ The decoders deliberately support only the operand forms used in this packet.
 They reject unknown instructions, truncated operands and unconsumed bytes.
 No captured code, native disassembler or instruction emulator is invoked.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -335,7 +350,7 @@ def instruction_equations(rows, left, right):
             difference = a - b - (borrow if row['mnemonic'] == 'sbb' else 0)
             borrow = int(difference < 0)
             result |= (difference & mask) << shift
-    flag = next(r['mnemonic'] for r in rows if r['mnemonic'] in ('setb', 'setae'))
+    flag = _next_required((r['mnemonic'] for r in rows if r['mnemonic'] in ('setb', 'setae')), "r['mnemonic'] matching r['mnemonic'] in ('setb', 'setae')")
     return result, borrow if flag == 'setb' else 1 - borrow
 
 
