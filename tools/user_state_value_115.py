@@ -215,7 +215,15 @@ def render(result):
         # refusing with ValueError. Track only the containers on
         # the current path; a shared acyclic sub-record still
         # renders in each place it appears.
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            # A lone surrogate has no UTF-8 spelling; json.dumps
+            # would emit it as an invalid JSON escape.
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires exact UTF-8 text') from None
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             if id(value) in active:
@@ -229,6 +237,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
+                check(key)
                 check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
