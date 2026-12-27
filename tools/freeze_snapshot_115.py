@@ -249,8 +249,11 @@ def frame(fdes, va):
 
 
 def direct_calls(data, target):
-    if type(data) is not bytes or type(target) is not int:
-        raise ValueError('call census requires exact bytes data and int target')
+    if type(data) is not bytes or type(target) is not int \
+            or not 0 <= target < (1 << 64):
+        # A negative/over-wide target matched no call site and
+        # returned an empty census instead of refusing.
+        raise ValueError('call census requires exact bytes data and a qword target')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xe8', code):
