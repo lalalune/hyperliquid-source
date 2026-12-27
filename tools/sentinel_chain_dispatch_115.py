@@ -76,6 +76,8 @@ def run_sentinel(receiver, slot_offset):
     """
     if type(slot_offset) is not int:
         raise ValueError("slot_offset must be an exact integer")
+    if slot_offset not in SENTINELS:
+        raise ValueError("slot_offset must be 0x70, 0x78, or 0x98")
     sentinel = SENTINELS[slot_offset]
     # Nodes are the documented plain dicts: a dict subclass can
     # answer "next"/"slot_id"/"handler" differently from what it
