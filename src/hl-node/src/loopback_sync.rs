@@ -50,7 +50,7 @@ use crate::client_block_sync::{
 use crate::engine::{
     MAX_CHECKPOINT_BYTES, NodeEngine, StrictConsensusHook, format_hex_32,
 };
-use crate::live_stream::{LiveStream, Relay, Subscription, block_on, sleep};
+use crate::live_stream::{LiveStream, Relay, Subscription, sleep};
 use crate::nv_state;
 use crate::peer_loopback::block_ranges;
 use crate::visor_state;
@@ -360,22 +360,30 @@ fn answer_greeting(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result
 
 /// INFERRED #115 RE-012-peer-ingress. One host can represent several
 /// loopback nodes. Both checks at 0x2ae0920 must identify this listener.
-fn dial_back(local: Ipv4Addr, ip: Ipv4Addr) -> Result<(), String> {
+async fn dial_back(local: Ipv4Addr, ip: Ipv4Addr) -> Result<(), String> {
+    use net_utils::tcp::asynchronous::Stream;
+    use tokio::net::TcpSocket;
     if !ip.is_loopback() || !local.is_loopback() {
         return Err("return check requires two loopback addresses".into());
     }
-    block_on(verify_peer(
+    // 0x2b6a979 and 0x2ae0e9e poll the timers only after Pending.
+    // A blocking socket here would prevent the outer timer from firing.
+    verify_peer(
         ip,
-        async |addr| dial_addr(Some(local), addr, SMALL_MESSAGE),
-        async |stream: &mut FramedTcpStream, body, _| {
-            stream.send_bytes(body, None, None).map_err(|e| e.to_string())
+        async |addr| {
+            let socket = TcpSocket::new_v4()?;
+            socket.bind(SocketAddr::from((local, 0)))?;
+            let stream = socket.connect(SocketAddr::V4(addr)).await?;
+            Ok(Stream::new(stream, ip, addr.port()))
         },
-        // The dialed stream has `SMALL_MESSAGE` as its limit, below the #115 one.
-        async |stream: &mut FramedTcpStream, _, _, _| {
-            stream.recv_bytes(None, None).map_err(|e| e.to_string())
+        async |stream: &mut Stream, body, wait| stream.write_frame(body, wait).await,
+        // 0x2b6a7d2 selects the Peers budget for both wire and LZ4 bounds.
+        async |stream: &mut Stream, timed, desc, limit| {
+            stream.read_bytes(timed, desc, limit, |_| {}).await
         },
-        sleep,
-    ))
+        tokio::time::sleep,
+    )
+    .await
     .map_err(|e| e.to_string())
 }
 
@@ -396,7 +404,13 @@ fn serve_gossip(
     let SocketAddr::V4(local) = stream.local_addr().map_err(|e| error(&e))? else {
         return Err("gossip requires IPv4".into());
     };
-    let verify = |peer| dial_back(*local.ip(), peer);
+    // INFERRED #115 RE-012-peer-ingress. Drive both waits on this
+    // connection's existing thread. The sender resumes after the check.
+    let driver = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| error(&e))?;
+    let verify = |peer| driver.block_on(dial_back(*local.ip(), peer));
     let started = Instant::now();
     let watch = stream.try_clone().map_err(|e| error(&e))?;
     let mut stream = framed(stream, REQUEST_LIMIT).map_err(|e| error(&e))?;

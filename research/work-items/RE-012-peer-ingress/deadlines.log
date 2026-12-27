@@ -1,0 +1,325 @@
+RE-012-peer-ingress / #115 / selected disassembly and test output
+
+== Before edits, source base d96a7a8fc07eeea611531507ddb31a08afd05380 ==
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e7ae7f28bfbe182fe78c12c939d9022cb8def1b6d71ef0d4353da9a76a55b75c  src/node-runtime/src/gossip_rpc/verify.rs
+502f3ef1b45e61d8f5b6f9007e616b59ec545e60affed3677960d9d4f36515b8  src/node-runtime/src/gossip_rpc/query.rs
+a4802958edfc7c5fe4a9b34a0dbf801f10c1cb036b37c6c59d50f87284d2365b  src/net-utils/src/tcp/asynchronous.rs
+5cfc1f32cb1b35f94de6f21cc6166da2d7a5086b0b26c32906cc4b74db52134f  src/net-utils/src/gossip.rs
+GNU objdump (GNU Binutils) 2.47.20260726
+0x2ad0db0..0x2ad4db7
+ 2ad17db:	e8 40 f1 00 00       	call   2ae0920
+ 2ad42b3:	e8 68 c6 00 00       	call   2ae0920
+0x2ae0920..0x2ae135b
+ 2ae0b6b:	66 c7 43 26 a1 0f    	mov    WORD PTR [rbx+0x26],0xfa1
+ 2ae0e75:	e8 66 74 09 00       	call   2b782e0
+ 2ae0e9e:	ff 15 b4 04 a0 03    	call   QWORD PTR [rip+0x3a004b4]        # 64e1358 <__register_atfork@plt+0xef7c8>
+ 2ae10c2:	e8 89 86 fd ff       	call   2ab9750
+0x2b69d20..0x2b6ae9f
+ 2b69f80:	48 c7 c0 ff ff ff ff 	mov    rax,0xffffffffffffffff
+ 2b6a2c5:	4c 8d ab 98 02 00 00 	lea    r13,[rbx+0x298]
+ 2b6a3a4:	e8 37 df 00 00       	call   2b782e0
+ 2b6a66b:	48 c7 83 68 01 00 00 00 00 00 00 	mov    QWORD PTR [rbx+0x168],0x0
+ 2b6a6a6:	e8 e5 fb 00 00       	call   2b7a290
+ 2b6a7d2:	48 8b 43 78          	mov    rax,QWORD PTR [rbx+0x78]
+ 2b6a7d6:	48 8b 08             	mov    rcx,QWORD PTR [rax]
+ 2b6a7d9:	48 83 f9 02          	cmp    rcx,0x2
+ 2b6a7dd:	74 4f                	je     2b6a82e
+ 2b6a7df:	41 bd 10 27 00 00    	mov    r13d,0x2710
+ 2b6a7e5:	83 f9 01             	cmp    ecx,0x1
+ 2b6a7e8:	74 4a                	je     2b6a834
+ 2b6a8dd:	40 b7 01             	mov    dil,0x1
+ 2b6a979:	ff 15 d9 69 97 03    	call   QWORD PTR [rip+0x39769d9]        # 64e1358 <__register_atfork@plt+0xef7c8>
+0x232cd90..0x232cfd2
+ 232cdc5:	b9 18 00 00 00       	mov    ecx,0x18
+static {"cases": 942, "controls": 27, "counts": {"2f": 421, "34": 288, "44": 233, "resume3.3": 3617, "resume3.4": 324, "resume3.5": 524, "resume4.3": 216}, "sha256": "39c1bce607a03505107898baa6b09753ebf04b90b7642f4b9f77126244a045fc", "steps": 2319253, "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "unchanged": 4, "visited": 2540}
+
+== ClientBlocks caller and RPC ==
+ 5a83658:	48 c7 83 a8 1f 00 00 00 00 00 00 	mov    QWORD PTR [rbx+0x1fa8],0x0
+ 5a8366a:	48 89 93 b8 1f 00 00 	mov    QWORD PTR [rbx+0x1fb8],rdx
+ 5a83698:	e8 a3 6f fe ff       	call   5a6a640
+ 5a6a6c6:	48 b8 00 00 00 00 00 00 24 40 	movabs rax,0x4024000000000000
+ 5a6aa2c:	66 c7 83 66 09 00 00 a2 0f 	mov    WORD PTR [rbx+0x966],0xfa2
+ 5a6aac5:	48 b8 00 00 00 00 00 00 00 40 	movabs rax,0x4000000000000000
+ 5a6aacf:	48 89 83 40 0a 00 00 	mov    QWORD PTR [rbx+0xa40],rax
+ 5a6aad6:	48 89 8b 60 0a 00 00 	mov    QWORD PTR [rbx+0xa60],rcx
+ 5a6ac42:	48 c7 c0 ff ff ff ff 	mov    rax,0xffffffffffffffff
+ 5a6ac60:	48 83 f8 01          	cmp    rax,0x1
+ 5a6ac64:	48 83 d0 00          	adc    rax,0x0
+ 5a6ac84:	48 89 83 70 0a 00 00 	mov    QWORD PTR [rbx+0xa70],rax
+ 5a6ac90:	0f 82 ec 04 00 00    	jb     5a6b182
+ 5a6b0fd:	e8 4e 44 fc ff       	call   5a2f550
+ 5a6b16b:	48 8b 8b 68 0a 00 00 	mov    rcx,QWORD PTR [rbx+0xa68]
+ 5a6b172:	48 8b 83 70 0a 00 00 	mov    rax,QWORD PTR [rbx+0xa70]
+ 5a6b17c:	0f 83 14 fb ff ff    	jae    5a6ac96
+ 5a6b182:	48 8d 41 01          	lea    rax,[rcx+0x1]
+ 5a6b186:	48 89 83 68 0a 00 00 	mov    QWORD PTR [rbx+0xa68],rax
+ 5a6b1cf:	e8 bc 89 04 00       	call   5ab3b90
+ 5a6b21f:	49 83 fd 02          	cmp    r13,0x2
+ 5a6b223:	0f 85 42 01 00 00    	jne    5a6b36b
+ 5a6b333:	48 8b 83 80 0a 00 00 	mov    rax,QWORD PTR [rbx+0xa80]
+ 5a6b33a:	f2 0f 10 40 20       	movsd  xmm0,QWORD PTR [rax+0x20]
+ 5a6b34e:	e9 9d fd ff ff       	jmp    5a6b0f0
+ 5a6b4b8:	e8 73 63 df ff       	call   5861830
+ 5a6b78c:	e8 ff 8b 04 00       	call   5ab4390
+ 5a6b7d1:	ff 15 81 5b a7 00    	call   QWORD PTR [rip+0xa75b81]        # 64e1358 <__register_atfork@plt+0xef7c8>
+
+== Before, Linux return checks against bf74a8bc64 with added tests ==
+bf99b04ee1af25b801b800608daa95ba7b6c9f95d33bea2e2ee062a8791d4664  /bin/hl-node
+6d87b653f3e22b4a9dd5899c35191b15bf7ed0794fb83f135b97a4501e0fc9a0  /bin/test-observe
+test catch_up_after_admission_keeps_the_live_address_on_every_port ... gossip override loaded: chain=Testnet roots=1 reserved=0
+test catch_up_before_admission_gets_the_peer_only_reply ... gossip built-in roots=2
+test return_check_shares_one_deadline_across_header_and_body ... gossip built-in roots=2
+thread 'return_check_shares_one_deadline_across_header_and_body' (731) panicked at tests/node_processes/mod.rs:249:35:
+called `Result::unwrap()` on an `Err` value: Error { kind: UnexpectedEof, message: "failed to fill whole buffer" }
+FAILED
+test return_check_uses_the_peers_wire_and_decode_budgets ... gossip built-in roots=2
+rejected 417 rows, 10001 raw bytes and 10001 decoded bytes
+thread 'return_check_uses_the_peers_wire_and_decode_budgets' (844) panicked at tests/node_processes/mod.rs:249:35:
+called `Result::unwrap()` on an `Err` value: Error { kind: UnexpectedEof, message: "failed to fill whole buffer" }
+FAILED
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 11 filtered out; finished in 41.24s
+observe exit=101
+
+== Before, node-runtime on macOS arm64 ==
+
+running 3 tests
+test a_refused_dial_keeps_the_range_and_the_original_deadline ... connection budgets [9.999955s], elapsed 113.834µs
+
+thread 'a_refused_dial_keeps_the_range_and_the_original_deadline' (428194484) panicked at src/node-runtime/tests/client_blocks_dial.rs:54:5:
+assertion failed: matches!(result, Ok(BootstrapReply::Blocks(ref rows)) if rows.is_empty())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test an_incomplete_reply_does_not_repeat_a_connected_request ... ok
+test bootstrap_expiry_during_backoff_never_opens_a_late_connection ... short bootstrap deadline 6.334µs, attempts 1
+
+thread 'bootstrap_expiry_during_backoff_never_opens_a_late_connection' (428194514) panicked at src/node-runtime/tests/client_blocks_dial.rs:79:5:
+assertion failed: matches!(result, Ok(BootstrapReply::Timeout(_)))
+FAILED
+
+failures:
+
+failures:
+    a_refused_dial_keeps_the_range_and_the_original_deadline
+    bootstrap_expiry_during_backoff_never_opens_a_late_connection
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+== After, same direct test on macOS arm64 ==
+
+running 3 tests
+test a_refused_dial_keeps_the_range_and_the_original_deadline ... connection budgets [9.999950208s, 7.993056458s], elapsed 2.013183083s
+ok
+test an_incomplete_reply_does_not_repeat_a_connected_request ... ok
+test bootstrap_expiry_during_backoff_never_opens_a_late_connection ... short bootstrap deadline 126.836375ms, attempts 1
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.20s
+
+
+== After, source and executable hashes ==
+dd73ef031f61ad5060a4f6a4185ca6dfbc0efda4af136cc54920657078af2e03  work/observe/hl-node-deadlines-darwin-arm64
+a41bd1b9558426e84f29bf4e99a56ebffb8b23a9427bee9da8bb5a63d97ebde0  <build>/cross/target/x86_64-unknown-linux-gnu/debug/hl-node
+da8eddeee1f43ceec1920ae2168f889a84eb067d96da0927b600b4fa4a19dc4e  src/hl-node/src/loopback_sync.rs
+c14d738e67f1a15537526e855561e510b1b184e484a62315ae65c7b4b124abc3  src/hl-node/tests/observe_gossip.rs
+d88dddee77ff6c9cf3dc9c8d19e1a74946ed78432e47f1b783875f107f3bb6e9  src/hl-node/tests/sync_gossip.rs
+1334c4974d264ce39da19c18e95a793600c127910440c3f0bcddf1efd5ac11e2  src/node-runtime/src/gossip_rpc/query.rs
+4f5fc1db4fcd614d0c898ee350708604b2447d185637579f86fa0cccea9da193  src/node-runtime/tests/client_blocks_dial.rs
+
+== Python controls on Linux x86-64 target data ==
+[1/4] test_gossip_rpc_connections_local_state_115.py
+Ran 5 tests in 0.517s
+OK
+[2/4] test_gossip_rpc_request_115.py
+Ran 15 tests in 9.578s
+OK
+[3/4] test_lu_unfold_state_115.py
+Ran 13 tests in 2.905s
+OK
+[4/4] test_verify_peer_115.py
+Ran 14 tests in 4.205s
+OK
+
+== Cargo, node-runtime, macOS arm64 ==
+     Running tests/client_blocks_dial.rs (<build>/target/debug/deps/client_blocks_dial-e017f9cdde11ad0d)
+test a_refused_dial_keeps_the_range_and_the_original_deadline ... connection budgets [9.999962625s, 7.990273042s], elapsed 2.010412083s
+test an_incomplete_reply_does_not_repeat_a_connected_request ... ok
+test bootstrap_expiry_during_backoff_never_opens_a_late_connection ... short bootstrap deadline 133.596917ms, attempts 1
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+     Running tests/connections_and_local_state.rs (<build>/target/debug/deps/connections_and_local_state-9f17db965a399950)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/gossip_candidates.rs (<build>/target/debug/deps/gossip_candidates-0bcbf0b03a5af6a7)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.64s
+     Running tests/gossip_disconnect.rs (<build>/target/debug/deps/gossip_disconnect-20fd40ef4e81bd0c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+     Running tests/gossip_listener_replies.rs (<build>/target/debug/deps/gossip_listener_replies-5145ce73eb296520)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+     Running tests/gossip_retry_deadline.rs (<build>/target/debug/deps/gossip_retry_deadline-8cd05ae87757a83e)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/gossip_rpc.rs (<build>/target/debug/deps/gossip_rpc-e21c10c139be5476)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+     Running tests/gossip_verification.rs (<build>/target/debug/deps/gossip_verification-31e73da31b85b766)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+     Running tests/nv_bootstrap.rs (<build>/target/debug/deps/nv_bootstrap-7c9273557343bba6)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.03s
+     Running tests/verify_peer.rs (<build>/target/debug/deps/verify_peer-b5de64d1e05254fa)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+== Cargo, first Apple build with repository manifest ==
+error[E0433]: cannot find module or crate `libc` in this scope
+   --> <repo>/src/node115-db/vendor/cpufeatures-0.3.1/src/aarch64.rs:161:9
+error[E0433]: cannot find module or crate `libc` in this scope
+   --> <repo>/src/node115-db/vendor/cpufeatures-0.3.1/src/aarch64.rs:163:37
+
+== Cargo, hl-node with temporary cpufeatures manifest, macOS arm64 ==
+     Running unittests src/main.rs (<build>/target/debug/deps/hl_node-e9a7cd67b41eec61)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 244.85s
+     Running tests/nonvalidator_startup.rs (<build>/target/debug/deps/nonvalidator_startup-e9d0df2cc8ffbd2d)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s
+     Running tests/observe_gossip.rs (<build>/target/debug/deps/observe_gossip-1426c67bcab02405)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 37.30s
+     Running tests/offline_run.rs (<build>/target/debug/deps/offline_run-38d3402af51594ef)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.02s
+     Running tests/sync_gossip.rs (<build>/target/debug/deps/sync_gossip-6ef26a292564c59d)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 91.68s
+
+== Linux x86-64 under QEMU, startup dry run, loopback processes and public status ==
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd checksdial.cpio -netdev user,id=n0,ipv6=off -device virtio-net-pci,netdev=n0 -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+a41bd1b9558426e84f29bf4e99a56ebffb8b23a9427bee9da8bb5a63d97ebde0  /bin/hl-node
+76f613ed8edf540ea56e6d955ecd9115e0494b80a930b265f031ec2bafa19ffa  /bin/test-live
+2d04291ac52342d8e1e2d3aad0daae4eb665cac9f30aa888cb944c35b0276c1d  /bin/test-observe
+bbf4883562213a11545068bd9e02b63334b327c35c4bce01b10dd3bdfb5cd2d7  /bin/test-sync
+9976c4b43236781ed425754b7e266179f816e35b4280d9123f7974d2b5909ecc  node_metadata.json
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  node_artifact_2.json
+signed release index=1340 hardfork=1634
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1013538091,"latest_height":829739861,"peer":"root","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+first status exit=0
+signed release index=1340 hardfork=1634
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=true discovery=off state_limit=268435456 evm_limit=268435456
+bound dry run exit=0
+
+running 6 tests
+test catch_up_after_admission_keeps_the_live_address_on_every_port ... gossip override loaded: chain=Testnet roots=1 reserved=0
+live=127.128.109.84 status, claim, blocks=[127.128.109.84, 127.128.109.84, 127.128.109.84]
+ok
+test catch_up_before_admission_gets_the_peer_only_reply ... gossip built-in roots=2
+loopback peer 127.128.109.80: unavailable: Peer-only request
+ok
+test periodic_checks_publish_the_peer_flag_then_release_a_failed_stream ... admitted one unverified stream
+verified one stream after 10.132415s
+malformed periodic reply removed the stream after 20.265187s
+ok
+test return_check_shares_one_deadline_across_header_and_body ... gossip built-in roots=2
+accepted delayed Peers reply after 5.589579s
+incomplete Peers reply closed after 10.004321s
+ok
+test return_check_uses_the_peers_wire_and_decode_budgets ... gossip built-in roots=2
+rejected 417 rows, 10001 raw bytes and 10001 decoded bytes
+accepted 416 rows in 10000 decoded bytes, wire body 10000
+accepted 416 rows in 10000 decoded bytes, wire body 1707
+ok
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... selected non-default listener answered both return checks
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 111.20s
+
+observe exit=0
+
+running 2 tests
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... checkpoint sync: requested_chain=Testnet roots=1 discovery=off dry_run=false
+127.0.0.1 TCP connected, awaiting live greeting
+127.0.0.1 callback on 4002
+127.0.0.1 answered Peers callback on 4002
+127.0.0.1 callback on 4001
+127.0.0.1 live greeting accepted
+
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x328f163a6461fa6fef3e542e01dbeb452eb41d38649d61ba6f77f8136ba6822e","network_root_verified":false,"peer":"root","requested_chain":"Testnet","round":2}
+ok
+test missing_parent_waits_for_the_same_peers_rpc_listener ... received one round 1 query from 127.132.157.91 after 2.067972s
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x328f163a6461fa6fef3e542e01dbeb452eb41d38649d61ba6f77f8136ba6822e","network_root_verified":false,"peer":"root","requested_chain":"Testnet","round":2}
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 60.82s
+
+sync exit=0
+
+running 1 test
+test two_nodes_follow_each_other ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 49.28s
+
+live exit=0
+signed release index=1340 hardfork=1634
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1013541784,"latest_height":829743234,"peer":"root","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+second status exit=0
+guest tests finished
+[  283.655658] reboot: Power down
+
+== Earlier timed assertion on two vCPUs ==
+79d89e9fc4809448635150ae75d591f803809def6e4b1ceefb3a948144377f63  /bin/hl-node
+93e857c0a9065dc3d7589a137c68015abba293dd0ddb9e37acc2706d80e992b0  /bin/test-live
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+thread 'a_failed_peer_is_dialed_again_and_then_another_one' (951) panicked at tests/live_stream_processes.rs:312:9:
+21.710003 for 20
+
+== Isolated timing rerun ==
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 1 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd checkstiming.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+a41bd1b9558426e84f29bf4e99a56ebffb8b23a9427bee9da8bb5a63d97ebde0  /bin/hl-node
+76f613ed8edf540ea56e6d955ecd9115e0494b80a930b265f031ec2bafa19ffa  /bin/test-live
+
+running 1 test
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+
+thread 'a_failed_peer_is_dialed_again_and_then_another_one' (88) panicked at tests/live_stream_processes.rs:312:9:
+22.206720184 for 20
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    a_failed_peer_is_dialed_again_and_then_another_one
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 54.93s
+
+live exit=101
+guest tests finished
+[   83.503257] reboot: Power down
+
+== Public Testnet, macOS arm64, active release check, one-hop discovery and latest round ==
+2026-12-27T04:11:32.513098+00:00 dd73ef031f61ad5060a4f6a4185ca6dfbc0efda4af136cc54920657078af2e03 source-built darwin-arm64
+hl-node --chain Testnet run-non-validator --observe-gossip status --gossip-release active
+signed release index=1340 hardfork=1634
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1013537126,"latest_height":829738958,"peer":"peer-1","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+exit=0 elapsed=2.179s
+hl-node --chain Testnet run-non-validator --observe-gossip 1 --gossip-bind 0.0.0.0 --discover-gossip
+read-only gossip: requested_chain=Testnet roots=2 discovery=one-hop verified=false
+peer-1 TCP connected, awaiting live greeting
+peer-1 Peers: decoded=7 queued=4
+peer-1 greeting: Timed out connecting to peer
+peer-2 TCP connected, awaiting live greeting
+peer-2 greeting: Timed out connecting to peer
+peer-3 TCP connected, awaiting live greeting
+peer-3 greeting: Timed out connecting to peer
+peer-4 TCP connected, awaiting live greeting
+peer-4 greeting: Timed out connecting to peer
+peer-5 TCP connected, awaiting live greeting
+peer-5 greeting: Timed out connecting to peer
+peer-6 greeting: Timed out connecting to peer
+gossip observation failed: no eligible peer accepted the live greeting
+exit=4 elapsed=55.388s
+2026-12-27T04:13:36.575026+00:00 dd73ef031f61ad5060a4f6a4185ca6dfbc0efda4af136cc54920657078af2e03 source-built darwin-arm64
+hl-node --chain Testnet run-non-validator --observe-gossip latest
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1013539069,"latest_height":829740751,"peer":"peer-1","requested_chain":"Testnet","verified":false}
+gossip observation failed: Peer-only request
+exit=4 elapsed=1.155s
