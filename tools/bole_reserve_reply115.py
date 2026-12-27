@@ -12,6 +12,27 @@ controls. No objdump or readelf output is parsed and the binary is never execute
 """
 
 import argparse
+
+
+def _positive_int(value):
+    """argparse type for count options: a positive integer.
+
+    Bare int() accepted 0 and negative counts, which then
+    silently truncated the generated evidence (range()/slice
+    semantics) while still exiting successfully, or crashed
+    raw on modulo/division by zero. Reject them at parse
+    time with a proper argument error instead.
+    """
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "invalid positive integer: %r" % (value,))
+    if number <= 0:
+        raise argparse.ArgumentTypeError(
+            "must be a positive integer: %r" % (value,))
+    return number
+
 import hashlib
 import json
 import math
@@ -1141,7 +1162,7 @@ def render(result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
-    parser.add_argument("--vectors", type=int, default=9000)
+    parser.add_argument("--vectors", type=_positive_int, default=9000)
     parser.add_argument("--no-mutants", action="store_true")
     args = parser.parse_args(argv)
     image = load_image()
