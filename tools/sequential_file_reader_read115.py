@@ -1143,7 +1143,8 @@ def generate_cases(seed=115):
             "offset": rng.randrange(0, 1 << 16),
             "listeners": listeners, "rate_limiter": limiter,
             "read_script": script})
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 2: direct_path (600) ---
     n = [0]
@@ -1314,7 +1315,8 @@ def generate_cases(seed=115):
             "offset": offset, "priority": prio,
             "listeners": listeners, "rate_limiter": limiter,
             "positioned_script": script})
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 3: sequences (600) ---
     n = [0]
@@ -1390,11 +1392,13 @@ def generate_cases(seed=115):
         else:
             param["read_script"] = script
         sq(param)
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 4: bindings (600) ---
     rows.extend(_bindings_rows())
-    assert len(rows) == 2400, len(rows)
+    if not (len(rows) == 2400):
+        raise AssertionError(len(rows))
     return rows
 
 
@@ -1828,18 +1832,20 @@ def live_engine_check():
     scratch = bytearray(100)
     status, result, events = sequential_read(reader, 100, scratch,
                                              IO_TOTAL)
-    assert status["code"] == 0, "buffered live read failed"
-    assert result["size"] == 100, result
-    assert bytes(scratch[:100]) == data[:100] or \
-        bytes(scratch[1:100]) == data[1:100], \
-        "buffered live bytes mismatch"
+    if not (status["code"] == 0):
+        raise AssertionError("buffered live read failed")
+    if not (result["size"] == 100):
+        raise AssertionError(result)
+    if not (bytes(scratch[:100]) == data[:100] or \
+        bytes(scratch[1:100]) == data[1:100]):
+        raise AssertionError("buffered live bytes mismatch")
     # The bump: scratch[0]++ runs BEFORE the file read, and the
     # read overwrites scratch[0] with the file's first byte, so the
     # bump is only observable in the event trace (scratch starts
     # zeroed, so the bumped value is 1) -- not in the final scratch.
     bumps = [v for k, v in events if k == "scratch_bump"]
-    assert bumps and bumps[0]["scratch0"] == 1, \
-        "scratch[0] bump not observed on live read"
+    if not (bumps and bumps[0]["scratch0"] == 1):
+        raise AssertionError("scratch[0] bump not observed on live read")
     # Direct path: offset 0, n=100, alignment 4096.
     real2 = RealFileRead(data, use_direct=True)
     reader2 = SeqFileReader(
@@ -1847,16 +1853,18 @@ def live_engine_check():
     scratch2 = bytearray(100)
     status2, result2, _ = sequential_read(reader2, 100, scratch2,
                                           IO_TOTAL)
-    assert status2["code"] == 0, "direct live read failed"
-    assert result2["size"] == 100, result2
-    assert bytes(scratch2[:100]) == data[:100], \
-        "direct live bytes mismatch"
+    if not (status2["code"] == 0):
+        raise AssertionError("direct live read failed")
+    if not (result2["size"] == 100):
+        raise AssertionError(result2)
+    if not (bytes(scratch2[:100]) == data[:100]):
+        raise AssertionError("direct live bytes mismatch")
     # Empty-literal byte check against the node #115 binary.
     binary = ROOT / "artifacts" / "node" / "115" / "hl-node"
     if binary.exists():
         blob = binary.read_bytes()
-        assert blob[_vaddr_to_offset(EMPTY_SLICE_ADDR)] == 0x00, \
-            "empty literal byte at 0x4376fd is not 0x00"
+        if not (blob[_vaddr_to_offset(EMPTY_SLICE_ADDR)] == 0x00):
+            raise AssertionError("empty literal byte at 0x4376fd is not 0x00")
     return {"buffered_ok": True, "direct_ok": True,
             "scratch_bump_observed": True,
             "empty_literal_byte_0x4376fd": "0x00"}
