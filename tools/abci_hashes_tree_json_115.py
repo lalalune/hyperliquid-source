@@ -218,6 +218,11 @@ def bind(data, fdes):
 
 
 def _refuse_surrogate_text(value, active=()):
+    # Depth is bounded: acyclic evidence nested thousands
+    # deep recursed into a raw RecursionError instead of
+    # this refusal. Real packets nest a few levels.
+    if len(active) > 100:
+        raise ValueError('render requires evidence nested at most 100 deep')
     # A lone surrogate is an exact str but not UTF-8 text:
     # json.dumps would emit it as an invalid JSON escape
     # instead of refusing.
