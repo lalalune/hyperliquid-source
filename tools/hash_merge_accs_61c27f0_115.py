@@ -156,7 +156,10 @@ def merge_accs(acc, secret, start):
     # Normalize first so a multi-byte-format memoryview reads as
     # its underlying secret bytes, not as oversized elements.
     secret = bytes(secret)
-    if len(secret) < SECRET_BYTES:
+    # Pinned 64-byte secret window: reading the rebindable
+    # SECRET_BYTES global let a rebound constant admit a
+    # truncated secret the native body never reads.
+    if len(secret) < 64:
         raise ValueError("merge body reads exactly 64 secret bytes")
     # Accumulators and start are qwords: validate all of them
     # before folding, so a bool/float spelling cannot alias 1.
