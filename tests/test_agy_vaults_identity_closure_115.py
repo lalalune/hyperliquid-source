@@ -1,4 +1,7 @@
-"""Unit tests and fail-closed controls for RE-001 #3925 node #115 vaults 4/4 identity-gate closure."""
+"""Unit tests and fail-closed controls for RE-001 #3925 node #115 vaults identity audit (gate open).
+
+The windows, callees, data and unwind records pass. The gate stays open while owners are undecided.
+"""
 import hashlib
 import importlib.util
 import json
@@ -27,7 +30,7 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
-    def test_progress_json_vaults_gate_closed_and_valid(self):
+    def test_progress_json_vaults_identity_gate_open_and_valid(self):
         sys.path.insert(0, str(ROOT / "tools"))
         import catalogue
 
@@ -38,7 +41,7 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         self.assertEqual(total, 92)
         self.assertGreaterEqual(done, 73)
         row = prog["components"]["vaults"]
-        self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": True})
+        self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": False})
         self.assertEqual(row["total_function_windows"], 272)
         self.assertEqual(row["raw_equal_bodies"], 272)
         self.assertEqual(row["normalized_only_bodies"], 0)
@@ -57,6 +60,12 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         self.assertEqual(p["denominator"]["total_function_windows"], 272)
         self.assertEqual(p["denominator"]["first_party_raw_equal"], 272)
         self.assertEqual(p["denominator"]["first_party_bytes"], 406465)
+        own = p["ownership"]
+        self.assertFalse(live["gates"]["identity"])
+        self.assertEqual(own["counted_undecided"], ["0x2bdd3b0", "0x3694920", "0x46dba10", "0x54a45a0", "0x54a4cb0"])
+        self.assertEqual(own["counted_undecided_bytes"], 6430)
+        self.assertEqual(own["uncounted_undecided"], ["0x2bddac0", "0x54a53c0", "0x54a6000"])
+        self.assertEqual(own["uncounted_undecided_bytes"], 8649)
         self.assertEqual(p["code_identity"]["global_code_overlaps"], 0)
         self.assertEqual(p["call_and_got_closure"]["direct_targets_unregistered"], 0)
         self.assertEqual(p["call_and_got_closure"]["got_text_targets_unregistered"], 0)

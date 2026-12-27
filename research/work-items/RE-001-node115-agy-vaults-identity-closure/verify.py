@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""RE-001 #3925 node #115: full 6-pillar identity-gate closure audit for component `vaults` (pure stdlib).
+"""RE-001 #3925 node #115: identity audit of component `vaults` (pure stdlib). The gate is open.
 
-Independently verifies all six acceptance pillars for component `vaults` on Linux x86-64
-node #115 (artifacts/node/115/hl-node, SHA-256 a6e2897c...301):
+Checks six points for component `vaults` on Linux x86-64 node #115
+(artifacts/node/115/hl-node, SHA-256 a6e2897c...301). Points 2 to 5 pass. Point 1 passes for the
+registration of the windows only: the owner of some functions is undecided, so the identity gate is open.
 
   1. Denominator & scope reconciliation: all 272 pinned first-party `vaults` functions in
      pinned_functions.tsv (406,465 B, post-RE-001-node115-vaults-binary-inventory owner moves,
      0 open functions in open.tsv) are registered under `vaults` with no `dependency` tag in
-     research/byte-windows.json + shards (0 missing, 0 reassigned).
+     research/byte-windows.json + shards (0 missing, 0 reassigned). The functions whose owner the
+     inventory leaves undecided are listed under `ownership`, counted or not.
   2. Code identity: all 272/272 (100.00%) pinned first-party `vaults` windows equal #115
      .text in every byte (406,465/406,465 B, 0 relocation-only, 0 byte diffs), with exact
      .eh_frame_hdr FDE extents and 0 global code-window overlaps across the registry.
@@ -23,7 +25,8 @@ node #115 (artifacts/node/115/hl-node, SHA-256 a6e2897c...301):
   5. Unwind & exception-table closure: all 272/272 (100.00%) first-party `vaults` windows and
      all 4/4 (100.00%) `vaults`-tagged dependency windows (dep_unwind_vas.txt) have verified
      `equal` unwind records in the repository unwind ledgers (0 missing/non-equal).
-  6. Progress gate consistency: research/progress.json records `vaults` 4/4 (`identity: true`),
+  6. Progress gate consistency: research/progress.json keeps `identity: false` while an owner is
+     undecided, with
      `total_function_windows == 272`, `raw_equal_bodies == 272`, `normalized_only_bodies == 0`.
 
 The 272 pinned functions must match both the independent binary inventory and the live
@@ -229,6 +232,17 @@ def load_pinned_functions(pkt: Path) -> list:
     check([r[:3] for r in rows] == expected, "pinned functions differ from binary inventory")
     check(sum(r[2] for r in rows) == 406465, "vaults byte count")
     return rows
+
+
+def load_undecided(pkt: Path) -> tuple:
+    """Functions of the binary inventory without a decided owner: (counted for vaults, not counted), as (start, bytes)."""
+    inventory = pkt.parent / "RE-001-node115-vaults-binary-inventory/inventory.tsv"
+    counted, other = [], []
+    with inventory.open(encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if r["decision"] == "undecided":
+                (counted if r["owner_on_main"] == "vaults" else other).append((int(r["start"], 16), int(r["bytes"])))
+    return sorted(counted), sorted(other)
 
 
 def load_dep_unwind_vas(pkt: Path) -> list:
@@ -476,7 +490,10 @@ def compute_audit(
     vrow = dict(prog["components"]["vaults"])
     if tamper_progress is not None:
         tamper_progress(vrow)
-    check(vrow["gates"] == {"mapped": True, "built": True, "behavior": True, "identity": True}, f"bad vaults gates: {vrow['gates']}")
+    counted, uncounted = load_undecided(pkt)
+    check(bool(counted or uncounted), "every owner is decided: review the identity gate and this audit again")
+    check(vrow["gates"] == {"mapped": True, "built": True, "behavior": True, "identity": False},
+          f"vaults gates {vrow['gates']} with {len(counted) + len(uncounted)} undecided owners")
     check(vrow["total_function_windows"] == 272, f"bad total_function_windows: {vrow['total_function_windows']}")
     check(vrow["raw_equal_bodies"] == 272, f"bad raw_equal_bodies: {vrow['raw_equal_bodies']}")
     check(vrow["normalized_only_bodies"] == 0, f"bad normalized_only_bodies: {vrow['normalized_only_bodies']}")
@@ -493,6 +510,12 @@ def compute_audit(
                 "first_party_normalized_only": norm_only_cnt,
                 "first_party_bytes": total_bytes,
                 "binary_inventory_open": 0,
+            },
+            "ownership": {
+                "counted_undecided": [f"{a:#x}" for a, _ in counted],
+                "counted_undecided_bytes": sum(n for _, n in counted),
+                "uncounted_undecided": [f"{a:#x}" for a, _ in uncounted],
+                "uncounted_undecided_bytes": sum(n for _, n in uncounted),
             },
             "code_identity": {
                 "raw_equal_windows": raw_equal_cnt,
@@ -544,7 +567,7 @@ def run_controls(root: Path = ROOT, ctx=None) -> int:
         ("drop_covering_data_window", dict(drop_data_va=first_data)),
         ("inject_unregistered_vtable_slot", dict(inject_unreg_vslot=0x1000005)),
         ("drop_equal_unwind_record", dict(drop_unwind_va=first_va)),
-        ("tamper_progress_identity_false", dict(tamper_progress=lambda r: r.update(gates={**r["gates"], "identity": False}))),
+        ("tamper_progress_identity_true", dict(tamper_progress=lambda r: r.update(gates={**r["gates"], "identity": True}))),
     ]
     for name, kw in controls:
         try:
@@ -578,7 +601,8 @@ def main() -> int:
         if args.self_test:
             n = run_controls(ROOT, ctx=ctx)
             print(
-                f"SELF-TEST PASS: vaults 4/4 identity closed "
+                f"SELF-TEST PASS: vaults audit, identity gate open, "
+                f"{len(p['ownership']['counted_undecided'])} counted + {len(p['ownership']['uncounted_undecided'])} uncounted owners undecided "
                 f"({p['denominator']['first_party_raw_equal']}/{p['denominator']['total_function_windows']} fp raw-equal "
                 f"{p['denominator']['first_party_bytes']} B, "
                 f"{p['call_and_got_closure']['direct_targets_registered']}/{p['call_and_got_closure']['direct_targets_total']} direct, "
@@ -588,7 +612,8 @@ def main() -> int:
             )
         else:
             print(
-                f"CHECK PASS: vaults 4/4 identity closed "
+                f"CHECK PASS: vaults audit, identity gate open, "
+                f"{len(p['ownership']['counted_undecided'])} counted + {len(p['ownership']['uncounted_undecided'])} uncounted owners undecided "
                 f"({p['denominator']['first_party_raw_equal']}/{p['denominator']['total_function_windows']} fp raw-equal "
                 f"{p['denominator']['first_party_bytes']} B)"
             )

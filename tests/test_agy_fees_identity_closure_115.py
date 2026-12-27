@@ -46,7 +46,7 @@ class AgyFeesIdentityClosure115Tests(unittest.TestCase):
         catalogue.validate_progress(comps, prog, ROOT)
         done, total = catalogue.progress_totals(comps, prog)
         self.assertEqual(total, 92)
-        self.assertGreaterEqual(done, 76)
+        self.assertGreaterEqual(done, 75)
         row = prog["components"]["fees"]
         self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": True})
         self.assertEqual(row["total_function_windows"], 488)
