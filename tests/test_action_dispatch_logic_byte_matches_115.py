@@ -85,7 +85,7 @@ class TestActionDispatchLogicByteMatches115(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stdout + proc.stderr)
         entries = vp.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
-        self.assertEqual(len(entries), 15)
+        self.assertEqual({rel.strip().lstrip('*') for _, rel in entries}, {'README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/ad_res_unit/Cargo.toml', 'harness/ad_res_unit/src/main.rs', 'harness/ad_res_unit/src/other.rs', 'harness/ad_val_ref/Cargo.toml', 'harness/ad_val_ref/src/main.rs', 'harness/ad_val_ref/src/other.rs', 'harness/eq_lib/Cargo.toml', 'harness/eq_lib/src/lib.rs', 'licenses.json', 'records.json', 'verify.py'})
         for digest, rel in entries:
             target = vp.resolved(REPO, PACKET_DIR, rel)
             self.assertTrue(target.is_file(), msg=f"missing manifest file {rel}")
