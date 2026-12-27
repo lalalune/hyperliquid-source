@@ -50,6 +50,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = "RE-001-node115-lu-giveback"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1376,12 +1401,12 @@ def _validate_records(rec):
             if rec.get(key) != EXPECTED_RECORDS[key]:
                 raise ValueError("records.json %s is not exact" % key)
         raise ValueError("records.json is not exact")
-    _require(rec["fde"] == [hex(FDE_START), hex(FDE_END)],
+    _require(rec["fde"] == [_hex_strict(FDE_START), _hex_strict(FDE_END)],
              "records FDE is not exact")
     _exact_keys(rec["exhibits"], list(EXHIBITS), "records exhibits")
     for name, (lo, hi, nbytes, nstrict) in EXHIBITS.items():
         entry = rec["exhibits"][name]
-        _require(entry["range"] == [hex(lo), hex(hi)]
+        _require(entry["range"] == [_hex_strict(lo), _hex_strict(hi)]
                  and entry["bytes"] == nbytes
                  and entry["strict"] == nstrict,
                  "records exhibit %s is not exact" % name)
@@ -1454,7 +1479,7 @@ def _check_packet(packet):
         _require(jumps == list(JUMPS[name]),
                  "%s exhibited jumps are not exact" % name)
         _require(rets == list(RETS[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         for addr_text, byte_text, _mn, operands in rows:
             match = re.search(r"# ([0-9a-f]+) <", operands)
             if match:
@@ -1536,8 +1561,8 @@ def objdump_lines(start, stop):
     _range_pair(start, stop, "objdump range")
     _path(BIN, "binary path")
     out = subprocess.run(
-        ["objdump", "-d", "--start-address=%s" % hex(start),
-         "--stop-address=%s" % hex(stop), BIN],
+        ["objdump", "-d", "--start-address=%s" % _hex_strict(start),
+         "--stop-address=%s" % _hex_strict(stop), BIN],
         capture_output=True, text=True, check=True).stdout
     lines = []
     for ln in out.splitlines():
@@ -1705,11 +1730,11 @@ def main():
                 raise ValueError("objdump bytes != binary at %#x" % addr)
         rets = [a for a, _, m in lines if m == "ret"]
         check("single ret at 0x63d8f98", rets == [0x63D8F98],
-              str([hex(r) for r in rets]))
+              str([_hex_strict(r) for r in rets]))
         calls = [(a, m) for a, _, m in lines if m.startswith("call")]
         check("two internal calls",
               [a for a, _ in calls] == [0x63D8EA5, 0x63D9000],
-              str([(hex(a), m) for a, m in calls]))
+              str([(_hex_strict(a), m) for a, m in calls]))
         for site, opcode, target, label in CALLS:
             check("%s rel32 -> %#x" % (label, target),
                   rel32(site, opcode) == target)
@@ -1721,9 +1746,9 @@ def main():
             tgt = int(parts[1], 16) if len(parts) > 1 and \
                 re.fullmatch(r"[0-9a-f]+", parts[1]) else None
             if tgt is None:
-                bad.append((hex(a), m))
+                bad.append((_hex_strict(a), m))
             elif not (FDE_START <= tgt < FDE_END) and tgt != 0x63D84E0:
-                bad.append((hex(a), m))
+                bad.append((_hex_strict(a), m))
         check("jump targets internal except stated tail jmp",
               not bad, str(bad))
         # Key dispatch / store bytes.
@@ -1741,7 +1766,7 @@ def main():
         shown = _read_from(image, 0x63D8FA4, 8)
         disp = struct.unpack("<i", shown[4:8])[0]
         check("0x200 movdqa target 0x451800",
-              0x63D8FAC + disp == 0x451800, hex(0x63D8FAC + disp))
+              0x63D8FAC + disp == 0x451800, _hex_strict(0x63D8FAC + disp))
         if 0x451800 + 16 > len(image):
             raise ValueError("0x200 constant is outside the image")
         lo_q, hi_q = struct.unpack("<qq", image[0x451800:0x451800 + 16])
@@ -1776,9 +1801,9 @@ def main():
             ls = objdump_lines(va, va + 5)
             if ls and ls[0][2].startswith("call") and ls[0][0] == va:
                 confirmed.append(va)
-        check("census E8 %s" % [hex(v) for v in confirmed],
+        check("census E8 %s" % [_hex_strict(v) for v in confirmed],
               confirmed == list(CENSUS_E8),
-              str([hex(v) for v in confirmed]))
+              str([_hex_strict(v) for v in confirmed]))
         check("census E9 empty", raw_e9 == [], str(raw_e9))
         check("census LEA empty", raw_lea == [], str(raw_lea))
         check("rela.dyn 60723 entries", n_rela == EXPECT_RELA,
