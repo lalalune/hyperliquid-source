@@ -12,6 +12,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -455,11 +480,11 @@ def name_rows(data, secs, relocs):
         text_off, txt, _ = span(data, secs, text_va, length)
         if txt != a['text'].encode() or txt != b['text'].encode():
             raise ValueError('name tables and formatter arms disagree')
-        rows.append([index, hex(jump_base + index * 4), hex(jo), raw.hex(),
-                     hex(target), hex(arm_off), arm.hex(), hex(text_va), hex(text_off),
-                     length, txt.decode('ascii'), hex(a['slot']), hex(a['relocation_offset']),
-                     hex(a['text_va']), hex(b['slot']), hex(b['relocation_offset']),
-                     hex(b['text_va']), hex(slot), hex(relocs[slot][0])])
+        rows.append([index, _hex_strict(jump_base + index * 4), _hex_strict(jo), raw.hex(),
+                     _hex_strict(target), _hex_strict(arm_off), arm.hex(), _hex_strict(text_va), _hex_strict(text_off),
+                     length, txt.decode('ascii'), _hex_strict(a['slot']), _hex_strict(a['relocation_offset']),
+                     _hex_strict(a['text_va']), _hex_strict(b['slot']), _hex_strict(b['relocation_offset']),
+                     _hex_strict(b['text_va']), _hex_strict(slot), _hex_strict(relocs[slot][0])])
     if len({row[10] for row in rows}) != count:
         raise ValueError('duplicate selected name')
     return rows, marker_va, diagnostic
@@ -484,8 +509,8 @@ def value_dispatch_rows(data, secs, names):
         value,destination=value_dispatch_leaf(target,leaf)
         if value != index or destination != 0x1773f2d:
             raise ValueError('value-dispatch output or success destination changed')
-        rows.append([index,name_row[10],hex(slot),hex(slot_off),raw.hex(),
-                     hex(target),hex(leaf_off),leaf.hex(),value,hex(destination)])
+        rows.append([index,name_row[10],_hex_strict(slot),_hex_strict(slot_off),raw.hex(),
+                     _hex_strict(target),_hex_strict(leaf_off),leaf.hex(),value,_hex_strict(destination)])
     return rows
 
 
@@ -672,19 +697,19 @@ def globals_and_stores(data, secs, relocs):
         off,raw,sec=span(data,secs,slot,8)
         if raw != b'\0'*8 or slot not in relocs or relocs[slot][0] != expected:
             raise ValueError('publication relocation changed')
-        rows.append([label,hex(slot),hex(off),sec,raw.hex(),hex(relocs[slot][1]),hex(relocs[slot][0])])
+        rows.append([label,_hex_strict(slot),_hex_strict(off),sec,raw.hex(),_hex_strict(relocs[slot][1]),_hex_strict(relocs[slot][0])])
     for label,va,expected in (('vtable_drop_slot',0x64b66f8,0),
                               ('vtable_size',0x64b6700,8),
                               ('vtable_alignment',0x64b6708,8)):
         off,raw,sec=span(data,secs,va,8)
         if int.from_bytes(raw,'little') != expected or va in relocs:
             raise ValueError('publication vtable header changed')
-        rows.append([label,hex(va),hex(off),sec,raw.hex(),'',str(expected)])
+        rows.append([label,_hex_strict(va),_hex_strict(off),sec,raw.hex(),'',str(expected)])
     guard_va=0x64f0710
     off,guard,sec=span(data,secs,guard_va,4)
     if guard != bytes.fromhex('03000000'):
         raise ValueError('publication guard initial bytes changed')
-    rows.append(['guard_initial_file_bytes',hex(guard_va),hex(off),sec,guard.hex(),'',str(int.from_bytes(guard,'little'))])
+    rows.append(['guard_initial_file_bytes',_hex_strict(guard_va),_hex_strict(off),sec,guard.hex(),'',str(int.from_bytes(guard,'little'))])
 
     specs = [
       ('publication_callback_a',0x5944f87,4),('publication_callback_a',0x5944f9e,4),
@@ -698,7 +723,7 @@ def globals_and_stores(data, secs, relocs):
     for name,site,size in specs:
         off,raw,_=span(data,secs,site,size)
         displacement,width=copy_store(raw)
-        stores.append([name,hex(site),hex(off),raw.hex(),displacement,width])
+        stores.append([name,_hex_strict(site),_hex_strict(off),raw.hex(),displacement,width])
     for name in ('publication_callback_a','publication_callback_b'):
         intervals=sorted((row[4],row[4]+row[5]) for row in stores if row[0]==name)
         if intervals != [(n,n+16) for n in range(0,80,16)]:
@@ -722,7 +747,7 @@ def diagnostic_rows(data, secs):
             raise ValueError('diagnostic byte or reference form changed')
         if site+7+struct.unpack_from('<i',ins,3)[0] != va:
             raise ValueError('diagnostic reference target changed')
-        rows.append([label,hex(va),hex(off),section,len(raw),raw.hex(),hex(site),hex(ins_off),ins.hex()])
+        rows.append([label,_hex_strict(va),_hex_strict(off),section,len(raw),raw.hex(),_hex_strict(site),_hex_strict(ins_off),ins.hex()])
     return rows
 
 
@@ -764,10 +789,10 @@ def compare_94(data, names):
         _,lea,_=span(data,secs,site,7)
         if parse_template(raw) != text or decode_lea(site,lea) != target:
             raise ValueError('historical template reference changed')
-        historical_templates.append({'text':text.decode('ascii'),'entry_va':hex(target),'site_va':hex(site),'template_bytes':raw.hex(),'lea_bytes':lea.hex()})
+        historical_templates.append({'text':text.decode('ascii'),'entry_va':_hex_strict(target),'site_va':_hex_strict(site),'template_bytes':raw.hex(),'lea_bytes':lea.hex()})
     return {
         'historical_sha256':HISTORICAL_SHA256,
-        'historical_table_va':hex(0x5668288),'historical_marker_va':hex(marker_va),
+        'historical_table_va':hex(0x5668288),'historical_marker_va':_hex_strict(marker_va),
         'historical_count':len(old),'target_count':len(new),
         'shared_names':len(set(old)&set(new)),
         'shifted_shared_names':sum(old.index(name)!=i for i,name in enumerate(new) if name in old),
@@ -808,8 +833,8 @@ def collect(data):
         if section != f['section']:
             raise ValueError('FDE file mapping disagrees')
         selected[name] = f
-        funcs.append([name,hex(start),hex(f['end']),len(body),hex(offset),section,
-                      hex(f['fde']),hex(f['cie']),'' if f['lsda'] is None else hex(f['lsda']),
+        funcs.append([name,_hex_strict(start),_hex_strict(f['end']),len(body),_hex_strict(offset),section,
+                      _hex_strict(f['fde']),_hex_strict(f['cie']),'' if f['lsda'] is None else _hex_strict(f['lsda']),
                       hashlib.sha256(body).hexdigest()])
 
     names, marker_va, diagnostic = name_rows(data, secs, relocs)
@@ -843,7 +868,7 @@ def collect(data):
         resolved=decode_rip_lea(site,raw)
         if resolved != target:
             raise ValueError('table reference target changed')
-        table_refs.append([label,hex(site),hex(off),raw.hex(),hex(resolved),entries])
+        table_refs.append([label,_hex_strict(site),_hex_strict(off),raw.hex(),_hex_strict(resolved),entries])
 
     literals = []
     for label, target, site, text in LITERALS:
@@ -853,8 +878,8 @@ def collect(data):
         site_offset, ins, _ = span(data, secs, site, 7)
         if decode_lea(site, ins) != target:
             raise ValueError('template lea does not resolve to entry')
-        literals.append([label,hex(target),hex(offset),section,raw.hex(),hex(target+2),
-                         len(text),text.decode('ascii'),hex(site),hex(site_offset),ins.hex()])
+        literals.append([label,_hex_strict(target),_hex_strict(offset),section,raw.hex(),_hex_strict(target+2),
+                         len(text),text.decode('ascii'),_hex_strict(site),_hex_strict(site_offset),ins.hex()])
 
     edges = []
     for caller, role, site, expected in EDGES:
@@ -868,13 +893,13 @@ def collect(data):
             if target_or_slot not in relocs:
                 raise ValueError('indirect transfer has no relative relocation')
             dst, roff = relocs[target_or_slot]
-            slot = hex(target_or_slot)
-            relocation = hex(roff)
+            slot = _hex_strict(target_or_slot)
+            relocation = _hex_strict(roff)
         else:
             dst, slot, relocation = target_or_slot, '', ''
         if expected is not None and dst != expected:
             raise ValueError('selected transfer target changed')
-        edges.append([caller,role,hex(site),hex(site_off),raw.hex(),kind,slot,relocation,hex(dst)])
+        edges.append([caller,role,_hex_strict(site),_hex_strict(site_off),raw.hex(),kind,slot,relocation,_hex_strict(dst)])
 
     import_rows=[]
     for caller,site,slot,expected_name in IMPORT_SITES:
@@ -885,7 +910,7 @@ def collect(data):
         if kind != 'indirect_call' or actual_slot != slot or imports[slot][0] != expected_name:
             raise ValueError('selected imported call changed')
         name,index,rel_offset=imports[slot]
-        import_rows.append([caller,hex(site),hex(off),raw.hex(),hex(slot),hex(rel_offset),index,name])
+        import_rows.append([caller,_hex_strict(site),_hex_strict(off),raw.hex(),_hex_strict(slot),hex(rel_offset),index,name])
 
     branches = []
     for name, site, expected in BRANCHES:
@@ -896,7 +921,7 @@ def collect(data):
         owners = [n for n,f in selected.items() if f['start'] <= site < f['end']]
         if len(owners) != 1:
             raise ValueError('selected branch has no unique selected FDE')
-        branches.append([name,owners[0],hex(site),hex(site_off),raw.hex(),cc,hex(fall),hex(target)])
+        branches.append([name,owners[0],_hex_strict(site),_hex_strict(site_off),raw.hex(),cc,_hex_strict(fall),_hex_strict(target)])
 
     windows = []
     for name,start,end in WINDOWS:
@@ -904,7 +929,7 @@ def collect(data):
         owners = [n for n,f in selected.items() if f['start'] <= start < end <= f['end']]
         if len(owners) != 1:
             raise ValueError('selected window outside selected FDE')
-        windows.append([name,owners[0],hex(start),hex(end),hex(off),sec,raw.hex(),hashlib.sha256(raw).hexdigest()])
+        windows.append([name,owners[0],_hex_strict(start),_hex_strict(end),_hex_strict(off),sec,raw.hex(),hashlib.sha256(raw).hexdigest()])
 
     dispatches = []
     for label,base,first in [('plain',0x481d0c,0x1775500),('serde',0x481ba0,0x1774100)]:
@@ -915,15 +940,15 @@ def collect(data):
             f=by_start[first]
             if not f['start'] <= dst < f['end']:
                 raise ValueError('length dispatch target outside selected FDE')
-            dispatches.append([label,length,hex(va),hex(off),raw.hex(),hex(dst)])
+            dispatches.append([label,length,_hex_strict(va),_hex_strict(off),raw.hex(),_hex_strict(dst)])
 
     rule_rows = []
     probes = []
     for rule in rules:
-        rule_rows.append([rule['kind'],hex(rule['site']),hex(rule['file_offset']),
+        rule_rows.append([rule['kind'],_hex_strict(rule['site']),_hex_strict(rule['file_offset']),
                           rule['window'].hex(),rule['bytes'].decode('ascii'),
-                          hex(rule['branch_site']),rule['branch'].hex(),hex(rule['fallthrough']),
-                          hex(rule['target']),hex(rule['leaf_offset']),rule['leaf'].hex(),rule['value']])
+                          _hex_strict(rule['branch_site']),rule['branch'].hex(),_hex_strict(rule['fallthrough']),
+                          _hex_strict(rule['target']),_hex_strict(rule['leaf_offset']),rule['leaf'].hex(),rule['value']])
         text = rule['bytes']
         probes.append([rule['kind'],'exact',text.hex(),len(text),1,rule['value']])
         for i in range(len(text)):
@@ -950,7 +975,7 @@ def collect(data):
     dir_rows=[]
     for label,first_tag,first_mode,second_tag,second_mode,result in dir_cases:
         out=directory_model(directory,first_tag,first_mode,second_tag,second_mode,result)
-        dir_rows.append([label,first_tag,hex(first_mode),second_tag,hex(second_mode),hex(result),out])
+        dir_rows.append([label,first_tag,_hex_strict(first_mode),second_tag,_hex_strict(second_mode),_hex_strict(result),out])
     reader_rows=[]
     for label,read_error,tag,value in [
         ('read_error',1,0,0),('parse_error',0,1,0),('success_first',0,0,0),
@@ -969,7 +994,7 @@ def collect(data):
         'function_count':len(funcs), 'selected_transfer_count':len(edges),
         'selected_branch_count':len(branches), 'selected_window_count':len(windows),
         'template_count':len(literals), 'name_count':count,
-        'name_bound_diagnostic_va':hex(marker_va), 'name_bound_diagnostic':diagnostic,
+        'name_bound_diagnostic_va':_hex_strict(marker_va), 'name_bound_diagnostic':diagnostic,
         'fallback_discriminant':fallback, 'missing_name_sentinel':sentinel,
         'comparison_rule_count':len(rules), 'comparison_probe_count':len(probes),
         'context_check_count':context_count,
