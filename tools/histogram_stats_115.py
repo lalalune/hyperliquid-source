@@ -66,8 +66,6 @@ PERCENTILES_FORMAT = ("Percentiles: P50: %.2f P75: %.2f P99: %.2f "
 DASHES = "------------------------------------------------------\n"  # 0x959b38
 BUCKET_FORMAT = "%c %7lu, %7lu ] %8lu %7.3f%% %7.3f%% "           # 0x966d98
 LENGTH_ERROR_MESSAGE = "basic_string::append"  # 0x4474d2
-REPLACE_AUX_LENGTH_ERROR_MESSAGE = "basic_string::_M_replace_aux"  # 0x606ba56
-MUTATE_LENGTH_ERROR_MESSAGE = "basic_string::_M_create"  # 0x606bb88 -> _M_mutate
 
 
 def _qword(value, name="value"):
@@ -85,7 +83,8 @@ def _double(value, name="value"):
         return float(value)
     except OverflowError:
         # An int too wide for a double has no native spelling;
-        # refuse it instead of leaking a raw OverflowError.
+        # refuse it like the non-finite percentiles below instead
+        # of leaking a raw OverflowError.
         raise ValueError("%s must be a finite number" % name) from None
 
 
@@ -114,6 +113,14 @@ def _truncate_boundary(value):
     pre-division value exceeds 1099, then multiplied back by the
     accumulated factor -- i.e. truncated to the top 2-3 digits.
     """
+    # The pushed boundary is a u64 qword: read it exactly like
+    # every other qword in this module. Without the gate True
+    # aliases boundary 1, 115.0 rounds to the float 110.0, an
+    # int subclass can lie through __le__ to skip rounding, a
+    # negative value passes through unrounded, and a value at
+    # or above 2**64 rounds outside the qword width instead of
+    # wrapping mod 2**64.
+    value = _qword(value, "boundary")
     if value <= ROUND_KEEP_BELOW:
         return value
     factor = 1
@@ -266,11 +273,9 @@ class Histogram:
         the result to [min, max]. An empty bucket contributes its
         lower boundary; running past the last bucket returns max.
         """
-        # The routine never checks xmm0: an unordered comisd/jae at
-        # 0x606b2a9 is not taken, so a NaN threshold runs off the
-        # last bucket and returns max (0x606b388), as +inf does;
-        # -inf stops at the first bucket and clamps to min.
         pct = _double(pct, "percentile")
+        if not math.isfinite(pct):
+            raise ValueError("percentile must be finite")
         threshold = u64_to_f64(self.count) * (pct / PCT_DIVISOR)
         # Snapshot bucket qwords once so cumulative and the
         # divisor read the same values.
@@ -361,18 +366,10 @@ class Histogram:
             # duck-typed/subclass spelling that merely answers
             # "HistogramImpl" must not feed its own min/max/
             # count/sum/buckets into the merge unchecked.
-            # merge_entry.txt 0x606be85 compares Name() results with
-            # strcmp@plt (C-string equality up to the first NUL byte).
             name = getattr(other, "name", None)
             if not callable(name):
                 raise ValueError("other must be an exact Histogram")
-            other_name = name()
-            self_name = self.name()
-            if isinstance(other_name, str):
-                other_name = other_name.split("\x00", 1)[0]
-            if isinstance(self_name, str):
-                self_name = self_name.split("\x00", 1)[0]
-            if other_name != self_name:
+            if name() != self.name():
                 return False
             raise ValueError("other must be an exact Histogram")
         # Validate both sides' qwords before any field moves.
@@ -402,11 +399,10 @@ class Histogram:
                            for i in range(BUCKET_COUNT)]
         return True
 
-    def _check_append_room(self, out_len, chunk_len,
-                           message=LENGTH_ERROR_MESSAGE):
+    def _check_append_room(self, out_len, chunk_len):
         """The renderer's __throw_length_error guard."""
         if 0x3FFFFFFFFFFFFFFF - out_len < chunk_len:
-            raise LengthError(message)
+            raise LengthError(LENGTH_ERROR_MESSAGE)
 
     def render(self):
         """0x606b6f0 (vtable slot 0x30, via entry 0x606bc90).
@@ -459,24 +455,7 @@ class Histogram:
                                     bucket_pct, cum_pct)
             self._check_append_room(len(out), len(line))
             out += line
-            # 0x606ba1f..0x606ba56 / 0x606bb30..0x606bb42: convert
-            # bucket_pct / 5.0 + 0.5 to unsigned size_t via cvttsd2si
-            # (with 2**63 subsd/cvttsd2si/btc fixup; values >= 2**64 yield
-            # cvttsd2si indefinite 0x8000000000000000 whose btc $0x3f clears
-            # bit 63 to 0) before _M_replace_aux's max_size guard.
-            bar_f = bucket_pct / HASH_BAR_DIVISOR + HASH_BAR_HALF
-            if bar_f >= float(TWO64):
-                bar = 0
-            elif bar_f >= float(TWO63):
-                bar = (int(bar_f - float(TWO63)) ^ TWO63) & MASK64
-            else:
-                bar = int(bar_f) & MASK64
-            # 0x606ba56 calls _M_replace_aux (throws
-            # "basic_string::_M_replace_aux"), and 0x606ba5b..0x606bb88
-            # appends '\n' via _M_mutate -> _M_create rather than _M_append.
-            self._check_append_room(len(out), bar,
-                                    REPLACE_AUX_LENGTH_ERROR_MESSAGE)
+            bar = int(bucket_pct / HASH_BAR_DIVISOR + HASH_BAR_HALF)
             out += "#" * bar
-            self._check_append_room(len(out), 1, MUTATE_LENGTH_ERROR_MESSAGE)
             out += "\n"
         return out
