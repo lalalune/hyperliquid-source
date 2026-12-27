@@ -168,6 +168,11 @@ def extents(fdes):
             raise ValueError('fde record is not an exact start/end record')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
+    # A duplicate start made bisect_right pick the later record, so
+    # find() returned whichever duplicate extent came last and the
+    # census classified the function against the wrong body.
+    if len(set(starts)) != len(starts):
+        raise ValueError('duplicate fde start')
 
     def find(va):
         if type(va) is not int:
