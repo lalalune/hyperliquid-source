@@ -7,6 +7,18 @@ from pathlib import Path
 import struct
 import subprocess
 
+EXPECTED_OFFLINE_LOG_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14) release ThinLTO overflow checks, tikv-jemallocator 0.6.0', '0x4559810 582 raw-equal bytes, wide key, 64-byte row', '0x57fbbc0 582 raw-equal bytes, wide key, 64-byte row', '0x43c8bae calls 0x4559810', '0x4dc9ceb calls 0x57fbbc0', 'test_exact_fdes_and_dependency_shard (tests.test_foundation_b_wide_search_115.WideSearch.test_exact_fdes_and_dependency_shard) ... ok', 'test_redirect_to_identical_body_is_rejected (tests.test_foundation_b_wide_search_115.WideSearch.test_redirect_to_identical_body_is_rejected) ... ok', 'test_reject_byte_and_extent_changes (tests.test_foundation_b_wide_search_115.WideSearch.test_reject_byte_and_extent_changes) ... ok', '', '----------------------------------------------------------------------', 'Ran 3 tests', '', 'OK']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SPEC = spec_from_file_location("ring_proof", HERE.parent / "RE-001-i3906-b-ring-search/verify.py")
