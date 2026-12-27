@@ -122,6 +122,8 @@ def rip_target(data, va, prefix, length):
     _require_fields('read_va', 'struct')
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
+    if length < len(prefix) + 4:
+        raise ValueError(f'instruction at {va:#x} changed')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
