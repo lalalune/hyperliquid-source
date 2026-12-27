@@ -18,6 +18,25 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -71,7 +90,7 @@ class Image:
                 continue
             require(sec['size'] % 24 == 0, 'partial RELA')
             for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-                dst, info, addend = struct.unpack_from('<QQq', self.data, off)
+                dst, info, addend = _unpack_from_strict('<QQq', self.data, off)
                 require(dst not in self.relocations, 'duplicate relocation destination')
                 self.relocations[dst] = dict(slot=hex(dst), kind=info & 0xffffffff,
                     symbol_index=info >> 32, addend=addend, file_offset=hex(off),
@@ -119,7 +138,7 @@ class Image:
             sym = self.by_name['.dynsym']
             index = row['symbol_index']
             require(index * 24 + 24 <= sym['size'], 'dynsym out of bounds')
-            name = struct.unpack_from('<I', self.data, sym['offset'] + index * 24)[0]
+            name = _unpack_from_strict('<I', self.data, sym['offset'] + index * 24)[0]
             strings = self.by_name['.dynstr']
             require(name < strings['size'], 'dynstr out of bounds')
             off = strings['offset'] + name
@@ -203,7 +222,7 @@ def incoming_census(image):
         for match in re.finditer(pattern,raw):
             pos=match.start()
             if pos+size>len(raw):continue
-            va=sec['address']+pos;dst=va+size+struct.unpack_from('<i',raw,pos+disp_offset)[0]
+            va=sec['address']+pos;dst=va+size+_unpack_from_strict('<i',raw,pos+disp_offset)[0]
             if dst not in (slots if indirect else targets):continue
             owner=image.owner(va)
             if not owner:continue
