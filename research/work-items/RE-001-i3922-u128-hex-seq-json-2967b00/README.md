@@ -58,7 +58,7 @@ python3 -B tools/run_tests.py tests --only tests/test_u128_hex_seq_json_2967b00_
 - **The string argument is split.** Safe code cannot build the target's unchecked `&str`, so the harness passes the buffer pointer and length as separate parameters in the same registers.
 - **Callee bodies are stand-ins.** The sink, escaped-string writer, hex formatter and error constructor in `harness/` only reproduce the call boundary. `black_box` in two of them keeps their arguments live. Their own bytes are not compared.
 - Crate, type and function names are descriptive placeholders, not recovered identifiers.
-- No window is registered in `research/byte-windows.json` or `research/byte-windows/*.json`, no existing file is modified, and no acceptance gate changes.
+- This packet registered no window itself. The registry has the function as `node115-vendored-u128-hex-seq-json-2967b00` (component foundation, tag vendored-crates: the only Location is in vendored ruint. The name from alloy-serde in the comment is not confirmed). The packet is additive: no existing file is modified, and no acceptance gate changes.
 
 ## Next step
 

@@ -230,6 +230,6 @@
     "non_relocation_difference_offsets": []
   },
   "relocation_qualified": true,
-  "registered_in_byte_windows": false,
-  "notes": "Exact 433/433 B extent and 413/413 non-relocation byte match (416/433 raw-equal, relocation_qualified=True) across all five 4-byte RIP-relative relocation slots (3 direct E8 calls + 2 GOT memcpy@GLIBC_2.14 calls). Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). Twin of 0x5609fb0 (identical non-relocation body, differing only in settle callee 0x55a05d0 vs 0x55a03c0). No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+  "registered_in_byte_windows": true,
+  "notes": "Exact 433/433 B extent and 413/413 non-relocation byte match (416/433 raw-equal, relocation_qualified=True) across all five 4-byte RIP-relative relocation slots (3 direct E8 calls + 2 GOT memcpy@GLIBC_2.14 calls). Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). Twin of 0x5609fb0 (identical non-relocation body, differing only in settle callee 0x55a05d0 vs 0x55a03c0). This packet registered no window itself. The registry has the function as node115-exchange-blp-mode-dispatch-5609df0."
 }
