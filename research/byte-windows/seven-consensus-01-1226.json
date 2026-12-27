@@ -108,6 +108,33 @@
      "fields"
     ]
    }
+  },
+  {
+   "id": "s1226-consensus-01-57e77f0",
+   "component": "consensus",
+   "target": "node115",
+   "start": 92174320,
+   "end": 92175091,
+   "label": "Consensus: put a frame with its time into the outgoing queue of a link found by address (0x57e77f0)",
+   "target_body_sha256": "2c6ece40b47e71e05e17b42776ed2734ae6edb3dc3a0815e30468f66be8a0b49",
+   "source": {
+    "path": "research/work-items/RE-008-node115-traced-link-send/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 771,
+    "body_sha256": "cd71e4e2b3fa9f1a6510da15fe6d0dd0078b7e329ef2006e9663f93b486bf797"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO)",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound to one #115 address",
+   "evidence": "research/work-items/RE-008-node115-traced-link-send/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-traced-link-send/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
   }
  ]
 }
