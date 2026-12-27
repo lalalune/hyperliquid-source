@@ -33,7 +33,7 @@ def sha(raw):
 def build(rustc, output):
     version = subprocess.check_output([str(rustc), '-Vv'], text=True)
     need(version.startswith('rustc 1.94.1 ('), 'pinned compiler required')
-    need(not output.exists(), 'output must be new')
+    need(not (output.exists() or output.is_symlink()), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
     subprocess.run([sys.executable, str(ROOT / 'tools/varint_size_state_115_freeze.py'), str(replay)], check=True)
