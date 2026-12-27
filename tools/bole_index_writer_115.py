@@ -518,6 +518,14 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0x58, 0x5C) and not opsize and not rep and not repne:
+            # Bare ADDPS/SUBPS (0F 58/5C): packed single precision,
+            # the no-prefix counterparts of addpd/subpd above; the
+            # F3 scalar and 66 packed-double forms are handled by
+            # the branches above / the vector table.
+            reg, rm = modrm(True)
+            return finish("addps" if two == 0x58 else "subps",
+                          ("x", reg), rm, 16)
         if (two, last == 0x66) in vector and last not in (0xF2, 0xF3):
             reg, rm = modrm(True)
             return finish(vector[(two, last == 0x66)], ("x", reg), rm, 16)
@@ -1455,6 +1463,34 @@ class Machine:
             low = to_float(left & MASK[8]) - to_float(right & MASK[8])
             high = to_float(left >> 64) - to_float(right >> 64)
             self.xmm[row.a[1]] = to_bits(low) | to_bits(high) << 64
+        elif op in ("addps", "subps"):
+            # Packed single precision: four independent f32 lanes,
+            # with the same NaN propagation / overflow handling as
+            # the scalar addss/subss branch.
+            def f32(bits):
+                return struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0]
+            right = self.vector(row.b)
+            left = self.xmm[row.a[1]]
+            lanes = []
+            for at in (0, 32, 64, 96):
+                lb, rb = left >> at & MASK[4], right >> at & MASK[4]
+                nan_bits = None
+                for bits in (lb, rb):
+                    if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                        nan_bits = bits | (1 << 22)
+                        break
+                if nan_bits is not None:
+                    lanes.append(nan_bits)
+                    continue
+                result = f32(lb) + f32(rb) if op == "addps" else f32(lb) - f32(rb)
+                if result != result:
+                    lanes.append(0xFFC00000)
+                else:
+                    try:
+                        lanes.append(struct.unpack("<I", struct.pack("<f", result))[0])
+                    except OverflowError:
+                        lanes.append(0xFF800000 if result < 0 else 0x7F800000)
+            self.xmm[row.a[1]] = sum(lane << at for lane, at in zip(lanes, (0, 32, 64, 96)))
         elif op in ("addpd", "mulpd", "divpd", "maxpd"):
             right = self.vector(row.b)
             left = self.xmm[row.a[1]]
