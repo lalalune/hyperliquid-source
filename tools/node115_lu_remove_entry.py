@@ -72,6 +72,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1134,7 +1159,7 @@ def _objdump_range(lo, hi):
         raise ValueError("objdump failed on %#x..%#x: %s" % (lo, hi, exc))
     if result.returncode != 0:
         raise ValueError("objdump failed on %#x..%#x" % (lo, hi))
-    return [l for l in result.stdout.splitlines()
+    return [l for l in _split_ascii_lines(result.stdout)
             if re.match(r"^\s*[0-9a-f]+:\t", l)]
 
 
@@ -1155,10 +1180,10 @@ def objdump_lines(lo, hi):
     _range_pair(lo, hi, "objdump range")
     for name, start, stop, _strict in EXCERPTS:
         if (start, stop) == (lo, hi):
-            lines = _decode_text(
+            lines = _split_ascii_lines(_decode_text(
                 _read_file(_packet() / (name + ".objdump.txt"),
                            "objdump exhibit"),
-                "objdump exhibit").splitlines()
+                "objdump exhibit"))
             claimed = _hex_bytes(
                 _read_file(_packet() / (name + ".hex"), "hex exhibit"),
                 name + ".hex")
@@ -1182,7 +1207,7 @@ def strict_count(objdump_path):
     exhibit range or its hex bytes."""
     text = _decode_text(
         _read_file(objdump_path, "objdump exhibit"), "objdump exhibit")
-    lines = text.splitlines()
+    lines = _split_ascii_lines(text)
     if not lines:
         raise ValueError("objdump exhibit is empty")
     first = None
@@ -1232,7 +1257,7 @@ def check_excerpts(data=None):
             _read_file(_packet() / (name + ".objdump.txt"),
                        "objdump exhibit"),
             "objdump exhibit")
-        _require(lines == stored.splitlines(),
+        _require(lines == _split_ascii_lines(stored),
                  "%s: objdump lines != %s.objdump.txt" % (name, name))
         regen = "\n".join(_objdump_range(start, stop)) + "\n"
         _require(stored == regen,
