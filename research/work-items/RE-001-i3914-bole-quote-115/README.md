@@ -337,3 +337,44 @@ uses 0x9b and 0x91. The arm grouping agrees but the table at 0x927af8
 remains unmatched. No closure or data registration follows. Multi-token
 and tree paths, elapsed time, inflow checks and cleanup on unwind remain
 outside the replay.
+
+## Outflow settlement and refusal order at 0x2bb7270
+
+[requested.py](requested.py) replays 504 accounts from outflow.txt
+with a computed maximum and ten explicit quantities each. These explicit
+requests are synthetic. Each invokes exactly one attempt without the
+initial conversion. In [requested.txt](requested.txt) the first column
+is the zero-based input index. N is tag 2, R followed by a number is tag
+3 with the error byte at +8, and a success is the option tag followed
+by the same seven output words as outflow.txt.
+
+[The Rust comparison](requested.log) covers all 5544 results. In addition
+to the deposit errors, the outflow projection distinguishes post-update
+health (1), insufficient cash (2) and utilization (4). In case 47, a
+borrow of 109 succeeds and uses all the cash. A request for 500 fails
+with 2 at 0x2bbfc53. Asking for 1001 exceeds the user cap and gives 3
+before the cash subtraction. In case 65, borrowing 500 fails utilization
+at 0x2bb94d2 before the account check. Borrowing one instead fails the
+account check at 0x2bb9559 before the minimum. Three byte substitutions
+independently alter the returned codes. A missing reserve gives 12 even
+when the quantity is zero. The Rust scope still requires one token, no
+decimal difference and no change of reserve timestamp.
+
+[nested.py](nested.py) additionally follows both legs of 0x2c622f0
+through 0x2c62590 and 0x2762570 to the settlement entry. It checks the
+absence of an explicit override and the operation and policy on entry.
+Both outputs, both intermediate states and the trace in sequence.py
+agree with 0x55ded30 in all 504 cases. The helper comparison pairs the
+corresponding roles in ROLES, excluding the separate wrapper and
+settlement entries and the 195 calls to 0x369ff10 whose calculation is
+inline at 0x2bb9280. [The wrapper results](nested.log) include 410
+successes, 520 no-ops and 78 refusals. Denial returns 10 before entering
+settlement. A missing token returns 12 from settlement. Both collapse
+to zero at the caller. Controls mutate the forwarded selector and the
+denial code. The latter changes the wrapper result while leaving the
+two returned amounts unchanged.
+
+Run `python3 -B "$q/requested.py"`, `python3 -B "$q/nested.py"` and
+the crate comparison above. The nested caller always receives a user.
+The null-user lookup, other selector pairs and the inflow check remain
+unverified here. No ownership or comparison window changes.
