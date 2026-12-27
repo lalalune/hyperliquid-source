@@ -48,6 +48,17 @@ Usage: python3 tools/node115_lu_slotfind.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -83,8 +94,7 @@ EXHIBIT_CALLS = {0x63b09cb: 0x63e8c80, 0x63b0bbb: 0x63abcf0, 0x63b0bc7: 0x63abd0
 EXHIBIT_JUMPS = {0x63b09b5: 0x63b1318, 0x63b0bc2: 0x63b0ba0, 0x63b0c26: 0x63b0f40, 0x63b0c2f: 0x63b14d8, 0x63b0c51: 0x63b0c65, 0x63b0c68: 0x63b14d8, 0x63b1156: 0x63b1172, 0x63b1164: 0x63b1172, 0x63b116c: 0x63b131a}
 NEIGHBOURS = {'release (#224)': (0x63b0780, 0x63b0980), 'chain helper (#213)': (0x63b1b60, 0x63b1d35)}
 EXCERPTS = [('fe_entry', 0x63b0980, 0x63b09d0, 21), ('fe_index', 0x63b09ea, 0x63b0a22, 16), ('fe_flag', 0x63b0bac, 0x63b0bd6, 12), ('fe_scan', 0x63b0c15, 0x63b0c6e, 26), ('fe_range', 0x63b1136, 0x63b1172, 16)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63b0980, 'f30f1efa'), (0x63b132b, 'c3'), (0x63b1136, '488b0c24')]
 KEY_CALLS = [(0x63b09cb, 0xe8, 0x63e8c80, 'internal call 0x63b09cb'), (0x63b0bbb, 0xe8, 0x63abcf0, 'internal call 0x63b0bbb'), (0x63b0bc7, 0xe8, 0x63abd00, 'internal call 0x63b0bc7'), (0x63b0f62, 0xe8, 0x63e8c80, 'internal call 0x63b0f62'), (0x63b0fbc, 0xe8, 0x63e8c80, 'internal call 0x63b0fbc'), (0x63b1131, 0xe8, 0x63abd00, 'internal call 0x63b1131'), (0x63b1490, 0xe8, 0x63abd00, 'internal call 0x63b1490'), (0x63b14ed, 0xe8, 0x63abd00, 'internal call 0x63b14ed'), (0x63b49a3, 0xe8, 0x63b0980, 'caller call')]
 CENSUS = {0x63b0980: ([0x63b49a3], [])}
@@ -714,12 +724,12 @@ def _validate_tables():
         raise ValueError("EXCERPTS byte total is not exact")
     if sum(strict for _n,_a,_b,strict in EXCERPTS) != 91:
         raise ValueError("EXCERPTS strict total is not exact")
-    if {name:(start,stop) for name,start,stop,_s in EXCERPTS} != {name:(start,stop) for name,start,stop,_s in [('fe_entry', 0x63b0980, 0x63b09d0, 21), ('fe_index', 0x63b09ea, 0x63b0a22, 16), ('fe_flag', 0x63b0bac, 0x63b0bd6, 12), ('fe_scan', 0x63b0c15, 0x63b0c6e, 26), ('fe_range', 0x63b1136, 0x63b1172, 16)]}:
+    if strict_dict_comp(((name), ((start,stop))) for name,start,stop,_s in (EXCERPTS)) != {name:(start,stop) for name,start,stop,_s in [('fe_entry', 0x63b0980, 0x63b09d0, 21), ('fe_index', 0x63b09ea, 0x63b0a22, 16), ('fe_flag', 0x63b0bac, 0x63b0bd6, 12), ('fe_scan', 0x63b0c15, 0x63b0c6e, 26), ('fe_range', 0x63b1136, 0x63b1172, 16)]}:
         raise ValueError("EXCERPTS ranges are not the claimed exhibits")
     spans=sorted((start,stop) for _n,start,stop,_s in EXCERPTS)
     for (a0,a1),(b0,_b1) in zip(spans, spans[1:]):
         if a1 > b0: raise ValueError("exhibits overlap")
-    if EXHIBITS != {name:(start,stop,stop-start,strict) for name,start,stop,strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start,stop,stop-start,strict))) for name,start,stop,strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 3 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
