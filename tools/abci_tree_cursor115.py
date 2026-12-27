@@ -15,6 +15,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -379,7 +398,7 @@ def selected_relocations(data, secs, wanted):
             'invalid relocation size')
     found = {a: [] for a in wanted}
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        target, info, addend = struct.unpack_from('<QQq', data, off)
+        target, info, addend = _unpack_from_strict('<QQq', data, off)
         if target in found:
             found[target].append((off, info & 0xffffffff, info >> 32, addend))
     out = {}
@@ -413,7 +432,7 @@ def symbol_relocation(data, secs, target, expected_name):
         _entsize = struct.unpack_from('<H', data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = secs[_sh_link]
@@ -426,7 +445,7 @@ def symbol_relocation(data, secs, target, expected_name):
             'invalid dynamic table size')
     found = []
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        where, info, addend = struct.unpack_from('<QQq', data, off)
+        where, info, addend = _unpack_from_strict('<QQq', data, off)
         if where == target:
             found.append((off, info, addend))
     require(len(found) == 1, 'missing or duplicate symbol relocation')
@@ -434,7 +453,7 @@ def symbol_relocation(data, secs, target, expected_name):
     kind, index = info & 0xffffffff, info >> 32
     require(kind == 6 and index > 0 and index * 24 + 24 <= sym['size'] and addend == 0,
             'unexpected dynamic symbol relocation')
-    name_offset = struct.unpack_from('<I', data, sym['offset'] + index * 24)[0]
+    name_offset = _unpack_from_strict('<I', data, sym['offset'] + index * 24)[0]
     require(name_offset < strings['size'], 'dynamic string offset outside table')
     begin = strings['offset'] + name_offset
     end = data.find(b'\0', begin, strings['offset'] + strings['size'])
@@ -640,7 +659,7 @@ def analyse(data, expected_sha=SHA115):
                 load = body[rel:rel + prefix_len + 4]
                 link = body[rel + prefix_len + 4:rel + item_size]
                 require(load.startswith(load_prefix) and link.startswith(link_prefix), 'unexpected unrolled descent instruction')
-                len_offset = struct.unpack_from('<I', load, prefix_len)[0]
+                len_offset = _unpack_from_strict('<I', load, prefix_len)[0]
                 child_offset = struct.unpack_from('<I', link, 4)[0]
                 require((len_offset, child_offset) == (fields['node_len_offset'], fields['child_base_offset']), 'inconsistent descent operands')
                 descent.append({'role': role, 'phase': phase, 'step': step,
