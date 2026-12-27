@@ -411,6 +411,25 @@ def relocations(data, secs):
     return rows
 
 
+def _evidence_lines(text, keepends=False):
+    """Split evidence text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character can
+    forge an extra evidence row or shift every later row match.
+    Ordinary LF/CRLF text (including a trailing newline) is unchanged.
+    """
+    parts = text.split("\n")
+    if keepends:
+        lines = [part + "\n" for part in parts[:-1]]
+        if parts[-1]:
+            lines.append(parts[-1])
+        return lines
+    if parts and parts[-1] == "":
+        parts.pop()
+    return [part[:-1] if part.endswith("\r") else part for part in parts]
+
+
 def readelf_frames(snapshot):
     """FDE ranges and raw readelf -wf lines from the snapshot."""
     snapshot = _path(snapshot, "snapshot")
@@ -421,7 +440,7 @@ def readelf_frames(snapshot):
     native = native.replace(str(snapshot), "<authenticated-node115>")
     ranges = []
     lines = {}
-    for line in native.splitlines():
+    for line in _evidence_lines(native):
         m = re.match(
             r"^[0-9a-f]+ [0-9a-f]+ [0-9a-f]+ FDE cie=[0-9a-f]+ "
             r"pc=([0-9a-f]+)\.\.([0-9a-f]+)\s*$", line)
@@ -634,7 +653,7 @@ def disassemble(snapshot, lo, hi):
     native = native.replace(str(snapshot), "<authenticated-node115>")
     insns = []
     current = None
-    for line in native.splitlines():
+    for line in _evidence_lines(native):
         m = INSN_LINE.match(line)
         if not m:
             continue
@@ -1687,7 +1706,7 @@ def analyse(data):
     first = True
     for fde in sorted(records_by_fde):
         export = fde_exports[fde]
-        lines = export.splitlines(keepends=True)
+        lines = _evidence_lines(export, keepends=True)
         if not first:
             # drop the repeated objdump preamble (everything up to and
             # including the "Disassembly of section" line)
