@@ -602,6 +602,17 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xC5 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("pextrw memory operand at %#x" % va)
+            value = immediate(1) & 7
+            return finish("pextrw", ("r", reg), rm, 4, target=value)
+        if two in (0x12, 0x13, 0x16, 0x17) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if two in (0x12, 0x16):
+                return finish("movlpd" if two == 0x12 else "movhpd", ("x", reg), rm, 8)
+            return finish("movlpd" if two == 0x13 else "movhpd", rm, ("x", reg), 8)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1198,6 +1209,18 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("pextrw", "movlpd", "movhpd"):
+            if op == "pextrw":
+                self.regs[row.a[1]] = (self.xmm[row.b[1]] >> (16 * row.target)) & 0xFFFF
+            elif row.a[0] == "x":
+                value = self.low(row.b) if row.b[0] != "x" else self.xmm[row.b[1]] & MASK[8]
+                if op == "movlpd":
+                    self.set_low(row.a[1], value)
+                else:
+                    self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | value << 64
+            else:
+                value = self.xmm[row.b[1]] & MASK[8] if op == "movlpd" else self.xmm[row.b[1]] >> 64
+                self.memory.write(self.address(row.a), 8, value)
         else:
             self.step_vector(row, op)
         return row.next
