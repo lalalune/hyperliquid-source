@@ -54,6 +54,46 @@ import re
 import struct
 import subprocess
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -143,18 +183,18 @@ def strict_lines(text):
 
 
 def addr_of(line):
-    return int(line.split(":")[0].strip(), 16)
+    return int(_ascii_ws_strip(line.split(":")[0]), 16)
 
 
 def mnemonic_of(line):
     parts = line.split("\t")
-    return parts[2].split()[0] if len(parts) >= 3 else ""
+    return _ascii_ws_split(parts[2])[0] if len(parts) >= 3 else ""
 
 
 def operands_of(line):
     parts = line.split("\t")
     if len(parts) >= 3:
-        toks = parts[2].split(None, 1)
+        toks = _ascii_ws_split(parts[2], 1)
         s = toks[1] if len(toks) > 1 else ""
         return s.split(" #")[0]
     return ""
@@ -395,8 +435,8 @@ def dst_reg(line):
               "jp", "jnp", "ret", "push", "nopl", "nopw", "endbr64"):
         return None
     if mn == "pop":
-        return operands_of(line).strip()
-    parts = [p.strip() for p in operands_of(line).split(",")]
+        return _ascii_ws_strip(operands_of(line))
+    parts = [_ascii_ws_strip(p) for p in operands_of(line).split(",")]
     return parts[-1] if parts else None
 
 
@@ -407,7 +447,7 @@ PLAIN_REGS = ({"rax", "rcx", "rdx", "rsi", "rdi", "rbp", "rsp", "rbx"}
 def canon(op):
     if op is None:
         return None
-    base = op.strip().lstrip("%")
+    base = _ascii_ws_strip(op).lstrip("%")
     if base in ("eax", "ax", "al"):
         return "rax"
     if base in ("ecx", "cx", "cl"):
@@ -1560,7 +1600,7 @@ def main():
                               "research/work-items/"],
                              cwd=ROOT, capture_output=True, text=True,
                              timeout=60)
-        if SLUG in out.stdout.split():
+        if SLUG in _ascii_ws_split(out.stdout):
             slug_hit = True
     except Exception:
         pass
@@ -1604,9 +1644,9 @@ def main():
     # MANIFEST: exactly 5 entries, packet files only, sha256 matches.
     man = read(os.path.join(PACKET, "MANIFEST.sha256")).decode()
     ok = True
-    for line in man.strip().splitlines():
-        h, name = line.split(None, 1)
-        name = name.strip().lstrip("*")
+    for line in _ascii_ws_strip(man).splitlines():
+        h, name = _ascii_ws_split(line, 1)
+        name = _ascii_ws_strip(name).lstrip("*")
         if name == "MANIFEST.sha256":
             ok = False
             break
@@ -1615,8 +1655,8 @@ def main():
             break
     check("MANIFEST hashes", ok)
     check("MANIFEST excludes itself", "MANIFEST.sha256" not in man)
-    check("MANIFEST entries 5", len(man.strip().splitlines()) == 5,
-          str(len(man.strip().splitlines())))
+    check("MANIFEST entries 5", len(_ascii_ws_strip(man).splitlines()) == 5,
+          str(len(_ascii_ws_strip(man).splitlines())))
     check("MANIFEST has no tools/tests entries",
           not any("tools/" in l or "tests/" in l
                   for l in man.splitlines()))
@@ -1624,8 +1664,8 @@ def main():
                     "lockwait_caller_1site_bitmapdrain.hex",
                     "lockwait_caller_1site_bitmapdrain.objdump.txt"}
     check("MANIFEST names are the 5 packet files",
-          {l.split(None, 1)[1].strip().lstrip("*")
-           for l in man.strip().splitlines()} == expect_names)
+          {_ascii_ws_strip(_ascii_ws_split(l, 1)[1]).lstrip("*")
+           for l in _ascii_ws_strip(man).splitlines()} == expect_names)
 
     # EVIDENCE + README presence.
     check("EVIDENCE.md present",
