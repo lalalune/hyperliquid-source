@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-vendored-rayon-collect-with-consumer-564b740",
+   "label": "rayon 1.10.0 iter::collect::collect_with_consumer (element types are layout stand-ins) (0x564b740)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 90486592,
+   "end": 90487038,
+   "target_body_sha256": "eb7f756f6e975b421c82600a5bee1a778c9c1e2790ab3c7f39f439a61a231d34",
+   "source": {
+    "path": "research/work-items/RE-001-node115-rayon-collect-with-consumer-564b740/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 446,
+    "body_sha256": "3528e09958ec15220ac19d0ffa1c4e490c378ea581c8fe03c02f688f478a05a3"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness that rewrites the rayon code without external crates, opt-level 3, thin LTO, 16 codegen units",
+   "boundary_basis": "Complete #115 FDE and complete compiler function, exception table equal. The bodies of 0x5b5c2d0 (vec::IntoIter::with_producer) and of the element drops in the harness are stand-ins; they are bound by place only. The Locations name z_vendor/rayon src/iter/collect/mod.rs:100 and consumer.rs:18, the lines of 1.10.0.",
+   "evidence": "research/work-items/RE-001-node115-rayon-collect-with-consumer-564b740/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-rayon-collect-with-consumer-564b740/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-vendored-rayon-collect-with-consumer-564bc00",
+   "label": "rayon 1.10.0 iter::collect::collect_with_consumer (element types are layout stand-ins) (0x564bc00)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 90487808,
+   "end": 90488254,
+   "target_body_sha256": "d06af8eb05ecf3f437c9213c996c1de29d91855890286da39755642bfe376716",
+   "source": {
+    "path": "research/work-items/RE-001-node115-rayon-collect-with-consumer-564bc00/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 446,
+    "body_sha256": "3528e09958ec15220ac19d0ffa1c4e490c378ea581c8fe03c02f688f478a05a3"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness that rewrites the rayon code without external crates, opt-level 3, thin LTO, 16 codegen units",
+   "boundary_basis": "Complete #115 FDE and complete compiler function, exception table equal. The bodies of 0x5b5c380 (vec::IntoIter::with_producer) and of the element drops in the harness are stand-ins; they are bound by place only. The Locations name z_vendor/rayon src/iter/collect/mod.rs:100 and consumer.rs:18, the lines of 1.10.0.",
+   "evidence": "research/work-items/RE-001-node115-rayon-collect-with-consumer-564bc00/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-rayon-collect-with-consumer-564bc00/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
