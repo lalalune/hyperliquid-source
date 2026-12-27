@@ -215,6 +215,10 @@ def decode(data, off, va):
             p += modrm_length(data, p) + (1 if two == 0x3a else 0)
             return done(p, (0x0f, two, three), modrm)
         if 0x80 <= two <= 0x8f:
+            # 66h without REX.W makes this Jcc rel16, not the rel32
+            # form modelled here (66 0f 84 01 00 is a 5-byte je).
+            if wide16 and not rex & 8:
+                fail(f"opsize16 near branch at {va:#x}")
             return done(p + 4, (0x0f, two), rel=struct.unpack_from("<i", data, p)[0])
         if two in PLAIN_TWO:
             return done(p, (0x0f, two))
@@ -249,6 +253,9 @@ def decode(data, off, va):
     if 0x70 <= op <= 0x7f or op in (0xeb, 0xe0, 0xe1, 0xe2, 0xe3):
         return done(p + 1, op, rel=struct.unpack_from("<b", data, p)[0])
     if op in (0xe8, 0xe9):
+        # 66h without REX.W makes this callw/jmpw rel16, not rel32.
+        if wide16 and not rex & 8:
+            fail(f"opsize16 near branch at {va:#x}")
         return done(p + 4, op, rel=struct.unpack_from("<i", data, p)[0])
     if op == 0xc2:
         return done(p + 2, op)
