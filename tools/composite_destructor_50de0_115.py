@@ -323,7 +323,7 @@ def destroy_composite(obj):
                 "pointer token must be a string or None")
         phase4.append(("destroy", pointer))
         phase4.append(("delete_pointer", pointer,
-                       POINTER_DELETE_SIZE))
+                       0x290))  # pinned pointer size
     return (calls + phase2 + [("reset_elem_count", 0)]
             + phase3 + [("reset_elem_end",)]
             + phase4 + [("clear_ptr_count", 0), ("reset_ptr_end",)])
