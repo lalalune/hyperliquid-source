@@ -148,7 +148,7 @@ def check_image(image, variants=None):
         if type(variant) is not str or type(wire_name) is not str \
                 or type(tag_rule) is not str \
                 or type(raw_index) is not str \
-                or not raw_index.isascii() or not raw_index.isdigit():
+                or not raw_index.isascii() or not (raw_index.isascii() and raw_index.isdigit()):
             raise EvidenceError("malformed serializer variant row")
         index = int(raw_index, 10)
         if str(index) != raw_index:
