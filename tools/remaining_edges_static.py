@@ -56,6 +56,54 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -270,7 +318,7 @@ def fde_extents(data):
     for line in text.splitlines():
         if 'pc=' not in line:
             continue
-        needle = line.split('pc=')[1].split()[0]
+        needle = _ascii_ws_split(line.split('pc=')[1])[0]
         lo, hi = needle.split('..')
         extents.add((int(lo, 16), int(hi, 16)))
     return extents
@@ -361,7 +409,7 @@ def disasm_rows(data, start, end):
     for line in text.splitlines():
         m = pat.match(line)
         if m:
-            rows.append((int(m.group(1), 16), m.group(3).strip()))
+            rows.append((int(m.group(1), 16), _ascii_ws_strip(m.group(3))))
     return rows
 
 
@@ -374,20 +422,20 @@ def store_census(data, start, end, bases=None):
     """
     found = []
     for va, ins in disasm_rows(data, start, end):
-        text = ins.split('#')[0].strip()
+        text = _ascii_ws_strip(ins.split('#')[0])
         if not text:
             continue
-        parts = text.split(None, 1)
+        parts = _ascii_ws_split(text, 1)
         mnem = parts[0]
         if mnem == 'lock':
-            sub = parts[1].split(None, 1)
+            sub = _ascii_ws_split(parts[1], 1)
             mnem = sub[0]
             rest = sub[1] if len(sub) > 1 else ''
         else:
             rest = parts[1] if len(parts) > 1 else ''
         if mnem not in STORE_MNEMS or not rest:
             continue
-        operands = [o.strip() for o in rest.split(',')]
+        operands = [_ascii_ws_strip(o) for o in rest.split(',')]
         dst = operands[-1]
         if '(' not in dst and not dst.startswith('%fs:'):
             continue
@@ -415,17 +463,17 @@ def access_census(data, start, end, disps, bases=None):
     (destination) operand in AT&T order."""
     found = []
     for va, ins in disasm_rows(data, start, end):
-        text = ins.split('#')[0].strip()
+        text = _ascii_ws_strip(ins.split('#')[0])
         if not text:
             continue
-        parts = text.split(None, 1)
+        parts = _ascii_ws_split(text, 1)
         mnem = parts[0]
         rest = parts[1] if len(parts) > 1 else ''
         if mnem == 'lock':
-            sub = rest.split(None, 1)
+            sub = _ascii_ws_split(rest, 1)
             mnem = sub[0]
             rest = sub[1] if len(sub) > 1 else ''
-        operands = [o.strip() for o in rest.split(',')] if rest \
+        operands = [_ascii_ws_strip(o) for o in rest.split(',')] if rest \
             else []
         for m in re.finditer(r'([+-]?0x[0-9a-f]+)?\((%\w+)',
                              text):
@@ -456,20 +504,20 @@ def byte_store_census(data, start, end):
     register."""
     found = []
     for va, ins in disasm_rows(data, start, end):
-        text = ins.split('#')[0].strip()
+        text = _ascii_ws_strip(ins.split('#')[0])
         if not text:
             continue
-        parts = text.split(None, 1)
+        parts = _ascii_ws_split(text, 1)
         mnem = parts[0]
         rest = parts[1] if len(parts) > 1 else ''
         if mnem == 'lock':
-            sub = rest.split(None, 1)
+            sub = _ascii_ws_split(rest, 1)
             mnem = sub[0]
             rest = sub[1] if len(sub) > 1 else ''
         base_mnem = mnem.rstrip('bwlq')
         if base_mnem not in STORE_MNEMS or not rest:
             continue
-        operands = [o.strip() for o in rest.split(',')]
+        operands = [_ascii_ws_strip(o) for o in rest.split(',')]
         dst = operands[-1]
         if '(' not in dst and not dst.startswith('%fs:'):
             continue
