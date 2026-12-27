@@ -40,6 +40,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, frame, read_va, relative_relocations, rip_target
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -212,7 +237,7 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'creation': {
-            'builder': hex(BUILDER),
+            'builder': _hex_strict(BUILDER),
             'abci_digest_quorum': 'daily 0x5a6c42c (name 0x93a6d8, 18 bytes) -> hourly 0x5a6c442 into rsp+0xa0',
             'abci_hashes': 'daily 0x5a6c45c (name 0x93a6ea, 11 bytes) -> hourly 0x5a6c472 into rsp+0xe20',
             'flush_byte_set': False,
@@ -224,8 +249,8 @@ def bind(data, fdes):
             'abci_hashes_writer': '+%#x' % (0x1570 - engine),
         },
         'writes': {
-            'function': hex(WRITE),
-            'calls': {hex(v): hex(frame(fdes, v)) for v in write_calls},
+            'function': _hex_strict(WRITE),
+            'calls': {_hex_strict(v): _hex_strict(frame(fdes, v)) for v in write_calls},
             'per_entry': 'time = wall clock (slot 0x64e0990 -> 0x1629690); record +0x0..+0x20 = entry '
                          '+0x48..+0x68 (quorum digest), record +0x20 = entry +0x0 (height key); entries are '
                          '0x68 bytes (add r13, 0x68)',
@@ -233,10 +258,10 @@ def bind(data, fdes):
             'extra_flush': 'only if writer +0xaa and global byte 0x64ffe50 are both non-zero',
         },
         'line': {
-            'serialiser': '%s -> %s' % (hex(SERIALISE), hex(RECORD)),
+            'serialiser': '%s -> %s' % (_hex_strict(SERIALISE), _hex_strict(RECORD)),
             'format': '{"height":<u64>,"d":"0x<64 lowercase hex>"}\\n',
             'digest_field': '%s -> %s: capacity 0x42, length 0x20, trim 0, hex slot 0x64e4d08' % (
-                hex(DIGEST_FIELD), hex(HEX_WRAP)),
+                _hex_strict(DIGEST_FIELD), _hex_strict(HEX_WRAP)),
         },
         'gates_changed': False,
     }
