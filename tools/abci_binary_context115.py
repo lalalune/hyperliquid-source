@@ -1,5 +1,13 @@
 """Extract a selected node 115 compact context-read route from authenticated ELF bytes."""
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import csv
 import hashlib
@@ -179,7 +187,7 @@ def read_va(data, secs, va, size):
 
 def bytes_at(data, secs, va, expected):
     if type(expected) is str:
-        expected = bytes.fromhex(expected)
+        expected = strict_fromhex(expected)
     elif type(expected) is not bytes:
         raise ValueError('expected instruction bytes must be exact bytes or hex str')
     got, off = read_va(data, secs, va, len(expected))
@@ -323,9 +331,9 @@ def field_rows(data, secs, mapping):
             if classify_context(data, secs, name.encode('ascii')) != index:
                 raise ValueError('field name does not select its arm')
         off = bytes_at(data, secs, entry, guard)
-        branch_va = entry + len(bytes.fromhex(guard))
+        branch_va = entry + len(strict_fromhex(guard))
         branch, branch_raw, _ = transfer(data, secs, branch_va, 'jcc')
-        branch_opcode = bytes.fromhex('0f85' if index in (3, 5, 6, 11) else '0f84')
+        branch_opcode = strict_fromhex('0f85' if index in (3, 5, 6, 11) else '0f84')
         if branch != expected_branch or branch_raw[:2] != branch_opcode:
             raise ValueError('field duplicate branch differs')
         callee, call_raw, _ = transfer(data, secs, call, kind)
@@ -361,7 +369,7 @@ def missing_rows(data, secs):
         callee, call_raw, _ = transfer(data, secs, call_va, 'call')
         non9, non9_raw, _ = transfer(data, secs, non9_va, branch_kind)
         name_bytes, _ = read_va(data, secs, name_va, len(name))
-        expected_opcode = bytes.fromhex('0f84' if taken == 'missing' else '0f85')
+        expected_opcode = strict_fromhex('0f84' if taken == 'missing' else '0f85')
         non9_opcode = b'\x75' if branch_kind == 'jcc8' else b'\x0f\x85'
         if (branch != expected_branch or branch_raw[:2] != expected_opcode or
                 not non9_raw.startswith(non9_opcode) or name_va != expected_name or
@@ -724,7 +732,7 @@ OPERANDS = [
 def operand_rows(data, secs):
     rows, values = [], {}
     for label, va, prefix_hex, width, expected in OPERANDS:
-        prefix = bytes.fromhex(prefix_hex)
+        prefix = strict_fromhex(prefix_hex)
         raw, off = read_va(data, secs, va, len(prefix) + width)
         if raw[:len(prefix)] != prefix:
             raise ValueError('operand opcode differs: ' + label)
@@ -974,7 +982,7 @@ def reference_rows(data, secs):
     ]
     rows = []
     for label, va, prefix, expected in refs:
-        target, raw, off = rip_relative(data, secs, va, bytes.fromhex(prefix))
+        target, raw, off = rip_relative(data, secs, va, strict_fromhex(prefix))
         if target != expected:
             raise ValueError('relative data reference differs: ' + label)
         rows.append([label, hex(va), hex(off), raw.hex(), hex(target)])
