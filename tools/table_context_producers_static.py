@@ -27,6 +27,54 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -145,7 +193,7 @@ def _last_writes(rows, reg, before):
         if not m:
             continue
         mnem, ops = m.groups()
-        parts = [p.strip() for p in ops.split(",")]
+        parts = [_ascii_ws_strip(p) for p in ops.split(",")]
         if mnem in ("mov", "lea", "pop", "xor") and parts[-1] in (f"%{reg}", reg):
             hits.append((a, text))
         elif mnem.startswith("call") and reg == "rax":
@@ -190,10 +238,10 @@ def _store450_census(data, secs, fdes, starts, rows_of):
         row = rows_of(fde).get(va)
         if row is None:
             continue
-        m = re.match(r"mov\w*\s+%?(\w+),0x450\(%(\w+)\)$", row[1].strip())
+        m = re.match(r"mov\w*\s+%?(\w+),0x450\(%(\w+)\)$", _ascii_ws_strip(row[1]))
         if not m:
             # AT&T store form: mov <src>,0x450(%base)
-            m2 = re.match(r"mov\w*\s+(.+),0x450\(%(\w+)\)$", row[1].strip())
+            m2 = re.match(r"mov\w*\s+(.+),0x450\(%(\w+)\)$", _ascii_ws_strip(row[1]))
             if not m2:
                 continue
             src, base = m2.group(1), m2.group(2)
@@ -332,7 +380,7 @@ def analyze(data=None):
     store_records = []
     for st in stores:
         rows = rows_of(st["fde"])
-        src = st["src"].strip().lstrip("%")
+        src = _ascii_ws_strip(st["src"]).lstrip("%")
         writers = _last_writes(rows, src, st["site"]) if src in {
             "rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rbp",
             "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15",
@@ -364,7 +412,7 @@ def analyze(data=None):
         for a, (_raw, text) in rows.items():
             if not header_re.search(text):
                 continue
-            mnem = text.split(None, 1)[0]
+            mnem = _ascii_ws_split(text, 1)[0]
             rec = {"body": body, "addr": a, "text": text}
             if mnem in ("mov", "movq", "movl"):
                 offenders.append(rec)
