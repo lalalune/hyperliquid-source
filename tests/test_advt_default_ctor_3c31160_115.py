@@ -46,20 +46,18 @@ class AdvtDefaultCtor3c31160Test(unittest.TestCase):
         self.assertTrue(self.doc["relocation_qualified"])
         self.assertTrue(self.doc["lsda_equal"])
         self.assertTrue(self.doc["rodata_cst16_equal"])
-        self.assertFalse(self.doc["registered_in_byte_windows"])
+        self.assertTrue(self.doc["registered_in_byte_windows"])
         self.assertEqual(self.doc["compiled"]["body_path"], "body.hex")
         self.assertEqual(self.doc["compiled"]["body_encoding"], "hex")
         self.assertEqual(len(self.doc["compiled"]["relocations"]), 6)
 
-    def test_zero_overlap_in_byte_coverage(self):
-        cov = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_bytes())
-        overlaps = [
-            w["id"] for w in cov.get("windows", [])
-            if w.get("target") == "node115"
-            and w["start"] < 0x3C3122C
-            and 0x3C31160 < w["end"]
-        ]
-        self.assertEqual(overlaps, [])
+    def test_only_the_registered_window_overlaps(self):
+        found = []
+        for fp in [ROOT / "research/byte-windows.json", *sorted((ROOT / "research/byte-windows").glob("*.json"))]:
+            for w in json.loads(fp.read_text(encoding="utf-8")).get("windows", []):
+                if w.get("target") == "node115" and w["start"] < 0x3C3122C and 0x3C31160 < w["end"]:
+                    found.append((w["id"], w["start"], w["end"]))
+        self.assertEqual(found, [("node115-abci-advt-default-3c31160", 0x3c31160, 0x3c3122c)])
 
     def test_manifest_hashes_match(self):
         lines = [

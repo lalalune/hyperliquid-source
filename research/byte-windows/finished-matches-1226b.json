@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-exchange-blp-mode-dispatch-5609df0",
+   "label": "BLP book match at a price chosen by a mode, then settlement, receiver fits Locus or Exchange, owner not proved (0x5609df0)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 90217968,
+   "end": 90218401,
+   "target_body_sha256": "925c2098402d2dac58c01f90b8adcad3c31c11f9e109226604dca31e63ccc78e",
+   "source": {
+    "path": "research/work-items/RE-001-i3923-abci-blp-mode-dispatch-5609df0/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 433,
+    "body_sha256": "54f8c6319b8ad5244f8197ce6e01e0879f5109c5159778fdc899e23c24e10ea6"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness without dependencies, opt-level 3, thin LTO, 16 codegen units",
+   "boundary_basis": "Complete #115 FDE without LSDA. Our bodies of the callees 0x57cbe30 (spot amount available by mode), 0x5492440 (book match) and 0x55a05d0 (settlement) in the harness are stand-ins; they are bound by place only. The owner is not proved: component exchange is a lead, R7, weak, agreed with its holder. The body uses its receiver at +0x60, +0x68, +0x80, +0x670 and +0x6c8 only; these offsets fit Locus or Exchange (time, scl, blp), and no text, type or own line confirms either",
+   "evidence": "research/work-items/RE-001-i3923-abci-blp-mode-dispatch-5609df0/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3923-abci-blp-mode-dispatch-5609df0/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-exchange-blp-mode-dispatch-5609fb0",
+   "label": "BLP book match at a price chosen by a mode, then settlement, receiver fits Locus or Exchange, owner not proved, second copy (0x5609fb0)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 90218416,
+   "end": 90218849,
+   "target_body_sha256": "5b23a89bba537eed46d967ad3afde6bcbaaa108fe158a0b9f617eae09a7ff77d",
+   "source": {
+    "path": "research/work-items/RE-001-i3923-abci-blp-mode-dispatch-5609fb0/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 433,
+    "body_sha256": "54f8c6319b8ad5244f8197ce6e01e0879f5109c5159778fdc899e23c24e10ea6"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness without dependencies, opt-level 3, thin LTO, 16 codegen units",
+   "boundary_basis": "Complete #115 FDE without LSDA. Our bodies of the callees 0x57cbe30 (spot amount available by mode), 0x5492440 (book match) and 0x55a03c0 (settlement) in the harness are stand-ins; they are bound by place only. The owner is not proved: component exchange is a lead, R7, weak, agreed with its holder. The body uses its receiver at +0x60, +0x68, +0x80, +0x670 and +0x6c8 only; these offsets fit Locus or Exchange (time, scl, blp), and no text, type or own line confirms either",
+   "evidence": "research/work-items/RE-001-i3923-abci-blp-mode-dispatch-5609fb0/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3923-abci-blp-mode-dispatch-5609fb0/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-vendored-u128-hex-seq-json-2967b00",
+   "label": "JSON array of 16-byte numbers as 0x hex text, Location in vendored ruint src/support/serde.rs:48:10 (0x2967b00)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 43416320,
+   "end": 43416834,
+   "target_body_sha256": "68cbd3c19bd7df8c5c2e67f08e719795d871b3355e7c186a9fa4da21f0de8eda",
+   "source": {
+    "path": "research/work-items/RE-001-i3922-u128-hex-seq-json-2967b00/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 514,
+    "body_sha256": "5b64b60cdcee05155dbfc9ab9c562f58084b48f1dd35a9add3cc0946d8ed02f8"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness without dependencies, opt-level 3, thin LTO, 1 codegen unit",
+   "boundary_basis": "Complete #115 FDE without LSDA. The bodies of 0x22f2f70 (write), 0x25bf160 (escaped text), 0x29fcf00 (hex digits) and 0x5c54780 (boxed error) in the harness are stand-ins; they are bound by place only. Library by the body, R2: its only Location is vendored ruint, no type name, key or own line. alloy-serde quantity::vec::serialize is a lead from a comment and not confirmed",
+   "evidence": "research/work-items/RE-001-i3922-u128-hex-seq-json-2967b00/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3922-u128-hex-seq-json-2967b00/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-abci-advt-default-3c31160",
+   "label": "writer of an empty value of 0xb8 bytes with the String at and the numbers 0.5 and 0.99, type not shown; lead: the default of HashSignatureTracker in the field advt (0x3c31160)",
+   "component": "abci",
+   "target": "node115",
+   "start": 63115616,
+   "end": 63115820,
+   "target_body_sha256": "5d7dc166ed60f6505bc4082c980ee1818f6271084fcb33afd333e6ecec0e61ef",
+   "source": {
+    "path": "research/work-items/RE-010-node115-advt-default-ctor-3c31160/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 204,
+    "body_sha256": "1b1a9953f3475662ac00cfd64a6c9997b3a660bb7bbad0827f715f02eadce31c"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness without dependencies, opt-level 3, thin LTO, 16 codegen units; allocator symbols from a shim",
+   "boundary_basis": "Complete #115 FDE, LSDA equal in all 28 bytes. The body of 0x36d9560 (drop glue of the map that is a ring buffer or a B-tree, reached only while unwinding) in the harness is a stand-in; it is bound by place only. Component abci is a lead, R7, weak: the body holds no type name and no own line. It fills the 0xb8 bytes that 0x186a120, which holds \"struct HashSignatureTracker with 6 elements\", fills with the decoded value, and its callers put the result into advt; layout and callers prove no owner. The packet said exchange; the holder of exchange names abci by the type",
+   "evidence": "research/work-items/RE-010-node115-advt-default-ctor-3c31160/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-advt-default-ctor-3c31160/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

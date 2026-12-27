@@ -471,7 +471,7 @@ def verify(rebuild: bool = False, controls: bool = False, write: bool = False, q
             "relocation_qualified": True,
             "lsda_equal": True,
             "rodata_cst16_equal": True,
-            "registered_in_byte_windows": False,
+            "registered_in_byte_windows": True,
         }
         (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 

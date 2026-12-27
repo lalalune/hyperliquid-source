@@ -648,6 +648,6 @@
     "non_relocation_difference_offsets": []
   },
   "relocation_qualified": true,
-  "registered_in_byte_windows": false,
+  "registered_in_byte_windows": true,
   "notes": "Generic library code (vendored ruint serde support plus a compact JSON sequence writer) instantiated by the node, not first-party node logic. Uses #![forbid(unsafe_code)], zero external crates and the standard ThinLTO release profile with no special compiler flags. The one behaviorally neutral source choice made to reproduce cold-block order is described in README.md."
 }

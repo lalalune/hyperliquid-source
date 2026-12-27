@@ -98,6 +98,33 @@ Decisions that differ from the table of before: [types.tsv](types.tsv).
 | twelve name visitors of `SetBole`: `0x286c9d0` `0x286cc60` `0x286cef0` `0x286d0c0` `0x4682ab0` `0x4682d40` `0x4682fd0` `0x46831b0` `0x4699090` `0x288f7f0` `0x534dbc0` `0x534de50` | action-wire, probable | R1: they hand the array of the 18 variants, or of the 9 fields of `SetBole::Reserve`, to the unknown-name error |
 | `0x525b610` | foundation/rust-core, strong | R2: drop glue by the body, whatever its label says |
 
+## Corrections of 26 December 2026
+
+Three readers checked 1,076 proposed owner changes against these tables, a fourth tried to refute them. No rule is changed. 332 rows of `effects.tsv` applied the rules wrongly or gave a wrong reason:
+95 get another owner, 212 another strength only, 25 another reason only. Static reading; most rows were settled by references and comparisons, not read line by line.
+
+| what was wrong | why | now |
+|---|---|---|
+| `0x4228a70` `0x53d4e10`: foundation, strong; group 7 of the equal bodies | The body prints `User(`, and `User` is decided by keys or reader only. The ten bodies of group 7 print different texts (`User(`, `CValidator(`, `CSigner(`, `Broadcaster(`, `Validator(`), so they were never equal | main stays (R7), also for their one equal copy `0x24a64c0` (consensus), which has no row. Group 7 is removed, the other numbers stay |
+| `0x1833a90` `0x183d900` `0x2fb9d30` `0x2fc4660` `0x480bcc0` `0x48159e0`: staking, strong | The only evidence was the caller (R6). The bodies show no key, text or type | main stays (R7), lead staking |
+| 59 bodies of an ordered map as foundation, 20 of them strong, because other instances are registered there (`0x3c6d040` because it repeats `0x3c6d260`) | A label is no evidence. None holds a base line or the text `duplicate key`, and no body of the base part has the same sequence of instructions, so R3 does not hold | main stays (R7), lead foundation; the rows say "so R3 does not hold". `0x2cad330` stays foundation: it holds `base/src/l1_map/entry.rs:64` |
+| 43 wrappers of the limited Debug output, called equal to `0x14ce4e0` | None is: the formatter differs. Seven equal another wrapper of the base part, `0x14ce5e0` or `0x14ce8e0` | strong: `0x2600090` `0x2600210` `0x2600890` `0x41ca800` `0x5829da0` `0x5829ea0` `0x582a1a0`. Probable, also where the formatter prints a type without a decided owner: `0x2600490` `0x2600690` `0x2600790` `0x41ca180` `0x41ca380` `0x41ca500` `0x41ca980` `0x41cab80` `0x5829720` `0x58297a0` `0x58298a0` `0x5829aa0` `0x5829b20` `0x5829ba0` `0x5829ca0` `0x5829d20` `0x5829fa0` `0x582a020` `0x582a0a0` `0x582a2a0`. Main stays, because the formatter is that of a type of another component: `0x41ca200` `0x41ca280` `0x41ca400` `0x41ca480` `0x41ca600` `0x41ca680` `0x41ca880` `0x41caa00` `0x41caa80` `0x41cab00` `0x41cac00` `0x5829820` `0x58299a0` `0x5829a20` `0x5829c20` `0x582a120` |
+| `0x282fc30` `0x520cd30` as one-key writers | They pass the type name `Address` | foundation, R1 |
+| `0x28b53c0` `0x4d7d8b0` as one-key writers | They write a struct header: the whole `ValidatorL1StreamTracker` | exchange, probable |
+| `0x22ebc70` as one-key writer | It writes the braces: the whole `AbciStateDe` | abci as on main, R1, probable |
+| `0x5278fd0` as plain `collect_seq` | It writes the variant `Ip` and calls the writer of `NodeIp` | transport, R2b, probable. `0x2223fa0` and `0x4186170` (no row) have the same answer |
+| `0x3d5c5d0`; `0x3d99000` `0x3d99730` and five copies | `partition_point` is core, `Vec::dedup_by` is alloc | `foundation/rust-core`; `foundation/rust-alloc` |
+| `0x23180c0`, `0x3676a30`: no answer | `Vec::dedup_by`; a method of `RawSignatureTracker` | `foundation/rust-alloc`, probable; l1-shared, R4, probable |
+| `0x29f5610`: foundation/rust-core by a published ruling | The ruling rests on place, and the body is arithmetic, not drop glue | undecided |
+| `0x23233c0` `0x5b487c0` `0x5b89610`: the same ruling | Right owner, but place is no evidence. The bodies are a clone and a `from_iter` of a `Vec` | same owner by R2 |
+| 104 rows of drop glue, strong | 88 reach first-party `Drop` code (singleton, lock registry, record writer), 16 the `Drop` work of timers, permits, channels or a RocksDB handle. R2 says probable for that | probable, same owner |
+| 58 rows of `TokenGenesis`, `UsdcNtlScaleSerde`, `UsdcBigSpotNtl`, `Side`, `FpDecimal`, `NRounds`, `RawHash` and `OutcomeTracker`, strong | T4 is strong only if T3 is silent, and here it contradicts the table ("Not settled" above) | probable, same owner |
+| `HashHardQuorum`, probable by T4 | T2 and T3 both speak, for abci | strong; new row in `types.tsv` |
+| 23 rows of `UserState`, {profiles, epoch}, `LatestValue`, `VoteChoice` and `Aqav2TokenInfo`, strong | The body does not name the type, or the type is only probable | probable, same owner |
+| 14 rows with a wrong reason | Six types were listed where the body shows one; `RegisterAssetRequest` for `RegisterAssetRequest2`; `0x26a6f30` and `0x3d52b90` name nothing themselves | same answer, other text |
+
+`Side` keeps assets, probable. Its visitors `0x2674470` `0x2674570` `0x3d3f0d0` `0x3d3f1d0` `0x57c1ad0` `0x57c1bd0` are under orderbook on main and have no row here; they need the same answer, together with the other bodies of `Side`.
+
 ## How to use the table
 
 - Work from `owner_under_rules`. Rows with scope `peer` (transport, bridge, fees, action-wire on either side) wait for the other session: do not move them. Rows with scope `other` involve
