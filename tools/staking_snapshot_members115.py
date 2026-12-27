@@ -391,6 +391,11 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x10, 0x14, 0x15):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x10: "pblendvb", 0x14: "blendvps", 0x15: "blendvpd"}[three], ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1202,6 +1207,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pblendvb", "blendvps", "blendvpd"):
+            left, right, mask = self.xmm[row.a[1]], self.vector(row.b), self.xmm[0]
+            size = {"pblendvb": 1, "blendvps": 4, "blendvpd": 8}[op]
+            out = 0
+            for index in range(16 // size):
+                sign = mask >> (8 * size * index + 8 * size - 1) & 1
+                pick = right if sign else left
+                out |= ((pick >> (8 * size * index)) & MASK[size]) << (8 * size * index)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
