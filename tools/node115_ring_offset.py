@@ -51,6 +51,12 @@ def model(capacity, head, length):
     capacity, head, length = capacity & MASK, head & MASK, length & MASK
     if length == 0:
         return (1, 0)
+    # A ring holds at most capacity elements with head
+    # inside the buffer: length above capacity returned an
+    # offset at/past the last slot, and a zero-capacity
+    # ring with length 1 returned offset 0.
+    if length > capacity or head >= capacity:
+        raise ValueError('ring length/head outside capacity')
     distance = (capacity - head + (0 if head < capacity else capacity)) & MASK
     return (0, min(distance, length - 1))
 
