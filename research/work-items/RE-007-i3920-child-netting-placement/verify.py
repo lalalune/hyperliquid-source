@@ -59,6 +59,7 @@ def fixed_roles(image):
     for name in ("dep-rust-alloc-01.json", "dep-rust-alloc-02.json"):
         for row in json.loads((ROOT / "research/byte-windows" / name).read_bytes())["windows"]:
             if row["id"] in ROLES.values():
+                check(row["id"] not in windows, "duplicate registered helper")
                 windows[row["id"]] = row
     values = {}
     for offset, role in ROLES.items():
@@ -124,6 +125,7 @@ def predict(image, raw, fields, locations):
         addr, count, distance = nearby(image, location_candidates(image, info))
         values[offset] = addr
         evidence.append(dict(offset=offset, distinct_candidates=count, distance=distance))
+    check(len({o for o, _, _ in fields}) == len(fields), "duplicate field")
     check(set(values) == {o for o, _, _ in fields}, "field coverage")
     placed = bytearray(raw)
     for offset, kind, addend in fields:
