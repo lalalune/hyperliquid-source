@@ -10,6 +10,25 @@ import os
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,7 +73,7 @@ def sections(data):
         raise ValueError('Invalid or unsupported ELF section table')
     rows = []
     for index in range(count):
-        name, typ, flags, addr, off, size, link, info, align, entry = struct.unpack_from('<IIQQQQIIQQ', data, shoff + index * entsize)
+        name, typ, flags, addr, off, size, link, info, align, entry = _unpack_from_strict('<IIQQQQIIQQ', data, shoff + index * entsize)
         if addr + size > (1 << 64):
             raise ValueError('Section span outside address space')
         if typ != 8 and off + size > len(data):
@@ -112,10 +131,10 @@ def unwind_index(data):
     # is the header's own claim about which .eh_frame it indexes; it
     # was never read, so a header naming another or no .eh_frame still
     # supplied the index the gates compare against.
-    eh_frame_ptr = base + 4 + struct.unpack_from('<i', data, off + 4)[0]
+    eh_frame_ptr = base + 4 + _unpack_from_strict('<i', data, off + 4)[0]
     if not frame['address'] <= eh_frame_ptr < frame['address'] + frame['size']:
         raise ValueError('.eh_frame_hdr does not name the .eh_frame section')
-    count = struct.unpack_from('<I', data, off + 8)[0]
+    count = _unpack_from_strict('<I', data, off + 8)[0]
     if 12 + count * 8 > header['size']:
         raise ValueError('Unwind table is truncated')
     executable = [s for s in secs if s['type'] != _SHT_NOBITS and s['flags'] & _SHF_ALLOC and s['flags'] & _SHF_EXECINSTR and s['size']]
@@ -128,7 +147,7 @@ def unwind_index(data):
             raise ValueError(f'Duplicate executable section: {name}')
     entries = []
     for i in range(count):
-        start_delta, fde_delta = struct.unpack_from('<ii', data, off + 12 + i * 8)
+        start_delta, fde_delta = _unpack_from_strict('<ii', data, off + 12 + i * 8)
         start, fde = base + start_delta, base + fde_delta
         matches = [s for s in executable if s['address'] <= start < s['address'] + s['size']]
         if len(matches) > 1:
