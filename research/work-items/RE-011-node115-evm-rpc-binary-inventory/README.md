@@ -47,9 +47,9 @@ The weak rows hold about 30 cancellation bodies of futures. If they are drop glu
 
 | Part | Count | Open |
 | --- | ---: | --- |
-| Unwind records ([unwind.tsv](unwind.tsv)) | 168 | 111 equal, 4 equal except for padding, 53 without a verdict (3 are the open functions) |
-| `.rodata` addresses ([data.tsv](data.tsv)) | 310 | 130 in no registered data window, read by 64 functions |
-| `.data.rel.ro` addresses | 194 | 27 in no registered data window, read by 28 functions |
+| Unwind records ([unwind.tsv](unwind.tsv)) | 168 | 155 equal, 9 equal except for padding, 4 without a verdict (3 are the open functions) |
+| `.rodata` addresses ([data.tsv](data.tsv)) | 310 | 37 in no registered data window, read by 17 functions |
+| `.data.rel.ro` addresses | 194 | 15 in no registered data window, read by 8 functions |
 | `.data` addresses | 6 | none |
 | Functions called or jumped to ([calls.tsv](calls.tsv)) | 608 | 11 without a window, 2 with one that does not match |
 | Functions only taken by address | 29 | none |
