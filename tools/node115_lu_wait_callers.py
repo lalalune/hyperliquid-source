@@ -79,6 +79,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-wait-callers")
@@ -1642,7 +1667,7 @@ def _check_packet(packet):
              and sum(k * v for k, v in dist.items()) == 474
              and census["largest_caller_fde"]["sites"] == 18
              and census["largest_caller_fde"]["range"]
-             == [hex(LARGEST_FDE[0]), hex(LARGEST_FDE[1])],
+             == [_hex_strict(LARGEST_FDE[0]), _hex_strict(LARGEST_FDE[1])],
              "records sites-per-FDE census is not exact")
     arg = records["arg_shape_census"]
     _require(arg["lea_reg_plus_0x40"] + arg["lea_rip_global"]
@@ -1659,7 +1684,7 @@ def _check_packet(packet):
              == arg["lea_reg_other_offset"],
              "records arg-shape census is not exact")
     _require(records["helper_cited_only"]["fde"]
-             == [hex(HELPER_FDE[0]), hex(HELPER_FDE[1])]
+             == [_hex_strict(HELPER_FDE[0]), _hex_strict(HELPER_FDE[1])]
              and records["helper_cited_only"]["fde_bytes"]
              == HELPER_FDE[1] - HELPER_FDE[0],
              "records helper FDE is not exact")
@@ -1667,7 +1692,7 @@ def _check_packet(packet):
     for name in EXHIBIT_NAMES:
         start, end, strict, sha = EXHIBITS[name]
         rec_ex = records["exhibits"][name]
-        _require(rec_ex["range"] == [hex(start), hex(end)]
+        _require(rec_ex["range"] == [_hex_strict(start), _hex_strict(end)]
                  and rec_ex["bytes"] == end - start
                  and rec_ex["strict"] == strict,
                  "%s records exhibit is not exact" % name)
@@ -1686,7 +1711,7 @@ def _check_packet(packet):
                  "%s objdump count is not exact" % name)
         calls, jumps, rets = _parse_body(lines, claimed, start, end)
         _require(rets == list(RET_SITES[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         _require(calls == [site for site, _t in DIRECT_CALLS[name]],
                  "%s exhibited call sites are not exact" % name)
         for site, target in DIRECT_CALLS[name]:
@@ -1860,7 +1885,7 @@ def main():
         largest = max(groups, key=lambda f: len(groups[f]))
         check("largest caller FDE",
               largest == LARGEST_FDE and len(groups[largest]) == 18,
-              (hex(largest[0]), len(groups[largest])))
+              (_hex_strict(largest[0]), len(groups[largest])))
         # Neighbour disjointness against repo packet records only,
         # read exactly; unparseable neighbours are skipped as
         # before, claimed ranges never alias inexact spellings.
@@ -1890,7 +1915,7 @@ def main():
             lo, hi = EXHIBITS[name][0], EXHIBITS[name][1]
             for a, b in claimed:
                 if a < hi and lo < b:
-                    overlaps.append((name, hex(a), hex(b)))
+                    overlaps.append((name, _hex_strict(a), _hex_strict(b)))
         check("disjoint from prior claimed ranges",
               overlaps == [], overlaps)
         print("disjointness inputs: %d record files, %d unique "
