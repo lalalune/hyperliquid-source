@@ -49,21 +49,12 @@ class ExchangeRegistryAddTests(unittest.TestCase):
         row['source_body_sha256'] = sha256(blob[:row['end'] - row['start']]).hexdigest()
         self.rejects(doc, bytes(blob))
 
-    def test_registered_windows(self):
+    def test_row_moved_to_the_matching_packet(self):
         shard = json.loads((ROOT / 'research/byte-windows/exchange-registry-add-p15.json').read_text())
         rows = [w for w in shard['windows'] if w['id'].startswith('node115-p15-registry-add-')]
-        self.assertEqual([w['id'] for w in rows], ['node115-p15-registry-add-369a3d0'])
-        for w, r in zip(rows, self.doc['records']):
-            self.assertEqual((w['start'], w['end']), (r['start'], r['end']))
-            self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])
-            self.assertEqual(w['component'], 'exchange')
-            self.assertIn('partial', w['source_kind'])
-            self.assertIn('unmatched same-extent candidate', w['label'])
-        self.assertEqual([w.get('dependency') for w in rows], [None])
-        index = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        for name in ('bodies.bin', 'comparison.json'):
-            rel = (PACKET / name).relative_to(ROOT).as_posix()
-            self.assertEqual(index['evidence_sha256'][rel], sha256((PACKET / name).read_bytes()).hexdigest())
+        self.assertEqual([(w['id'], w['start'], w['end']) for w in rows],
+                         [('node115-p15-registry-add-369a3d0', 0x369a3d0, 0x369a47f)])
+        self.assertIn('RE-010-node115-exchange-registry-add-369a3d0', rows[0]['evidence'])
 
 
 if __name__ == '__main__':

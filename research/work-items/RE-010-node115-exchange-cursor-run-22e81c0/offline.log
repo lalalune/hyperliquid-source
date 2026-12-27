@@ -1,0 +1,13 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x22e81c0 order cursor run: 450 bytes, raw equal 419, outside fields 414/414, 414 byte changes rejected
+  +0x033 0x3c11570 defined outside the build (level lookup of another crate, declared only)
+  +0x0ea 0x2d36860 other body: node 3564 bytes, build 202 (stand-in for the helper that runs a closure on the books)
+  +0x10b 0x241a3c0 other body: node 3287 bytes, build 228 (stand-in for the commit of the events)
+  +0x18e 0x2308120 other body: node 479 bytes, build 1775 (drop of the error; the payloads of the build's error are placeholders)
+  +0x19d 0x23022d0 body equal outside its fields (194 bytes) (drop of the event list; the events of the build are placeholders)
+  +0x1a5 0x63f0a50 defined outside the build
+  +0x1ab 0x1680cab defined outside the build
+  +0x1b6 0x22feeb0 other body: node 69 bytes, build 82 (drop of the action)
+  +0x1be 0x63f0a50 defined outside the build

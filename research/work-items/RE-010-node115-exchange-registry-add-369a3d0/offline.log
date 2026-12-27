@@ -1,0 +1,9 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x369a3d0 registry add: 175 bytes, raw equal 158, outside fields 155/155, 155 byte changes rejected
+  +0x042 0x3ce15b0 other body: node 353 bytes, build 456 (L1Map<u64, 176-byte value>::insert; the build's map is a stand-in)
+  +0x082 0x3ce3400 other body: node 606 bytes, build 672 (L1Map<[u8; 20], 56-byte value>::insert; the build's map is a stand-in)
+  +0x09d 0x36dc2d0 other body: node 171 bytes, build 43 (drop of the 56-byte account)
+  +0x0a5 0x63f0a50 defined outside the build
+  +0x0ab 0x1680cab defined outside the build

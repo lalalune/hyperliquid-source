@@ -1,0 +1,143 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 36602304,
+   "end": 36602754,
+   "role": "order cursor run",
+   "symbol": "_ZN6cursor10run_cursor17h6d7e6b559fcff647E",
+   "source_offset": 0,
+   "source_body_sha256": "472fcf99a29caba222985d5a488bda8d640b24f247d382ed526cf31bc9315c2f",
+   "target_body_sha256": "e71df3cc770eb8d4998e3a540728a7b3ba3cd7c81abdfef66c574b97b3341109",
+   "relocations": [
+    {
+     "offset": 51,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 234,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 267,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 398,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 413,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 421,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 427,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 438,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 446,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x33",
+     "node": "0x3c11570",
+     "build": "lookup",
+     "slot": "0x64e4e90",
+     "check": "defined outside the build",
+     "note": "level lookup of another crate, declared only"
+    },
+    {
+     "offset": "0xea",
+     "node": "0x2d36860",
+     "build": ".text._ZN6cursor10with_books17h3964ff5c130f6735E",
+     "check": "other body: node 3564 bytes, build 202",
+     "note": "stand-in for the helper that runs a closure on the books"
+    },
+    {
+     "offset": "0x10b",
+     "node": "0x241a3c0",
+     "build": ".text._ZN6cursor6commit17h01f4dc8af6fa535cE",
+     "check": "other body: node 3287 bytes, build 228",
+     "note": "stand-in for the commit of the events"
+    },
+    {
+     "offset": "0x18e",
+     "node": "0x2308120",
+     "build": ".text._ZN4core3ptr34drop_in_place$LT$cursor..Error$GT$17h143e61d296bba945E",
+     "check": "other body: node 479 bytes, build 1775",
+     "note": "drop of the error; the payloads of the build's error are placeholders"
+    },
+    {
+     "offset": "0x19d",
+     "node": "0x23022d0",
+     "build": ".text._ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$cursor..Event$GT$$GT$17h4e4f433378454db9E",
+     "check": "body equal outside its fields (194 bytes)",
+     "note": "drop of the event list; the events of the build are placeholders"
+    },
+    {
+     "offset": "0x1a5",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x1ab",
+     "node": "0x1680cab",
+     "build": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x1b6",
+     "node": "0x22feeb0",
+     "build": ".text._ZN4core3ptr35drop_in_place$LT$cursor..Action$GT$17h6818d64ec656f198E",
+     "check": "other body: node 69 bytes, build 82",
+     "note": "drop of the action"
+    },
+    {
+     "offset": "0x1be",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 450,
+    "raw_equal_bytes": 419,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 414,
+    "equal_non_relocation_bytes": 414,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

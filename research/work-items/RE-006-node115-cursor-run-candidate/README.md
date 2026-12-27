@@ -1,5 +1,8 @@
 # RE-006 node 115 · order cursor run 0x22e81c0 (partial, unmatched same-extent candidate)
 
+> Superseded: `RE-010-node115-exchange-cursor-run-22e81c0` matches this function. The registered row now points there; this packet stays as the record of
+> the earlier candidate.
+
 Linux x86-64 hl-node #115
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Component `exchange`. Result:
 **partial**. One compiled body has the full FDE extent (450 bytes) and differs in 58 bytes outside relocation
