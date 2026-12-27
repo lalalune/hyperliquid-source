@@ -19,7 +19,7 @@ class TestEvmCoreAndTxReplies115(unittest.TestCase):
     def test_manifest_hashes(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
         lines = [line.strip() for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
-        self.assertEqual(len(lines), 4)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'README.md', 'observations.txt', 'vectors.tsv', 'verify.py'})
         for line in lines:
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
