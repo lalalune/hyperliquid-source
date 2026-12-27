@@ -11,6 +11,7 @@ PKT = ROOT / 'research/work-items/RE-011-i3922-evm-rpc-server-macro'
 
 class ServerMacro115Test(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'Cargo.lock', 'Cargo.toml', 'README.md', 'addresses.txt', 'build.sh', 'extract.py', 'link.py', 'objects.bin', 'objects.json', 'offline.log', 'records.json', 'src/lib.rs', 'src/main.rs', 'target.py', 'verify.py'})
         for line in (PKT / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
