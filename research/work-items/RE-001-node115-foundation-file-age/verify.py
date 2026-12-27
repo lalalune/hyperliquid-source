@@ -65,7 +65,18 @@ def check_body(image, obj, name, start):
     return source, target, masks, metrics
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'Replay a', '0x1505b70 313 raw of 360 bytes, 14 relocations', '0x1505d60 90 raw of 115 bytes, 8 relocations', '0x1505ce0 90 raw of 115 bytes, 8 relocations', '0x5caab50 21 raw of 25 bytes, 1 relocations', '0x5c842e0 149 raw of 201 bytes, 16 relocations', '0x5c84210 180 raw of 198 bytes, 5 relocations', 'Rejected opcode, minimum branch, age slot, call, template, divisor, timestamp and GOT changes.', 'Replay b', '0x1505b70 313 raw of 360 bytes, 14 relocations', '0x1505d60 90 raw of 115 bytes, 8 relocations', '0x1505ce0 90 raw of 115 bytes, 8 relocations', '0x5caab50 21 raw of 25 bytes, 1 relocations', '0x5c842e0 149 raw of 201 bytes, 16 relocations', '0x5c84210 180 raw of 198 bytes, 5 relocations', 'Rejected opcode, minimum branch, age slot, call, template, divisor, timestamp and GOT changes.', 'test file_age::tests::fractions_are_truncated_before_adding_seconds ... ok', 'test listing_reduces_successful_ages_and_falls_back_only_if_needed ... ok']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def verify(image, obj, std):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     caller(image)
     name, = [n for n in obj.functions if "7fod_age17h" in n]
     pending = {AGE: (obj, name)}
