@@ -130,7 +130,10 @@ class Elf:
 
     def fdes(self):
         if self._fdes is not None:
-            return self._fdes
+            # Copy: returning the cached list itself let a caller
+            # mutate it and break body_of's sorted-order bisect
+            # for every later lookup.
+            return list(self._fdes)
         hva, hoff, hsz = self.sections['.eh_frame_hdr']
         hdr = self.data[hoff:hoff + hsz]
         count = struct.unpack_from('<I', hdr, 8)[0]
@@ -145,7 +148,7 @@ class Elf:
             out.append((init, init + rng))
         out.sort()
         self._fdes = out
-        return out
+        return list(out)
 
     def body_of(self, va):
         import bisect
