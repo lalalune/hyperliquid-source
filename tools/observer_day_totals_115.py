@@ -214,6 +214,8 @@ def direct_calls(data, target):
         raise ValueError('direct-call census requires exact bytes data and int target')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
+    if len(code) != sec['size']:
+        raise ValueError('.text section is truncated')
     return [base + m.start() for m in re.finditer(rb'\xe8', code)
             if m.start() + 5 <= len(code)
             and base + m.start() + 5 + struct.unpack_from('<i', code, m.start() + 1)[0] == target]
