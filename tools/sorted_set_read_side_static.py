@@ -84,6 +84,21 @@ raw scans and every E8 site is re-validated as an instruction
 start inside its containing FDE.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import os
@@ -662,7 +677,7 @@ def call_site_census(data, starts, by_start):
     containing FDE (decoded once per distinct caller).
     """
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     text_bytes = data[text['offset']:text['offset'] + text['size']]
     text_va = text['address']
     targets = (set(EXPECTED_SITES) | set(EXPECTED_CALLER_SETS))
@@ -765,7 +780,7 @@ def decoded_call_targets(data, start, end):
 
 def walk_census(data, starts, by_start):
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     text_bytes = data[text['offset']:text['offset'] + text['size']]
     candidates = set()
     for va in raw_candidates(text_bytes, text['address']):
