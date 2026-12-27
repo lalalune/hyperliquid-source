@@ -1,0 +1,79 @@
+{
+ "functions": 1871,
+ "compare_state": {
+  "none": {
+   "functions": 93,
+   "bytes": 337611
+  },
+  "other-extent": {
+   "functions": 8,
+   "bytes": 60724
+  },
+  "raw-equal": {
+   "functions": 1643,
+   "bytes": 2236321
+  },
+  "relocation-qualified": {
+   "functions": 123,
+   "bytes": 114150
+  },
+  "unmatched": {
+   "functions": 4,
+   "bytes": 4511
+  }
+ },
+ "unwind": {
+  "equal": 1721,
+  "no verdict": 145,
+  "padding": 5
+ },
+ "open_fields": {
+  "fields": 1861,
+  "windows": 126,
+  "destination_in": {
+   ".data.rel.ro": 282,
+   ".rodata": 358,
+   "function": 1181,
+   "import": 40
+  },
+  "destination_not_in_a_window": 6
+ },
+ ".rodata": {
+  "referenced_addresses": 2082,
+  "in_a_data_window": 2016,
+  "without": 66,
+  "functions_with_one_without": 97
+ },
+ ".data.rel.ro": {
+  "referenced_addresses": 829,
+  "in_a_data_window": 806,
+  "without": 23,
+  "functions_with_one_without": 61
+ },
+ ".data": {
+  "referenced_addresses": 6,
+  "in_a_data_window": 6,
+  "without": 0,
+  "functions_with_one_without": 0
+ },
+ "call_and_jump_targets": {
+  "functions": 4287,
+  "states": {
+   "none": 81,
+   "other-extent": 8,
+   "raw-equal": 2701,
+   "relocation-qualified": 1495,
+   "unmatched": 2
+  }
+ },
+ "only_taken_by_address": {
+  "functions": 61,
+  "states": {
+   "raw-equal": 53,
+   "relocation-qualified": 8
+  }
+ },
+ "imported_symbols": 5,
+ "calls_through_a_pointer": 2428,
+ "other_places": {}
+}
