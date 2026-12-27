@@ -38,6 +38,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, read_va, relative_relocations, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -206,23 +231,23 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'tree': {
-            'fde': [hex(v) for v in TREE],
-            'slots_relocated_to_it': [hex(v) for v in tree_slots],
-            'self_calls': [hex(v) for v in inside],
-            'callers_outside': [hex(v) for v in outside],
+            'fde': [_hex_strict(v) for v in TREE],
+            'slots_relocated_to_it': [_hex_strict(v) for v in tree_slots],
+            'self_calls': [_hex_strict(v) for v in inside],
+            'callers_outside': [_hex_strict(v) for v in outside],
             'leaf': ('first word 0x8000000000000000: box 0x798 = {buffer Vec +0x0..+0x18, byte +0x18, '
                      'state 0x778 at +0x20}; byte == 1 -> slot 0x64df4b8 with (0x450102, 23); buffered bytes '
                      '-> 0x160b3a0 (update), 0x160bcd0 (finalize) -> tag 0 + 32 bytes; box freed'),
             'node': ('otherwise Vec of 0x18-byte children; first word 0x8000000000000001 skipped; each other '
                      'child recursed and pushed as (index, child result) in 0x30-byte elements; first alloc '
                      '0xc0, growth 0x141b050 (align 8, size 0x30) -> tag 1 + (cap, ptr, len); no hash'),
-            'grow_direct_calls': [hex(v) for v in direct_calls(data, GROW[0])],
-            'drop_iter_direct_calls': [hex(v) for v in direct_calls(data, DROP_ITER[0])],
+            'grow_direct_calls': [_hex_strict(v) for v in direct_calls(data, GROW[0])],
+            'drop_iter_direct_calls': [_hex_strict(v) for v in direct_calls(data, DROP_ITER[0])],
         },
         'root': {
-            'fde': [hex(v) for v in ROOT_HASH],
-            'slot': hex(ROOT_SLOT),
-            'slot_calls': [hex(v) for v in root_calls],
+            'fde': [_hex_strict(v) for v in ROOT_HASH],
+            'slot': _hex_strict(ROOT_SLOT),
+            'slot_calls': [_hex_strict(v) for v in root_calls],
             'serialise_config': '0x400',
             'node': 'tag 1 -> 0x41444a0',
             'leaf': ('tag 0 -> 0x2eabb50 writes "0x" + lowercase hex (buffer 0x42, 32 bytes, table '
