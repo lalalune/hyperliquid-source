@@ -5,6 +5,17 @@ Decodes the helper bodies from the node #115 image bytes, executes them in a
 private integer x86-64 interpreter and compares every result with an
 independent arithmetic model.  The node binary itself is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -746,7 +757,7 @@ def run_case(cpu, spec, p, a, b, k):
     cpu.mem = mem
     for i in range(16):
         cpu.regs[i] = 0
-    saved = {i: (0x1111111111111111 * (i + 1)) & M64 for i in CALLEE_SAVED}
+    saved = strict_dict_comp(((i), ((0x1111111111111111 * (i + 1)) & M64)) for i in (CALLEE_SAVED))
     sp = STACK_BASE + STACK_SIZE - 0x100
     regs = call_args(spec, k)
     regs['rsp'] = sp
