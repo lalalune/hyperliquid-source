@@ -376,6 +376,10 @@ def decode_one(code, i, va):
             reg, rm = modrm(width)
             return done('cmov' + CC[b2 & 15], (gpr(reg | rr << 3, width), rm))
         if b2 & 0xf0 == 0x80:
+            # 66h without REX.W makes this Jcc rel16 (objdump: 66 0f 84
+            # 01 00 is a 5-byte je), not the rel32 form modelled here.
+            if p66 and not w:
+                raise EvidenceError(f'{va:#x}: opsize16 near branch')
             rel = imm(4)[1]
             return done('j' + CC[b2 & 15], (('t', va + (i - start) + rel),))
         if b2 & 0xf0 == 0x90:
@@ -456,6 +460,9 @@ def decode_one(code, i, va):
             raise EvidenceError(f'{va:#x}: unlisted c7 /{reg}')
         return done('mov', (rm, imm(2 if width == 16 else 4)))
     if b in (0xe8, 0xe9):
+        # 66h without REX.W makes this callw/jmpw rel16, not rel32.
+        if p66 and not w:
+            raise EvidenceError(f'{va:#x}: opsize16 near branch')
         rel = imm(4)[1]
         return done('call' if b == 0xe8 else 'jmp', (('t', va + (i - start) + rel),))
     if b == 0xeb:
