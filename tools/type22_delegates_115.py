@@ -114,7 +114,11 @@ def resolve_field(store, base, offset, flags):
             raise ValueError("store must be an exact dict")
         for key in store:
             if type(key) is int and key == addr:
-                return store[key]
+                # The deref loads a qword pointer: a bool/str or
+                # other non-integer stored value is not that
+                # pointer, and a wide spelling reads at qword
+                # width like every other native field here.
+                return _exact(store[key], "stored pointer")
         raise KeyError(addr)
     return addr
 
