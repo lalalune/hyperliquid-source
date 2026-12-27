@@ -47,10 +47,10 @@ The [seven library bodies](../RE-001-i3925-vaults-library-boundaries/) remove a 
 | | operands |
 | --- | ---: |
 | all | 7,306 (7,585 - 337 + 58) |
-| equal by content (*equal* 3,971, *only the build path* 665) | 4,636 |
+| equal by content (*equal* 3,997, *only the build path* 669) | 4,666 |
 | equal by symbol name only | 237 |
-| **not shown to be equal** | **2,433** |
-| of these, no build has the body (38 functions) | 1,229 |
+| **not shown to be equal** | **2,403** |
+| of these, no build has the body (32 functions) | 1,174 |
 | value put in later, all classes | 7,157 |
 
 In 96 of the 262 functions every operand is equal by content or name; three have no operand.
@@ -60,10 +60,42 @@ compiled objects: 34 equal by content (17 calls of four std functions whose bodi
 equal by name (allocator), and 12 calls of our map, set and ring clones and the map cleanup, for which no packet compares the content of the callee. The
 addresses of these 12 were read from #115 ([placement](../RE-001-i3925-vaults-clone-placement/)), so they are no proof.
 
-Six of the 38 functions without a build were built by later packets
-([four readers and seven records](../RE-001-i3925-vaults-enum-readers/), [record names](../RE-001-i3925-vaults-record-names/)): `0x22a79f0`,
-`0x276ef80`, `0x2ed8c30`, `0x36cb530`, `0x4515ea0`, `0x4d43240`. Those packets check names, texts and tables at some operands, but do not class every
-operand and its callees as here, so all their operands stay in the 1,229.
+The [six later builds](records/operands.tsv) supply all 55 operands at
+`0x22a79f0`, `0x276ef80`, `0x2ed8c30`, `0x36cb530`, `0x4515ea0` and `0x4d43240`.
+The three VaultSpotMode readers refer to the buffer error, the record name
+and the D/U variant table. The two ParentVaultState writers use mptc and ptc.
+The VaultRelationship writer uses type and data and three descriptors naming
+normal, child and parent. The comparison follows the pointers in those
+descriptors and checks lengths and discriminants. It finds 26 equal operands
+and four serde_json source locations differing only by build directory.
+The other 25 remain unproven. Eight point at stand-ins, two differ and 15
+have matching callee bodies with differing (seven) or unresolved (eight)
+references below them. No additional function qualifies as fully equal.
+
+Two independent builds produced the same [comparison graph](records/compiled.json)
+and keys. The graph uses the existing eight-level capture, published library
+alternatives and the original name table. The capture replaces each byte of
+the local checkout prefix in the two compiler paths with an underscore.
+The comparison uses the same path rule as the historical audit. It requires
+the complete original operand set, a relocation for each operand and matching
+function size and body outside compiler relocation fields. It refuses to
+replace any previous classification other than a missing build. All 32
+new mutations lost credit. See [the offline results](records/offline.log).
+
+To repeat, use the locked offline Rust 1.95.0 builds from
+[enum readers](../RE-001-i3925-vaults-enum-readers/) and
+[record names](../RE-001-i3925-vaults-record-names/) and their build directories.
+From the repository root run
+
+```sh
+p=research/work-items/RE-001-node115-vaults-operand-content
+python3 -B "$p/records/capture.py" work/reader-1 work/names-1 work/record-comparison
+python3 -B "$p/current.py"
+```
+
+Compare the tables with the saved graph using the same checkout path length.
+Changing the build directory can change Rust symbol hashes and source paths.
+The original 272-function comparison, including its negative results, is unchanged.
 
 Everything outside this section is about the 272 functions of registry `6f0264af00`.
 
