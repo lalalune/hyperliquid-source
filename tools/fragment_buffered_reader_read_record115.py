@@ -192,6 +192,17 @@ in #5972. The sole in-repo caller of the fragment parser it
 drives, TryReadFragment, is this routine itself (0x5f02fdc).
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import ctypes
 import ctypes.util
 import hashlib
@@ -1240,7 +1251,7 @@ def _bindings_rows():
     """
     _require_fields('FRAGMENT_LAYOUT', 'JUMP_TARGETS', 'K_BAD_HEADER', 'K_BAD_RECORD', 'K_BAD_RECORD_CHECKSUM', 'K_BAD_RECORD_LEN', 'K_BLOCK_SIZE', 'K_EOF', 'K_HEADER_SIZE', 'K_MASK_DELTA', 'K_OLD_RECORD', 'K_REC_HEADER_SIZE', 'RECORD_TYPE_NAMES', 'UPSTREAM_ANCHORS', '_read_binary', '_read_census', '_va_to_off', 'hashlib', 'json', 'struct')
     data = _read_binary()
-    by_start = {r["start"]: r for r in _read_census()}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (_read_census()))
     rows = []
 
     def add(cid, scenario, param, expected):
@@ -1380,7 +1391,7 @@ def _replay_binding(case, param, expected):
     _require_fields('FRAGMENT_LAYOUT', 'JUMP_TARGETS', 'K_BAD_HEADER', 'K_BAD_RECORD', 'K_BAD_RECORD_CHECKSUM', 'K_BAD_RECORD_LEN', 'K_BLOCK_SIZE', 'K_EOF', 'K_HEADER_SIZE', 'K_MASK_DELTA', 'K_OLD_RECORD', 'K_REC_HEADER_SIZE', 'RECORD_TYPE_NAMES', '_read_binary', '_read_census', '_va_to_off', 'hashlib', 'struct')
     scenario = case["scenario"]
     data = _read_binary()
-    by_start = {r["start"]: r for r in _read_census()}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (_read_census()))
     if scenario == "body_hash":
         start, end = int(param["start"], 16), int(param["end"], 16)
         body = data[_va_to_off(start):_va_to_off(end)]
@@ -1402,7 +1413,7 @@ def _replay_binding(case, param, expected):
         got = hex(site + w + disp)
         return got == expected["target"], got
     if scenario == "reader_layout":
-        layout = {n: (o, s) for n, o, s in FRAGMENT_LAYOUT}
+        layout = strict_dict_comp(((n), ((o, s))) for n, o, s in (FRAGMENT_LAYOUT))
         off, size = layout[param["field"]]
         got = {"offset": hex(off), "size": size}
         return got == expected, got
