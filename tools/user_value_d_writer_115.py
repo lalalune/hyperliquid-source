@@ -24,6 +24,14 @@ c at +0x10, a small form (cap, ptr, 0, len) and a large form tagged
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import struct
@@ -175,7 +183,7 @@ def immediate(data, va, prefix, width):
 
 def pin_check(data):
     for va, expect in PINS.items():
-        if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+        if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
 
 
@@ -190,7 +198,7 @@ def bind(data):
         calls[hex(va)] = hex(target)
     jumps = {}
     for va, (op, target, meaning) in JUMPS.items():
-        prefix = bytes.fromhex(op)
+        prefix = strict_fromhex(op)
         length = len(prefix) + (1 if len(prefix) == 1 else 4)
         if rel_target(data, va, prefix, length) != target:
             raise ValueError(f'jump at {va:#x} changed')
