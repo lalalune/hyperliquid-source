@@ -566,16 +566,25 @@ def compress_direct(data):
                                 ctypes.c_void_p).value
         inbuf.size = len(data)
         inbuf.pos = 0
-        outbuf_raw = ctypes.create_string_buffer(len(data) + 1024)
-        out = ZSTD_outBuffer()
-        out.dst = ctypes.cast(outbuf_raw, ctypes.c_void_p).value
-        out.size = len(data) + 1024
-        out.pos = 0
-        ret = lib.ZSTD_compressStream2(cctx, ctypes.byref(out),
-                                       ctypes.byref(inbuf), 2)
-        assert not is_error(ret), ret
-        assert ret == 0, ret
-        return outbuf_raw.raw[:out.pos]
+        # Drain in chunks: a single len(data) + 1024 output buffer is
+        # not ZSTD_compressBound -- incompressible input expands by a
+        # block header per 128 KiB block, so past ~45 MiB the one-shot
+        # call fills the buffer with bytes still to flush (ret > 0)
+        # and the old assert fired instead of returning the frame.
+        chunks = []
+        while True:
+            outbuf_raw = ctypes.create_string_buffer(1 << 16)
+            out = ZSTD_outBuffer()
+            out.dst = ctypes.cast(outbuf_raw, ctypes.c_void_p).value
+            out.size = 1 << 16
+            out.pos = 0
+            ret = lib.ZSTD_compressStream2(cctx, ctypes.byref(out),
+                                           ctypes.byref(inbuf), 2)
+            assert not is_error(ret), ret
+            chunks.append(outbuf_raw.raw[:out.pos])
+            if ret == 0:
+                assert inbuf.pos == inbuf.size
+                return b"".join(chunks)
     finally:
         lib.ZSTD_freeCCtx(cctx)
 
