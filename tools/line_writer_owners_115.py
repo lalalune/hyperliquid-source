@@ -22,6 +22,21 @@ rebuilt at +0x18 of a stack struct that is passed to 0x5a81ed0 (slot
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import json
 import re
@@ -88,7 +103,7 @@ def relative_relocations(data):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
@@ -297,8 +312,8 @@ def bind(data):
         raise ValueError('an hourly call does not follow a daily call')
     moves = {k: dict(v) for k, v in MOVES.items()}
     for move in moves.values():
-        row = next(r for r in rows if r['hourly'] and r['hourly']['out'] == move['hourly_writer']
-                   and r['name'] == 'mempool_txs' and r['hourly']['flush_byte_set'])
+        row = _next_required((r for r in rows if r['hourly'] and r['hourly']['out'] == move['hourly_writer']
+                   and r['name'] == 'mempool_txs' and r['hourly']['flush_byte_set']), "r matching r['hourly'] and r['hourly']['out'] == move['hourly_writer'] and r['name'] == 'mempool_txs' and r...")
         move['daily_call'] = row['call']
     static = [r for r in rows if r['name_kind'] == 'static']
     return {
