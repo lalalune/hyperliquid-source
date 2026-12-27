@@ -253,7 +253,14 @@ def tables_of(image, rows):
         cmp_ = next(q for q in reversed(rows[:idx]) if q.op == 'cmp' and q.ext == 'imm' and q.rm[0] == 'reg')
         n = cmp_.imm + 1
         table = lea.rm[4]
-        targets = [table + mi.sx(struct.unpack('<I', image.read(table + 4 * k, 4))[0], 32) for k in range(n)]
+        if n < 0:
+            raise Reject('jump table with negative entry count')
+        targets = []
+        for k in range(n):
+            target = table + mi.sx(struct.unpack('<I', image.read(table + 4 * k, 4))[0], 32)
+            if not 0 <= target <= 0xFFFFFFFFFFFFFFFF:
+                raise Reject('jump table target outside u64: %#x' % target)
+            targets.append(target)
         out.append((table, n, targets))
     return out
 
