@@ -59,6 +59,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -472,7 +497,7 @@ def main():
     check("ret lines 1", len(rets) == 1, str(len(rets)))
     check("ret site 0x63d2c97",
           len(rets) == 1 and addr_of(rets[0]) == 0x63D2C97,
-          str([hex(addr_of(l)) for l in rets]))
+          str([_hex_strict(addr_of(l)) for l in rets]))
     tgt = {}
     for l in calls:
         m = re.search(r"\tcall\s+([0-9a-f]+)", l)
@@ -482,7 +507,7 @@ def main():
     indirect = [l for l in calls
                 if re.search(r"\tcall\s+\*", l)]
     check("indirect calls 0", indirect == [],
-          str([hex(addr_of(l)) for l in indirect]))
+          str([_hex_strict(addr_of(l)) for l in indirect]))
     expect = {0x6365150: 1, 0x634EBB0: 1, 0x6352FC0: 1, 0x63EDF10: 1,
               0x63EC4C0: 1, 0x63D9700: 2}
     check("call target multiset exact", dict(tgt) == expect, str(tgt))
@@ -529,7 +554,7 @@ def main():
 
     bsr = [l for l in lines if re.search(r"\tbsr\s", l)]
     check("bsr 2", sorted(addr_of(l) for l in bsr) == [0x63D2B54, 0x63D2E4C],
-          str([hex(addr_of(l)) for l in bsr]))
+          str([_hex_strict(addr_of(l)) for l in bsr]))
     check("bsr 1 is bsr r13 r14", "bsr" in by_addr[0x63D2B54]
           and "%r13,%r14" in by_addr[0x63D2B54], by_addr[0x63D2B54])
     check("bsr 2 is bsr rdx r10", "bsr" in by_addr[0x63D2E4C]
@@ -972,7 +997,7 @@ def main():
     }
     check("slot compares 16", len(slot_cmps) == 16, str(len(slot_cmps)))
     for a, op in slot_cmps.items():
-        check("slot compare %s" % hex(a),
+        check("slot compare %s" % _hex_strict(a),
               "cmp" in by_addr[a] and op in by_addr[a], by_addr[a])
     check("reversed-operand compares 6",
           sorted(a for a, op in slot_cmps.items()
@@ -1123,7 +1148,7 @@ def main():
         return False
 
     for _s in [0x63D3036, 0x63D305B]:
-        check("entry reaches lu-miss site %s" % hex(_s), reaches(START, _s))
+        check("entry reaches lu-miss site %s" % _hex_strict(_s), reaches(START, _s))
     check("entry reaches ret 0x63d2c97", reaches(START, 0x63D2C97))
 
     # Reaching definitions for one register: forward fixpoint. A call
@@ -1188,21 +1213,21 @@ def main():
     r8_in = reaching_defs("r8")
     r9_in = reaching_defs("r9")
     for s in SITES:
-        check("rcx at %s only def is mov rcx %s" % (hex(s), hex(RCX[s])),
+        check("rcx at %s only def is mov rcx %s" % (_hex_strict(s), _hex_strict(RCX[s])),
               rcx_in[s] == {RCX[s]}, str(rcx_in[s]))
-        check("rdi at %s only def is mov rdi %s" % (hex(s), hex(RDI[s])),
+        check("rdi at %s only def is mov rdi %s" % (_hex_strict(s), _hex_strict(RDI[s])),
               rdi_in[s] == {RDI[s]}, str(rdi_in[s]))
-        check("rsi at %s only def is lea rsi %s" % (hex(s), hex(RSI[s])),
+        check("rsi at %s only def is lea rsi %s" % (_hex_strict(s), _hex_strict(RSI[s])),
               rsi_in[s] == {RSI[s]}, str(rsi_in[s]))
-        check("rdx at %s reaching defs" % hex(s),
+        check("rdx at %s reaching defs" % _hex_strict(s),
               rdx_in[s] == RDX_SETS[s], str(rdx_in[s]))
-        check("r8 at %s only def is mov r8 %s" % (hex(s), hex(R8[s])),
+        check("r8 at %s only def is mov r8 %s" % (_hex_strict(s), _hex_strict(R8[s])),
               r8_in[s] == {R8[s]}, str(r8_in[s]))
-        check("r9 at %s only def is xor r9 %s" % (hex(s), hex(R9[s])),
+        check("r9 at %s only def is xor r9 %s" % (_hex_strict(s), _hex_strict(R9[s])),
               r9_in[s] == {R9[s]}, str(r9_in[s]))
     rbp_in = reaching_defs("rbp")
     for s in SITES:
-        check("rbp at %s only def is entry mov rdi rbp 0x63d2a90" % hex(s),
+        check("rbp at %s only def is entry mov rdi rbp 0x63d2a90" % _hex_strict(s),
               rbp_in[s] == {0x63D2A90}, str(rbp_in[s]))
     # Walk-key provenance: both sites take the resolver return.
     r12_in = reaching_defs("r12")
@@ -1247,7 +1272,7 @@ def main():
     check("bss section 0x64ffe40..0x6728924",
           bss[3] == 0x64FFE40 and bss[3] + bss[5] == 0x6728924, str(bss))
     for va in [0x65096C0, 0x6511A00, 0x67277C0, 0x6727A00, 0x6728140]:
-        check("address %s inside .bss" % hex(va),
+        check("address %s inside .bss" % _hex_strict(va),
               bss[3] <= va < bss[3] + bss[5])
     dr = secmap[".data.rel.ro"]
     check("address 0x64da4b0 inside .data.rel.ro",
