@@ -178,7 +178,7 @@ def generate(target, output):
         raise ValueError('node115 identity mismatch')
     result = analyze(data)
     _, read = reader(data)
-    with tempfile.TemporaryDirectory() as directory:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         (Path(directory) / 'node115').write_bytes(data)
         exports = {}
         for start, end in BOUNDS:
