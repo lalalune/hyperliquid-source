@@ -645,6 +645,15 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            # SSSE3 byte align; other 66 0F3A forms stay undecodable.
+            three = window[pos]
+            if three == 0x0F:
+                pos += 1
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                return finish("palignr", ("x", reg), rm, 16,
+                              target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1255,6 +1264,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "palignr":
+            # Concatenate destination (high) over source (low), then
+            # shift right by imm8 bytes and keep the low 128 bits.
+            combined = (self.xmm[row.a[1]] << 128) | self.vector(row.b)
+            self.xmm[row.a[1]] = (combined >> (8 * row.target)) & ((1 << 128) - 1)
         else:
             self.step_vector(row, op)
         return row.next
