@@ -15,6 +15,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -721,7 +740,7 @@ def find_relocation(data, secs, slot):
         raise ValueError('invalid relocation section size')
     found = []
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        r_offset, info, addend = struct.unpack_from('<QQq', data, off)
+        r_offset, info, addend = _unpack_from_strict('<QQq', data, off)
         if r_offset == slot:
             found.append((off, info, addend))
     if len(found) != 1:
@@ -751,7 +770,7 @@ def dynamic_binding(data, secs, slot, expected_name):
         raise ValueError('truncated ELF relocation or symbol table')
     records = []
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        target, info, addend = struct.unpack_from('<QQq', data, off)
+        target, info, addend = _unpack_from_strict('<QQq', data, off)
         if target == slot:
             records.append((off, info, addend))
     if len(records) != 1:
@@ -761,7 +780,7 @@ def dynamic_binding(data, secs, slot, expected_name):
     if kind != 6 or addend != 0 or index >= symbols['size'] // 24:
         raise ValueError('unexpected dynamic binding')
     symoff = symbols['offset'] + 24 * index
-    nameoff, sym_info, other, section_index, value, size = struct.unpack_from('<IBBHQQ', data, symoff)
+    nameoff, sym_info, other, section_index, value, size = _unpack_from_strict('<IBBHQQ', data, symoff)
     if nameoff >= strings['size'] or section_index != 0:
         raise ValueError('invalid dynamic symbol')
     first = strings['offset'] + nameoff
@@ -1386,7 +1405,7 @@ def _decode_transfer_bytes(site, raw):
         raise ValueError('unsupported transfer opcode')
     if len(raw) != length:
         raise ValueError('transfer bytes have the wrong length')
-    displacement = struct.unpack_from(
+    displacement = _unpack_from_strict(
         '<b' if length == 2 else '<i', raw, disp_off)[0]
     return kind, _exact_target(site + length + displacement)
 
