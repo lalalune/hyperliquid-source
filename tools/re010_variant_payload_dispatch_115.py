@@ -37,6 +37,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -1391,15 +1416,15 @@ def generate(out_dir, data=None):
         taken = sum((v, True) in edges for v in conds)
         fall = sum((v, False) in edges for v in conds)
         summary['functions'][fn.label] = {
-            'start': hex(fn.start), 'size': fn.end - fn.start, 'variants': fn.n, 'cases': len(cases),
+            'start': _hex_strict(fn.start), 'size': fn.end - fn.start, 'variants': fn.n, 'cases': len(cases),
             'mismatches': bad, 'instructions': len(fn.insns), 'covered': len(cover & set(fn.cache)),
             'cond_jumps': len(conds), 'edges_taken': taken, 'edges_fallthrough': fall,
             'direct_callees': len(fn.callees)}
         summary['cases'] += len(cases)
         summary['mismatches'] += bad
         cov_lines.append(f'{fn.label}\t{len(fn.insns)}\t{len(cover & set(fn.cache))}\t{len(conds)}\t{taken}\t{fall}')
-        fn_lines.append('\t'.join([fn.label, hex(fn.start), hex(fn.end), str(fn.end - fn.start), hex(fn.frame),
-                                   hex(fn.ident), hex(fn.table_va), str(fn.n), hex(fn.err), str(len(fn.insns)),
+        fn_lines.append('\t'.join([fn.label, _hex_strict(fn.start), _hex_strict(fn.end), str(fn.end - fn.start), _hex_strict(fn.frame),
+                                   _hex_strict(fn.ident), _hex_strict(fn.table_va), str(fn.n), _hex_strict(fn.err), str(len(fn.insns)),
                                    ','.join('%x' % c for c in fn.callees), ','.join('%x' % s for s in fn.slots),
                                    ','.join('%x/%d' % k for k in knobs(fn))]))
         lines = [ln for ln in SPEC.strip().split('\n') if ln.split()[0] == fn.label]
