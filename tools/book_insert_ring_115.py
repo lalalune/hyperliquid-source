@@ -366,6 +366,14 @@ def decode(read, va):
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
         return finish("ret")
+    if byte == 0xC7 and window[pos] == 0xF8 and not opsize and not rep and not repne:
+        pos += 1
+        rel = immediate(4)
+        return finish("xbegin", target=va + pos + rel)
+    if byte == 0xC6 and window[pos] == 0xF8 and not opsize and not rep and not repne:
+        pos += 1
+        value = immediate(1) & 0xFF
+        return finish("xabort", ("i", value))
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -406,6 +414,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] in (0xD5, 0xD6):
+            name = "xend" if window[pos] == 0xD5 else "xtest"
+            pos += 1
+            return finish(name)
         if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1172,6 +1184,20 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("xbegin", "xend", "xabort", "xtest"):
+            if op == "xbegin":
+                self.rtm_depth = getattr(self, "rtm_depth", 0) + 1
+                self.rtm_fallback = row.target
+                self.regs[RAX] = 0xFFFFFFFF
+            elif op == "xend":
+                self.rtm_depth = max(0, getattr(self, "rtm_depth", 0) - 1)
+            elif op == "xabort":
+                if getattr(self, "rtm_depth", 0):
+                    self.rtm_depth = 0
+                    self.regs[RAX] = row.a[1] << 24 | 1
+                    return getattr(self, "rtm_fallback", row.next)
+            else:
+                self.zf = not getattr(self, "rtm_depth", 0)
         else:
             self.step_vector(row, op)
         return row.next
