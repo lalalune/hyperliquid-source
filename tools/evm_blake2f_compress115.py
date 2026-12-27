@@ -363,28 +363,67 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and window[pos] & 0x0F == 0x02 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x8D:
-        # AVX512BW/DQ 128-bit EVEX permute forms (EVEX.128.66
-        # .0F38 8D /r: W=0 vpermb, W=1 vpermw).  Only the
-        # unmasked 128-bit form is modelled: P2 must be
-        # exactly 0x08 (z=0, L'L=00, b=0, V'=1 so the index
-        # register stays below xmm16, aaa=000 no masking);
-        # masked, wider, broadcast or xmm16+ forms fall
-        # through to EvidenceError, as do a wrong map (mm),
-        # prefix (pp), reserved bits or opcode.  P0 carries
-        # the inverted R/X/B bits and R' (bit 4, inverted):
-        # R'=0 would put the destination at xmm16+, which
-        # this emulator does not model, so reject it.
-        if not window[pos] & 0x10:
-            raise EvidenceError("EVEX xmm16+ destination at %#x" % va)
-        vex_v = (~(window[pos + 1] >> 3)) & 15
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x8D:
+        # AVX512BW/VL byte/word permute, 128-bit
+        # unmasked (EVEX.128.66.0F38 8D /r:
+        # W=0 vpermb, W=1 vpermw): dest in
+        # ModRM reg (EVEX.R/R'), index in
+        # EVEX.vvvv (inverted, carried in cc),
+        # source in r/m.  Only aaa=0, z=0,
+        # b=0, L'L=00, V'=1 accepted (P2
+        # exactly 0x08), so the index register
+        # is xmm0-15; dest/source above xmm15
+        # raise EvidenceError (no k registers).
+        # Disp8 scaled by 16 (m128 source).
         op = "vpermw" if window[pos + 1] & 0x80 else "vpermb"
-        rex = ((4 if not window[pos] & 0x80 else 0)
-               | (2 if not window[pos] & 0x40 else 0)
-               | (1 if not window[pos] & 0x20 else 0))
+        index_reg = (~(window[pos + 1] >> 3)) & 15
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
         pos += 4
-        reg, rm = modrm(True)
-        return finish(op, ("x", reg), rm, 16, cc=vex_v)
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vperm register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vperm register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", dest), operand, 16, cc=index_reg)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1441,24 +1480,29 @@ class Machine:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
         elif op in ("vpermb", "vpermw"):
-            # AVX512BW/DQ 128-bit EVEX permute (EVEX.128.66
-            # .0F38 8D: W=0 vpermb, W=1 vpermw), unmasked
-            # form only.  The index vector is EVEX.vvvv
-            # (row.cc) and the table is r/m (row.b, register
-            # or m128): dest byte i = table byte
-            # (index byte i & 0xF) for vpermb, dest word i =
-            # table word (index word i & 0x7) for vpermw,
-            # per Intel SDM.  High index bits are ignored.
-            index = self.xmm[row.cc]
-            table = self.vector(row.b)
-            size = 1 if op == "vpermb" else 2
-            mask = 15 if size == 1 else 7
-            value = 0
-            for lane in range(16 // size):
-                pick = (index >> (8 * size * lane)) & mask
-                value |= ((table >> (8 * size * pick))
-                          & MASK[size]) << (8 * size * lane)
-            self.xmm[row.a[1]] = value
+            # AVX512BW/VL permute, 128-bit
+            # unmasked (EVEX.128.66.0F38 8D /r,
+            # W=0 vpermb / W=1 vpermw): the
+            # index register (row.cc, from
+            # EVEX.vvvv) selects each result
+            # byte (low 4 bits of each index
+            # byte) or word (low 3 bits of each
+            # index word) from the 128-bit
+            # source.  Native-verified against
+            # AVX512BW/VL execution, including
+            # index masking.  Index and source
+            # are read before dest is written,
+            # so dest may alias either.
+            index = self.xmm[row.cc] & ((1 << 128) - 1)
+            source = self.vector(row.b) & ((1 << 128) - 1)
+            if op == "vpermb":
+                self.xmm[row.a[1]] = sum(
+                    ((source >> (8 * (((index >> (8 * i)) & 0xFF) & 15)))
+                     & 0xFF) << (8 * i) for i in range(16))
+            else:
+                self.xmm[row.a[1]] = sum(
+                    ((source >> (16 * (((index >> (16 * i)) & 0xFFFF) & 7)))
+                     & 0xFFFF) << (16 * i) for i in range(8))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
