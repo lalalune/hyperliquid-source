@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Extract one node-115 ABCI post-block result path from authenticated ELF bytes."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -512,7 +520,7 @@ def checked_transfer(data, secs, label, va, kind, target, expected_hex):
     first = read_at(data, secs, va, 1)[0]
     raw = read_at(data, secs, va, transfer_length(kind, first))
     got_kind, got_target = decode_transfer(raw, va)
-    if raw != bytes.fromhex(expected_hex) or (got_kind, got_target) != (kind, target):
+    if raw != strict_fromhex(expected_hex) or (got_kind, got_target) != (kind, target):
         raise ValueError('transfer changed: ' + label)
     _, off = mapping(secs, va, len(raw))
     return (label, hex(va), hex(off), kind, hex(got_target), raw.hex())
@@ -521,7 +529,7 @@ def checked_transfer(data, secs, label, va, kind, target, expected_hex):
 def checked_operand(data, secs, label, va, expected, at, width):
     if type(label) is not str:
         raise ValueError('invalid operand definition')
-    expected = bytes.fromhex(_exact_hex(expected))
+    expected = strict_fromhex(_exact_hex(expected))
     if type(at) is not int or type(width) is not int or at < 0 or width <= 0 or at + width > len(expected):
         raise ValueError('invalid operand definition')
     raw = read_at(data, secs, va, len(expected))
@@ -615,10 +623,10 @@ def location_record(data, secs, address, pointer):
 
 
 def checked_location_reference(data, secs, va, prefix, target):
-    if type(target) is not int or target < 0 or len(bytes.fromhex(_exact_hex(prefix))) != 3:
+    if type(target) is not int or target < 0 or len(strict_fromhex(_exact_hex(prefix))) != 3:
         raise ValueError('invalid Location reference check')
     raw = read_at(data, secs, va, 7)
-    if raw[:3] != bytes.fromhex(prefix):
+    if raw[:3] != strict_fromhex(prefix):
         raise ValueError('unexpected Location reference opcode')
     actual = va + 7 + struct.unpack_from('<i', raw, 3)[0]
     if actual != target:
@@ -966,7 +974,7 @@ def generate(data):
         label, site_hex, _, kind, target_hex, raw_hex = row
         if kind not in ('call', 'slot_call'):
             continue
-        site, size = int(site_hex, 16), len(bytes.fromhex(raw_hex))
+        site, size = int(site_hex, 16), len(strict_fromhex(raw_hex))
         owners = [(name, fde) for name, fde, _, _, _, _ in selected if fde['start'] <= site < fde['end']]
         if len(owners) > 1:
             raise ValueError('call overlaps selected FDEs')
