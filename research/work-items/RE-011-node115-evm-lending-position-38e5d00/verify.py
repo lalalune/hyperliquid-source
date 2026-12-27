@@ -567,7 +567,11 @@ def load():
     rec = json.loads((HERE / "records.json").read_text())
     blob = (HERE / "bodies.bin").read_bytes()
     out = []
+    offset = 0
     for m in rec["models"]:
+        need(m["source_offset"] == offset and m["bytes"] > 0,
+             m.get("address"), "source offset")
+        offset += m["bytes"]
         body = blob[m["source_offset"] : m["source_offset"] + m["bytes"]]
         need(sha(body) == m["body_sha256"], m["address"], "stored body")
         out.append(
