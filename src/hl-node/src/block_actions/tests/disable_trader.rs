@@ -182,7 +182,7 @@ fn orders(index: usize, flags: &str) -> Step {
         })
         .collect();
     if index == 14 {
-        return Step::Order(perp_ledger::batch(&rows, Grouping::Na, false).unwrap());
+        return Step::Order(perp_ledger::batch(&rows, Grouping::Na, None).unwrap());
     }
     let changes: Vec<_> = rows
         .into_iter()

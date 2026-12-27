@@ -9,6 +9,7 @@ use action_wire::Address;
 use action_wire::user::orders::{Modification, OrderId};
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::selection::{ActionView, DispatchError, SelectorState};
+use exchange::perp_fill_size::fill_builder;
 use exchange::perp_modify::{ModifyLinks, ModifyOld, ModifyRemoved, ModifyTarget, PerpModifyError};
 use exchange::perp_pretrade::PerpPretrade;
 use exchange::placement::PlacementRequest;
@@ -158,6 +159,8 @@ fn replace(
         OrderId::Client(cloid) => ModifyTarget::Client(cloid),
     };
     let mut links = ModifyLinks::default();
+    // `0x555ddc5`: the new order keeps the builder of the old one, and nobody approves it again.
+    let mut builder = None;
     match venue.perp_modify_target(&user, target, &mut order, always) {
         Ok(None) => {}
         // The venue keeps no stored trigger orders.
@@ -171,6 +174,7 @@ fn replace(
             let old = venue
                 .cancel_perp_rest(order.asset, &user, oid, &mut NoopOverflowSink, |_| {})
                 .map_err(|error| format!("order not removed: {error:?}"))?;
+            builder = old.builder.as_ref().map(fill_builder);
             links = venue.detach_modified_perp(order.asset, &user, &ModifyRemoved::Resting(old));
         }
         Err(PerpModifyError::Unsupported(what)) => return Err(what.into()),
@@ -180,7 +184,7 @@ fn replace(
     // Straight to `0x5591630`: unlike an `order`, this is not counted and does
     // not update the margin table of the account.
     let inputs = PerpPretrade { context: &context, priority_alo: false, risk_flag: false };
-    let request = PlacementRequest { index: 0, user, order: &order, builder: None, bid: 0 };
+    let request = PlacementRequest { index: 0, user, order: &order, builder: builder.as_ref(), bid: 0 };
     Ok(match perp_ledger::execute(&mut venue.ex, &mut venue.live, &request, inputs)? {
         Ok(placed) => {
             // An order that traded in full takes over no links.
@@ -213,7 +217,6 @@ mod tests {
     use node115_orderbook::Books;
     use node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
     use node115_orderbook::relations::link_peers;
-    use node115_orderbook::slab::OrderBuilder;
     use node115_orderbook::tif_name_codec::Tif;
 
     const NOW: u64 = 1_735_689_600_000;
@@ -252,9 +255,9 @@ mod tests {
         }
 
         fn place(&mut self, user: Address, order: Order) {
-            let batch = perp_ledger::batch(&[order], Grouping::Na, false).unwrap();
+            let batch = perp_ledger::batch(&[order], Grouping::Na, None).unwrap();
             let placed = self.perps.with_exchange(&mut self.books, |ex, perps, _| {
-                perp_ledger::place(ex, perps, user, NOW, &batch)
+                perp_ledger::place(ex, perps, user, NOW, &batch, &perp_ledger::BuilderTerms::of(user))
             });
             placed.unwrap().unwrap()[0].unwrap();
         }
@@ -391,34 +394,26 @@ mod tests {
     }
 
     #[test]
-    fn links_and_builder_fees_refuse_the_block() {
-        let fee = OrderBuilder { recipient: OTHER, fee: 1, shares: vec![] };
-        for (builder, linked, reason) in [
-            (Some(fee), false, "builder fees on orders are not implemented"),
-            (None, true, "modifying an order with these links is not implemented"),
-        ] {
-            let mut state = State::new();
-            let request = InsertOrderRequest {
-                oid: 50,
-                user: USER,
-                side: Side::Bid,
-                limit_px: Px(9_000),
-                sz: Sz(2_000),
-                tif: Tif::Gtc,
-                reduce_only: false,
-                timestamp: NOW,
-                cloid: None,
-                builder,
-            };
-            let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
-            state.books.insert_order(0, request, risk, sink).unwrap();
-            if linked {
-                // The peer is not in the book.
-                link_peers(state.books.get_mut(&0).unwrap(), &USER, 50, 96);
-            }
-            let refused = state.modify(USER, &[(50, order(true, 9_000, 2_000))], false);
-            assert_eq!(refused.unwrap_err(), reason);
-        }
+    fn a_link_out_of_the_book_refuses_the_block() {
+        let mut state = State::new();
+        let request = InsertOrderRequest {
+            oid: 50,
+            user: USER,
+            side: Side::Bid,
+            limit_px: Px(9_000),
+            sz: Sz(2_000),
+            tif: Tif::Gtc,
+            reduce_only: false,
+            timestamp: NOW,
+            cloid: None,
+            builder: None,
+        };
+        let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
+        state.books.insert_order(0, request, risk, sink).unwrap();
+        // The peer is not in the book.
+        link_peers(state.books.get_mut(&0).unwrap(), &USER, 50, 96);
+        let refused = state.modify(USER, &[(50, order(true, 9_000, 2_000))], false);
+        assert_eq!(refused.unwrap_err(), "modifying an order with these links is not implemented");
     }
 
     #[test]

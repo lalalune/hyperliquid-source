@@ -23,7 +23,8 @@ use node115_base::l1_map::L1Map;
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_orderbook::matching::{Book, BookKind};
-use node115_orderbook::slab::OrderRecord;
+use node115_orderbook::OrderRelations;
+use node115_orderbook::slab::{OrderBuilder, OrderRecord};
 use node115_orderbook::tif_name_codec::Tif;
 use node115_orderbook::twap::{ActiveTwap, TwapEngine};
 use node115_orderbook::twap_advance::{Moment, Order as TwapOrder, QueueEntry};
@@ -84,6 +85,8 @@ type BookRow = (u32, BookSettings, Vec<OrderRow>);
 /// row with an owner and client ID). #115 keeps repeated client IDs, and a
 /// removal can leave an older order without an entry.
 type CloidRow = (u32, Vec<(Address, ([u8; 16], Option<u64>))>);
+/// Asset and order ID, then the builder, its fee, and the shares of others.
+type BuilderRow = ((u32, u64), (Address, (u64, Amounts)));
 /// Identity, progress, then due time, duration bits and price tick.
 type TwapRow = ((Address, (u64, u8)), (u64, (u64, u64)), (Time, (u64, u64)));
 
@@ -303,7 +306,7 @@ fn order_record(row: OrderRow) -> OrderRecord {
         peer_oid,
         parent_oid,
         child_oids,
-        // OrderRow has no builder. perp_ledger::batch rejects builder input.
+        // OrderRow has no builder. Those that have one are in a section of their own.
         builder: None,
     }
 }
@@ -315,6 +318,19 @@ fn book_row((asset, book): (&u32, &Book)) -> BookRow {
         (book.kind() == BookKind::Spot, (book.last_trade_px().map(|px| px.0), interest)),
         book.open_orders().into_iter().map(order_row).collect(),
     )
+}
+
+/// The builders of the orders in the books.
+fn builder_rows(books: &Books<u32>) -> Vec<BuilderRow> {
+    let mut out = Vec::new();
+    for (asset, book) in books.iter() {
+        for order in book.open_orders() {
+            if let Some(OrderBuilder { recipient, fee, shares }) = &order.builder {
+                out.push(((*asset, order.oid), (*recipient, (*fee, shares.clone()))));
+            }
+        }
+    }
+    out
 }
 
 fn cloid_rows(books: &Books<u32>) -> Vec<CloidRow> {
@@ -652,6 +668,8 @@ impl Ledgers {
         let post_only = self.perps.prices.encode_post_only();
         let hlp_cancel = self.perps.prices.encode_hlp_cancel();
         let classes = Started::encode_classes(self.started.as_ref());
+        let mut order_builders = Vec::new();
+        put(&mut order_builders, builder_rows(&self.books));
         // No file at all is the state before the first block, which counts every move.
         let last = [
             Outcomes::encode(self.outcomes.as_ref()),
@@ -660,7 +678,7 @@ impl Ledgers {
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
         ];
-        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only, &hlp_cancel, &classes]).all(zeros) {
+        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only, &hlp_cancel, &classes, &order_builders]).all(zeros) {
             sections.push(self.coverage.encode());
             sections.extend(last);
             // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
@@ -671,6 +689,7 @@ impl Ledgers {
             sections.push(post_only);
             sections.push(hlp_cancel);
             sections.push(classes);
+            sections.push(order_builders);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -941,6 +960,14 @@ impl Ledgers {
         if !input.is_empty() {
             Started::decode_classes(out.started.as_mut(), input)?;
         }
+        if !input.is_empty() {
+            for ((asset, oid), (recipient, (fee, shares))) in take::<Vec<BuilderRow>>(input)? {
+                let book = out.books.get_mut(&asset).ok_or("a builder without a book")?;
+                let user = book.get_order(oid).ok_or("a builder without an order")?.user;
+                let order = book.find_order_mut(&user, oid).ok_or("a builder without an order")?;
+                order.builder = Some(OrderBuilder { recipient, fee, shares });
+            }
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -1099,6 +1126,8 @@ mod tests {
         l.bridge.r = StateR::C { i: 95, a: 96 };
         l.outcomes = Some(Outcomes::sample());
         l.rewards = staking_rewards::sample();
+        let order = l.books.get_mut(&40).unwrap().find_order_mut(&[0xd; 20], 32).unwrap();
+        order.builder = Some(OrderBuilder { recipient: [99; 20], fee: 100, shares: vec![([101; 20], 102)] });
         l
     }
 
@@ -1257,9 +1286,16 @@ mod tests {
         ledgers
     }
 
+    /// The state before the builders of resting orders were stored.
+    fn without_order_builders() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.books.get_mut(&40).unwrap().find_order_mut(&[0xd; 20], 32).unwrap().builder = None;
+        ledgers
+    }
+
     /// The state before the time of the last HLP cancel was stored.
     fn without_hlp_cancel() -> Ledgers {
-        let mut ledgers = full();
+        let mut ledgers = without_order_builders();
         ledgers.perps.prices.last_hlp_cancel = None;
         ledgers
     }
@@ -1500,6 +1536,7 @@ mod tests {
         assert_eq!((oids(was), oids(is)), (vec![33, 32, 35], vec![33, 32, 35]));
         assert!(was.open_orders().into_iter().map(order_row).eq(is.open_orders().into_iter().map(order_row)));
         assert_eq!(book_row((&40, was)), book_row((&40, is)));
+        assert_eq!((builder_rows(&after.books).len(), builder_rows(&after.books)), (1, builder_rows(&before.books)));
         assert_eq!((is.total_sz(), is.last_trade_px()), (Sz(72), Some(Px(37))));
         assert_eq!(is.get_order_by_cloid(&[0xd; 20], [34; 16]).unwrap().oid, 32);
         assert_eq!(after.twaps.meta, before.twaps.meta);
@@ -1594,6 +1631,7 @@ mod tests {
             without_epoch_histories,
             without_post_only,
             without_hlp_cancel,
+            without_order_builders,
         ]
         .map(|state| state().encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

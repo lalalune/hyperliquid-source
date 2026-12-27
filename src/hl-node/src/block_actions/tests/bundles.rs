@@ -68,7 +68,7 @@ fn planned(kind: &str) -> Planned {
         cloid: None,
     };
     let (gtc, alo, ioc) = (order(TimeInForce::Gtc), order(TimeInForce::Alo), order(TimeInForce::Ioc));
-    let orders = |orders: &[Order]| Step::Order(perp_ledger::batch(orders, Grouping::Na, false).unwrap());
+    let orders = |orders: &[Order]| Step::Order(perp_ledger::batch(orders, Grouping::Na, None).unwrap());
     let modifies = |orders: &[Order], is_batch| {
         let rows: Vec<_> = orders.iter().map(|order| Modification { oid: OrderId::Numeric(1), order: order.clone() }).collect();
         Step::Modify(modify::Request::new(&rows, false, is_batch).unwrap())
