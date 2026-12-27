@@ -25,6 +25,21 @@ bytes and out-of-range inputs must all be caught.
 Only the standard library and the repository's shared ELF/unwind parsers and
 interpreter are used.  The capture is never executed; no external program runs.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -703,7 +718,7 @@ def load_bodies(image, recs_by_start, entries=COPIES):
             raise Reject('expected 22 direct calls, found %d' % len(calls))
         between = [r for r in rows if calls[18].va < r.va < calls[19].va]
         inline = not any(r.op == 'lea' and r.rm[5] for r in between)
-        after = next(r for r in rows if r.va > calls[9].va)
+        after = _next_required((r for r in rows if r.va > calls[9].va), 'r matching r.va > calls[9].va')
         var = (inline, after.rm[0] == 'mem')
         bodies[va] = (rec, rows, assign_roles(sequence_of(image, rows), var), var)
     return bodies
@@ -803,12 +818,12 @@ def find_patch_sites(rows, entry):
     out = {}
     for name, disp in (('load_0x1c8', 0x1c8), ('load_0x1d0', 0x1d0), ('load_0x1e4', 0x1e4), ('load_0x1c0', 0x1c0),
                        ('load_0x178', 0x178), ('load_0x160', 0x160), ('lea_0x60', 0x60), ('lea_0x18', 0x18)):
-        r = next(x for x in rows if x.rm and x.rm[0] == 'mem' and x.rm[1] == 14 and not x.rm[5] and x.rm[4] == disp)
+        r = _next_required((x for x in rows if x.rm and x.rm[0] == 'mem' and x.rm[1] == 14 and not x.rm[5] and x.rm[4] == disp), "x matching x.rm and x.rm[0] == 'mem' and x.rm[1] == 14 and not x.rm[5] and x.rm[4] == disp")
         pos = r.length - (4 if disp > 127 else 1)
         out[name] = (r.va + pos, (r.raw[pos] + 1) & 0xff)
-    cmp1 = next(x for x in rows if x.op == 'cmp' and x.ext == 'imm' and x.imm == 1 and x.rm[0] == 'mem')
+    cmp1 = _next_required((x for x in rows if x.op == 'cmp' and x.ext == 'imm' and x.imm == 1 and x.rm[0] == 'mem'), "x matching x.op == 'cmp' and x.ext == 'imm' and x.imm == 1 and x.rm[0] == 'mem'")
     out['flag_compare_imm'] = (cmp1.va + cmp1.length - 1, 2)
-    imul = next(x for x in rows if x.op == 'imul3')
+    imul = _next_required((x for x in rows if x.op == 'imul3'), "x matching x.op == 'imul3'")
     out['imul_scale'] = (imul.va + imul.length - 1, 0x60)
     return out
 
