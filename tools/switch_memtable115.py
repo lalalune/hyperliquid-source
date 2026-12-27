@@ -2105,7 +2105,13 @@ def _va2off(secs, va):
 
 
 def _read_va(data, secs, va, size):
-    return data[_va2off(secs, va):_va2off(secs, va) + size]
+    for v, (o, f) in secs.items():
+        if v <= va < v + f:
+            if size <= 0 or va + size > v + f:
+                raise ValueError(f'read overruns segment at {va:#x}')
+            off = o + (va - v)
+            return data[off:off + size]
+    raise ValueError(hex(va))
 
 
 def _fde_hashes(data, secs):
