@@ -11,6 +11,8 @@ PACKET_DIR = REPO_ROOT / 'research/work-items/RE-002-i3929-zforks-byte-matches-w
 
 class TestZforksByteMatchesWave5115(unittest.TestCase):
     def test_packet_manifest_matches_committed_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-zforks-byte-matches-wave5/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'probe.rs', 'records.json', 'stubs.rs', 'verify.py'])
         manifest = PACKET_DIR / 'MANIFEST.sha256'
         self.assertTrue(manifest.is_file())
         rows = [
