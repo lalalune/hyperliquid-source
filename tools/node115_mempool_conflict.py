@@ -11,6 +11,17 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-mempool-conflict'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -128,7 +139,7 @@ def canonical_export(raw):
     if type(raw) is not bytes:
         raise ValueError('Export input must be exact bytes')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
-    return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
+    return b'\n'.join(line.rstrip() for line in _evidence_lines(raw)) + b'\n'
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
