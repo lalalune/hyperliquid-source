@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Decode captured ELF64-LE .eh_frame FDE extents without executing or disassembling code."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import collections
 import csv
@@ -201,8 +216,8 @@ def is_int3_fill(data, section, start, end):
 def fde_extents(data):
     secs, table = unwind_index(data)
     cies, fdes = eh_frame_records(data, secs)
-    frame = next(s for s in secs if s['name'] == '.eh_frame')
-    header = next(s for s in secs if s['name'] == '.eh_frame_hdr')
+    frame = _next_required((s for s in secs if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
+    header = _next_required((s for s in secs if s['name'] == '.eh_frame_hdr'), "s matching s['name'] == '.eh_frame_hdr'")
     frame_ptr = header['address'] + 4 + struct.unpack_from('<i', data, header['offset'] + 4)[0]
     if frame_ptr != frame['address']:
         raise ValueError('.eh_frame_hdr eh_frame_ptr does not name .eh_frame')
