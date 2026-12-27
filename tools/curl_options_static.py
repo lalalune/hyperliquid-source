@@ -12,6 +12,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-012-node115-curl-options'
@@ -100,7 +119,7 @@ def analyze(data):
         if start in BUILDERS:
             if default_fragment(body)!=b' --max-time 300':
                 raise ValueError('curl default option literal changed')
-            sizes=[struct.unpack_from('<I',body,at)[0] for at in [0x34,0x67,0x75]]
+            sizes=[_unpack_from_strict('<I',body,at)[0] for at in [0x34,0x67,0x75]]
             if sizes!=[15,15,15]:
                 raise ValueError('curl default allocation/capacity/length changed')
             if body[0x2c:0x33]!=bytes.fromhex('4c8b2e4c8b7608') or body[0x79:0x7d]!=bytes.fromhex('4d85ed74'):
@@ -110,7 +129,7 @@ def analyze(data):
             if read(data,site,len(code))[1]!=code:
                 raise ValueError('curl reference/call operand changed')
             displacement=3 if item in row['references'] else (2 if item['kind']=='rip' else 1)
-            if site+len(code)+struct.unpack_from('<i',code,displacement)[0]!=target:
+            if site+len(code)+_unpack_from_strict('<i',code,displacement)[0]!=target:
                 raise ValueError('curl reference/call coordinate changed')
         if hashlib.sha256(body).hexdigest()!=row['body_sha256']:
             raise ValueError('curl instruction/argument dataflow changed')
