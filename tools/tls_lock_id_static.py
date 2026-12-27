@@ -67,7 +67,15 @@ def scalar_identity(layout,record,key):
                    or f['record_offset']<0 or f['input_offset']<0 or f['width']<=0
                    for f in layout['fields']):
         raise ValueError('scalar identity requires exact layout/record/key shapes')
-    return all(record[f['record_offset']:f['record_offset']+f['width']]
+    # A truncated record/key slices short on both sides and the
+    # short slices compare equal, claiming identity for fields
+    # that were never fully present; an empty field list is
+    # vacuously identical too. Require every field in full.
+    if not layout['fields']:
+        raise ValueError('scalar identity requires exact layout/record/key shapes')
+    return all(len(record)>=f['record_offset']+f['width']
+               and len(key)>=f['input_offset']+f['width']
+               and record[f['record_offset']:f['record_offset']+f['width']]
                ==key[f['input_offset']:f['input_offset']+f['width']] for f in layout['fields'])
 
 
