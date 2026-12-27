@@ -368,6 +368,82 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x07 == 0x01 and window[pos + 1] == 0x5E) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x07 == 0x01 and window[pos + 2] == 0x5E)):
+        # AVX VEX.128 divide of packed
+        # double-precision values
+        # (VEX.128.66.0F.WIG 5E /r
+        # vdivpd; canonical encoding
+        # is the 2-byte VEX C5 form, the
+        # 3-byte VEX C4 form with
+        # m-mmmm=0F is also accepted and
+        # is required for a high r/m xmm
+        # via VEX.B; L=1 is the separate
+        # ymm form, opcodes 58 vaddpd,
+        # 59 vmulpd, 5C vsubpd, 5D
+        # vminpd and 5F vmaxpd, pp
+        # none/F3/F2, m-mmmm 0F38/0F3A
+        # and any legacy prefix or REX
+        # before the VEX prefix are all
+        # rejected; the EVEX form is
+        # separate and not accepted):
+        # dest xmm in ModRM reg field
+        # (VEX.R inverted), first source
+        # xmm in VEX.vvvv (inverted),
+        # second source in r/m (VEX.B
+        # inverted in the C4 form, VEX.X
+        # for SIB index).  VEX.W is
+        # ignored (WIG, C4 form), L must
+        # be 0.  Memory disp8/disp32 are
+        # unscaled, RIP-relative disp32.
+        op = "vdivpd"
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = vex_b = 0
+            cc = (~(window[pos] >> 3)) & 15
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            cc = (~(window[pos + 1] >> 3)) & 15
+            pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1528,51 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vdivpd":
+            # AVX VEX.128 divide of packed
+            # double-precision values
+            # (VEX.128.66.0F.WIG 5E /r):
+            # each of the two f64 lanes of
+            # dest is the first source
+            # (xmm in cc) divided by the
+            # second source (row.b).  A NaN
+            # first source is quieted and
+            # wins, else a NaN second
+            # source is quieted; 0/0 and
+            # inf/inf give the indefinite
+            # QNaN, a nonzero finite or
+            # infinite dividend over zero
+            # gives a signed infinity.
+            # Both sources are read before
+            # dest is written, so dest may
+            # alias either source.  Native-
+            # verified incl. C4 W=1 (WIG),
+            # NaN, 0/0, x/0, inf/inf,
+            # aliasing and memory source.
+            source1 = self.xmm[row.cc & 15]
+            source2 = self.vector(row.b)
+            result = 0
+            for shift in (0, 64):
+                left = (source1 >> shift) & 0xFFFFFFFFFFFFFFFF
+                right = (source2 >> shift) & 0xFFFFFFFFFFFFFFFF
+                if (left >> 52) & 0x7FF == 0x7FF and left & ((1 << 52) - 1):
+                    lane = left | (1 << 51)
+                elif (right >> 52) & 0x7FF == 0x7FF and right & ((1 << 52) - 1):
+                    lane = right | (1 << 51)
+                else:
+                    one = struct.unpack("<d", struct.pack("<Q", left))[0]
+                    two = struct.unpack("<d", struct.pack("<Q", right))[0]
+                    if two == 0:
+                        if one == 0:
+                            lane = 0xFFF8000000000000
+                        else:
+                            lane = ((left ^ right) & (1 << 63)) | 0x7FF0000000000000
+                    elif one != one or (abs(one) == float("inf") and abs(two) == float("inf")):
+                        lane = 0xFFF8000000000000
+                    else:
+                        lane = struct.unpack("<Q", struct.pack("<d", one / two))[0]
+                result |= lane << shift
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
