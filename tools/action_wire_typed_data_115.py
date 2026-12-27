@@ -176,7 +176,7 @@ class Image:
         self.data = data
         self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address'] and s['flags'] & 2]
         self.patch = {}
-        self.got = [(g['address'], g['address'] + g['size']) for g in elf_index.sections(data) if g['name'] == '.got']
+        self.got = [(g['address'], g['address'] + g['size']) for g in elf_index.sections(data) if g['name'] == '.got' and g['type'] == 1]
 
     def read(self, va, n):
         _require_fields(self, "data", "secs", "patch")
@@ -659,7 +659,7 @@ class Machine:
 
 def find_functions(data):
     secs = elf_index.sections(data)
-    text = [s for s in secs if s['name'] == '.text' and s['type'] != 8]
+    text = [s for s in secs if s['name'] == '.text' and s['type'] == 1]
     if len(text) != 1:
         raise Reject('expected one .text')
     text = text[0]
@@ -951,7 +951,10 @@ def build(data):
         raise Reject('input is not the node #115 capture')
     image = Image(data)
     secs = elf_index.sections(data)
-    text_sec = [s for s in secs if s['name'] == '.text' and s['type'] != 8][0]
+    _texts = [s for s in secs if s['name'] == '.text' and s['type'] == 1]
+    if len(_texts) != 1:
+        raise Reject('expected one SHT_PROGBITS .text')
+    text_sec = _texts[0]
     specs = []
     lit_ok = 0
     lit_total = 0
