@@ -153,7 +153,18 @@ def base_fields(target):
     return BASE_FIELDS
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 research/work-items/RE-001-node115-ipv4-attempt-26d4570/verify.py', '0x26d4570 base Ipv4Addr attempt: let (_, s) = <(String, String) producer>(); Ok(s.parse::<Ipv4Addr>()?) as anyhow::Result<Ipv4Addr> 233 bytes, 206 raw, 7 edges', 'PASS #115 base Ipv4Addr attempt 0x26d4570, 1 FDEs, 233 bytes, 233 corruption controls, two fresh builds, source control differs']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     (ROOT / "work").mkdir(exist_ok=True)
     target = Target()
     known = facts(target)
