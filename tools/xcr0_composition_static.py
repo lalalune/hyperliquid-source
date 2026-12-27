@@ -483,10 +483,12 @@ def call_census(data):
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
-        if base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
+        if index+5<=len(body) and base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    if sec['type']!=4 or sec['size']%24:
+        raise ValueError('invalid .rela.dyn section')
     rela_hits=0
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         if v==LEAF:
