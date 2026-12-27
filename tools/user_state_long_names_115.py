@@ -26,6 +26,17 @@ no Debug formatter that names them was found (see the README limits).
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -262,7 +273,7 @@ def bind(data, fdes):
 
     position = {key: {'long': by_offset[off]['name'], 'offset': hex(off), 'debug_value_size': by_offset[off]['size']}
                 for key, off in POSITION_KEYS.items()}
-    cum = {key: {'long': dict((o, n) for n, o in CUM_DEBUG_FIELDS)[off], 'offset': hex(off)}
+    cum = {key: {'long': strict_dict(((o, n) for n, o in CUM_DEBUG_FIELDS))[off], 'offset': hex(off)}
            for key, off in CUM_KEYS.items()}
     return {
         'target': RELATIVE,
