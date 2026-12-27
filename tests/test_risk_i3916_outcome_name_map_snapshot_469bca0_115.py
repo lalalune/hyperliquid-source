@@ -46,6 +46,8 @@ class TestRiskOutcomeNameMapSnapshot469bca0(unittest.TestCase):
         self.assertEqual(len(cmp_doc["records"][0]["placed_relocations"]), 6)
 
     def test_03_offline_readonly_rebuild_rust_tests_and_controls(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3916-outcome-name-map-snapshot-469bca0/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'comparison.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'records.json', 'verify.py'])
         cmd = [sys.executable, "-B", str(VERIFY_PY), "--rebuild", "--controls"]
         if os.environ.get("HL_DOUBLE_BUILD", "1") != "0":
             cmd.append("--double-build")
