@@ -28,6 +28,17 @@ Continues the 26th stage, which found four users of the lu.rs sleep helper
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -259,8 +270,8 @@ def bind(data, fdes):
             raise ValueError(f'poll {poll:#x} reference census changed')
 
     frame = frames(fdes)
-    builders = {hex(b): [hex(v) for v in census(data, b, 'e8')] for b in (BUILD_118, BUILD_108)}
-    vt_refs = {hex(v): [hex(x) for x in census(data, v, 'lea7')] for v in (VT_118, VT_108)}
+    builders = strict_dict_comp(((hex(b)), ([hex(v) for v in census(data, b, 'e8')])) for b in ((BUILD_118, BUILD_108)))
+    vt_refs = strict_dict_comp(((hex(v)), ([hex(x) for x in census(data, v, 'lea7')])) for v in ((VT_118, VT_108)))
     unfold_sites = census(data, UNFOLD, 'e8')
     sleep_sites = census(data, SLEEP, 'e8')
     if builders != {hex(BUILD_118): ['0x2af0b57', '0x2cbc15c'], hex(BUILD_108): ['0x2ace102', '0x2ad211e']}:
