@@ -69,6 +69,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -171,7 +190,7 @@ def _segments(data):
     for i in range(e_phnum):
         off = e_phoff + i * e_phentsize
         p_type, _fl, p_offset, p_vaddr, _pa, p_filesz, _ms = \
-            struct.unpack_from('<IIQQQQQ', data, off)
+            _unpack_from_strict('<IIQQQQQ', data, off)
         if p_type == 1:
             segs.append((p_vaddr, p_offset, p_filesz))
     return segs
@@ -205,7 +224,7 @@ def _sections(data):
     if e_shoff and (e_shnum == 0 or e_shstrndx == 0xffff):
         if e_shentsize < 64 or e_shoff + e_shentsize > len(data):
             raise ValueError('Invalid or unsupported ELF section table')
-        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, e_shoff)
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = _unpack_from_strict('<IIQQQQIIQQ', data, e_shoff)
         if e_shnum == 0:
             e_shnum = _sh0_size
         if e_shstrndx == 0xffff:
@@ -213,7 +232,7 @@ def _sections(data):
     raw = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        raw.append(struct.unpack_from('<IIQQQQIIQQ', data, off))
+        raw.append(_unpack_from_strict('<IIQQQQIIQQ', data, off))
     str_off, str_size = raw[e_shstrndx][4], raw[e_shstrndx][5]
     if str_off + str_size > len(data):
         raise ValueError('.shstrtab escapes ELF image')
@@ -235,7 +254,7 @@ def _rela_map(data):
     relas = {}
     s = secs['.rela.dyn']
     for i in range(s[5] // s[9]):
-        r_off, r_info, r_add = struct.unpack_from(
+        r_off, r_info, r_add = _unpack_from_strict(
             '<QQq', data, s[4] + i * s[9])
         relas[r_off] = (r_info >> 32, r_info & 0xffffffff, r_add)
     return relas, secs
@@ -249,16 +268,16 @@ def _sym_name(data, secs, idx):
     e_shoff = struct.unpack_from('<Q', data, 0x28)[0]
     e_shentsize, e_shnum = struct.unpack_from('<HH', data, 0x3a)
     if e_shoff and e_shnum == 0:
-        e_shnum = struct.unpack_from('<Q', data, e_shoff + 32)[0]
+        e_shnum = _unpack_from_strict('<Q', data, e_shoff + 32)[0]
     sh_link = dynsym[6]
     if sh_link >= e_shnum:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
-    linked = struct.unpack_from('<IIQQQQIIQQ', data, e_shoff + sh_link * e_shentsize)
+    linked = _unpack_from_strict('<IIQQQQIIQQ', data, e_shoff + sh_link * e_shentsize)
     if linked[1] != 3 or linked[4] + linked[5] > len(data):
         raise ValueError(f'invalid .dynsym string table section {sh_link}')
     str_off, str_size = linked[4], linked[5]
     off = dynsym[4] + idx * entsize
-    name_off = struct.unpack_from('<I', data, off)[0]
+    name_off = _unpack_from_strict('<I', data, off)[0]
     if name_off >= str_size:
         raise ValueError(f'dynsym name offset {name_off} outside string table')
     end = data.find(b'\0', str_off + name_off, str_off + str_size)
@@ -273,7 +292,7 @@ def resolve_pointer(data, relas, va):
     if r is not None and r[1] == 8:
         return r[2]
     off = va2off(data, va)
-    return struct.unpack_from('<Q', data, off)[0]
+    return _unpack_from_strict('<Q', data, off)[0]
 
 
 def resolve_got(data, relas, secs, va):
@@ -348,7 +367,7 @@ def rip_census(data):
             disp_pos = i + 1
             if disp_pos + 4 > tsize:
                 continue
-            disp = struct.unpack_from('<i', text, disp_pos)[0]
+            disp = _unpack_from_strict('<i', text, disp_pos)[0]
             ref = tva + disp_pos + 4
             if ref + disp in targets:
                 final[hex(ref + disp)].append(hex(tva + disp_pos))
@@ -385,7 +404,7 @@ def e8_census(data, target):
         if i < 0 or i + 5 > tsize:
             break
         pos = i + 1
-        disp = struct.unpack_from('<i', text, i + 1)[0]
+        disp = _unpack_from_strict('<i', text, i + 1)[0]
         if tva + i + 5 + disp == target:
             hits.append(hex(tva + i))
     return hits
