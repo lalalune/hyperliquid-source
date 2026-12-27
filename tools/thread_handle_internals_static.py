@@ -88,6 +88,18 @@ from bisect import bisect_right
 from pathlib import Path
 
 from artifacts import ROOT
+def _regular_packet_file(path):
+    """True only for a regular packet file, never a symlink.
+
+    Path.is_file() follows symlinks, so a symlinked packet entry
+    would be hashed/read as packet content while the bytes live
+    outside the packet. Reject links outright; missing paths and
+    directories still return False like is_file().
+    """
+    if path.is_symlink():
+        raise ValueError("symlinked packet file rejected: %s" % path)
+    return path.is_file()
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -848,7 +860,7 @@ def frame_lines():
 
 def manifest_lines():
     names = sorted(p.name for p in OUT.iterdir()
-                   if p.is_file() and p.name != 'MANIFEST.sha256')
+                   if _regular_packet_file(p) and p.name != 'MANIFEST.sha256')
     lines = []
     for name in names:
         digest = sha((OUT / name).read_bytes())
@@ -864,7 +876,7 @@ def generate(data):
     (OUT / 'frames.txt').write_text(''.join(frame_lines()))
     for role in EXPORTED:
         (OUT / f'{role}.objdump.txt').write_text(exports(role))
-    check((OUT / 'README.md').is_file(),
+    check(_regular_packet_file(OUT / 'README.md'),
           'README.md must exist before MANIFEST generation')
     (OUT / 'MANIFEST.sha256').write_text(''.join(manifest_lines()))
 
