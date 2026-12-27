@@ -30,6 +30,31 @@ import tempfile
 import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER
 from fee_schedule_sources_static import match, disp
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-finite'
 CALLEE = (0x3d3b6c0, 0x3d3bb55)
@@ -100,8 +125,8 @@ def callee_parts(data):
         at = jat+6
     for name, state, b0, e0, m0, l0, j0, s0 in RANGE_PARTS:
         cc = code(data, j0, 1)[0]
-        part = {'part': name, 'state': state, 'begin_field': hex(rbx_load(data, b0)), 'end_field': hex(rbx_load(data, e0)),
-                'mask': hex(movabs(data, m0)), 'limit': hex(movabs(data, l0)),
+        part = {'part': name, 'state': state, 'begin_field': _hex_strict(rbx_load(data, b0)), 'end_field': _hex_strict(rbx_load(data, e0)),
+                'mask': _hex_strict(movabs(data, m0)), 'limit': _hex_strict(movabs(data, l0)),
                 'flag_if': {0x7e: 'not jle', 0x7f: 'jg'}.get(cc, 'unrecognized')}
         if state >= 2:
             require(dispatch.get(state) == b0, f'dispatch to state {state} changed')
@@ -117,9 +142,9 @@ def callee_parts(data):
     table = disp(match(data, 0x3d3b7d8, '488b7cc3..'))
     vptr, vlen = disp(match(data, 0x3d3b7e0, '4c8b47..')), disp(match(data, 0x3d3b7e4, '4c8b4f..'))
     cc = code(data, 0x3d3b806, 1)[0]
-    parts.insert(1, {'part': 'array', 'state': 1, 'index_field': hex(lo), 'end_field': hex(hi), 'table_field': hex(table),
-                     'vector_pointer': hex(vptr), 'vector_length': hex(vlen),
-                     'mask': hex(movabs(data, 0x3d3b7c4)), 'limit': hex(movabs(data, 0x3d3b7ce)),
+    parts.insert(1, {'part': 'array', 'state': 1, 'index_field': _hex_strict(lo), 'end_field': _hex_strict(hi), 'table_field': _hex_strict(table),
+                     'vector_pointer': _hex_strict(vptr), 'vector_length': _hex_strict(vlen),
+                     'mask': _hex_strict(movabs(data, 0x3d3b7c4)), 'limit': _hex_strict(movabs(data, 0x3d3b7ce)),
                      'flag_if': {0x7e: 'not jle', 0x7f: 'jg'}.get(cc, 'unrecognized')})
     # Map part (state 7): tag [rbx]; 3 = none, 2 = two 32-byte ranges, else iterator 0x37c7260.
     require(dispatch.get(7) == 0x3d3ba1a, 'dispatch to state 7 changed')
@@ -132,11 +157,11 @@ def callee_parts(data):
     match(data, 0x3d3bb1e, '488b0a' '4c21e1' '4c39e9')
     tcc = code(data, 0x3d3bb27, 2)
     parts.append({'part': 'map', 'state': 7, 'tag_field': '0x0',
-                  'contiguous_tag2': {'ranges': ['+0x8..+0x10', '+0x18..+0x20'], 'stride': vstride, 'value_field': hex(vfield),
-                                      'mask': hex(movabs(data, 0x3d3ba44)), 'limit': hex(movabs(data, 0x3d3ba4e)),
+                  'contiguous_tag2': {'ranges': ['+0x8..+0x10', '+0x18..+0x20'], 'stride': vstride, 'value_field': _hex_strict(vfield),
+                                      'mask': _hex_strict(movabs(data, 0x3d3ba44)), 'limit': _hex_strict(movabs(data, 0x3d3ba4e)),
                                       'flag_if': {0x7f: 'jg'}.get(vcc, 'unrecognized')},
-                  'iterator_other_tags': {'call': hex(call), 'value_pointer': 'rdx on return',
-                                          'mask': hex(movabs(data, 0x3d3baa6)), 'limit': hex(movabs(data, 0x3d3bab0)),
+                  'iterator_other_tags': {'call': _hex_strict(call), 'value_pointer': 'rdx on return',
+                                          'mask': _hex_strict(movabs(data, 0x3d3baa6)), 'limit': _hex_strict(movabs(data, 0x3d3bab0)),
                                           'flag_if': 'jg' if tcc == bytes.fromhex('0f8f') else 'unrecognized'},
                   'tag3': 'no items'})
     match(data, 0x3d3ba23, '31c0' '5b415c415d415e415f' 'c3')
@@ -156,13 +181,13 @@ def caller_state(data):
     def slice_load(va):
         return disp(match(data, va, code(data, va, 4).hex() + '..'))
     out = {}
-    out[hex(store(0x36a263d))] = {'value': struct.unpack('<I', code(data, 0x36a2645, 4))[0], 'role': 'initial state'}
-    out[hex(store(0x36a255e))] = {'value': struct.unpack('<I', code(data, 0x36a2566, 4))[0], 'role': 'array index'}
-    out[hex(store(0x36a256a))] = {'value': struct.unpack('<I', code(data, 0x36a2572, 4))[0], 'role': 'array end'}
+    out[_hex_strict(store(0x36a263d))] = {'value': struct.unpack('<I', code(data, 0x36a2645, 4))[0], 'role': 'initial state'}
+    out[_hex_strict(store(0x36a255e))] = {'value': struct.unpack('<I', code(data, 0x36a2566, 4))[0], 'role': 'array index'}
+    out[_hex_strict(store(0x36a256a))] = {'value': struct.unpack('<I', code(data, 0x36a2572, 4))[0], 'role': 'array end'}
     for lea, st in [(0x36a2576, 0x36a257e), (0x36a2586, 0x36a258e), (0x36a2596, 0x36a259e), (0x36a25a6, 0x36a25ae)]:
-        out[hex(store(st))] = {'role': 'array element', 'vector_header': hex(lea_rsp(lea))}
-    out[hex(store(0x36a25b6))] = {'role': 'front range begin', 'value': 0}
-    out[hex(store(0x36a25c2))] = {'role': 'back range begin', 'value': 0}
+        out[_hex_strict(store(st))] = {'role': 'array element', 'vector_header': _hex_strict(lea_rsp(lea))}
+    out[_hex_strict(store(0x36a25b6))] = {'role': 'front range begin', 'value': 0}
+    out[_hex_strict(store(0x36a25c2))] = {'role': 'back range begin', 'value': 0}
     # Slice begin/end pairs from the vector pointer/length slots loaded at 0x36a2444..
     match(data, 0x36a2552, '4e8d04c2')       # r8 = rdx + r8*8
     match(data, 0x36a25de, '488d14f9')       # rdx = rcx + rdi*8
@@ -171,15 +196,15 @@ def caller_state(data):
     p6, l6 = slice_load(0x36a244e), slice_load(0x36a2453)
     p9, l9 = slice_load(0x36a2458), slice_load(0x36a245d)
     for (b, e), (p, l) in [((0x36a25ce, 0x36a25d6), (p5, l5)), ((0x36a25e2, 0x36a25ea), (p6, l6)), ((0x36a25f6, 0x36a2606), (p9, l9))]:
-        out[hex(store(b))] = {'role': 'range begin', 'pointer_slot': hex(p)}
-        out[hex(store(e))] = {'role': 'range end', 'length_slot': hex(l)}
+        out[_hex_strict(store(b))] = {'role': 'range begin', 'pointer_slot': _hex_strict(p)}
+        out[_hex_strict(store(e))] = {'role': 'range end', 'length_slot': _hex_strict(l)}
     match(data, 0x36a2611, '4b8d0cfe')       # rcx = r14 + r15*8
-    out[hex(store(0x36a2615))] = {'role': 'range begin', 'pointer_register': 'r14'}
-    out[hex(store(0x36a261d))] = {'role': 'range end', 'length_register': 'r15'}
-    out[hex(store(0x36a262d))] = {'role': 'range begin', 'pointer': f'rsp+{lea_rsp(0x36a2625):#x}'}
+    out[_hex_strict(store(0x36a2615))] = {'role': 'range begin', 'pointer_register': 'r14'}
+    out[_hex_strict(store(0x36a261d))] = {'role': 'range end', 'length_register': 'r15'}
+    out[_hex_strict(store(0x36a262d))] = {'role': 'range begin', 'pointer': f'rsp+{lea_rsp(0x36a2625):#x}'}
     lea = code(data, 0x36a25fe, 8)
     require(lea[:4] == bytes.fromhex('488d8424'), 'range end lea changed')
-    out[hex(store(0x36a2635))] = {'role': 'range end', 'pointer': f"rsp+{struct.unpack_from('<i', lea, 4)[0]:#x}"}
+    out[_hex_strict(store(0x36a2635))] = {'role': 'range end', 'pointer': f"rsp+{struct.unpack_from('<i', lea, 4)[0]:#x}"}
     match(data, 0x36a2462, '660f28842400010000' '660f29842430020000')   # [rsp+0x230..0x240) = [rsp+0x100..0x110)
     out['0x0'] = {'role': 'map tag', 'register': 'r13'}
     match(data, 0x36a2438, '4c8d5d48')       # r11 = input+0x48
@@ -212,7 +237,7 @@ def certificate(data):
             tbl = int(p['table_field'], 16)
             for i in range(idx, end):
                 h = by_off[tbl+8*i]['vector_header']
-                covered.append({'part': 'array', 'source': f'vector header {h}', 'pointer_slot': hex(int(h, 16)+int(p['vector_pointer'], 16)),
+                covered.append({'part': 'array', 'source': f'vector header {h}', 'pointer_slot': _hex_strict(int(h, 16)+int(p['vector_pointer'], 16)),
                                 'mask': p['mask'], 'limit': p['limit'], 'flag_if': p['flag_if']})
         elif p['part'] == 'map':
             covered.append({'part': 'map', 'source': 'input+0x48 structure', 'mask': p['contiguous_tag2']['mask'],
@@ -258,12 +283,12 @@ def _analyze(data):
     for kind in ['fde', 'cie']:
         v = fde[kind]
         n = struct.unpack('<I', code(data, v, 4))[0]+4
-        records[kind] = {'va': hex(v), 'bytes_hex': code(data, v, n).hex()}
+        records[kind] = {'va': _hex_strict(v), 'bytes_hex': code(data, v, n).hex()}
     slices = {'0x90': 1, '0xa8': 2, '0xc0': 3, '0xd8': 4, '0x20': 5, '0x38': 6, 'r14': 8, '0x50': 9}
     covered_slices = sorted(slices[c['pointer_slot']] if c['part'] == 'array' else slices.get(c['source'], 0)
                             for c in cert['coverage'] if c['part'] != 'map' and c['source'] and 'empty' not in c['source']
                             and not c['source'].startswith('rsp+'))
-    return {'target_sha256': SHA, 'callee': {'start': hex(CALLEE[0]), 'end': hex(CALLEE[1]), 'bytes': CALLEE[1]-CALLEE[0],
+    return {'target_sha256': SHA, 'callee': {'start': _hex_strict(CALLEE[0]), 'end': _hex_strict(CALLEE[1]), 'bytes': CALLEE[1]-CALLEE[0],
                                             'sha256': CALLEE_SHA, 'frames': records},
             'caller_sha256': gate.BODY_SHA[CALLER], 'depends_on_packets': ['RE-001-node115-fee-schedule-gate', 'RE-001-node115-fee-schedule-sources'],
             'certificate': cert, 'slices_fully_checked_finite': covered_slices,
