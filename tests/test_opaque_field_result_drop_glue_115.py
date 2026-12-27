@@ -20,6 +20,8 @@ class DropGlue(unittest.TestCase):
         cls.t, cls.doc, cls.blob = mod.recheck()
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-opaque-field-result-drop-glue/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/gen.py', 'harness/specs/opaque_field.py', 'match.py', 'objfile.py', 'offline.log', 'windows.json'])
         for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), digest, name)
