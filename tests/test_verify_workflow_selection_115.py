@@ -48,7 +48,7 @@ class VerifyWorkflowSelection(unittest.TestCase):
         self.assertIn(
             "git diff --name-only HEAD^1 HEAD -- "
             ".github/workflows/verify.yml Makefile scripts/setup.sh "
-            "docs/REVERSE-ENGINEERING.md",
+            "docs/REVERSE-ENGINEERING.md rust-toolchain.toml",
             workflow,
         )
         self.assertIn(
@@ -67,6 +67,19 @@ class VerifyWorkflowSelection(unittest.TestCase):
             "echo tests/test_docs_reverse_engineering_setup.py >> changed.txt",
             workflow,
         )
+
+    def test_rust_toolchain_channel_is_installed_and_used_by_ci(self):
+        # rust-toolchain.toml decides the local cargo/rustc (rustup proxy);
+        # setup.sh must install that channel and CI must invoke it, or a
+        # channel bump merges with local and CI Rust silently diverging.
+        import re
+
+        toml = (ROOT / "rust-toolchain.toml").read_text()
+        channel = re.search(r'channel = "([^"]+)"', toml).group(1)
+        setup = (ROOT / "scripts/setup.sh").read_text()
+        workflow = (ROOT / ".github/workflows/verify.yml").read_text()
+        self.assertIn(f"rustup toolchain install {channel} ", setup)
+        self.assertIn(f"cargo +{channel} ", workflow)
 
     def test_devcontainer_inputs_select_their_test(self):
         workflow = (ROOT / ".github/workflows/verify.yml").read_text()
