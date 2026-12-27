@@ -401,6 +401,21 @@ def _slot_reads(rows, slot):
     return hits
 
 
+def _rela_relative_hits(data, secs, target):
+    hits = 0
+    for sec in secs:
+        if sec['name'] != '.rela.dyn':
+            continue
+        if sec['type'] != 4 or sec['size'] % 24:
+            raise PacketError('invalid .rela.dyn section')
+        raw = data[sec['offset']:sec['offset'] + sec['size']]
+        for off in range(0, len(raw), 24):
+            _r_off, r_info, r_add = struct.unpack_from('<QQq', raw, off)
+            if r_info & 0xFFFFFFFF == 8 and r_add == target:
+                hits += 1
+    return hits
+
+
 def analyze(data):
     secs = sections(data)
     _summary, fdes, _gaps = fde_extents(data)
@@ -440,15 +455,7 @@ def analyze(data):
         raise PacketError('u32 twin search has tail-call sites')
     if direct != set(SITES):
         raise PacketError('call-site census mismatch: byte scan disagrees with the retained sites')
-    rela_hits = 0
-    for sec in secs:
-        if sec['name'] != '.rela.dyn':
-            continue
-        raw = data[sec['offset']:sec['offset'] + sec['size']]
-        for off in range(0, len(raw) - 23, 24):
-            _r_off, r_type, r_add = struct.unpack_from('<QQq', raw, off)
-            if r_type == 8 and r_add == U32TWIN_START:  # R_X86_64_RELATIVE
-                rela_hits += 1
+    rela_hits = _rela_relative_hits(data, secs, U32TWIN_START)
     if rela_hits != EXPECTED['rela_relative_hits']:
         raise PacketError('R_X86_64_RELATIVE census mismatch for the u32 twin body')
 
