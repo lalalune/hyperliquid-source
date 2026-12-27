@@ -107,6 +107,8 @@ class AdvanceStep115(unittest.TestCase):
         self.assertEqual(measure["negative_controls"], measure["negative_detected"])
 
     def test_committed_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-twap-advance-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'callees.tsv', 'cases.tsv', 'constants.tsv', 'controls.tsv', 'copies.tsv', 'copy_differences.tsv', 'evidence.json', 'measure.json', 'mutants.tsv', 'outcomes.tsv', 'stubs.tsv', 'variants.tsv'])
         manifest = FOLDER / "MANIFEST.sha256"
         if not manifest.exists():
             self.skipTest("packet folder not present in this checkout")
