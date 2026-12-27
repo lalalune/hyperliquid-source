@@ -1,3 +1,5 @@
+# checks.main() and checks.measured() (inventory.py --check, measure.py --check), then operands.py --check, 2026-12-26.
+# Registry, data windows and unwind ledgers of main at 1ee5d0a4910c4e2da4156ffa4c555f7f9afcaca8; sweeps that lay untracked in the shared checkout were left out.
 ok    135313 function extents equal the independent .eh_frame reader of the fees review
 ok    every function decodes to its last byte
 ok    11858 decisions are reproduced from the binary, decisions.tsv and the recorded owners
@@ -9,8 +11,8 @@ ok    no weak row is decided as staking
 ok    the decisions of this table still ask for each of the 44 owner moves in moved.tsv
 ok    every undecided function names what would decide it
 ok    every hand decision is in the table
-ok    37 functions without a window that use an owned one are decided
-ok    a function that leaves staking and is reached from staking alone is library or base code, or shows a type of its own
+ok    29 functions without a window that use an owned one are decided
+ok    a function that leaves staking and is reached from staking alone is library or base code, or shows a type or a receiver of its own
 ok    67 writers with a key set of a staking type are reached from staking alone
 ok    the reader 0x1842e30 of EpochDelegation accepts the one-letter names c e m
 ok    the reader 0x1b34080 of Delegation accepts the one-letter names t w
@@ -21,7 +23,7 @@ ok    0x241c5b0 reaches the four variant names of ProposalCategory
 ok    0x3bd74d0 reaches the four variant names of ProposalCategory
 ok    0x3c31740 reaches the four variant names of ProposalCategory
 ok    0x4d69c50 reaches the four variant names of ProposalCategory
-ok    differences.tsv lists all 0 functions on which effects.tsv and this table differ
+ok    differences.tsv lists all 1 functions on which effects.tsv and this table differ
 ok    control: without derive texts 221 readers and writers of staking types are no longer found
 ok    control: without Locations 0x3c3c260 (l1/src/c_staking/jailing.rs) is not found
 ok    control: without the field names 0x25d9810 is not a writer of StakingLink
@@ -29,9 +31,9 @@ ok    control: a caller from another component makes a hand decision fail: 0x3c3
 ok    control: a key that the body does not have is not found, in all four ways
 ok    control: one changed decision changes the count
 ok    control: a dropped row is noticed
-ok    the two decodes of the 834 owned functions find the same addresses, 311 operands of instructions with a 0x66 prefix included
+ok    the two decodes of the 833 owned functions find the same addresses, 311 operands of instructions with a 0x66 prefix included
 ok    1726 addresses in .rodata, .data.rel.ro, .data are reproduced
-ok    2630 called or referenced functions are reproduced
+ok    2623 called or referenced functions are reproduced
 ok    measure.json follows from the three tables and the binary
 ok    every recorded data window is registered in this checkout and holds its address
 ok    no unwind verdict of this checkout is worse than the recorded one; each `equal` is proved again from the binary
@@ -40,3 +42,58 @@ ok    control: one missing function changes the call table
 ok    control: one missing data window changes the totals
 ok    control: one changed unwind verdict changes the totals
 ok    the unwind totals add up to the owned functions
+ok    7860 data operands of 833 owned functions
+{
+ "raw-equal": {
+  "functions": 753,
+  "data_operands": 6757,
+  "equal": {
+   "operands": 2609,
+   "functions": 381
+  },
+  "path_or_line": {
+   "operands": 166,
+   "functions": 57
+  },
+  "differs": {
+   "operands": 0,
+   "functions": 0
+  },
+  "never_compiled": {
+   "operands": 0,
+   "functions": 0
+  },
+  "not_recorded": {
+   "operands": 3982,
+   "functions": 398
+  },
+  "functions_without_a_data_operand": 98,
+  "functions_with_every_data_operand_equal": 243
+ },
+ "relocation-qualified": {
+  "functions": 80,
+  "data_operands": 1103,
+  "equal": {
+   "operands": 92,
+   "functions": 20
+  },
+  "path_or_line": {
+   "operands": 0,
+   "functions": 0
+  },
+  "differs": {
+   "operands": 51,
+   "functions": 25
+  },
+  "never_compiled": {
+   "operands": 0,
+   "functions": 0
+  },
+  "not_recorded": {
+   "operands": 960,
+   "functions": 76
+  },
+  "functions_without_a_data_operand": 0,
+  "functions_with_every_data_operand_equal": 4
+ }
+}

@@ -70,7 +70,7 @@ class StakingBinaryInventory115Test(unittest.TestCase):
             self.assertTrue(r["evidence"], r["start"])
             if not counted(r):
                 self.assertIn(r["start"], moved)
-                self.assertTrue(r["paths"] != "staking" or r["rule"] in ("R1", "R2", "R3"), r["start"])
+                self.assertTrue(r["paths"] != "staking" or r["rule"] in ("R1", "R2", "R3", "R4"), r["start"])
 
     def test_a_weak_row_changes_no_owner(self) -> None:
         weak = {r["start"] for r in self.owned if r["strength"] == "weak"}
@@ -83,12 +83,35 @@ class StakingBinaryInventory115Test(unittest.TestCase):
             touches = {r["owner_on_main"].split("/")[0], r["proposed"].split("/")[0]} & peer
             self.assertEqual(r["scope"] == "peer", bool(touches), r["start"])
 
-    def test_function_without_a_window_is_an_owned_function(self) -> None:
-        """The open functions are decided by evidence of their own, not by the owner on main."""
-        self.assertEqual({r["start"] for r in rows("open.tsv")}, {"0x3691520", "0x469fe90"})
-        for r in self.owned:
-            if r["compare_state"] == "none":
-                self.assertEqual((r["decision"], r["strength"], r["owner_on_main"]), ("staking", "strong", ""), r["start"])
+    def test_every_owned_function_has_a_window(self) -> None:
+        self.assertEqual(rows("open.tsv"), [])
+        self.assertEqual({r["compare_state"] for r in self.owned}, {"raw-equal", "relocation-qualified"})
+        self.assertEqual(self.summary["owned_without_a_window"], [])
+
+    def test_unwind_evidence_is_in_the_repository(self) -> None:
+        """An unwind verdict once cited a sweep that was only in a local checkout."""
+        table = {}
+        for r in rows("unwind.tsv"):
+            self.assertIn(r["verdict"], ("equal", "padding"), r["start"])
+            path = ROOT / "research/work-items" / r["evidence"]
+            if path not in table:
+                self.assertTrue(path.is_file(), r["evidence"])
+                table[path] = path.read_text()
+            if path.name == "results.tsv" and "sweep-staking-l" in r["evidence"]:
+                self.assertIn(r["start"], table[path])
+
+    def test_operand_totals_add_up(self) -> None:
+        mine, total = rows("operands.tsv"), json.loads((PKT / "operands.json").read_text())
+        self.assertEqual([(r["start"], r["compare_state"]) for r in mine], [(r["start"], r["compare_state"]) for r in self.owned])
+        kinds = ("equal", "path_or_line", "differs", "never_compiled", "not_recorded")
+        for r in mine:
+            self.assertEqual(int(r["data_operands"]), sum(int(r[k]) for k in kinds), r["start"])
+        for state in ("raw-equal", "relocation-qualified"):
+            part = [r for r in mine if r["compare_state"] == state]
+            self.assertEqual(total[state]["functions"], len(part))
+            for k in kinds:
+                self.assertEqual(total[state][k], {"operands": sum(int(r[k]) for r in part), "functions": sum(r[k] != "0" for r in part)}, k)
+        self.assertEqual(sum(total["not_recorded_by_first_packet"].values()), sum(int(r["not_recorded"]) for r in mine))
 
     def test_moved_windows_are_logged(self) -> None:
         """Each owner move of this packet stands in moved-windows.tsv, with the owner before and after."""

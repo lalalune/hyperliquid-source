@@ -81,7 +81,7 @@ def main():
     need({a for a in b.starts if a not in owners and a not in count and (b.callees[a] | b.takes[a]) & count} >= users and users <= set(rows),
          '%d functions without a window that use an owned one are decided' % len(users))
     left = [a for a, r in rows.items() if r['owner_on_main'].split('/')[0] == I.ME and a not in count]
-    need(all(d.paths(a)[0] != I.ME or rows[a]['rule'] in ('R1', 'R2', 'R3') for a in left), 'a function that leaves staking and is reached from staking alone is library or base code, or shows a type of its own')
+    need(all(d.paths(a)[0] != I.ME or rows[a]['rule'] in ('R1', 'R2', 'R3', 'R4') for a in left), 'a function that leaves staking and is reached from staking alone is library or base code, or shows a type or a receiver of its own')
     need(all(d.paths(a)[0] == I.ME for a, k in d.keyed.items() if k[1] in ('written', 'packed')), '%d writers with a key set of a staking type are reached from staking alone' % sum(k[1] in ('written', 'packed') for k in d.keyed.values()))
     letters(b, d)
     category(b, d)
