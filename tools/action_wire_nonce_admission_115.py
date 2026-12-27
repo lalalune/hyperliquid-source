@@ -407,6 +407,36 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 in (2, 3)):
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        bmi2 = None
+        if vex_map == 2 and vex_op == 0xF5 and vex_pp == 0:
+            bmi2 = "bzhi"
+        elif vex_map == 2 and vex_op == 0xF5 and vex_pp == 3:
+            bmi2 = "pdep"
+        elif vex_map == 2 and vex_op == 0xF6 and vex_pp == 3:
+            bmi2 = "mulx"
+        elif vex_map == 2 and vex_op == 0xF7 and vex_pp in (1, 2, 3):
+            bmi2 = {1: "shlx", 2: "sarx", 3: "shrx"}[vex_pp]
+        elif vex_map == 3 and vex_op == 0xF0 and vex_pp == 3:
+            bmi2 = "rorx"
+        if bmi2 is not None:
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm()
+            if bmi2 == "rorx":
+                value = immediate(1) & 0xFF
+                return finish(bmi2, ("r", reg), rm, w=8 if vex_w else 4,
+                              target=value)
+            return finish(bmi2, ("r", reg), rm, w=8 if vex_w else 4,
+                          cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1248,6 +1278,46 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("bzhi", "pdep", "mulx", "sarx", "shlx", "shrx",
+                    "rorx"):
+            bits = 8 * width
+            mask = MASK[width]
+            src = self.get(row.b, width)
+            if op == "bzhi":
+                count = self.regs[row.cc] & 0xFF
+                result = src if count >= bits else src & ((1 << count) - 1)
+                self.put(row.a, width, result)
+                self.cf = count > bits - 1
+                self.of = False
+                self.zf = result == 0
+                self.sf = bool(result & SIGN[width])
+            elif op == "pdep":
+                value = self.regs[row.cc] & mask
+                result = 0
+                for bit in range(bits):
+                    if src >> bit & 1:
+                        result |= (value & 1) << bit
+                        value >>= 1
+                self.put(row.a, width, result)
+            elif op == "mulx":
+                product = (self.regs[2] & mask) * src
+                self.put(("r", row.cc), width, product & mask)
+                self.put(row.a, width, (product >> bits) & mask)
+            elif op == "rorx":
+                count = row.target & (bits - 1)
+                result = ((src >> count) | (src << (bits - count))) & mask \
+                    if count else src
+                self.put(row.a, width, result)
+            else:
+                count = self.regs[row.cc] & (bits - 1)
+                if op == "shlx":
+                    result = (src << count) & mask
+                elif op == "shrx":
+                    result = src >> count
+                else:
+                    signed = src - (1 << bits) if src & SIGN[width] else src
+                    result = (signed >> count) & mask
+                self.put(row.a, width, result)
         else:
             self.step_vector(row, op)
         return row.next
