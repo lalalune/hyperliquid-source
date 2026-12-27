@@ -345,6 +345,70 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] & 0x03 == 1 and window[pos + 2] == 0x08 and window[pos + 3] == 0x25:
+        # AVX512F/VL ternary logic, 128-bit unmasked
+        # (EVEX.128.66.0F3A 25 /r ib: W=0 vpternlogd,
+        # W=1 vpternlogq): dest/first source A in
+        # ModRM reg (EVEX.R/R'), second source B in
+        # EVEX.vvvv/V' (carried in cc low bits), third
+        # source C in r/m, imm8 truth table after the
+        # operand (carried in cc high bits).  Only
+        # aaa=0, z=0, b=0, L'L=00, V' as source bit
+        # (P2 exactly 0x08, so B above xmm15 is
+        # rejected) accepted; registers above xmm15
+        # raise EvidenceError (no k registers).
+        # Disp8 scaled by 16 (m128 third source).
+        op = "vpternlogq" if window[pos + 1] & 0x80 else "vpternlogd"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("vpternlog register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpternlog register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("x", dest), operand, 16, cc=src | (imm8 << 8))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1492,6 +1556,43 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpternlogd", "vpternlogq"):
+            # AVX512F/VL ternary logic, 128-bit
+            # unmasked (EVEX.128.66.0F3A 25 /r ib,
+            # W=0 vpternlogd / W=1 vpternlogq): the
+            # dest register is also source A, the
+            # EVEX.vvvv source (row.cc low bits) is
+            # source B, r/m is source C, and the imm8
+            # (row.cc high bits) is a truth table:
+            # each result bit is imm8[(A<<2)|(B<<1)|C]
+            # for the corresponding source bits.  The
+            # operation is bitwise, so d and q forms
+            # differ only in encoding/mask granularity
+            # (unmasked here).  Native-verified:
+            # A dwords [0xFF00FF00, 0x12345678,
+            # 0xAAAAAAAA, 0xF0F0F0F0], B [0x33333333,
+            # 0x0F0F0F0F, 0xF0F0F0F0, 0xCCCCCCCC], C
+            # [0x55555555, 0xFF00FF00, 0xCCCCCCCC,
+            # 0xAAAAAAAA], imm8 0x96 (A^B^C) ->
+            # [0x99669966, 0xE23BA677, 0x96969696,
+            # 0x96969696]; imm8 0xCA (majority) qwords
+            # -> [0xEF04AF0833553355,
+            # 0xCACACACAE4E4E4E4]; A=0xF0.., B=0xCC..,
+            # C=0xAA.. covers all 8 combinations and
+            # imm8 0x5A -> 0x5A5A5A5A per dword.  All
+            # sources are read before dest is written,
+            # so dest may alias B or C.
+            imm8 = row.cc >> 8
+            src_a = self.xmm[row.a[1]]
+            src_b = self.xmm[row.cc & 31]
+            src_c = self.vector(row.b)
+            result = 0
+            for combo in range(8):
+                if imm8 >> combo & 1:
+                    result |= ((src_a if combo & 4 else ~src_a)
+                               & (src_b if combo & 2 else ~src_b)
+                               & (src_c if combo & 1 else ~src_c))
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
