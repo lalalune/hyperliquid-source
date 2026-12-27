@@ -602,6 +602,16 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x3A and opsize and not rep and not repne and window[pos] in (0x0C, 0x0D, 0x0E):
+            # SSE4.1 imm8 lane blend: blendps selects dwords,
+            # blendpd qwords, pblendw words from the source.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = {0x0C: "blendps", 0x0D: "blendpd",
+                    0x0E: "pblendw"}[third]
+            return finish(name, ("x", reg), rm, 16, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1198,6 +1208,15 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("blendps", "blendpd", "pblendw"):
+            size = {"blendps": 4, "blendpd": 8, "pblendw": 2}[op]
+            dest = self.xmm[row.a[1]]
+            source = self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                (((source if row.target >> lane & 1 else dest)
+                  >> (8 * size * lane)) & MASK[size])
+                << (8 * size * lane)
+                for lane in range(16 // size))
         else:
             self.step_vector(row, op)
         return row.next
