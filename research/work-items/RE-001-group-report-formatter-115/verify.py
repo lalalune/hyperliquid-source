@@ -44,15 +44,38 @@ def check(name, cond):
     if not cond:
         raise SystemExit(1)
 
+EXPECTED_MANIFEST = {
+    "README.md",
+    "census.py",
+    "export_excerpts.py",
+    "formatter_0x5f6c320.objdump",
+    "frames.txt",
+    "records.json",
+    "relocations.txt",
+    "verify.py",
+    "tools/group_report_formatter_115.py",
+    "tests/test_group_report_formatter_115.py",
+    "replay.txt",
+    "signed-level.txt",
+}
+
+
+def manifest_entries():
+    entries = {}
+    for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        if line.strip():
+            digest, path = line.split(None, 1)
+            path = path.strip()
+            check(f"manifest duplicate {path}", path not in entries)
+            entries[path] = digest
+    check("manifest census", set(entries) == EXPECTED_MANIFEST)
+    return entries
+
 
 def main():
     data = BIN.read_bytes()
     check("artifact digest", hashlib.sha256(data).hexdigest() == DIGEST)
-    manifest = {}
-    for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
-        if line.strip():
-            digest, path = line.split(None, 1)
-            manifest[path.strip()] = digest
+    manifest = manifest_entries()
     for path, digest in manifest.items():
         target = PACKET / path if not path.startswith("tools/") and not path.startswith("tests/") else ROOT / path
         check(f"manifest {path}", hashlib.sha256(target.read_bytes()).hexdigest() == digest)
