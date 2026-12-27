@@ -538,6 +538,12 @@ def decode(read, va):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7], rm, ("i", value), width)
+        if two == 0x38 and window[pos] == 0x10 and opsize and not rep and not repne:
+            # SSE4.1 PBLENDVB (66 0F 38 10): byte blend with the implicit
+            # xmm0 mask
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pblendvb", ("x", reg), rm, 16)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -1791,6 +1797,12 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pblendvb":
+            mask = self.xmm[0].to_bytes(16, "little")
+            left = self.xmm[row.a[1]].to_bytes(16, "little")
+            right = self.vector(row.b).to_bytes(16, "little")
+            self.xmm[row.a[1]] = int.from_bytes(
+                bytes(right[at] if mask[at] & 0x80 else left[at] for at in range(16)), "little")
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
