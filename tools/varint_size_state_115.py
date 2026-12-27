@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import sys,hashlib,json,struct
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
@@ -109,12 +110,25 @@ def model(value,count):
  if count>cpu.U64-length:return f'P\t{count+1}'
  return f'O\t{count+length}'
 if __name__=='__main__':
- data=TARGET.read_bytes();assert hashlib.sha256(data).hexdigest()==SHA;image=cpu.Image(data)
- for which,(_,_,width,_) in enumerate(SITES):
-  for value in [0,250,251,65535,65536,(1<<width)-1]:
-   for count in [0,cpu.U64-1,cpu.U64-2,cpu.U64-8,cpu.U64]:
-    result,_=evaluate(image,which,value,count);assert result==model(value,count),(which,value,count,result)
- print('five node115 physical ABI paths: marker precommit and overflow projection PASS')
- for a,b,width,abi in SITES:
-  va=b-13;op=data[image.file_offset(va):image.file_offset(va)+7];assert op[:3]==bytes.fromhex('488d3d');location=va+7+struct.unpack_from('<i',op,3)[0];raw,n,line,col=struct.unpack_from('<QQII',data,image.file_offset(location));ptr=image.slots.get(location,raw)
-  print(json.dumps({'owner':hex(a),'end':hex(b),'abi':abi,'location':hex(location),'relative_addend':hex(ptr),'path':data[image.file_offset(ptr):image.file_offset(ptr)+n].decode(),'line':line,'column':col}))
+    try:
+     data=TARGET.read_bytes();assert hashlib.sha256(data).hexdigest()==SHA;image=cpu.Image(data)
+     for which,(_,_,width,_) in enumerate(SITES):
+      for value in [0,250,251,65535,65536,(1<<width)-1]:
+       for count in [0,cpu.U64-1,cpu.U64-2,cpu.U64-8,cpu.U64]:
+        result,_=evaluate(image,which,value,count);assert result==model(value,count),(which,value,count,result)
+     print('five node115 physical ABI paths: marker precommit and overflow projection PASS')
+     for a,b,width,abi in SITES:
+      va=b-13;op=data[image.file_offset(va):image.file_offset(va)+7];assert op[:3]==bytes.fromhex('488d3d');location=va+7+struct.unpack_from('<i',op,3)[0];raw,n,line,col=struct.unpack_from('<QQII',data,image.file_offset(location));ptr=image.slots.get(location,raw)
+      print(json.dumps({'owner':hex(a),'end':hex(b),'abi':abi,'location':hex(location),'relative_addend':hex(ptr),'path':data[image.file_offset(ptr):image.file_offset(ptr)+n].decode(),'line':line,'column':col}))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
