@@ -62,20 +62,18 @@ both entries gate on length >= 241 — and this model documents
 that contract range.
 """
 
-
-def _require_fields(*names):
-    for name in names:
-        if name not in globals():
-            raise ValueError("state is missing field %r" % name)
-
 MASK = (1 << 64) - 1
 
 def _bytes_like(value, name):
-    if type(value) not in (bytes, bytearray, memoryview):
-        # Exact types only (as in the sibling hash64 model): a
-        # bytes/bytearray subclass can override __bytes__ and make
-        # bytes(value) return a different buffer and length than
-        # the native pointer+length pair this body hashes.
+    # Identity, not membership: tuple membership compares with
+    # ==, so a bytes/bytearray subclass whose metaclass lies in
+    # __eq__ passes `type(value) in (bytes, bytearray,
+    # memoryview)` and its __bytes__ then spells a different
+    # buffer and length than the native pointer+length pair
+    # this body hashes (the sibling hash-delegate model refuses
+    # the same spelling). Exact types only.
+    if (type(value) is not bytes and type(value) is not bytearray
+            and type(value) is not memoryview):
         raise ValueError("%s must be a bytes-like buffer" % name)
     if type(value) is memoryview and (
             value.ndim != 1 or value.format not in (None, "B", "b", "c")):
@@ -123,7 +121,6 @@ def _rd64(buf, off):
 
 
 def _accumulate(acc, data, doff, soff):
-    _require_fields('MASK', 'SECRET', '_rd64')
     for j in range(4):
         for l in range(2):
             i = 2 * j + l
@@ -133,14 +130,12 @@ def _accumulate(acc, data, doff, soff):
 
 
 def _scramble(acc):
-    _require_fields('MASK', 'PRIME32_1', 'SECRET', '_rd64')
     for i in range(8):
         a = acc[i] ^ (acc[i] >> 47) ^ _rd64(SECRET, 128 + i * 8)
         acc[i] = (a * PRIME32_1) & MASK
 
 
 def _avalanche(x):
-    _require_fields('MASK', 'PRIME_MIX')
     x &= MASK
     x ^= x >> 37
     x = (x * PRIME_MIX) & MASK
@@ -149,7 +144,6 @@ def _avalanche(x):
 
 
 def _merge(acc, start):
-    _require_fields('MASK', 'SECRET', '_avalanche', '_rd64')
     total = start & MASK
     for i in range(4):
         x = acc[2 * i] ^ _rd64(SECRET, 11 + 16 * i)
@@ -161,7 +155,6 @@ def _merge(acc, start):
 
 def final_acc(data):
     """The accumulator array after all stripes, before the merge."""
-    _require_fields('INIT', '_accumulate', '_bytes_like', '_scramble')
     data = _bytes_like(data, "data")
     n = len(data)
     if n < 241:
@@ -186,6 +179,5 @@ def final_acc(data):
 
 def hash_seedless(data):
     """Hash `data` (contract: len >= 241) with the body at 0x61c2890."""
-    _require_fields('MASK', 'PRIME64_1', '_bytes_like', '_merge', 'final_acc')
     data = _bytes_like(data, "data")
     return _merge(final_acc(data), (len(data) * PRIME64_1) & MASK)
