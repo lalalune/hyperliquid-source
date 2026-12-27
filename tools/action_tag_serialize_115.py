@@ -91,8 +91,15 @@ SPEC = dict(enum='Action', tag='type', niche_base=0x86, dataful='VoteGlobal')
 def wire_name(spec, rust):
     if type(spec) is not dict or type(rust) is not str:
         raise ValueError('wire name requires exact dict spec and str rust')
+    if not rust:
+        # rust[0] crashed raw with IndexError on the empty
+        # name instead of the clean refusal other bad names get.
+        raise ValueError('wire name requires a non-empty rust name')
     if rust in spec['renames']:
-        return spec['renames'][rust]
+        renamed = spec['renames'][rust]
+        if type(renamed) is not str or not renamed:
+            raise ValueError('wire rename must be a non-empty string')
+        return renamed
     if rust in spec['suffix_action']:
         return rust + 'Action'
     return rust[0].lower() + rust[1:]
