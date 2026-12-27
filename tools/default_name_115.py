@@ -164,22 +164,30 @@ class SsoString:
 
     def __init__(self, ptr=None, length=0, buf=b""):
         self.ptr = ptr
-        self.length = length
+        # _M_length is the size_t at +0x08: read it at qword width,
+        # as _exact_len does for every other (ptr, len) pair here.
+        self.length = _exact_len("string length", length)
         self.buf = bytes(buf)
 
     def bytes(self):
-        if self.length == 0:
-            return b""
-        if self.ptr == GLOBAL_BUFFER_ADDR:
-            return self.buf[:self.length]
-        return self.buf[:self.length]
+        length = _exact_len("string length", self.length)
+        if len(self.buf) < length:
+            # A short buffer slice silently truncated the string
+            # (length -1 read as all-but-last, length 20 over a
+            # 3-byte buffer as 3 bytes); _read_name refuses the
+            # same short memcmp buffer instead.
+            raise ValueError("insufficient name bytes for memcmp")
+        return self.buf[:length]
 
     def __eq__(self, other):
         if not isinstance(other, SsoString):
             return False
-        if self.length != other.length or self.buf != other.buf:
+        if _exact_len("string length", self.length) != _exact_len(
+                "string length", other.length) \
+                or self.bytes() != other.bytes():
             return False
-        if self.length == 0 and _is_null_qword(self.ptr):
+        if _exact_len("string length", self.length) == 0 \
+                and _is_null_qword(self.ptr):
             return _is_null_qword(other.ptr)
         return self.ptr == other.ptr
 
