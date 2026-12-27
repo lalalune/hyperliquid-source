@@ -449,6 +449,14 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x3A and opsize and not rep and not repne and window[pos] in (0x60, 0x61, 0x62, 0x63):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = {0x60: "pcmpestrm", 0x61: "pcmpestri",
+                    0x62: "pcmpistrm", 0x63: "pcmpistri"}[three]
+            return finish(name, ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -1302,6 +1310,77 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pcmpistri", "pcmpestri", "pcmpistrm", "pcmpestrm"):
+            if True:
+                imm = row.target & 0xFF
+                fmt = imm & 3
+                count = 16 if fmt in (0, 2) else 8
+                size = 1 if fmt in (0, 2) else 2
+                def elements(value):
+                    out = []
+                    for index in range(count):
+                        element = (value >> (8 * size * index)) & MASK[size]
+                        if fmt >= 2 and element >> (8 * size - 1):
+                            element -= 1 << (8 * size)
+                        out.append(element)
+                    return out
+                left = elements(self.xmm[row.a[1]])
+                right = elements(self.vector(row.b))
+                if op in ("pcmpestri", "pcmpestrm"):
+                    def explicit(register):
+                        value = self.regs[register] & MASK[4]
+                        if value >> 31:
+                            value -= 1 << 32
+                        return min(abs(value), count)
+                    len_left = explicit(RAX)
+                    len_right = explicit(RDX)
+                else:
+                    len_left = next((i for i, e in enumerate(left) if e == 0), count)
+                    len_right = next((i for i, e in enumerate(right) if e == 0), count)
+                valid_left = [i < len_left for i in range(count)]
+                valid_right = [i < len_right for i in range(count)]
+                aggregation = (imm >> 2) & 3
+                result = [0] * count
+                for i in range(count):
+                    if aggregation == 0:
+                        result[i] = 1 if valid_right[i] and any(
+                            valid_left[j] and left[j] == right[i]
+                            for j in range(count)) else 0
+                    elif aggregation == 1:
+                        result[i] = 1 if valid_right[i] and any(
+                            valid_left[2 * k] and valid_left[2 * k + 1]
+                            and left[2 * k] <= right[i] <= left[2 * k + 1]
+                            for k in range(count // 2)) else 0
+                    elif aggregation == 2:
+                        result[i] = 1 if valid_left[i] == valid_right[i] and (
+                            not valid_left[i] or left[i] == right[i]) else 0
+                    else:
+                        result[i] = 1 if all(
+                            i + j < count and valid_right[i + j]
+                            and right[i + j] == left[j]
+                            for j in range(len_left)) else 0
+                polarity = (imm >> 4) & 3
+                if polarity == 1:
+                    result = [1 - bit for bit in result]
+                elif polarity == 2:
+                    result = [bit if valid_right[i] else 0
+                              for i, bit in enumerate(result)]
+                elif polarity == 3:
+                    result = [(1 - bit) if valid_right[i] else 0
+                              for i, bit in enumerate(result)]
+                self.cf = any(result)
+                self.zf = len_right < count
+                self.sf = len_left < count
+                self.of = bool(result[0])
+                self.af = self.pf = False
+                if op in ("pcmpistri", "pcmpestri"):
+                    index = next((i for i, bit in enumerate(result) if bit), count)
+                    self.put(("r", RCX), 4, index)
+                elif imm & 0x40:
+                    self.xmm[0] = sum((MASK[size] if bit else 0) << (8 * size * i)
+                                      for i, bit in enumerate(result))
+                else:
+                    self.xmm[0] = sum(bit << i for i, bit in enumerate(result))
         else:
             self.step_vector(row, op)
         return row.next
