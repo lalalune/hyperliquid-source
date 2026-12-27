@@ -24,6 +24,8 @@ import byte_progress as bp  # noqa: E402
 
 class TestOrderbookRelocationsWave1115(unittest.TestCase):
     def test_manifest_sha256_and_no_runtime_version_drift(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-i3915-orderbook-relocations-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'placed.bin', 'previous.json', 'rebuild.py'])
         comp = json.loads(COMP_PATH.read_text(encoding="utf-8"))
         self.assertNotIn("python_version", comp)
         self.assertNotIn("capstone_version", comp)
