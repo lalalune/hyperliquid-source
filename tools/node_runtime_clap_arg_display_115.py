@@ -645,6 +645,15 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSE4.1 pblendvb/ptest; other 66 0F38 forms stay
+            # undecodable here.
+            three = window[pos]
+            if three in (0x10, 0x17):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish("pblendvb" if three == 0x10 else "ptest",
+                              ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1255,6 +1264,24 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "ptest":
+            # ZF iff (dest AND src) is zero, CF iff ((NOT dest) AND src)
+            # is zero; OF/SF/AF/PF are cleared. Neither operand changes.
+            dest, source = self.xmm[row.a[1]], self.vector(row.b)
+            self.zf = dest & source == 0
+            self.cf = ~dest & source == 0
+            self.of = self.sf = self.pf = False
+            self.af = False
+        elif op == "pblendvb":
+            # Byte select by the sign bits of the implicit mask in
+            # xmm0: set selects the source byte, clear keeps dest.
+            source, mask = self.vector(row.b), self.xmm[0]
+            result = 0
+            for index in range(16):
+                chosen = source if mask >> (8 * index + 7) & 1 \
+                    else self.xmm[row.a[1]]
+                result |= ((chosen >> (8 * index)) & 0xFF) << (8 * index)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
