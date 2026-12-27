@@ -35,6 +35,25 @@ import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -376,7 +395,7 @@ def _branch_sites(data, secs, target):
             i = body.find(needle)
             while i != -1:
                 if i + 5 <= len(body):
-                    disp = struct.unpack_from('<i', body, i + 1)[0]
+                    disp = _unpack_from_strict('<i', body, i + 1)[0]
                     if base + i + 5 + disp == target:
                         acc.add(base + i)
                 i = body.find(needle, i + 1)
@@ -446,7 +465,7 @@ def analyze(data):
             continue
         raw = data[sec['offset']:sec['offset'] + sec['size']]
         for off in range(0, len(raw) - 23, 24):
-            _r_off, r_type, r_add = struct.unpack_from('<QQq', raw, off)
+            _r_off, r_type, r_add = _unpack_from_strict('<QQq', raw, off)
             if r_type == 8 and r_add == U32TWIN_START:  # R_X86_64_RELATIVE
                 rela_hits += 1
     if rela_hits != EXPECTED['rela_relative_hits']:
