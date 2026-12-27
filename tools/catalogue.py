@@ -518,18 +518,13 @@ def module_code(root, components, coverage):
     """
     root = Path(root).resolve()
     code = {c['id']: {} for c in components}
-    registered = set()
     registered_extents = []
     for w in coverage['windows']:
         if w['target'] == 'node115':
-            registered.add(w['start'])
             registered_extents.append((w['start'], w['start'] + w['bytes']))
             if 'dependency' not in w:
                 code[w['component']][w['start']] = (w['bytes'], w['relocation_qualified'])
     registered_extents.sort()
-    registered_ends = []
-    for _, end in registered_extents:
-        registered_ends.append(max(end, registered_ends[-1] if registered_ends else end))
     paths = sorted((root / 'research/work-items').glob('*-inventory/inventory.tsv'))
     discovered = {path.parent.name for path in paths}
     replaced = set()
@@ -546,7 +541,7 @@ def module_code(root, components, coverage):
         if not packet or packet[1] not in code or path.parent.name in replaced:
             continue
         for start, size, owner_class in _inventory_entries(root, path):
-            if start in registered or owner_class.startswith(NOT_OWNED):
+            if owner_class.startswith(NOT_OWNED):
                 continue
             previous = inventoried[packet[1]].get(start)
             if previous is not None:
@@ -556,17 +551,28 @@ def module_code(root, components, coverage):
                                      f'{packet[1]} with size {previous}, not {size}')
                 continue
             end = start + size
-            at = bisect.bisect_right(registered_extents, (start, end))
-            crosses = bool(at) and registered_ends[at - 1] > start
+            # Windows fully inside this function already count their own
+            # bytes; keep the rest of the function here. That includes a
+            # matched prefix starting at the function start: skipping the
+            # row because its start is registered dropped the uncompared
+            # remainder from the denominator (the suffix case was kept).
+            # A window crossing either boundary is still refused.
+            at = max(0, bisect.bisect_left(registered_extents, (start,)) - 1)
+            crosses = False
             left, cursor = size, start
-            while not crosses and at < len(registered_extents) and registered_extents[at][0] < end:
-                # A window of only part of this function (say, a matched suffix)
-                # already counts its own bytes; keep the rest of the function here.
+            covered_until = start
+            while at < len(registered_extents) and registered_extents[at][0] < end:
                 window_start, window_end = registered_extents[at]
-                crosses = window_end > end
+                at += 1
+                if window_end <= start:
+                    continue
+                if window_start < start or window_end > end:
+                    crosses = True
+                    break
                 left -= max(0, window_end - max(cursor, window_start))
                 cursor = max(cursor, window_end)
-                at += 1
+                if window_start <= covered_until:
+                    covered_until = max(covered_until, window_end)
             if crosses:
                 raise ValueError(f'Invalid inventory packet {path.parent.name}: '
                                  f'extent {start:#x}..{end:#x} overlaps a registered window')
@@ -580,7 +586,11 @@ def module_code(root, components, coverage):
             extents.insert(at, (start, end))
             inventoried[packet[1]][start] = size
             if left:
-                code[packet[1]][start] = (left, False)
+                # Key the remainder at its first uncompared byte when a
+                # registered prefix occupies the function start, so it
+                # neither overwrites that window's entry nor is merged
+                # away against it in the cross-module total.
+                code[packet[1]][covered_until] = (left, False)
     return code
 
 
