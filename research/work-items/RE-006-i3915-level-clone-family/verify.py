@@ -81,8 +81,11 @@ def check(target, binary, records):
     require([r["start"] for r in records] == starts, "function set")
     total = raw = fixed = 0
     targets = {}
+    symbols = {CLONE: "copy_level"} | {dest: ("VecDeque" if role in ("ring", "queue") else role)
+                                       for _, _, dest, role in EDGES}
     for r in records:
         va = r["start"]
+        require(symbols[va] in r["symbol"], f"symbol {va:#x}")
         length = r["end"] - va
         require(target.fdes[va]["end"] == r["end"] and total == r["offset"], "extent")
         body = binary[total:total + length]
@@ -93,7 +96,7 @@ def check(target, binary, records):
         fields = []
         end = 0
         for pos, kind, add in r["fields"]:
-            require(kind in (2, 4, 9) and end <= pos <= length - 4, "field")
+            require(kind in (2, 4, 9) and add == -4 and end <= pos <= length - 4, "field")
             require(body[pos:pos + 4] == bytes(4), "filled compiler operand")
             fields.append((pos, 4))
             end = pos + 4
