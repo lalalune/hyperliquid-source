@@ -2,6 +2,7 @@
 import argparse
 from copy import deepcopy
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -86,6 +87,31 @@ def extract(folder, image, node):
     return dict(target_sha256=rb.SHA, records=[r], targets=bindings(node, r), frame=frame), body
 
 
+def resolved_record(doc):
+    """Compare only across build roots, after object extraction and target replay.
+
+    Object.frame() resolves the CIE back-reference and both FDE relocations.
+    Keep the complete raw record for repeated builds in the same checkout.
+    """
+    result = deepcopy(doc)
+    frame = result['frame']
+    code, table = frame['fde_relocations']
+    name = frame['symbol']
+    require(code == [8, 2, name, 0], 'FDE must refer to the compiled writer')
+    require(re.fullmatch(r'GCC_except_table[0-9]+', table[2])
+            and table == [17, 2, table[2], 0], 'FDE must refer to the exception table')
+    base = rb.short(name)
+    require(base == result['records'][0]['symbol'] and re.fullmatch(r'17h[0-9a-f]{16}E', name[len(base):]),
+            'Rust writer identity')
+    frame['symbol'] = code[2] = base
+    table[2] = 'GCC_except_table'
+    fde = bytes.fromhex(frame['fde'])
+    back = int.from_bytes(fde[4:8], 'little')
+    require(back >= len(bytes.fromhex(frame['cie'])) + 4 and back % 4 == 0, 'CIE displacement')
+    frame['fde'] = (fde[:4] + bytes(4) + fde[8:]).hex()
+    return result
+
+
 def replay(image, node, doc, body):
     require(doc['target_sha256'] == rb.SHA and len(body) == END - START, 'digest or length')
     record, = doc['records']
@@ -118,6 +144,7 @@ def replay(image, node, doc, body):
         frame['start'] == START and frame['literal'] == 1807 and rb.short(frame['symbol']) == record['symbol'],
         'frame identity',
     )
+    resolved_record(doc)
     require(frames.verdict(node, frame) == frame['result'] == 'equal', 'unwind')
     return total
 
@@ -176,6 +203,11 @@ def controls(image, node, doc, body):
     changed(lambda d, b: d['targets'][var_idx].__setitem__(2, '0x44a48f1'), 'variant target corruption')
     addr_idx = next(i for i, f in enumerate(doc['records'][0]['relocations']) if f['offset'] == ADDRESS_OFF)
     changed(lambda d, b: d['targets'][addr_idx].__setitem__(2, '0x459eb41'), 'address target corruption')
+    changed(lambda d, b: d['frame']['fde_relocations'][0].__setitem__(2, 'other'), 'wrong FDE writer')
+    changed(lambda d, b: d['frame']['fde_relocations'][1].__setitem__(3, 1), 'shifted LSDA')
+    changed(lambda d, b: d['frame'].update(fde=d['frame']['fde'][:8] + '00000000' + d['frame']['fde'][16:]),
+            'zero CIE back-reference')
+    print('3 invalid object references rejected')
     for field in ('cie', 'fde', 'lsda'):
         def corrupt(d, b, f=field):
             raw = bytearray.fromhex(d['frame'][f])
@@ -231,9 +263,7 @@ def main():
             saved = json.loads(DOC.read_text())
             require(
                 body == BODY.read_bytes()
-                and doc['records'] == saved['records']
-                and doc['targets'] == saved['targets']
-                and doc['frame'] == saved['frame'],
+                and resolved_record(doc) == resolved_record(saved),
                 'rebuild differs from committed evidence',
             )
             print('2 fresh offline builds identical')
@@ -246,13 +276,13 @@ def main():
         saved = json.loads(DOC.read_text())
         require(
             body == BODY.read_bytes()
-            and doc['records'] == saved['records']
-            and doc['targets'] == saved['targets']
-            and doc['frame'] == saved['frame'],
+            and resolved_record(doc) == resolved_record(saved),
             'rebuild differs from committed evidence',
         )
     else:
         require(not args.write, 'use --write with --build or --rebuild')
+    if args.rebuild or args.build:
+        print('Fresh raw object frame', json.dumps(doc['frame'], sort_keys=True))
     doc, body = json.loads(DOC.read_text()), BODY.read_bytes()
     print(replay(image, node, doc, body))
     print('49 fields, 1807 fixed bytes, CIE/FDE/LSDA equal')

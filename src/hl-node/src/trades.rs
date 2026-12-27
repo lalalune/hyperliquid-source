@@ -256,11 +256,16 @@ impl Trading {
         sub_accounts: &SubAccounts,
         level: impl Fn(&Address) -> f64,
         time_ms: u64,
-    ) -> Result<(), String> {
+        links: &mut ReferralLinks,
+        spots: &crate::spot_trades::SpotTrades,
+    ) -> Result<u64, String> {
         let base = self.base_rates();
         match &mut self.fee_tiers {
-            Some(tiers) => tiers.select(base, users, sub_accounts, level, fee_tiers::day(time_ms)),
-            None => Ok(()),
+            Some(tiers) => {
+                let endings = tiers.select(base, users, sub_accounts, level, fee_tiers::day(time_ms), spots)?;
+                Ok(FeeTiers::settle(endings, links))
+            }
+            None => Ok(0),
         }
     }
 
@@ -293,6 +298,7 @@ impl Trading {
         live.accounts.sub_accounts.default_rates = self.base_rates();
         live.accounts.sub_accounts.settings = self.fee_tiers.as_ref().map_or_else(BTreeMap::new, FeeTiers::settings);
         if let Some(tiers) = &self.fee_tiers {
+            tiers.prepare(&mut live.accounts.fees);
             live.accounts.fees.referral_discount = tiers.referral_discount;
             live.accounts.fees.discounts = tiers.stake.iter().map(|row| [row.bps_of_max_supply_staked, row.discount]).collect();
         }
@@ -354,8 +360,8 @@ pub(crate) fn main_dex(ex: &mut Exchange) -> Result<&mut PerpDexClearinghouse, S
 pub(crate) struct Live {
     /// Does the ledger have [`Trading`]?
     trades: bool,
-    accounts: AccountState,
-    mode: u8,
+    pub(crate) accounts: AccountState,
+    pub(crate) mode: u8,
     /// Entry values of positions by account and market.
     entries: BTreeMap<(Address, u64), u64>,
     /// The volume of each side of each fill, in order.
@@ -458,6 +464,19 @@ impl Live {
     /// The fees of the schedule, and those of users.
     pub fn fees(&mut self) -> &mut sub_accounts::SubAccounts {
         &mut self.accounts.sub_accounts
+    }
+
+    pub fn mode(&self) -> u8 {
+        self.mode
+    }
+
+    /// Spot balances are here only while spot orders run.
+    pub fn spot(&mut self) -> &mut clearinghouse::spot_clearinghouse::SpotClearinghouse {
+        &mut self.accounts.rewards.spot
+    }
+
+    pub fn account_state(&mut self) -> &mut AccountState {
+        &mut self.accounts
     }
 
     /// Both fee credits and registrations change this state during a block.

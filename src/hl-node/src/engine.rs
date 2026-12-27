@@ -1387,9 +1387,10 @@ impl NodeEngine {
     /// The `userRateLimit` reply of `user` (`0x2a3bf20` -> `0x2b91990`).
     pub(crate) fn user_rate_limit_json(&self, user: &[u8; 20]) -> String {
         // `0x2b91990` adds the scaled volume of every perp DEX and of spot to
-        // the third fill amount of every perp DEX. This engine refuses spot
-        // orders and has only Main, whose third amount has scale 0.0.
-        let total = self.ledgers.perps.trading.as_ref().map_or(0, |trading| trading.volume(user));
+        // the third fill amount of every perp DEX. Main has scale 0.0 for
+        // that third amount. The VIP multiplier does not apply here.
+        let perps = self.ledgers.perps.trading.as_ref().map_or(0, |trading| trading.volume(user));
+        let total = perps.saturating_add(self.ledgers.spot_trades.volumes.get(user).map_or(0, |v| v.0));
         // Row +0x28 grows only by reserveRequestWeight, which refuses the block here.
         let reserved = 0;
         crate::user_rate_limit::json(total, self.ledgers.replay.charged(user), reserved)
@@ -1403,7 +1404,14 @@ impl NodeEngine {
         let tiers = trading.fee_tiers.as_ref().ok_or("no fee schedule")?;
         let subs = self.ledgers.sub_accounts.addresses_of(user);
         let today = crate::fee_tiers::day(self.exchange_time_ms());
-        let mut fees = tiers.user_fees(trading.base_rates(), user, &subs, today)?;
+        let mut fees = tiers.user_fees(trading.base_rates(), user, &subs, today, &self.ledgers.spot_trades)?;
+        // 0x297b000 reads the token-zero T word in token units.
+        if let Some(cell) = self.ledgers.referral_links.fees.get(&(*user, 0))
+            && cell.protocol_fee != 0
+        {
+            let token = self.ledgers.spot.tokens.first().ok_or("trial escrow without token zero")?;
+            fees.fee_trial_escrow = crate::fee_tiers::FeeTiers::escrow(cell.protocol_fee, token.wei_decimals)?;
+        }
         fees.staking_link = self.staking_link(user);
         fees.active_referral_discount = self.ledgers.referral_links.active_discount(
             user, &self.ledgers.referrals, tiers.referral_discount,
@@ -1441,6 +1449,29 @@ impl NodeEngine {
         raw: &'a [u8],
     ) -> Result<CoreWriterFrame<'a>, CoreWriterFrameError> {
         parse_core_writer_frame(raw, |_, _| false)
+    }
+
+    /// Provision the local spot placement index and volume histories for replay.
+    /// An ordinary pair against token zero requires a row at +0x3fc8.
+    pub fn spot_trades_mut(&mut self) -> LedgerMut<'_, crate::spot_trades::SpotTrades> {
+        LedgerMut { engine: self, get: |l| &l.spot_trades, get_mut: |l| &mut l.spot_trades }
+    }
+
+    /// Install the local Main trading schedule before replay. The caller supplies
+    /// the market and collateral terms separately. Retain earned volume, existing
+    /// user overrides and active trials until the next daily reassessment.
+    pub fn provision_fee_schedule(&mut self, schedule: &FeeSchedule) -> Result<(), String> {
+        if self.validate_fee_schedule(schedule, 0.0) != node115_fees::fee_schedule_compose::Outcome::Passed {
+            return Err("fee schedule rejected by node #115 constraints".into());
+        }
+        let trading = self.ledgers.perps.trading.as_mut().ok_or("fee schedule requires trading terms")?;
+        trading.terms.fee_rates = [schedule.rates.perp_cross, schedule.rates.perp_add];
+        trading.terms.fee_shares.clone_from(&schedule.extra_destination_fractions);
+        trading.terms.fee_remainder = schedule.destination;
+        trading.fee_tiers.get_or_insert_with(Default::default).install(schedule);
+        self.ledgers.referral_links.terms.referrer_keep = schedule.referrer_keep;
+        self.refresh_state_root();
+        Ok(())
     }
 
     /// Validate a `FeeSchedule` through node #115's 6-scale `5e-6` net-fee solvency floor.
@@ -3745,6 +3776,8 @@ mod user_vault_equities_tests;
 
 #[cfg(test)]
 mod vault_blocks_tests;
+#[cfg(test)]
+mod fee_service_tests;
 
 #[cfg(test)]
 mod vault_summaries_tests;

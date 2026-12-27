@@ -126,3 +126,40 @@ python3 -B "$P/trace.py" --objects work/ms-wrapped/objects --flat work/ms-flat/o
 python3 -B "$P/trace.py"
 python3 -B -m unittest tests.test_i3912_multisig_cleanup_115 tests.test_action_wire_open_readers_115
 ```
+
+## Missing Action helper at 0x2bd6070
+
+The [follow-up](multisig/missing.py) resolves one of the two helper
+differences above. In #115 the PC-relative call operands at 0x20f00b0
++2072 and 0x1f5ab90 +2592 both reach 0x2bd6070. The latter caller reads
+DelayedAction. The reader's 71-byte compiled helper otherwise agrees
+with the 74-byte target except for `mov rax, rbx` at +65, which returns
+the output pointer in the expected register.
+
+Taking the address of a scratch user of Serde's missing-field routine
+specialized for Action and serde_json::Error produces the extra move.
+Separate users of a signed action envelope or of DelayedAction and
+Vec<Action> did not do so in the scratch builds. This is evidence for a
+code-generation difference. The node's original crate layout and Rust
+spelling are unknown.
+
+Two clean builds reproduced the [74-byte object](multisig/missing.json).
+All 62 fixed bytes and the unwind fields excluding CFI padding agree.
+Its PC32 operands point to Display at 0x24a7c50 and the missing-field
+format bytes at 0x4325c4. Its PLT32 call reaches Error::custom at 0x2e31fb0.
+The reader itself refers to the same two compiled symbols and format bytes.
+The verifier checks all of these links and requires every other helper
+body and its recorded fields to stay unchanged from the wrapped-user
+build. This gives 20 of 21 direct helper bodies equal outside fields.
+
+No credit is added. The helper already has its own registered comparison.
+The Action destructor at 0x2c97a00 still has a different size in this
+build. The parent's 70 fixed bytes and LSDA remain different.
+
+```sh
+p=research/work-items/RE-010-node115-action-wire-open-readers/multisig
+WRAPPED_USER=1 EXPOSE_MISSING=1 bash "$p/build.sh" work/ms-missing
+python3 -B "$p/missing.py" --objects work/ms-missing/objects
+python3 -B "$p/missing.py"
+python3 -B -m unittest tests.test_i3912_multisig_cleanup_115
+```

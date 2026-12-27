@@ -1,0 +1,88 @@
+RE-012 #11361 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+source 28665b963637fbebaac472041c3ac9ff30f360c454ae0b0a6581da0096fac6fd
+FDE 0x116cb04 [0x2a3af70,0x2a3b69e) sha256 605ba6d5f85ecfd6dfcdd83f025c3e6ed925791dff12b0be36afb4fa5d190117
+0x2a3b0d0 e8bbf2f2ff call 0x296a390
+0x2a3b22a e861f1f2ff call 0x296a390
+FDE 0x115d354 [0x296a390,0x296cf96) sha256 06de78829e95759e4f1712935e669b993b0c04d7b2a0ff3b050c1105086984f1
+0x296a4c6 e865143900 call 0x2cfb930
+FDE 0x1199428 [0x2cfb930,0x2cfba88) sha256 22a16715e30cdb422baedaa41355ad780335b395e16c9f8878037b90c7ee4c43
+0x2cfb96e e8ed8968ff call 0x2384360
+FDE 0x10ffb98 [0x2384360,0x23848ac) sha256 760a1287e5cbccb7170ffa2deb82357b849af32b17f3ea21cec72f49aa3caeb9
+0x23843e6 ff15b40c1604 call qword ptr [rip + 0x4160cb4]
+0x2384739 ff1561091604 call qword ptr [rip + 0x4160961]
+RELA 0x145830 a0504e06000000000800000000000000a0e5f00200000000
+FDE 0x11bf99c [0x2f0e5a0,0x2f0e76d) sha256 a09f12ccb5b3c833d2b172c627efe1d585c7f0bfbb4ac64e6e3077f3b8fa6778
+0x2f0e5a0 4157 push r15
+0x2f0e5a2 4156 push r14
+0x2f0e5a4 4155 push r13
+0x2f0e5a6 4154 push r12
+0x2f0e5a8 53 push rbx
+0x2f0e5a9 4883ec50 sub rsp, 0x50
+0x2f0e5ad 4989cf mov r15, rcx
+0x2f0e5b0 4989d6 mov r14, rdx
+0x2f0e5b3 4889fb mov rbx, rdi
+0x2f0e5b6 0f1006 movups xmm0, xmmword ptr [rsi]
+0x2f0e5b9 0f29442440 movaps xmmword ptr [rsp + 0x40], xmm0
+0x2f0e5be 4c8b6e10 mov r13, qword ptr [rsi + 0x10]
+0x2f0e64d 4d3b7728 cmp r14, qword ptr [r15 + 0x28]
+0x2f0e651 0f83da000000 jae 0x2f0e731
+0x2f0e657 31c9 xor ecx, ecx
+0x2f0e659 84c0 test al, al
+0x2f0e65b 0f94c1 sete cl
+0x2f0e65e 498b4720 mov rax, qword ptr [r15 + 0x20]
+0x2f0e662 4969d658010000 imul rdx, r14, 0x158
+0x2f0e669 0fb6441049 movzx eax, byte ptr [rax + rdx + 0x49]
+0x2f0e66e 660f6f051a8154fd movdqa xmm0, xmmword ptr [rip - 0x2ab7ee6]
+0x2f0e676 660f6f542440 movdqa xmm2, xmmword ptr [rsp + 0x40]
+0x2f0e67c 660fdbc2 pand xmm0, xmm2
+0x2f0e680 660feb05386754fd por xmm0, xmmword ptr [rip - 0x2ab98c8]
+0x2f0e688 660f73d220 psrlq xmm2, 0x20
+0x2f0e68d 660feb159b3954fd por xmm2, xmmword ptr [rip - 0x2abc665]
+0x2f0e695 660f5c15a33954fd subpd xmm2, xmmword ptr [rip - 0x2abc65d]
+0x2f0e69d 660f58d0 addpd xmm2, xmm0
+0x2f0e6a1 66490f6ec5 movq xmm0, r13
+0x2f0e6a6 660f6205622b54fd punpckldq xmm0, xmmword ptr [rip - 0x2abd49e]
+0x2f0e6ae 488d15b3c48bfd lea rdx, [rip - 0x2743b4d]
+0x2f0e6b5 660f5c05b31a54fd subpd xmm0, xmmword ptr [rip - 0x2abe54d]
+0x2f0e6bd 660f28c8 movapd xmm1, xmm0
+0x2f0e6c1 660f15c8 unpckhpd xmm1, xmm0
+0x2f0e6c5 f20f58c8 addsd xmm1, xmm0
+0x2f0e6c9 f20f5e0dffa554fd divsd xmm1, qword ptr [rip - 0x2ab5a01]
+0x2f0e6d1 488b742410 mov rsi, qword ptr [rsp + 0x10]
+0x2f0e6d6 48897360 mov qword ptr [rbx + 0x60], rsi
+0x2f0e6da 0f100424 movups xmm0, xmmword ptr [rsp]
+0x2f0e6de 0f114350 movups xmmword ptr [rbx + 0x50], xmm0
+0x2f0e6e2 48890b mov qword ptr [rbx], rcx
+0x2f0e6e5 4c897308 mov qword ptr [rbx + 8], r14
+0x2f0e6e9 f20f1004c2 movsd xmm0, qword ptr [rdx + rax*8]
+0x2f0e6ee 660f14c0 unpcklpd xmm0, xmm0
+0x2f0e6f2 660f5ed0 divpd xmm2, xmm0
+0x2f0e6f6 660f115368 movupd xmmword ptr [rbx + 0x68], xmm2
+0x2f0e6fb f20f114b78 movsd qword ptr [rbx + 0x78], xmm1
+FDE 0xda507c [0x2f0e8c0,0x2f0eb2b) sha256 43973ae440a94808640b9f583092b2f91b77fd387238fecfa56ad20ea0ed3c27
+0x2f0e974 488d4b68 lea rcx, [rbx + 0x68]
+0x2f0e978 488d351b5473fd lea rsi, [rip - 0x28cabe5]
+0x2f0e97f 4889e7 mov rdi, rsp
+0x2f0e982 ba05000000 mov edx, 5
+0x2f0e987 e8a413fbff call 0x2ebfd30
+0x643d9a total
+0x2f0e99b 488d4b70 lea rcx, [rbx + 0x70]
+0x2f0e99f 488d3566b554fd lea rsi, [rip - 0x2ab4a9a]
+0x2f0e9a6 4889e7 mov rdi, rsp
+0x2f0e9a9 ba04000000 mov edx, 4
+0x2f0e9ae e87d13fbff call 0x2ebfd30
+0x459f0c hold
+rust stdout sha256 12eba0806184007755e758de1c669dcbf66dc60518f72af8e817e3b2f9291859
+table sha256 c52e69e38a80111925c9dceceeb51ea0820b66a8619b1dc946a63449dbd70e09
+baseline 25 499999999999999 scale 45208b2a2c280291 actual 3dcb7cdfd9d7bdab=0.0 expected 3dcb7cdfd9d7bdac=0.0
+baseline 25 500000000000000 scale 45208b2a2c280291 actual 3dcb7cdfd9d7bdba=0.0 expected 3dcb7cdfd9d7bdbc=0.0000000001
+baseline 25 500000000000001 scale 45208b2a2c280291 actual 3dcb7cdfd9d7bdc9=0.0000000001 expected 3dcb7cdfd9d7bdcb=0.0000000001
+baseline 26 5000000000000000 scale 4554adf4b7320335 actual 3dcb7cdfd9d7bdba=0.0 expected 3dcb7cdfd9d7bdbc=0.0000000001
+baseline 27 150000000000000000 scale 4589d971e4fe8402 actual 3de49da7e361ce4c=0.0000000001 expected 3de49da7e361ce4d=0.0000000002
+baseline unit mismatches /256 195 numeric /2048 1304 formatted /2048 3
+corrected 25 499999999999999 scale 45208b2a2c280290 actual 3dcb7cdfd9d7bdac=0.0 expected 3dcb7cdfd9d7bdac=0.0
+corrected 25 500000000000000 scale 45208b2a2c280290 actual 3dcb7cdfd9d7bdbc=0.0000000001 expected 3dcb7cdfd9d7bdbc=0.0000000001
+corrected 25 500000000000001 scale 45208b2a2c280290 actual 3dcb7cdfd9d7bdcb=0.0000000001 expected 3dcb7cdfd9d7bdcb=0.0000000001
+corrected unit mismatches /256 0 numeric /2048 0 formatted /2048 0
+rejected one-bit table fault 3dcb7cdfd9d7bdba=0.0
+rejected adjacent index 3e012e0be826d695=0.0000000005

@@ -1,0 +1,139 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-004-i3913-node-fees/reader.py
+anchor 0x297b028 8b4260                     today: exchange + 0x60 (u32 NaiveDate)
+anchor 0x2c810a6 f7deff15f2f98503           row date = today - i through add-days slot 0x64e0aa0
+anchor 0x2c810e1 498dbdc8470000             sub-account list: map at exchange + 0x47c8
+anchor 0x2c81106 498d85f0030000             spot users: map at exchange + 0x3f0
+anchor 0x2c812f1 4180bdf413000000           spot lanes doubled when tracker + 0xac is set
+anchor 0x2c813b6 498b8d38130000             DEX rows at exchange + 0x1338
+anchor 0x2c813e0 4180bd0a17000002           mode byte exchange + 0x170a compared with 2
+anchor 0x2c81457 f3410f6f8680000000         one-entry DEX user map: key at entry + 0x80
+anchor 0x2c8176a 4d8bb550050000             exchange spot total at + 0x550
+anchor 0x2c818f1 498bac24f8020000           DEX total at DEX + 0x2f8 (first lane)
+anchor 0x2c81b37 660f5e05                   user lanes divided by 100.0 (0x450270)
+anchor 0x2c81b14 f20f5e1d                   exchange volume divided by 100.0 (0x459498)
+anchor 0x2ed6648 f20f5ee2                   VIP cutoff divided by 1e6 (0x4599a0)
+anchor 0x2ed6816 48c784249000000001000000   stakingDiscountTiers start with one zero pair
+anchor 0x2ed67f8 f2410f108688000000         referralDiscount: tracker + 0x88
+anchor 0x3c173bf 80b8c400000001             activeReferralDiscount needs user field r (+0xc4) = 1
+anchor 0x3c17564 4981fdf8029500             and less than 0x9502f8 << 8 summed volume
+anchor 0x3c18343 48b8000000000000f03f       no stored state: base rates and factor 1.0
+0c112c727484219148e46cdec5b4432670472f4ed8e1b7f0a1c4a2f2a62da1ea  -
+0c112c727484219148e46cdec5b4432670472f4ed8e1b7f0a1c4a2f2a62da1ea  research/work-items/RE-004-i3913-node-fees/reader.jsonl
+$ python3 -B research/work-items/RE-010-i3919-builder-fees-in-blocks/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+scenarios 64, operations 1326, instructions 14868469
+operations: approve 214, cancel 87, cash 54, fees 14, leverage 70, modify 118, order 754, refer 8, spot 1, sub 1, terms 5
+rows of orders: error 0x139 113, error 0x13a 5, error 0x13d 1, error 0x13e 2, error 0x13f 2, error 0x140 2, error 0x63 4, error 0xc8/1 5, error 0xc8/3 54, error 0xc8/5 35, error 0xc8/6 24, error 0xc8/8 79, filled 136, resting 446
+control 0x5930ede 85->84 (the owner of a sub-account pays with its own approval): sub-account, line > order E K:10 0,50000,300,2
+control 0x593100d 64->65 (the largest fee, 100): approval, line > order A K:101 0,50000,300,2
+control 0x59310b0 87->83 (a fee equal to the approved one passes): approval, line > order A K:10 0,50000,300,2
+control 0x5935550 05->06 (at most five shares): shares, line > order A K:100:A=1,B=1,C=1,L=1,A=1,B=1 0,50000,300,2
+control 0x59355cd a0->a1 (the shares add up to 100,000 at most): shares, line > order A K:100:B=50000,C=50001 0,50000,300,2
+control 0x3c15f50 5e->59 (the fee is divided by 100,000): rest-and-trade, line > order B K:20 1,50000,400,1
+control 0x3c1b278 29->85 (a share is taken from what the builder gets): shares, line > order B - 1,50000,250,2
+control 0x3c1a33d d9->c9 (the credit that the builder can claim): rest-and-trade, line > order B K:20 1,50000,400,1
+control 0x3c1a389 d9->c9 (what the builder collected in all): rest-and-trade, line > order B K:20 1,50000,400,1
+control 0x555dd45 64->00 (a change keeps the builder): modify, line > modify A 100 0 0,49800,500,2
+OK
+$ python3 -B research/work-items/RE-010-i3919-spot-orders-in-blocks/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+scenarios 49, operations 766, instructions 10840683
+operations: cancel 84, freeze 3, fund 74, halt 2, height 2, off 3, open 2, order 545, rates 36, refer 5, restrict 2, seed 1, sub 3, terms 4
+rows of orders: error 0x103 1, error 0x108 1, error 0x120 3, error 0x16e 6, error 0x195 3, error 0x62 3, error 0x63 3, error 0x64 2, error 0x66 3, error 0x67 1, error 0x69 2, error 0x6a 3, error 0x6b 3, error 0x75 2, error 0x78 6, error 0x84 1, error 0x85 1, error 0xc8/0 1, error 0xc8/1 24, error 0xc8/18 93, error 0xc8/6 33, error 0xc8/8 80, filled 168, resting 357
+control 0x2c202e9 85->84 (a frozen token of the pair rejects the action): frozen, line > order A 10000:0,5000000,20000000000,2
+control 0x2895082 85->84 (a bad price is reported before a bad size): row-checks, line > order A 10000:0,5000001,20000000001,2
+control 0x2d40c5c 84->85 (an action without rows is 0x6e): post-only-period, line > order A 10000:0,5000000,20000000000,2
+control 0x2c6b59b 84->85 (a pair against token 0 needs a row at +0x3fc8): closed-pair, line > order A 10000:0,5000000,20000000000,2 10001:0,200000000,500000000,2
+control 0x2c6b574 74->75 (whether the pair has that row): closed-pair, line > order A 10000:0,5000000,20000000000,2 10001:0,200000000,500000000,2
+control 0x2bb33cb 85->84 (the switch at +0xa72 is off, so a short balance cancels no other order): short-quote, line > order A 10000:0,5000000,20000000000,2
+control 0x3c0c958 84->85 (a fill is settled): deployer-share, line > order B 10001:1,199900000,12300000000,2
+control 0x3c167f1 74->75 (the fee of a taker with a discount): staked, line > order B 10000:1,5000000,23456000000,1
+control 0x3d4ea80 74->75 (the part of the fee for the deployer of the token): deployer-share, line > order B 10001:1,199900000,12300000000,2
+control 0x3c1065e 85->84 (what a fill adds to a fee cell): referred, line > order B 10000:1,5000000,23456000000,1
+control 0x23f0f7d 75->74 (an IOC order that traded gets no reason 8): sweep, line > order C 10000:0,5030000,90000000000,1
+OK
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- fee_service fee_tiers builder_fees state_clocks sub_account_creation link_staking spot_orders --test-threads=8
+running 38 tests
+test block_actions::tests::fee_service::rejected_trial_and_frozen_order_do_not_change_fees ... ok
+test block_actions::tests::builder_fees::a_builder_fee_of_a_vault_refuses_the_block ... ok
+test block_actions::tests::builder_fees::a_builder_claims_the_fees_of_its_orders ... ok
+test block_actions::tests::a_scheduled_cancel_cancels_spot_orders_and_releases_holds ... ok
+test block_actions::tests::fee_service::trial_duplicate_and_expiry ... ok
+test block_actions::tests::fee_service::trial_spot_fill_and_earned_discount ... ok
+test block_actions::tests::link_staking::a_competing_request_does_not_replace_a_completed_link ... ok
+test block_actions::tests::fee_service::spot_both_sides_and_total_survive_restart ... ok
+test block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders ... ok
+test block_actions::tests::spot_orders::an_order_forgets_the_price_of_its_token ... ok
+test block_actions::tests::link_staking::restore_refuses_corrupt_link_rows ... ok
+test block_actions::tests::spot_orders::the_fees_of_the_next_days_use_the_volume_of_spot_trades ... ok
+test block_actions::tests::spot_orders::what_was_not_compared_refuses_the_action ... ok
+test block_actions::tests::link_staking::only_the_next_fee_selection_reassigns_the_stake ... ok
+test block_actions::tests::spot_orders::what_was_not_compared_refuses_the_block ... ok
+test block_actions::tests::state_clocks::a_directory_without_the_classes_is_read_and_not_continued ... ok
+test block_actions::tests::state_clocks::blocks_write_the_clocks_of_115 ... ok
+test block_actions::tests::state_clocks::only_the_canonical_classes_decode ... ok
+test block_actions::tests::sub_account_creation_checks_ust_before_volume_and_name ... ok
+test block_actions::tests::sub_account_creation_persists_only_the_successful_child_in_ust ... ok
+test block_actions::tests::spot_orders::an_edited_vector_is_detected ... ok
+test block_actions::tests::builder_fees::an_edited_vector_is_detected ... ok
+test fee_tiers::activity::fee_service_reader_matches_node115_and_checkpoint ... ok
+test fee_tiers::activity::fee_service_weight_change_revalues_child_spot_history ... ok
+test fee_tiers::tests::maker_threshold_drops_exchange_volume_on_the_fifteenth_day ... ok
+test fee_tiers::tests::rates_that_no_longer_apply_go_back_to_the_schedule ... ok
+test fee_tiers::tests::sub_account_volume_counts_toward_the_owner_tier ... ok
+test fee_tiers::tests::the_interpreted_target_has_the_same_stake_levels ... ok
+test fee_tiers::tests::the_interpreted_target_selects_at_the_same_times ... ok
+test fee_tiers::tests::the_user_fees_reply_is_that_of_the_interpreted_reader ... ok
+test fee_tiers::tests::the_window_is_the_fourteen_days_before_this_one ... ok
+test block_actions::tests::state_clocks::cancels_set_the_class_of_115 ... ok
+test block_actions::tests::link_staking::request_and_finalize_match_the_six_entries ... ok
+test block_actions::tests::spot_orders::spot_orders_rest_trade_and_pay_as_in_the_target ... ok
+test block_actions::tests::builder_fees::builder_fees_are_charged_and_paid_as_in_the_target ... ok
+test engine::fee_service_tests::provision_signed_trial_and_restart ... ok
+test engine::evm_kv_atomicity_tests::link_staking_user_commits_both_sides_and_their_fee_replies_together ... ok
+test block_actions::tests::builder_fees::shares_of_a_builder_fee_with_another_dex_refuse_the_block ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 543 filtered out; finished in 5.74s
+
+tests/test_daily_fee_tiers_115.py
+test_manifest (__main__.DailyFeeTiersTest.test_manifest) ... ok
+test_target_code_gives_the_vectors (__main__.DailyFeeTiersTest.test_target_code_gives_the_vectors) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.891s
+
+OK
+tests/test_fees_spot_volume_115.py
+test_check_and_controls (__main__.SpotVolume.test_check_and_controls) ... ok
+test_locations (__main__.SpotVolume.test_locations) ... ok
+test_manifests (__main__.SpotVolume.test_manifests) ... ok
+test_nothing_from_the_node_in_the_source (__main__.SpotVolume.test_nothing_from_the_node_in_the_source) ... ok
+test_recomputed_fill_and_controls (__main__.SpotVolume.test_recomputed_fill_and_controls) ... ok
+test_registry_row (__main__.SpotVolume.test_registry_row) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 57.992s
+
+OK
+tests/test_start_fee_trial_115.py
+test_comparison_and_source_digests (__main__.StartFeeTrialTests.test_comparison_and_source_digests) ... ok
+test_registered_once (__main__.StartFeeTrialTests.test_registered_once) ... ok
+test_unmasked_change_is_rejected (__main__.StartFeeTrialTests.test_unmasked_change_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 83.333s
+
+OK
+tests/test_action_dispatch_fee_trial_sub_account_115.py
+test_all_functions (__main__.FeeTrialSubAccount.test_all_functions) ... ok
+test_changed_records (__main__.FeeTrialSubAccount.test_changed_records) ... ok
+test_every_body_byte_matters (__main__.FeeTrialSubAccount.test_every_body_byte_matters) ... ok
+test_registered_windows (__main__.FeeTrialSubAccount.test_registered_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 26.738s
+
+OK

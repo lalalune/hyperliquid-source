@@ -1,0 +1,8 @@
+3a2ab957b183a2955a8848616ff36a956d078d9c src/dex-registry/src/registry.rs
+d2a93969d3dd4fb6561668b31e55d37270c890f4e4e75b275e497e2e38eea635  -
+    let capacity = word(0x378)?;
+    let len = word(0x390)?;
+    if capacity == 1 << 63 || len > capacity {
+        return None;
+    }
+Static consequence for capacity 0x8000000000000000 with complete headers: None in 4096/4096 cases. No existing code executed.
