@@ -496,11 +496,14 @@ class Emu:
                 # right of each packed signed dword by the count in
                 # the low 64 bits of the source; a count above 31
                 # fills each dword with its sign bit.  REX.R/B extend
-                # the xmm registers, REX.W is ignored, an unaligned
-                # m128 source is allowed and EFLAGS are untouched.
+                # the xmm registers, REX.W is ignored, the m128
+                # source must be 16-byte aligned (#GP otherwise)
+                # and EFLAGS are untouched.
                 # Without 66h this is the MMX form, which this subset
                 # refuses (falls through to Fault).
                 reg, loc, i = self.ea(d, i, rex)
+                if loc[0] == 'm' and loc[1] % 16:
+                    raise Fault('misaligned psrad m128 source at %#x' % start)
                 a = self.xmm[reg]
                 count = (self.xmm[loc[1]] if loc[0] == 'r' else self.mem.u(loc[1], 16)) & MASK
                 out = 0
