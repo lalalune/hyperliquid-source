@@ -73,7 +73,10 @@ def relocations(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     fmt_hits=[]
-    for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
+    blob=data[sec['offset']:sec['offset']+sec['size']]
+    if sec['size']%24 or len(blob)!=sec['size']:
+        raise ValueError('.rela.dyn section is truncated')
+    for a,i,v in struct.iter_unpack('<QQq',blob):
         by_offset.setdefault(a,[]).append((i,v))
         if v==FORMATTER:
             fmt_hits.append(a)
@@ -90,6 +93,8 @@ def chain_method_binding(data):
 
 def address_as_data_count(data):
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    if sec['offset']<0 or sec['offset']+sec['size']>len(data):
+        raise ValueError('.rela.dyn section is truncated')
     needle=struct.pack('<Q',FORMATTER);count=0;index=data.find(needle)
     while index!=-1:
         if not (sec['offset']<=index<sec['offset']+sec['size']):
@@ -102,6 +107,8 @@ def reference_census(data):
     _,fmt_hits=relocations(data)
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
+    if len(body)!=text['size']:
+        raise ValueError('.text section is truncated')
     direct=[]
     for op in (b'\xe8',b'\xe9'):
         index=body.find(op)
