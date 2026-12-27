@@ -16,6 +16,7 @@ class CoreOwnerCorrections6(unittest.TestCase):
         self.assertIn(res.stdout, (PACKET / "offline.log").read_text())
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'check.py', 'owners.json', 'offline.log', 'apply.log', 'tests.log'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
