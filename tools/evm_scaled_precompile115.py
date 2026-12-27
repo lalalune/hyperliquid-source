@@ -16,6 +16,31 @@ from pathlib import Path
 
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -245,8 +270,8 @@ def relative_relocations(data: bytes, sec: list[dict], slots: set[int]) -> dict[
                 raise ValueError('duplicate relocation')
             if info != 8 or addend < 0:
                 raise ValueError('expected symbol-free R_X86_64_RELATIVE')
-            result[slot] = {'slot_va': hex(slot), 'section': s['name'], 'file_offset': hex(off),
-                            'type': 8, 'symbol': 0, 'addend_va': hex(addend),
+            result[slot] = {'slot_va': _hex_strict(slot), 'section': s['name'], 'file_offset': _hex_strict(off),
+                            'type': 8, 'symbol': 0, 'addend_va': _hex_strict(addend),
                             'raw_hex': data[off:off + 24].hex()}
     if set(result) != slots:
         raise ValueError('missing relative relocation')
@@ -291,13 +316,13 @@ def dynamic_symbol_relocation(data, sec, slot, expected_name, expected_type=6):
     name = data[name_start:name_end].decode('ascii')
     if name != expected_name:
         raise ValueError('dynamic symbol name changed')
-    return {'slot_va': hex(slot), 'relocation_section': rela_name, 'relocation_file_offset': hex(off),
+    return {'slot_va': _hex_strict(slot), 'relocation_section': rela_name, 'relocation_file_offset': _hex_strict(off),
             'relocation_hex': data[off:off + 24].hex(), 'relocation_type': relocation_type,
             'symbol_index': symbol_index, 'addend': addend, 'symbol_name': name,
-            'symbol_file_offset': hex(sym_off), 'symbol_hex': data[sym_off:sym_off + 24].hex(),
+            'symbol_file_offset': _hex_strict(sym_off), 'symbol_hex': data[sym_off:sym_off + 24].hex(),
             'symbol_info': st_info, 'symbol_other': st_other, 'symbol_section_index': shndx,
-            'symbol_value': hex(value), 'symbol_size': size,
-            'name_file_offset': hex(name_start), 'name_hex': data[name_start:name_end + 1].hex()}
+            'symbol_value': _hex_strict(value), 'symbol_size': size,
+            'name_file_offset': _hex_strict(name_start), 'name_hex': data[name_start:name_end + 1].hex()}
 
 
 def frame_record(data, sec, va):
@@ -321,10 +346,10 @@ def selected_fdes(data, sec):
         if name != '.text':
             raise ValueError('selected FDE is outside file-backed text')
         found[start] = {
-            'role_inferred': FUNCTIONS[start], 'start_va': hex(start), 'end_va': hex(row['end']),
-            'file_offset': hex(off), 'byte_count': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
-            'raw_hex': raw.hex(), 'fde_va': hex(row['fde']), 'cie_va': hex(row['cie']),
-            'lsda_va': None if row['lsda'] is None else hex(row['lsda']),
+            'role_inferred': FUNCTIONS[start], 'start_va': _hex_strict(start), 'end_va': _hex_strict(row['end']),
+            'file_offset': _hex_strict(off), 'byte_count': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+            'raw_hex': raw.hex(), 'fde_va': _hex_strict(row['fde']), 'cie_va': _hex_strict(row['cie']),
+            'lsda_va': None if row['lsda'] is None else _hex_strict(row['lsda']),
             'fde_raw_hex': frame_record(data, sec, row['fde']),
             'cie_raw_hex': frame_record(data, sec, row['cie']),
         }
@@ -338,7 +363,7 @@ def check_windows(data, sec):
     for label, va, expected in WINDOWS:
         raw, off, name = read_va(data, sec, va, len(bytes.fromhex(expected)))
         need(raw, bytes.fromhex(expected), label)
-        rows.append({'label': label, 'va': hex(va), 'file_offset': hex(off), 'section': name, 'raw_hex': raw.hex()})
+        rows.append({'label': label, 'va': _hex_strict(va), 'file_offset': _hex_strict(off), 'section': name, 'raw_hex': raw.hex()})
     return rows
 
 
@@ -348,8 +373,8 @@ def check_edges(data, sec):
         target, raw, off, name = read_edge(data, sec, va, kind)
         if target != expected:
             raise ValueError('changed relative target: ' + label)
-        rows.append({'label': label, 'kind': kind, 'va': hex(va), 'file_offset': hex(off),
-                     'section': name, 'raw_hex': raw.hex(), 'target_va': hex(target)})
+        rows.append({'label': label, 'kind': kind, 'va': _hex_strict(va), 'file_offset': _hex_strict(off),
+                     'section': name, 'raw_hex': raw.hex(), 'target_va': _hex_strict(target)})
     return rows
 
 
@@ -361,8 +386,8 @@ def check_rip(data, sec):
         target = rip_target(va, raw, prefix)
         if target != expected:
             raise ValueError('changed RIP target: ' + label)
-        rows.append({'label': label, 'va': hex(va), 'file_offset': hex(off), 'section': name,
-                     'raw_hex': raw.hex(), 'target_va': hex(target)})
+        rows.append({'label': label, 'va': _hex_strict(va), 'file_offset': _hex_strict(off), 'section': name,
+                     'raw_hex': raw.hex(), 'target_va': _hex_strict(target)})
     return rows
 
 
@@ -387,10 +412,10 @@ def scaled_selector(data, sec, reloc):
         if not scale:
             raise ValueError('zero scaled-callback divisor')
         callback = reloc[rec + 24]['addend_va']
-        out.append({'test_va': hex(va), 'test_file_offset': hex(off), 'test_hex': raw.hex(),
-                    'key_hex': key.hex(), 'branch_target_va': hex(target), 'target_hex': body.hex(),
-                    'record_va': hex(rec), 'record_file_offset': hex(rec_off), 'record_section': section,
-                    'record_hex': record.hex(), 'callback_slot_va': hex(rec + 24),
+        out.append({'test_va': _hex_strict(va), 'test_file_offset': _hex_strict(off), 'test_hex': raw.hex(),
+                    'key_hex': key.hex(), 'branch_target_va': _hex_strict(target), 'target_hex': body.hex(),
+                    'record_va': _hex_strict(rec), 'record_file_offset': _hex_strict(rec_off), 'record_section': section,
+                    'record_hex': record.hex(), 'callback_slot_va': _hex_strict(rec + 24),
                     'callback_addend_va': callback, 'divisor': scale})
     if len({r['key_hex'] for r in out}) != len(out):
         raise ValueError('duplicate scaled selector key')
@@ -455,9 +480,9 @@ def iterator_cases(data, sec):
             dest, _, _, _ = read_edge(data, sec, p, 'jmp')
             if dest != join:
                 raise ValueError('iterator case does not join')
-        out.append({'index': i, 'table_entry_va': hex(table + 4 * i), 'table_file_offset': hex(off),
-                    'table_entry_hex': raw_table.hex(), 'case_va': hex(target),
-                    'first_16_va': None if literal_va is None else hex(literal_va),
+        out.append({'index': i, 'table_entry_va': _hex_strict(table + 4 * i), 'table_file_offset': _hex_strict(off),
+                    'table_entry_hex': raw_table.hex(), 'case_va': _hex_strict(target),
+                    'first_16_va': None if literal_va is None else _hex_strict(literal_va),
                     'case_bytes_hex': read_va(data, sec, target, p - target)[0].hex(),
                     'key_hex': key.hex(), 'private_index_accepted': ((i + 1 + adjustment) & 255) < private_count})
     if len({r['key_hex'] for r in out}) != iterator_count:
@@ -497,12 +522,12 @@ def private_cases(data, sec, reloc):
         record, rec_off, section = read_va(data, sec, rec, 32)
         if record[:20] != key:
             raise ValueError('private selector key differs from record')
-        out.append({'index': i, 'test_va': hex(va), 'test_hex': raw.hex(),
-                    'intervening_flag_preserving_hex': intervening.hex(), 'branch_va': hex(branch),
-                    'branch_file_offset': hex(off), 'branch_hex': insn.hex(), 'branch_target_va': hex(dst),
-                    'record_lea_hex': lea.hex(), 'key_hex': key.hex(), 'record_va': hex(rec),
-                    'record_file_offset': hex(rec_off), 'record_section': section, 'record_hex': record.hex(),
-                    'callback_slot_va': hex(rec + 24), 'callback_addend_va': reloc[rec + 24]['addend_va']})
+        out.append({'index': i, 'test_va': _hex_strict(va), 'test_hex': raw.hex(),
+                    'intervening_flag_preserving_hex': intervening.hex(), 'branch_va': _hex_strict(branch),
+                    'branch_file_offset': _hex_strict(off), 'branch_hex': insn.hex(), 'branch_target_va': _hex_strict(dst),
+                    'record_lea_hex': lea.hex(), 'key_hex': key.hex(), 'record_va': _hex_strict(rec),
+                    'record_file_offset': _hex_strict(rec_off), 'record_section': section, 'record_hex': record.hex(),
+                    'callback_slot_va': _hex_strict(rec + 24), 'callback_addend_va': reloc[rec + 24]['addend_va']})
     if len({r['key_hex'] for r in out}) != private_count:
         raise ValueError('duplicate private selector key')
     return out
@@ -525,9 +550,9 @@ def constructor_private_copies(data, sec):
         if call != 0x3ed7620:
             raise ValueError('changed private key insertion boundary')
         key = read_va(data, sec, first16, 20)[0]
-        out.append({'index': i, 'copy_va': hex(va), 'copy_file_offset': hex(off), 'copy_hex': raw.hex(),
-                    'first_16_va': hex(first16), 'last_4_va': hex(final4), 'key_hex': key.hex(),
-                    'insert_helper_va': hex(call)})
+        out.append({'index': i, 'copy_va': _hex_strict(va), 'copy_file_offset': _hex_strict(off), 'copy_hex': raw.hex(),
+                    'first_16_va': _hex_strict(first16), 'last_4_va': _hex_strict(final4), 'key_hex': key.hex(),
+                    'insert_helper_va': _hex_strict(call)})
     return out
 
 
@@ -557,24 +582,24 @@ def activation_lineage(data, sec):
         frame_context_off + provider_output_off != 0x468):
         raise ValueError('activation flag copy lineage does not match')
     return {
-        'upstream_state_subobject_offset': hex(state_base),
-        'counter_offset_in_state_subobject': hex(counter),
-        'counter_offset_from_upstream_argument': hex(state_base + counter),
-        'option_tag_offset_in_state_subobject': hex(tag_offset), 'option_tag_required': tag_value,
-        'option_tag_offset_from_upstream_argument': hex(state_base + tag_offset),
-        'threshold_offset_in_state_subobject': hex(threshold),
-        'threshold_offset_from_upstream_argument': hex(state_base + threshold),
-        'activation_output_byte_offset': hex(constructor_output),
-        'upstream_output_stack_offset': hex(upstream_output_stack),
-        'upstream_output_read_stack_offset': hex(upstream_output_read),
-        'upstream_configuration_stack_offset': hex(upstream_config_stack),
-        'upstream_flag_store_stack_offset': hex(upstream_flag_store),
-        'driver_second_argument_flag_offset': hex(config_flag_off),
-        'provider_input_pointer_adjustment': hex(constructor_arg_add),
-        'provider_flag_input_offset': hex(provider_input_off),
-        'provider_flag_output_offset': hex(provider_output_off),
-        'frame_provider_context_offset': hex(frame_context_off),
-        'frame_flag_context_offset': hex(frame_context_off + provider_output_off),
+        'upstream_state_subobject_offset': _hex_strict(state_base),
+        'counter_offset_in_state_subobject': _hex_strict(counter),
+        'counter_offset_from_upstream_argument': _hex_strict(state_base + counter),
+        'option_tag_offset_in_state_subobject': _hex_strict(tag_offset), 'option_tag_required': tag_value,
+        'option_tag_offset_from_upstream_argument': _hex_strict(state_base + tag_offset),
+        'threshold_offset_in_state_subobject': _hex_strict(threshold),
+        'threshold_offset_from_upstream_argument': _hex_strict(state_base + threshold),
+        'activation_output_byte_offset': _hex_strict(constructor_output),
+        'upstream_output_stack_offset': _hex_strict(upstream_output_stack),
+        'upstream_output_read_stack_offset': _hex_strict(upstream_output_read),
+        'upstream_configuration_stack_offset': _hex_strict(upstream_config_stack),
+        'upstream_flag_store_stack_offset': _hex_strict(upstream_flag_store),
+        'driver_second_argument_flag_offset': _hex_strict(config_flag_off),
+        'provider_input_pointer_adjustment': _hex_strict(constructor_arg_add),
+        'provider_flag_input_offset': _hex_strict(provider_input_off),
+        'provider_flag_output_offset': _hex_strict(provider_output_off),
+        'frame_provider_context_offset': _hex_strict(frame_context_off),
+        'frame_flag_context_offset': _hex_strict(frame_context_off + provider_output_off),
         'scope': 'Conditional normal-return dataflow; effects of intervening external helpers and aliases are not established.'}
 
 
@@ -625,15 +650,15 @@ def parse_lsda(data, sec, fde):
             raise ValueError('LSDA call-site range outside FDE')
         if landing_va is not None and not start <= landing_va < end:
             raise ValueError('LSDA landing pad outside FDE')
-        rows.append({'function_va': hex(start), 'lsda_va': hex(va),
-                     'entry_file_offset': hex(entry), 'raw_hex': data[entry:pos].hex(),
-                     'start_va': hex(region_start), 'end_va': hex(region_end),
-                     'landing_pad_va': '' if landing_va is None else hex(landing_va),
+        rows.append({'function_va': _hex_strict(start), 'lsda_va': _hex_strict(va),
+                     'entry_file_offset': _hex_strict(entry), 'raw_hex': data[entry:pos].hex(),
+                     'start_va': _hex_strict(region_start), 'end_va': _hex_strict(region_end),
+                     'landing_pad_va': '' if landing_va is None else _hex_strict(landing_va),
                      'action_index': action})
-    header = {'function_va': hex(start), 'lsda_va': hex(va), 'file_offset': hex(base),
+    header = {'function_va': _hex_strict(start), 'lsda_va': _hex_strict(va), 'file_offset': _hex_strict(base),
               'section': name, 'header_hex': data[base:table_start].hex(),
               'lpstart_encoding': lp_encoding, 'type_encoding': type_encoding,
-              'type_table_va': None if type_table_va is None else hex(type_table_va),
+              'type_table_va': None if type_table_va is None else _hex_strict(type_table_va),
               'callsite_encoding': 1, 'callsite_bytes': table_size,
               'callsite_count': len(rows)}
     return header, rows
@@ -732,8 +757,8 @@ def collect(data: bytes) -> dict[str, object]:
     if ADDR09.hex() in {r['key_hex'] for r in iterator}:
         raise ValueError('address 09 unexpectedly appears in private enumeration')
     modes, modes_off, mode_section = read_va(data, sec, 0x7a1784, 15)
-    mode_rows = [{'input': i, 'mode': value, 'byte_va': hex(0x7a1784 + i),
-                  'file_offset': hex(modes_off + i), 'raw_hex': f'{value:02x}'} for i,value in enumerate(modes)]
+    mode_rows = [{'input': i, 'mode': value, 'byte_va': _hex_strict(0x7a1784 + i),
+                  'file_offset': _hex_strict(modes_off + i), 'raw_hex': f'{value:02x}'} for i,value in enumerate(modes)]
     summary = {'target_sha256': TARGET_SHA256, 'selected_fde_intervals': len(fdes),
                'selected_fde_bytes': sum(r['byte_count'] for r in fdes), 'selected_byte_windows': len(windows),
                'selected_direct_edges': len(edges), 'selected_rip_references': len(rip),
