@@ -164,6 +164,12 @@ def bucket_index(value):
     (count - 1); the binary search is std::lower_bound.
     """
     value = _qword(value)
+    # The search probes indices 0..BUCKET_COUNT-1 of the
+    # boundary array: a truncated array crashed with a raw
+    # IndexError mid-search instead of refusing up front.
+    if type(BOUNDARIES) is not list or len(BOUNDARIES) != BUCKET_COUNT \
+            or BOUNDARIES[-1] != CEILING:
+        raise ValueError("boundaries must hold %d entries" % BUCKET_COUNT)
     if value >= CEILING:
         return BUCKET_COUNT - 1
     lo, hi = 0, BUCKET_COUNT
