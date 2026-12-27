@@ -64,6 +64,12 @@ def parse_decimal_u64(text):
         # bytes() flattens a multi-dimensional view into digit
         # text the caller never supplied as one byte view.
         raise TypeError("text must be bytes-like")
+    # OVERFLOW_THRESHOLD/U64_MAX bound the accumulator:
+    # rebound, a decimal past u64 max parsed as ok instead
+    # of taking the overflow refusal.
+    if globals().get("OVERFLOW_THRESHOLD") != 0x1999999999999999 or \
+            globals().get("U64_MAX") != (1 << 64) - 1:
+        raise ValueError("decimal constants are not pinned")
     text = bytes(text)
     if len(text) == 0:
         return False, 0, b""
