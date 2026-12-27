@@ -345,6 +345,39 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x03 == 2 and window[pos + 1] & 0x7F == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] in (0x29, 0x39):
+        # AVX512BW/DQ/VL move sign bits to
+        # mask register, 128-bit (EVEX.128
+        # .F3.0F38 29 /r: W=0 vpmovb2m,
+        # W=1 vpmovw2m; EVEX.128.F3.0F38
+        # 39 /r: W=0 vpmovd2m, W=1
+        # vpmovq2m): dest k0-k7 in ModRM
+        # reg (also carried in cc), source
+        # xmm0-15 in ModRM r/m (mod=3 only;
+        # no memory form).  Only L'L=00,
+        # b=0, aaa=0, z=0, V' set and
+        # EVEX.vvvv=1111 (reserved) are
+        # accepted; a dest above k7 (R or
+        # R' cleared) or source above xmm15
+        # raises EvidenceError.
+        if window[pos + 3] == 0x29:
+            op = "vpmovw2m" if window[pos + 1] >> 7 else "vpmovb2m"
+        else:
+            op = "vpmovq2m" if window[pos + 1] >> 7 else "vpmovd2m"
+        if window[pos] & 0x90 != 0x90:
+            raise EvidenceError("vpmov2m register at %#x" % va)
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpmov2m register at %#x" % va)
+        src = rm | evex_b | (evex_x << 1)
+        if src > 15:
+            raise EvidenceError("vpmov2m register at %#x" % va)
+        return finish(op, ("k", reg), ("x", src), 16, cc=reg)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1492,6 +1525,30 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovb2m", "vpmovw2m", "vpmovd2m", "vpmovq2m"):
+            # AVX512BW/DQ/VL move sign bits
+            # to mask register, 128-bit
+            # (EVEX.128.F3.0F38 29/39 /r:
+            # vpmovb2m/vpmovw2m/vpmovd2m/
+            # vpmovq2m): dest k0-k7 index in
+            # cc, source xmm in row.b.  Each
+            # lane sign bit (byte/word/dword/
+            # qword) becomes the mask bit of
+            # the same index; mask bits above
+            # the lane count are cleared.
+            # Machine carries self.k[0..7]
+            # (added if absent).
+            # Native-verified.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = {"vpmovb2m": 8, "vpmovw2m": 16,
+                     "vpmovd2m": 32, "vpmovq2m": 64}[op]
+            source = self.xmm[row.b[1]]
+            result = 0
+            for lane in range(128 // bits):
+                if source >> (bits * lane + bits - 1) & 1:
+                    result |= 1 << lane
+            self.k[row.cc & 7] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
