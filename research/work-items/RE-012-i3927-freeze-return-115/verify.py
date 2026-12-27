@@ -52,6 +52,7 @@ def require(ok, label):
 
 
 def inspect(writer, adapter, block, drop, rows):
+    require(all(type(x) is bytes for x in (writer, adapter, block, drop, rows)), "body type")
     decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
     decoder.detail = True
 
@@ -109,14 +110,18 @@ def read(image):
     result = []
     for addr, length in ((WRITER, 2248), (ADAPTER, 224), (BLOCK, 6326),
                          (0x4f2fd70, 86), (0x5b4dae0, 126)):
-        require(image.fdes[addr]["end"] == addr+length, "FDE")
-        result.append(image.body(addr, length))
+        require(addr in image.fdes and type(image.fdes[addr]["end"]) is int
+                and image.fdes[addr]["end"] == addr+length, "FDE")
+        body = image.body(addr, length)
+        require(type(body) is bytes and len(body) == length, "body")
+        result.append(body)
     return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--layout", action="store_true")
+    require(sys.argv.count("--layout") <= 1, "usage: verify.py [--layout]")
     if parser.parse_args().layout:
         compile_layout()
         print("Rust layout: Applied 256, Bundle 56, Outcome 64")
