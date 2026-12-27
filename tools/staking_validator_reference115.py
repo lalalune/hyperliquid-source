@@ -394,6 +394,25 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 3 and vex_pp == 1 and not vex_l and not vex_w
+                and vex_op in (0x08, 0x09, 0x0A, 0x0B)
+                and (vex_op in (0x0A, 0x0B) or vex_v == 15)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = {0x08: "vroundps", 0x09: "vroundpd",
+                    0x0A: "vroundss", 0x0B: "vroundsd"}[vex_op]
+            return finish(name, ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1222,6 +1241,38 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vroundps", "vroundpd", "vroundss", "vroundsd"):
+            double = op.endswith(("pd", "sd"))
+            size = 8 if double else 4
+            scalar = op.endswith(("ss", "sd"))
+            mode = 0 if row.target & 4 else row.target & 3
+            source = self.vector(row.b)
+            result = self.xmm[row.cc] if scalar else 0
+            for lane in range(1 if scalar else 16 // size):
+                raw = (source >> (8 * size * lane)) & MASK[size]
+                if double:
+                    value = struct.unpack("<d", struct.pack("<Q", raw))[0]
+                else:
+                    value = struct.unpack("<f", struct.pack("<I", raw))[0]
+                if math.isnan(value) or math.isinf(value) or value == 0:
+                    out = value
+                elif mode == 1:
+                    out = float(math.floor(value))
+                elif mode == 2:
+                    out = float(math.ceil(value))
+                elif mode == 3:
+                    out = float(math.trunc(value))
+                else:
+                    out = float(round(value))
+                if out == 0:
+                    out = math.copysign(0.0, value)
+                if double:
+                    bits = struct.unpack("<Q", struct.pack("<d", out))[0]
+                else:
+                    bits = struct.unpack("<I", struct.pack("<f", out))[0]
+                result = (result & ~(MASK[size] << (8 * size * lane))
+                          | bits << (8 * size * lane))
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
