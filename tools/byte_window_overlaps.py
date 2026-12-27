@@ -166,6 +166,13 @@ def collect(read):
         if raw is None:
             continue
         registry = _parse(path, raw)
+        # An index that lost its window list is malformed, not empty:
+        # {} read as the documented clean report while every window
+        # the index should have named went unchecked. The code index
+        # carries "windows"; the companion carries "data_windows".
+        member = 'windows' if path == REG else 'data_windows'
+        if member not in registry:
+            malformed(path, f'index has no "{member}" list')
         ws += _extents(path, registry, False, ids)
         queue += _shards(path, registry, seen)
     for shard in queue:
