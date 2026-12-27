@@ -40,6 +40,7 @@ Boundary (unchanged from #2974): the vtable +0x00 drop slot has
 file value 0 and no relocation; its run-time value is not
 statically claimable and this packet does not touch it.
 """
+import os
 import hashlib
 import json
 import re
@@ -439,7 +440,20 @@ def analyze(data, artifact_path=None):
 
 
 if __name__ == '__main__':
-    p = Path(sys.argv[1]) if len(sys.argv) > 1 else (
-        Path(__file__).resolve().parents[1]
-        / 'artifacts' / 'node' / '115' / 'hl-node')
-    print(json.dumps(analyze(p.read_bytes(), p), indent=1, sort_keys=True))
+    try:
+        p = Path(sys.argv[1]) if len(sys.argv) > 1 else (
+            Path(__file__).resolve().parents[1]
+            / 'artifacts' / 'node' / '115' / 'hl-node')
+        print(json.dumps(analyze(p.read_bytes(), p), indent=1, sort_keys=True))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
