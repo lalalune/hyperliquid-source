@@ -20,6 +20,21 @@ per-address record (u64 total, i64 net, 12 aux bytes) and left the balance word 
 `model` is the reconstruction. A concrete x86-64 evaluator runs the real bytes of the body and of 0x421a3c0, 0x421a520,
 0x14ca350 and 0x45578e0; the other callees are recording contract stubs. The binary is never executed.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -98,7 +113,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
-        rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+        rela = _next_required((s for s in self.secs if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
@@ -107,7 +122,7 @@ class Image:
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
-        self.text = next(s for s in self.secs if s["name"] == ".text")
+        self.text = _next_required((s for s in self.secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
 
     def import_name(self, slot):
         ds_idx = next((i for i, s in enumerate(self.secs) if s["name"] == ".dynsym"), None)
@@ -1545,7 +1560,7 @@ def rip_target(image, va):
 def protected(image, fn):
     """The 20-byte addresses an `is one of` predicate accepts: per block, pcmpeqb xmm1 against a 16-byte pool entry
     for the 4-byte tail (a match needs that entry's other 12 bytes to be zero) and pcmpeqb xmm0 against the head."""
-    end = next(f["end"] for f in fde_extents.eh_frame_records(image.data, image.secs)[1] if f["start"] == fn)
+    end = _next_required((f["end"] for f in fde_extents.eh_frame_records(image.data, image.secs)[1] if f["start"] == fn), 'f["end"] matching f["start"] == fn')
     tails, heads, out = None, None, []
     for va, f in sweep(image, fn, end):
         if f["op"] == 0x0f74 and f["rm"][0] == "m" and f["rm"][1] == "rip":
