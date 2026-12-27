@@ -24,9 +24,13 @@ def load(path):
     if digest != DIGEST:
         raise ValueError(f'wrong node #115 digest: {digest}')
     secs = sections(data)
-    chunks = [(s['address'], data[s['offset']:s['offset'] + s['size']])
-              for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
-              and s['name'] in ('.text', '.rodata')]
+    chunks = []
+    for s in secs:
+        if s['type'] != 8 and s.get('flags', 2) & 2 and s['name'] in ('.text', '.rodata'):
+            blob = data[s['offset']:s['offset'] + s['size']]
+            if len(blob) != s['size']:
+                raise ValueError(s['name'] + ' section is truncated')
+            chunks.append((s['address'], blob))
 
     def read(va, size):
         matches = [blob[va-base:va-base+size] for base, blob in chunks
@@ -38,6 +42,8 @@ def load(path):
     rela = next((s for s in secs if s['name'] == '.rela.dyn'), None)
     if rela is None or rela['size'] % 24:
         raise ValueError('unsupported .rela.dyn')
+    if rela['offset'] < 0 or rela['offset'] + rela['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     relocs = {}
     for off in range(rela['offset'], rela['offset'] + rela['size'], 24):
         where, info, addend = struct.unpack_from('<QQq', data, off)
