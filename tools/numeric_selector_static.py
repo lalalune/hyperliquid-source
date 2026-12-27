@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-numeric-selector'
@@ -180,7 +205,7 @@ def extract(data):
             require(sum(s['type']==1 and bool(s['flags']&4) and s['address']<=a and b<=s['address']+s['size'] for s in ss)==1,'owner outside unique executable section')
             body=read(a,b-a);asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={a:#x}',f'--stop-address={b:#x}',str(path)],text=True)
             decode_export(asm,a,b,body);calls={};rip={};rows=[]
-            for line in asm.splitlines():
+            for line in _split_ascii_lines(asm):
                 m=re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(\S+)\s*(.*)$',line)
                 if not m:continue
                 va=int(m[1],16);raw=bytes.fromhex(m[2]);rows.append((va,raw))
@@ -193,7 +218,7 @@ def extract(data):
                         if index:
                             o=struct.unpack_from('<I',data,dyn['offset']+24*index)[0];name=strings[o:strings.index(0,o)].decode()
                         bindings[str(target)]={'kind':info&0xffffffff,'symbol_index':index,'addend':value,'symbol':name}
-            matched=[l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l];require(len(matched)==1,'native FDE disagreement')
+            matched=[l for l in _split_ascii_lines(frames) if f'pc={a:016x}..{b:016x}' in l];require(len(matched)==1,'native FDE disagreement')
             meta={k:f[k] for k in ['start','end','fde','cie']};meta.update(body_sha256=hashlib.sha256(body).hexdigest(),instructions=len(rows),direct_calls=calls,rip_bindings=rip)
             for kind in ['fde','cie']:
                 va=f[kind];n=int.from_bytes(read(va,4),'little')+4;meta[kind+'_bytes_hex']=read(va,n).hex()
