@@ -1,5 +1,6 @@
 """Compile the consensus specialization of the generic vote-insertion probe."""
 import os
+import struct
 from pathlib import Path
 import re
 import runpy
@@ -10,7 +11,50 @@ import tempfile
 import unwind_compare_115 as uc
 
 
-def adapt(cwd, sibling, control):
+def integrate(root, text, lib):
+    """Use the map-insert and quorum probes in the same build as the caller."""
+    items = root / "research/work-items"
+    alt = (items / "RE-001-node115-alt-l1map-insert/src/l1_map.rs").read_text()
+    quorum = (items / "RE-008-node115-vote-quorum-variants/harness/src/lib.rs").read_text()
+
+    def span(source, start, end):
+        i = source.index(start)
+        return source[i:source.index(end, i)]
+
+    for start, end in (
+        ("    pub fn insert(&mut self, key: K, value: V)", "    /// Node #115 0x2dcd040"),
+        ("    pub fn into_mut(self)", "    pub fn remove_entry(self)"),
+        ("impl<'a, K: Ord, V> VacantEntry<'a, K, V> {", "impl<'a, K: Ord, V> Entry<'a, K, V> {"),
+    ):
+        lib = lib.replace(span(lib, start, end), span(alt, start, end), 1)
+    anchor = "impl<'a, K: Ord, V> VacantEntry<'a, K, V> {"
+    lib = lib.replace(anchor, span(alt, "/// The single bounds", anchor) + anchor, 1)
+    lib = lib.replace("    #[inline]\n    fn next(", "    fn next(", 1)
+    # Keep the opaque predicate in the upstream crate so its call goes through the GOT.
+    lib += """
+#[inline(never)]
+pub fn weight(w: &L1Map<Address, u64>, s: &std::collections::BTreeSet<Address>) -> bool {
+    std::hint::black_box((w, s)).1.len() > std::hint::black_box(w).len()
+}
+"""
+    text = text.replace("    #[inline(never)]\n    fn reached(&self, _: &Share",
+                        "    #[inline]\n    fn reached(&self, _: &Share", 1)
+    text = text.replace("black_box((self, set)).1.len() > black_box(self).0.len()", "base::weight(&self.0, set)")
+    for which in ("first", "second"):
+        text = text.replace("self." + which + ".iter().map(|(k, _)| k.clone()).collect()",
+                            "key_set(&self." + which + ")")
+    text += """
+fn key_set<K: Ord + Clone, V>(m: &L1Map<K, V>) -> BTreeSet<K> {
+    m.iter().map(|(k, _)| k.clone()).collect()
+}
+"""
+    text += span(quorum, "#[inline(never)]\npub fn use_addr_into_iter(", "#[inline(never)]\npub fn keep_fi1")
+    text = text.replace("fn main() {", """fn main() {
+    black_box((use_addr_into_iter as *const (), use_addr_into_iter2 as *const ()));""", 1)
+    return text, lib
+
+
+def adapt(cwd, sibling, control, root):
     replace = sibling["replace"]
     app, base = cwd / "src/main.rs", cwd / "base/src/lib.rs"
     text, lib = sibling["traversal"](app.read_text(), base.read_text(), False)
@@ -43,7 +87,7 @@ pub struct Claim((Digest, u64, u64));""")
     if control == "local":
         text = replace(text, "        let known = match signer.clone()",
                        "        let d = d.clone();\n        let known = match signer.clone()")
-    if control == "borrow":
+    if control in ("borrow", "replace", "paired"):
         text = replace(text, "signer, key.clone(), digest.clone(), value, qa, qb",
                        "signer, key.clone(), digest.clone(), &digest, value, qa, qb")
         text = replace(text, "        k: K,\n        d: D,",
@@ -51,6 +95,22 @@ pub struct Claim((Digest, u64, u64));""")
         text = replace(text, "        let known = match signer.clone()",
                        "        let k = height.clone();\n        let known = match signer.clone()")
         text = replace(text, "record.votes.entry(d.clone())", "record.votes.entry(claim.clone())")
+    if control in ("replace", "paired"):
+        text = replace(text, """            if r.is_some() {
+                if let Some(_old) = std::mem::replace(&mut result, r) {""",
+                       """            if let Some(win) = r {
+                if let Some(_old) = result.replace(win) {""")
+    if control == "paired":
+        text = replace(text, """        match s {
+            Signer::First(a) => self.first.contains_key(a),
+            Signer::Second(b) => self.second.contains_key(b),
+        }""", """        let pairs = (&self.first, &self.second);
+        match s {
+            Signer::First(a) => pairs.0.contains_key(a),
+            Signer::Second(b) => pairs.1.contains_key(b),
+        }""")
+    if control in ("paired", "replace"):
+        text, lib = integrate(root, text, lib)
     app.write_text(text)
     base.write_text(lib)
 
@@ -75,7 +135,7 @@ def compile_case(root, trees=(), control="tuple"):
     with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
         cwd = Path(tmp) / "harness"
         shutil.copytree(sibling["SOURCE"], cwd)
-        adapt(cwd, sibling, control)
+        adapt(cwd, sibling, control, root)
         flags = "-C save-temps -C symbol-mangling-version=v0"
         for name in trees:
             flags += f" -Cllvm-args=-force-attribute={name}:noinline"
@@ -85,8 +145,10 @@ def compile_case(root, trees=(), control="tuple"):
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-q"],
                        cwd=cwd, env=env, check=True)
         definitions = {}
+        units = []
         for path in sorted((out / "release/deps").glob("signature_pair_probe*.o")):
             obj = uc.Object(path.read_bytes())
+            units.append(obj)
             for names, section, pos, size in obj.functions():
                 for name in names:
                     definitions.setdefault(clean(name), []).append((obj, section, pos, size))
@@ -99,6 +161,47 @@ def compile_case(root, trees=(), control="tuple"):
         body, fields = extract(*driver)
         if not trees:
             return body, iters
+        if control in ("paired", "replace"):
+            import json
+            obj, section, pos, _ = driver
+            frame = obj.frame(section, pos)
+            unwind = {k: v.hex() if isinstance(v, bytes) else v for k, v in frame.items()
+                      if k in uc.FIELDS or k == "sites"}
+            children = {}
+            for _, kind, _, label in fields:
+                if kind != 4 or label == "_Unwind_Resume":
+                    continue
+                name = label.removeprefix(".text.")
+                choices = definitions.get(name, [])
+                if label.startswith(".text."):
+                    choices = [d for d in choices if d[0] is obj]
+                for definition in choices:
+                    raw, refs = extract(*definition)
+                    value = [raw.hex(), refs]
+                    if children.setdefault(label, value) != value:
+                        raise ValueError("helper definitions disagree")
+            locations = {}
+            for at, (kind, symbol, add) in obj.relocations(section).items():
+                if kind != 2 or not pos <= at < pos + len(body):
+                    continue
+                here = obj
+                name, _, sec, start, _ = here.syms[symbol]
+                if not sec:
+                    name = obj.text(name)
+                    choices = [(unit, sh, at) for unit in units
+                               for text, _, sh, at, _ in unit.syms if sh and unit.text(text) == name]
+                    here, sec, start = choices[0]
+                    if len(choices) != 1:
+                        raise ValueError("ambiguous Location")
+                length, line, column = struct.unpack_from("<QII", here.section(sec), start+8)
+                typ, index, offset = here.relocations(sec)[start]
+                if typ != 1 or add != -4:
+                    raise ValueError("location relocation")
+                _, _, file_sec, begin, _ = here.syms[index]
+                begin += offset
+                path = here.section(file_sec)[begin:begin+length].decode()
+                locations[str(at-pos)] = [Path(path).name, line, column]
+            return body, fields, json.loads(json.dumps(unwind)), children, locations
         if control in ("local", "borrow"):
             frame = driver[0].frame(driver[1], driver[2])
             return body, fields, frame["sites"]
@@ -138,3 +241,13 @@ def rebuild_local(root, control="local"):
     if first != compile_case(root, trees, control):
         raise ValueError("local claim builds disagree")
     return first
+
+def rebuild_match(root):
+    baseline, trees = compile_case(root, control="paired")
+    main = compile_case(root, trees, "paired")
+    if main != compile_case(root, trees, "paired"):
+        raise ValueError("paired-map builds disagree")
+    other, refs, frame, _, _ = compile_case(root, trees, "replace")
+    if refs != main[1] or frame != main[2]:
+        raise ValueError("field or unwind drift in control")
+    return (*main, other, baseline, trees)

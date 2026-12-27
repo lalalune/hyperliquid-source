@@ -356,9 +356,99 @@ def compare_borrow(native, linked, body, fields, sites):
                 jumps=jumps, operands=operands, node_nops=padding, compiler_nops=other)
 
 
+def location(target, addr):
+    import struct
+
+    sec = target.secs[".data.rel.ro"]
+    off = addr - sec["address"]
+    require(0 <= off <= sec["size"]-24, "location section")
+    length, line, col = struct.unpack_from("<QII", target.data, sec["offset"]+off+8)
+    data = target.secs[".rodata"]
+    start = int(target.slots[addr], 16) - data["address"]
+    require(0 <= start <= data["size"]-length, "location filename")
+    start += data["offset"]
+    return [Path(target.data[start:start+length].decode()).name, line, col]
+
+
+def place_pair(target, body, fields, frame, locations, control):
+    require(len(body) == len(control) == target.fdes[START]["end"]-START == 5216, "paired extent")
+    require(len(fields) == 43 and len(disasm(body)) == 1062, "paired structure")
+    native = target.body(START, 5216)
+    linked = target.frame(START)
+    for key in (*uc.FIELDS, "sites"):
+        value = linked[key]
+        if key == "cfa":
+            require(bytes.fromhex(frame[key]) == value, "paired CFA")
+        else:
+            expected = value.hex() if isinstance(value, bytes) else json.loads(json.dumps(value))
+            require(frame[key] == expected, "paired " + key)
+    differences = [i for i, (a, b) in enumerate(zip(body, control, strict=True)) if a != b]
+    require(differences == list(range(0x8ac, 0x8ba)), "schedule control")
+    require(control[0x8ac:0x8af] == body[0x8b7:0x8ba] and
+            control[0x8af:0x8ba] == body[0x8ac:0x8b7], "increment order")
+    decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    decoder.detail = True
+    ends = {i.address+i.size: i for i in decoder.disasm(body, 0)}
+    output = bytearray(body)
+    destinations, occupied = [], set()
+    for off, kind, addend, symbol in fields:
+        ins = ends.get(off+4)
+        require(ins and symbol and addend == -4 and body[off:off+4] == bytes(4), "paired field")
+        require(not occupied.intersection(range(off, off+4)), "paired overlap")
+        occupied.update(range(off, off+4))
+        if kind == 4:
+            require(ins.size == 5 and ins.bytes[0] == 0xe8, "paired direct")
+        else:
+            require(kind in (2, 9) and ins.address + ins.disp_offset == off and ins.disp_size == 4
+                    and any(o.type == capstone.x86.X86_OP_MEM and o.mem.base == capstone.x86.X86_REG_RIP
+                            for o in ins.operands), "paired RIP")
+            require(ins.mnemonic == ("lea" if kind == 2 else "call"), "paired operand role")
+        dst = destination(native, START, off)
+        if kind == 2:
+            require(locations[str(off)] == location(target, dst), "panic location")
+        output[off:off+4] = (dst-START-off-4).to_bytes(4, "little", signed=True)
+        destinations.append(dst)
+    require(len(locations) == 4 and len(occupied) == 172, "paired coverage")
+    require(output == native, "non-relocation difference")
+    return bytes(output), destinations
+
+
+def match(target, raw, fields, frame, helpers, locations, control, baseline, trees):
+    placed, destinations = place_pair(target, raw, fields, frame, locations, control)
+    # Reuse the independent call audit, including GOT roles and helper comparisons.
+    peer = ROOT / "research/work-items/RE-001-i3914-vote-tracker-28b1ab0/verify.py"
+    audit = runpy.run_path(str(peer))["report"]
+    report = audit(target, [[baseline.hex(), []], [raw.hex(), fields], helpers, trees])
+    require(report["target_instructions"] == report["probe_instructions"] == 1062 and
+            all(int(x, 16)-START == int(y, 16) for x, y, _ in report["calls"]), "call alignment")
+    return dict(audit=report, destinations=destinations, sha256=sha(raw), placed_sha256=sha(placed),
+                before=sum(a == b for a, b in zip(placed, raw, strict=True)), control_sha256=sha(control),
+                baseline_sha256=sha(baseline), fields=fields, frame=frame, locations=locations,
+                trees=trees), placed
+
+
+def verify_match(target, rebuild):
+    saved = json.loads((HERE / "matched.json").read_bytes())
+    objects = json.loads((HERE / "definitions.json").read_bytes())
+    raw = (HERE / "paired.bin").read_bytes()
+    control = (HERE / "replace.bin").read_bytes()
+    if rebuild:
+        import build
+        body, fields, frame, helpers, locations, other, baseline, trees = build.rebuild_match(ROOT)
+        require(body == raw and other == control and objects == dict(
+            baseline=baseline.hex(), helpers=helpers), "compiler evidence")
+    else:
+        fields, frame, locations, trees = (saved[k] for k in ("fields", "frame", "locations", "trees"))
+        helpers, baseline = objects["helpers"], bytes.fromhex(objects["baseline"])
+    result, placed = match(target, raw, fields, frame, helpers, locations, control, baseline, trees)
+    require(result == saved and placed == (HERE / "linked.bin").read_bytes(), "matched record")
+    print("5216/5216 after measured placement, 5044/5044 outside 43 fields, 39 calls")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--rebuild-match", action="store_true")
     args = ap.parse_args()
     saved = json.loads((HERE / "records.json").read_bytes())
     helpers = json.loads((HERE / "helpers.json").read_bytes())
@@ -385,6 +475,7 @@ def main():
         require(compiled == variant and refs == borrow["fields"] and
                 json.loads(json.dumps(sites)) == borrow["sites"], "borrow rebuild")
     target = uc.load_target()
+    verify_match(target, args.rebuild or args.rebuild_match)
     replay = compare_borrow(target.body(START, 5216), target.frame(START)["sites"],
                             variant, borrow["fields"], borrow["sites"])
     require(replay == borrow, "borrow evidence")
@@ -397,7 +488,7 @@ def main():
     evidence, code = replay_cleanup(target, body, fields, drops)
     require(evidence == cleanup_record and code == (HERE / "cleanup.bin").read_bytes(), "cleanup replay")
     require(data == saved and placed == (HERE / "placed.bin").read_bytes(), "evidence")
-    print("39 calls, 12 pads, 26 + 8 byte gap, three fields corroborated, caller extent mismatch")
+    print("39 calls, 12 pads, 26 + 8 byte gap, three fields corroborated, earlier control extent mismatch")
 
 
 if __name__ == "__main__":

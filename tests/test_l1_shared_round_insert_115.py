@@ -53,10 +53,58 @@ class RoundInsert(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "role"):
             v.calls(native, self.raw, self.doc["fields"])
 
+    def test_paired_replay(self):
+        v.verify_match(self.target, False)
+        report = json.loads((PKT / "matched.json").read_bytes())
+        self.assertEqual(report["before"], 5051)
+        self.assertEqual(len(report["destinations"]), 43)
+        self.assertEqual(sum(r["equal_outside_fields"] for r in
+                             report["audit"]["comparisons"].values()), 14)
+        different = {addr for addr, r in report["audit"]["comparisons"].items()
+                     if not r["equal_outside_fields"]}
+        self.assertEqual(different, {"0x2385d50", "0x238db80", "0x24214d0", "0x24231d0"})
+        self.assertEqual(bytes.fromhex(report["frame"]["cfa"]), self.target.frame(v.START)["cfa"])
+        self.assertEqual(self.target.body(v.START, 5216), (PKT / "linked.bin").read_bytes())
+
+    def test_pair_controls(self):
+        raw = (PKT / "paired.bin").read_bytes()
+        control = (PKT / "replace.bin").read_bytes()
+        r = json.loads((PKT / "matched.json").read_bytes())
+        def place(body=raw, fields=r["fields"], frame=r["frame"], locations=r["locations"], other=control):
+            return v.place_pair(self.target, body, fields, frame, locations, other)
+        with self.assertRaisesRegex(ValueError, "paired extent"):
+            place(raw[:-1])
+        with self.assertRaisesRegex(ValueError, "schedule control"):
+            place(other=raw)
+        with self.assertRaisesRegex(ValueError, "paired structure"):
+            place(fields=r["fields"][1:])
+        with self.assertRaisesRegex(ValueError, "paired CFA"):
+            place(frame=dict(r["frame"], cfa=r["frame"]["cfa"]+"00"))
+        with self.assertRaisesRegex(ValueError, "paired lsda"):
+            place(frame=dict(r["frame"], lsda=""))
+        wrong = copy.deepcopy(r["locations"])
+        wrong["5078"][1] += 1
+        with self.assertRaisesRegex(ValueError, "panic location"):
+            place(locations=wrong)
+        changed, other = bytearray(raw), bytearray(control)
+        changed[13] ^= 1
+        other[13] ^= 1
+        with self.assertRaisesRegex(ValueError, "non-relocation difference"):
+            place(changed, other=other)
+        bad = copy.deepcopy(r["fields"])
+        bad[1] = bad[0]
+        with self.assertRaisesRegex(ValueError, "paired overlap"):
+            place(fields=bad)
+
     def test_registry(self):
         import byte_progress
         rows = {r["start"]: r for r in byte_progress.load_registry(ROOT)["windows"] if r["target"] == "node115"}
         caller = rows[v.START]
+        self.assertEqual(caller["source"]["length"], 5216)
+        self.assertEqual(caller["source"]["body_sha256"], v.sha((PKT / "linked.bin").read_bytes()))
+        self.assertEqual(caller["source"]["body_sha256"], caller["target_body_sha256"])
+        self.assertNotIn("relocations", caller)
+        caller = caller["prior_candidate"]
         self.assertEqual(caller["comparison_mode"], "extent-mismatch")
         self.assertEqual(caller["source"]["length"], len(self.raw))
         self.assertNotEqual(len(self.raw), caller["end"]-v.START)

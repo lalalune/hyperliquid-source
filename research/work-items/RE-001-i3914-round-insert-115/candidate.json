@@ -3,20 +3,39 @@
   "windows": [
     {
       "boundary_basis": "Complete #115 FDE vs Rust a537b870 STT_FUNC with two address signers",
-      "comparison_mode": "extent-mismatch",
       "component": "l1-shared",
       "end": 42675984,
-      "evidence": "research/work-items/RE-001-i3914-round-insert-115/records.json",
+      "evidence": "research/work-items/RE-001-i3914-round-insert-115/matched.json",
       "id": "node115-i3914-round-insert-28b1ab0",
       "label": "Consensus vote insertion (0x28b1ab0)",
-      "source": {
-        "body_sha256": "03d12a0d430c9af8d273026711d71c593daff11fa41b8e8119fa265881978455",
-        "encoding": "binary",
-        "length": 5250,
-        "offset": 0,
-        "path": "research/work-items/RE-001-i3914-round-insert-115/insert.bin"
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 FDE vs Rust a537b870 STT_FUNC with two address signers",
+        "comparison_mode": "extent-mismatch",
+        "component": "l1-shared",
+        "end": 42675984,
+        "evidence": "research/work-items/RE-001-i3914-round-insert-115/records.json",
+        "id": "node115-i3914-round-insert-28b1ab0",
+        "label": "Consensus vote insertion (0x28b1ab0)",
+        "source": {
+          "body_sha256": "03d12a0d430c9af8d273026711d71c593daff11fa41b8e8119fa265881978455",
+          "encoding": "binary",
+          "length": 5250,
+          "offset": 0,
+          "path": "research/work-items/RE-001-i3914-round-insert-115/insert.bin"
+        },
+        "source_kind": "Rust 1.95.0 consensus specialization, stand-in roster quorum",
+        "start": 42670768,
+        "target": "node115",
+        "target_body_sha256": "fd5b9f4292d241d34434fc7a8b815649bcf72b6cddb91b8ebfe55b1e940075d0"
       },
-      "source_kind": "Rust 1.95.0 consensus specialization, stand-in roster quorum",
+      "source": {
+        "body_sha256": "fd5b9f4292d241d34434fc7a8b815649bcf72b6cddb91b8ebfe55b1e940075d0",
+        "encoding": "binary",
+        "length": 5216,
+        "offset": 0,
+        "path": "research/work-items/RE-001-i3914-round-insert-115/linked.bin"
+      },
+      "source_kind": "Rust 1.95.0 paired-map build with 43 measured placements. Roster predicate stand-in. Different helpers at 0x2385d50, 0x238db80, 0x24214d0 and 0x24231d0.",
       "start": 42670768,
       "target": "node115",
       "target_body_sha256": "fd5b9f4292d241d34434fc7a8b815649bcf72b6cddb91b8ebfe55b1e940075d0"
