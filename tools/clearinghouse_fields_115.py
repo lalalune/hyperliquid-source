@@ -199,6 +199,30 @@ def render(result):
     # str would render silently as a packet no bind() produced.
     if type(result) is not dict:
         raise ValueError('result must be an exact dict')
+    # bind() evidence holds only exact text/int/bool/None leaves
+    # in exact dicts/lists: a float NaN rendered as the invalid
+    # JSON token NaN, and an int key was silently respelled as
+    # a text key, so the packet read back as different evidence.
+    def check(value, active=()):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires acyclic evidence')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires acyclic evidence')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
