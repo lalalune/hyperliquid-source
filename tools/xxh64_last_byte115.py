@@ -546,7 +546,7 @@ def generate(data, dest):
         'cases': {'count': len(rows), 'seed': CASE_SEED,
                   'mismatches_vs_oneshot': 0, 'aggregate_sha256': aggregate},
     }
-    (dest / 'result.json').write_text(json.dumps(result, indent=2) + '\n',
+    (dest / 'result.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n',
                                       encoding='utf-8')
 
     records = {
@@ -635,7 +635,7 @@ def generate(data, dest):
                        'not pinned'},
         ],
     }
-    (dest / 'records.json').write_text(json.dumps(records, indent=2) + '\n',
+    (dest / 'records.json').write_text(json.dumps(records, indent=2, sort_keys=True) + '\n',
                                        encoding='utf-8')
     return result
 
