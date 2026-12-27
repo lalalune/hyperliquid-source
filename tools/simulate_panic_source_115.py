@@ -22,6 +22,14 @@ box +0x39a8/+0x39b0, and the selector byte +0xb9a written once at
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import struct
@@ -73,7 +81,7 @@ def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
-        if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+        if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
     rel = relative_relocations(data)
     for rec in EXCHANGE_RECORDS:
