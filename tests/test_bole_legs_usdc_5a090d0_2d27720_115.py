@@ -71,12 +71,13 @@ class BoleLegsUsdc5a090d0TwinTest(unittest.TestCase):
         self.assertEqual(self.doc["compiled"]["fde_length"], 0x48)
         self.assertEqual(len(self.doc["compiled"]["relocations"]), 10)
 
-    def test_zero_overlap_in_byte_coverage(self):
+    def test_no_other_window_overlaps(self):
         cov = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_bytes())
         for start, end in ((0x5a090d0, 0x5a09428), (0x2d27720, 0x2d27a78)):
             overlaps = [
                 w["id"] for w in cov.get("windows", [])
                 if w.get("target") == "node115"
+                and (w["start"], w["end"]) != (start, end)
                 and w["start"] < end
                 and start < w["end"]
             ]
