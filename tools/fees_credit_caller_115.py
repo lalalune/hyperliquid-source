@@ -299,7 +299,7 @@ def decode(read, va):
         return finish("movsxd", ("r", reg), rm, width)
     if 0x70 <= byte <= 0x7F:
         rel = immediate(1)
-        return finish("jcc", cc=byte & 15, target=va + pos + rel)
+        return finish("jcc", cc=byte & 15, target=(va + pos + rel) & 0xFFFF if opsize and not wide else va + pos + rel)  # 66h rel8 truncates RIP to 16 bits
     if byte in (0x80, 0x81, 0x83):
         reg, rm = modrm()
         w = 1 if byte == 0x80 else width
@@ -387,7 +387,7 @@ def decode(read, va):
         return finish("jmp", target=va + pos + rel)
     if byte == 0xEB:
         rel = immediate(1)
-        return finish("jmp", target=va + pos + rel)
+        return finish("jmp", target=(va + pos + rel) & 0xFFFF if opsize and not wide else va + pos + rel)  # 66h rel8 truncates RIP to 16 bits
     if byte == 0xD7:
         return finish("xlat", w=1)
     if byte in (0xF6, 0xF7):
