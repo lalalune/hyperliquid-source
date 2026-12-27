@@ -10,6 +10,25 @@ import subprocess
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-consensus-timer-conversion'
@@ -110,7 +129,7 @@ def check_caller(body, read):
             (0x2e1c73c, 0x2e1c744, 0x2e1c74c, 0x368),
             (0x2e1c752, 0x2e1c75a, 0x2e1c762, 0x388)):
         mov = by_addr[mov_pc]
-        disp = struct.unpack_from('<i', mov.bytes, len(mov.bytes) - 4)[0]
+        disp = _unpack_from_strict('<i', mov.bytes, len(mov.bytes) - 4)[0]
         va = mov_pc + mov.size + disp
         raw, offset = read(va, 8)
         bits = struct.unpack('<Q', raw)[0]
@@ -179,7 +198,7 @@ def produce(data=None):
     lea = by_addr[CALLER_LOCATION_LEA]
     if (lea.mnemonic, lea.op_str) != ('lea', 'r8, [rip + 0x36349ca]'):
         raise ValueError('Caller Location instruction changed')
-    disp = struct.unpack_from('<i', lea.bytes, len(lea.bytes) - 4)[0]
+    disp = _unpack_from_strict('<i', lea.bytes, len(lea.bytes) - 4)[0]
     caller_loc_va = CALLER_LOCATION_LEA + lea.size + disp
     raw, cl_offset = read(caller_loc_va, 24)
     _, clength, cline, ccolumn = struct.unpack('<QQII', raw)
