@@ -7,6 +7,14 @@ and a later packet can replace a row by a better comparison of the same
 function and keep the old row as its `prior_candidate`. None of that is a
 defect of the older packet, so registry files are compared by content.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import json
 from pathlib import Path
 
@@ -56,7 +64,7 @@ def measure(row):
     source = row['source']
     data = _read(source['path'])
     if source.get('encoding') == 'hex':
-        data = bytes.fromhex(data.decode('ascii'))
+        data = strict_fromhex(data.decode('ascii'))
     begin = source.get('offset', 0)
     body = data[begin:begin + source.get('length', row['end'] - row['start'])]
     if digest(body) != source['body_sha256']:
