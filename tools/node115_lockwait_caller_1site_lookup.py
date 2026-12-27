@@ -7,6 +7,31 @@ import re
 import struct
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-lookup"
 START = 0x6387FF0
@@ -139,7 +164,7 @@ def strict_lines(text):
         raise ValueError("strict_lines requires exact str text")
     out = []
     prev = None
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
                 or _OBJDUMP_CONT_RE.match(line):
             continue
@@ -1301,7 +1326,7 @@ def main():
     # MANIFEST: exactly 5 entries, packet files only, sha256 matches.
     man = read(os.path.join(PACKET, "MANIFEST.sha256")).decode()
     ok = True
-    for line in man.strip().splitlines():
+    for line in _split_ascii_lines(man.strip()):
         h, name = line.split(None, 1)
         name = name.strip().lstrip("*")
         if name == "MANIFEST.sha256":
@@ -1311,17 +1336,17 @@ def main():
             ok = False
     check("MANIFEST hashes", ok)
     check("MANIFEST excludes itself", "MANIFEST.sha256" not in man)
-    check("MANIFEST entries 5", len(man.strip().splitlines()) == 5,
-          str(len(man.strip().splitlines())))
+    check("MANIFEST entries 5", len(_split_ascii_lines(man.strip())) == 5,
+          str(len(_split_ascii_lines(man.strip()))))
     check("MANIFEST has no tools/tests entries",
           not any("tools/" in l or "tests/" in l
-                  for l in man.splitlines()))
+                  for l in _split_ascii_lines(man)))
     expect_names = {"README.md", "EVIDENCE.md", "records.json",
                     "lockwait_caller_1site_lookup.hex",
                     "lockwait_caller_1site_lookup.objdump.txt"}
     check("MANIFEST names are the 5 packet files",
           {l.split(None, 1)[1].strip().lstrip("*")
-           for l in man.strip().splitlines()} == expect_names)
+           for l in _split_ascii_lines(man.strip())} == expect_names)
 
     # EVIDENCE + README presence.
     check("EVIDENCE.md present",
