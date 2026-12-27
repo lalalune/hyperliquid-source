@@ -8,6 +8,17 @@ event. The tool runs each body from its own bytes in the shared evaluator with
 every callee replaced by a recorded stub, then compares the call trace, the
 returned value and the ledger row with an independent specification.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import copy
 import hashlib
@@ -57,8 +68,8 @@ OFFSETS_A = (0x51, 0x93, 0xc8, 0x142, 0x181, 0x1a4, 0x240, 0x2df, 0x2f5, 0x350, 
              0x767, 0x77e, 0x78b, 0x798, 0x81e, 0x8a9, 0x8bb, 0x8cb, 0x8f7)
 OFFSETS_BC = (0x51, 0x93, 0xc8, 0x142, 0x181, 0x1a4, 0x240, 0x2df, 0x2f5, 0x350, 0x387, 0x3a6, 0x41e, 0x5eb, 0x6ee,
               0x757, 0x76e, 0x77b, 0x788, 0x80e, 0x899, 0x8ab, 0x8bb, 0x8e7)
-SITE_MAP = {"A": dict(zip(OFFSETS_A, SITE_ORDER)), "B": dict(zip(OFFSETS_BC, SITE_ORDER)),
-            "C": dict(zip(OFFSETS_BC, SITE_ORDER))}
+SITE_MAP = {"A": strict_dict(zip(OFFSETS_A, SITE_ORDER)), "B": strict_dict(zip(OFFSETS_BC, SITE_ORDER)),
+            "C": strict_dict(zip(OFFSETS_BC, SITE_ORDER))}
 PANICS = ("panic_idx0", "panic_idx1", "panic_key", "panic_slot", "panic_row", "panic_none", "panic_debit1", "panic_debit2")
 LOC_REG = {"panic_idx0": cpu.RDX, "panic_idx1": cpu.RDX, "panic_key": cpu.RDI, "panic_slot": cpu.RDI,
            "panic_row": cpu.RDI, "panic_none": cpu.R8, "panic_debit1": cpu.R8, "panic_debit2": cpu.R8}
