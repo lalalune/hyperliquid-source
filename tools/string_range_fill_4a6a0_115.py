@@ -152,7 +152,10 @@ def string_range_fill(dest, source):
     if type(buffer) is not bytearray:
         raise ValueError("dest buffer must be a bytearray")
     length = len(source)
-    if length <= SSO_LIMIT:
+    # The short/long split is the pinned inline size 15, not
+    # the mutable SSO_LIMIT global: rebinding it moved the
+    # boundary and sent short fills down the heap path.
+    if length <= 15:
         if length + 1 > len(buffer):
             raise ValueError("short copy would overflow the buffer")
         # Length 1 takes the single-byte path, every other short
