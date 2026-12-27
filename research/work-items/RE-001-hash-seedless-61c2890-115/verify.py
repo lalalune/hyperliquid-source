@@ -48,7 +48,18 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLERS_TSV_EXACT = ['site\ttarget\tcaller_fde\tkind', "0x61c2cf3\t0x61c2890\t0x61c2cb0..0x61c3221\ttail jump (the with-seed hash-long body's seed==0 exit: the seed is tested at 0x61c2cd0, the stack canary is verified and the frame restored before the jump; data/length already in the argument registers)", '0x61c3b50\t0x61c2890\t0x61c38a0..0x61c3bb9\ttail jump (the sibling length-dispatching hash entry: its compare at 0x61c3a88 jumps here when the length is above 0xf0, with data/length in the argument registers; this body never reads the third argument register)']
+
+def callers_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_TSV_EXACT else 'callers.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if callers_tsv_exact_mismatch(open(_exact_dir / 'callers.tsv').read().splitlines()):
+        raise AssertionError('callers.tsv exact mismatch')
     data = open(os.path.join(ROOT, BIN), "rb").read()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
