@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Bind node #115's tuple-gated saturating threshold using static bytes only (MIT)."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import hashlib
@@ -484,7 +492,7 @@ def collect(data):
                           'boundary_limit': 'local contexts decoded; caller FDE CFGs not closed; raw hits may be embedded encodings',
                           'hits': hits},
         'vectors': fixtures,
-        'counts': {'functions_bound': 1, 'body_bytes': len(bytes.fromhex(window['body_hex'])),
+        'counts': {'functions_bound': 1, 'body_bytes': len(strict_fromhex(window['body_hex'])),
                    'instructions': len(rows), 'callees': 0,
                    'direct_call_candidates': sum(h['mnemonic'] == 'call' for h in hits),
                    'direct_jump_candidates': sum(h['mnemonic'] == 'jmp' for h in hits),
