@@ -264,6 +264,11 @@ class CountedBase:
             self.weak = 0
             return True
         old = _field(self, "use", "counted base") & 0xFFFFFFFF
+        # Double release: at use=0 the decrement wrapped to
+        # 0xffffffff, resurrecting a disposed object with a
+        # refcount that never reaches disposal again.
+        if old == 0:
+            raise ValueError("release of a zero use count")
         self.use = (old - 1) & 0xFFFFFFFF
         if old == 1:
             self.weak = (_field(self, "weak", "counted base") - 1) & 0xFFFFFFFF
