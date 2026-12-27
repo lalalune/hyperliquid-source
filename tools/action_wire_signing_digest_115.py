@@ -16,6 +16,25 @@ import math
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -101,7 +120,7 @@ class Image:
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
         rela = self.named[".rela.dyn"]
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
-            slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
+            slot, info, addend = _unpack_from_strict("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def relative(self):
@@ -111,7 +130,7 @@ class Image:
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
-        size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
+        size, line, column = _unpack_from_strict("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
@@ -249,7 +268,7 @@ def decode(read, va):
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
                 base = None
-                disp = struct.unpack_from("<i", window, pos)[0]
+                disp = _unpack_from_strict("<i", window, pos)[0]
                 pos += 4
                 return reg, ("m", base, index, scale, disp, False)
         elif rm == 5 and mod == 0:
@@ -258,18 +277,18 @@ def decode(read, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from("<b", window, pos)[0]
+            disp = _unpack_from_strict("<b", window, pos)[0]
             pos += 1
         elif mod == 2 or rip:
             if rip:
                 rip_at = pos
-            disp = struct.unpack_from("<i", window, pos)[0]
+            disp = _unpack_from_strict("<i", window, pos)[0]
             pos += 4
         return reg, ("m", base, index, scale, disp, rip)
 
     def immediate(size):
         nonlocal pos, imm
-        value = struct.unpack_from({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
+        value = _unpack_from_strict({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
         imm = (pos, size)
         pos += size
         return value
@@ -1739,7 +1758,7 @@ def glob_dat_names(image):
         _entsize = struct.unpack_from("<H", blob, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(blob):
             raise ValueError("invalid ELF section header table")
-        _sh_link = struct.unpack_from("<I", blob, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict("<I", blob, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(_secs) or _secs[_sh_link]["type"] != 3:
             raise ValueError(f"invalid .dynsym sh_link {_sh_link}")
         dynstr = _secs[_sh_link]
@@ -1751,7 +1770,7 @@ def glob_dat_names(image):
         if kind == 6 and sym:
             if sym < 0 or (sym + 1) * 24 > dynsym["size"]:
                 raise ValueError("dynamic symbol index outside .dynsym")
-            name_off = struct.unpack_from("<I", blob, dynsym["offset"] + sym * 24)[0]
+            name_off = _unpack_from_strict("<I", blob, dynsym["offset"] + sym * 24)[0]
             if name_off >= dynstr["size"]:
                 raise ValueError("dynamic symbol name outside string table")
             start = dynstr["offset"] + name_off
@@ -1935,7 +1954,7 @@ def table_calls(image):
         at = text.find(b"\xff\x15", at)
         if at < 0 or at + 6 > len(text):
             break
-        slot = base + at + 6 + struct.unpack_from("<i", text, at + 2)[0]
+        slot = base + at + 6 + _unpack_from_strict("<i", text, at + 2)[0]
         if TABLE_LO <= slot < TABLE_HI:
             callers.setdefault(slot, []).append(base + at)
         at += 1
@@ -1985,7 +2004,7 @@ def label_table(image, count=4):
         ptr = rel.get(LABEL_PTRS + 8 * i)
         if ptr is None:
             break
-        length = struct.unpack_from("<Q", image.blob, image.offset(LABEL_LENS + 8 * i))[0]
+        length = _unpack_from_strict("<Q", image.blob, image.offset(LABEL_LENS + 8 * i))[0]
         out.append(bytes(image.blob[image.offset(ptr):image.offset(ptr) + length]))
     return out
 
@@ -2483,7 +2502,7 @@ def byte_edits(image, spec):
             edits.append((label, entry + at + delta_at, 1, mode))
     for at in range(len(wrapper) - 7):
         if wrapper[at:at + 3] == b"\x48\x8d\x05":
-            target = spec["wrapper"] + at + 7 + struct.unpack_from("<i", wrapper, at + 3)[0]
+            target = spec["wrapper"] + at + 7 + _unpack_from_strict("<i", wrapper, at + 3)[0]
             try:
                 data = image.blob[image.offset(target):image.offset(target) + 2]
             except EvidenceError:
@@ -2493,7 +2512,7 @@ def byte_edits(image, spec):
                 edits.append(("prefix-literal-byte1", target + 1, 1, "fast"))
     for at in range(len(wrapper) - 8):
         if wrapper[at:at + 3] == b"\x0f\x10\x05":
-            edits.append(("domain-name-literal-byte", spec["wrapper"] + at + 8 + struct.unpack_from("<i", wrapper, at + 3)[0], 1, "fast"))
+            edits.append(("domain-name-literal-byte", spec["wrapper"] + at + 8 + _unpack_from_strict("<i", wrapper, at + 3)[0], 1, "fast"))
             break
     return edits
 
