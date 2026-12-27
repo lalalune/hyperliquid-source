@@ -10,6 +10,17 @@ RE-021 admission tool extended by the few opcodes these bodies add (the binary i
 never executed), and compares every case with an independent pure-Python model.
 Negative controls show that wrong models and corrupted code bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -455,7 +466,7 @@ class Harness:
 # ---------------------------------------------------------------- static evidence
 def function_rows(image):
     _, fdes = base.fde_extents.eh_frame_records(image.data, image.secs)
-    starts = {f["start"]: f["end"] for f in fdes}
+    starts = strict_dict_comp(((f["start"]), (f["end"])) for f in (fdes))
     rows = []
     for name, va in (("hash", HASH), ("single", SINGLE), ("multi", MULTI), ("addkey", ADDKEY)):
         if va not in starts:
@@ -613,7 +624,7 @@ def find(image, start, end, pattern, which=0):
 
 
 def byte_controls(image, rows):
-    ext = {name: (s, e) for name, s, e in rows}
+    ext = strict_dict_comp(((name), ((s, e))) for name, s, e in (rows))
     h, s, m, a = ext["hash"], ext["single"], ext["multi"], ext["addkey"]
     spec = [
         ("hash: first multiplier low byte", find(image, *h, bytes.fromhex("69c693a7a4c6")) + 2, 0xa6),
@@ -716,13 +727,13 @@ def generate(out):
     out.mkdir(parents=True, exist_ok=True)
     summary = {
         "binary": "artifacts/node/115/hl-node", "binary_sha256": SHA256,
-        "functions": {n: {"fde_start": f"{s:#x}", "fde_end": f"{e:#x}", "bytes": e - s,
-                          "sha256_of_bytes": hashlib.sha256(image.code(s, e - s)).hexdigest()} for n, s, e in rows},
+        "functions": strict_dict_comp(((n), ({"fde_start": f"{s:#x}", "fde_end": f"{e:#x}", "bytes": e - s,
+                          "sha256_of_bytes": hashlib.sha256(image.code(s, e - s)).hexdigest()})) for n, s, e in (rows)),
         "calls": {n: sorted(f"{t:#x}" for t in v) for n, v in sorted(targets.items())},
         "cases": res["cases"], "mismatches": res["mismatches"], "tool_errors": res["tool_errors"],
         "probe_true": res["true"], "probe_false": res["false"],
         "addkey_grow_calls": res["grow_calls"], "addkey_suppressed": res["dups"],
-        "executed_steps": {k: res["steps"][k] for k in sorted(res["steps"])},
+        "executed_steps": strict_dict_comp(((k), (res["steps"][k])) for k in (sorted(res["steps"]))),
         "negative_controls": len(controls), "negative_detected": detected,
     }
     measure = {"cases": res["cases"] - res["mismatches"], "negative_controls": len(controls), "negative_detected": detected}
