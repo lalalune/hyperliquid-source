@@ -37,6 +37,8 @@ class TestNodeDisablerPoll115(unittest.TestCase):
         self.assertIn("byte identity of 0x5a6d200", rec["not_claimed"])
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-node-disabler-poll/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'model/ctx.rs', 'model/lib.rs', 'model/main.rs', 'records.json', 'request-drop.hex', 'validation.txt', 'verify.py'])
         names = set()
         for line in filter(None, (PACKET / "MANIFEST.sha256").read_text().split(chr(10))):
             digest, name = line.split("  ", 1)
