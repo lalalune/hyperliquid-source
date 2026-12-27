@@ -424,6 +424,12 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and opsize and not rep and not repne and 0x30 <= window[pos] <= 0x35:
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            names = ["pmovzxbw", "pmovzxbd", "pmovzxbq", "pmovzxwd", "pmovzxwq", "pmovzxdq"]
+            return finish(names[three - 0x30], ("x", reg), rm, 16)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1255,6 +1261,20 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pmovzxbw", "pmovzxbd", "pmovzxbq", "pmovzxwd", "pmovzxwq", "pmovzxdq"):
+            shapes = {"pmovzxbw": (1, 2), "pmovzxbd": (1, 4), "pmovzxbq": (1, 8),
+                      "pmovzxwd": (2, 4), "pmovzxwq": (2, 8), "pmovzxdq": (4, 8)}
+            src_size, dst_size = shapes[op]
+            count = 16 // dst_size
+            if row.b[0] == "x":
+                right = self.xmm[row.b[1]]
+            else:
+                right = self.memory.read(self.address(row.b), src_size * count)
+            out = 0
+            for index in range(count):
+                raw = (right >> (8 * src_size * index)) & MASK[src_size]
+                out |= raw << (8 * dst_size * index)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
