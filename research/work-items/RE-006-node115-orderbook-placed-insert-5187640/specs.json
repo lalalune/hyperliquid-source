@@ -1,0 +1,19 @@
+[
+ {
+  "label": "orderbook: clone a placed resting order (OrderCore + user + flag + trigger, 0xe0 B), pass the clone to the book insert, inspect fills/non_user_cancels emptiness on Ok (compiled-out branch), return Option<BookInsertSuccess>, and drop the original two buffers; inner insert callee (15921 B) is a stand-in",
+  "component": "orderbook",
+  "symbol": "wrapper",
+  "windows": [
+   {
+    "start": "0x5187640",
+    "lsda": "0x392b50",
+    "lsda_size": 40
+   },
+   {
+    "start": "0x5187ac0",
+    "lsda": "0x392b78",
+    "lsda_size": 40
+   }
+  ]
+ }
+]

@@ -50,6 +50,11 @@ impl EmaTracker {
         self.denom += elapsed;
     }
 
+    /// Preserve the two lanes consumed by the latency row projection.
+    pub(crate) fn accumulators(&self) -> (f64, f64) {
+        (self.numer, self.denom)
+    }
+
     pub fn try_value(&self) -> Option<f64> {
         (self.denom > 0.).then(|| self.numer / self.denom)
     }

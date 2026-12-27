@@ -248,6 +248,7 @@ class Machine(cpu.Machine):
                 words = struct.unpack("<4H", src[:8])
                 result = struct.pack("<4H", *(words[(imm >> (2 * i)) & 3] for i in range(4))) + src[8:]
             self.xmm[reg] = result
+            return
         if two == 0x60 and mand != 0x66:
             raise cpu.ToolError("punpcklbw without mandatory 66h prefix at %#x" % here)
         if two == 0x60:

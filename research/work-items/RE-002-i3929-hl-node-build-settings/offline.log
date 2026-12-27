@@ -1,0 +1,30 @@
+# Actual output, 2026-12-26. Python 3.14.10, rustc 1.95.0, gcc (GCC) 16.2.1 20260810, OpenSSL 3.5.10. Offline.
+# The captured node was read, not executed. Built from main 33f2a2c0c2, second row with the change; only a comment in allocator.rs was edited later.
+
+$ python3 measure.py
+3674 recorded first-party placements replayed on #115
+allocator shims of #115 (direct calls, .got slot uses): {'0x15cebb0': (0, 4), '0x15cebe0': (0, 51), '0x15cec00': (0, 9)}
+allocator-in-main {'library': {'functions': 24644, 'bytes': 14944204, 'equal': 10387, 'equal_bytes': 4817647, 'direct': 4253, 'direct_bytes': 1682405, 'references': 1838, 'references_bytes': 295876}, 'native': {'functions': 5421, 'bytes': 3643657, 'equal': 377, 'equal_bytes': 8322, 'direct': 266, 'direct_bytes': 6106, 'references': 263, 'references_bytes': 4604}, 'own': {'functions': 7238, 'bytes': 8479427, 'equal': 501, 'equal_bytes': 269238, 'direct': 148, 'direct_bytes': 46620, 'references': 34, 'references_bytes': 9278}, 'unnamed': {'functions': 2, 'bytes': 2418}} {'first_party_equal': 3712, 'first_party_direct': 790, 'first_party_references': 455, 'dependency_equal': 40453, 'dependency_direct': 15929, 'dependency_references': 3211} jemalloc {'equal': 34, 'direct': 17, 'references': 16} locations {'all': 6122, 'same': 4773, 'same_line_and_column': 6057}
+allocator-in-main thread-local {'functions_with_fields': 628, 'equal': 92, 'references': 2}
+allocator-in-node115-base {'library': {'functions': 24631, 'bytes': 14953759, 'equal': 10386, 'equal_bytes': 4861938, 'direct': 4262, 'direct_bytes': 1684427, 'references': 1836, 'references_bytes': 295037}, 'native': {'functions': 5421, 'bytes': 3643657, 'equal': 377, 'equal_bytes': 8322, 'direct': 266, 'direct_bytes': 6106, 'references': 263, 'references_bytes': 4604}, 'own': {'functions': 7238, 'bytes': 8473097, 'equal': 504, 'equal_bytes': 270553, 'direct': 148, 'direct_bytes': 45771, 'references': 36, 'references_bytes': 9492}, 'unnamed': {'functions': 2, 'bytes': 2418}} {'first_party_equal': 3714, 'first_party_direct': 786, 'first_party_references': 458, 'dependency_equal': 40409, 'dependency_direct': 16280, 'dependency_references': 3209} jemalloc {'equal': 34, 'direct': 17, 'references': 16} locations {'all': 6186, 'same': 4791, 'same_line_and_column': 6121}
+allocator-in-node115-base thread-local {'functions_with_fields': 629, 'equal': 101, 'references': 2}
+
+$ python3 measure.py --controls work/bin/base   # allocator in node115-base
+control self-match: 37292 functions, 0 lost, 0 expected
+control field 0x1d058e0 of _ZNK7rocksdb15BlockBasedTable22RetrieveMultipleBlocksERKNS_11ReadOptionsEPKNS_15MultiGetContext5RangeEPKNS_10autovectorINS_11BlockHandleELm32EEEPNS_6StatusEPNS_13CachableEntryINS_5BlockEEEPcRKNS_17UncompressionDictE one byte further: 229 lost, 229 expected, ok
+control initial byte 0 of _RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors4list5DTORS.llvm.3643936799275306673: 19727 lost, 19727 expected, ok
+
+# executables of the two rows (build.sh)
+9fecd4f38789396f1082c37e9327f7677bfe1e0b3d319ff4034f0f28abca60ec  main
+370e408a9d14625103a36eb420e5840c403ab1fe373f5750d695dcd492182bde  base
+
+$ python3 ../RE-002-i3929-hl-node-jemalloc/verify.py --elf ...   # both rejected: GCC 16.2.1 here, 13.3.0 in #115
+main: ValueError: 34 of 1165 jemalloc functions
+base: ValueError: 34 of 1165 jemalloc functions
+
+$ readelf -d, NEEDED
+artifacts/node/115/hl-node: [libstdc++.so.6] [libssl.so.3] [libcrypto.so.3] [libgcc_s.so.1] [libm.so.6] [libc.so.6] [ld-linux-x86-64.so.2]
+work/bin/base: [libstdc++.so.6] [libssl.so.3] [libcrypto.so.3] [libgcc_s.so.1] [libm.so.6] [libc.so.6] [ld-linux-x86-64.so.2]
+
+$ python3 remap.py --summary
+155 vendored directories, 49 of them named in #115 (131 there); first-party: ['net_utils', 'base']

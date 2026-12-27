@@ -1,53 +1,53 @@
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "functions_examined": 1393,
+  "functions_examined": 1403,
   "decisions": {
     "library": 376,
-    "node-runtime": 150,
+    "node-runtime": 169,
     "other:abci": 1,
     "other:action-wire": 3,
-    "other:consensus": 7,
+    "other:consensus": 9,
     "other:exchange": 35,
-    "other:foundation": 41,
+    "other:foundation": 42,
     "other:foundation/rust-alloc": 1,
-    "other:foundation/rust-core": 282,
-    "other:l1-shared": 7,
+    "other:foundation/rust-core": 360,
+    "other:l1-shared": 6,
     "other:orderbook": 23,
-    "undecided": 467
+    "undecided": 378
   },
   "owned": {
-    "functions": 535,
-    "bytes": 856604,
+    "functions": 470,
+    "bytes": 834367,
     "states": {
       "extent-mismatch": {
         "functions": 3,
         "bytes": 7697
       },
       "none": {
-        "functions": 30,
-        "bytes": 337068
+        "functions": 28,
+        "bytes": 332596
       },
       "raw-equal": {
-        "functions": 490,
-        "bytes": 504592
+        "functions": 424,
+        "bytes": 484660
       },
       "relocation-qualified": {
-        "functions": 12,
-        "bytes": 7247
+        "functions": 15,
+        "bytes": 9414
       }
     },
     "strength": {
       "strong": {
-        "functions": 86,
-        "bytes": 153790
+        "functions": 91,
+        "bytes": 155430
       },
       "probable": {
-        "functions": 64,
-        "bytes": 400247
+        "functions": 78,
+        "bytes": 405549
       },
       "weak": {
-        "functions": 385,
-        "bytes": 302567
+        "functions": 301,
+        "bytes": 273388
       }
     }
   },
@@ -70,7 +70,6 @@
     "0x2cb37d0",
     "0x2cb6500",
     "0x2cc1120",
-    "0x4ec71b0",
     "0x5443930",
     "0x59ec200",
     "0x5a34440",
@@ -80,48 +79,51 @@
     "0x5a63100",
     "0x5a64aa0",
     "0x5a6e1e0",
-    "0x5a82670",
-    "0x5b2a130"
+    "0x5a82670"
   ],
   "registered_under_node_runtime": {
-    "functions": 852,
-    "bytes": 669853,
+    "functions": 856,
+    "bytes": 675466,
     "states": {
       "extent-mismatch": 3,
-      "raw-equal": 849
+      "raw-equal": 851,
+      "relocation-qualified": 2
     }
   },
   "registered_with_a_library_tag_not_counted": {
-    "functions": 376,
-    "bytes": 154139,
+    "functions": 377,
+    "bytes": 154665,
     "states": {
       "raw-equal": 81,
-      "relocation-qualified": 295
+      "relocation-qualified": 296
     }
   },
   "registered_under_node_runtime_not_owned": {
-    "functions": 367,
-    "bytes": 181928,
+    "functions": 448,
+    "bytes": 210608,
     "decisions": {
+      "other:consensus": 2,
       "other:exchange": 25,
-      "other:foundation": 40,
+      "other:foundation": 41,
       "other:foundation/rust-alloc": 1,
-      "other:foundation/rust-core": 282,
+      "other:foundation/rust-core": 360,
       "other:orderbook": 19
     }
   },
   "owned_but_registered_elsewhere": {
-    "functions": 20,
-    "bytes": 31611,
+    "functions": 34,
+    "bytes": 36913,
     "owners": {
-      "abci": 1,
-      "consensus": 3,
+      "abci": 8,
+      "consensus": 8,
+      "exchange": 1,
       "foundation": 4,
-      "foundation/vendored-crates": 12
+      "foundation/vendored-crates": 12,
+      "node-runtime/rust-alloc": 1
     }
   },
   "undecided_without_a_window": {
-    "functions": 82,
-    "bytes": 631562
+    "functions": 77,
+    "bytes": 627812
   }
 }

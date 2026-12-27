@@ -7,6 +7,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-asset-ntl-fold"
 CRATE = ROOT / "src" / "node115-risk-asset-ntl-fold"
@@ -52,7 +54,7 @@ class AssetNtlFold115Test(unittest.TestCase):
         for window in windows:
             if window["id"] == rec["id"]:
                 # Superseded by an exact body, which must not be compared as a mismatch.
-                self.assertIn("RE-007-node115-asset-notional-folds/", window["evidence"])
+                window, = packet_rows(ROOT, [window], "RE-007-node115-asset-notional-folds")
                 self.assertNotIn("comparison_mode", window)
 
     def test_corrupted_body_is_rejected(self):

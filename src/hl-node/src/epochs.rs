@@ -79,6 +79,15 @@ impl EpochTracker {
         self.current_round = round;
     }
 
+    /// #115 writes this row at the start of every hardfork (`0x3c12946`), so its state always has one.
+    /// A state stored without the history gets it before the first block adds a row of its own.
+    /// Otherwise no row is left for the rounds after a restart, which look at the hardfork's first.
+    pub(crate) fn fill_jailed_start(&mut self, jailed_signers: &BTreeSet<Address>) {
+        if self.is_set() && !self.rows().is_empty() && self.jailed_history.is_empty() {
+            self.record_jailed_snapshot(self.history.anchor, jailed_signers);
+        }
+    }
+
     fn effective_jailed_policy(&self) -> Option<(u64, usize)> {
         if self.jailed_period != 0 || self.jailed_n_keep != 0 {
             Some((self.jailed_period, self.jailed_n_keep))
@@ -409,6 +418,21 @@ mod tests {
         let rounds: Vec<_> = epochs.jailed_history.keys().copied().collect();
         assert_eq!(rounds, [5, 15]);
         assert!(epochs.rows().is_empty());
+    }
+
+    #[test]
+    fn a_state_without_jailed_rows_gets_that_of_the_hardfork() {
+        let mut epochs = EpochTracker { jailed_history: BTreeMap::new(), ..EpochTracker::sample() };
+        let (start, later) = (BTreeSet::from([VALIDATOR]), BTreeSet::from([[8; 20]]));
+        epochs.fill_jailed_start(&start);
+        assert_eq!(epochs.jailed_history, [(167, start.clone())].into());
+        epochs.fill_jailed_start(&later);
+        epochs.tick_jailed_history(167 + 173, &later);
+        assert_eq!(epochs.jailed_history, [(167, start), (340, later)].into());
+
+        let mut without_stakes = EpochTracker { jailed_period: 10, jailed_n_keep: 4, ..Default::default() };
+        without_stakes.fill_jailed_start(&[VALIDATOR].into());
+        assert!(without_stakes.jailed_history.is_empty());
     }
 
     #[test]

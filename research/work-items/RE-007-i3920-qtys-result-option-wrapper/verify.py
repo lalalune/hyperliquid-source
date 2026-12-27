@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
+import packet_files  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -271,8 +272,10 @@ def summary(doc):
 def check_registry(doc):
     windows = {w["id"]: w for w in bp.load_registry(ROOT)["windows"]}
     for r in doc["records"]:
-        w = windows.get(r["id"])
-        require(w is not None and w["start"] == r["start"] and w["end"] == r["end"]
+        require(r["id"] in windows, (r["id"], "registry"))
+        # A later packet may have filled the relocation fields; this one's row is then its history.
+        w = packet_files.packet_row(windows[r["id"]], HERE.name)
+        require(w["start"] == r["start"] and w["end"] == r["end"]
                 and w["source"]["body_sha256"] == r["source_body_sha256"], (r["id"], "registry"))
     print(f"PASS {len(doc['records'])} registered windows agree with records.json")
 

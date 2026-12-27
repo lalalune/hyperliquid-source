@@ -1,0 +1,15 @@
+RE-012 #11360  Linux x86-64 node #115  a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static input only. Rust 1.95.0 x86_64-apple-darwin, loopback.
+
+cargo +1.95.0 test --target x86_64-apple-darwin --locked --offline --manifest-path src/hl-node/Cargo.toml --lib -- live_stream:: --test-threads=1
+running 3 tests
+test live_stream::tests::discovery_accepts_a_complete_peers_reply ... ok
+test live_stream::tests::discovery_deadline_bounds_a_trickling_reply ... ok
+test live_stream::tests::only_loopback_addresses_are_dialed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 545 filtered out; finished in 0.66s
+
+Additional local comparison using net_utils, one byte every 100 ms.
+Both runs sent Peers and the server wrote the same bincode frame.
+127.0.0.1; frame bytes 14; shared deadline false; budget 400 ms; elapsed 1374 ms; response Ok(Peers([PeerEntry { ip: 127.0.0.1, is_validator: true, value: 7 }]))
+127.0.0.1; frame bytes 14; shared deadline true; budget 400 ms; elapsed 402 ms; response Err(Read(Os { code: 35, kind: WouldBlock, message: "Resource temporarily unavailable" }))

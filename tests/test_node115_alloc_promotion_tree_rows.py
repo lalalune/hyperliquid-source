@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/'research/work-items/RE-002-node115-alloc-promotion-tree-rows'
 sys.path.insert(0, str(ROOT/'tools'))
 from byte_progress import load_registry  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 spec = importlib.util.spec_from_file_location('promotion_tree_rows', PACKET/'build.py')
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -42,7 +43,9 @@ class PromotionTreeRows(unittest.TestCase):
                 packet.ring.compare(self.target, record['start'], code, swapped, table)
 
     def test_registry_rows_use_the_packet(self):
-        rows = dict((w['start'], w) for w in load_registry(ROOT)['windows'] if w['target'] == 'node115')
+        starts = {record['start'] for record in self.report['records']}
+        rows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115' and w['start'] in starts]
+        rows = {w['start']: w for w in as_registered(rows, PACKET.name)}
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
             self.assertEqual((row['end'], row['dependency']), (record['end'], 'rust-alloc'))

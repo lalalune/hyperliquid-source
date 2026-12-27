@@ -57,24 +57,44 @@
       "end": 96022248,
       "target_body_sha256": "70d8ae087e276184c7c55594a706b3209108e7a5277350842cabfd12ab7e5cbc",
       "source": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 640,
+        "offset": 1596517,
         "length": 680,
-        "body_sha256": "b7d7db4b18e4e8762119fb29699f36dcf4ae7bd73de7f06a773c2196e370e7b1"
+        "body_sha256": "70d8ae087e276184c7c55594a706b3209108e7a5277350842cabfd12ab7e5cbc"
       },
       "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
       "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-      "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-alloc"
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w9-5b92c40",
+        "label": "alloc Vec::from_iter over BTreeMap<u64, 168-byte value>::into_iter, used by that demotion (layout stand-in) (0x5b92c40)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 96021568,
+        "end": 96022248,
+        "target_body_sha256": "70d8ae087e276184c7c55594a706b3209108e7a5277350842cabfd12ab7e5cbc",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/bodies.bin",
+          "encoding": "binary",
+          "offset": 640,
+          "length": 680,
+          "body_sha256": "b7d7db4b18e4e8762119fb29699f36dcf4ae7bd73de7f06a773c2196e370e7b1"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-nr-dec24-w9-2754e50",

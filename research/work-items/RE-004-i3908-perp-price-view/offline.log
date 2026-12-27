@@ -1,0 +1,112 @@
+First clean run
+bash research/work-items/RE-004-i3908-perp-price-view/build.sh --write
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+python 3.12.3 capstone 5.0.7 pyelftools 0.33
+profile grouped
+
+running 14 tests
+test cases::checked_keys_for_nonempty_range_only ... ok
+test cases::full_keys_and_warning_sentinel ... ok
+test cases::layout ... ok
+test cases::rejects_wrong_dex_and_out_of_range_market ... ok
+test cases::validations_precede_lookup_suppression_exempts_only_missing ... ok
+test cases::wrapped_deque_and_tree_both_feed_validators ... ok
+test quantity_preparation::pdi_range::tests::checked_multiply_and_add_errors_are_distinct ... ok
+test quantity_preparation::pdi_range::tests::frozen_native_arithmetic_vectors ... ok
+test quantity_preparation::pdi_range::tests::iterator_yields_all_values_or_one_terminal_error ... ok
+test quantity_preparation::pdi_range::tests::range_boundaries_and_reverse_input ... ok
+test quantity_preparation::pdi_range::tests::size_hint_allows_early_termination_on_arithmetic_error ... ok
+test quantity_preparation::pdi_range::tests::size_hint_bounds_small_iterators ... ok
+test rows::tests::last_value_and_unsigned_order ... ok
+test rows::tests::post_dedup_boundary ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+profile expanded
+
+running 14 tests
+test cases::checked_keys_for_nonempty_range_only ... ok
+test cases::full_keys_and_warning_sentinel ... ok
+test cases::layout ... ok
+test cases::rejects_wrong_dex_and_out_of_range_market ... ok
+test cases::validations_precede_lookup_suppression_exempts_only_missing ... ok
+test cases::wrapped_deque_and_tree_both_feed_validators ... ok
+test quantity_preparation::pdi_range::tests::checked_multiply_and_add_errors_are_distinct ... ok
+test quantity_preparation::pdi_range::tests::frozen_native_arithmetic_vectors ... ok
+test quantity_preparation::pdi_range::tests::iterator_yields_all_values_or_one_terminal_error ... ok
+test quantity_preparation::pdi_range::tests::range_boundaries_and_reverse_input ... ok
+test quantity_preparation::pdi_range::tests::size_hint_allows_early_termination_on_arithmetic_error ... ok
+test quantity_preparation::pdi_range::tests::size_hint_bounds_small_iterators ... ok
+test rows::tests::last_value_and_unsigned_order ... ok
+test rows::tests::post_dedup_boundary ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+135313 FDEs, incoming calls ['0x2c50fa8', '0x366d31c', '0x366d3c0', '0x55bf508', '0x55c0608']
+0x366d200 grouped 3340 raw equal 3189 fixed equal 3172 / 3172 relocations 42 unwind equal other profile rejected 3358
+0x3dbda80 expanded 1261 raw equal 1186 fixed equal 1185 / 1185 relocations 19 unwind equal other profile rejected 1073
+0x3dcc920 expanded 1261 raw equal 1187 fixed equal 1185 / 1185 relocations 19 unwind equal other profile rejected 1073
+bodies.bin 5862 6390d6ad904b7128b24b7d27fdb42136fd9ed276815916332d51d376702b9c82
+census.json 83521 4413dce2d1adca0918a059cb48ce35289df8e9916c78cfcd01f77d239225c2c0
+Second clean run
+bash research/work-items/RE-004-i3908-perp-price-view/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+python 3.12.3 capstone 5.0.7 pyelftools 0.33
+profile grouped
+
+running 14 tests
+test cases::checked_keys_for_nonempty_range_only ... ok
+test cases::full_keys_and_warning_sentinel ... ok
+test cases::layout ... ok
+test cases::rejects_wrong_dex_and_out_of_range_market ... ok
+test cases::validations_precede_lookup_suppression_exempts_only_missing ... ok
+test cases::wrapped_deque_and_tree_both_feed_validators ... ok
+test quantity_preparation::pdi_range::tests::checked_multiply_and_add_errors_are_distinct ... ok
+test quantity_preparation::pdi_range::tests::frozen_native_arithmetic_vectors ... ok
+test quantity_preparation::pdi_range::tests::iterator_yields_all_values_or_one_terminal_error ... ok
+test quantity_preparation::pdi_range::tests::range_boundaries_and_reverse_input ... ok
+test quantity_preparation::pdi_range::tests::size_hint_allows_early_termination_on_arithmetic_error ... ok
+test quantity_preparation::pdi_range::tests::size_hint_bounds_small_iterators ... ok
+test rows::tests::last_value_and_unsigned_order ... ok
+test rows::tests::post_dedup_boundary ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+profile expanded
+
+running 14 tests
+test cases::checked_keys_for_nonempty_range_only ... ok
+test cases::full_keys_and_warning_sentinel ... ok
+test cases::layout ... ok
+test cases::rejects_wrong_dex_and_out_of_range_market ... ok
+test cases::validations_precede_lookup_suppression_exempts_only_missing ... ok
+test cases::wrapped_deque_and_tree_both_feed_validators ... ok
+test quantity_preparation::pdi_range::tests::checked_multiply_and_add_errors_are_distinct ... ok
+test quantity_preparation::pdi_range::tests::frozen_native_arithmetic_vectors ... ok
+test quantity_preparation::pdi_range::tests::iterator_yields_all_values_or_one_terminal_error ... ok
+test quantity_preparation::pdi_range::tests::range_boundaries_and_reverse_input ... ok
+test quantity_preparation::pdi_range::tests::size_hint_allows_early_termination_on_arithmetic_error ... ok
+test quantity_preparation::pdi_range::tests::size_hint_bounds_small_iterators ... ok
+test rows::tests::last_value_and_unsigned_order ... ok
+test rows::tests::post_dedup_boundary ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+135313 FDEs, incoming calls ['0x2c50fa8', '0x366d31c', '0x366d3c0', '0x55bf508', '0x55c0608']
+0x366d200 grouped 3340 raw equal 3189 fixed equal 3172 / 3172 relocations 42 unwind equal other profile rejected 3358
+0x3dbda80 expanded 1261 raw equal 1186 fixed equal 1185 / 1185 relocations 19 unwind equal other profile rejected 1073
+0x3dcc920 expanded 1261 raw equal 1187 fixed equal 1185 / 1185 relocations 19 unwind equal other profile rejected 1073
+bodies.bin 5862 6390d6ad904b7128b24b7d27fdb42136fd9ed276815916332d51d376702b9c82
+census.json 83521 4413dce2d1adca0918a059cb48ce35289df8e9916c78cfcd01f77d239225c2c0

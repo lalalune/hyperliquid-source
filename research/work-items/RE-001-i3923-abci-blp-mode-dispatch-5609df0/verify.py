@@ -416,7 +416,7 @@ def generate() -> None:
         },
         "comparison": res,
         "relocation_qualified": bool(res["relocation_qualified"]),
-        "registered_in_byte_windows": False,
+        "registered_in_byte_windows": True,
         "notes": (
             f"Exact 433/433 B extent and 413/413 non-relocation byte match "
             f"({res['raw_equal_bytes']}/{res['bytes']} raw-equal, relocation_qualified=True) "
@@ -424,7 +424,7 @@ def generate() -> None:
             "memcpy@GLIBC_2.14 calls). Uses #![forbid(unsafe_code)] and zero external crates; "
             "compiled bytes are stored as plain UTF-8 hex (body.hex). Twin of 0x5609fb0 "
             "(identical non-relocation body, differing only in settle callee 0x55a05d0 vs 0x55a03c0). "
-            "No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+            "This packet registered no window itself. The registry has the function as node115-exchange-blp-mode-dispatch-5609df0."
         ),
     }
     (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")

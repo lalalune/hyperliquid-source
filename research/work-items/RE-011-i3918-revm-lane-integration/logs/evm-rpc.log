@@ -1,0 +1,357 @@
+    Finished `test` profile [unoptimized] target(s) in 1m 30s
+     Running unittests src/lib.rs (<build>/clean12/debug/deps/evm_rpc-32368b4c409e21bf)
+running 13 tests
+test fee_history::tests::earliest_resolves_to_the_tip_like_latest ... ok
+test fee_history::tests::latest_pending_and_numeric_ranges_are_unchanged ... ok
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test get_block_full_txs_tests::get_block_rejects_non_bool_full_txs_param ... ok
+test handlers::unknown_method_tests::unknown_method_with_object_or_scalar_params_returns_method_not_found ... ok
+test handlers::zero_arg_named_params_tests::zero_arg_methods_ignore_named_params ... ok
+test param_sequence::tests::a_bad_value_ends_the_sequence ... ok
+test param_sequence::tests::a_missing_bracket_is_reported_and_leaves_the_text ... ok
+test param_sequence::tests::optional_values_may_be_null_or_absent ... ok
+test param_sequence::tests::reads_values_in_order_then_reports_the_end ... ok
+test permit_pools::tests::clipped_counts_and_independent_timeout_selection ... ok
+test permit_pools::tests::reload_updates_both_slots_before_cloning_and_preserves_old_handles ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/account_read_null_block.rs (<build>/clean12/debug/deps/account_read_null_block-41027caed7261e27)
+running 1 test
+test positional_null_block_is_latest_for_account_state_reads ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/account_reads_named_params.rs (<build>/clean12/debug/deps/account_reads_named_params-af777a9b50e716b4)
+running 2 tests
+test account_reads_accept_named_params ... ok
+test account_reads_named_params_reject_missing_or_duplicate ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/base_fee_params_native.rs (<build>/clean12/debug/deps/base_fee_params_native-923b936a28b31d10)
+running 3 tests
+test every_chain_uses_the_built_constant_kind ... ok
+test lookup_matches_every_native_vector ... ok
+test near_miss_lookups_are_rejected ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/basic_rpc_future_block.rs (<build>/clean12/debug/deps/basic_rpc_future_block-22be36cc0c73b6b8)
+running 1 test
+test basic_state_reads_ignore_the_block_number ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (<build>/clean12/debug/deps/behavior_emulation_115-45cb35774eb449fc)
+running 2 tests
+test all_29_registered_methods_dispatch_end_to_end ... ok
+test matches_all_153_emulated_node115_evm_rpc_vectors ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_argument_is_only_decoded.rs (<build>/clean12/debug/deps/block_argument_is_only_decoded-5c9c1a3182c253e6)
+running 2 tests
+test malformed_blocks_are_invalid_params ... ok
+test well_formed_blocks_are_accepted_known_or_not ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_array_commas.rs (<build>/clean12/debug/deps/block_array_commas-a1192e9a5b468576)
+running 2 tests
+test admitted_blocks_have_an_empty_uncle_array_in_both_transaction_views ... ok
+test missing_first_tx_does_not_emit_leading_comma_in_block_or_receipts_json ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_hash_missing_115.rs (<build>/clean12/debug/deps/block_hash_missing_115-16c38dec38fa5341)
+running 3 tests
+test index_is_decoded_before_the_lookup ... ok
+test known_hash_without_block_replies_the_interpreted_error ... ok
+test unknown_hash_is_null_and_known_block_replies ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_id_text.rs (<build>/clean12/debug/deps/block_id_text-4f6cd9259716b194)
+running 3 tests
+test fixed_hash_keeps_wire_byte_order ... ok
+test hash_width_is_checked_before_its_digits ... ok
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_named_params.rs (<build>/clean12/debug/deps/block_named_params-7312c8da145ef16b)
+running 1 test
+test get_block_by_number_and_hash_accept_named_params ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_number_missing_115.rs (<build>/clean12/debug/deps/block_number_missing_115-19f8491a80e61f47)
+running 5 tests
+test above_head_is_not_null ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test named_tags_read_their_height ... ok
+test pending_is_null ... ok
+test receipts_by_hash ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_number_siblings_115.rs (<build>/clean12/debug/deps/block_number_siblings_115-b0a36bbc5e5c6824)
+running 10 tests
+test hash_array_order_and_width ... ok
+test hash_array_probe_cursor ... ok
+test hash_array_rejections ... ok
+test index_is_decoded_before_the_read ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test named_hash_rejections ... ok
+test named_hash_visitors ... ok
+test named_number_rejections ... ok
+test named_number_visitors ... ok
+test named_tags_and_pending ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/block_query.rs (<build>/clean12/debug/deps/block_query-cc2035b76ebb9ea7)
+running 3 tests
+test canceled_after_first_poll_releases_each_read ... ok
+test missing_block_bypasses_conversions_and_errors_propagate ... ok
+test ready_keeps_the_projection_inputs_across_suspension ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_read.rs (<build>/clean12/debug/deps/block_read-f29e82a3391a6a8b)
+running 3 tests
+test cancel_drops_reader ... ok
+test pending_selector_bypasses_read_and_failure_preserves_payload ... ok
+test selector_jump_table_and_resume ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/block_receipts_block_id_object.rs (<build>/clean12/debug/deps/block_receipts_block_id_object-c52911f9c8759804)
+running 1 test
+test get_block_receipts_accepts_eip1898_object_block_id ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_receipts_named_params.rs (<build>/clean12/debug/deps/block_receipts_named_params-6dd1737d1f0743b6)
+running 1 test
+test named_params_resolve_like_positional ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/call_named_params.rs (<build>/clean12/debug/deps/call_named_params-9095d3c341da6f79)
+running 2 tests
+test call_and_estimate_accept_named_params ... ok
+test call_and_estimate_named_params_reject_missing_or_duplicate ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/estimate_gas_block_param.rs (<build>/clean12/debug/deps/estimate_gas_block_param-dae159b4f301f30b)
+running 1 test
+test estimate_gas_decodes_and_ignores_the_block_parameter ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/estimate_gas_intrinsic.rs (<build>/clean12/debug/deps/estimate_gas_intrinsic-26a243db3bf5192c)
+running 2 tests
+test estimate_covers_calldata_intrinsic_gas ... ok
+test estimate_without_data_is_unchanged ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/eth_call_data_input_alias.rs (<build>/clean12/debug/deps/eth_call_data_input_alias-ac7ced79b403fd66)
+running 2 tests
+test differing_data_and_input_are_invalid_params ... ok
+test equal_data_and_input_still_work ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/eth_call_override_code_7702.rs (<build>/clean12/debug/deps/eth_call_override_code_7702-d9446601b716d435)
+running 2 tests
+test malformed_eip7702_override_code_is_invalid ... ok
+test ordinary_and_well_formed_override_code_still_work ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/eth_call_overrides_params.rs (<build>/clean12/debug/deps/eth_call_overrides_params-30505f74c31400d9)
+running 2 tests
+test malformed_overrides_and_extra_params_are_invalid ... ok
+test well_formed_overrides_still_work ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_block_native.rs (<build>/clean12/debug/deps/fee_history_block_native-9748d93b48742c19)
+running 5 tests
+test block_rewards_match_the_reward_window_vectors ... ok
+test body_entries_match_every_native_vector ... ok
+test helper_matches_every_native_vector ... ok
+test near_miss_models_are_rejected ... ok
+test tail_entries_match_every_native_vector ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+     Running tests/fee_history_future_native.rs (<build>/clean12/debug/deps/fee_history_future_native-b98cb75239f00abc)
+running 1 test
+test whole_fee_history_values_equal_the_driven_future ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/fee_history_handler.rs (<build>/clean12/debug/deps/fee_history_handler-539c94d1179e0c33)
+running 20 tests
+test a_block_missing_from_the_range_rejects_the_request ... ok
+test complete_ranges_ignore_neighbouring_blocks ... ok
+test missing_block_precedes_reward_underflow ... ok
+test next_base_fee_overflow_is_not_a_result ... ok
+test next_base_fee_uses_the_parameters_active_at_the_last_block ... ok
+test per_block_entries_and_next_block_tail_follow_the_native_vectors ... ok
+test percentile_order_is_checked_before_the_range_read ... ok
+test percentile_pairs_gate_weighted_rewards ... ok
+test positional_count_rejects_invalid_digits_and_overflow_before_capping ... ok
+test positional_count_selects_rows_before_reward_encoding ... ok
+test positional_count_zero_skips_bad_pairs_and_omits_reward ... ok
+test positional_newest_folds_hex_prefix_before_explicit_height_lookup ... ok
+test positional_newest_folds_tags_before_pending_adjustment ... ok
+test positional_newest_still_rejects_bad_selectors_before_zero_shortcut ... ok
+test reward_option_null_still_counts_as_seen_before_zero_shortcut ... ok
+test reward_option_omitted_or_null_skips_the_field ... ok
+test reward_option_present_keeps_one_row_per_block ... ok
+test rewards_follow_the_native_reward_window ... ok
+test rewards_subtract_the_block_base_fee ... ok
+test rewards_use_dynamic_fee_caps_not_the_legacy_gas_price ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_native.rs (<build>/clean12/debug/deps/fee_history_native-d9335062112999ff)
+running 1 test
+test selection_matches_native_rows_total_and_rewards ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_result.rs (<build>/clean12/debug/deps/fee_history_result-b356a9f44c2e4ceb)
+running 5 tests
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+test encodes_the_existing_range_and_reward_selection_results ... ok
+test finite_ratios_follow_the_fixed_decimal_window_on_both_arrays ... ok
+test nonfinite_ratio_values_emit_json_null ... ok
+test optional_blob_fields_are_independent ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_zero_count.rs (<build>/clean12/debug/deps/fee_history_zero_count-da3f3679bff55182)
+running 3 tests
+test zero_omits_rewards_even_when_requested ... ok
+test zero_skips_semantic_checks_that_reject_one_block ... ok
+test zero_still_requires_typed_parameters ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/forward_params.rs (<build>/clean12/debug/deps/forward_params-f3ee27d62a9863a0)
+running 8 tests
+test argument_type_errors_keep_the_first_value_and_map_cleanup_position ... ok
+test byte_type_errors_consume_only_scalars ... ok
+test duplicate_position_stops_before_colon_only_after_a_valid_first_value ... ok
+test integer_position_precedes_array_cleanup_and_duplicate_keys ... ok
+test invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll ... ok
+test missing_data_tracks_only_the_outer_request_in_a_batch ... ok
+test named_and_positional_values_share_the_forward_poll ... ok
+test named_missing_position_is_relative_to_params_and_includes_brace ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/forward_response.rs (<build>/clean12/debug/deps/forward_response-5f38bb37c573bca2)
+running 2 tests
+test only_admitted_forwards_consume_completions ... ok
+test poll_distinguishes_peer_errors_from_invalid_responses ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/get_logs_duplicate_filter_field.rs (<build>/clean12/debug/deps/get_logs_duplicate_filter_field-bb8298c44982b14c)
+running 2 tests
+test duplicate_known_filter_field_is_invalid_params ... ok
+test unknown_filter_field_is_invalid_params ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/get_logs_limits_115.rs (<build>/clean12/debug/deps/get_logs_limits_115-a79ee0e6e57f746b)
+running 1 test
+test get_logs_matches_the_interpreted_poll ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+     Running tests/get_logs_named_params.rs (<build>/clean12/debug/deps/get_logs_named_params-d99d4967d08da19c)
+running 1 test
+test named_filter_params_match_positional ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/get_logs_receipt_locators.rs (<build>/clean12/debug/deps/get_logs_receipt_locators-cea27efaaa371c11)
+running 3 tests
+test get_logs_restamps_log_index_for_out_of_order_receipts ... ok
+test get_logs_restamps_previous_block_when_receipt_moves ... ok
+test get_logs_stamps_receipt_log_locators ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/get_logs_scan_115.rs (<build>/clean12/debug/deps/get_logs_scan_115-e7af33f08979d79a)
+running 2 tests
+test get_logs_results_match_the_interpreted_scan ... ok
+test zero_budget_precedes_archive_error_and_releases_permit_for_next_request ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/get_logs_topics_null.rs (<build>/clean12/debug/deps/get_logs_topics_null-ea1be9ff508be75c)
+running 1 test
+test null_topics_is_an_absent_topic_filter ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handlers_and_routing.rs (<build>/clean12/debug/deps/handlers_and_routing-10117a2f48b74dde)
+running 12 tests
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+test all_29_node115_methods_registered_and_exercised ... ok
+test block_blob_gas_used ... ok
+test block_number_archive_routes ... ok
+test receipt_blob_gas_price ... ok
+test receipt_field_order_both_methods ... ok
+test receipt_stored_blob_gas_price_never_reaches_reply ... ok
+test system_archive_presence ... ok
+test system_transaction_objects ... ok
+test transaction_fee_fields_follow_the_stored_envelope ... ok
+test transaction_number_archive_routes ... ok
+test transaction_price_uses_the_constructor_even_above_the_cap ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/hex_u64_strict.rs (<build>/clean12/debug/deps/hex_u64_strict-152a79842e4f3a04)
+running 1 test
+test index_text_takes_a_plus_sign_and_no_other_sign ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (<build>/clean12/debug/deps/integration-71e25e2ac40cf4cf)
+running 5 tests
+test all_29_methods_register_and_reject_duplicates ... ok
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test fee_history_and_store_key_codecs ... ok
+test permit_limiter_and_filter_bounds ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/json_string_rfc8259.rs (<build>/clean12/debug/deps/json_string_rfc8259-02fb07d11d1821fd)
+running 1 test
+test parse_str_enforces_rfc8259_escapes_surrogates_and_linear_utf8 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/log_json_115.rs (<build>/clean12/debug/deps/log_json_115-d2640c896129670a)
+running 2 tests
+test get_logs_reply_carries_the_header_timestamp_and_removed_false ... ok
+test log_json_matches_the_interpreted_writer ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/param_sequence_leading_whitespace.rs (<build>/clean12/debug/deps/param_sequence_leading_whitespace-b9a50d2e29bf9dec)
+running 1 test
+test leading_json_whitespace_before_params_array_is_accepted ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/permit_refresh.rs (<build>/clean12/debug/deps/permit_refresh-5d528ce531cde034)
+running 1 test
+test late_release_targets_the_acquired_pool_even_when_its_limit_returns ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/receipt_block_read_115.rs (<build>/clean12/debug/deps/receipt_block_read_115-5f1fe21c35794404)
+running 2 tests
+test missing_block_replies_the_interpreted_error ... ok
+test the_block_is_read_by_height_alone ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/receipt_effective_price_115.rs (<build>/clean12/debug/deps/receipt_effective_price_115-1b932b008d7fdaae)
+running 3 tests
+test effective_price_rule_edges ... ok
+test receipt_price_matches_every_interpreted_arm ... ok
+test receipt_replies_carry_the_derived_price ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/receipt_logs_115.rs (<build>/clean12/debug/deps/receipt_logs_115-4103b59a8f38ed31)
+running 5 tests
+test blob_gas_used_follows_the_builder_shift_and_overflow_test ... ok
+test blob_gas_used_is_derived_from_the_stored_transaction ... ok
+test block_receipts_take_the_block_locator_and_position ... ok
+test receipt_logs_and_gas_match_the_interpreted_builder ... ok
+test receipt_replies_follow_the_interpreted_builder ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/registration.rs (<build>/clean12/debug/deps/registration-430d99a368f39bf3)
+running 2 tests
+test all_26_registrations_survive_insertion_errors ... ok
+test independent_futures_hold_the_server_until_completion_or_cancellation ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/request_admission_115.rs (<build>/clean12/debug/deps/request_admission_115-190e70a25f004d20)
+running 2 tests
+test a_batch_has_1_to_20_requests ... ok
+test requests_are_refused_as_in_the_target ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/request_future.rs (<build>/clean12/debug/deps/request_future-5c3135c93c3eb52e)
+running 5 tests
+test cancelled_handler_releases_request_state_in_frame_order ... ok
+test completion_releases_the_handler_state_before_encoding ... ok
+test rejected_parameters_answer_without_a_handler ... ok
+test simulations_do_not_retain_extensions_while_pending ... ok
+test unpolled_request_releases_every_capture_once ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/request_poll.rs (<build>/clean12/debug/deps/request_poll-1fe5445fffb880ac)
+running 3 tests
+test first_bad_positional_argument_answers_without_a_handler ... ok
+test object_arguments_are_read_together ... ok
+test positional_arguments_follow_declaration_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/send_raw_null_params.rs (<build>/clean12/debug/deps/send_raw_null_params-3a4d06cfd36f2d93)
+running 1 test
+test null_params_matches_missing_params_for_send_raw_transaction ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/system_tx_builder_115.rs (<build>/clean12/debug/deps/system_tx_builder_115-f741ff02e40fd3c2)
+running 3 tests
+test block_query_system_bridges_to_system_tx_builder_client ... ok
+test high_level_hype_and_erc20_constructors_match_node115_vectors ... ok
+test replays_all_25_native_node115_vectors_byte_for_byte ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/transaction.rs (<build>/clean12/debug/deps/transaction-7798016640ace0d8)
+running 3 tests
+test acquisition_error_and_absent_keys_skip_inner_poll ... ok
+test cancellation_releases_once_without_resolving_again ... ok
+test resume_in_place_and_release_after_ready ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/tx_by_block_hash_array_115.rs (<build>/clean12/debug/deps/tx_by_block_hash_array_115-bf7956a879942c5a)
+running 1 test
+test byte_array_block_hash_matches_hex_string ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/tx_by_block_named_params.rs (<build>/clean12/debug/deps/tx_by_block_named_params-c8b8ec54be55bcc4)
+running 1 test
+test tx_by_block_reads_accept_named_params ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tx_index_text_115.rs (<build>/clean12/debug/deps/tx_index_text_115-98efade57ec5ef87)
+running 1 test
+test index_text_is_read_as_115_reads_it ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/using_big_blocks_named_params.rs (<build>/clean12/debug/deps/using_big_blocks_named_params-028d472466107d5f)
+running 2 tests
+test using_big_blocks_accepts_named_address ... ok
+test using_big_blocks_named_params_reject_missing_or_duplicate ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests evm_rpc
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,55 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ verify.py --rebuild
+counters: compiled, 23 objects read
+polls: compiled, 21 objects read
+rebuild: records equal
+0x47855c0+91 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+786 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+811 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+881 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+894 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+917 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+1061 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+1078 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x2b788e0+5046 -> 0x64f0190 +0 -> 0x15689d0: 331 bytes, equal outside fields
+0x5ab4390+5657 -> 0x64f0190 +0 -> 0x15689d0: 331 bytes, equal outside fields
+0x4784130+365 -> 0x64f06c0 +0 -> 0x17785f0: 383 bytes, equal outside fields
+0x47721f0+651 -> 0x64965c8 +32 -> 0x4772530: 1203 bytes, equal outside fields
+0x4781450+588 -> 0x64fdc60 +0 -> 0x4780990: 280 bytes, equal outside fields
+0x4785a10+594 -> 0x64fdcb0 +0 -> 0x47833c0: 254 bytes, equal outside fields
+0x47833c0: 12 of 19 fields lead to the same content as in #115
+0x4780990: 12 of 20 fields lead to the same content as in #115
+0x15689d0: 10 of 10 fields lead to the same content as in #115
+ok: 14 operands, 6 statics
+
+$ verify.py --check --self-test
+0x47855c0+91 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+786 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+811 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+881 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+894 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+917 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+1061 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+1078 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x2b788e0+5046 -> 0x64f0190 +0 -> 0x15689d0: 331 bytes, equal outside fields
+0x5ab4390+5657 -> 0x64f0190 +0 -> 0x15689d0: 331 bytes, equal outside fields
+0x4784130+365 -> 0x64f06c0 +0 -> 0x17785f0: 383 bytes, equal outside fields
+0x47721f0+651 -> 0x64965c8 +32 -> 0x4772530: 1203 bytes, equal outside fields
+0x4781450+588 -> 0x64fdc60 +0 -> 0x4780990: 280 bytes, equal outside fields
+0x4785a10+594 -> 0x64fdcb0 +0 -> 0x47833c0: 254 bytes, equal outside fields
+0x47833c0: 12 of 19 fields lead to the same content as in #115
+0x4780990: 12 of 20 fields lead to the same content as in #115
+0x15689d0: 10 of 10 fields lead to the same content as in #115
+control rejected: body: 0x47855c0+91: transport function differs (1098 of 1098 bytes, 1 outside fields)
+control rejected: behind: 0x47855c0+91: function behind the slot differs (97 of 97 bytes, 1 outside fields)
+control rejected: shorter: 0x47855c0+91: transport function differs (1097 of 1098 bytes, None outside fields)
+control rejected: slot: 0x47721f0+651: the static has its pointers at other places
+control rejected: lost: 0x47855c0+91: no compiled chain
+control rejected: swapped: 0x4781450+588: function behind the slot differs (254 of 280 bytes, None outside fields)
+control rejected: static_bytes: 0x47855c0+91: bytes of the static differ
+control rejected: other_static: 0x47855c0+91: the compiled operand does not name the static
+control rejected: addend: 0x47855c0+91: #115 reaches 0x64fdc68, not the static
+control rejected: digest: target digest
+ok: 14 operands, 6 statics

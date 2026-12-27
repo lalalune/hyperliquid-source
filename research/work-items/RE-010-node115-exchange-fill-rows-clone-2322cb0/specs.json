@@ -1,0 +1,19 @@
+{
+ "title": "Copy of a vector of 648-byte fill rows (node #115 0x2322cb0).",
+ "windows": [
+  {
+   "start": "0x2322cb0",
+   "symbol": "5clone17h9adcc7a297cfdcb3",
+   "role": "clone a vector of fill rows with the orders of both participants",
+   "component": "exchange",
+   "dependency": "rust-alloc",
+   "label": "Exchange fills: clone a vector of 648-byte fill rows, each with the orders of both participants (0x2322cb0)",
+   "source_kind": "Independent Rust 1.95.0 harness, ThinLTO; the crate of the rows has 2 codegen units with a weight in one of them, the crate of the callers has 1; callees 0x296cfa0, 0x2301ab0 and 0x23000a0 have other bodies in this build"
+  }
+ ],
+ "operands": {
+  "0x296cfa0": "copy of one participant row: same library function, but this build inlines another part of it",
+  "0x2301ab0": "drop glue of the array guard of participant rows: same function, one test compiled differently",
+  "0x23000a0": "drop glue of the vector of fill rows; this build inlines the drop of a row"
+ }
+}

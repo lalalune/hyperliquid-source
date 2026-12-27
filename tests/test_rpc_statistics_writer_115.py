@@ -7,6 +7,8 @@ import subprocess
 import sys
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-i3926-rpc-statistics-writer"
 PROOF = runpy.run_path(str(PACKET / "proof.py"))
@@ -32,6 +34,9 @@ class RpcStatisticsWriter(unittest.TestCase):
     def test_only_two_new_windows(self):
         from byte_progress import load_registry
         registry = load_registry(ROOT)
+        starts = {r["start"] for r in self.records[:2]}
+        registry["windows"] = [packet_rows(ROOT, [w], PACKET.name)[0] if w["start"] in starts else w
+                               for w in registry["windows"]]
         claimed = [w for w in registry["windows"] if w.get("evidence") == str(
             (PACKET / "records.json").relative_to(ROOT))]
         self.assertEqual(len(claimed), 2)

@@ -41,10 +41,28 @@ and returns it in an `Arc`.
 
 ## Inferred
 
-- The names follow reth and alloy; the node does not show them. No upstream source is used or copied.
+- The names follow reth and alloy; the node does not show them.
 - The bytes do not tell `cancun_activated` from the same two steps written out.
 - `prague_activated` in the harness only keeps the fork argument of `insert`. It and the unit count are not claims
   about the node.
+
+## Origin of the source
+
+An earlier version of this packet said that no upstream source is used or copied. That claim is withdrawn.
+
+- 244 of the 333 code lines of [types.rs](harness/model/src/types.rs) equal lines of reth-chainspec (reth v2.4.1), alloy-genesis
+  (alloy main of 2026-12-26), alloy-consensus and alloy-eips 2.5.0 or alloy-hardforks 0.4.12. Most of the file is also in
+  [RE-002-i11388-chainspec-builder](../RE-002-i11388-chainspec-builder/README.md).
+- `Chain`, `ChainKind` and `from_id` in [chains/src/lib.rs](harness/chains/src/lib.rs) follow alloy-chains 0.2.40, `src/chain.rs`
+  (6 of 18 code lines equal). The name lookup there is a stand-in of our own.
+- `cancun_activated` in [main.rs](harness/src/main.rs) has the two steps of reth's `crates/chainspec/src/spec.rs`. `hyper_chain_spec`
+  was worked out from the node and is project code.
+- The counts leave out white space, comments, attributes and very short lines. The node's exact reth revision is not established. How the
+  text came into the harness is not recorded.
+- reth, alloy, alloy-hardforks and alloy-chains are MIT OR Apache-2.0. The MIT texts are in [harness/](harness/LICENSE-reth-MIT) and the
+  adapted parts keep those terms.
+
+The byte comparison is unchanged.
 
 ## Build
 

@@ -1,0 +1,82 @@
+   Compiling hl-node v0.1.0 (<build>/refresh/src/hl-node)
+    Finished `test` profile [unoptimized] target(s) in 20m 23s
+     Running tests/checkpoint_hyper_evm.rs (<build>/clean12/debug/deps/checkpoint_hyper_evm-1aa2f4d66f51e892)
+running 6 tests
+test local_admission_rejects_corrupt_states_and_containers ... ok
+test populated_hyper_evm_ring_arms_cover_all_fifteen_children ... ok
+test raw_zero_and_sealed_empty_images_complete_all_59_exchange_slots ... ok
+test tree_backed_maps_match_equivalent_ring_maps ... ok
+test unsealed_hash_slow_rejects_corrupt_discriminants_and_missing_buffers ... ok
+test unsealed_header_and_five_arm_tx_hash_slow_match_node_115_end_to_end ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+     Running tests/evm_block_seal.rs (<build>/clean12/debug/deps/evm_block_seal-5f5c58e90d678bbc)
+running 1 test
+test executed_blocks_have_the_hash_and_the_replies_of_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.17s
+     Running tests/evm_blocks_and_rpc.rs (<build>/clean12/debug/deps/evm_blocks_and_rpc-eddefa2f474781a8)
+running 3 tests
+test eth_get_logs_filtering_limits_and_oversized_response_budget ... ok
+test executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart ... ok
+test negative_controls_ignored_block_argument_missing_heights_and_strict_param_validation ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
+     Running tests/evm_call_and_estimate_gas.rs (<build>/clean12/debug/deps/evm_call_and_estimate_gas-4f882ca85602d25c)
+running 8 tests
+test eth_call_and_estimate_gas_validate_params_and_ignore_the_block ... ok
+test eth_call_env_opcodes_precompiles_deploy_and_whype_state ... ok
+test eth_call_executes_bytecode_storage_kv_overlay_and_is_strictly_read_only ... ok
+test eth_call_prague_bls12_381_and_cancun_kzg_precompiles ... ok
+test eth_call_reports_reverts_halts_and_enforces_30m_gas_cap ... ok
+test eth_estimate_gas_caps_explicit_gas_by_caller_balance_allowance ... ok
+test eth_estimate_gas_searches_as_115_does_and_rejects_failures ... ok
+test hl_node_osaka_p256verify_0x0100_active_and_prague_inactive ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.11s
+     Running tests/evm_executor.rs (<build>/clean12/debug/deps/evm_executor-54e8fb5a8bc40a07)
+running 1 test
+test node_engine_executes_small_and_big_evm_blocks_and_extracts_l1_effects ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/evm_restart.rs (<build>/clean12/debug/deps/evm_restart-58dff2629108915b)
+running 3 tests
+test altered_adapter_state_is_refused ... ok
+test history_and_block_numbers_continue_after_a_restart ... ok
+test served_code_and_storage_survive_a_restart ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+     Running tests/evm_rpc_batch_duplicate_keys.rs (<build>/clean12/debug/deps/evm_rpc_batch_duplicate_keys-d0e1ee7ca94a17a1)
+running 1 test
+test batch_evm_rpc_preserves_raw_object_bytes_and_rejects_duplicate_bytes_param ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running tests/evm_rpc_earliest_tag.rs (<build>/clean12/debug/deps/evm_rpc_earliest_tag-ad6f20b75333a5a2)
+running 1 test
+test earliest_tag_resolves_to_block_zero_not_chain_tip ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/evm_rpc_malformed_json.rs (<build>/clean12/debug/deps/evm_rpc_malformed_json-cf9cf89dc560d4c2)
+running 1 test
+test single_evm_rpc_rejects_malformed_and_non_object_json ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+     Running tests/evm_rpc_synchronized_ops_w2.rs (<build>/clean12/debug/deps/evm_rpc_synchronized_ops_w2-eeda95f84bd1694c)
+running 3 tests
+test all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower ... ok
+test full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging ... ok
+test synchronized_node_records_bounded_memory_and_disk_growth_over_120_blocks ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.24s
+     Running tests/evm_rpc_tx_index_0x_prefix.rs (<build>/clean12/debug/deps/evm_rpc_tx_index_0x_prefix-52c0d54cf779b50a)
+running 1 test
+test tx_index_rejects_uppercase_0x_prefix_and_keeps_leading_zeros ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+     Running tests/evm_simulation_context.rs (<build>/clean12/debug/deps/evm_simulation_context-b77c01ab450e88c1)
+running 9 tests
+test block_hashes_that_were_not_kept_match_115 ... ok
+test block_overrides_match_115 ... ok
+test every_block_argument_reads_the_current_state ... ok
+test next_big_block_rules_of_115 ... ok
+test out_of_gas_kinds_match_115 ... ok
+test refused_precompile_inputs_match_115 ... ok
+test simulations_read_the_core_state ... ok
+test simulations_run_in_the_next_big_block ... ok
+test state_overrides_change_only_the_simulation ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.87s
+     Running tests/s7_bridge_evm_rpc_integration.rs (<build>/clean12/debug/deps/s7_bridge_evm_rpc_integration-206808215403a7cd)
+running 3 tests
+test bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine ... ok
+test evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit ... ok
+test newly_linked_mit_crates ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s

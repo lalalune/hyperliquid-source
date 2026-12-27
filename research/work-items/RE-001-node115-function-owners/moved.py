@@ -14,6 +14,11 @@ def restore(windows, table=TABLE):
         moved = {}
         for r in csv.DictReader(fh, delimiter='\t'):
             moved.setdefault(r['window_id'], []).insert(0, r)  # a window can move twice: undo the last move first
+    return _restore(windows, moved)
+
+
+def _restore(windows, moved):
+    """Reuse this call’s move history for nested candidates."""
     out = []
     for w in windows:
         for r in moved.get(w.get('id'), ()):
@@ -24,6 +29,6 @@ def restore(windows, table=TABLE):
                 if r['old_label']:
                     w['label'] = r['old_label']
             if w['evidence'].endswith('-relocations-final/comparison.json') and isinstance(w.get('prior_candidate'), dict) and 'id' in w['prior_candidate']:  # the row under a filled row had the same owner
-                w['prior_candidate'], = restore([w['prior_candidate']], table)
+                w['prior_candidate'], = _restore([w['prior_candidate']], moved)
         out.append(w)
     return out

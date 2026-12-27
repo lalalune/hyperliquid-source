@@ -423,3 +423,71 @@ fn a_signed_cancel_reaches_a_follower_and_survives_its_kill() {
     follower.reaches(2, &root);
     assert_eq!(orders(&follower), [false, true]);
 }
+
+#[test]
+fn listening_follower_without_stakes_respects_peer_only_gate_and_admits_via_dial_back() {
+    // 1. Against a server that only admits port-4001 peers (ClientBlocksServer
+    //    has no 4001 or non-quorum admission), a listening follower without stakes
+    //    must dial from its listening address and get PeerOnlyRequest, not sneak
+    //    through as 127.0.0.1.
+    let seed_dir = Dir::new("no-stakes-gate-seed");
+    let follower_dir = Dir::new("no-stakes-gate-follower");
+    seed_dir.fill(ChainName::Testnet, 3, 1);
+    let seed_engine = std::sync::Arc::new(std::sync::RwLock::new(
+        NodeEngine::open_or_restore(ChainName::Testnet, &seed_dir.0.join("data")).unwrap(),
+    ));
+    let _server = hl_node::loopback_sync::serve_client_blocks(ip(41), &seed_engine).unwrap();
+    let follower = Node::start(&follower_dir, Some(42), &[41]);
+    let line = follower.wait_for(&format!("loopback peer {}: ", ip(41)));
+    assert!(line.ends_with("unavailable: Peer-only request"), "{line}");
+    drop(follower);
+    assert_eq!(
+        NodeEngine::open_or_restore(ChainName::Testnet, &follower_dir.0.join("data"))
+            .unwrap()
+            .latest_height(),
+        0
+    );
+
+    // 2. Against a non-quorum server, a non-listening source that sends a 3999
+    //    greeting still fails dial-back (nothing listens on its 4002/3999) and
+    //    remains rejected with PeerOnlyRequest on 4002.
+    let plain_seed = Dir::new("no-stakes-admit-seed");
+    let root = plain_seed.fill(ChainName::Testnet, 4, 1);
+    let _plain_server = Node::start(&plain_seed, Some(43), &[]);
+    {
+        use socket2::{Domain, Socket, Type};
+        let socket = Socket::new(Domain::IPV4, Type::STREAM, None).unwrap();
+        socket.bind(&SocketAddr::from((ip(44), 0)).into()).unwrap();
+        socket.connect(&SocketAddr::from((ip(43), 3999)).into()).unwrap();
+        let mut abci = framed(socket.into());
+        abci.send_bincode(AbciStreamGreeting::Kind0 {
+            blob: ByteVec(vec![0; 32]),
+            height: 0,
+            hash: Box::new(GreetingHash::Signatures {
+                first: [0; 32],
+                left: Vec::new(),
+                right: Vec::new(),
+                last: [0; 32],
+            }),
+        })
+        .unwrap();
+        let _: AbciStreamGreeting = abci.recv_limited_bincode(4096).unwrap();
+    }
+    let mut rpc = framed(rpc_from(44, 43));
+    rpc.send_bincode(GossipRpcRequest::ClientBlocks {
+        start_height: 1,
+        end_height: 1,
+    })
+    .unwrap();
+    let reply: GossipRpcResponse = rpc.recv_limited_bincode(4096).unwrap();
+    assert!(matches!(
+        reply,
+        GossipRpcResponse::ClientBlocks(Err(ClientBlocksError::PeerOnlyRequest))
+    ));
+
+    // 3. A real listening follower without stakes (serving 4002 + 3999 on its
+    //    listening address) passes dial-back and syncs from the non-quorum server.
+    let relay_dir = Dir::new("no-stakes-admit-relay");
+    let relay = Node::start(&relay_dir, Some(45), &[43]);
+    relay.reaches(4, &root);
+}

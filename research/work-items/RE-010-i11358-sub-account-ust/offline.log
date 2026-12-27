@@ -1,0 +1,88 @@
+$ python3 -B research/work-items/RE-010-i11358-sub-account-ust/verify.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE [0x2c182b0, 0x2c186ef)
+FDE [0x285c7e0, 0x285d19b)
+FDE [0x26fe6d0, 0x26fe80c)
+FDE [0x26f6bd0, 0x26f6fee)
+0x2c185b7 calls 0x285c7e0
+0x285c960 calls 0x2a8ae60
+0x285d0bd calls 0x26f6bd0
+empty -> volume, insert -> zero weight, singleton hit -> 0xe7
+20 singleton near misses -> volume, colliding hashes -> 2 hits and 1 miss
+mutant 0x285cae7 detected: 0xe6
+mutant 0x26f6d7e detected: inserted key
+
+Base ac32790c18811b1ea0e256c81f831141f7f6c64e with only the new tests
+$ cargo +1.95.0 test --offline --locked --message-format short --manifest-path src/hl-node/Cargo.toml --lib sub_account_creation_
+running 2 tests
+test block_actions::tests::sub_account_creation_checks_ust_before_volume_and_name ... FAILED
+test block_actions::tests::sub_account_creation_persists_only_the_successful_child_in_ust ... FAILED
+
+failures:
+
+---- block_actions::tests::sub_account_creation_checks_ust_before_volume_and_name stdout ----
+
+thread 'block_actions::tests::sub_account_creation_checks_ust_before_volume_and_name' (36154) panicked at src/block_actions.rs:2746:9:
+assertion `left == right` failed
+  left: [Rejected(236)]
+ right: [Rejected(231)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- block_actions::tests::sub_account_creation_persists_only_the_successful_child_in_ust stdout ----
+
+thread 'block_actions::tests::sub_account_creation_persists_only_the_successful_child_in_ust' (36155) panicked at src/block_actions.rs:2766:9:
+assertion failed: ledgers.replay.has_ust_row(&first)
+
+
+failures:
+    block_actions::tests::sub_account_creation_checks_ust_before_volume_and_name
+    block_actions::tests::sub_account_creation_persists_only_the_successful_child_in_ust
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 557 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`
+
+Same command with the Rust fix
+running 2 tests
+test block_actions::tests::sub_account_creation_persists_only_the_successful_child_in_ust ... ok
+test block_actions::tests::sub_account_creation_checks_ust_before_volume_and_name ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 557 filtered out; finished in 0.01s
+
+$ python3 -B tools/run_tests.py tests --only tests/test_sub_accounts_115.py tests/test_locus_ust_writers_115.py tests/test_action_dispatch_create_sub_account_115.py
+
+[1/3] test_action_dispatch_create_sub_account_115.py
+test_changed_records (test_action_dispatch_create_sub_account_115.CreateSubAccount.test_changed_records) ... ok
+test_every_body_byte_matters (test_action_dispatch_create_sub_account_115.CreateSubAccount.test_every_body_byte_matters) ... ok
+test_registered_window (test_action_dispatch_create_sub_account_115.CreateSubAccount.test_registered_window) ... ok
+test_whole_function (test_action_dispatch_create_sub_account_115.CreateSubAccount.test_whole_function) ... ok
+test_wrong_callee_is_refused (test_action_dispatch_create_sub_account_115.CreateSubAccount.test_wrong_callee_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 97.617s
+
+OK
+
+[2/3] test_locus_ust_writers_115.py
+test_anchors_and_census (test_locus_ust_writers_115.LocusUstWritersTest.test_anchors_and_census) ... ok
+test_manifest (test_locus_ust_writers_115.LocusUstWritersTest.test_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.864s
+
+OK
+
+[3/3] test_sub_accounts_115.py
+test_manifest (test_sub_accounts_115.SubAccountsTest.test_manifest) ... ok
+test_target_code_gives_the_vectors (test_sub_accounts_115.SubAccountsTest.test_target_code_gives_the_vectors) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.358s
+
+OK
+
+Isolated unittest discovery: 3 files attempted; 0 failed.
+
+All hl-node library tests, isolated loopback only, temporary databases on tmpfs
+$ cargo +1.95.0 test --offline --locked --message-format short --manifest-path src/hl-node/Cargo.toml --lib -- --test-threads=4
+test result: ok. 559 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.83s

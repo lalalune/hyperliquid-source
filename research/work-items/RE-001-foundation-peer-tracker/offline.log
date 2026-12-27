@@ -1,0 +1,94 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+10a9e4992ee6ae3e985d7cc37654cf332bf66e243c960db5c90e421c312bea87  research/work-items/RE-001-node115-foundation-tracker-load-or-default/harness/Cargo.lock
+2289a9a5a9f2553d40e365c5ed91397cc31392b9c1990e098729ec028ae9fd4d  src/net-utils/Cargo.lock
+$ bash research/work-items/RE-001-foundation-peer-tracker/build.sh ../verified-a
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+warning: `rmp` (lib) generated 1 warning
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+warning: `base` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 34.11s
+running 3 tests
+test tests::additions_and_factor_product_saturate ... ok
+test tests::exemption_bypasses_all_tables_and_nan_cannot_prompt_alert ... ok
+test tests::strict_boundaries_and_repeated_inserts ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test tests::failed_load_keeps_the_error_and_does_not_rewrite_the_file ... ok
+test tests::missing_parent_panics_on_initial_write ... ok
+test tests::no_file_keeps_epoch_and_obeys_create ... ok
+test tests::valid_u64_uses_the_sampled_stamp ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 6.70s
+running 6 tests
+test tests::clock_does_not_advance_on_same_or_earlier_bucket ... ok
+test tests::counters_and_product_saturate_and_unordered_alert_does_not_fire ... ok
+test tests::minimum_charge_strict_thresholds_and_first_rejection ... ok
+test tests::tree_match_and_callback_bypass_at_different_points ... ok
+test tests::unwind_releases_lock_without_reversing_stores ... ok
+test tests::wrapping_budget_signed_float_and_unsigned_rejection ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B research/work-items/RE-001-foundation-peer-tracker/verify.py --capture ../verified-a
+c5c252004d661350b5d58f7e7b349b2972e3bbc70c0a5a60504ef8b2190f1aba  ../verified-a.reexport
+$ bash research/work-items/RE-001-foundation-peer-tracker/build.sh ../verified-b
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+warning: `rmp` (lib) generated 1 warning
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+warning: `base` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 30.02s
+running 3 tests
+test tests::additions_and_factor_product_saturate ... ok
+test tests::exemption_bypasses_all_tables_and_nan_cannot_prompt_alert ... ok
+test tests::strict_boundaries_and_repeated_inserts ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test tests::failed_load_keeps_the_error_and_does_not_rewrite_the_file ... ok
+test tests::missing_parent_panics_on_initial_write ... ok
+test tests::no_file_keeps_epoch_and_obeys_create ... ok
+test tests::valid_u64_uses_the_sampled_stamp ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 6.19s
+running 6 tests
+test tests::clock_does_not_advance_on_same_or_earlier_bucket ... ok
+test tests::counters_and_product_saturate_and_unordered_alert_does_not_fire ... ok
+test tests::minimum_charge_strict_thresholds_and_first_rejection ... ok
+test tests::tree_match_and_callback_bypass_at_different_points ... ok
+test tests::unwind_releases_lock_without_reversing_stores ... ok
+test tests::wrapping_budget_signed_float_and_unsigned_rejection ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B research/work-items/RE-001-foundation-peer-tracker/verify.py --capture ../verified-b
+c5c252004d661350b5d58f7e7b349b2972e3bbc70c0a5a60504ef8b2190f1aba  ../verified-b.reexport
+$ python3 -B research/work-items/RE-001-foundation-peer-tracker/verify.py --builds ../verified-a ../verified-b
+Two clean Rust builds agree with compiler.json
+52f06c68621d5ee7e867412ef1c7e984e9d40c52c6db7d9f84152912b122a426 records.json
+e7c2bc7ab1f1a59af871ee17fccbe0025db194fb62db4ae8269b7a921d0bfcdd bodies.bin
+8e41cd385ec9f5413fc5660106d148c8ba92ba1171117687bae8c03cbb728e64 data.bin
+0x595ec00 raw 1665/1751, fixed 1655/1655, placed 1751/1751
+Three direct caller edges, 24 references, all unwind bytes, data and both controls passed
+$ python3 -B tests/test_foundation_peer_tracker_115.py -v
+test_complete_replay (__main__.PeerTracker115.test_complete_replay) ... ok
+test_every_field_required (__main__.PeerTracker115.test_every_field_required) ... ok
+test_extent_and_fixed_byte_changes (__main__.PeerTracker115.test_extent_and_fixed_byte_changes) ... ok
+test_frame_padding_personality_and_sites (__main__.PeerTracker115.test_frame_padding_personality_and_sites) ... ok
+test_got_and_location_corruptions (__main__.PeerTracker115.test_got_and_location_corruptions) ... ok
+test_independent_failed_probes (__main__.PeerTracker115.test_independent_failed_probes) ... ok
+test_reference_decoding_and_identities (__main__.PeerTracker115.test_reference_decoding_and_identities) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.367s
+
+OK

@@ -6,8 +6,8 @@
 - Claim status: observation (interpreted replies), inference (names)
 - Scope included: `/info` requests `meta`, `allPerpMetas`, `marginTable`, `perpDexStatus` and
   `clearinghouseState` with the name of a DEX that a user created.
-- Not included: `activeAssetData`; settings of single assets (row +0x3c0) and added margin tables, whose
-  actions `hl-node` refuses; accounts on such a DEX; the division behind `perpDexStatus`.
+- Not included: `activeAssetData`; settings of single assets (row +0x3c0) and added margin tables, which are in
+  `RE-012-i11361-deployed-dex-settings`; accounts on such a DEX; the division behind `perpDexStatus`.
 
 `verify.py` reads the ELF as data and interprets its functions on synthetic registry rows. `observations.txt`
 has the replies and six one-byte controls, `vectors.json` the same replies for the Rust tests.

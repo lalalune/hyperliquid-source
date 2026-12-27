@@ -25,7 +25,7 @@ Result: **630 bytes, 592 raw equal, 590 of 590 outside 10 relocation fields.**
 
 ## What the match depends on
 
-The crate of the function has 256 codegen units (a non-default setting, given in the row). `settle.rs` and the small functions
+The crate of the function and the crate `base` have 256 codegen units (a non-default setting, given in the row). `settle.rs` and the small functions
 at the end of `lookup.rs` are other users of the same types. They keep the drop glue 0x2780be0 a function of its own; without
 them it is inlined and the function has 474 bytes. Nothing is claimed about the unit count or the callers in the node.
 

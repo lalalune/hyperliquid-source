@@ -1,0 +1,94 @@
+{
+ "title": "Application of one block",
+ "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 16 codegen units",
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "apply_bin",
+   "all_units": 16
+  }
+ },
+ "bindings": {
+  "^_RINvNtCsgEmfK2I1SDS_4core9panicking13assert_failedjjEB4_(\\.llvm\\.\\d+)?$": "0x167bbb6",
+  "^_RINvNtCsgEmfK2I1SDS_4core9panicking13assert_failedyyEB4_(\\.llvm\\.\\d+)?$": "0x167bbeb",
+  "^_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCsgEmfK2I1SDS_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio6__print(\\.llvm\\.\\d+)?$": "0x5c9b830",
+  "^_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt(\\.llvm\\.\\d+)?$": "0x1689420",
+  "^_Unwind_Resume": "0x63f0a50",
+  "^_ZN10apply_base10BUILD_MODE": "0x64f01c0",
+  "^_ZN10apply_base16Records\\$LT\\$T\\$GT\\$4push": "0x4e3a020",
+  "^_ZN10apply_base3log7PROGRAM": "0x64f0190",
+  "^_ZN10apply_base6l1_map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$6insert": "0x4dd0010",
+  "^_ZN10apply_base6l1_map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$9split_off17h47dd5f34a331e05eE": "0x4de4a60",
+  "^_ZN10apply_base6l1_map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$9split_off17h7ce8785d4275ec4bE": "0x4de5ad0",
+  "^_ZN10apply_base8blocking18run_maybe_blocking17h4cf6e06a082a4f41E": "0x4e4a740",
+  "^_ZN10apply_base8blocking18run_maybe_blocking17hbf12aa731ca6a043E": "0x4e46e40",
+  "^_ZN10apply_base9zip_equal9zip_equal": "0x4e44ef0",
+  "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h5190f1a3fb485e03E": "0x5b08940",
+  "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h5507c451ad2a35e6E": "0x5616320",
+  "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17he8e51daa7ae21276E": "0x5616370",
+  "^_ZN4core3ops8function6FnOnce9call_once": "0x150bfd0",
+  "^_ZN4core3ptr106drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$\\$RF\\$apply_l1\\.\\.engine\\.\\.Batch\\$C\\$apply_l1\\.\\.engine\\.\\.Signed\\$RP\\$\\$GT\\$\\$GT\\$": "0x5a45f90",
+  "^_ZN4core3ptr126drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$\\$u5b\\$u8\\$u3b\\$\\$u20\\$32\\$u5d\\$\\$C\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$apply_l1\\.\\.reply\\.\\.Outcome\\$GT\\$\\$RP\\$\\$GT\\$\\$GT\\$": "0x5a44930",
+  "^_ZN4core3ptr144drop_in_place\\$LT\\$apply_base\\.\\.l1_map\\.\\.L1Map\\$LT\\$usize\\$C\\$\\$LP\\$\\$u5b\\$u8\\$u3b\\$\\$u20\\$32\\$u5d\\$\\$C\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$apply_l1\\.\\.reply\\.\\.Outcome\\$GT\\$\\$RP\\$\\$GT\\$\\$GT\\$": "0x5a45790",
+  "^_ZN4core3ptr44drop_in_place\\$LT\\$apply_l1\\.\\.engine\\.\\.Ended\\$GT\\$": "0x5a4df00",
+  "^_ZN4core3ptr44drop_in_place\\$LT\\$apply_l1\\.\\.engine\\.\\.Saved\\$GT\\$": "0x5a4f110",
+  "^_ZN4core3ptr45drop_in_place\\$LT\\$apply_l1\\.\\.engine\\.\\.Signed\\$GT\\$": "0x5a3dd20",
+  "^_ZN4core3ptr45drop_in_place\\$LT\\$apply_l1\\.\\.reply\\.\\.Outcome\\$GT\\$": "0x5b232a0",
+  "^_ZN4core3ptr68drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$apply_l1\\.\\.engine\\.\\.Signed\\$GT\\$\\$GT\\$": "0x5a42240",
+  "^_ZN4core3ptr69drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$apply_l1\\.\\.engine\\.\\.Receipt\\$GT\\$\\$GT\\$": "0x5a4eda0",
+  "^_ZN4core3ptr83drop_in_place\\$LT\\$\\$LP\\$\\$RF\\$apply_l1\\.\\.engine\\.\\.Batch\\$C\\$apply_l1\\.\\.engine\\.\\.Signed\\$RP\\$\\$GT\\$": "0x5a45510",
+  "^_ZN4core3ptr91drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$apply_l1\\.\\.reply\\.\\.Outcome\\$GT\\$\\$GT\\$\\$GT\\$": "0x5a3d400",
+  "^_ZN4core9panicking13assert_failed17h1477b744de3af3e9E": "0x5a5d41d",
+  "^_ZN4core9panicking13assert_failed17h6327430eb42a2025E": "0x5a5d384",
+  "^_ZN5alloc11collections5btree3map25IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$10dying_next": "0x51e06d0",
+  "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by": "0x57f8bb0",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h5a77c20ce8cc36a4E": "0x59624d0",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17hf0582cb4a6d08626E": "0x5962770",
+  "^_ZN63_\\$LT\\$apply_l1\\.\\.engine\\.\\.Digest\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt": "0x5aaa250",
+  "^_ZN6chrono6offset3utc3Utc3now": "0x1629690",
+  "^_ZN77_\\$LT\\$apply_base\\.\\.log\\.\\.LimitedDisplay\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt": "0x5829ca0",
+  "^_ZN78_\\$LT\\$apply_base\\.\\.depth\\.\\.scope\\.\\.BlockScope\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop": "0x150d9b0",
+  "^_ZN79_\\$LT\\$apply_base\\.\\.log\\.\\.LimitedDisplay\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt": "0x582a220",
+  "^_ZN86_\\$LT\\$alloc\\.\\.vec\\.\\.into_iter\\.\\.IntoIter\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17hb7c25603e5a2bbd3E": "0x59ce450",
+  "^_ZN86_\\$LT\\$alloc\\.\\.vec\\.\\.into_iter\\.\\.IntoIter\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17hf56cd8ea8e75aa15E": "0x59d35b0",
+  "^_ZN89_\\$LT\\$chrono\\.\\.format\\.\\.formatting\\.\\.DelayedFormat\\$LT\\$I\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt": "0x4ee55d0",
+  "^_ZN8apply_l16engine11record_part": "0x5b2a130",
+  "^_ZN98_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter\\.\\.SpecFromIter\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter": "0x5b785d0",
+  "^_rjem_malloc": "0x6355830",
+  "^_rjem_sdallocx": "0x635de30"
+ },
+ "cases": [
+  {
+   "address": "0x5a04e40",
+   "build": "main",
+   "symbol": "11apply_block17h",
+   "component": "abci",
+   "label": "Application of one block to the engine: guards, begin, actions, end, digest quorums and commit; layout without part times",
+   "bindings": {
+    "^_ZN8apply_l16engine10commit_any17hf6dbf3c639d0863cE": "0x5a07ec0",
+    "^_ZN8apply_l16engine7end_any17h4efa9f4327aaeb0fE": "0x54897e0",
+    "^_ZN8apply_l16engine7run_any17h1326c8515d984069E": "0x5486610",
+    "^_ZN8apply_l16engine9begin_any17h443a9b9548115dccE": "0x5483850"
+   }
+  },
+  {
+   "address": "0x5a06600",
+   "build": "main",
+   "symbol": "11apply_block17h",
+   "component": "abci",
+   "label": "Application of one block to the engine: guards, begin, actions, end, digest quorums and commit; layout with part times",
+   "bindings": {
+    "^_ZN8apply_l16engine10commit_any17hf6dbf3c639d0863cE": "0x5a08720",
+    "^_ZN8apply_l16engine7end_any17h4efa9f4327aaeb0fE": "0x5486720",
+    "^_ZN8apply_l16engine7run_any17h1326c8515d984069E": "0x54864a0",
+    "^_ZN8apply_l16engine9begin_any17h443a9b9548115dccE": "0x5483f50"
+   }
+  }
+ ]
+}

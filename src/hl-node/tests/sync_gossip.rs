@@ -608,6 +608,73 @@ fn admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer() {
     assert_eq!(checkpoint(&dir), (2, 2, expected));
 }
 
+// INFERRED #115 RE-012-peer-ingress. A live round can arrive before
+// the same peer's block service is ready. Keep the admitted stream.
+#[cfg(target_os = "linux")]
+#[test]
+fn missing_parent_waits_for_the_same_peers_rpc_listener() {
+    use node_processes::ip;
+    use socket2::{Domain, Socket, Type};
+    use std::net::SocketAddr;
+
+    let cluster = cluster();
+    let source = genesis("late-blocks", &cluster);
+    let target = genesis("late-reader", &cluster);
+    let (root, clients, _) = node_processes::extend(
+        &source,
+        &cluster,
+        cluster.genesis_qc(),
+        vec![vec![b"parent".to_vec()], vec![b"child".to_vec()]],
+    );
+    let peer = TcpListener::bind((ip(90), 4001)).unwrap();
+    let socket = Socket::new(Domain::IPV4, Type::STREAM, None).unwrap();
+    socket
+        .bind(&SocketAddr::from((ip(90), 4002)).into())
+        .unwrap();
+    configure(&target, ip(90), false);
+    let mut node = sync(&target, "1")
+        .args(["--gossip-bind", &ip(91).to_string()])
+        .spawn()
+        .unwrap();
+    let mut live = accept(&peer);
+    assert_eq!(live.peer_addr().unwrap().ip(), ip(91));
+    assert_eq!(
+        read_frame(&mut live),
+        frame(&greeting(false, BroadcastGroup::Default))
+    );
+    live.write_all(&frame(&[3])).unwrap();
+    let started = Instant::now();
+    live.write_all(&block(&clients[1])).unwrap();
+    // The port is reserved but cannot accept a connection yet.
+    std::thread::sleep(Duration::from_secs(1));
+    assert!(
+        node.try_wait().unwrap().is_none(),
+        "gave up before the retry"
+    );
+    socket.listen(2).unwrap();
+    let rpc = TcpListener::from(socket);
+    let mut query = accept(&rpc);
+    assert_eq!(query.peer_addr().unwrap().ip(), ip(91));
+    assert_eq!(read_frame(&mut query), frame(&[0, 1, 1]));
+    println!(
+        "received one round 1 query from {} after {:?}",
+        ip(91),
+        started.elapsed()
+    );
+    let reply = encode_client_blocks_reply(&[&clients[0]]).unwrap();
+    query.write_all(&frame(&reply)).unwrap();
+    drop((query, live));
+    let result = rows(node.wait_with_output().unwrap());
+    assert_eq!(result.len(), 1);
+    assert_eq!(checkpoint(&target), (2, 2, root));
+    for listener in [peer, rpc] {
+        assert_eq!(
+            listener.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+    }
+}
+
 // Follow drops the unconfirmed branch on EOF. The next peer sends a
 // different round 1 with a valid proof, which must be accepted from genesis.
 #[cfg(target_os = "linux")]

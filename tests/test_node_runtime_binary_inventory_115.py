@@ -81,7 +81,7 @@ class NodeRuntimeBinaryInventory115Test(unittest.TestCase):
             next(r for r in changed if counted(r))[key] = value
             self.assertNotEqual(totals(changed), self.summary["owned"], key)
 
-    def decider(self, lines, owner="", types=(), reviewed=False):
+    def decider(self, lines, owner="", types=(), reviewed=False, names=(), hand=None):
         """A Decider over one invented function at 0x10."""
         import types as t
 
@@ -91,9 +91,10 @@ class NodeRuntimeBinaryInventory115Test(unittest.TestCase):
             import node_runtime_inventory as inventory
 
             d = inventory.Decider.__new__(inventory.Decider)
-            d.f = t.SimpleNamespace(locations={0x10: tuple((p, n, 1) for p, n in lines)}, types={0x10: types}, names={}, twin={0x10: (1, "x")}, same={(1, "x"): [0x10]})
+            d.f = t.SimpleNamespace(locations={0x10: tuple((p, n, 1) for p, n in lines)}, types={0x10: types}, names={0x10: names}, twin={0x10: (1, "x")}, same={(1, "x"): [0x10]})
             d.owners, d.published, d.done = {0x10: owner} if owner else {}, {}, {}
             d.reviewed = {0x10} if reviewed else set()
+            d.hand = {0x10: hand} if hand else {}
             d.type_owner, d.travel = {"Rate": ("node-runtime", "strong"), "Fork": ("exchange", "probable")}, {("node/src/gossip_config.rs", 188)}
             return d.decide(0x10)[:3]
         finally:
@@ -113,6 +114,24 @@ class NodeRuntimeBinaryInventory115Test(unittest.TestCase):
         self.assertEqual(self.decider([], "node-runtime", ("Fork",)), ("other:exchange", "R1", "probable"))
         self.assertEqual(self.decider([], "node-runtime", ("Rate", "Fork")), ("undecided", "R7", "weak"))
         self.assertEqual(self.decider([], "node-runtime/rust-core"), ("library", "R2", "probable"))
+        self.assertEqual(self.decider([("node/src/visor_time_lock.rs", 233)], "node-runtime/rust-alloc"), ("node-runtime", "R2b", "probable"))
+        self.assertEqual(self.decider([("node/src/gossip_config.rs", 188)], "node-runtime/rust-alloc"), ("library", "R2", "probable"))
+        self.assertEqual(self.decider([], "abci", names=("Hardfork", "version", "round")), ("node-runtime", "R1", "probable"))
+        self.assertEqual(self.decider([], "l1-shared", names=("hardfork", "version", "round")), ("other:l1-shared", "R7", "weak"))
+        self.assertEqual(self.decider([], "abci", names=("version",)), ("other:abci", "R7", "weak"))
+        by_hand = {"decision": "other:foundation/rust-core", "rule": "R2", "strength": "probable", "evidence": "read"}
+        self.assertEqual(self.decider([], "node-runtime", hand=by_hand), ("other:foundation/rust-core", "R2", "probable"))
+
+    def test_decisions_by_hand_are_in_the_table(self) -> None:
+        table = {r["start"]: r for r in self.rows}
+        hand = rows("decisions.tsv")
+        self.assertEqual(len({r["start"] for r in hand}), len(hand))
+        for r in hand:
+            row = table[r["start"]]
+            if not row["evidence"].startswith("decisions.tsv"):
+                self.fail(r["start"] + " is decided by something else")
+            self.assertEqual((row["decision"], row["rule"], row["strength"]), (r["decision"], r["rule"], r["strength"]), r["start"])
+            self.assertTrue(r["shows"] == "glue" or r["shows"].startswith("name:"), r["start"])
 
 
 if __name__ == "__main__":

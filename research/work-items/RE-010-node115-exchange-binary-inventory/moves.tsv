@@ -10,6 +10,7 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x1864d10	488	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
 0x1865e30	889	foundation	exchange	R1	probable	effects.tsv: derive text names DeployerState (T3)
 0x18a9570	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x1917dc0	8963	foundation/vendored-crates	exchange	R1	probable	holds the field names of Annotation: l c d n k
 0x192cc40	15394	exchange	risk	R1	probable	derive text names FundingTracker
 0x19968d0	8889	foundation	exchange	R1	probable	effects.tsv: derive text names DeployerState (T3)
 0x1998b90	8357	exchange	orderbook	R1	probable	derive text names UserCloidTracker
@@ -38,35 +39,52 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x20829a0	3904	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
 0x2088140	3924	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
 0x2090cc0	5574	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x22a91d0	449	foundation/vendored-crates	exchange	R1	probable	holds the field names of Annotation: l c d n k
 0x22fc050	584	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x22fd6f0	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x22ff180	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2300e30	210	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x23025c0	210	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x23c4ce0	794	action-wire	exchange	R1	strong	holds the field names of UserAbstraction: default dexAbstraction disabled portfolioMargin unifiedAccount
+0x23c5000	808	action-wire	exchange	R1	strong	holds the field names of UserAbstraction: default dexAbstraction disabled portfolioMargin unifiedAccount
 0x23cc620	335	exchange	action-wire	R1	probable	answers-round-3.tsv: writer: writes all fields min_rate, max_rate, kink_rate, kink_utilization; T3
 0x23ccbc0	334	exchange	action-wire	R1	probable	answers-round-3.tsv: writer: writes all fields min_rate, max_rate, kink_rate, kink_utilization; T3
 0x24208c0	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of RawRateCurve (Visitor::expecting); T3
 0x25505a0	3963	foundation/vendored-crates	exchange	R1	strong	answers.tsv: writes map entries whose value has the keys r, n, d, k, i, with r one of Question, StandaloneOutcome{side_names} and QuestionOutcome{parent}: this is Template with TemplateRole. Question is a variant name here, not the type Question; T4 reviewed gives exchange; T3 is silent (holders of several owners)
+0x25d2cf0	665	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x25d2f90	679	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x25d74e0	170	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x25d7590	1174	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x25d82c0	2120	risk	exchange	R1	probable	holds the field names of Template: d k n r
+0x2609d70	609	foundation/vendored-crates	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
 0x267ac30	456	foundation/vendored-crates	exchange	R1	probable	answers.tsv: list reader that passes the type name "GossipPriorityGasAuction" (24) and its 3 field names a, cw, pw to the struct reader 0x1f04230. T3: only PriorityTracker (exchange) holds it; T2 is silent. The table row says transport, only a split. Same answer as for 0x389c1d0 in the first round
 0x2690e20	399	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
 0x2690fb0	413	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
 0x2691150	178	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
 0x2691210	156	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x269b120	17	assets	exchange	R1	probable	passes the type name Share (exchange by types.tsv of the ownership rules, T3) (RE-001-node115-assets-binary-inventory)
 0x26a1c90	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of BoleOperation (Visitor::expecting); T3
 0x2742150	504	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
-0x274b3a0	499	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
-0x274b5a0	434	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
+0x2747610	666	foundation/vendored-crates	exchange	R1	strong	holds the field names of OutcomeTracker: den dts fs l mao mdod mnao mnaq mnd mut ndo nou nqu otq ots qts tem tto uoa utd
+0x274a6f0	1226	dex-registry	exchange	R1	probable	holds the field names of Annotation: l c d n k
+0x274abc0	1174	dex-registry	exchange	R1	probable	holds the field names of Annotation: l c d n k
+0x274b3a0	499	action-wire	exchange	R1	strong	holds the field names of UnvalidatedAnnotation: category description displayName keywords
+0x274b5a0	434	action-wire	exchange	R1	strong	holds the field names of UnvalidatedAnnotation: category description displayName keywords
 0x275abc0	917	foundation	exchange	R1	strong	effects.tsv: writes the fields of OutcomeTracker or of its deployer row
 0x275b820	1193	assets	exchange	R1	strong	effects.tsv: writes the fields of OutcomeTracker or of its deployer row
 0x276ac10	1386	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
 0x2782330	117	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x27823b0	204	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2868470	361	exchange	assets	R1	probable	compares its text with all three variants of GrowthMode: enabled disabled blocked (RE-001-node115-assets-binary-inventory)
+0x28685e0	119	exchange	assets	R1	probable	compares its text with all three variants of GrowthMode: enabled disabled blocked (RE-001-node115-assets-binary-inventory)
 0x286d0c0	480	exchange	action-wire	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x643e4a8 to the unknown-name error; 0x2871710 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
 0x287d420	187	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x643f188 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
 0x287d4e0	64	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x643f188 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
 0x288f7f0	197	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with the 9 field names of the variant SetBole::Reserve; called only by its two readers, which hold the text of SetBole::Reserve (0x1df8ae0 and 0x21ab360). T3: only VoteGlobalAction holds SetBole
 0x2895920	649	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
 0x2895f10	446	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
+0x28b4700	672	orderbook	exchange	R1	probable	holds the field names of GossipPriorityGasAuction: a cw pw
+0x28b49a0	992	orderbook	exchange	R1	probable	holds the field names of GossipPriorityGasAuction: a cw pw
 0x2907a40	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToHint
 0x2907a60	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToHint
 0x2907e40	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToValue
@@ -84,16 +102,47 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x29ac100	222	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
 0x29ac1e0	362	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
 0x29ac350	222	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x2a80930	645	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2a83960	379	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2a8a8e0	393	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
 0x2ac4810	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2b556c0	903	exchange	foundation	R3	probable	effects.tsv: raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x1e30110
+0x2bad560	947	dex-registry	exchange	R1	probable	holds the field names of GasAuction: bucket_guard end_gas_wei initial_gas_to_last_auction_gas_ratio min_gas start_gas_wei token
+0x2bad920	782	dex-registry	exchange	R1	probable	holds the field names of GasAuction: bucket_guard end_gas_wei initial_gas_to_last_auction_gas_ratio min_gas start_gas_wei token
+0x2badc30	533	dex-registry	exchange	R1	probable	holds the field names of GasAuction: bucket_guard end_gas_wei initial_gas_to_last_auction_gas_ratio min_gas start_gas_wei token
+0x2badf50	631	orderbook	exchange	R1	probable	holds the field names of PriorityRateDelayParams: A D a b d i r
+0x2baeb50	708	orderbook	exchange	R1	probable	holds the field names of PriorityTracker: gpa gpc mdb pgp prp
 0x2baf330	1208	exchange	foundation	R1	strong	effects.tsv: writes the fields of DeterministicEma
 0x2baf7f0	547	exchange	foundation	R1	strong	effects.tsv: writes the fields of DeterministicEma
+0x2bb10b0	505	assets	exchange	R1	strong	holds the field names of SettledOutcomeHistory: sotq sots sqpq sqts
 0x2bb15e0	17	foundation	exchange	R1	probable	effects.tsv: passes the type name Outcome: reviewed
 0x2bb1f90	17	foundation	exchange	R1	probable	effects.tsv: passes the type name SettledOutcome: reviewed
+0x2bb4270	720	assets	exchange	R1	probable	writes both fields of UserTokenLegState: b s (RE-001-node115-assets-binary-inventory)
 0x2bbf0b0	17	assets	exchange	R1	probable	passes the type name ReserveIndex
+0x2bbf0d0	733	assets	exchange	R1	probable	holds the field names of ReserveLegState: i m t u
+0x2bbf3b0	854	assets	exchange	R1	probable	holds the field names of ReserveLegState: i m t u
+0x2bbf710	480	assets	exchange	R1	probable	holds the field names of ReserveLegState: i m t u
+0x2bfad60	785	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2bfbe20	1714	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2bfd0c0	663	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c01570	937	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c03090	552	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
 0x2c2cf50	1942	dex-registry	exchange	R5a	probable	owned-generic-instance: generic frame exchange/impl_abstraction.rs:279, first call 0x2a8a770, after the line 0x2a88380, 14 instances, 23 callers
 0x2c2d6f0	1904	dex-registry	exchange	R5a	probable	owned-generic-instance: generic frame exchange/impl_abstraction.rs:279, first call 0x2a8a770, after the line 0x2a88380, 14 instances, 23 callers
 0x2c2f930	1891	dex-registry	exchange	R5a	probable	owned-generic-instance: generic frame exchange/impl_abstraction.rs:279, first call 0x2a8a770, after the line 0x2a88380, 14 instances, 23 callers
+0x2c51ab0	1132	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c54190	206	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c54260	309	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c579f0	270	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c57b00	897	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c57e90	1158	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c58320	1362	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c58880	199	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c58950	786	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c6bbf0	745	exchange	action-dispatch	R4	strong	action handler that the central switch selects (arms cdeposit and cdeposit2); it only gates and calls the staking deposit 0x2c3d2e0 (RE-010-node115-action-dispatch-binary-inventory)
+0x2c6bee0	2336	abci	exchange	R1	strong	holds the field names of Exchange: agent_tracker allowed_liquidators begin_block_logic_guard evm_enabled book_empty_user_states_pruning_guard funding_distribute_guard
+0x2c6eed0	467	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x2c6f0b0	467	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
 0x2c7d190	25	node-runtime	exchange	R1	probable	derive text names PriorityTracker
 0x2c7d270	25	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
 0x2c7d4d0	25	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
@@ -119,12 +168,15 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2ca2e20	31	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca5dd0	95	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca7bc0	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ce6710	145	exchange	orderbook	R1	probable	equal body of a function that the orderbook list counts (0x260e510 0x44fa620 0x520ca90) (RE-006-node115-orderbook-binary-inventory)
 0x2ce6990	334	exchange	foundation/vendored-crates	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
 0x2ce7b40	1442	abci	exchange	R1	probable	passes the type name PriorityRateDelayParams
 0x2d20c50	669	exchange	foundation	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x2d2be50	17	exchange	orderbook	R1	strong	passes the type name TwapId (RE-006-node115-orderbook-binary-inventory)
 0x2d2c020	804	exchange	orderbook	R1	probable	holds the field names of TwapHeapKey: next_slice_time twap_id userstarPathSom
 0x2e03b20	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2edfa70	306	exchange	assets	R1	probable	effects.tsv: equal body to 0x5a27050: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
+0x2ee2ce0	637	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
 0x2f12730	326	exchange	action-wire	R1	probable	holds the field names of UnvalidatedTemplateInstance: deployerFeeScale id keywordToValue
 0x2f8f830	783	assets	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
 0x2f970d0	2427	exchange/vendored-crates	exchange	R1	strong	effects.tsv: derive text names ExchangeMisc (T4)
@@ -139,6 +191,7 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2fed650	889	foundation	exchange	R1	probable	effects.tsv: derive text names DeployerState (T3)
 0x2ff4420	857	exchange	foundation	R1	probable	effects.tsv: derive text names MedianStreamTracker (T4)
 0x2ff4780	739	exchange	foundation	R1	probable	effects.tsv: derive text names MedianStreamTracker (T4)
+0x3081350	8962	dex-registry	exchange	R1	probable	holds the field names of Annotation: l c d n k
 0x3083660	6727	assets	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
 0x3133250	8357	exchange	orderbook	R1	probable	derive text names UserCloidTracker
 0x3156020	5934	consensus	exchange	R1	probable	derive text names GossipPriorityGasAuction
@@ -152,17 +205,35 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x33210f0	6125	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
 0x334d170	5069	exchange	foundation	R1	probable	effects.tsv: derive text names MedianStreamTracker (T4)
 0x3672b10	669	exchange	foundation	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x3692b40	720	assets	exchange	R1	probable	writes both fields of UserTokenLegState: b s (RE-001-node115-assets-binary-inventory)
+0x369d2a0	17	assets	exchange	R1	probable	passes the type name Share (exchange by types.tsv of the ownership rules, T3) (RE-001-node115-assets-binary-inventory)
 0x369ee70	17	assets	exchange	R1	probable	passes the type name ReserveIndex
+0x369ee90	480	assets	exchange	R1	probable	holds the field names of ReserveLegState: i m t u
+0x369f070	854	assets	exchange	R1	probable	holds the field names of ReserveLegState: i m t u
+0x369f3d0	733	assets	exchange	R1	probable	holds the field names of ReserveLegState: i m t u
 0x36d0b60	56	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x37bcbb0	145	exchange	orderbook	R1	probable	equal body of a function that the orderbook list counts (0x260e510 0x44fa620 0x520ca90) (RE-006-node115-orderbook-binary-inventory)
 0x37bcd30	92	exchange	foundation/vendored-crates	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
 0x37bd5f0	334	exchange	foundation/vendored-crates	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
 0x389c1d0	456	foundation/vendored-crates	exchange	R1	probable	answers.tsv: list reader that passes the type name "GossipPriorityGasAuction" (24) and the 3 field names a, cw, pw to deserialize_struct 0x4008380. T3: only PriorityTracker (exchange) holds it; the table row says transport, only a split
+0x38ca900	17	exchange	orderbook	R1	strong	passes the type name TwapId (RE-006-node115-orderbook-binary-inventory)
 0x39c4e30	3924	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
 0x39e82c0	3904	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
 0x3a1b0b0	5574	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
 0x3a40970	7117	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
-0x3be1fd0	434	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
-0x3be2190	499	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
+0x3bcf4c0	361	exchange	assets	R1	probable	compares its text with all three variants of GrowthMode: enabled disabled blocked (RE-001-node115-assets-binary-inventory)
+0x3bcf630	119	exchange	assets	R1	probable	compares its text with all three variants of GrowthMode: enabled disabled blocked (RE-001-node115-assets-binary-inventory)
+0x3bdca00	808	action-wire	exchange	R1	strong	holds the field names of UserAbstraction: default dexAbstraction disabled portfolioMargin unifiedAccount
+0x3bdcd30	794	action-wire	exchange	R1	strong	holds the field names of UserAbstraction: default dexAbstraction disabled portfolioMargin unifiedAccount
+0x3be1330	1174	dex-registry	exchange	R1	probable	holds the field names of Annotation: l c d n k
+0x3be17d0	1226	dex-registry	exchange	R1	probable	holds the field names of Annotation: l c d n k
+0x3be1ca0	668	dex-registry	exchange	R1	probable	holds the field names of Annotation: l c d n k
+0x3be1fd0	434	action-wire	exchange	R1	strong	holds the field names of UnvalidatedAnnotation: category description displayName keywords
+0x3be2190	499	action-wire	exchange	R1	strong	holds the field names of UnvalidatedAnnotation: category description displayName keywords
+0x3be5b70	782	dex-registry	exchange	R1	probable	holds the field names of GasAuction: bucket_guard end_gas_wei initial_gas_to_last_auction_gas_ratio min_gas start_gas_wei token
+0x3be5e80	533	dex-registry	exchange	R1	probable	holds the field names of GasAuction: bucket_guard end_gas_wei initial_gas_to_last_auction_gas_ratio min_gas start_gas_wei token
+0x3be60a0	959	dex-registry	exchange	R1	probable	holds the field names of GasAuction: bucket_guard end_gas_wei initial_gas_to_last_auction_gas_ratio min_gas start_gas_wei token
+0x3bef4a0	426	node-runtime	exchange	R1	probable	holds the field names of PriorityRateDelayParams: A D a b d i r
 0x3bf09c0	1208	exchange	foundation	R1	strong	effects.tsv: writes the fields of DeterministicEma
 0x3bf0e80	548	exchange	foundation	R1	strong	effects.tsv: writes the fields of DeterministicEma
 0x3c098e0	525	risk	exchange	R1	probable	owned-domain-message: domain-message: 0x7bb37a 'duplicate questiondeployment disabledinv'
@@ -176,6 +247,9 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x3c4d570	25	exchange	fees	R1	probable	derive text names UserTokenState
 0x3c4d7f0	25	node-runtime	exchange	R1	probable	derive text names ValidatorL1StreamTracker
 0x3d13490	95	exchange	foundation/rust-core	R2	strong	effects.tsv: equal body to 0x2ca5dd0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x3d2f090	1111	abci	exchange	R1	strong	holds the field names of ExchangeMisc: aci i mou mtpt pmc sgd sog sre tce tde uta vpv
+0x3d33340	552	abci	exchange	R1	strong	holds the field names of SettledOutcomeHistory: sotq sots sqpq sqts
+0x3d33cc0	1245	abci	exchange	R1	strong	holds the field names of OutcomeTracker: den dts fs l mao mdod mnao mnaq mnd mut ndo nou nqu otq ots qts tem tto uoa utd
 0x3d35550	1437	abci	exchange	R1	probable	passes the type name PriorityRateDelayParams
 0x3d43d70	413	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
 0x3d43f10	399	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
@@ -194,8 +268,17 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x411ac80	1505	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
 0x4200e90	446	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
 0x42013b0	649	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
+0x420f710	992	orderbook	exchange	R1	probable	holds the field names of GossipPriorityGasAuction: a cw pw
+0x420faf0	672	orderbook	exchange	R1	probable	holds the field names of GossipPriorityGasAuction: a cw pw
 0x4229200	25	orderbook	exchange	R1	probable	derive text names GossipPriorityGasAuction
 0x44490a0	504	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
+0x4461d50	679	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x4462000	665	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x448ef80	170	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x448f030	637	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x448f2b0	1174	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x448fae0	2096	risk	exchange	R1	probable	holds the field names of Template: d k n r
+0x4490790	451	risk	exchange	R1	probable	holds the field names of Template: d k n r
 0x44942a0	334	exchange	action-wire	R1	probable	answers-round-3.tsv: writer: writes all fields min_rate, max_rate, kink_rate, kink_utilization; T3
 0x44be650	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToHint
 0x44be670	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToHint
@@ -205,6 +288,7 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x44d98d0	1386	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
 0x44dc570	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of RawRateCurve (Visitor::expecting); T3
 0x44dcc50	25	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x4519220	449	foundation/vendored-crates	exchange	R1	probable	holds the field names of Annotation: l c d n k
 0x4682fd0	480	exchange	action-wire	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x6491878 to the unknown-name error; 0x4686df0 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
 0x468e370	187	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x6491f88 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
 0x468e430	64	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x6491f88 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
@@ -237,11 +321,15 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x4b9f0b0	15394	exchange	risk	R1	probable	derive text names FundingTracker
 0x4bda270	6727	assets	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
 0x4be68a0	5972	exchange	orderbook	R1	probable	derive text names CloidTracker
+0x4bf4a20	8962	dex-registry	exchange	R1	probable	holds the field names of Annotation: l c d n k
+0x4d6b8b0	666	foundation/vendored-crates	exchange	R1	strong	holds the field names of OutcomeTracker: den dts fs l mao mdod mnao mnaq mnd mut ndo nou nqu otq ots qts tem tto uoa utd
+0x4d7a560	505	assets	exchange	R1	strong	holds the field names of SettledOutcomeHistory: sotq sots sqpq sqts
 0x4d7aa00	17	foundation	exchange	R1	probable	effects.tsv: passes the type name Outcome: reviewed
 0x4d7b1a0	17	foundation	exchange	R1	probable	effects.tsv: passes the type name SettledOutcome: reviewed
 0x4d7bc00	913	assets	exchange	R1	strong	effects.tsv: writes the fields of OutcomeTracker or of its deployer row
 0x4d7bfa0	1193	assets	exchange	R1	strong	effects.tsv: writes the fields of OutcomeTracker or of its deployer row
 0x4d9c190	25	node-runtime	exchange	R1	probable	derive text names ValidatorL1StreamTracker
+0x4e36670	17	assets	exchange	R1	probable	passes the type name Share (exchange by types.tsv of the ownership rules, T3) (RE-001-node115-assets-binary-inventory)
 0x50b7ef0	284	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
 0x50b8010	98	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
 0x50c8fa0	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToHint
@@ -249,21 +337,83 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x50d4950	362	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
 0x50d94a0	25	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
 0x50f2240	95	exchange	foundation/rust-core	R2	strong	effects.tsv: equal body to 0x2ca5dd0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
-0x51780f0	434	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
-0x51782b0	499	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
+0x5177440	1174	dex-registry	exchange	R1	probable	holds the field names of Annotation: l c d n k
+0x51778e0	1226	assets	exchange	R1	probable	holds the field names of Annotation: l c d n k
+0x51780f0	434	action-wire	exchange	R1	strong	holds the field names of UnvalidatedAnnotation: category description displayName keywords
+0x51782b0	499	action-wire	exchange	R1	strong	holds the field names of UnvalidatedAnnotation: category description displayName keywords
 0x51c7a10	95	exchange	foundation/rust-core	R2	strong	effects.tsv: equal body to 0x2ca5dd0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x51fc3e0	494	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
 0x5357750	187	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x64a7018 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
 0x5357810	64	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x64a7018 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
 0x535ec80	649	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
 0x535ef10	446	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
 0x53638e0	218	exchange	foundation	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
+0x537c680	992	orderbook	exchange	R1	probable	holds the field names of GossipPriorityGasAuction: a cw pw
+0x537ca60	672	orderbook	exchange	R1	probable	holds the field names of GossipPriorityGasAuction: a cw pw
 0x537e6a0	334	exchange	action-wire	R1	probable	answers-round-3.tsv: writer: writes all fields min_rate, max_rate, kink_rate, kink_utilization; T3
 0x537e7f0	335	exchange	action-wire	R1	probable	answers-round-3.tsv: writer: writes all fields min_rate, max_rate, kink_rate, kink_utilization; T3
 0x53d2ff0	6268	exchange	action-wire	R1	strong	holds the field names of AgentSendAssetAction: amount destinationDex fromSubAccount nonce sourceDex token
 0x53d5950	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of RawRateCurve (Visitor::expecting); T3
 0x53d5b70	25	orderbook	exchange	R1	probable	derive text names GossipPriorityGasAuction
+0x5478b20	679	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x5479b60	645	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x5479df0	645	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x547a100	613	orderbook	exchange	R1	probable	holds the field names of PriorityRateDelayParams: A D a b d i r
+0x547add0	708	orderbook	exchange	R1	probable	holds the field names of PriorityTracker: gpa gpc mdb pgp prp
+0x547b330	170	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x547b3e0	637	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x547b660	1174	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x547bb00	637	dex-registry	exchange	R1	strong	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x547c280	451	risk	exchange	R1	probable	holds the field names of Template: d k n r
+0x547c450	2096	risk	exchange	R1	probable	holds the field names of Template: d k n r
+0x548e580	720	assets	exchange	R1	probable	writes both fields of UserTokenLegState: b s (RE-001-node115-assets-binary-inventory)
+0x54c5f30	1383	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54c64a0	1383	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54df000	1154	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54df490	1154	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e0ec0	379	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e1040	379	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e1300	883	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e1680	883	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e3740	1980	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e3f00	1980	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e46c0	2541	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e50b0	2541	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e5aa0	369	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e5c20	369	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e5f90	703	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54e6250	703	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54eeea0	521	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54ef0b0	521	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54ef2c0	1260	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54ef7b0	1260	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54f2dd0	552	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x54f3000	552	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55c1110	1132	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55c1580	1132	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55c2510	2204	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55c2db0	2246	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55c5da0	206	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55c5e70	206	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55c5f40	309	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55c6080	309	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55c86c0	1439	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55ccf60	270	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55cd070	270	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55cd180	897	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55cd510	897	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55cd8a0	1158	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55cdd30	1158	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55ce1c0	1362	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55ce720	1362	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55cec80	199	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55ced50	199	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55cee20	786	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55cf140	786	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
 0x55feb90	532	staking	exchange	R1	probable	effects.tsv: does a user occur in the state: the argument is the whole Exchange, and the body goes through its perp dexs (rows of 0x510 bytes) and touches nothing of CStaking. Only the admission check of a signer calls it
 0x55fedb0	532	staking	exchange	R1	probable	effects.tsv: does a user occur in the state: the argument is the whole Exchange, and the body goes through its perp dexs (rows of 0x510 bytes) and touches nothing of CStaking. Only the admission check of a signer calls it
+0x55ff970	100	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
+0x55ff9e0	100	assets	exchange	R4	probable	its receiver is the state Exchange (state.tsv of the assets list, tested there in the binary) (RE-001-node115-assets-binary-inventory)
 0x5616530	25	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
 0x56166d0	25	node-runtime	exchange	R1	probable	derive text names PriorityTracker
 0x5616850	25	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
@@ -286,18 +436,29 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x563d790	31	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5640730	95	exchange	foundation/rust-core	R2	strong	effects.tsv: equal body to 0x2ca5dd0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x56410d0	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5674790	1886	abci	exchange	R1	strong	holds the field names of BolePool: bog bwo dp du e mbs n os pma pmdl pml pmmt pmmu pmv r ubgl ubul uobc
 0x5676590	1442	abci	exchange	R1	probable	passes the type name PriorityRateDelayParams
 0x56b6340	3924	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
 0x56e2ac0	7117	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
 0x57c35c0	413	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
 0x57c3760	156	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
 0x57d1ab0	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of BoleOperation (Visitor::expecting); T3
+0x5941020	253	exchange	orderbook	R1	probable	Debug writer of the book user state: UserState with book_order_keys, reduce_only_oids, untriggered_orders (RE-006-node115-orderbook-binary-inventory)
+0x5941850	253	exchange	orderbook	R1	probable	Debug writer of the book user state: UserState with book_order_keys, reduce_only_oids, untriggered_orders (RE-006-node115-orderbook-binary-inventory)
+0x59fdb30	361	exchange	assets	R1	probable	compares its text with all three variants of GrowthMode: enabled disabled blocked (RE-001-node115-assets-binary-inventory)
+0x59fdca0	119	exchange	assets	R1	probable	compares its text with all three variants of GrowthMode: enabled disabled blocked (RE-001-node115-assets-binary-inventory)
+0x5a015b0	782	dex-registry	exchange	R1	probable	holds the field names of GasAuction: bucket_guard end_gas_wei initial_gas_to_last_auction_gas_ratio min_gas start_gas_wei token
+0x5a01ac0	959	dex-registry	exchange	R1	probable	holds the field names of GasAuction: bucket_guard end_gas_wei initial_gas_to_last_auction_gas_ratio min_gas start_gas_wei token
 0x5a03950	669	exchange	foundation	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
 0x5a0aa40	17	assets	exchange	R1	probable	passes the type name ReserveIndex
+0x5a0aa60	733	assets	exchange	R1	probable	holds the field names of ReserveLegState: i m t u
+0x5a0ad40	854	assets	exchange	R1	probable	holds the field names of ReserveLegState: i m t u
+0x5a0b0a0	480	assets	exchange	R1	probable	holds the field names of ReserveLegState: i m t u
 0x5a0fea0	804	exchange	orderbook	R1	probable	holds the field names of TwapHeapKey: next_slice_time twap_id userstarPathSom
 0x5a27050	306	exchange	assets	R1	probable	effects.tsv: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
 0x5a27190	523	exchange	assets	R1	probable	effects.tsv: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
 0x5a58ba0	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5aae630	145	exchange	orderbook	R1	probable	equal body of a function that the orderbook list counts (0x260e510 0x44fa620 0x520ca90) (RE-006-node115-orderbook-binary-inventory)
 0x5ab06f0	334	exchange	foundation/vendored-crates	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
 0x5ae6050	504	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
 0x5b00190	1386	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula

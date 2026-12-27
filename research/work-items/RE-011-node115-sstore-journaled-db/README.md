@@ -9,8 +9,18 @@
   origin/main `5773ecec3ceb128afa2cc183d01a81c2bc13e678`; the full-model SLOAD
   replay (review fix) on `a6acb6aae63989deb1f48cfdadbbaf5744d88a12`; the
   code-byte controls that reach the crate (review fix) on
-  `f22ec6d8cdeafae21c8224fc2f1f5207bc288158`. No upstream source was
-  used; revm-like names come from the embedded panic path and are labels only.
+  `f22ec6d8cdeafae21c8224fc2f1f5207bc288158`. The
+  names in `src/node115-sstore-journaled/lib.rs` are not all our own: the
+  variants of `Entry` and their fields `address`, `target`, `had_balance`,
+  `old_balance`, `from`, `to`, `balance`, `previous_nonce`, `key` and
+  `had_value` are those of revm's `JournalEntry` (revm-context-interface
+  19.0.3, `src/journaled_state/entry.rs`), and `NotExisting`, `Touched` and
+  `StorageCleared` are those of `AccountState` in revm-database 15.0.2. An
+  earlier version said that no upstream source was used and that the names come
+  from the embedded panic path. The path names only the file, so that is
+  withdrawn. 30 of the 573 code lines of `lib.rs` equal lines of `entry.rs`,
+  all of them such names; the statements differ. revm is MIT
+  ([license](LICENSE-revm-MIT)). The names are labels: no check depends on them.
 - Claim status: **observation** for every address, instruction, relocation,
   table entry, Location record and literal below (re-derived by `verify.py`);
   **reconstruction compared with retained real-code rows** for the loaders,

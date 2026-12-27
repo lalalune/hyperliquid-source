@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from replaced_rows import packet_rows
+
 import hashlib
 import importlib.util
 import json
@@ -55,7 +57,7 @@ class LimitedDisplayPrimitiveTests(unittest.TestCase):
             wid = WINDOWS[f["type"]][0]
             hits = [w for w in shard["windows"] if w["id"] == wid]
             self.assertEqual(len(hits), 1)
-            w = hits[0]
+            w, = packet_rows(ROOT, hits, PACKET.name)
             self.assertEqual((w["start"], w["end"], w["component"]), (int(f["start"], 16), int(f["end"], 16), "foundation"))
             self.assertEqual(w["target_body_sha256"], f["node_sha256"])
             self.assertEqual(w["source"]["offset"], f["ours_offset"])

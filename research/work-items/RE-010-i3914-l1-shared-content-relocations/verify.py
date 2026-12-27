@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry, require
 from elftools.elf.elffile import ELFFile
 from fde_extents import eh_frame_records
+from packet_files import replaced
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 PACKET = str(HERE.relative_to(ROOT)) + "/"
@@ -267,9 +268,13 @@ def extract(target, windows, builds):
 
 
 def base_window(w):
-    """The registration this packet started from."""
+    """The registration this packet started from: the one below its own, or below the later relocation packets."""
+    row = w
+    while row is not None and not row["source"]["path"].startswith(PACKET):
+        row = replaced(row)
+    w = row or w
     while "prior_candidate" in w and (w["source"]["path"].startswith(PACKET) or re.search("relocations-(wave|final)", w.get("evidence", ""))):
-        w = w["prior_candidate"]
+        w = replaced(w)
     return w
 
 

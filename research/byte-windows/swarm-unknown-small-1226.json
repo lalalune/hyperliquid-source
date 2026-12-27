@@ -1,0 +1,154 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "sw1226-unknown-small-3671530",
+   "component": "risk",
+   "target": "node115",
+   "start": 57087280,
+   "end": 57087769,
+   "label": "Margin band of an oracle price: 1 / max leverage of the first margin tier (0.05 for an unknown asset, 0 without one), at least the given floor, or a quarter of it plus an allowance of 0.03 for price kind 2 (0x3671530)",
+   "target_body_sha256": "65a309222a15fadcb6e6af93f6c137fc017a5b1ed0065e4e2d583a6684dd3c89",
+   "source": {
+    "path": "research/work-items/RE-001-node115-matched-source-rows/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 489,
+    "body_sha256": "270dd2331d274f3aa342cb86aabd81569beb0d01dfad5c344b0d66a8c43846e6"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness without dependencies, 1 codegen unit; the error type has invented variants that give it its size",
+   "boundary_basis": "Complete #115 FDE. Numbers agree at all six fields. Callees bound by place only, their harness bodies are stand-ins: 0x3c43150 (margin table resolver), 0x36dae30 (error drop). Component risk is a guess from the only caller 0x38b97a0, whose own component is undecided",
+   "evidence": "research/work-items/RE-001-node115-matched-source-rows/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-matched-source-rows/records.json",
+    "pointer": [
+     "records",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "sw1226-unknown-small-298a000",
+   "component": "foundation",
+   "target": "node115",
+   "start": 43556864,
+   "end": 43557186,
+   "label": "JSON writer of a signed legacy transaction: the fields of the inner transaction, then r, s, yParity, v and hash (0x298a000)",
+   "target_body_sha256": "ddd9f11e94a7589258832619eebc6e008cece3545cb3f424922289df9c51e40d",
+   "source": {
+    "path": "research/work-items/RE-001-node115-matched-source-rows/bodies.bin",
+    "encoding": "binary",
+    "offset": 489,
+    "length": 322,
+    "body_sha256": "41ef25fab7d463fe80de05131580944868cbf1330a7ba5bf2b5af8f11527c057"
+   },
+   "source_kind": "rustc 1.95.0 compiler object, project harness without dependencies that models serde code of alloy-consensus and alloy-primitives, 16 codegen units",
+   "boundary_basis": "Complete #115 FDE. Texts agree at all five fields. Callees bound by place only, their harness bodies are stand-ins: 0x2961fa0, 0x25b3530, 0x250efb0, 0x2595d80. Component follows the published crate and callee 0x2961fa0; not proved",
+   "evidence": "research/work-items/RE-001-node115-matched-source-rows/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-matched-source-rows/records.json",
+    "pointer": [
+     "records",
+     1,
+     "fields"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "sw1226-unknown-small-3fbb420",
+   "component": "evm",
+   "target": "node115",
+   "start": 66827296,
+   "end": 66827916,
+   "label": "Method of the block builder's sink that releases a block row (block, receipts, system transactions, precompile calls) and does nothing else (0x3fbb420)",
+   "target_body_sha256": "51b0d65522f67a50e3c558ab2495c4dcad3e0387cb5c59da8f674939e667870e",
+   "source": {
+    "path": "research/work-items/RE-001-node115-block-sink-and-result-take/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 620,
+    "body_sha256": "8f8b7858409b5c7754406f6d63e120db60ade97f2e6b8ade77e82228398462de"
+   },
+   "source_kind": "rustc 1.95.0, 16 codegen units (same body at 8), thin LTO, legacy symbol mangling; harness row/ after roots.rs of RE-011-evm-archive-row-drop-230e6e0 and the block row of RE-011-node115-evm-block-node-176cc20; declarations adapted from bytes 1.11.1 (MIT), alloy-consensus 2.1.1 and alloy-eip7702 0.6.3 (MIT OR Apache-2.0); build devices: the static SKIP and the drop roots in main()",
+   "boundary_basis": "Whole FDE; unwind program and exception table equal. Component evm not proved: reached only through GOT slot 0x64e6e70 from the block builder 0x29a6b90 and 0x5605ee0. Callees bound by place only, their harness bodies differ: 0x3f2e610 (446 bytes against 429). 0x3da4d20 and its drop glue 0x3f43800 have equal bodies, but in the harness they belong to the project-made wrapper Entries (Vec<ManuallyDrop<T>> with an outlined drop) that stands in for the vector of system transactions",
+   "evidence": "research/work-items/RE-001-node115-block-sink-and-result-take/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-block-sink-and-result-take/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "sw1226-unknown-small-3f10ac0",
+   "component": "assets",
+   "target": "node115",
+   "start": 66128576,
+   "end": 66128912,
+   "label": "Takes a simulated loan result: replaces the state map, inserts the 176-byte row under its key, returns the amount; 0 without a result (0x3f10ac0)",
+   "target_body_sha256": "d7c86cd56d991a055f838ca5f34dff560da20e906b0841985493f08f3fadca66",
+   "source": {
+    "path": "research/work-items/RE-001-node115-block-sink-and-result-take/bodies.bin",
+    "encoding": "binary",
+    "offset": 620,
+    "length": 336,
+    "body_sha256": "be7e9b67d9b83c5ddd5f3e1871f4ebe22f9ea5e1880e9bb1dd8df446711c6d67"
+   },
+   "source_kind": "rustc 1.95.0, 16 codegen units, thin LTO, legacy symbol mangling; harness take/, where insert_fill and state_rows are build devices that keep the insert and the map iterator out of line",
+   "boundary_basis": "Whole FDE; unwind program and exception table equal. Component assets not proved: function-owners status lead, callers 0x2c619b0 and 0x55debb0. Callees bound by place only, their harness bodies differ: 0x39077c0 (958 bytes against 938), 0x3ce15b0 (1242 bytes against 353)",
+   "evidence": "research/work-items/RE-001-node115-block-sink-and-result-take/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-block-sink-and-result-take/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "sw1226-unknown-small-4d99670",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 81368688,
+   "end": 81369653,
+   "label": "<&(ConsensusTxHash, Tx) as Debug>::fmt: one entry of the transaction list of a client block; the transaction prints the Keccak-256 hash of its bytes (0x4d99670)",
+   "target_body_sha256": "670a9a069134459ab63734a6c4783a00955a8b777af2953ce057b19ef57852bc",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-tx-pair-placement-115/linked.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 965,
+    "body_sha256": "670a9a069134459ab63734a6c4783a00955a8b777af2953ce057b19ef57852bc"
+   },
+   "source_kind": "Rust 1.95.0 transaction pair Debug with target-assisted peer, registry and GOT placement",
+   "boundary_basis": "Whole FDE; unwind program equal, no exception table. Component l1-shared not proved: taken from the two hash formatters it calls; the list that owns the entry belongs to a client block registered under consensus. Callees bound by place only, their harness bodies differ: 0x4d99280 (289 bytes against 296), 0x4e05de0 (289 bytes against 293)",
+   "evidence": "research/work-items/RE-001-i3914-tx-pair-placement-115/records.json",
+   "relocations": null,
+   "prior_candidate": {
+    "source": {
+     "path": "research/work-items/RE-001-node115-tx-hash-pair-debug/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 965,
+     "body_sha256": "8fed1ec2bab076631bcb216e02c5f1250432e3ea45960ff91c05b2a13678c8d2"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-tx-hash-pair-debug/records.json",
+     "pointer": [
+      "models",
+      0,
+      "fields"
+     ]
+    },
+    "boundary_basis": "Whole FDE; unwind program equal, no exception table. Component l1-shared not proved: taken from the two hash formatters it calls; the list that owns the entry belongs to a client block registered under consensus. Callees bound by place only, their harness bodies differ: 0x4d99280 (289 bytes against 296), 0x4e05de0 (289 bytes against 293)",
+    "evidence": "research/work-items/RE-001-node115-tx-hash-pair-debug/records.json",
+    "source_kind": "rustc 1.95.0, 16 codegen units, thin LTO, legacy symbol mangling; harness written for the packet, calls the published crate tiny-keccak 2.0.2; HASHES and TX are build devices that give the hash formatters other callers"
+   }
+  }
+ ]
+}

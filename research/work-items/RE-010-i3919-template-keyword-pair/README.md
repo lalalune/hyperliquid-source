@@ -43,6 +43,11 @@ rebuild has there. [bodies.bin](bodies.bin) is the compiled body with empty fiel
 
 ## Limits
 
+The unwind record (range, frame program, personality, call-site and action tables) of the
+function is equal too, measured with `tools/unwind_compare_115.py`; only the padding at its end
+differs, which depends on the position in the object. With 8-byte map values the same source gives
+1,395 bytes.
+
 Names of types and fields are inferred. The meaning of the one-byte value is not known. The callers
 0x448db17 and 0x448ec8c are not compared. No gate changes.
 

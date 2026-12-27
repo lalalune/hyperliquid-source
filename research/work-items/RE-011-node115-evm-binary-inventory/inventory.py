@@ -131,7 +131,7 @@ class Decider:
             return 'newtype code that passes the type name ' + ' '.join(self.b.names[a])
         if a in self.keyed:
             t, how, keys = self.keyed[a]
-            return '%s the names of %s: %s' % ('compares its input with' if how in ('read', 'parts') else 'writes', t, ' '.join(keys))
+            return '%s the names of %s: %s' % ({'read': 'compares its input with', 'parts': 'holds'}.get(how, 'writes'), t, ' '.join(keys))
         expected = set().union(*(self.type_of[e] for e in self.expects[a])) if a in self.expects else set()
         if self.b.size[a] > 200 and expected and expected <= TYPES:
             return 'visitor code with the expecting text of ' + ' '.join(sorted(expected))
@@ -262,10 +262,13 @@ def registry():
     load, data = byte_progress.load_registry, 'research/data-windows.json'
     byte_progress.load_registry = lambda root, path: {'evidence_sha256': {}, 'targets': {}} if str(path) == data else load(root, path)
     out = {}
-    for w in byte_progress.load_coverage(str(ROOT), 'research/byte-windows.json', components)['windows']:
+    doc = byte_progress.load_coverage(str(ROOT), 'research/byte-windows.json', components)
+    byte_progress.load_registry = load
+    for w in doc['windows'] + doc.get('extent_mismatches', []):
         if w.get('target') == 'node115':
-            state = 'raw-equal' if w['raw_equal'] else 'relocation-qualified' if w['relocation_qualified'] else 'unmatched'
-            out[w['start']] = (w['component'] + ('/' + w['dependency'] if w.get('dependency') else ''), re.sub(r'\s+', ' ', w.get('label') or '')[:150], state, w['end'])
+            state = 'raw-equal' if w['raw_equal'] else 'relocation-qualified' if w['relocation_qualified'] else 'other-extent' if w.get('comparison_mode') == 'extent-mismatch' else 'unmatched'
+            fields = (w['relocations'], w['raw_difference_offsets']) if state in ('relocation-qualified', 'unmatched') and w.get('relocations') else None
+            out[w['start']] = (w['component'] + ('/' + w['dependency'] if w.get('dependency') else ''), re.sub(r'\s+', ' ', w.get('label') or '')[:150], state, w['end'], fields, w['id'])
     return out
 
 
@@ -350,6 +353,28 @@ def differences(rows):
     return {'%#x' % a for a in here - there}, {'%#x' % a for a in there - here}
 
 
+LISTS = [  # landed function lists of other components: name, table, column and value of a counted row ('' = every row counts)
+    ('action-wire', 'RE-010-node115-action-wire-binary-inventory/action-wire.tsv', 'counted', 'yes'), ('fees', 'RE-004-node115-fees-binary-inventory/fees.tsv', 'counted', 'yes'),
+    ('bridge', 'RE-011-i3917-bridge-identity-closure/functions.tsv', '', ''), ('transport', 'RE-012-i3911-transport-binary-inventory/transport.tsv', 'counted', 'yes')] + [
+    (n, 'RE-%s-binary-inventory/unwind.tsv' % p, '', '') for n, p in (
+        ('vaults', '001-node115-vaults'), ('staking', '001-node115-staking'), ('assets', '001-node115-assets'), ('foundation', '001-node115-foundation'), ('l1-shared', '001-node115-l1-shared'),
+        ('action-dispatch', '010-node115-action-dispatch'), ('node-runtime', '012-node115-node-runtime'), ('abci', '009-node115-abci'), ('exchange', '010-node115-exchange'),
+        ('consensus', '008-node115-consensus'), ('evm-rpc', '011-node115-evm-rpc'), ('info-api', '001-node115-info-api'), ('orderbook', '006-node115-orderbook'))]
+
+
+def contested(rows):
+    """Counted functions that the list of another component counts too, with the answer of both."""
+    mine, out = {int(r['start'], 16): r for r in rows if counted(r)}, []
+    for name, path, column, value in LISTS:
+        with (ROOT / 'research/work-items' / path).open() as f:
+            for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+                a = int(r['start'] if 'start' in r else r['address'], 16)
+                if a in mine and (not column or r[column] == value):
+                    m = mine[a]
+                    out.append((a, ['%#x' % a, m['bytes'], m['owner_on_main'], m['rule'], m['strength'], name, m['evidence']]))
+    return text('start bytes owner_on_main rule strength also_counted_by evidence_here'.split(), [r for _, r in sorted(out)])
+
+
 def users_without_window(b, d, rows, registered):
     """Functions without a registered window that call or take the address of an owned one; the table must decide each."""
     mine = {int(r['start'], 16) for r in rows if counted(r)}
@@ -358,20 +383,21 @@ def users_without_window(b, d, rows, registered):
     return ['%#x' % a for a in out]
 
 
-def write():
-    reg = registry()
+def write(reg=None):
+    reg = reg or registry()
     b = features.Binary()
     d = Decider(b, {a: v[:2] for a, v in reg.items()})
     rows = []
     for r in d.table():
         o = reg.get(int(r[0], 16), ('', '', 'none', None))
-        assert o[3] in (None, int(r[1], 16)), 'extent of ' + r[0]
+        assert o[2] == 'other-extent' or o[3] in (None, int(r[1], 16)), 'extent of ' + r[0]
         rows.append(r + [o[0], o[2], o[1]])
     (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows))
     rows = read('inventory.tsv')
     (HERE / 'open.tsv').write_text(still_open(rows))
     (HERE / 'moves.tsv').write_text(moves(rows))
     (HERE / 'weak.tsv').write_text(weak(rows))
+    (HERE / 'contested.tsv').write_text(contested(rows))
     summary = summarize(rows) | {'users_of_owned_functions_without_a_window': users_without_window(b, d, rows, reg)}
     (HERE / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     print(json.dumps(summary, indent=2))

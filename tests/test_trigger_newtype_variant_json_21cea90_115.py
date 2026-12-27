@@ -48,7 +48,7 @@ class TriggerNewtypeVariantJson21CEA90Test(unittest.TestCase):
         self.assertEqual(self.doc["target"]["tail_call_count"], 0)
         self.assertEqual(self.doc["target"]["rela_dyn_ref_count"], 0)
         self.assertTrue(self.doc["relocation_qualified"])
-        self.assertFalse(self.doc["registered_in_byte_windows"])
+        self.assertTrue(self.doc["registered_in_byte_windows"])
         self.assertEqual(self.doc["compiled"]["body_path"], "body.hex")
         self.assertEqual(self.doc["compiled"]["body_encoding"], "hex")
         self.assertEqual(len(self.doc["external_witnesses"]), 6)
@@ -60,7 +60,8 @@ class TriggerNewtypeVariantJson21CEA90Test(unittest.TestCase):
         self.assertIn("FDE VA `0xcee9dc`", readme_text)
         self.assertIn("CIE 0xca6ed8", readme_text)
 
-    def test_no_overlap_with_byte_windows(self):
+    def test_only_the_registered_window_overlaps(self):
+        found = []
         paths = []
         bw_main = ROOT / "research/byte-windows.json"
         if bw_main.is_file():
@@ -73,10 +74,9 @@ class TriggerNewtypeVariantJson21CEA90Test(unittest.TestCase):
             wins = doc.get("windows", []) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
             for w in wins:
                 if isinstance(w, dict) and w.get("target") == "node115" and "start" in w and "end" in w:
-                    self.assertFalse(
-                        w["start"] < 35449834 and 35449488 < w["end"],
-                        f"Unexpected overlap with {w.get('id')} in {fp.name}",
-                    )
+                    if w["start"] < 35449834 and 35449488 < w["end"]:
+                        found.append((w["id"], w["start"], w["end"]))
+        self.assertEqual(found, [("node115-orderbook-trigger-newtype-21cea90", 35449488, 35449834)])
 
     def test_manifest_hashes_match(self):
         lines = [

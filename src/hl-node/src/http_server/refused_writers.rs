@@ -76,7 +76,8 @@ pub(super) fn refused(
                 || if dex.is_empty() {
                     *id >= FIRST_CUSTOM_MARGIN_TABLE_ID && !perps.margin_tables.contains_key(id)
                 } else {
-                    deployed_dexs::margin_table(*id).is_none()
+                    let slot = deployment.and_then(|deployment| deployment.dex(dex));
+                    slot.is_some_and(|slot| deployed_dexs::margin_table(slot, *id).is_none())
                 }
         }
         InfoRequest::PerpAnnotation { coin } => coin_refused(coin),

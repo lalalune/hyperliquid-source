@@ -116,7 +116,10 @@ class TimeoutWriter(unittest.TestCase):
 
     def test_registry(self):
         from byte_progress import load_registry
+        from packet_files import as_registered
         reg = load_registry(ROOT)
+        # As this packet registered them; later packets only filled in relocation fields.
+        reg["windows"] = as_registered(reg["windows"], HERE.name)
         evidence = (HERE / "records.json").relative_to(ROOT).as_posix()
         source = (HERE / "writer.bin").relative_to(ROOT).as_posix()
         row, = [w for w in reg["windows"] if w["target"] == "node115" and

@@ -90,11 +90,11 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(len(self.components), 23)
         self.assertEqual({c['artifact'] for c in self.components}, {'node115'})
         catalogue.validate_progress(self.components, self.progress, ROOT)
-        self.assertEqual(catalogue.progress_totals(self.components, self.progress), (76, 92))
+        self.assertEqual(catalogue.progress_totals(self.components, self.progress), (72, 92))
         for comp_id, row in self.progress['components'].items():
             self.assertEqual(
                 row['gates'],
-                {'mapped': True, 'built': True, 'behavior': True, 'identity': comp_id in {'bridge', 'constants', 'fees', 'serialization', 'storage', 'transport', 'vaults'}},
+                {'mapped': True, 'built': True, 'behavior': True, 'identity': comp_id in {'constants', 'serialization', 'storage'}},
                 f'unexpected gates on {comp_id}',
             )
 
@@ -305,8 +305,9 @@ class CatalogueTests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-std-')]
         # The constants CGU calls std::env::home_dir through GOT slot 0x64e2410.
         home, = [r for r in rows if r['start'] == 0x5c9abb0]
-        self.assertEqual((home['dependency'], home['bytes'], home['raw_equal_bytes']),
-                         ('rust-std', 490, 447))
+        self.assertEqual((home['dependency'], home['bytes']), ('rust-std', 490))
+        # 447 raw-equal bytes when it was compared; a relocation fill of the row (rust-std wave) can only raise it.
+        self.assertGreaterEqual(home['raw_equal_bytes'], 447)
         # Later sysroot links add node115-std- windows (325 at 5cb229b14d); none may be lost.
         self.assertGreaterEqual(len(rows), 306)
         # The old ParseIntError candidate shares the opcodes but selects gossip strings.

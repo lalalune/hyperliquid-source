@@ -5,6 +5,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare  # noqa: E402
@@ -21,7 +23,7 @@ class HyperliquiditySeed(unittest.TestCase):
 
     def test_registry_row(self):
         shard = json.loads((ROOT / "research/byte-windows/five-l1-tracker-1225.json").read_text())
-        row, = [w for w in shard["windows"] if w["start"] == START]
+        row, = packet_rows(ROOT, [w for w in shard["windows"] if w["start"] == START], PACKET.name)
         self.assertEqual((row["end"], len(self.body)), (START + SIZE, SIZE))
         self.assertEqual(row["source"]["body_sha256"], hashlib.sha256(self.body).hexdigest())
         self.assertEqual(row["target_body_sha256"], self.record["target_body_sha256"])

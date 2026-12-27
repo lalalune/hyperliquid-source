@@ -106,6 +106,13 @@ fn engine(home: &Home) -> NodeEngine {
     node
 }
 
+/// The DEX `xyz` with two markets, for steps of a block without signatures.
+pub(crate) fn ledgers_with_a_dex(name: &str) -> Ledgers {
+    let home = Home::new(name);
+    let bytes = engine(&home).ledgers.encode();
+    Ledgers::decode(CHAIN, &bytes).unwrap()
+}
+
 fn market(node: &NodeEngine) -> (Vec<u64>, DisabledState) {
     let dex = node.deployment().unwrap().dex("xyz").unwrap();
     let DexMetadata::Hip3 { state, .. } = &dex.metadata else { unreachable!() };

@@ -6,7 +6,7 @@
    "symbol": "SpecFromIterNested",
    "role": "collect the order ids of a user that still reduce the position",
    "label": "Exchange reduce-only queue: keep the resting order ids that still reduce the position, move the others to the cancellation list (0x2346ea0)",
-   "source_kind": "Independent Rust 1.95.0 harness; the crate of the function has 6 codegen units"
+   "source_kind": "Independent Rust 1.95.0 harness, thin LTO; the crate of the function has 6 codegen units; the position query 0x44895f0 is a stand-in; the panic location at 0x644ac08 has the same file name, line and column (indexmap src/map.rs:762:26) but another directory in this build"
   }
  ],
  "operands": {

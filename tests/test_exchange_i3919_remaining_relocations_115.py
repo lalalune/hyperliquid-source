@@ -2,6 +2,8 @@
 """Verification tests for RE-010-i3919-exchange-remaining-relocations (Issue #3919, Batch 2)."""
 from __future__ import annotations
 
+from replaced_rows import owner_moved
+
 import copy
 import hashlib
 import json
@@ -60,7 +62,9 @@ class ExchangeRemainingRelocations115Tests(unittest.TestCase):
         registry = bp.load_registry(REPO_ROOT)
         scan, witnesses = rebuild.historical_scan(registry["windows"])
         self.assertEqual(len(scan), 139)
-        self.assertEqual(sum(w["component"] == "exchange" for w in scan), 138)
+        # A recorded owner move may have taken a window from exchange since.
+        self.assertEqual(sum(w["component"] == "exchange" or owner_moved({**w, "component": "exchange"}, w)
+                             for w in scan), 138)
         display, = (w for w in scan if w["id"] == rebuild.SHARD_DISPLAY_ID)
         self.assertEqual(display["component"], "storage")
         self.assertFalse(any(w["start"] == display["start"] for w in witnesses))

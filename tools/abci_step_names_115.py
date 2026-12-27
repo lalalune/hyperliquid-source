@@ -494,7 +494,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
-    if not isinstance(binary, Path) or not isinstance(output, Path) or not str(binary) or not str(output):
+    if not isinstance(binary, Path) or not isinstance(output, (Path, type(None))) or not str(binary) or not str(output):
         raise ValueError("generate requires exact binary/output paths")
     try:
         str(binary).encode("utf-8")

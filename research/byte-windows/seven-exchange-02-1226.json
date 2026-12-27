@@ -16,7 +16,7 @@
     "length": 1158,
     "body_sha256": "9ddfc10d35787870c83bf90d23f79062bfcc4be683953951e19fd23fdfd31eee"
    },
-   "source_kind": "Independent Rust 1.95.0 harness; the crate of the function has 6 codegen units",
+   "source_kind": "Independent Rust 1.95.0 harness, thin LTO; the crate of the function has 6 codegen units; the position query 0x44895f0 is a stand-in; the panic location at 0x644ac08 has the same file name, line and column (indexmap src/map.rs:762:26) but another directory in this build",
    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-010-node115-exchange-reduce-queue-filter-2346ea0/census.json",
    "relocations": {
@@ -43,7 +43,7 @@
     "length": 630,
     "body_sha256": "1243f5ca43d39ddd821170dbed8433bfa2dc772cba16916cebdc6acaed075ab6"
    },
-   "source_kind": "Independent Rust 1.95.0 harness; the crate of the function has 256 codegen units",
+   "source_kind": "Independent Rust 1.95.0 harness, thin LTO; the crate of the function and its base crate have 256 codegen units; callees 0x369a210, 0x2bb52a0 and 0x3bf4fa0 are stand-ins; BTreeMap dying_next 0x2444fa0 has another body in this build (958 bytes, node 938)",
    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-010-node115-exchange-bole-quote-27622f0/census.json",
    "relocations": {
@@ -51,6 +51,199 @@
     "pointer": [
      "records",
      0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-s1226-exchange-02-27039f0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 40909296,
+   "end": 40910226,
+   "label": "Exchange child order rows: render one display row per child order into the collected vector, vec::IntoIter<Order>::fold (0x27039f0)",
+   "target_body_sha256": "8e17251e425a4b5e7a7c8c793929dc4a3c3a3c88dfa3069e3d76e6d166adb629",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-child-rows-fold-27039f0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 930,
+    "body_sha256": "9f19058c83c65881582326fc5d39a428aeaed24c472919aec0302f3e810013b7"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, thin LTO; the crate of the function has 2 codegen units; the renderer 0x23da5f0 is a stand-in",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-child-rows-fold-27039f0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-child-rows-fold-27039f0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-s1226-exchange-02-4e2a7a0",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81962912,
+   "end": 81963636,
+   "label": "core (rustc 1.95.0) array iterator partial_drop for two rows of a word and a map from 20-byte keys to vectors of 16-byte rows, small ring or tree (0x4e2a7a0)",
+   "target_body_sha256": "b5daa2b7c61b5d000d4bccf7ac5e9b7988f1f3803767324f7a832b442a3c1fb6",
+   "source": {
+    "path": "research/work-items/RE-010-node115-array-rows-partial-drop-4e2a7a0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 724,
+    "body_sha256": "9598240e1c3b5312db26db84a5ade0080c0bf4dbab66f2602be5f5ee599c432d"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, thin LTO; the crate of the function has 5 codegen units; BTreeMap dying_next 0x51dcf80 has another body in this build (922 bytes, node 938)",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-array-rows-partial-drop-4e2a7a0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-array-rows-partial-drop-4e2a7a0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-s1226-exchange-02-5b8fed0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 96009936,
+   "end": 96010615,
+   "label": "Exchange outcome questions: collect the checked name and description pairs, stop at the first pair that is too long (0x5b8fed0)",
+   "target_body_sha256": "d976d4f2b26dc346f6a6c9893b0b95ac638eafcf0020a670cfc67308ac9635e7",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 679,
+    "body_sha256": "041711132bd3c4c7559b8055b4a791d6c20523d4ac337bb4c202627ed89b3404"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-s1226-exchange-02-5ba37b0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 96090032,
+   "end": 96090711,
+   "label": "Exchange outcome questions: collect the checked name and description pairs, stop at the first pair that is too long (0x5ba37b0)",
+   "target_body_sha256": "d10dbc5846c12bc1a955726214580cbb8a16525a74de51dbf7f0a91faf157f7a",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/bodies.bin",
+    "encoding": "binary",
+    "offset": 679,
+    "length": 679,
+    "body_sha256": "041711132bd3c4c7559b8055b4a791d6c20523d4ac337bb4c202627ed89b3404"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-pair-collectors-5b8fed0/census.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-s1226-exchange-02-2322cb0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 36842672,
+   "end": 36843388,
+   "label": "Exchange fills: clone a vector of 648-byte fill rows, each with the orders of both participants (0x2322cb0)",
+   "target_body_sha256": "3b7d36dd523139e99f3a8af08a1ad89276a0a08fd18a72ddb196c85ec39ff4e0",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-fill-rows-clone-2322cb0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 716,
+    "body_sha256": "6e75e7fccb886489a991f4c61b8433a75498a7eaf161891b80800018888f48e2"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, ThinLTO; the crate of the rows has 2 codegen units with a weight in one of them, the crate of the callers has 1; callees 0x296cfa0, 0x2301ab0 and 0x23000a0 have other bodies in this build",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-exchange-fill-rows-clone-2322cb0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-fill-rows-clone-2322cb0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-s1226-exchange-02-22d9600",
+   "component": "exchange",
+   "target": "node115",
+   "start": 36541952,
+   "end": 36542580,
+   "label": "Exchange optional text argument: refuse a text over 100 bytes or a negative number, hand the text on otherwise (0x22d9600)",
+   "target_body_sha256": "6fb2c4df14644221a05ddfcc012a5ea95fbaef21325c24b67225bb8af4b9eabe",
+   "source": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 628,
+    "body_sha256": "fe4895e5249e23df35a878f385e0650daed0e4ed5142c0346f31a9bcf3440058"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO; the decimal parser 0x43099f0, the conversion 0x5c44b40 and the error release 0x42320d0 are stand-ins",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-s1226-exchange-02-4d603d0",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 81134544,
+   "end": 81135172,
+   "label": "Dex registry optional text argument: refuse a text over 100 bytes or a negative number, hand the text on otherwise (0x4d603d0)",
+   "target_body_sha256": "784cddbe1c6e933e83e8ae30e7fe9e21721c0967092165cfe1c7ddbc92507b21",
+   "source": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/bodies.bin",
+    "encoding": "binary",
+    "offset": 628,
+    "length": 628,
+    "body_sha256": "fe4895e5249e23df35a878f385e0650daed0e4ed5142c0346f31a9bcf3440058"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO; the decimal parser 0x43099f0, the conversion 0x5c44b40 and the error release 0x42320d0 are stand-ins",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-optional-text-check-22d9600/census.json",
+    "pointer": [
+     "records",
+     1,
      "relocations"
     ]
    }

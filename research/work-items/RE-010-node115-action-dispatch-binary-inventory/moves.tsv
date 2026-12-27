@@ -1,4 +1,5 @@
 start	bytes	owner_on_main	proposed	rule	strength	evidence
+0x273f660	1720	dex-registry	action-dispatch	D2	strong	selected by the action: central handler 13:net_child_vault_positions
 0x292e720	33	action-dispatch	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x29e2ec0	33	action-dispatch	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x29e6d80	33	action-dispatch	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -9,7 +10,6 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2c8a790	27	action-dispatch	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c97170	363	action-dispatch	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x44e4e10	33	action-dispatch	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
-0x469fa60	1069	action-dispatch	staking	R4	strong	RE-001-node115-ownership-rules: method of StakingLinkTracker (self is Exchange+0x40a0), directly before its writer
 0x46ea3e0	33	action-dispatch	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4fb7b60	3617	evm	action-dispatch	D2	strong	selected by the action: recording handler 8:evm_raw_tx
 0x4fb8990	3617	evm	action-dispatch	D2	strong	selected by the action: timed handler 8:evm_raw_tx
@@ -19,7 +19,6 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x54c7b10	3067	fees	action-dispatch	D2	strong	selected by the action: timed handler 64:reassess_fees
 0x54e2920	1798	assets	action-dispatch	D2	strong	selected by the action: timed handler 5:claim_rewards
 0x54e3030	1798	assets	action-dispatch	D2	strong	selected by the action: recording handler 5:claim_rewards
-0x55f3d50	720	action-dispatch	staking	R4	probable	RE-001-node115-ownership-rules: TokenDelegate: works on the staking state in Exchange; 0x2c68bb0 and 0x55f3d50 are equal bodies. Its place speaks for exchange, and place yields
 0x5626580	27	action-dispatch	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5631820	363	action-dispatch	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5946430	33	action-dispatch	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type

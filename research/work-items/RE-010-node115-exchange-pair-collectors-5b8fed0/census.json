@@ -1,0 +1,341 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 96009936,
+   "end": 96010615,
+   "role": "collect checked name and description pairs from a slice, stopping at the first error",
+   "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h23e73f22e2a68866E",
+   "source_offset": 0,
+   "source_body_sha256": "041711132bd3c4c7559b8055b4a791d6c20523d4ac337bb4c202627ed89b3404",
+   "target_body_sha256": "d976d4f2b26dc346f6a6c9893b0b95ac638eafcf0020a670cfc67308ac9635e7",
+   "relocations": [
+    {
+     "offset": 48,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 387,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 525,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 600,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 615,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 623,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 636,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 646,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 654,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 667,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 675,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x30",
+     "node": "0x543e780",
+     "build": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h0eb1784d8fca1528E",
+     "check": "body equal outside its fields (520 bytes)"
+    },
+    {
+     "offset": "0xb6",
+     "node": "0x6355830",
+     "build": "_rjem_malloc",
+     "slot": "0x64df480",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x183",
+     "node": "0x543e780",
+     "build": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h0eb1784d8fca1528E",
+     "check": "body equal outside its fields (520 bytes)"
+    },
+    {
+     "offset": "0x20d",
+     "node": "0x5963a10",
+     "build": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hcdf6e230b069347fE",
+     "check": "body equal outside its fields (142 bytes)"
+    },
+    {
+     "offset": "0x258",
+     "node": "0x141e264",
+     "build": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "slot": "0x64df498",
+     "check": "body equal outside its fields (21 bytes)"
+    },
+    {
+     "offset": "0x267",
+     "node": "0x5b0a230",
+     "build": "_ZN4core3ptr74drop_in_place$LT$$LP$alloc..string..String$C$alloc..string..String$RP$$GT$17h57bb2508b6fc9fb5E.llvm.15864774635041242416",
+     "check": "body equal outside its fields (48 bytes)"
+    },
+    {
+     "offset": "0x26f",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x27c",
+     "node": "0x5b0a230",
+     "build": "_ZN4core3ptr74drop_in_place$LT$$LP$alloc..string..String$C$alloc..string..String$RP$$GT$17h57bb2508b6fc9fb5E.llvm.15864774635041242416",
+     "check": "body equal outside its fields (48 bytes)"
+    },
+    {
+     "offset": "0x286",
+     "node": "0x5b0e870",
+     "build": ".text._ZN4core3ptr97drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..string..String$C$alloc..string..String$RP$$GT$$GT$17hbcb83c7d27045a6eE",
+     "check": "body equal outside its fields (144 bytes)"
+    },
+    {
+     "offset": "0x28e",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x29b",
+     "node": "0x5b0e870",
+     "build": ".text._ZN4core3ptr97drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..string..String$C$alloc..string..String$RP$$GT$$GT$17hbcb83c7d27045a6eE",
+     "check": "body equal outside its fields (144 bytes)"
+    },
+    {
+     "offset": "0x2a3",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 679,
+    "raw_equal_bytes": 636,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 631,
+    "equal_non_relocation_bytes": 631,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "start": 96090032,
+   "end": 96090711,
+   "role": "collect checked name and description pairs from a slice, stopping at the first error",
+   "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h6e6837e74b851fc3E",
+   "source_offset": 679,
+   "source_body_sha256": "041711132bd3c4c7559b8055b4a791d6c20523d4ac337bb4c202627ed89b3404",
+   "target_body_sha256": "d10dbc5846c12bc1a955726214580cbb8a16525a74de51dbf7f0a91faf157f7a",
+   "relocations": [
+    {
+     "offset": 48,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 387,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 525,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 600,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 615,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 623,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 636,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 646,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 654,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 667,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 675,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x30",
+     "node": "0x543e780",
+     "build": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h0ddf1e827044ef01E",
+     "check": "body equal outside its fields (520 bytes)"
+    },
+    {
+     "offset": "0xb6",
+     "node": "0x6355830",
+     "build": "_rjem_malloc",
+     "slot": "0x64df480",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x183",
+     "node": "0x543e780",
+     "build": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h0ddf1e827044ef01E",
+     "check": "body equal outside its fields (520 bytes)"
+    },
+    {
+     "offset": "0x20d",
+     "node": "0x5963a10",
+     "build": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hcdf6e230b069347fE",
+     "check": "body equal outside its fields (142 bytes)"
+    },
+    {
+     "offset": "0x258",
+     "node": "0x141e264",
+     "build": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "slot": "0x64df498",
+     "check": "body equal outside its fields (21 bytes)"
+    },
+    {
+     "offset": "0x267",
+     "node": "0x5b0a230",
+     "build": "_ZN4core3ptr74drop_in_place$LT$$LP$alloc..string..String$C$alloc..string..String$RP$$GT$17h57bb2508b6fc9fb5E.llvm.15864774635041242416",
+     "check": "body equal outside its fields (48 bytes)"
+    },
+    {
+     "offset": "0x26f",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x27c",
+     "node": "0x5b0a230",
+     "build": "_ZN4core3ptr74drop_in_place$LT$$LP$alloc..string..String$C$alloc..string..String$RP$$GT$17h57bb2508b6fc9fb5E.llvm.15864774635041242416",
+     "check": "body equal outside its fields (48 bytes)"
+    },
+    {
+     "offset": "0x286",
+     "node": "0x5b0e870",
+     "build": ".text._ZN4core3ptr97drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..string..String$C$alloc..string..String$RP$$GT$$GT$17hbcb83c7d27045a6eE",
+     "check": "body equal outside its fields (144 bytes)"
+    },
+    {
+     "offset": "0x28e",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x29b",
+     "node": "0x5b0e870",
+     "build": ".text._ZN4core3ptr97drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..string..String$C$alloc..string..String$RP$$GT$$GT$17hbcb83c7d27045a6eE",
+     "check": "body equal outside its fields (144 bytes)"
+    },
+    {
+     "offset": "0x2a3",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 679,
+    "raw_equal_bytes": 638,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 631,
+    "equal_non_relocation_bytes": 631,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

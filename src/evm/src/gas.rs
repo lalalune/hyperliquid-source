@@ -137,6 +137,16 @@ pub fn quote_action_fee(
     gas_limit: Option<u64>,
     additional_hype_wei: u64,
 ) -> Result<u64, ActionFeeError> {
+    limit_action_fee(action_gas_charge(pending, parent, gas_limit)?, additional_hype_wei)
+}
+
+/// The gas part alone (0x2bff5dc..0x2bff66b). #115 looks up the prices for the
+/// additional charge after this, and before the limit of the sum.
+pub fn action_gas_charge(
+    pending: usize,
+    parent: Option<ActionFeeParent>,
+    gas_limit: Option<u64>,
+) -> Result<u64, ActionFeeError> {
     if pending >= 10 {
         return Err(ActionFeeError::QueueFull);
     }
@@ -151,7 +161,12 @@ pub fn quote_action_fee(
     if charge > 0x0ccc_cccc_cccc_cccb {
         return Err(ActionFeeError::FeeLimit);
     }
-    let total = (charge as u64).saturating_add(additional_hype_wei);
+    Ok(charge as u64)
+}
+
+/// The sum of both charges (0x2bff726) and its limit (0x2bffd86).
+pub fn limit_action_fee(gas_charge: u64, additional_hype_wei: u64) -> Result<u64, ActionFeeError> {
+    let total = gas_charge.saturating_add(additional_hype_wei);
     if total > 10_000_000_000 {
         return Err(ActionFeeError::FeeLimit);
     }

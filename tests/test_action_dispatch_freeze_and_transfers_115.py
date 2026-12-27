@@ -55,10 +55,15 @@ class FreezeAndTransfers(unittest.TestCase):
                 if src.get("encoding", "hex") == "hex":
                     blob = bytes.fromhex(blob.decode("ascii"))
                 excerpt = blob[src["offset"]:src["offset"] + len(target)]
-                reloc = registered["relocations"]
-                fields = json.loads((ROOT / reloc["path"]).read_bytes())
-                for part in reloc["pointer"]:
-                    fields = fields[part]
+                reloc = registered.get("relocations")
+                if reloc is None:
+                    # Every field is filled in: the registered row has to be raw-equal.
+                    self.assertEqual(excerpt, target)
+                    fields = []
+                else:
+                    fields = json.loads((ROOT / reloc["path"]).read_bytes())
+                    for part in reloc["pointer"]:
+                        fields = fields[part]
                 if src["path"].startswith(str(packet.relative_to(ROOT))):
                     self.assertEqual(excerpt, body)
                     self.assertEqual(proof.d.digest(body), src["body_sha256"])

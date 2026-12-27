@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-exact-copy-registration'
 sys.path[:0] = [str(PACKET), str(ROOT / 'tools'), str(ROOT / 'tests')]
 import search  # noqa: E402
+from packet_files import replaced  # noqa: E402
 from replaced_rows import ReplacedRows  # noqa: E402
 
 GROUPS = [g for g in ('strict', 'differing') if (PACKET / f'{g}.json').exists()]
@@ -167,8 +168,8 @@ class ExactCopyRegistration115(unittest.TestCase):
                     continue
                 # A raw placement may retain this packet's evidence pointer and
                 # archive just the original source and masks. Verify both bodies.
-                prior = w.get('prior_candidate', {})
-                if 'relocations' not in w and prior.get('relocations', {}).get('path') == rel:
+                prior = replaced(w) or {}
+                if 'relocations' not in w and (prior.get('relocations') or {}).get('path') == rel:
                     source = w['source']['path']
                     self.assertEqual(registry['evidence_sha256'][source], hashlib.sha256((ROOT / source).read_bytes()).hexdigest())
                     self.assertEqual(sources.body(w), image.read(w['start'], w['end'] - w['start']), ident)
@@ -223,7 +224,7 @@ class ExactCopyRegistration115(unittest.TestCase):
         self.assertTrue(result['relocation_qualified'], ident)
         self.assertGreaterEqual(result['raw_equal_bytes'], record['raw_equal_bytes'], ident)
         # The copy it archived still finds its relocations and its body where it named them.
-        prior = window.get('prior_candidate') or {}
+        prior = replaced(window) or {}
         if prior.get('evidence') == rel:
             self.assertEqual(prior['relocations'], {'path': rel, 'pointer': ['records', index, 'relocations']}, ident)
             self.assertEqual(hashlib.sha256(sources.body(prior)).hexdigest(), prior['source']['body_sha256'], ident)

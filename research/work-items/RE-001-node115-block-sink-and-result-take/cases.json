@@ -1,0 +1,53 @@
+{
+ "builds": {
+  "row": {
+   "manifest": "row/Cargo.toml",
+   "mangling": "legacy",
+   "units": 16,
+   "cargo": [
+    "--features",
+    "a"
+   ]
+  },
+  "take": {
+   "manifest": "take/Cargo.toml",
+   "mangling": "legacy",
+   "units": 16
+  }
+ },
+ "cases": [
+  {
+   "address": "0x3fbb420",
+   "build": "row",
+   "symbol": "^_ZN22evm_block_node_176cc204sink4Sink4skip17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "evm",
+   "label": "Method of the block builder's sink that releases a block row (block, receipts, system transactions, precompile calls) and does nothing else",
+   "bindings": {
+    "^_ZN4core3ptr37drop_in_place\\$LT\\$hlevm\\.\\.BlockBody\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3f2e610",
+    "^_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3da37d0",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_ZN82_\\$LT\\$evm_block_node_176cc20\\.\\.Entries\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3da4d20",
+    "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x39403e0",
+    "^_ZN4core3ptr181drop_in_place\\$LT\\$\\$u5b\\$\\$LP\\$\\$u5b\\$u8\\$u3b\\$\\$u20\\$20\\$u5d\\$\\$C\\$evm_block_node_176cc20\\.\\.maps\\.\\.Map\\$LT\\$evm_block_node_176cc20\\.\\.maps\\.\\.Input\\$C\\$evm_block_node_176cc20\\.\\.maps\\.\\.Output\\$GT\\$\\$RP\\$\\$u5d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4530ce0",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+    "^_ZN4core3ptr85drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$evm_block_node_176cc20\\.\\.receipts\\.\\.Receipt\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3f40070",
+    "^_ZN4core3ptr97drop_in_place\\$LT\\$evm_block_node_176cc20\\.\\.Entries\\$LT\\$evm_block_node_176cc20\\.\\.sys\\.\\.SystemTx\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3f43800",
+    "^_ZN4core3ptr204drop_in_place\\$LT\\$evm_block_node_176cc20\\.\\.maps\\.\\.Map\\$LT\\$\\$u5b\\$u8\\$u3b\\$\\$u20\\$20\\$u5d\\$\\$C\\$evm_block_node_176cc20\\.\\.maps\\.\\.Map\\$LT\\$evm_block_node_176cc20\\.\\.maps\\.\\.Input\\$C\\$evm_block_node_176cc20\\.\\.maps\\.\\.Output\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3f33130"
+   }
+  },
+  {
+   "address": "0x3f10ac0",
+   "build": "take",
+   "symbol": "^take_result(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "Takes a simulated loan result: replaces the state map, inserts the 176-byte row under its key, returns the amount; 0 without a result",
+   "bindings": {
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_ZN5alloc11collections5btree3map25IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$10dying_next17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x39077c0",
+    "^_ZN19node115_result_take6l1_map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$6insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3ce15b0",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  }
+ ]
+}

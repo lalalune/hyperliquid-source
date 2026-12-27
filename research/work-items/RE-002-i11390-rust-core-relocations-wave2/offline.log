@@ -1,0 +1,296 @@
+check passed: {
+ "windows": 3415,
+ "bytes": 1396761,
+ "raw_equal_windows": 3402,
+ "raw_equal_bytes": 1396166,
+ "fields": 18865,
+ "placed": 18635,
+ "predicted_independently": 1816,
+ "read_from_115": 16819,
+ "left_open": {
+  "PLT32 on a rip operand of lea": 3,
+  "PLT32 on a rip operand of mov": 3,
+  "contradicted": 34,
+  "in a refuted window": 175,
+  "refuted": 15
+ },
+ "by_rule": {
+  "got-import": 6,
+  "got-peer-symbol": 151,
+  "got-window-symbol": 985,
+  "jump-table": 463,
+  "plt": 193,
+  "read": 16819,
+  "unique-constant": 18
+ },
+ "read_fields_also_checked_by": {
+  "body": 23,
+  "constant": 23,
+  "nothing else": 15198,
+  "peer": 1489,
+  "table": 86
+ },
+ "by_type": {
+  "GOTPCREL": 6450,
+  "GOTPCRELX": 2,
+  "GOTTPOFF": 1,
+  "PC32": 3484,
+  "PLT32": 8692,
+  "TPOFF32": 6
+ },
+ "by_destination": {
+  ".data.rel.ro": 886,
+  ".got": 63,
+  ".rodata": 565,
+  "function": 9303,
+  "got function": 5913,
+  "got import": 539,
+  "jump table": 549,
+  "plt": 810,
+  "thread-local": 7
+ },
+ "fields_with_addend_other_than_-4": 324
+}
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+57: contradicted: the source packet compiled the callee at 0x2ac03f0 with another body (different body: 279 bytes built, 270 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+91: contradicted: the source packet compiled the callee at 0x2ab0370 with another body (different body: 426 bytes built, 292 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+131: contradicted: the source packet compiled the callee at 0x2ab0370 with another body (different body: 426 bytes built, 292 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+163: contradicted: the source packet compiled the callee at 0x2ab0370 with another body (different body: 426 bytes built, 292 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+178: contradicted: the source packet compiled the callee at 0x26eace0 with another body (different body: 545 bytes built, 149 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+225: contradicted: the source packet compiled the callee at 0x26eace0 with another body (different body: 545 bytes built, 149 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+283: contradicted: the source packet compiled the callee at 0x5a8ca60 with another body (different body: 213 bytes built, 847 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+308: contradicted: the source packet compiled the callee at 0x5a8e800 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+328: contradicted: the source packet compiled the callee at 0x5a8e320 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+347: contradicted: the source packet compiled the callee at 0x2ac1fb0 with another body (different body: 202 bytes built, 148 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+363: contradicted: the source packet compiled the callee at 0x2ac1ea0 with another body (different body: 279 bytes built, 270 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+400: contradicted: the source packet compiled the callee at 0x2ac03f0 with another body (different body: 279 bytes built, 270 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+522: contradicted: the source packet compiled the callee at 0x5a8e320 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+601: contradicted: the source packet compiled the callee at 0x5a8ca60 with another body (different body: 213 bytes built, 847 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+635: contradicted: the source packet compiled the callee at 0x2ac1fb0 with another body (different body: 202 bytes built, 148 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+685: contradicted: the source packet compiled the callee at 0x2ac1ea0 with another body (different body: 279 bytes built, 270 in the node)
+open node115-node115-connection-task-glue-2ac5980 0x2ac5980+722: contradicted: the source packet compiled the callee at 0x2ac03f0 with another body (different body: 279 bytes built, 270 in the node)
+open node115-fde-twin-2c93e80 0x2c93e80+46: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$17h250f6dba9b33afc1E predicts 0x169ae80/0x230ddf0/0x2abad80/0x2c9e5c0, #115 has 0x2306c20
+open node115-fde-twin-2c93e80 0x2c93e80+88: in a refuted window: see +46
+open node115-fde-twin-2c93e80 0x2c93e80+126: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$17h250f6dba9b33afc1E predicts 0x169ae80/0x230ddf0/0x2abad80/0x2c9e5c0, #115 has 0x2306c20
+open node115-fde-twin-2c93e80 0x2c93e80+154: in a refuted window: see +46
+open node115-fde-twin-2c93e80 0x2c93e80+162: in a refuted window: see +46
+open node115-fde-twin-2c93e80 0x2c93e80+168: in a refuted window: see +46
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+47: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+67: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+83: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+158: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+186: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+198: refuted: window-symbol _RINvNtCs_4core3ptr13drop_in_placeINtNtB4_6option6OptionNtNtCsfZ5u3yo8tML_16alt_state_decode3dex13Hip3StarStateEEB16_ predicts 0x3d94430/0x44e3970, #115 has 0x2ca1620
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+273: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+315: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+336: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+428: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+471: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+583: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+608: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+617: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+623: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+632: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+641: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+647: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+661: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+690: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+698: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+732: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+740: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+771: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+783: refuted: window-symbol _RINvNtCs_4core3ptr13drop_in_placeINtNtB4_6option6OptionNtNtCsfZ5u3yo8tML_16alt_state_decode3dex13Hip3StarStateEEB16_ predicts 0x3d94430/0x44e3970, #115 has 0x2ca1620
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+795: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+812: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+820: in a refuted window: see +198
+open node115-dex-hip3-lowdrop-2c96420 0x2c96420+826: in a refuted window: see +198
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+57: contradicted: the source packet compiled the callee at 0x2ca3f80 with another body (different body: 279 bytes built, 270 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+91: contradicted: the source packet compiled the callee at 0x2c96930 with another body (different body: 426 bytes built, 287 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+131: contradicted: the source packet compiled the callee at 0x2c96930 with another body (different body: 426 bytes built, 287 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+163: contradicted: the source packet compiled the callee at 0x2c96930 with another body (different body: 426 bytes built, 287 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+178: contradicted: the source packet compiled the callee at 0x26eace0 with another body (different body: 545 bytes built, 149 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+225: contradicted: the source packet compiled the callee at 0x26eace0 with another body (different body: 545 bytes built, 149 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+283: contradicted: the source packet compiled the callee at 0x5a8ca60 with another body (different body: 213 bytes built, 847 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+308: contradicted: the source packet compiled the callee at 0x5a8e800 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+328: contradicted: the source packet compiled the callee at 0x5a8e320 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+347: contradicted: the source packet compiled the callee at 0x2ca5960 with another body (different body: 202 bytes built, 148 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+363: contradicted: the source packet compiled the callee at 0x2ca5710 with another body (different body: 279 bytes built, 270 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+400: contradicted: the source packet compiled the callee at 0x2ca3f80 with another body (different body: 279 bytes built, 270 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+522: contradicted: the source packet compiled the callee at 0x5a8e320 with another body (different body: 213 bytes built, 160 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+601: contradicted: the source packet compiled the callee at 0x5a8ca60 with another body (different body: 213 bytes built, 847 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+635: contradicted: the source packet compiled the callee at 0x2ca5960 with another body (different body: 202 bytes built, 148 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+685: contradicted: the source packet compiled the callee at 0x2ca5710 with another body (different body: 279 bytes built, 270 in the node)
+open node115-node115-connection-task-glue-2ca8740 0x2ca8740+722: contradicted: the source packet compiled the callee at 0x2ca3f80 with another body (different body: 279 bytes built, 270 in the node)
+open node115-fde-twin-2ddca10 0x2ddca10+46: refuted: window-symbol _ZN4core3ptr48drop_in_place$LT$ethabi..token..token..Token$GT$17h6de580037a596936E predicts 0x14c5020/0x1538a50/0x16a0370/0x16a1440, #115 has 0x22f9b80
+open node115-fde-twin-2ddca10 0x2ddca10+142: refuted: window-symbol _ZN4core3ptr48drop_in_place$LT$ethabi..token..token..Token$GT$17h6de580037a596936E predicts 0x14c5020/0x1538a50/0x16a0370/0x16a1440, #115 has 0x22f9b80
+open node115-fde-twin-2dfe060 0x2dfe060+46: refuted: window-symbol _ZN4core3ptr48drop_in_place$LT$ethabi..token..token..Token$GT$17h6de580037a596936E predicts 0x14c5020/0x1538a50/0x16a0370/0x16a1440, #115 has 0x2310540
+open node115-fde-twin-2dfe060 0x2dfe060+142: refuted: window-symbol _ZN4core3ptr48drop_in_place$LT$ethabi..token..token..Token$GT$17h6de580037a596936E predicts 0x14c5020/0x1538a50/0x16a0370/0x16a1440, #115 has 0x2310540
+open node115-fde-twin-2e6dcd0 0x2e6dcd0+12: PLT32 on a rip operand of mov
+open node115-fde-twin-2e6dcd0 0x2e6dcd0+31: PLT32 on a rip operand of lea
+open node115-i3929-hse-2eee4a0 0x2eee4a0+20: refuted: window-symbol _ZN5probe5items17h88375b1000fc3617E predicts 0x474df40, #115 has 0x2ee8820
+open node115-i3929-hse-2eee4a0 0x2eee4a0+48: in a refuted window: see +20
+open node115-i3929-hse-2eee4a0 0x2eee4a0+80: in a refuted window: see +20
+open node115-i3929-hse-2eee4a0 0x2eee4a0+88: in a refuted window: see +20
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+22: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+110: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+158: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+190: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+301: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+343: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+372: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+389: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+420: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+527: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+583: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+698: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+743: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+871: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+903: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+990: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1001: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1032: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1056: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1082: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1103: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1120: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1151: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1180: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$state..oracle_hip3..SettledOutcomeHistory$GT$17h6cc028f0e45a68ccE predicts 0x18796c0/0x1d927d0/0x2a92e30/0x2c81cd0, #115 has 0x3000ef0
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1187: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1196: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1202: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1242: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1282: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1317: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1328: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1374: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1402: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1415: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1423: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1470: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1502: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1514: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1526: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1538: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1550: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1562: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1570: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1585: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1597: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1609: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1624: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$state..oracle_hip3..SettledOutcomeHistory$GT$17h6cc028f0e45a68ccE predicts 0x18796c0/0x1d927d0/0x2a92e30/0x2c81cd0, #115 has 0x3000ef0
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1632: in a refuted window: see +1180
+open node115-risk-spot-clearinghouse-dispatch-30306c0 0x30306c0+1638: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+22: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+110: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+158: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+190: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+301: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+343: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+372: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+389: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+420: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+527: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+583: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+698: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+743: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+871: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+903: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+990: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1001: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1032: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1056: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1082: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1103: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1120: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1151: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1180: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$state..oracle_hip3..SettledOutcomeHistory$GT$17h6cc028f0e45a68ccE predicts 0x18796c0/0x1d927d0/0x2a92e30/0x2c81cd0, #115 has 0x3ced580
+open node115-xcopy-3d12d90 0x3d12d90+1187: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1196: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1202: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1242: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1282: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1317: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1328: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1374: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1402: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1415: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1423: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1470: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1502: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1514: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1526: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1538: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1550: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1562: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1570: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1585: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1597: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1609: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1624: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$state..oracle_hip3..SettledOutcomeHistory$GT$17h6cc028f0e45a68ccE predicts 0x18796c0/0x1d927d0/0x2a92e30/0x2c81cd0, #115 has 0x3ced580
+open node115-xcopy-3d12d90 0x3d12d90+1632: in a refuted window: see +1180
+open node115-xcopy-3d12d90 0x3d12d90+1638: in a refuted window: see +1180
+open node115-fde-twin-3f14650 0x3f14650+12: PLT32 on a rip operand of mov
+open node115-fde-twin-3f14650 0x3f14650+31: PLT32 on a rip operand of lea
+open node115-xcopy-3f43120 0x3f43120+22: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+110: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+158: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+190: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+301: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+343: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+372: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+389: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+420: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+527: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+583: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+698: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+743: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+871: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+903: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+990: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1001: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1032: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1056: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1082: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1103: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1120: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1151: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1180: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$state..oracle_hip3..SettledOutcomeHistory$GT$17h6cc028f0e45a68ccE predicts 0x18796c0/0x1d927d0/0x2a92e30/0x2c81cd0, #115 has 0x3f1ad90
+open node115-xcopy-3f43120 0x3f43120+1187: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1196: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1202: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1242: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1282: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1317: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1328: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1374: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1402: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1415: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1423: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1470: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1502: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1514: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1526: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1538: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1550: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1562: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1570: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1585: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1597: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1609: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1624: refuted: window-symbol _ZN4core3ptr62drop_in_place$LT$state..oracle_hip3..SettledOutcomeHistory$GT$17h6cc028f0e45a68ccE predicts 0x18796c0/0x1d927d0/0x2a92e30/0x2c81cd0, #115 has 0x3f1ad90
+open node115-xcopy-3f43120 0x3f43120+1632: in a refuted window: see +1180
+open node115-xcopy-3f43120 0x3f43120+1638: in a refuted window: see +1180
+open node115-fde-twin-4301af0 0x4301af0+12: PLT32 on a rip operand of mov
+open node115-fde-twin-4301af0 0x4301af0+31: PLT32 on a rip operand of lea
+self-test passed: {
+ "windows whose other bytes are the source's": 3415,
+ "flipped code byte refused": 3415,
+ "moved destination refused (function)": 71,
+ "moved destination refused (plt)": 50,
+ "refuted window left unfilled": 124,
+ "moved destination refused (predicted)": 224,
+ "moved destination refused (jump table)": 25,
+ "moved destination refused (.rodata)": 23,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 30,
+ "moved witness refused": 30
+}

@@ -1,0 +1,8 @@
+[package]
+name = "val_later"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+val_base = { path = "../base" }
+val_l1 = { path = "../l1", features = ["later"] }

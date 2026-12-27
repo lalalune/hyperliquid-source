@@ -1,0 +1,79 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.33 capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+dd37e88441bdffab21e73bab356e2fe8238a9082cc32a0407f1f505234432a93  src/node115-base/Cargo.lock
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
+5159acf859e43fc4dc4486abcbb908002eca57492a0ede82368ee92279d3d841  src/node115-base/src/time.rs
+e27e2819b57e088c2f0ad6a60b244c7d67f7bc49fb7de0081b87cdab60f0b7d3  src/node115-base/src/cadence.rs
+46e8c35a44a5a6f4f21e05040bbe175c9dd08c04e574430160c24217d1a26db0  research/work-items/RE-001-node115-foundation-occurrences/Cargo.lock
+268c247e43ce0979a57dc9bc6e74cc1ab2f158c88f27709b57f109580ee85e0c  research/work-items/RE-001-foundation-rate-vote-split/build.sh
+ba027bbf415d2f9c1da2932ad5fb81cef68586cc340ebd1be3cc42fb7ff729d0  research/work-items/RE-001-foundation-rate-vote-split/split.rs
+594bdd3caa63ea3778fb1482c35edbc60daa109f528b01dab5ea4dcf0905050d  research/work-items/RE-001-foundation-rate-vote-split/votes.rs
+48469aa7c13d5928918251a037c238346023af3aca1a9bf441a30ffee30001f5  research/work-items/RE-001-foundation-rate-vote-split/tests.rs
+bash research/work-items/RE-001-foundation-rate-vote-split/build.sh OUT OUT/splitA selected
+Expiration boundary smoke test passed
+0000000000000000 00000000000005ad t _ZN5split14partition_rate17h0876dc479e7981feE
+0000000000000000 0000000000000005 t _ZN5split14tree_next_rate17hae43d26aa24257b8E
+bash research/work-items/RE-001-foundation-rate-vote-split/build.sh OUT OUT/splitB selected
+Expiration boundary smoke test passed
+0000000000000000 00000000000005ad t _ZN5split14partition_rate17h0876dc479e7981feE
+0000000000000000 0000000000000005 t _ZN5split14tree_next_rate17hae43d26aa24257b8E
+bash research/work-items/RE-001-foundation-rate-vote-split/build.sh OUT OUT/splitCtrl control
+Expiration boundary smoke test passed
+0000000000000000 00000000000005bd t _ZN5split14partition_rate17h0876dc479e7981feE
+0000000000000000 0000000000000005 t _ZN5split14tree_next_rate17hae43d26aa24257b8E
+bash research/work-items/RE-001-foundation-rate-vote-split/build.sh OUT OUT/splitDirect direct
+Expiration boundary smoke test passed
+0000000000000000 00000000000005ad t _ZN5split14partition_rate17h0876dc479e7981feE
+0000000000000000 0000000000000005 t _ZN5split14tree_next_rate17hae43d26aa24257b8E
+bash research/work-items/RE-001-foundation-rate-vote-split/build.sh OUT OUT/splitTests tests
+
+running 4 tests
+test tests::minimum_and_maximum_period_and_calendar_saturation ... ok
+test tests::state_and_result_layout ... ok
+test tests::strict_fractional_cutoff_preserves_payload_bits ... ok
+test tests::wrapped_ring_and_promoted_tree_preserve_traversal_order ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+Two independent ThinLTO exports agree
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Direct-call control 1446 / 1453 placed bytes
+Two ordinary branches 1469 vs 1453 bytes, extent mismatch
+Split 0x36740c0 raw 1382 / 1453 RELA 18 outside fields 1381 placed 1453 CIE 32 FDE 84 LSDA 20 exact
+Tree next source 506 vs 538 bytes, external call binding only
+Rebuild against updated src/node115-base at 540456efba8cb704a9b9614bd9c6be8e1917f581
+58b0a77b87d5cbdcbfb3f8f8412b5c1dbb7eebf6d69278c8fc775e26cd9a41e4  src/node115-base/src/l1_map.rs
+Two independent ThinLTO exports agree
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Direct-call control 1446 / 1453 placed bytes
+Two ordinary branches 1469 vs 1453 bytes, extent mismatch
+Split 0x36740c0 raw 1382 / 1453 RELA 18 outside fields 1381 placed 1453 CIE 32 FDE 84 LSDA 20 exact
+Tree next source 506 vs 538 bytes, external call binding only
+Only symbol fingerprints differ between build and archive
+test_fingerprint_comparison_keeps_operands_and_code (__main__.RateVoteSplit115.test_fingerprint_comparison_keeps_operands_and_code) ... ok
+test_registration_and_manifest (__main__.RateVoteSplit115.test_registration_and_manifest) ... ok
+test_reject_every_relocation_and_nonempty_placeholder (__main__.RateVoteSplit115.test_reject_every_relocation_and_nonempty_placeholder) ... ok
+test_reject_missing_relocated_fields_and_swapped_callees (__main__.RateVoteSplit115.test_reject_missing_relocated_fields_and_swapped_callees) ... ok
+test_reject_spill_branch_or_extent_change (__main__.RateVoteSplit115.test_reject_spill_branch_or_extent_change) ... ok
+test_reject_unwind_record_corruption (__main__.RateVoteSplit115.test_reject_unwind_record_corruption) ... ok
+test_replay_complete_native_extent (__main__.RateVoteSplit115.test_replay_complete_native_extent) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.872s
+
+OK
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Direct-call control 1446 / 1453 placed bytes
+Two ordinary branches 1469 vs 1453 bytes, extent mismatch
+Split 0x36740c0 raw 1382 / 1453 RELA 18 outside fields 1381 placed 1453 CIE 32 FDE 84 LSDA 20 exact
+Tree next source 506 vs 538 bytes, external call binding only

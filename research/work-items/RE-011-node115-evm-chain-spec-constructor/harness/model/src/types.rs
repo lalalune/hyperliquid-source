@@ -1,5 +1,5 @@
 //! Layout model of the chain-spec types that node #115 0x4345010 builds. Shapes come from the node's loads,
-//! stores, drop glue and memcpy sizes; names follow reth and alloy and are inferences.
+//! stores, drop glue and memcpy sizes; the definitions largely follow reth and alloy (MIT OR Apache-2.0), see the README.
 //! A crate of its own: its functions without `#[inline]` reach the harness only through ThinLTO.
 
 use bytes::Bytes;

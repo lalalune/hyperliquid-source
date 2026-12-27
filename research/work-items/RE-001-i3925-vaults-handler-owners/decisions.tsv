@@ -1,0 +1,9 @@
+start	bytes	owner_on_main	owner_by_evidence	rule	strength	lead	evidence
+0x2bdd3b0	1794	vaults	exchange	R4	probable		the receiver is the Exchange state; the closure that the handler makes holds l1/src/exchange/impl_vault.rs:154:63
+0x54a45a0	1794	vaults	exchange	R4	probable		the receiver is the Exchange state; the closure that the handler makes holds l1/src/exchange/impl_vault.rs:154:63
+0x54a4cb0	1794	vaults	exchange	R4	probable		the receiver is the Exchange state; the closure that the handler makes holds l1/src/exchange/impl_vault.rs:154:63
+0x2bddac0	2403	none	exchange	R4	probable		the receiver is the same state, at offsets that the closure with l1/src/exchange/impl_vault.rs:154:63 uses too; nine or more of them after the vault call
+0x54a53c0	3123	none	exchange	R4	probable		the receiver is the same state, at offsets that the closure with l1/src/exchange/impl_vault.rs:154:63 uses too; nine or more of them after the vault call
+0x54a6000	3123	none	exchange	R4	probable		the receiver is the same state, at offsets that the closure with l1/src/exchange/impl_vault.rs:154:63 uses too; nine or more of them after the vault call
+0x46dba10	399	vaults	undecided	R7	weak	action-wire	takes a user and the whole CreateVaultAction (type owner action-wire); no argument is a type of vaults. An inlined clone does not make it a method of the type, so R1 is only a lead
+0x3694920	649	vaults	undecided	R7	weak	l1-shared	takes the token legs of a BOLE user and the reserve map; no argument is a type of vaults. No line or text names the file, so BoleUserState is only a lead

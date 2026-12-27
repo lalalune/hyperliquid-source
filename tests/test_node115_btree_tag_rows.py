@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/"research/work-items/RE-002-node115-btree-tag-rows"
 sys.path.insert(0, str(ROOT/"tools"))
 from byte_progress import load_registry  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 # `cmpq $0x0, 0x18(%rsi)`: the handle of the VacantEntry is at +0x18 (the displacement byte is the fourth).
 HANDLE = 0x14
@@ -84,7 +86,7 @@ class BTreeTagRows(unittest.TestCase):
             self.assertGreaterEqual(row["length"]-4*len(row["relocations"]), packet.UNMASKED)
 
     def test_the_shard_is_current(self):
-        rows = {w["id"]: w for w in load_registry(ROOT)["windows"]}
+        rows = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in load_registry(ROOT)["windows"]}
         for row in register.windows(ROOT):
             self.assertEqual(rows[row["id"]], row)
 

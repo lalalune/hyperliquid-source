@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-i3924-ad23-hipkeys-2947ff0-table",
+      "label": "HIP-3 admission key selector (central) jump table",
+      "section": ".rodata",
+      "address": 6284716,
+      "size": 72,
+      "target_body_sha256": "bc84ba098d0dd4768f6c6b7415ff0c02ed34f52dcdc84203362b5a825e670911",
+      "source_kind": "rustc 1.95.0 PC32 cells at #115 VAs",
+      "boundary_basis": "Entire compiler jump table, 18 local destinations checked against instruction starts",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-ad23-hipkeys/tables.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 72,
+        "body_sha256": "bc84ba098d0dd4768f6c6b7415ff0c02ed34f52dcdc84203362b5a825e670911"
+      },
+      "relocations": null,
+      "target": "node115",
+      "component": "action-dispatch",
+      "evidence": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json"
+    },
+    {
+      "id": "node115-i3924-ad23-hipkeys-52564e0-table",
+      "label": "HIP-3 admission key selector (recording) jump table",
+      "section": ".rodata",
+      "address": 9560872,
+      "size": 72,
+      "target_body_sha256": "51d3cd04fcb25e1499103ca59ed4039a6fd0bbd32a47111e3bdc0e8f8cfcb140",
+      "source_kind": "rustc 1.95.0 PC32 cells at #115 VAs",
+      "boundary_basis": "Entire compiler jump table, 18 local destinations checked against instruction starts",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-ad23-hipkeys/tables.bin",
+        "encoding": "binary",
+        "offset": 72,
+        "length": 72,
+        "body_sha256": "51d3cd04fcb25e1499103ca59ed4039a6fd0bbd32a47111e3bdc0e8f8cfcb140"
+      },
+      "relocations": null,
+      "target": "node115",
+      "component": "action-dispatch",
+      "evidence": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json"
+    },
+    {
+      "id": "node115-i3924-ad23-hipkeys-5256bd0-table",
+      "label": "HIP-3 admission key selector (timed) jump table",
+      "section": ".rodata",
+      "address": 9560944,
+      "size": 72,
+      "target_body_sha256": "b400869813e0cdfbde8e153e3d6b5f1d11b2b310d1d0793bb219ae2a06611fa0",
+      "source_kind": "rustc 1.95.0 PC32 cells at #115 VAs",
+      "boundary_basis": "Entire compiler jump table, 18 local destinations checked against instruction starts",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-ad23-hipkeys/tables.bin",
+        "encoding": "binary",
+        "offset": 144,
+        "length": 72,
+        "body_sha256": "b400869813e0cdfbde8e153e3d6b5f1d11b2b310d1d0793bb219ae2a06611fa0"
+      },
+      "relocations": null,
+      "target": "node115",
+      "component": "action-dispatch",
+      "evidence": "research/work-items/RE-010-i3924-ad23-hipkeys/records.json"
+    }
+  ]
+}

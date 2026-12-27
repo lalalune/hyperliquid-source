@@ -1,0 +1,260 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU c++filt (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+   Compiling crossbeam-utils v0.8.23 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/crossbeam-utils-0.8.23)
+   Compiling crossbeam-epoch v0.9.21 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/crossbeam-epoch-0.9.21)
+   Compiling autocfg v1.5.1 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling crossbeam-deque v0.8.8 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/crossbeam-deque-0.8.8)
+   Compiling num-traits v0.2.19 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling rayon-core v1.12.1 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1)
+warning: creating a shared reference to mutable static
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling either v1.19.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling rayon v1.10.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0)
+   Compiling chrono v0.4.38 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling hashbrown v0.15.2 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling equivalent v1.0.3 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling indexmap v2.7.1 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling period v0.1.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/research/work-items/RE-004-i3908-spot-dust-caller/harness/calendar)
+   Compiling spot-dust-caller v0.1.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/research/work-items/RE-004-i3908-spot-dust-caller/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.81s
+     Running unittests lib.rs (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/C/target/debug/deps/spot_dust_caller-e9331e16628f6f39)
+
+running 7 tests
+test cases::accounts_and_balances_promote_independently ... ok
+test cases::dedup_retains_last_and_promotes_after_dedup ... ok
+test cases::retained_cases_and_read_order ... ok
+test cases::signed_price_limits_and_product_overflow ... ok
+test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+release ThinLTO codegen units 6
+   Compiling crossbeam-utils v0.8.23 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/crossbeam-utils-0.8.23)
+   Compiling crossbeam-epoch v0.9.21 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/crossbeam-epoch-0.9.21)
+   Compiling autocfg v1.5.1 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling crossbeam-deque v0.8.8 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/crossbeam-deque-0.8.8)
+   Compiling num-traits v0.2.19 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling rayon-core v1.12.1 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1)
+warning: creating a shared reference to mutable static
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling either v1.19.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling rayon v1.10.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0)
+   Compiling chrono v0.4.38 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling hashbrown v0.15.2 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling equivalent v1.0.3 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling indexmap v2.7.1 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling period v0.1.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/research/work-items/RE-004-i3908-spot-dust-caller/harness/calendar)
+   Compiling spot-dust-caller v0.1.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/research/work-items/RE-004-i3908-spot-dust-caller/harness)
+    Finished `release` profile [optimized] target(s) in 13.43s
+release ThinLTO codegen units 10
+warning: creating a shared reference to mutable static
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `bench`
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling period v0.1.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/research/work-items/RE-004-i3908-spot-dust-caller/harness/calendar)
+   Compiling spot-dust-caller v0.1.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/research/work-items/RE-004-i3908-spot-dust-caller/harness)
+    Finished `release` profile [optimized] target(s) in 6.67s
+release ThinLTO codegen units 24
+warning: creating a shared reference to mutable static
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `bench`
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling period v0.1.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/research/work-items/RE-004-i3908-spot-dust-caller/harness/calendar)
+   Compiling spot-dust-caller v0.1.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/research/work-items/RE-004-i3908-spot-dust-caller/harness)
+    Finished `release` profile [optimized] target(s) in 6.78s
+release ThinLTO codegen units 5
+warning: creating a shared reference to mutable static
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `bench`
+   --> /tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling period v0.1.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/research/work-items/RE-004-i3908-spot-dust-caller/harness/calendar)
+   Compiling spot-dust-caller v0.1.0 (/tmp/assets-01a2a1da/repo/work/spot-dust-caller/final/research/work-items/RE-004-i3908-spot-dust-caller/harness)
+    Finished `release` profile [optimized] target(s) in 6.60s
+units 6 {'0x3c6e0e0': [[379, True]], '0x3d9d790': [[765, True]], '0x3ec0620': [[773, False]], '0x3915260': [], '0x38d9ee0': [[3632, False]], '0x46dfb90': [[841, False]], '0x434f660': [[297, True]], '0x3ce4890': [], '0x38ff4b0': [[155, True]], '0x3908620': [[938, False]]}
+units 10 {'0x3c6e0e0': [[976, False]], '0x3d9d790': [[777, False]], '0x3ec0620': [[850, False]], '0x3915260': [[122, False]], '0x38d9ee0': [[2829, False]], '0x46dfb90': [[47, False], [350, False]], '0x434f660': [[297, True]], '0x3ce4890': [[1109, False]], '0x38ff4b0': [[155, True]], '0x3908620': [[938, False]]}
+units 24 {'0x3c6e0e0': [[379, True]], '0x3d9d790': [[759, False]], '0x3ec0620': [[600, True]], '0x3915260': [[523, False]], '0x38d9ee0': [[2606, False]], '0x46dfb90': [[841, False]], '0x434f660': [[297, True]], '0x3ce4890': [[1109, False]], '0x38ff4b0': [[155, True]], '0x3908620': [[938, False]]}
+units 5 {'0x3c6e0e0': [[974, False]], '0x3d9d790': [[775, False]], '0x3ec0620': [[676, False]], '0x3915260': [[462, False]], '0x38d9ee0': [[2640, False]], '0x46dfb90': [[841, False]], '0x434f660': [[297, True]], '0x3ce4890': [[1981, False]], '0x38ff4b0': [[155, True]], '0x3908620': [[938, True]]}
+collector 765 bytes, raw 701, outside 18 ELF fields 693/693, placed 765/765
+unwind equal including 9 call-site entries, panic file/line/column equal
+controls rejected opcode, 18 missing fields and 18 masked redirects
+filter g6 compiled=3632 target=2816 first nonrelocation difference=+0xd
+filter g10 compiled=2829 target=2816 first nonrelocation difference=+0xd
+filter g24 compiled=2606 target=2816 first nonrelocation difference=+0xd
+filter g5 compiled=2640 target=2816 first nonrelocation difference=+0xd
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vectors 148 4c38e16270037a8fb4f5240897b4f6a2e9baa38afc97bc88f16da2bc7eb521d8 [('dust', 53), ('none', 90), ('panic', 5)]
+interpreted entries [('0x15ed960', 36), ('0x16290d0', 36), ('0x162a9a0', 36), ('0x3ce4890', 56), ('0x434f660', 136), ('0x46dfb90', 137)]
+balance-tree count=64 excluded=False result=ring levels=128 insertions=64 release_steps=0
+balance-tree count=65 excluded=False result=tree levels=130 insertions=65 release_steps=66
+balance-tree count=66 excluded=False result=tree levels=132 insertions=66 release_steps=67
+balance-tree count=65 excluded=True result=absent levels=0 insertions=0 release_steps=0
+signed-limits tree=False amount=2 result=none
+signed-limits tree=True amount=2 result=none
+signed-limits tree=False amount=3 result=dust 1:3
+signed-limits tree=True amount=3 result=dust 1:3
+filter instructions visited 528 of 616
+unvisited offsets 14d 2d5 314 3ab 3b0 3b7 3be 3c5 3cc 3d3 3da 3e1 3e8 3ec 404 41f 48e 490 493 49a 4a1 4a8 4af 4b6 4bd 4c4 4cb 4cf 7c2 7c5 7c9 7cf 7d4 7d7 7db 7e1 875 93b 9d4 9dc 9df 9e2 9e4 9ec 9f5 9fa 9ff a08 a10 a18 a1d a28 a2b a33 a37 a39 a3f a42 a47 a54 a59 a5b a60 a65 a71 a79 a7e a80 a83 a86 a8b a94 a96 a99 aa7 aae ab4 ab6 abd adc ade ae0 ae2 ae5 aed af2 af5 afa
+control 0x38d9f2b zero-user differs result=dust 1:5000
+control 0x38da3fa native-skip differs result=dust 1:5000
+control 0x38da4de no-bid differs result=dust 1:5000
+control 0x38da551 c3-new-token-1e9 differs result=dust 2:999999
+control 0x38da786 c2-day14-before-1ns-1e11 differs result=dust 2:999999
+control 0x38da7b5 total-zero differs result=dust 1:0
+control 0x38da7c8 total-at-factor-cheap differs result=dust 1:1000000
+control 0x38da7d1 value-above-1e8 differs result=dust 1:500000
+control 0x38da7ed held-overflow differs result=dust 1:5000
+control 0x38da551 c3-new-token-1e8 same result=dust 2:999999

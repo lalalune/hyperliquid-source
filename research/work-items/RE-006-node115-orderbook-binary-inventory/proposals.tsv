@@ -42,6 +42,11 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x21c0c40	1675	foundation/vendored-crates	orderbook		R1	probable	relocation-qualified	answers-round-3.tsv of the ownership rules: reader: holds the derive text of OrderTypeWire and reads both variants limit {tif} and trigger {isMarket, triggerPx, tpsl}. T2 ranks before T3: its writers stand between orderbook writers in two units; the only holder OrderWireSerde (action-wire) does not
 0x22a36d0	234	foundation/vendored-crates	orderbook		R1	strong	relocation-qualified	passes the type name BookOrderKey
 0x22a4530	234	foundation/vendored-crates	orderbook		R1	strong	relocation-qualified	passes the type name Oid
+0x22f4120	68	orderbook	assets		R1	probable	raw-equal	Debug body of SideMap: writes SideMap(Bid =>
+0x22f4ee0	68	orderbook	assets		R1	probable	raw-equal	Debug body of SideMap: writes SideMap(Bid =>
+0x2316890	42	orderbook	assets		R1	probable	raw-equal	Debug body of Side: writes Bid Ask
+0x23242e0	68	orderbook	assets		R1	probable	raw-equal	Debug body of SideMap: writes SideMap(Bid =>
+0x2324330	68	orderbook	assets		R1	probable	raw-equal	Debug body of SideMap: writes SideMap(Bid =>
 0x23bd370	323	foundation/vendored-crates	orderbook		R1	strong	relocation-qualified	holds the names of Book: halfs oid_to_key cloid_tracker
 0x23bd4c0	323	foundation/vendored-crates	orderbook		R1	strong	relocation-qualified	holds the names of Book: halfs oid_to_key cloid_tracker
 0x23bd610	187	action-wire	orderbook	action-wire	R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: compares the key with the whole set v o and passes the array 0x642ee70 to the unknown-name error. the list readers 0x267d940 0x38997b0 0x58d4bc0 pass this array with n=2 and the name "Entry" (5) to deserialize_enum. T3: only Slab (orderbook, l1/src/slab/sl
@@ -63,6 +68,7 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x2420320	25	node-runtime	orderbook		R1	probable	raw-equal	derive text names PriorityKey
 0x2420590	25	node-runtime	orderbook		R1	probable	raw-equal	derive text names PriorityDequeEntry
 0x242cd80	232	orderbook	foundation/rust-core		R2	strong	raw-equal	effects.tsv of the ownership rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x243c2e0	42	orderbook	assets		R1	probable	raw-equal	Debug body of Side: writes Bid Ask
 0x2458020	145	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2458370	243	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2458740	258	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
@@ -85,6 +91,7 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x25dad80	835	action-wire	orderbook	action-wire	R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: reader: takes both variants limit {tif} and trigger {isMarket, triggerPx, tpsl}. T2 ranks before T3: its writers stand between orderbook writers in two units; the only holder OrderWireSerde (action-wire) does not count against that. Probable
 0x25db0d0	274	action-wire	orderbook	action-wire	R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: reader: takes both variants limit {tif} and trigger {isMarket, triggerPx, tpsl} and passes the type name "OrderTypeWire". T2 ranks before T3: its writers stand between orderbook writers in two units; the only holder OrderWireSerde (action-wire) does not co
 0x25eb840	25	orderbook	action-wire		R1	probable	raw-equal	derive text names CancelByCloid
+0x25fe530	42	orderbook	assets		R1	probable	raw-equal	Debug body of Side: writes Bid Ask
 0x260e390	224	orderbook/vendored-crates	orderbook		R1	probable	relocation-qualified	one-letter names of Slab entry: o; every named user is orderbook
 0x260ef80	385	foundation/vendored-crates	orderbook		R1	probable	relocation-qualified	passes the type name OrderDescription
 0x2674470	247	orderbook	assets	assets	R7	weak	raw-equal	registered under orderbook; no type, name set, own line or ruling in the body
@@ -94,7 +101,7 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x267d380	593	foundation/vendored-crates	orderbook		R1	strong	relocation-qualified	holds the names of Book: halfs oid_to_key cloid_tracker
 0x267d940	685	orderbook/vendored-crates	orderbook		R1	probable	relocation-qualified	passes the type name Entry
 0x2686030	685	orderbook/vendored-crates	orderbook		R1	probable	relocation-qualified	passes the type name Entry
-0x269f210	17	consensus	orderbook		R1	strong	raw-equal	answers-round-3.tsv of the ownership rules: Equal body of the answered 0x421acd0: same masked code, callees, keys, types, texts and lines, direct callees equal; one deeper callee differs, 0x189f500 in place of 0x30273d0. The body passes the type name "Cloid" (5) to deserialize_newtype_struct 0x17cdf
+0x269f210	17	consensus	orderbook	consensus	R1	strong	raw-equal	answers-round-3.tsv of the ownership rules: Equal body of the answered 0x421acd0: same masked code, callees, keys, types, texts and lines, direct callees equal; one deeper callee differs, 0x189f500 in place of 0x30273d0. The body passes the type name "Cloid" (5) to deserialize_newtype_struct 0x17cdf
 0x269f230	371	action-wire	orderbook	action-wire	R1	strong	raw-equal	passes the type name Cloid
 0x26a6c80	217	orderbook	assets	assets	R7	weak	raw-equal	registered under orderbook; no type, name set, own line or ruling in the body
 0x26a6d60	322	orderbook	assets	assets	R7	weak	raw-equal	registered under orderbook; no type, name set, own line or ruling in the body
@@ -122,15 +129,15 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x2895f10	446	exchange	orderbook		R1	strong	raw-equal	passes the type name Books
 0x292b300	361	action-wire	orderbook	action-wire	R1	probable	raw-equal	holds the names of TwapWireSerde: isBuy reduceOnly minutes randomize
 0x292b470	366	action-wire	orderbook	action-wire	R1	probable	raw-equal	holds the names of TwapWireSerde: isBuy reduceOnly minutes randomize
-0x292d930	25	orderbook	exchange		R1	probable	raw-equal	derive text names GossipPriorityGasAuction
-0x2ce6710	145	exchange	orderbook		R1	probable	raw-equal	equal body of 0x260e510: same masked code, callees, names, texts and lines
+0x292d930	25	orderbook	exchange	exchange	R1	probable	raw-equal	derive text names GossipPriorityGasAuction
+0x2ce6710	145	exchange	orderbook	exchange	R1	probable	raw-equal	equal body of 0x260e510: same masked code, callees, names, texts and lines
 0x2ce87b0	224	exchange/vendored-crates	orderbook		R1	probable	relocation-qualified	equal body of 0x260e390: same masked code, callees, names, texts and lines
 0x2d121b0	205	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: field visitor: compares its text with all fields b, f, s; T2
 0x2d12280	78	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: field visitor: compares its text with all fields b, f, s; T2
 0x2d293a0	766	abci	orderbook	abci	R1	strong	raw-equal	holds the names of TwapTracker: running_heap user_to_id_to_state user_to_id_to_waiting
-0x2d2be50	17	exchange	orderbook		R1	strong	raw-equal	passes the type name TwapId
+0x2d2be50	17	exchange	orderbook	exchange	R1	strong	raw-equal	passes the type name TwapId
 0x2d2c020	804	exchange	orderbook		R1	probable	raw-equal	holds the names of TwapHeapKey: next_slice_time twap_id user
-0x2d301b0	1662	foundation	orderbook		R1	probable	raw-equal	effects.tsv of the ownership rules: RE-001-node115-open-lead-rulings: strong, type-bracket; TWAP tracker run: registered orderbook functions on both sides (0x2d2d960-0x2d324a0; 0x5a11970-0x5a164d0). 0x5a13f70/0x5a14c30 were matched meanwhile and registered
+0x2d2fa80	1836	orderbook	dex-registry		R1	probable	raw-equal	effects.tsv of the ownership rules: Locations l1/src/dex_registry/clearinghouses.rs
 0x2d47e90	165	action-wire	orderbook	action-wire	R1	strong	raw-equal	passes the type name TrailingStopOrder
 0x2d47f50	165	action-wire	orderbook	action-wire	R1	strong	raw-equal	passes the type name TrailingStopOrder
 0x2d48450	253	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: Debug writer: type name OrderBuilderInfo and its field names builder, fee_rate, sub_builders; T2
@@ -138,6 +145,7 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x2d49140	516	assets	orderbook		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: equal body (calls and data addresses masked) to 0x5a2d330, with the same callers by type
 0x2d4a710	25	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: writes only the derive text of OrderBuilderInfo (Visitor::expecting); T2
 0x2ddc1d0	159	orderbook	foundation/rust-core		R2	strong	raw-equal	effects.tsv of the ownership rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2e21f80	42	orderbook	assets		R1	probable	raw-equal	Debug body of Side: writes Bid Ask
 0x2e47020	145	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2e47450	322	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2e475a0	314	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
@@ -167,7 +175,7 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x36646d0	205	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: field visitor: compares its text with all fields b, f, s; T2
 0x36647a0	78	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: field visitor: compares its text with all fields b, f, s; T2
 0x36cd090	25	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: writes only the derive text of OrderBuilderInfo (Visitor::expecting); T2
-0x37bcbb0	145	exchange	orderbook		R1	probable	raw-equal	equal body of 0x44fa620: same masked code, callees, names, texts and lines
+0x37bcbb0	145	exchange	orderbook	exchange	R1	probable	raw-equal	equal body of 0x44fa620: same masked code, callees, names, texts and lines
 0x37bcc50	224	exchange/vendored-crates	orderbook		R1	probable	relocation-qualified	equal body of 0x260e390: same masked code, callees, names, texts and lines
 0x3899510	323	foundation/vendored-crates	orderbook		R1	strong	relocation-qualified	holds the names of Book: halfs oid_to_key cloid_tracker
 0x3899660	323	foundation/vendored-crates	orderbook		R1	strong	relocation-qualified	holds the names of Book: halfs oid_to_key cloid_tracker
@@ -178,7 +186,7 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x389efb0	685	orderbook/vendored-crates	orderbook		R1	probable	relocation-qualified	passes the type name Entry
 0x38b2cd0	187	action-wire	orderbook	action-wire	R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: compares the key with the whole set s t and passes the array 0x646e2d0 to the unknown-name error. the map readers 0x27ac270 0x3738b00 0x59722c0 pass this array with n=2 and the name "UntriggeredOrder" (16) to deserialize_enum. T3: only Book (orderbook, l1/
 0x38b2d90	64	action-wire	orderbook	action-wire	R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: compares the key with the whole set s t and passes the array 0x646e2d0 to the unknown-name error. the map readers 0x27ac270 0x3738b00 0x59722c0 pass this array with n=2 and the name "UntriggeredOrder" (16) to deserialize_enum. T3: only Book (orderbook, l1/
-0x38ca900	17	exchange	orderbook		R1	strong	raw-equal	passes the type name TwapId
+0x38ca900	17	exchange	orderbook	exchange	R1	strong	raw-equal	passes the type name TwapId
 0x3918950	314	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
 0x3918a90	145	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
 0x3918b30	258	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
@@ -245,13 +253,14 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x4215f50	691	action-wire	orderbook	action-wire	R1	strong	raw-equal	holds the names of Trigger: isMarket triggerPx tpsl
 0x4216210	698	action-wire	orderbook	action-wire	R1	strong	raw-equal	holds the names of Trigger: isMarket triggerPx tpsl
 0x42164d0	730	action-wire	orderbook	action-wire	R1	strong	raw-equal	holds the names of Trigger: isMarket triggerPx tpsl
+0x4219a10	893	foundation/vendored-crates	orderbook		R1	strong	raw-equal	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz
 0x421acd0	17	foundation	orderbook		R1	strong	raw-equal	answers.tsv of the ownership rules: passes the type name Cloid with its length to deserialize_newtype_struct 0x2f77650 and does nothing else; owner of the type by T4 reviewed; UserCloidTracker (orderbook) and action types hold it; the equal bodies 0x269f210 and 0x5380120 pass the same name and must
 0x4220590	866	action-wire	orderbook	action-wire	R1	probable	raw-equal	holds the names of Grouping: normalTpsl positionTpsl
 0x4220900	344	action-wire	orderbook	action-wire	R1	probable	raw-equal	holds the names of Grouping: normalTpsl positionTpsl
 0x4220a60	247	action-wire	orderbook	action-wire	R1	probable	raw-equal	holds the names of Grouping: normalTpsl positionTpsl
 0x4220b60	247	action-wire	orderbook	action-wire	R1	probable	raw-equal	holds the names of Grouping: normalTpsl positionTpsl
 0x4220c60	1174	action-wire	orderbook	action-wire	R1	probable	raw-equal	holds the names of Grouping: normalTpsl positionTpsl
-0x4229200	25	orderbook	exchange		R1	probable	raw-equal	derive text names GossipPriorityGasAuction
+0x4229200	25	orderbook	exchange	exchange	R1	probable	raw-equal	derive text names GossipPriorityGasAuction
 0x444c840	1359	foundation/vendored-crates	orderbook		R1	strong	relocation-qualified	passes the type name TwapId
 0x4450a20	587	action-wire	orderbook	action-wire	R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: compares the key with the whole set of 22 names l, limit, m, market ... and passes the array 0x648a978 to the unknown-name error. the array is that of the 22 names of the order kind; the writer 0x260ef80, which passes "OrderDescription", writes the short o
 0x4450d80	893	foundation/vendored-crates	orderbook		R1	strong	relocation-qualified	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz
@@ -317,6 +326,11 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x50b9cb0	123	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: compares the key with the whole set D Q C P G O E and passes the array 0x64a1130 to the unknown-name error. the Action readers (0x2b817d0 and 12 more) and the ActionTracker map readers (0x27c65a0 0x3746f50 0x597a430) pass this array with n=7 and the name "
 0x50d8490	866	action-wire	orderbook	action-wire	R1	probable	raw-equal	holds the names of Grouping: normalTpsl positionTpsl
 0x50d8800	235	action-wire	orderbook	action-wire	R1	probable	raw-equal	holds the names of Grouping: normalTpsl positionTpsl
+0x50d8b50	68	orderbook	assets		R1	probable	raw-equal	Debug body of SideMap: writes SideMap(Bid =>
+0x50d8c90	68	orderbook	assets		R1	probable	raw-equal	Debug body of SideMap: writes SideMap(Bid =>
+0x50ffad0	42	orderbook	assets		R1	probable	raw-equal	Debug body of Side: writes Bid Ask
+0x5100ae0	68	orderbook	assets		R1	probable	raw-equal	Debug body of SideMap: writes SideMap(Bid =>
+0x5100b30	68	orderbook	assets		R1	probable	raw-equal	Debug body of SideMap: writes SideMap(Bid =>
 0x5142ab0	204	foundation/vendored-crates	orderbook		R1	strong	relocation-qualified	holds the names of Trigger: isMarket triggerPx tpsl
 0x51430f0	452	foundation/vendored-crates	orderbook		R1	probable	relocation-qualified	holds the names of TwapWireSerde: isBuy reduceOnly minutes randomize
 0x51434d0	508	foundation/vendored-crates	orderbook		R1	probable	relocation-qualified	holds the names of OrderWireSerde: isBuy limitPx reduceOnly orderType
@@ -343,6 +357,7 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x51ad620	25	orderbook	action-wire		R1	probable	raw-equal	derive text names CancelByCloid
 0x51ad860	25	node-runtime	orderbook		R1	probable	raw-equal	derive text names PriorityDequeEntry
 0x51b2460	159	orderbook	foundation/rust-core		R2	strong	raw-equal	effects.tsv of the ownership rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x51d10a0	42	orderbook	assets		R1	probable	raw-equal	Debug body of Side: writes Bid Ask
 0x520c170	1037	action-wire/vendored-crates	orderbook		R1	probable	relocation-qualified	holds the names of OrderTypeWire: limit trigger
 0x520c810	450	action-wire/vendored-crates	orderbook		R1	probable	relocation-qualified	answers-round-3.tsv of the ownership rules: writer: writes both variants limit {tif} and trigger {isMarket, triggerPx, tpsl}. T2 ranks before T3: its writers stand between orderbook writers in two units; the only holder OrderWireSerde (action-wire) does not count against that. Probable
 0x520cc50	224	orderbook/vendored-crates	orderbook		R1	probable	relocation-qualified	one-letter names of Slab entry: o; every named user is orderbook
@@ -350,9 +365,9 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x535e560	164	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: One-field visitor, MessagePack: compares the key with the whole field set {a} and passes its array 0x64a6d98 to unknown_field. In #115 only the readers of SetUsdcEvmContract::Link use that array, in all three units; no order or cancel type does, the label
 0x535ef10	446	exchange	orderbook		R1	strong	raw-equal	passes the type name Books
 0x535f0d0	855	dex-registry	orderbook		R1	strong	raw-equal	passes the type name Books
-0x5380120	17	consensus	orderbook		R1	strong	raw-equal	answers-round-3.tsv of the ownership rules: Equal body of the answered 0x421acd0: same masked code, callees, keys, types, texts and lines, direct callees equal; one deeper callee differs, 0x48736b0 in place of 0x30273d0. The body passes the type name "Cloid" (5) to deserialize_newtype_struct 0x47a42
+0x5380120	17	consensus	orderbook	consensus	R1	strong	raw-equal	answers-round-3.tsv of the ownership rules: Equal body of the answered 0x421acd0: same masked code, callees, keys, types, texts and lines, direct callees equal; one deeper callee differs, 0x48736b0 in place of 0x30273d0. The body passes the type name "Cloid" (5) to deserialize_newtype_struct 0x47a42
 0x5380140	371	action-wire	orderbook	action-wire	R1	strong	raw-equal	passes the type name Cloid
-0x53d5b70	25	orderbook	exchange		R1	probable	raw-equal	derive text names GossipPriorityGasAuction
+0x53d5b70	25	orderbook	exchange	exchange	R1	probable	raw-equal	derive text names GossipPriorityGasAuction
 0x5683be0	887	foundation/vendored-crates	orderbook		R1	probable	relocation-qualified	answers-round-3.tsv of the ownership rules: compares the key with the whole set limit trigger and passes the array 0x64a2bf8 to the unknown-name error. every user of the array is reached only from the readers of OrderWireSerde. Called by 0x569a550. T2 ranks before T3: its writers stand between order
 0x56c3eb0	3693	orderbook	action-wire		R1	probable	raw-equal	derive text names CancelByCloid
 0x56f9ac0	4777	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: reader: holds the derive text of OrderBuilderInfo and reads all fields b, f, s; T2
@@ -374,9 +389,9 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x58d77a0	64	action-wire	orderbook	action-wire	R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: compares the key with the whole set s t and passes the array 0x64b5d00 to the unknown-name error. the map readers 0x27ac270 0x3738b00 0x59722c0 pass this array with n=2 and the name "UntriggeredOrder" (16) to deserialize_enum. T3: only Book (orderbook, l1/
 0x58df340	17	dex-registry	orderbook		R1	strong	raw-equal	passes the type name BookOrderKey
 0x5940be0	253	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: Debug writer: type name OrderBuilderInfo and its field names builder, fee_rate, sub_builders; T2
-0x5941020	253	exchange	orderbook		R1	probable	raw-equal	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids
+0x5941020	253	exchange	orderbook	exchange	R1	probable	raw-equal	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids
 0x5941120	296	foundation/rust-core	orderbook		R1	strong	raw-equal	passes the type name BookOrderKey
-0x5941850	253	exchange	orderbook		R1	probable	raw-equal	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids
+0x5941850	253	exchange	orderbook	exchange	R1	probable	raw-equal	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids
 0x5942050	25	orderbook	action-wire		R1	probable	raw-equal	answers-round-3.tsv of the ownership rules: writes only the derive text of OrderBuilderInfo (Visitor::expecting); T2
 0x5953470	297	orderbook	foundation/rust-core		R2	strong	raw-equal	effects.tsv of the ownership rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x59ce0c0	171	orderbook	foundation/rust-core		R2	strong	raw-equal	effects.tsv of the ownership rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -398,9 +413,10 @@ start	bytes	owner_on_main	proposed	counted_by	rule	strength	compare_state	eviden
 0x5a2e630	253	action-wire	orderbook	action-wire	R1	strong	raw-equal	passes the type name Trigger
 0x5a2ea20	165	action-wire	orderbook	action-wire	R1	strong	raw-equal	passes the type name TrailingStopOrder
 0x5a2ece0	224	action-wire	orderbook	action-wire	R1	strong	raw-equal	passes the type name TriggerOrder
+0x5a8a5e0	42	orderbook	assets		R1	probable	raw-equal	Debug body of Side: writes Bid Ask
 0x5aa8480	253	action-wire	orderbook	action-wire	R1	strong	raw-equal	answers-round-3.tsv of the ownership rules: Debug writer: type name Relationships and the fields children, parent, sibling; T2 and T3 orderbook; reached from OrderCore::fmt 0x5aa99e0 and 0x5aa9c60
 0x5aae170	322	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
-0x5aae630	145	exchange	orderbook		R1	probable	raw-equal	equal body of 0x520ca90: same masked code, callees, names, texts and lines
+0x5aae630	145	exchange	orderbook	exchange	R1	probable	raw-equal	equal body of 0x520ca90: same masked code, callees, names, texts and lines
 0x5aaf290	224	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
 0x5aaf910	145	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line
 0x5aafa10	126	orderbook	foundation/vendored-crates		R2	strong	raw-equal	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line

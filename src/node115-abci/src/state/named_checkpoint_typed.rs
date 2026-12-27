@@ -33,6 +33,7 @@ pub mod exchange_misc;
 pub mod fees;
 pub mod hyper;
 mod locus;
+pub mod open_orders;
 pub mod perp;
 pub mod spot;
 pub mod spot_clearing;

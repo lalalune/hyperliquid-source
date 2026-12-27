@@ -11,7 +11,7 @@ pub struct Row {
 /// The fold of this map is 0x294af20, the collector around it 0x2378130.
 #[inline(never)]
 pub fn actions(rows: &[Row], wallet: &Wallet, mainnet: &bool, until: &Time) -> Vec<Signed> {
-    rows.iter().map(|row| sign_now(wallet, *mainnet, Action::Validator(ValidatorAction::Jail(row.user, *until)))).collect()
+    rows.iter().map(|row| sign_now(wallet, *mainnet, Action::Signer(SignerAction::VoteJail(row.user, *until)))).collect()
 }
 
 /// Not compared: a second user of the action's drop.

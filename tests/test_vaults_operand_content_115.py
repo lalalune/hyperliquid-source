@@ -26,6 +26,16 @@ class VaultsOperandContent(unittest.TestCase):
             self.assertGreater(controls[name]["tried"], 100, name)
             self.assertEqual(controls[name]["still equal"], 0, name)
 
+    def test_the_current_list(self):
+        done = subprocess.run([sys.executable, "-B", str(PACKET / "current.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout[-500:] + done.stderr)
+        now = json.loads((PACKET / "current.json").read_text())
+        self.assertEqual((now["functions"], now["bytes"], now["operands"]), (269, 401083, 7538))
+        self.assertEqual((now["equal_by_content"], now["equal_by_name_only"], now["not_shown_equal"]), (4685, 242, 2611))
+        self.assertEqual(sum(sum(c.values()) for c in now["joined_since_the_table"].values()), 58)
+        self.assertEqual(set(now["joined_since_the_table"]), {"0x51d10d0", "0x50f8a80", "0x561de40"})
+        self.assertTrue(all(c["tried"] and not c["still equal"] for c in now["controls"].values()))
+
     def test_a_changed_record_loses_its_class(self):
         sys.path.insert(0, str(PACKET))
         import content

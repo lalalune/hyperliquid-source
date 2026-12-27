@@ -15,17 +15,17 @@ impl Observer {
         unsafe { observer_new(delta, name, precision) }
     }
 }
-/// Shared state of N words behind a lock, dropped by its own crate.
-pub struct Shared<const N: usize>(pub [u64; N]);
-impl<const N: usize> Drop for Shared<N> {
+/// Shared state of N words behind a lock, dropped by its own crate. KIND keeps two states of one size apart.
+pub struct Shared<const N: usize, const KIND: u8>(pub [u64; N]);
+impl<const N: usize, const KIND: u8> Drop for Shared<N, KIND> {
     #[inline(never)]
     fn drop(&mut self) {
         unsafe { drop_state(self.0.as_mut_ptr() as *mut u8) }
     }
 }
-pub type Execution = Shared<92>;
-pub type View = Shared<227>;
-pub type Firewall = Shared<228>;
+pub type Execution = Shared<92, 0>;
+pub type View = Shared<228, 1>;
+pub type Firewall = Shared<228, 2>;
 #[inline(never)]
 pub fn release(a: Arc<Execution>, b: Arc<View>, c: Arc<Firewall>) {
     drop(a);

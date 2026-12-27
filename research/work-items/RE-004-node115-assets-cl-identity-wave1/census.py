@@ -50,6 +50,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+from packet_files import replaced  # noqa: E402
 
 
 def sha(b):
@@ -80,8 +81,16 @@ def occupied_intervals(confirmations=()):
                 w['component'], w.get('dependency'))
 
     known = set(map(identity, confirmations))
+    starts = {key[0] for key in known}
+
+    def confirms(w):
+        # Its row can also lie below a later packet that only filled the relocation fields.
+        while w is not None and identity(w) not in known:
+            w = replaced(w)
+        return w is not None
+
     iv = sorted((w['start'], w['end']) for w in bw['windows']
-                if w.get('target') == 'node115' and identity(w) not in known)
+                if w.get('target') == 'node115' and not (w['start'] in starts and confirms(w)))
     merged = []
     for s, e in iv:
         if merged and s < merged[-1][1]:

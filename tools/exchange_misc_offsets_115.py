@@ -328,7 +328,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
-    if type(binary) not in (Path, type(Path())) or type(output) not in (Path, type(Path())):
+    if type(binary) not in (Path, type(Path())) or type(output) not in (Path, type(Path()), type(None)):
         raise ValueError('generate requires exact Path binary and output')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)

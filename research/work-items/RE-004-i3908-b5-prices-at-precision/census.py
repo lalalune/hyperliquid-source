@@ -84,6 +84,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+from packet_files import packet_row  # noqa: E402
 
 
 def sha(b):
@@ -141,7 +142,7 @@ def validate_canonical_window(w, relocations):
     matches = [row for row in reg['windows'] if row['id'] == alias['id']]
     if len(matches) != 1:
         raise ValueError(f'Canonical window {alias["id"]} is not registered exactly once')
-    canonical = matches[0]
+    canonical = packet_row(matches[0], alias['path'].split('/')[2])  # before later relocation packets
     for key in ('component', 'target', 'start', 'end', 'target_body_sha256'):
         if canonical.get(key) != w.get(key):
             raise ValueError(f'Canonical window {key} mismatch in {w["id"]}')

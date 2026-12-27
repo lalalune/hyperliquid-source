@@ -139,7 +139,7 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
             sites = {r["start"]: i for i, r in enumerate(doc["records"]) if r["start"] in cited}
             self.assertEqual(set(sites), starts)
             for start, i in sites.items():
-                row, owner = local[start], owners[start]
+                row, owner = local[start], v.before_fields(owners[start])
 
                 def matches(position=i, evidence=raw, registration=owner, **fields):
                     report = json.loads(evidence)
@@ -170,7 +170,7 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
         body = peer.with_name("bodies.bin").read_bytes()
         self.assertEqual(len(doc["records"]), 4)
         for i, r in enumerate(doc["records"]):
-            row, owner = local[r["start"]], owners[r["start"]]
+            row, owner = local[r["start"]], v.before_fields(owners[r["start"]])
             offset = r["source_offset"]
             code = body[offset:offset + row["size"]]
 
@@ -201,7 +201,7 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
             raw = peer.read_bytes()
             doc = json.loads(raw)
             for i, start in sites.items():
-                owner = owners[start]
+                owner = v.before_fields(owners[start])
                 row = local[start]
                 section = row["compiled_section"]
                 code, fields = built[section]

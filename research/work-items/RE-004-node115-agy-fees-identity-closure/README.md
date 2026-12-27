@@ -1,5 +1,10 @@
 # RE-004 #3913 node #115: 6-pillar identity-gate closure for component `fees` (4/4)
 
+> **2026-12-26: the identity gate is open again.** The checks below hold for the pinned list, but the list is not the whole component: 11 functions that the ownership rules give to fees are not on it (all raw-equal, registered
+> elsewhere), 24 functions on it belong to other owners, and the owner of `0x3c10000` is undecided.
+> See [RE-001-node115-identity-gate-scopes](../RE-001-node115-identity-gate-scopes/README.md). Where the text below says 4/4, closed or complete scope, it describes the state before. `verify.py` and `records.json` now expect
+> the open gate; their measurements are unchanged.
+
 - Target: Linux x86-64 node #115 (`artifacts/node/115/hl-node`), SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static parsing only; never executed.
 - Component: `fees` -> **4/4 (`gates.identity: true`)**.
 

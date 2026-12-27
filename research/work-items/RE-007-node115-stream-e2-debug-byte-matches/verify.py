@@ -19,6 +19,7 @@ sys.path.insert(0, str(REPO / "tools"))
 from byte_progress import load_registry
 from census_evidence import owned_repeat_extents, repeats_owned_window
 from node115_thinlto import RUSTC, build_objects
+from packet_files import previous
 
 SRC_PATH = HERE / "main.rs"
 RECORDS_PATH = HERE / "records.json"
@@ -198,6 +199,14 @@ def moved_restore(windows):
     sys.path.insert(0, str(REPO / "research/work-items/RE-001-node115-function-owners"))
     import moved  # noqa: E402
     return moved.restore(windows)
+
+
+def before_fields(row):
+    """The reviewed registration below later rows that only filled its relocation fields from #115."""
+    live = row
+    while row.get("evidence", "").endswith("-relocation-fields/records.json"):
+        row = previous(row, live)
+    return row
 
 
 def same_rate_body(window, built, peer, index, report, raw, owner, registry):
@@ -410,7 +419,7 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) ->
                 if iv[0] in rows:
                     if iv[0] in owners:
                         raise AssertionError("overlapping registry entries")
-                    owners[iv[0]] = w
+                    owners[iv[0]] = before_fields(w)
                 other.append((iv[0], iv[1], "research/byte-windows.json", "dependency" not in w))
 
     for p in sorted((REPO / "research" / "work-items").glob("*/records.json")):

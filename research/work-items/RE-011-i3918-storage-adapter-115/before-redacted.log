@@ -1,0 +1,41 @@
+   Compiling node115-token-id-permutation-adapter v0.1.0 (WORK/before/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (WORK/before/src/node115-token-id)
+   Compiling node115-evm-precompile-outcome-names v0.1.0 (WORK/before/src/node115-evm-precompile-outcome-names)
+   Compiling node115-sstore-warm v0.1.0 (WORK/before/src/node115-sstore-warm)
+   Compiling node115-child-reserve-fold v0.1.0 (WORK/before/src/node115-child-reserve-fold)
+   Compiling node115-evm-tx-type-names v0.1.0 (WORK/before/src/node115-evm-tx-type-names)
+   Compiling node115-transient-rollback-branches v0.1.0 (WORK/before/src/node115-transient-rollback-branches)
+   Compiling node115-read-precompile-result v0.1.0 (WORK/before/src/node115-read-precompile-result)
+   Compiling evm v0.1.0 (WORK/before/src/evm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.28s
+     Running tests/storage_adapter_115.rs (before-target/debug/deps/storage_adapter_115-41e58ad166dae5fb)
+
+running 2 tests
+test account_presence_gates_the_slot_table_and_journal ... FAILED
+test native_slot_suffix_for_every_bit_and_both_extremes ... FAILED
+
+failures:
+
+---- account_presence_gates_the_slot_table_and_journal stdout ----
+
+thread 'account_presence_gates_the_slot_table_and_journal' (319657) panicked at tests/storage_adapter_115.rs:19:5:
+assertion `left == right` failed
+  left: U256([0, 42, 9223372036854775808, 18446744073709551615])
+ right: U256([0, 0, 0, 0])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- native_slot_suffix_for_every_bit_and_both_extremes stdout ----
+
+thread 'native_slot_suffix_for_every_bit_and_both_extremes' (319658) panicked at tests/storage_adapter_115.rs:59:9:
+assertion `left == right` failed: bit_0
+  left: "4573000102030405060708090a0b0c0d0e0f101112130000000000000001000000000000000000000000000000000000000000000000"
+ right: "4573000102030405060708090a0b0c0d0e0f101112130000000000000000000000000000000000000000000000000000000000000001"
+
+
+failures:
+    account_presence_gates_the_slot_table_and_journal
+    native_slot_suffix_for_every_bit_and_both_extremes
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test storage_adapter_115`

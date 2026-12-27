@@ -57,6 +57,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
+from packet_files import own_records  # noqa: E402
 sys.path.insert(0, str(HERE.parent / 'RE-001-node115-first-party-serde-wave3-census/peer-reports'))
 from visitor_reports import VisitorReports  # noqa: E402
 
@@ -186,6 +187,8 @@ def collect_peer_intervals(*, generating=False):
     # A new compiler candidate cannot inherit the current owner's exception.
     peers = None if generating else VisitorReports(
         ROOT, HERE, registry, WINDOW_PREFIX, load_node115_sections_and_rela, verify_slice_table_at)
+    # Nor can it reuse the records of the packets that later improved these windows.
+    again = set() if generating else own_records(WINDOW_PREFIX, registry)
     for pat in ('*/records.json', '*/census.json'):
         for rec_file in sorted((ROOT / 'research/work-items').glob(pat)):
             if rec_file.parent.resolve() == HERE.resolve():
@@ -210,7 +213,7 @@ def collect_peer_intervals(*, generating=False):
                     e = _parse_int(r.get('end_va', r.get('end')))
                     if e is not None:
                         sz = e - v
-                if sz is not None and sz > 0:
+                if sz is not None and sz > 0 and (rec_file.relative_to(ROOT).as_posix(), v, v + sz) not in again:
                     intervals.append((v, v + sz))
     return intervals
 

@@ -1,0 +1,39 @@
+1. createVault: the closure that the handler makes has a line of l1/src/exchange/impl_vault.rs
+ok   0x2bdd3b0 passes its state (rsi) and a record of its frame to 0x2c3c800, which passes both to 0x2c3d6a0 (two calls); the record holds the creator
+ok   0x2c3c800 has one user in #115, 0x2bdd3b0
+ok   0x2c3d6a0 has one user in #115, 0x2c3c800
+ok   0x2c3d6a0 holds l1/src/exchange/impl_vault.rs:154:63
+ok   0x2bdd3b0 uses no offset of the state that 0x2c3d6a0 does not use: 0x80 0x7c8 0x7d0 0xa18 0xa20 0xa28 0xa30
+ok   0x54a45a0 passes its state (rsi) and a record of its frame to 0x5591200, which passes both to 0x559ac10 (two calls); the record holds the creator
+ok   0x5591200 has one user in #115, 0x54a45a0
+ok   0x559ac10 has one user in #115, 0x5591200
+ok   0x559ac10 holds l1/src/exchange/impl_vault.rs:154:63
+ok   0x54a45a0 uses no offset of the state that 0x559ac10 does not use: 0x80 0x1338 0x1340 0x1588 0x1590 0x1598 0x15a0
+ok   0x54a4cb0 passes its state (rsi) and a record of its frame to 0x558f9e0, which passes both to 0x559e900 (two calls); the record holds the creator
+ok   0x558f9e0 has one user in #115, 0x54a4cb0
+ok   0x559e900 has one user in #115, 0x558f9e0
+ok   0x559e900 holds l1/src/exchange/impl_vault.rs:154:63
+ok   0x54a4cb0 uses no offset of the state that 0x559e900 does not use: 0x80 0x7c8 0x7d0 0xa18 0xa20 0xa28 0xa30
+2. distribution: the same state is the receiver, and it is used after the vault has been changed
+ok   0x2bddac0 reads its state (rsi) at 15 offsets, all of them used by 0x2c3d6a0: 0x0 0x8 0x28 0x60 0x68 0x80 0x670 0x7c8 0x7d0 0xa18 0xa20 0xa28 0xa30 0xb9a 0xb9b
+ok   after Vault::distribute (0x2bddda6) it still uses 9 offsets: 0x0 0x8 0x28 0x60 0x68 0x7c8 0x7d0 0xb9a 0xb9b
+ok   the tag-52 lookup 0x2bef4a0 uses nothing of the state after Vault::modify
+ok   0x54a53c0 reads its state (rsi) at 20 offsets, all of them used by 0x559ac10: 0x0 0x8 0x28 0x60 0x68 0x80 0x670 0x7c0 0x1338 0x1340 0x14d8 0x14e0 0x14f0 0x1510 0x1518 0x1588 0x1590 0x1598 0x15a0 0x170a
+ok   after Vault::distribute (0x54a569f) it still uses 14 offsets: 0x0 0x8 0x28 0x60 0x68 0x7c0 0x1338 0x1340 0x14d8 0x14e0 0x14f0 0x1510 0x1518 0x170a
+ok   the tag-52 lookup 0x54cb960 uses nothing of the state after Vault::modify
+ok   0x54a6000 reads its state (rsi) at 20 offsets, all of them used by 0x559e900: 0x0 0x8 0x28 0x60 0x68 0x80 0x670 0x7c8 0x7d0 0x968 0x970 0x980 0x9a0 0x9a8 0xa18 0xa20 0xa28 0xa30 0xb9a 0xb9b
+ok   after Vault::distribute (0x54a62df) it still uses 14 offsets: 0x0 0x8 0x28 0x60 0x68 0x7c8 0x7d0 0x968 0x970 0x980 0x9a0 0x9a8 0xb9a 0xb9b
+ok   the tag-52 lookup 0x54cb650 uses nothing of the state after Vault::modify
+3. the address function
+ok   0x46dba10 reads a 20-byte key (rsi) and all fields of the request (rdx) but the fee tag; no state and no vault
+ok   the three handlers pass their second and third argument, not the state
+4. the holding value
+ok   0x3694920 reads two maps, rsi and r8; no other state
+ok   the caller passes the map at +0x58 of the object whose user row 0x369a210 looks up; nothing of a Vault
+controls
+ok   refused: another value as the state
+ok   refused: the record moved by 8
+ok   refused: the wrapper of another copy
+ok   refused: the state offsets of the other layout
+ok   decisions.tsv: 8 functions with the extents of their frame records, 15079 bytes
+0 failures

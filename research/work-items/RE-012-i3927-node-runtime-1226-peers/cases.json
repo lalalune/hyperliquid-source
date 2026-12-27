@@ -30,7 +30,7 @@
    "build": "publisher",
    "symbol": "9publisher9publisher9publisher17h",
    "component": "node-runtime",
-   "label": "execution publisher constructor: observer \"execution_sender\", 30 s refresh, validator key, shared handles",
+   "label": "execution publisher constructor: observer \"execution_sender\", 30 s refresh, validator key, shared handles [stand-in callees: Observer::new, the three Arc::drop_slow, the sender drop]",
    "bindings": {
     "8Observer3new17h": "0x1548bb0",
     "9drop_slow17h": [
@@ -46,7 +46,7 @@
    "build": "votes",
    "symbol": "FnMut\\$LT\\$A\\$GT\\$.*8call_mut17h",
    "component": "node-runtime",
-   "label": "closure: owner whose hash vote signature recovers to the signer registered for it",
+   "label": "closure: owner whose hash vote signature recovers to the signer registered for it [stand-in callees: rmp_blake3, signature recovery, the error drop]",
    "bindings": {
     "16binary_search_by17h": "0x57faad0",
     "10rmp_blake317h": "0x38d2920",
@@ -59,7 +59,7 @@
    "build": "tracker",
    "symbol": "7Tracker3add17h",
    "component": "consensus",
-   "label": "vote tracker entry: refuse rounds below the floor, count the vote, prune and raise the floor after a decision",
+   "label": "vote tracker entry: refuse rounds below the floor, count the vote, prune and raise the floor after a decision [stand-in callees: vote count, prune, drop of the decision, the lazy static's initializer]",
    "bindings": {
     "^\\.data\\..*10BUILD_MODE17h": "0x64f01c0",
     "6Rounds3add17h": "0x28b1ab0",

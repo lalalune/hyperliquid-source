@@ -902,6 +902,122 @@ fn catch_up_after_admission_keeps_the_live_address_on_every_port() {
     assert_eq!(target.open().verified_client_bounds(), Some((0, 1)));
 }
 
+// INFERRED #115 RE-012-peer-ingress. Run the registered handler's
+// actual return dial through both sockets, without any public peer.
+#[cfg(target_os = "linux")]
+fn return_check(
+    server: u8,
+    peer: u8,
+    run: impl FnOnce(&dyn Fn() -> (TcpStream, TcpStream), &TcpListener),
+) {
+    use node_processes::{Node, cluster, dial, genesis, ip};
+    let source = genesis(&format!("check-{server}"), &cluster());
+    let _node = Node::start(&source, Some(server), &[]);
+    let rpc = TcpListener::bind((ip(peer), 4002)).unwrap();
+    let gossip = TcpListener::bind((ip(peer), 4001)).unwrap();
+    let start = || {
+        let mut stream = dial(Some(peer), server, 4001);
+        stream
+            .write_all(&wire("sync/greeting-0", "dialer"))
+            .unwrap();
+        let mut request = accept(&rpc);
+        assert_eq!(request.peer_addr().unwrap().ip(), ip(server));
+        assert_eq!(read_frame(&mut request), frame(&[1]));
+        (stream, request)
+    };
+    run(&start, &gossip);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn return_check_uses_the_peers_wire_and_decode_budgets() {
+    use bincode_fork::{encode_to_vec, standard};
+    use net_utils::{GossipRpcResponse, PeerEntry, tcp::encode_frame};
+    let rows = |count| {
+        let entries = (0..count)
+            .map(|i: u16| PeerEntry {
+                ip: Ipv4Addr::new(127, 44, (i >> 8) as u8, i as u8),
+                is_validator: false,
+                value: u64::MAX,
+            })
+            .collect();
+        encode_to_vec(GossipRpcResponse::Peers(entries), standard()).unwrap()
+    };
+    // 0x232cdc5 charges 24 bytes per row plus 12 for tag and count.
+    // 417 rows exceed the decoder budget, even with a short wire frame.
+    return_check(86, 87, |start, gossip| {
+        let mut body = rows(416);
+        assert!((4097..10_000).contains(&body.len()));
+        let too_many = rows(417);
+        assert!(too_many.len() < 10_000);
+        body.resize(10_000, 0); // #115 accepts a complete prefix.
+        let mut over = body.clone();
+        over.push(0);
+        for reply in [
+            frame(&too_many),
+            frame(&over),
+            encode_frame(&over, 4002).unwrap().0,
+        ] {
+            let (mut stream, mut check) = start();
+            check.write_all(&reply).unwrap();
+            assert_eq!(stream.read(&mut [0]).unwrap(), 0);
+        }
+        gossip.set_nonblocking(true).unwrap();
+        assert_eq!(
+            gossip.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+        println!("rejected 417 rows, 10001 raw bytes and 10001 decoded bytes");
+        let (compressed, lz4) = encode_frame(&body, 4002).unwrap();
+        assert!(lz4);
+        for reply in [frame(&body), compressed] {
+            let (mut stream, mut check) = start();
+            check.write_all(&reply).unwrap();
+            assert_eq!(read_frame(&mut stream), frame(&[3]));
+            assert_eq!(accept(gossip).read(&mut [0]).unwrap(), 0);
+            println!(
+                "accepted 416 rows in 10000 decoded bytes, wire body {}",
+                reply.len() - 5
+            );
+        }
+    });
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn return_check_shares_one_deadline_across_header_and_body() {
+    return_check(88, 89, |start, gossip| {
+        let reply = frame(&[1, 0]);
+        let (mut stream, mut check) = start();
+        let at = Instant::now();
+        check.write_all(&reply[..2]).unwrap();
+        thread::sleep(Duration::from_millis(5500));
+        check.write_all(&reply[2..]).unwrap();
+        assert_eq!(read_frame(&mut stream), frame(&[3]));
+        assert_eq!(accept(gossip).read(&mut [0]).unwrap(), 0);
+        println!("accepted delayed Peers reply after {:?}", at.elapsed());
+        drop(stream);
+        let (mut stream, mut check) = start();
+        let at = Instant::now();
+        check.write_all(&reply[..2]).unwrap();
+        thread::sleep(Duration::from_secs(4));
+        check.write_all(&reply[2..5]).unwrap();
+        thread::sleep(Duration::from_secs(4));
+        check.write_all(&reply[5..6]).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        assert_eq!(stream.read(&mut [0]).unwrap(), 0);
+        let elapsed = at.elapsed();
+        println!("incomplete Peers reply closed after {elapsed:?}");
+        assert!((9.8..12.0).contains(&elapsed.as_secs_f64()));
+        assert_eq!(
+            gossip.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+    });
+}
+
 #[cfg(target_os = "linux")]
 #[test]
 fn only_opted_in_streams_use_one_hop_after_a_failed_greeting() {

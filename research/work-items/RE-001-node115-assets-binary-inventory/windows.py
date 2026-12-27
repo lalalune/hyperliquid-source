@@ -39,6 +39,10 @@ def shards(index):
         yield json.loads(raw)
 
 
+def differs(w):
+    return w.get('comparison_mode') == 'extent-mismatch' or 'unmatched' in (w.get('label') or '').lower()
+
+
 class Registry:
     def __init__(self):
         self.pins, self.rows, self.files = {}, {}, collections.OrderedDict()
@@ -47,7 +51,8 @@ class Registry:
             self.pins |= d.get('evidence_sha256') or {}
             for w in d.get('windows') or ():
                 if w['target'] == 'node115':
-                    assert w['start'] not in self.rows, w['id']
+                    if w['start'] in self.rows and differs(self.rows[w['start']]) <= differs(w):
+                        continue  # two rows for one start: a matching one counts, else the first
                     self.rows[w['start']] = {k: w[k] for k in keep if k in w} | {'label': re.sub(r'\s+', ' ', w.get('label') or '')[:150]}
 
     def owner(self, a):
@@ -77,7 +82,7 @@ class Registry:
         w = self.rows.get(a)
         if w is None:
             return 'none'
-        if w.get('comparison_mode') == 'extent-mismatch' or w['end'] - a != len(body) or 'unmatched' in w['label'].lower():
+        if differs(w) or w['end'] - a != len(body):
             return 'unmatched'
         raw = self.file(w['source']['path'])[0]
         if w['source']['encoding'] == 'hex':

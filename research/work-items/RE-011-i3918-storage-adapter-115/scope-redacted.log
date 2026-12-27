@@ -1,0 +1,81 @@
+   Compiling evm v0.1.0 (WORK/after/src/evm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.50s
+     Running unittests src/lib.rs (after-target/debug/deps/evm-5c1be5bd78400afc)
+
+running 64 tests
+test address_reads::tests::bbo_reads_spot_and_perp_books ... ok
+test address_reads::tests::bbo_without_a_book_dex_panics - should panic ... ok
+test address_reads::tests::charges_for_ignored_trailing_bytes ... ok
+test address_reads::tests::checks_gas_around_the_read ... ok
+test address_reads::tests::empty_dex_list_panics - should panic ... ok
+test address_reads::tests::encodes_each_result ... ok
+test address_reads::tests::lending_position_reports_missing_state ... ok
+test address_reads::tests::lending_position_scales_each_side ... ok
+test address_reads::tests::rejects_malformed_addresses_without_reading ... ok
+test address_reads::tests::spot_balance_panics_on_a_missing_pair - should panic ... ok
+test address_reads::tests::spot_balance_rejects_malformed_input ... ok
+test address_reads::tests::spot_balance_rejects_other_assets ... ok
+test address_reads::tests::spot_balance_selects_the_token ... ok
+test address_reads::tests::spot_info_encodes_the_name_and_tokens ... ok
+test address_reads::tests::spot_info_rejects_unknown_pairs_and_bad_input ... ok
+test blake2f::tests::eip152_rfc7693_abc_vector ... ok
+test blake2f::tests::precedence_length_then_gas_then_flag ... ok
+test bls12_381::fp::tests::fp_and_fp2_field_axioms_and_sqrt ... ok
+test bls12_381::kzg::tests::trusted_setup_g2_tau_decompresses_and_is_in_g2_subgroup ... ok
+test bls12_381::pairing::tests::fp6_fp12_frobenius_sparse_and_cyclotomic_axioms ... ok
+test bls12_381::pairing::tests::pairing_non_degeneracy_and_bilinearity ... ok
+test bn254::tests::bn254_g1_group_order_and_identity_laws ... ok
+test bn254::tests::gas_boundaries_fail_with_oog_before_point_validation ... ok
+test bn254_pairing::tests::fp12_tower_inversion_and_frobenius_identities ... ok
+test bn254_pairing::tests::gas_precedes_length_check_matching_node115 ... ok
+test db_adapter::tests::adapter_roundtrips_through_commit ... ok
+test db_adapter::tests::block_hash_window ... ok
+test db_adapter::tests::keccak_empty_matches_hash_of_empty_input ... ok
+test db_adapter::tests::oversized_balance_is_rejected_atomically ... ok
+test deposit_logs::tests::decodes_both_logs ... ok
+test deposit_logs::tests::reports_the_first_failure ... ok
+test deposit_logs::tests::topics_are_the_signature_hashes ... ok
+test ecrecover::tests::generator_order_n_times_g_is_infinity ... ok
+test ecrecover::tests::oog_returns_out_of_gas_before_input_checks ... ok
+test field256::tests::montgomery_field_axioms_hold_for_secp256k1_and_bn254_primes ... ok
+test fork_state::tests::record_block_hash_near_u64_max_retains_window_without_overflow ... ok
+test journal::tests::created_account_clears_storage_and_selfdestruct_deletes_it ... ok
+test journal::tests::insufficient_transfer_changes_nothing ... ok
+test journal::tests::revert_restores_balances_slots_logs_and_warmth ... ok
+test journal::tests::selfdestruct_of_preexisting_account_only_moves_balance ... ok
+test journal::tests::sstore_tracks_original_across_writes ... ok
+test journal::tests::touched_empty_accounts_vanish_and_ghosts_are_not_created ... ok
+test modexp::tests::basic_modexp_and_edge_cases ... ok
+test modexp::tests::knuth_d_add_back_trigger_vectors ... ok
+test modexp::tests::osaka_eip7823_size_limit_and_precedence ... ok
+test p256::tests::generator_is_on_curve_and_has_order_n ... ok
+test ripemd160::tests::official_ripemd160_vectors ... ok
+test ripemd160::tests::padding_boundaries_and_gas_edges ... ok
+test sha256::tests::nist_vectors ... ok
+test system::action9_tests::decodes_empty_unicode_and_255_byte_strings ... ok
+test system::action9_tests::enforces_the_head_check_and_string_limit ... ok
+test system::action9_tests::rejects_truncation_and_invalid_utf8 ... ok
+test system::action9_tests::trailing_and_nonzero_padding_bytes_are_ignored ... ok
+test system::core_writer_payload_tests::every_active_static_action_has_a_tuple ... ok
+test system::core_writer_payload_tests::rejects_padding_and_short_payloads ... ok
+test system::core_writer_payload_tests::splits_a_limit_order ... ok
+test system_contracts::tests::install_is_idempotent_and_preserves_balance ... ok
+test u256::tests::add_sub_wrap ... ok
+test u256::tests::addmod_mulmod_exact_wide ... ok
+test u256::tests::byte_roundtrip ... ok
+test u256::tests::exp_signextend_byte ... ok
+test u256::tests::mul_div_roundtrip ... ok
+test u256::tests::shifts ... ok
+test u256::tests::signed_ops ... ok
+
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/fork_state_adapter.rs (after-target/debug/deps/fork_state_adapter-7178370345360b09)
+
+running 3 tests
+test evm_state_adapter_keyspaces_system_contracts_and_rollback ... ok
+test read_precompile_dispatcher_enforces_gas_abi_and_output_length_bounds ... ok
+test revm_hardfork_spec_osaka_gas_cap_and_base_fee_floor ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -1,0 +1,143 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 37090800,
+   "end": 37091612,
+   "role": "Vec::from_iter over the filtered rows of a nested L1 map",
+   "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtCs4VcJCQvqYbr_4rows7AddressRAmj3_EEINtB2_18SpecFromIterNestedB11_INtNtB14_5watch7WatchedINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters10filter_map9FilterMapINtNtB14_8map_iter4IterB12_TINtNtB14_6l1_map5L1MapuTIB3Z_B12_B1w_EAyj4_EEyEENCNvB14_7rows_of0EEE9from_iterB14_",
+   "source_offset": 0,
+   "source_body_sha256": "bcde5b7030e0c2398bd1c37c9a1d0abfe75a0732f5551b5629897f34e7af5c66",
+   "target_body_sha256": "185535b84285fed10445a5c48678f9e3d7a92b5db0f44bb654552d05a431c39c",
+   "relocations": [
+    {
+     "offset": 132,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 154,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 250,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 532,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 558,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 644,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 768,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 800,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 808,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x84",
+     "node": "0x238ecb0",
+     "build": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs4VcJCQvqYbr_4rows7AddressTINtNtB15_6l1_map5L1MapuTIB1y_B13_Amj3_EAyj4_EEyEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+     "check": "body equal outside its fields (534 bytes)",
+     "note": "next of the B-tree map iterator, 40-byte values"
+    },
+    {
+     "offset": "0x9a",
+     "node": "0x292dff0",
+     "build": "_RNvXs1_NtNtNtCsgEmfK2I1SDS_4core3ops8function5implsQNCNvCs4VcJCQvqYbr_4rows7rows_of0INtB7_5FnMutTTRNtBS_7AddressRTINtNtBS_6l1_map5L1MapuTIB1P_B1z_Amj3_EAyj4_EEyEEEE8call_mutBS_",
+     "check": "body equal outside its fields (561 bytes)",
+     "note": "the filter closure: the user's row in the nested table"
+    },
+    {
+     "offset": "0xfa",
+     "node": "0x6355830",
+     "build": "_rjem_malloc",
+     "slot": "0x64df480",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x214",
+     "node": "0x238ecb0",
+     "build": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs4VcJCQvqYbr_4rows7AddressTINtNtB15_6l1_map5L1MapuTIB1y_B13_Amj3_EAyj4_EEyEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+     "check": "body equal outside its fields (534 bytes)",
+     "note": "next of the B-tree map iterator, 40-byte values"
+    },
+    {
+     "offset": "0x22e",
+     "node": "0x292dff0",
+     "build": "_RNvXs1_NtNtNtCsgEmfK2I1SDS_4core3ops8function5implsQNCNvCs4VcJCQvqYbr_4rows7rows_of0INtB7_5FnMutTTRNtBS_7AddressRTINtNtBS_6l1_map5L1MapuTIB1P_B1z_Amj3_EAyj4_EEyEEEE8call_mutBS_",
+     "check": "body equal outside its fields (561 bytes)",
+     "note": "the filter closure: the user's row in the nested table"
+    },
+    {
+     "offset": "0x284",
+     "node": "0x231e050",
+     "build": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs4VcJCQvqYbr_4rows",
+     "check": "body equal outside its fields (142 bytes)",
+     "note": "RawVec growth"
+    },
+    {
+     "offset": "0x300",
+     "node": "0x141e264",
+     "build": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "slot": "0x64df498",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x320",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x328",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 812,
+    "raw_equal_bytes": 780,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 776,
+    "equal_non_relocation_bytes": 776,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

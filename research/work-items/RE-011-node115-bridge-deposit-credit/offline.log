@@ -36,3 +36,22 @@ killed   if ledgers.l1_validators.store.is_some() && !ledgers.perps -> if !ledge
 killed   usd_sends, native, (signer, unpaid) -> usd_sends, native, (signer, unpaid && false)
 killed   !unpaid && (known -> (known
 13/13 killed
+
+Again with the anchors of two mutants repaired (tree on origin/main e9282f2257 with the price gate of #3919):
+
+$ python3 -B research/work-items/RE-011-node115-bridge-deposit-credit/mutants.py
+fail on the unchanged sources:
+killed   store.history.get(&epoch).ok_or( -> store.history.values().next_back().ok_or(
+killed   power: member.other.power() -> power: 1
+killed   Err(_) if by_member -> Err(_) if true
+killed   (DepositOutcome::Finished { credited: true }) -> (DepositOutcome::Finished { credited: false })
+killed   if !accounts.contains_key(&user) && -> if
+killed   validators.unpaid.insert(user); ->
+killed   balance.saturating_add(usd) -> usd
+killed   VoteEthDeposit(vote) => Some(Self { vote, by_member: false }) -> VoteEthDeposit(vote) => Some(Self { vote, by_member: true })
+killed   store.periodic_publish(round, -> store.periodic_publish(0,
+killed   = publish(&mut ledgers.l1_validators) { -> = None::<u64> {
+killed   "l1ValidatorVoteBridgeDeposit", _) if ledgers.l1_validators.store.is_some() && !ledgers.perps -> "l1ValidatorVoteBridgeDeposit", _) if !ledgers.perps
+killed   usd_sends, &mut moves, native, (signer, unpaid) -> usd_sends, &mut moves, native, (signer, unpaid && false)
+killed   !unpaid && (known -> (known
+13/13 killed

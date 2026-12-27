@@ -1,0 +1,57 @@
+research/work-items/RE-010-i3924-ad23-reassess a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Linux x86_64 Python 3.12.3 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Rust tests for central
+
+running 7 tests
+test cases::conditional_lookup_and_market_filter ... ok
+test cases::interpreted_settlement_cases ... ok
+test cases::signed_day_or_minute_gate ... ok
+test cases::volume_report_and_saturation ... ok
+test l1::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Rust tests for timed
+
+running 7 tests
+test cases::conditional_lookup_and_market_filter ... ok
+test cases::interpreted_settlement_cases ... ok
+test cases::signed_day_or_minute_gate ... ok
+test cases::volume_report_and_saturation ... ok
+test l1::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+Rust tests for recording
+
+running 7 tests
+test cases::conditional_lookup_and_market_filter ... ok
+test cases::interpreted_settlement_cases ... ok
+test cases::signed_day_or_minute_gate ... ok
+test cases::volume_report_and_saturation ... ok
+test l1::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Repeated all three positive and three negative builds in clean directories.
+central 0x2bed270..0x2bedca2, 572 instructions, 2481/2610 raw, 2478/2478 outside 33 RELA, 2610/2610 placed, 6 LSDA sites, 4 extra CFA padding bytes.
+  Rejected 20880 target bit flips, 5 field mutations, 33 displaced references, 2 unwind mutations and the late_day build.
+timed 0x54c7b10..0x54c870b, 650 instructions, 2919/3067 raw, 2903/2903 outside 41 RELA, 3067/3067 placed, 9 LSDA sites, 0 extra CFA padding bytes.
+  Rejected 24536 target bit flips, 5 field mutations, 41 displaced references, 2 unwind mutations and the no_companion build.
+recording 0x54c6f10..0x54c7b0b, 650 instructions, 2919/3067 raw, 2903/2903 outside 41 RELA, 3067/3067 placed, 9 LSDA sites, 0 extra CFA padding bytes.
+  Rejected 24536 target bit flips, 5 field mutations, 41 displaced references, 2 unwind mutations and the no_companion build.
+rebuilt.hex 7128c0529a5362bffcb80364ffe51bb563a9ff4d079522a098b317451ab4f29b
+records.json 1e06ef35dae9b8067d4dbacf7642925769aaf687ba5121e6b1caf6844aa24fb5
+action-dispatch-ad23-reassess.json a797ba1f045504f885d9d2d8ad26b99f8558a5bc6c3cdf67df6f0589ff3a1c64

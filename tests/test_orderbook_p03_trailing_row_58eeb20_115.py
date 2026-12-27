@@ -7,8 +7,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research/work-items/RE-006-node115-orderbook-p03-trailing-row-58eeb20"
 sys.path.insert(0, str(REPO / "tools"))
+sys.path.insert(0, str(REPO / "tests"))
 import byte_progress
 import elf_index
+from replaced_rows import packet_rows
 
 IDS = {0x58EEB20: "node115-fp-orderbook-p03-trailing-row-58eeb20"}
 TARGET = {0x58EEB20: (1889, 387)}
@@ -36,7 +38,8 @@ class TrailingRow115(unittest.TestCase):
             self.assertEqual((rec["target_frame"], rec["built_frame"]), ("0xd8", "0xd8"))
             masked = rec["instruction_alignment"]["registers_masked"]
             self.assertEqual((masked["target_instructions"], masked["equal_instructions"]), (TARGET[rec["start"]][1], BUILT[rec["start"]][1]))
-            w = windows[IDS[rec["start"]]]
+            # a later packet registers a matching body and keeps this row as prior candidate
+            w, = packet_rows(REPO, [windows[IDS[rec["start"]]]], PACKET.name)
             self.assertEqual((w["start"], w["end"], w.get("comparison_mode"), w["component"]),
                              (rec["start"], rec["end"], None, "orderbook"))
             self.assertIn("unmatched same-extent candidate", w["label"])

@@ -83,6 +83,8 @@ def named():
         # Safe prices: the other account has no position here.
         out["own positions, prices of many digits, decimals %d" % decimals[0]] = plain(
             {A: account(1 << 50, {0: pos(1000), 1: pos(-1234567, table=51), 2: pos(17)})}, 3, marks=(1234567, 98765432, 999995), decimals=decimals)
+    # The highest price on a tick of 1: there is no next tick.
+    out["own positions, highest price, decimals 6"] = plain({A: account(1 << 50, {0: pos(1000)})}, 3, decimals=[6, 6, 6], slippage=-1e300)
     out["own positions, above the largest order"] = plain(large, 3, half_life=None)
     out["own positions, large"] = plain(large, 3)
     out["own positions on the main DEX"] = plain({dex_address(0): account(10 ** 9, {0: pos(5)})}, 0)

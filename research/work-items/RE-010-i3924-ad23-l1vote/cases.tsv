@@ -1,0 +1,237 @@
+scenario	variant	length	flag	lookup	voter	tracker	tracker_vote	apply	apply_vote	reply	drops	allocs	word	text	alias_input	tracker_input	apply_input
+D_len0_user	D	0	-	-	user	ok:1	D:clone	ok	D:clone	ok:1	input	-	0x800000000000000d		no	1	ok
+D_len0_signer	D	0	-	-	user	ok:1	D:clone	ok	D:clone	ok:1	input	-	0x800000000000000d		yes	1	ok
+D_len5_user	D	5	-	-	user	ok:1	D:clone	ok	D:clone	ok:1	input	5,5	0x800000000000000d	xxxxx	no	1	ok
+D_len5_signer	D	5	-	-	user	ok:1	D:clone	ok	D:clone	ok:1	input	5,5	0x800000000000000d	xxxxx	yes	1	ok
+D_len20_user	D	20	-	-	user	ok:1	D:clone	ok	D:clone	ok:1	input	20,20	0x800000000000000d	xxxxxxxxxxxxxxxxxxxx	no	1	ok
+D_len20_signer	D	20	-	-	user	ok:1	D:clone	ok	D:clone	ok:1	input	20,20	0x800000000000000d	xxxxxxxxxxxxxxxxxxxx	yes	1	ok
+Q_user	Q	-	-	-	user	ok:1	Q:copy	ok	Q:copy	ok:1	input	-	0x800000000000000e		no	1	ok
+Q_signer	Q	-	-	-	user	ok:1	Q:copy	ok	Q:copy	ok:1	input	-	0x800000000000000e		yes	1	ok
+C_HYPE_user	C	4	-	-	user	ok:1	C:clone,address	ok	C:clone,address	ok:1	input	4,4	0x800000000000000f	HYPE	no	1	ok
+C_HYPE_signer	C	4	-	-	user	ok:1	C:clone,address	ok	C:clone,address	ok:1	input	4,4	0x800000000000000f	HYPE	yes	1	ok
+C_A_user	C	1	-	-	user	ok:1	C:clone,address	ok	C:clone,address	ok:1	input	1,1	0x800000000000000f	A	no	1	ok
+C_A_signer	C	1	-	-	user	ok:1	C:clone,address	ok	C:clone,address	ok:1	input	1,1	0x800000000000000f	A	yes	1	ok
+P_len20_user	P	20	1	-	user	ok:1	P:clone,flag=1	ok	P:clone,flag=1	ok:1	input	20,20	0x8000000000000010	xxxxxxxxxxxxxxxxxxxx	no	1	ok
+P_len20_signer	P	20	1	-	user	ok:1	P:clone,flag=1	ok	P:clone,flag=1	ok:1	input	20,20	0x8000000000000010	xxxxxxxxxxxxxxxxxxxx	yes	1	ok
+P_len3_flag0_user	P	3	0	-	user	ok:1	P:clone,flag=0	ok	P:clone,flag=0	ok:1	input	3,3	0x8000000000000010	xxx	no	1	ok
+P_len3_flag0_signer	P	3	0	-	user	ok:1	P:clone,flag=0	ok	P:clone,flag=0	ok:1	input	3,3	0x8000000000000010	xxx	yes	1	ok
+G_len3_flag0_user	G	3	0	-	user	ok:1	G:clone,flag=0	ok	G:clone,flag=0	ok:1	input	3,3	0x8000000000000011	xxx	no	1	ok
+G_len3_flag0_signer	G	3	0	-	user	ok:1	G:clone,flag=0	ok	G:clone,flag=0	ok:1	input	3,3	0x8000000000000011	xxx	yes	1	ok
+G_len0_user	G	0	1	-	user	ok:1	G:clone,flag=1	ok	G:clone,flag=1	ok:1	input	-	0x8000000000000011		no	1	ok
+G_len0_signer	G	0	1	-	user	ok:1	G:clone,flag=1	ok	G:clone,flag=1	ok:1	input	-	0x8000000000000011		yes	1	ok
+E_user	E	-	-	-	user	ok:1	E:copy	ok	E:copy	ok:1	input	-	0x8000000000000013		no	1	ok
+E_signer	E	-	-	-	user	ok:1	E:copy	ok	E:copy	ok:1	input	-	0x8000000000000013		yes	1	ok
+O_word_0_user	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x0		no	1	ok
+O_word_0_signer	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x0		yes	1	ok
+O_word_3_user	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x3		no	1	ok
+O_word_3_signer	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x3		yes	1	ok
+O_word_8000000000000000_user	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000000		no	1	ok
+O_word_8000000000000000_signer	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000000		yes	1	ok
+O_word_800000000000000c_user	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x800000000000000c		no	1	ok
+O_word_800000000000000c_signer	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x800000000000000c		yes	1	ok
+O_niche_word_user	O	-	-	-	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000012		no	1	ok
+O_niche_word_signer	O	-	-	-	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000012		yes	1	ok
+D_len5_tracker_err	D	5	-	-	user	err	D:clone	-	-	err:0x2c,copied	input	5	0x800000000000000d	xxxxx	yes	err	ok
+D_len5_tracker_0	D	5	-	-	user	ok:0	D:clone	-	-	ok:0	input	5	0x800000000000000d	xxxxx	yes	0	ok
+D_len5_tracker_2	D	5	-	-	user	ok:2	D:clone	-	-	ok:0	input	5	0x800000000000000d	xxxxx	yes	2	ok
+D_len5_tracker_255	D	5	-	-	user	ok:255	D:clone	-	-	ok:0	input	5	0x800000000000000d	xxxxx	yes	255	ok
+D_len5_tracker_1_apply_err	D	5	-	-	user	ok:1	D:clone	err	D:clone	err:0x37,copied	input	5,5	0x800000000000000d	xxxxx	yes	1	err
+Q_tracker_err	Q	-	-	-	user	err	Q:copy	-	-	err:0x2c,copied	input	-	0x800000000000000e		yes	err	ok
+Q_tracker_0	Q	-	-	-	user	ok:0	Q:copy	-	-	ok:0	input	-	0x800000000000000e		yes	0	ok
+Q_tracker_2	Q	-	-	-	user	ok:2	Q:copy	-	-	ok:0	input	-	0x800000000000000e		yes	2	ok
+Q_tracker_255	Q	-	-	-	user	ok:255	Q:copy	-	-	ok:0	input	-	0x800000000000000e		yes	255	ok
+Q_tracker_1_apply_err	Q	-	-	-	user	ok:1	Q:copy	err	Q:copy	err:0x37,copied	input	-	0x800000000000000e		yes	1	err
+C_HYPE_tracker_err	C	4	-	-	user	err	C:clone,address	-	-	err:0x2c,copied	input	4	0x800000000000000f	HYPE	yes	err	ok
+C_HYPE_tracker_0	C	4	-	-	user	ok:0	C:clone,address	-	-	ok:0	input	4	0x800000000000000f	HYPE	yes	0	ok
+C_HYPE_tracker_2	C	4	-	-	user	ok:2	C:clone,address	-	-	ok:0	input	4	0x800000000000000f	HYPE	yes	2	ok
+C_HYPE_tracker_255	C	4	-	-	user	ok:255	C:clone,address	-	-	ok:0	input	4	0x800000000000000f	HYPE	yes	255	ok
+C_HYPE_tracker_1_apply_err	C	4	-	-	user	ok:1	C:clone,address	err	C:clone,address	err:0x37,copied	input	4,4	0x800000000000000f	HYPE	yes	1	err
+P_len20_tracker_err	P	20	1	-	user	err	P:clone,flag=1	-	-	err:0x2c,copied	input	20	0x8000000000000010	xxxxxxxxxxxxxxxxxxxx	yes	err	ok
+P_len20_tracker_0	P	20	1	-	user	ok:0	P:clone,flag=1	-	-	ok:0	input	20	0x8000000000000010	xxxxxxxxxxxxxxxxxxxx	yes	0	ok
+P_len20_tracker_2	P	20	1	-	user	ok:2	P:clone,flag=1	-	-	ok:0	input	20	0x8000000000000010	xxxxxxxxxxxxxxxxxxxx	yes	2	ok
+P_len20_tracker_255	P	20	1	-	user	ok:255	P:clone,flag=1	-	-	ok:0	input	20	0x8000000000000010	xxxxxxxxxxxxxxxxxxxx	yes	255	ok
+P_len20_tracker_1_apply_err	P	20	1	-	user	ok:1	P:clone,flag=1	err	P:clone,flag=1	err:0x37,copied	input	20,20	0x8000000000000010	xxxxxxxxxxxxxxxxxxxx	yes	1	err
+O_word_3_tracker_err	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x3		yes	err	ok
+O_word_3_tracker_0	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x3		yes	0	ok
+O_word_3_tracker_2	O	-	-	some	validator	ok:2	O:clone	-	-	ok:0	input	-	0x3		yes	2	ok
+O_word_3_tracker_255	O	-	-	some	validator	ok:255	O:clone	-	-	ok:0	input	-	0x3		yes	255	ok
+O_word_3_tracker_1_apply_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x3		yes	1	err
+D_len0_user_err_ok	D	0	-	-	user	err	D:clone	-	-	err:0x2c,copied	input	-	0x800000000000000d		no	err	ok
+D_len0_user_0_ok	D	0	-	-	user	ok:0	D:clone	-	-	ok:0	input	-	0x800000000000000d		no	0	ok
+D_len0_user_1_err	D	0	-	-	user	ok:1	D:clone	err	D:clone	err:0x37,copied	input	-	0x800000000000000d		no	1	err
+D_len0_validator_err_ok	D	0	-	-	user	err	D:clone	-	-	err:0x2c,copied	input	-	0x800000000000000d		yes	err	ok
+D_len0_validator_0_ok	D	0	-	-	user	ok:0	D:clone	-	-	ok:0	input	-	0x800000000000000d		yes	0	ok
+D_len0_validator_1_err	D	0	-	-	user	ok:1	D:clone	err	D:clone	err:0x37,copied	input	-	0x800000000000000d		yes	1	err
+D_len5_user_err_ok	D	5	-	-	user	err	D:clone	-	-	err:0x2c,copied	input	5	0x800000000000000d	xxxxx	no	err	ok
+D_len5_user_0_ok	D	5	-	-	user	ok:0	D:clone	-	-	ok:0	input	5	0x800000000000000d	xxxxx	no	0	ok
+D_len5_user_1_err	D	5	-	-	user	ok:1	D:clone	err	D:clone	err:0x37,copied	input	5,5	0x800000000000000d	xxxxx	no	1	err
+D_len20_user_err_ok	D	20	-	-	user	err	D:clone	-	-	err:0x2c,copied	input	20	0x800000000000000d	xxxxxxxxxxxxxxxxxxxx	no	err	ok
+D_len20_user_0_ok	D	20	-	-	user	ok:0	D:clone	-	-	ok:0	input	20	0x800000000000000d	xxxxxxxxxxxxxxxxxxxx	no	0	ok
+D_len20_user_1_err	D	20	-	-	user	ok:1	D:clone	err	D:clone	err:0x37,copied	input	20,20	0x800000000000000d	xxxxxxxxxxxxxxxxxxxx	no	1	err
+D_len20_validator_err_ok	D	20	-	-	user	err	D:clone	-	-	err:0x2c,copied	input	20	0x800000000000000d	xxxxxxxxxxxxxxxxxxxx	yes	err	ok
+D_len20_validator_0_ok	D	20	-	-	user	ok:0	D:clone	-	-	ok:0	input	20	0x800000000000000d	xxxxxxxxxxxxxxxxxxxx	yes	0	ok
+D_len20_validator_1_err	D	20	-	-	user	ok:1	D:clone	err	D:clone	err:0x37,copied	input	20,20	0x800000000000000d	xxxxxxxxxxxxxxxxxxxx	yes	1	err
+Q_user_err_ok	Q	-	-	-	user	err	Q:copy	-	-	err:0x2c,copied	input	-	0x800000000000000e		no	err	ok
+Q_user_0_ok	Q	-	-	-	user	ok:0	Q:copy	-	-	ok:0	input	-	0x800000000000000e		no	0	ok
+Q_user_1_err	Q	-	-	-	user	ok:1	Q:copy	err	Q:copy	err:0x37,copied	input	-	0x800000000000000e		no	1	err
+C_HYPE_user_err_ok	C	4	-	-	user	err	C:clone,address	-	-	err:0x2c,copied	input	4	0x800000000000000f	HYPE	no	err	ok
+C_HYPE_user_0_ok	C	4	-	-	user	ok:0	C:clone,address	-	-	ok:0	input	4	0x800000000000000f	HYPE	no	0	ok
+C_HYPE_user_1_err	C	4	-	-	user	ok:1	C:clone,address	err	C:clone,address	err:0x37,copied	input	4,4	0x800000000000000f	HYPE	no	1	err
+C_A_user_err_ok	C	1	-	-	user	err	C:clone,address	-	-	err:0x2c,copied	input	1	0x800000000000000f	A	no	err	ok
+C_A_user_0_ok	C	1	-	-	user	ok:0	C:clone,address	-	-	ok:0	input	1	0x800000000000000f	A	no	0	ok
+C_A_user_1_err	C	1	-	-	user	ok:1	C:clone,address	err	C:clone,address	err:0x37,copied	input	1,1	0x800000000000000f	A	no	1	err
+C_A_validator_err_ok	C	1	-	-	user	err	C:clone,address	-	-	err:0x2c,copied	input	1	0x800000000000000f	A	yes	err	ok
+C_A_validator_0_ok	C	1	-	-	user	ok:0	C:clone,address	-	-	ok:0	input	1	0x800000000000000f	A	yes	0	ok
+C_A_validator_1_err	C	1	-	-	user	ok:1	C:clone,address	err	C:clone,address	err:0x37,copied	input	1,1	0x800000000000000f	A	yes	1	err
+P_len20_user_err_ok	P	20	1	-	user	err	P:clone,flag=1	-	-	err:0x2c,copied	input	20	0x8000000000000010	xxxxxxxxxxxxxxxxxxxx	no	err	ok
+P_len20_user_0_ok	P	20	1	-	user	ok:0	P:clone,flag=1	-	-	ok:0	input	20	0x8000000000000010	xxxxxxxxxxxxxxxxxxxx	no	0	ok
+P_len20_user_1_err	P	20	1	-	user	ok:1	P:clone,flag=1	err	P:clone,flag=1	err:0x37,copied	input	20,20	0x8000000000000010	xxxxxxxxxxxxxxxxxxxx	no	1	err
+P_len3_flag0_user_err_ok	P	3	0	-	user	err	P:clone,flag=0	-	-	err:0x2c,copied	input	3	0x8000000000000010	xxx	no	err	ok
+P_len3_flag0_user_0_ok	P	3	0	-	user	ok:0	P:clone,flag=0	-	-	ok:0	input	3	0x8000000000000010	xxx	no	0	ok
+P_len3_flag0_user_1_err	P	3	0	-	user	ok:1	P:clone,flag=0	err	P:clone,flag=0	err:0x37,copied	input	3,3	0x8000000000000010	xxx	no	1	err
+P_len3_flag0_validator_err_ok	P	3	0	-	user	err	P:clone,flag=0	-	-	err:0x2c,copied	input	3	0x8000000000000010	xxx	yes	err	ok
+P_len3_flag0_validator_0_ok	P	3	0	-	user	ok:0	P:clone,flag=0	-	-	ok:0	input	3	0x8000000000000010	xxx	yes	0	ok
+P_len3_flag0_validator_1_err	P	3	0	-	user	ok:1	P:clone,flag=0	err	P:clone,flag=0	err:0x37,copied	input	3,3	0x8000000000000010	xxx	yes	1	err
+G_len3_flag0_user_err_ok	G	3	0	-	user	err	G:clone,flag=0	-	-	err:0x2c,copied	input	3	0x8000000000000011	xxx	no	err	ok
+G_len3_flag0_user_0_ok	G	3	0	-	user	ok:0	G:clone,flag=0	-	-	ok:0	input	3	0x8000000000000011	xxx	no	0	ok
+G_len3_flag0_user_1_err	G	3	0	-	user	ok:1	G:clone,flag=0	err	G:clone,flag=0	err:0x37,copied	input	3,3	0x8000000000000011	xxx	no	1	err
+G_len3_flag0_validator_err_ok	G	3	0	-	user	err	G:clone,flag=0	-	-	err:0x2c,copied	input	3	0x8000000000000011	xxx	yes	err	ok
+G_len3_flag0_validator_0_ok	G	3	0	-	user	ok:0	G:clone,flag=0	-	-	ok:0	input	3	0x8000000000000011	xxx	yes	0	ok
+G_len3_flag0_validator_1_err	G	3	0	-	user	ok:1	G:clone,flag=0	err	G:clone,flag=0	err:0x37,copied	input	3,3	0x8000000000000011	xxx	yes	1	err
+G_len0_user_err_ok	G	0	1	-	user	err	G:clone,flag=1	-	-	err:0x2c,copied	input	-	0x8000000000000011		no	err	ok
+G_len0_user_0_ok	G	0	1	-	user	ok:0	G:clone,flag=1	-	-	ok:0	input	-	0x8000000000000011		no	0	ok
+G_len0_user_1_err	G	0	1	-	user	ok:1	G:clone,flag=1	err	G:clone,flag=1	err:0x37,copied	input	-	0x8000000000000011		no	1	err
+G_len0_validator_err_ok	G	0	1	-	user	err	G:clone,flag=1	-	-	err:0x2c,copied	input	-	0x8000000000000011		yes	err	ok
+G_len0_validator_0_ok	G	0	1	-	user	ok:0	G:clone,flag=1	-	-	ok:0	input	-	0x8000000000000011		yes	0	ok
+G_len0_validator_1_err	G	0	1	-	user	ok:1	G:clone,flag=1	err	G:clone,flag=1	err:0x37,copied	input	-	0x8000000000000011		yes	1	err
+E_user_err_ok	E	-	-	-	user	err	E:copy	-	-	err:0x2c,copied	input	-	0x8000000000000013		no	err	ok
+E_user_0_ok	E	-	-	-	user	ok:0	E:copy	-	-	ok:0	input	-	0x8000000000000013		no	0	ok
+E_user_1_err	E	-	-	-	user	ok:1	E:copy	err	E:copy	err:0x37,copied	input	-	0x8000000000000013		no	1	err
+E_validator_err_ok	E	-	-	-	user	err	E:copy	-	-	err:0x2c,copied	input	-	0x8000000000000013		yes	err	ok
+E_validator_0_ok	E	-	-	-	user	ok:0	E:copy	-	-	ok:0	input	-	0x8000000000000013		yes	0	ok
+E_validator_1_err	E	-	-	-	user	ok:1	E:copy	err	E:copy	err:0x37,copied	input	-	0x8000000000000013		yes	1	err
+O_word_0_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x0		no	err	ok
+O_word_0_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x0		no	0	ok
+O_word_0_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x0		no	1	err
+O_word_0_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x0		yes	err	ok
+O_word_0_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x0		yes	0	ok
+O_word_0_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x0		yes	1	err
+O_word_3_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x3		no	err	ok
+O_word_3_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x3		no	0	ok
+O_word_3_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x3		no	1	err
+O_word_8000000000000000_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000000		no	err	ok
+O_word_8000000000000000_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000000		no	0	ok
+O_word_8000000000000000_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000000		no	1	err
+O_word_8000000000000000_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000000		yes	err	ok
+O_word_8000000000000000_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000000		yes	0	ok
+O_word_8000000000000000_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000000		yes	1	err
+O_word_800000000000000c_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x800000000000000c		no	err	ok
+O_word_800000000000000c_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x800000000000000c		no	0	ok
+O_word_800000000000000c_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x800000000000000c		no	1	err
+O_word_800000000000000c_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x800000000000000c		yes	err	ok
+O_word_800000000000000c_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x800000000000000c		yes	0	ok
+O_word_800000000000000c_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x800000000000000c		yes	1	err
+C_empty_user_err_ok	C	0	-	-	user	err	C:clone,address	-	-	err:0x2c,copied	input	-	0x800000000000000f		no	err	ok
+C_empty_user_0_ok	C	0	-	-	user	ok:0	C:clone,address	-	-	ok:0	input	-	0x800000000000000f		no	0	ok
+C_empty_user_1_err	C	0	-	-	user	ok:1	C:clone,address	err	C:clone,address	err:0x37,copied	input	-	0x800000000000000f		no	1	err
+C_empty_user_1_ok	C	0	-	-	user	ok:1	C:clone,address	ok	C:clone,address	ok:1	input	-	0x800000000000000f		no	1	ok
+C_empty_validator_err_ok	C	0	-	-	user	err	C:clone,address	-	-	err:0x2c,copied	input	-	0x800000000000000f		yes	err	ok
+C_empty_validator_0_ok	C	0	-	-	user	ok:0	C:clone,address	-	-	ok:0	input	-	0x800000000000000f		yes	0	ok
+C_empty_validator_1_err	C	0	-	-	user	ok:1	C:clone,address	err	C:clone,address	err:0x37,copied	input	-	0x800000000000000f		yes	1	err
+C_empty_validator_1_ok	C	0	-	-	user	ok:1	C:clone,address	ok	C:clone,address	ok:1	input	-	0x800000000000000f		yes	1	ok
+P_empty_user_err_ok	P	0	1	-	user	err	P:clone,flag=1	-	-	err:0x2c,copied	input	-	0x8000000000000010		no	err	ok
+P_empty_user_0_ok	P	0	1	-	user	ok:0	P:clone,flag=1	-	-	ok:0	input	-	0x8000000000000010		no	0	ok
+P_empty_user_1_err	P	0	1	-	user	ok:1	P:clone,flag=1	err	P:clone,flag=1	err:0x37,copied	input	-	0x8000000000000010		no	1	err
+P_empty_user_1_ok	P	0	1	-	user	ok:1	P:clone,flag=1	ok	P:clone,flag=1	ok:1	input	-	0x8000000000000010		no	1	ok
+P_empty_validator_err_ok	P	0	1	-	user	err	P:clone,flag=1	-	-	err:0x2c,copied	input	-	0x8000000000000010		yes	err	ok
+P_empty_validator_0_ok	P	0	1	-	user	ok:0	P:clone,flag=1	-	-	ok:0	input	-	0x8000000000000010		yes	0	ok
+P_empty_validator_1_err	P	0	1	-	user	ok:1	P:clone,flag=1	err	P:clone,flag=1	err:0x37,copied	input	-	0x8000000000000010		yes	1	err
+P_empty_validator_1_ok	P	0	1	-	user	ok:1	P:clone,flag=1	ok	P:clone,flag=1	ok:1	input	-	0x8000000000000010		yes	1	ok
+O_inner1_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000001		no	err	ok
+O_inner1_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000001		no	0	ok
+O_inner1_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000001		no	1	err
+O_inner1_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000001		no	1	ok
+O_inner1_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000001		yes	err	ok
+O_inner1_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000001		yes	0	ok
+O_inner1_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000001		yes	1	err
+O_inner1_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000001		yes	1	ok
+O_inner2_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000002		no	err	ok
+O_inner2_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000002		no	0	ok
+O_inner2_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000002		no	1	err
+O_inner2_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000002		no	1	ok
+O_inner2_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000002		yes	err	ok
+O_inner2_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000002		yes	0	ok
+O_inner2_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000002		yes	1	err
+O_inner2_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000002		yes	1	ok
+O_inner3_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000003		no	err	ok
+O_inner3_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000003		no	0	ok
+O_inner3_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000003		no	1	err
+O_inner3_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000003		no	1	ok
+O_inner3_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000003		yes	err	ok
+O_inner3_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000003		yes	0	ok
+O_inner3_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000003		yes	1	err
+O_inner3_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000003		yes	1	ok
+O_inner4_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000004		no	err	ok
+O_inner4_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000004		no	0	ok
+O_inner4_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000004		no	1	err
+O_inner4_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000004		no	1	ok
+O_inner4_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000004		yes	err	ok
+O_inner4_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000004		yes	0	ok
+O_inner4_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000004		yes	1	err
+O_inner4_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000004		yes	1	ok
+O_inner5_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000005		no	err	ok
+O_inner5_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000005		no	0	ok
+O_inner5_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000005		no	1	err
+O_inner5_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000005		no	1	ok
+O_inner5_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000005		yes	err	ok
+O_inner5_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000005		yes	0	ok
+O_inner5_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000005		yes	1	err
+O_inner5_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000005		yes	1	ok
+O_inner6_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000006		no	err	ok
+O_inner6_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000006		no	0	ok
+O_inner6_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000006		no	1	err
+O_inner6_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000006		no	1	ok
+O_inner6_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000006		yes	err	ok
+O_inner6_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000006		yes	0	ok
+O_inner6_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000006		yes	1	err
+O_inner6_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000006		yes	1	ok
+O_inner7_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000007		no	err	ok
+O_inner7_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000007		no	0	ok
+O_inner7_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000007		no	1	err
+O_inner7_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000007		no	1	ok
+O_inner7_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000007		yes	err	ok
+O_inner7_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000007		yes	0	ok
+O_inner7_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000007		yes	1	err
+O_inner7_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000007		yes	1	ok
+O_inner8_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000008		no	err	ok
+O_inner8_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000008		no	0	ok
+O_inner8_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000008		no	1	err
+O_inner8_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000008		no	1	ok
+O_inner8_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000008		yes	err	ok
+O_inner8_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000008		yes	0	ok
+O_inner8_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000008		yes	1	err
+O_inner8_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000008		yes	1	ok
+O_inner9_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000009		no	err	ok
+O_inner9_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000009		no	0	ok
+O_inner9_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000009		no	1	err
+O_inner9_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000009		no	1	ok
+O_inner9_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x8000000000000009		yes	err	ok
+O_inner9_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x8000000000000009		yes	0	ok
+O_inner9_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x8000000000000009		yes	1	err
+O_inner9_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x8000000000000009		yes	1	ok
+O_inner10_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x800000000000000a		no	err	ok
+O_inner10_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x800000000000000a		no	0	ok
+O_inner10_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x800000000000000a		no	1	err
+O_inner10_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x800000000000000a		no	1	ok
+O_inner10_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x800000000000000a		yes	err	ok
+O_inner10_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x800000000000000a		yes	0	ok
+O_inner10_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x800000000000000a		yes	1	err
+O_inner10_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x800000000000000a		yes	1	ok
+O_inner11_user_err_ok	O	-	-	none	user	err	O:clone	-	-	err:0x2c,copied	input	-	0x800000000000000b		no	err	ok
+O_inner11_user_0_ok	O	-	-	none	user	ok:0	O:clone	-	-	ok:0	input	-	0x800000000000000b		no	0	ok
+O_inner11_user_1_err	O	-	-	none	user	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x800000000000000b		no	1	err
+O_inner11_user_1_ok	O	-	-	none	user	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x800000000000000b		no	1	ok
+O_inner11_validator_err_ok	O	-	-	some	validator	err	O:clone	-	-	err:0x2c,copied	input	-	0x800000000000000b		yes	err	ok
+O_inner11_validator_0_ok	O	-	-	some	validator	ok:0	O:clone	-	-	ok:0	input	-	0x800000000000000b		yes	0	ok
+O_inner11_validator_1_err	O	-	-	some	validator	ok:1	O:clone	err	O:clone	err:0x37,copied	input	-	0x800000000000000b		yes	1	err
+O_inner11_validator_1_ok	O	-	-	some	validator	ok:1	O:clone	ok	O:clone	ok:1	input	-	0x800000000000000b		yes	1	ok

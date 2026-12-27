@@ -7,6 +7,8 @@
 
 pub mod accumulator;
 pub mod address_text;
+#[cfg(all(feature = "global-allocator", target_os = "linux"))]
+mod allocator;
 pub mod api_url;
 pub mod bucket_guard;
 pub mod build_mode;
@@ -30,6 +32,7 @@ pub mod fod_age;
 pub mod guards;
 pub mod iso_calendar_date;
 pub mod l1_map;
+pub mod latency_rounds;
 pub mod lazy_mutex;
 pub mod limited_display;
 pub mod liner;

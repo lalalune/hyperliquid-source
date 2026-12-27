@@ -1014,6 +1014,9 @@ def apply(packet):
     need(packet.resolve() == (ROOT / rel).resolve(), "apply only from " + rel)
     rows = {r["id"]: r for r in json.loads((packet / "previous.json").read_text())["windows"]}
     records = {r["id"]: {**r, "index": i} for i, r in enumerate(json.loads((packet / "comparison.json").read_text())["records"])}
+    # A shard moved after --select would be rewritten where nothing reads it (2026-12-26: three rows of an #11390 wave).
+    moved = sorted({r["shard"] for r in rows.values()} - set(json.loads((ROOT / INDEX).read_text())["shards"]) - {INDEX})
+    need(not moved, "no longer listed as shards, select again: %s" % moved[:3])
     docs, seen = {}, set()
     for path in sorted({r["shard"] for r in rows.values()} | {INDEX}):
         text = (ROOT / path).read_text()

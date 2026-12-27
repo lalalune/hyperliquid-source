@@ -1,0 +1,26 @@
+{
+ "builds": {
+  "u6": {
+   "manifest": "harness/Cargo.toml",
+   "all_units": 6
+  }
+ },
+ "bindings": {
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterAhj14_NtNtCs[0-9A-Za-z]+_7history7history3RowENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB1d_(\\.llvm\\.\\d+)?$": "0x5135c50",
+  "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core3ops8function5implsQNCNvNtCs[0-9A-Za-z]+_7history7history9latest_of0INtB7_5FnMutTTRAhj14_RNtBS_3RowEEE8call_mutBU_(\\.llvm\\.\\d+)?$": "0x53d78c0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_7history(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x5ba4680",
+   "symbol": "SpecFromIterNested.*latest_of0EE9from_iter",
+   "component": "consensus",
+   "label": "Consensus: collect (owner, payload reference) of the owners that have a payload for a key",
+   "build": "u6"
+  }
+ ]
+}

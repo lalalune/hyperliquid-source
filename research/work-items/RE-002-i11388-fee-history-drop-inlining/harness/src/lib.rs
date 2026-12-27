@@ -1,10 +1,10 @@
-//! Independent MIT model of the node #115 `eth_feeHistory` future poll at 0x2a1fd20 (8,013 bytes).
+//! Model of the node #115 `eth_feeHistory` future poll at 0x2a1fd20 (8,013 bytes).
 //! Three nested coroutines are polled in that one function: a boxed block at
 //! `evm_rpc/src/evm_rpc.rs:421:32`, the fee-history coroutine at
 //! `evm_rpc/src/reth_rpc_helpers_copied.rs:36:29` and a block-range coroutine at
 //! `evm_rpc/src/evm_rpc.rs:514:39`. The reward rows come from the inlined
 //! `z_forks/reth-rpc-eth-types/src/fee_history.rs` percentile routine.
-//! No upstream reth, alloy or Hyperliquid source is used; layouts are chosen so that
+//! Types and fee helpers follow reth and alloy (MIT OR Apache-2.0, see the README); layouts are chosen so that
 //! rustc 1.95 gives the offsets #115 reads (asserted below).
 #![allow(dead_code, clippy::all)]
 

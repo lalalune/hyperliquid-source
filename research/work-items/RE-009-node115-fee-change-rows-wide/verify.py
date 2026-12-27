@@ -33,7 +33,7 @@ LABEL = ("rayon 1.10.0 bridge_producer_consumer::helper over IndexMap entries (0
 # symbol pattern, start in #115, text its registered label must hold
 DROP = r"^_RINvNt\w+drop_in_place"
 FUNCTIONS = [
-    (r"^_RNvCs\w+_15fee_change_rows7changes$", 0x54C4510, "fee updates of a user"),
+    (r"^_RNvCs\w+_15fee_change_rows7changes$", 0x54C4510, "Fee updates of a user"),
     (r"^_RINvNtCs\w+rayon_core8registry9in_worker\w+15fee_change_rows5Value", 0x59EEC50, "in_worker"),
     (r"^_RNvYNCNKNv.*WORKER_THREAD_STATE", 0x5BBD780, "FnOnce9call_once"),
     (r"^_RNvNt\w+rayon_core8registry15global_registry$", 0x5BBC210, "global_registry"),

@@ -9,6 +9,7 @@ import test_exchange_three_bodies_115 as shared
 
 class ExchangeBodies(unittest.TestCase):
     check = shared.ExchangeThreeBodies.check
+    setUpClass = classmethod(shared.ExchangeThreeBodies.setUpClass.__func__)
 
     def test_token_action(self):
         self.check("RE-010-node115-exchange-token-action", [0x2c6bbf0], 745)

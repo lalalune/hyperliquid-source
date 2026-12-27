@@ -296,7 +296,7 @@ def generate(binary=TARGET, output=PACKET):
         str(binary).encode("utf-8")
     except UnicodeEncodeError:
         raise ValueError("generate requires an exact binary path")
-    if not (type(output) is str or isinstance(output, Path)) or not str(output):
+    if not (type(output) is str or isinstance(output, (Path, type(None)))) or not str(output):
         raise ValueError("generate requires an exact output path")
     try:
         str(output).encode("utf-8")

@@ -1,5 +1,10 @@
 # RE-011 #3917 node #115: `bridge` 4/4 identity-gate closure
 
+> **2026-12-26: the identity gate is open again.** The checks below hold for the pinned list, but the list is not the whole component: three writers of bridge records, `0x5afcc70`, `0x5afd6b0` and `0x44d46b0`, are not on it and not
+> raw-equal, and 108 functions on it belong to other owners.
+> See [RE-001-node115-identity-gate-scopes](../RE-001-node115-identity-gate-scopes/README.md). Where the text below says 4/4, closed or complete scope, it describes the state before. `verify.py` and `records.json` now expect
+> the open gate; their measurements are unchanged.
+
 - **Target**: Linux x86-64 node #115 (`artifacts/node/115/hl-node`), SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (parsed statically as data; never executed).
 - **Component**: `bridge` (`gates`: `mapped: true`, `built: true`, `behavior: true`, **`identity: true`** -> **4/4**).
 - **Summary**: Reconciles and independently audits all 6 identity pillars for `bridge` post-`RE-011-node115-agy-bridge-relocation-fields`, post-`BridgeValidatorSet` & `.rodata` closure on `main`, and post-`RE-011-node115-agy-bridge-bvs-callees` (`0x3968880` 897 B + `0x396d0a0` 1,035 B clean-room Rust 1.95.0 reconstruction with `0` non-reloc diffs and `unwind equal`, closing the final 2 previously open code destinations):

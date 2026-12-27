@@ -28,6 +28,15 @@ typed file readers and writers, may call the serde code of their type.
 
 **R4. Method** → the owner of the type of its receiver, whoever calls it. A step that only such methods call is a lead.
 A proved receiver (field offsets, map key, a published decision) beats the place in the code.
+- *The state `Exchange` and its first field.* `Exchange` begins with `Locus`, and `Locus` with `Context` (0x80 bytes). In the writers of the state all fields of `Locus` lie below `+0xba0`, and the lowest field of `Exchange` itself is `+0xba0` (`0x5480950`).
+  There is a second layout: every field from `+0x7c0` up is 0xb70 higher, so its limit is `+0x1710` (`0x5481900`). A body that uses no field from the limit up may work on `Locus`, and its receiver is "Locus or `Exchange`", not proved.
+  A field between `+0xba0` and `+0x1710` counts only if the first layout is shown.
+- *Reading a field.* The address of a field counts like a read if it is formed from the receiver and then dereferenced or handed on as that field. An address that is only computed does not count. The bare address of the limit is also the end of `Locus`, so it counts only if it is used as the field that stands there.
+- *Receiver proved through callers* (decided on 2026-12-27 by the holders of exchange, of assets and vaults, and of these rules): probable at most, and only if all of this holds.
+  Every direct caller passes a pointer that is itself proved as `Exchange`, unchanged, and the instruction is cited; the address of the callee stands in no table; the callee uses a field from the limit up; R1 to R3 do not apply to it; no first-party line that stays at home contradicts.
+  Chains count in both directions, with the same conditions at every step. Up: a caller may itself be proved by its callers, if every branch ends at a body that is proved by itself, without a circle.
+  Down: a body that hands its receiver, unchanged, to a body that is itself proved as `Exchange` has the same receiver. No type that begins with `Exchange` is known; the holder of the state keeps it behind a pointer (`0x54809c1`).
+  This proves the type of the pointer. The owner of a caller is still no evidence (R6). If a condition fails, R7 holds.
 
 **R5a. Own line.** A function whose first-party lines that stay at home all belong to one component → that component, by the path rule of `research/components.json`.
 Strong if none of its source files travels, else probable. A published reading that puts the function into another module makes it undecided.
@@ -50,21 +59,27 @@ Two bodies that show nothing themselves are not equal if a deeper callee shows a
 
 - **T1** A body of the type stands in the base part of `.text` → foundation.
 - **T2** Its *writers* stand between code of one component on both sides, within 20,000 bytes, in at least two units. Readers do not count: their order says nothing.
-- **T3** Only if T1 and T2 are silent or agree with it: all types that hold it have one owner. The owner of a holder comes from T1 to T4 again, not straight from the table. A generic wrapper is not a holder: the type that holds the wrapper is. An undecided holder gives no owner.
+- **File** Only if T1 and T2 are silent or agree with it: the type's own source file (decided on 2026-12-27). It counts if a method with the type as its receiver, or the type's own reader or writer, holds a line of the file, or if such a method is inlined and its line stands at the exact field of the type.
+  A file name that fits is not enough, and neither is a body that only takes a value of the type: the full field set of `Position` is also read beside a line of `info_server/src/f_types/position.rs`. If two files carry the name, the step is silent unless only one of them has such a method.
+  A file that counts is strong; if T3 contradicts it, the type is probable at most.
+- **T3** Only if T1, T2 and the file are silent or agree with it: all types that hold it have one owner. A named container with a source file of its own (`Books`, `Clearinghouses`, `PerpDexs`) is a holder. The owner of a holder comes from T1 to T4 again, not straight from the table. A generic wrapper is not a holder: the type that holds the wrapper is. An undecided holder gives no owner.
   *Message carriers* do not count as holders: `Action`, `DelayedAction`, `DelayedActionId`, `DelayedActionBroadcaster`, `MultiSigPayload`.
   *State carriers* store values of every component: `Exchange`, `ExchangeMisc`, `Locus`, `AbciStateDe`. If one of them holds the type directly, T3 is silent, whatever the other holders are, and T4 decides.
 - **T4** Only if T1 to T3 are silent, `type-owners.tsv`: basis `reviewed`, `file`, `path`, `payload` is strong, any other basis probable.
 
 **T2 ranks before T3.** T2 looks at where the writers of the type itself stand, T3 only at who uses the type. `SpotMeta` is the check case: its own file `l1/src/spot_meta.rs` is in #115 and agrees with T2, not with T3.
 The ranking holds for every type; three have the contradiction: `SpotMeta` and `GrowthMode` are assets, `OrderTypeWire` is orderbook. A type with a T2 answer and a contradicting T3 is never strong.
-No type with an own source file contradicts its T2 answer: T2 speaks for three of them (`SpotMeta`, `Position`, `VaultTransferAction`) and agrees each time.
+No type with an own source file contradicts its T1 or T2 answer; a check of the 46 types with the basis `file` found no case. T2 seldom speaks for them (`Position`, `VaultTransferAction`, `SpotClearinghouse`), so this supports the ranking only weakly.
+For `SpotMeta` two of the three units have neighbours whose owner rests on our own registrations only; without them its file carries the answer (assets, probable).
 
 **State carriers, applied to every type.** `Hip3CrossMarginTradingMode` and `LiquidationCounters` are risk, `UserAbstraction` is exchange, `TwapTracker` is orderbook, each by its reviewed table row. `ErrDurGuard` loses its owner: the table row names none.
 `ActionDelayer` is undecided: only `Exchange` holds it, and the basis of its table row is that same holder. `DelayedAction`, held by it alone, keeps action-wire by its reviewed row.
 
-**Not settled: T3 against the table.** Two points that no decision covers; the owners stay as they were.
-- *An own source file against T3.* By the letter T3 comes before `file`. For `PerpMeta` (`l1/src/perp_meta.rs`, assets) that is wrong: its only holder `Clearinghouse` is risk. With `PerpMeta` at assets the same happens to `MarginTableSerde` (`l1/src/clearinghouse/margin_table.rs`, risk).
-  These tables keep the owner of the file for both. An own source file should rank before T3; that needs a decision.
+**An own source file against T3: settled on 2026-12-27.** The file ranks before T3, see the step *File*. `Clearinghouse` is risk and `PerpMeta` assets, both probable, because their holders say otherwise.
+`MarginTableSerde` has no such method (its file is a good sign for risk, its holder `PerpMeta` says assets) and is undecided, lead risk. `SignatureTracker` loses the owner consensus: no body on it holds a line of `node/src/consensus/signature_tracker.rs`; undecided, lead l1-shared.
+The rows of `effects.tsv` follow in a later commit; until then a row that rests on one of these four types counts as this paragraph says.
+
+**Not settled: T3 against the table.** One point that no decision covers; the owners stay as they were.
 - *Reviewed rows that T3 contradicts.* `TokenGenesis`, `UsdcNtlScaleSerde` and `UsdcBigSpotNtl` (assets, T3 risk), `Side` (assets, T3 orderbook), `FpDecimal` (l1-shared, T3 exchange), `NRounds` (l1-shared, T3 staking), `Hardfork` (node-runtime by a split, T3 l1-shared), `RawHash` (foundation, T3 abci),
   `Hip3DeployerFee` (dex-registry, T3 risk; no row rests on it), `OutcomeTracker` and `Outcome` (exchange, T3 assets, because `SpotMeta` alone holds `OutcomeTracker`). `DeployerState` follows its only holder `OutcomeTracker`: exchange while the table row counts, assets if T3 does.
   Their holders were walked for the first time now. None of them is changed here: all have the same contradiction, T3 agrees with the reviewed table in only about two of three cases, and it is wrong for `SpotMeta` and `PerpMeta`.
@@ -76,13 +91,16 @@ Decisions that differ from the table of before: [types.tsv](types.tsv).
 
 | functions | owner | rule |
 |---|---|---|
-| `0x2bef4a0` `0x54cb650` `0x54cb960` | vaults, strong | R4: decided in RE-007-i3920-ownership-decisions; the place says exchange and yields |
+| `0x2bef4a0` `0x54cb650` `0x54cb960` (tag-52 lookups) | vaults, strong | R4: decided in RE-007-i3920-ownership-decisions; the place says exchange and yields. The selected Vault goes as receiver to `0x44ad030`, and the lookup does nothing more with the state after that call. A distribution handler (below) goes on using the state after its vault call, so it is not a tag-52 case |
 | `0x2c68bb0` `0x55f3d50` `0x55f4020` `0x2c68e80` (TokenDelegate) | staking, probable | R4: they work on the staking state; the place says exchange and yields |
 | eight bodies with `bole/user_state.rs:239`: `0x2bb52a0` `0x2bb7270` `0x2bb98a0` `0x548ebd0` `0x5491190` `0x2c62820` `0x55defd0` `0x55e16d0` | l1-shared, probable | R5a, one path rule for all eight |
 | `0x2bb68e0` `0x2bba100` `0x548f430` `0x5490660` | l1-shared, probable | P |
 | `0x2c61630` `0x2c61b30` `0x2c62590` | undecided | leads exchange and l1-shared |
 | `0x2c619b0` `0x2c622f0` `0x55debb0` `0x55ded30` | assets as on main, weak | R7 |
-| createVault and the other vault handlers, `0x46dba10`, `0x3694920`, admission `0x4d907c0` `0x4d909b0` `0x2bdb230` | as on main, weak, or undecided without a window | R7 |
+| createVault handlers `0x2bdd3b0` `0x54a45a0` `0x54a4cb0` | exchange, probable | R4: the receiver is the state `Exchange`, and the record they build is the capture of a closure whose body (`0x2c3d6a0` `0x559ac10` `0x559e900`) holds `l1/src/exchange/impl_vault.rs:154:63`; RE-001-i3925-vaults-handler-owners. Decided on 2026-12-26 with the holder of exchange, who confirmed the calls and the line. That the record is the argument rests on that packet and its reviewer |
+| vault distribution from an action `0x2bddac0` `0x54a53c0` `0x54a6000`, no window | exchange, probable | R4: the same state, used at 9, 14 and 14 offsets after `Vault::distribute` has returned; same packet. Their own first-party lines are only `qtys/impl_ntl.rs` and `dex_registry/clearinghouses.rs`, which travel and prove nothing |
+| account wrappers `0x5591200` `0x558f9e0` | exchange, probable | R4: the same step on the same state as `0x2c3c800`, between a createVault handler and its closure body. Not by equal bodies: 1,072 bytes against 891, and only `0x2c3c800` holds `exchange/impl_abstraction.rs:279`. Their only first-party line is `dex_registry/clearinghouses.rs:11:29`, an inlined guard that the tag-52 ruling sets aside too |
+| `0x46dba10`, `0x3694920`, admission `0x4d907c0` `0x4d909b0` `0x2bdb230` | as on main, weak, or undecided without a window | R7 |
 | `0x2248b10` `0x413fd30` `0x52962f0` | vaults, probable | R2b |
 | `0x529bdc0` | l1-shared as on main, weak | R7: it writes `usdtUsdcPx` and `nativePx`, so it is not library, but the element type is not known |
 | `0x4773b90` | transport, strong | R1: writes `bucket_limit_mult_threshold` |
@@ -94,6 +112,33 @@ Decisions that differ from the table of before: [types.tsv](types.tsv).
 | `0x1bdd100` `0x32ab7a0` `0x4ac1940`, readers of `ActionDelayer` | exchange as on main, open | the outer type is undecided |
 | twelve name visitors of `SetBole`: `0x286c9d0` `0x286cc60` `0x286cef0` `0x286d0c0` `0x4682ab0` `0x4682d40` `0x4682fd0` `0x46831b0` `0x4699090` `0x288f7f0` `0x534dbc0` `0x534de50` | action-wire, probable | R1: they hand the array of the 18 variants, or of the 9 fields of `SetBole::Reserve`, to the unknown-name error |
 | `0x525b610` | foundation/rust-core, strong | R2: drop glue by the body, whatever its label says |
+
+## Corrections of 26 December 2026
+
+Three readers checked 1,076 proposed owner changes against these tables, a fourth tried to refute them. No rule is changed. 332 rows of `effects.tsv` applied the rules wrongly or gave a wrong reason:
+95 get another owner, 212 another strength only, 25 another reason only. Static reading; most rows were settled by references and comparisons, not read line by line.
+
+| what was wrong | why | now |
+|---|---|---|
+| `0x4228a70` `0x53d4e10`: foundation, strong; group 7 of the equal bodies | The body prints `User(`, and `User` is decided by keys or reader only. The ten bodies of group 7 print different texts (`User(`, `CValidator(`, `CSigner(`, `Broadcaster(`, `Validator(`), so they were never equal | main stays (R7), also for their one equal copy `0x24a64c0` (consensus), which has no row. Group 7 is removed, the other numbers stay |
+| `0x1833a90` `0x183d900` `0x2fb9d30` `0x2fc4660` `0x480bcc0` `0x48159e0`: staking, strong | The only evidence was the caller (R6). The bodies show no key, text or type | main stays (R7), lead staking |
+| 59 bodies of an ordered map as foundation, 20 of them strong, because other instances are registered there (`0x3c6d040` because it repeats `0x3c6d260`) | A label is no evidence. None holds a base line or the text `duplicate key`, and no body of the base part has the same sequence of instructions, so R3 does not hold | main stays (R7), lead foundation; the rows say "so R3 does not hold". `0x2cad330` stays foundation: it holds `base/src/l1_map/entry.rs:64` |
+| 43 wrappers of the limited Debug output, called equal to `0x14ce4e0` | None is: the formatter differs. Seven equal another wrapper of the base part, `0x14ce5e0` or `0x14ce8e0` | strong: `0x2600090` `0x2600210` `0x2600890` `0x41ca800` `0x5829da0` `0x5829ea0` `0x582a1a0`. Probable, also where the formatter prints a type without a decided owner: `0x2600490` `0x2600690` `0x2600790` `0x41ca180` `0x41ca380` `0x41ca500` `0x41ca980` `0x41cab80` `0x5829720` `0x58297a0` `0x58298a0` `0x5829aa0` `0x5829b20` `0x5829ba0` `0x5829ca0` `0x5829d20` `0x5829fa0` `0x582a020` `0x582a0a0` `0x582a2a0`. Main stays, because the formatter is that of a type of another component: `0x41ca200` `0x41ca280` `0x41ca400` `0x41ca480` `0x41ca600` `0x41ca680` `0x41ca880` `0x41caa00` `0x41caa80` `0x41cab00` `0x41cac00` `0x5829820` `0x58299a0` `0x5829a20` `0x5829c20` `0x582a120` |
+| `0x282fc30` `0x520cd30` as one-key writers | They pass the type name `Address` | foundation, R1 |
+| `0x28b53c0` `0x4d7d8b0` as one-key writers | They write a struct header: the whole `ValidatorL1StreamTracker` | exchange, probable |
+| `0x22ebc70` as one-key writer | It writes the braces: the whole `AbciStateDe` | abci as on main, R1, probable |
+| `0x5278fd0` as plain `collect_seq` | It writes the variant `Ip` and calls the writer of `NodeIp` | transport, R2b, probable. `0x2223fa0` and `0x4186170` (no row) have the same answer |
+| `0x3d5c5d0`; `0x3d99000` `0x3d99730` and five copies | `partition_point` is core, `Vec::dedup_by` is alloc | `foundation/rust-core`; `foundation/rust-alloc` |
+| `0x23180c0`, `0x3676a30`: no answer | `Vec::dedup_by`; a method of `RawSignatureTracker` | `foundation/rust-alloc`, probable; l1-shared, R4, probable |
+| `0x29f5610`: foundation/rust-core by a published ruling | The ruling rests on place, and the body is arithmetic, not drop glue | undecided |
+| `0x23233c0` `0x5b487c0` `0x5b89610`: the same ruling | Right owner, but place is no evidence. The bodies are a clone and a `from_iter` of a `Vec` | same owner by R2 |
+| 104 rows of drop glue, strong | 88 reach first-party `Drop` code (singleton, lock registry, record writer), 16 the `Drop` work of timers, permits, channels or a RocksDB handle. R2 says probable for that | probable, same owner |
+| 58 rows of `TokenGenesis`, `UsdcNtlScaleSerde`, `UsdcBigSpotNtl`, `Side`, `FpDecimal`, `NRounds`, `RawHash` and `OutcomeTracker`, strong | T4 is strong only if T3 is silent, and here it contradicts the table ("Not settled" above) | probable, same owner |
+| `HashHardQuorum`, probable by T4 | T2 and T3 both speak, for abci | strong; new row in `types.tsv` |
+| 23 rows of `UserState`, {profiles, epoch}, `LatestValue`, `VoteChoice` and `Aqav2TokenInfo`, strong | The body does not name the type, or the type is only probable | probable, same owner |
+| 14 rows with a wrong reason | Six types were listed where the body shows one; `RegisterAssetRequest` for `RegisterAssetRequest2`; `0x26a6f30` and `0x3d52b90` name nothing themselves | same answer, other text |
+
+`Side` keeps assets, probable. Its visitors `0x2674470` `0x2674570` `0x3d3f0d0` `0x3d3f1d0` `0x57c1ad0` `0x57c1bd0` are under orderbook on main and have no row here; they need the same answer, together with the other bodies of `Side`.
 
 ## How to use the table
 

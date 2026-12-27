@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/'research/work-items/RE-002-node115-alloc-p04-tree-remove'
 sys.path.insert(0, str(ROOT/'tools'))
 from byte_progress import load_registry  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 spec = importlib.util.spec_from_file_location('alloc_p04_tree_remove', PACKET/'rebuild.py')
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -74,7 +76,8 @@ class AllocP04TreeRemove(unittest.TestCase):
         self.assertIn('codegen-units = 6', (PACKET/'Cargo.toml').read_text())
 
     def test_registry_rows_use_the_packet(self):
-        rows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
+        # The row as this packet registered it; a rust-alloc relocation wave may have filled its fields since.
+        rows = {w['start']: unfilled(w, DEPENDENCY_WAVES) for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
             self.assertEqual((row['end'], row['dependency']), (record['end'], 'rust-alloc'))

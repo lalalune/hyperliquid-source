@@ -112,16 +112,25 @@ class ConstNameFlowTests(unittest.TestCase):
             with self.assertRaises(flow.EvidenceError):
                 decode(code)
 
-    def test_bt_immediate_form_is_not_decoded(self):
+    def test_bt_immediate_form_masks_its_offset(self):
         # 0f ba /4 ib (bt r/m, imm8) is a different instruction whose
-        # offset the processor masks to 0-31/0-63; this decoder only
-        # emits "bt" for the register-offset form 0f a3, so the
-        # immediate form is refused rather than reaching the
-        # unmasked memory-bit-string path.
-        with self.assertRaises(flow.EvidenceError):
-            decode(b"\x0f\xba\xe0\xff")  # bt rax, 255
-        with self.assertRaises(flow.EvidenceError):
-            decode(b"\x48\x0f\xba\x20\xff")  # bt [rax], 255
+        # offset the processor masks to 0-31/0-63, also for a memory
+        # operand: it must never reach the memory bit-string path of
+        # the register-offset form 0f a3.
+        for code, bit in ((b"\x0f\xba\xe0\xff", 31),  # bt eax, 255
+                          (b"\x48\x0f\xba\xe0\xff", 63)):  # bt rax, 255
+            for value in (1 << bit, ~(1 << bit) & (1 << 64) - 1):
+                m = self.make_machine()
+                m.regs[0] = value
+                m.step(decode(code))
+                self.assertEqual(m.cf, value == 1 << bit)
+        for bit in (0, 1):
+            m = self.make_machine()
+            base = m.regs[0] = flow.HEAP_BASE + 0x40
+            m.memory.put_bytes(base, bytes(7) + bytes([bit << 7]) + b"\xff" * 24)
+            m.memory.put_bytes(base + 31, bytes([(1 - bit) << 7]))  # bit 255 of the string
+            m.step(decode(b"\x48\x0f\xba\x20\xff"))  # bt qword [rax], 255
+            self.assertEqual(m.cf, bool(bit))
 
 
 class AbciTimedSsePrefixTests(unittest.TestCase):

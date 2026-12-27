@@ -16,7 +16,7 @@ spec.loader.exec_module(tool)
 sys.path.append(str(tool.OWNERS))
 from moved import TABLE, restore  # noqa: E402
 
-LATER = TABLE.with_name('agreed-vaults-moves.tsv')  # moved after the lists were counted: the lists still have 22 of them and lack 3
+LATER = TABLE.with_name('agreed-vaults-moves.tsv')  # moved after the lists were counted; action-wire was counted again since, the bridge list still lacks 0x5597a60
 
 
 class FourListOwnerMoves(unittest.TestCase):
@@ -24,8 +24,9 @@ class FourListOwnerMoves(unittest.TestCase):
     def setUpClass(cls):
         cls.rows = tool.moves()
         cls.lists = {c: tool.counted(c) for c in tool.LISTS}
-        cls.now = {w['start']: tool.owner(w) for w in restore((w for _, w in tool.windows()), LATER)}
-        cls.end = {w['start']: w['end'] for _, w in tool.windows()}
+        windows = [w for _, w in tool.windows()]
+        cls.now = {w['start']: tool.owner(old if w['component'] == 'bridge' else w) for w, old in zip(windows, restore(windows, LATER), strict=True)}
+        cls.end = {w['start']: w['end'] for w in windows}
         cls.moved = {a: r for a, r in cls.rows.items() if r['verdict'] == 'move'}
 
     def test_manifest(self):

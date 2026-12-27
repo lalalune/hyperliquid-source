@@ -1,0 +1,1229 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "layout": "timed",
+      "control": false,
+      "offset": 0,
+      "end": 86245141,
+      "source_offset": 0,
+      "source_body_sha256": "4662d47c4974aa3158cc8283098cc6be0c3f75c52cb94907b2fa85af0797cd31",
+      "relocations": [
+        {
+          "offset": 102,
+          "kind": 9,
+          "addend": -4,
+          "role": "13asset_46aac00"
+        },
+        {
+          "offset": 164,
+          "kind": 4,
+          "addend": -4,
+          "role": "6insert"
+        },
+        {
+          "offset": 1404,
+          "kind": 9,
+          "addend": -4,
+          "role": "13asset_46aac00"
+        },
+        {
+          "offset": 1468,
+          "kind": 4,
+          "addend": -4,
+          "role": "6insert"
+        },
+        {
+          "offset": 1695,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop"
+        },
+        {
+          "offset": 1735,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1741,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1750,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1756,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1765,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1771,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1780,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1786,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1809,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop"
+        },
+        {
+          "offset": 1817,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume"
+        },
+        {
+          "offset": 1823,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup"
+        }
+      ],
+      "start": 86243312,
+      "source_sha256": "4662d47c4974aa3158cc8283098cc6be0c3f75c52cb94907b2fa85af0797cd31",
+      "target_sha256": "3459e2d57bbf1adec03896acce5f43c20d4179f007f94f25ff24c558af533252",
+      "peer": 86245152,
+      "placed_sha256": "96dea0bb776477e420fd0f88771fb18f000921eaa5f7fb8b8bec4af26caff97e",
+      "field_destinations": [
+        105798456,
+        85795056,
+        105798456,
+        85795056,
+        86257424,
+        105527064,
+        105773104,
+        105521256,
+        105773104,
+        105527064,
+        105773104,
+        105521256,
+        105773104,
+        86257424,
+        104794704,
+        105772224
+      ],
+      "differing_offsets": [
+        1522,
+        1524,
+        1527,
+        1529
+      ],
+      "raw_equal": 1765,
+      "placed_equal": 1825,
+      "source_fields": [
+        [
+          102,
+          9,
+          -4,
+          "13asset_46aac00"
+        ],
+        [
+          164,
+          4,
+          -4,
+          "6insert"
+        ],
+        [
+          1404,
+          9,
+          -4,
+          "13asset_46aac00"
+        ],
+        [
+          1468,
+          4,
+          -4,
+          "6insert"
+        ],
+        [
+          1695,
+          4,
+          -4,
+          "4drop"
+        ],
+        [
+          1735,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1741,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1750,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1756,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1765,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1771,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1780,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1786,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1809,
+          4,
+          -4,
+          "4drop"
+        ],
+        [
+          1817,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ],
+        [
+          1823,
+          9,
+          -4,
+          "panic_in_cleanup"
+        ]
+      ],
+      "object_frame": {
+        "start": null,
+        "range": 1829,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f038602039c060e38410e30420e28420e20420e18420e10410e08410e90020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b3901345f49820e00eb0a55880e00c00b84020000c40d0da30e00d30d0d860e00e20d0d840e00f10d0d800e008b0e0a9d0e01950e1000007f000000",
+        "types": [],
+        "sites": [
+          [
+            95,
+            73,
+            1794,
+            0
+          ],
+          [
+            1387,
+            85,
+            1800,
+            0
+          ],
+          [
+            1472,
+            260,
+            0,
+            0
+          ],
+          [
+            1732,
+            13,
+            1827,
+            0
+          ],
+          [
+            1747,
+            13,
+            1798,
+            0
+          ],
+          [
+            1762,
+            13,
+            1796,
+            0
+          ],
+          [
+            1777,
+            13,
+            1792,
+            0
+          ],
+          [
+            1803,
+            10,
+            1821,
+            1
+          ],
+          [
+            1813,
+            16,
+            0,
+            0
+          ]
+        ],
+        "filters": {
+          "1": [
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "layout": "timed",
+      "control": true,
+      "offset": 1829,
+      "end": 86245141,
+      "source_offset": 1829,
+      "source_body_sha256": "8b7ae65ed6a80a50d9a19b55bacd5503be68eab39d60bf0608109e79c820eca1",
+      "relocations": [
+        {
+          "offset": 102,
+          "kind": 9,
+          "addend": -4,
+          "role": "13asset_46aac00"
+        },
+        {
+          "offset": 164,
+          "kind": 4,
+          "addend": -4,
+          "role": "6insert"
+        },
+        {
+          "offset": 1404,
+          "kind": 9,
+          "addend": -4,
+          "role": "13asset_46aac00"
+        },
+        {
+          "offset": 1468,
+          "kind": 4,
+          "addend": -4,
+          "role": "6insert"
+        },
+        {
+          "offset": 1695,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop"
+        },
+        {
+          "offset": 1735,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1741,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1750,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1756,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1765,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1771,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1780,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1786,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1809,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop"
+        },
+        {
+          "offset": 1817,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume"
+        },
+        {
+          "offset": 1823,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup"
+        }
+      ],
+      "start": 86243312,
+      "source_sha256": "8b7ae65ed6a80a50d9a19b55bacd5503be68eab39d60bf0608109e79c820eca1",
+      "target_sha256": "3459e2d57bbf1adec03896acce5f43c20d4179f007f94f25ff24c558af533252",
+      "peer": 86245152,
+      "placed_sha256": "bd903419b83a0b13f497a052c19627d37a1aa2592de190b85ae01573d3f96477",
+      "field_destinations": [
+        105798456,
+        85795056,
+        105798456,
+        85795056,
+        86257424,
+        105527064,
+        105773104,
+        105521256,
+        105773104,
+        105527064,
+        105773104,
+        105521256,
+        105773104,
+        86257424,
+        104794704,
+        105772224
+      ],
+      "differing_offsets": [
+        942,
+        947,
+        1522,
+        1524,
+        1527,
+        1529
+      ],
+      "raw_equal": 1763,
+      "placed_equal": 1823,
+      "source_fields": [
+        [
+          102,
+          9,
+          -4,
+          "13asset_46aac00"
+        ],
+        [
+          164,
+          4,
+          -4,
+          "6insert"
+        ],
+        [
+          1404,
+          9,
+          -4,
+          "13asset_46aac00"
+        ],
+        [
+          1468,
+          4,
+          -4,
+          "6insert"
+        ],
+        [
+          1695,
+          4,
+          -4,
+          "4drop"
+        ],
+        [
+          1735,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1741,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1750,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1756,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1765,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1771,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1780,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1786,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1809,
+          4,
+          -4,
+          "4drop"
+        ],
+        [
+          1817,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ],
+        [
+          1823,
+          9,
+          -4,
+          "panic_in_cleanup"
+        ]
+      ],
+      "object_frame": {
+        "start": null,
+        "range": 1829,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f038602039c060e38410e30420e28420e20420e18420e10410e08410e90020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b3901345f49820e00eb0a55880e00c00b84020000c40d0da30e00d30d0d860e00e20d0d840e00f10d0d800e008b0e0a9d0e01950e1000007f000000",
+        "types": [],
+        "sites": [
+          [
+            95,
+            73,
+            1794,
+            0
+          ],
+          [
+            1387,
+            85,
+            1800,
+            0
+          ],
+          [
+            1472,
+            260,
+            0,
+            0
+          ],
+          [
+            1732,
+            13,
+            1827,
+            0
+          ],
+          [
+            1747,
+            13,
+            1798,
+            0
+          ],
+          [
+            1762,
+            13,
+            1796,
+            0
+          ],
+          [
+            1777,
+            13,
+            1792,
+            0
+          ],
+          [
+            1803,
+            10,
+            1821,
+            1
+          ],
+          [
+            1813,
+            16,
+            0,
+            0
+          ]
+        ],
+        "filters": {
+          "1": [
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "layout": "recording",
+      "control": false,
+      "offset": 3658,
+      "end": 86246981,
+      "source_offset": 3658,
+      "source_body_sha256": "d09e389133fcd1b6c67eec8b247142c0ee46993a12b1f567f98637f17f05d029",
+      "relocations": [
+        {
+          "offset": 102,
+          "kind": 9,
+          "addend": -4,
+          "role": "13asset_46aac00"
+        },
+        {
+          "offset": 164,
+          "kind": 4,
+          "addend": -4,
+          "role": "6insert"
+        },
+        {
+          "offset": 1404,
+          "kind": 9,
+          "addend": -4,
+          "role": "13asset_46aac00"
+        },
+        {
+          "offset": 1468,
+          "kind": 4,
+          "addend": -4,
+          "role": "6insert"
+        },
+        {
+          "offset": 1695,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop"
+        },
+        {
+          "offset": 1735,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1741,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1750,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1756,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1765,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1771,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1780,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1786,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1809,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop"
+        },
+        {
+          "offset": 1817,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume"
+        },
+        {
+          "offset": 1823,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup"
+        }
+      ],
+      "start": 86245152,
+      "source_sha256": "d09e389133fcd1b6c67eec8b247142c0ee46993a12b1f567f98637f17f05d029",
+      "target_sha256": "b76623352b06f12e8bb4d5425528fb43ea8bd88b7a4148f79c574efc75c24709",
+      "peer": 86243312,
+      "placed_sha256": "ca5af9ede81f39eb4de83d212a8ee0d674de49a3f5037effbab8886bc1021c40",
+      "field_destinations": [
+        105798456,
+        85795056,
+        105798456,
+        85795056,
+        86257424,
+        105527064,
+        105773104,
+        105521256,
+        105773104,
+        105527064,
+        105773104,
+        105521256,
+        105773104,
+        86257424,
+        104794704,
+        105772224
+      ],
+      "differing_offsets": [
+        1522,
+        1524,
+        1527,
+        1529
+      ],
+      "raw_equal": 1765,
+      "placed_equal": 1825,
+      "source_fields": [
+        [
+          102,
+          9,
+          -4,
+          "13asset_46aac00"
+        ],
+        [
+          164,
+          4,
+          -4,
+          "6insert"
+        ],
+        [
+          1404,
+          9,
+          -4,
+          "13asset_46aac00"
+        ],
+        [
+          1468,
+          4,
+          -4,
+          "6insert"
+        ],
+        [
+          1695,
+          4,
+          -4,
+          "4drop"
+        ],
+        [
+          1735,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1741,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1750,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1756,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1765,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1771,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1780,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1786,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1809,
+          4,
+          -4,
+          "4drop"
+        ],
+        [
+          1817,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ],
+        [
+          1823,
+          9,
+          -4,
+          "panic_in_cleanup"
+        ]
+      ],
+      "object_frame": {
+        "start": null,
+        "range": 1829,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f038602039c060e38410e30420e28420e20420e18420e10410e08410e90020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b3901345f49820e00eb0a55880e00c00b84020000c40d0da30e00d30d0d860e00e20d0d840e00f10d0d800e008b0e0a9d0e01950e1000007f000000",
+        "types": [],
+        "sites": [
+          [
+            95,
+            73,
+            1794,
+            0
+          ],
+          [
+            1387,
+            85,
+            1800,
+            0
+          ],
+          [
+            1472,
+            260,
+            0,
+            0
+          ],
+          [
+            1732,
+            13,
+            1827,
+            0
+          ],
+          [
+            1747,
+            13,
+            1798,
+            0
+          ],
+          [
+            1762,
+            13,
+            1796,
+            0
+          ],
+          [
+            1777,
+            13,
+            1792,
+            0
+          ],
+          [
+            1803,
+            10,
+            1821,
+            1
+          ],
+          [
+            1813,
+            16,
+            0,
+            0
+          ]
+        ],
+        "filters": {
+          "1": [
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "layout": "recording",
+      "control": true,
+      "offset": 5487,
+      "end": 86246981,
+      "source_offset": 5487,
+      "source_body_sha256": "747f96920364fabbaa093028999f2f1699d3d57707e73ec0c36e03c2b604a13f",
+      "relocations": [
+        {
+          "offset": 102,
+          "kind": 9,
+          "addend": -4,
+          "role": "13asset_46aac00"
+        },
+        {
+          "offset": 164,
+          "kind": 4,
+          "addend": -4,
+          "role": "6insert"
+        },
+        {
+          "offset": 1404,
+          "kind": 9,
+          "addend": -4,
+          "role": "13asset_46aac00"
+        },
+        {
+          "offset": 1468,
+          "kind": 4,
+          "addend": -4,
+          "role": "6insert"
+        },
+        {
+          "offset": 1695,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop"
+        },
+        {
+          "offset": 1735,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1741,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1750,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1756,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1765,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1771,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1780,
+          "kind": 2,
+          "addend": -4,
+          "role": "anon."
+        },
+        {
+          "offset": 1786,
+          "kind": 9,
+          "addend": -4,
+          "role": "unwrap_failed"
+        },
+        {
+          "offset": 1809,
+          "kind": 4,
+          "addend": -4,
+          "role": "4drop"
+        },
+        {
+          "offset": 1817,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume"
+        },
+        {
+          "offset": 1823,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup"
+        }
+      ],
+      "start": 86245152,
+      "source_sha256": "747f96920364fabbaa093028999f2f1699d3d57707e73ec0c36e03c2b604a13f",
+      "target_sha256": "b76623352b06f12e8bb4d5425528fb43ea8bd88b7a4148f79c574efc75c24709",
+      "peer": 86243312,
+      "placed_sha256": "967c36e60dc3974f12eb06ee231f11e8be2dded3c6f087d8b5174e9e447f5b1e",
+      "field_destinations": [
+        105798456,
+        85795056,
+        105798456,
+        85795056,
+        86257424,
+        105527064,
+        105773104,
+        105521256,
+        105773104,
+        105527064,
+        105773104,
+        105521256,
+        105773104,
+        86257424,
+        104794704,
+        105772224
+      ],
+      "differing_offsets": [
+        942,
+        947,
+        1522,
+        1524,
+        1527,
+        1529
+      ],
+      "raw_equal": 1763,
+      "placed_equal": 1823,
+      "source_fields": [
+        [
+          102,
+          9,
+          -4,
+          "13asset_46aac00"
+        ],
+        [
+          164,
+          4,
+          -4,
+          "6insert"
+        ],
+        [
+          1404,
+          9,
+          -4,
+          "13asset_46aac00"
+        ],
+        [
+          1468,
+          4,
+          -4,
+          "6insert"
+        ],
+        [
+          1695,
+          4,
+          -4,
+          "4drop"
+        ],
+        [
+          1735,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1741,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1750,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1756,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1765,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1771,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1780,
+          2,
+          -4,
+          "anon."
+        ],
+        [
+          1786,
+          9,
+          -4,
+          "unwrap_failed"
+        ],
+        [
+          1809,
+          4,
+          -4,
+          "4drop"
+        ],
+        [
+          1817,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ],
+        [
+          1823,
+          9,
+          -4,
+          "panic_in_cleanup"
+        ]
+      ],
+      "object_frame": {
+        "start": null,
+        "range": 1829,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f038602039c060e38410e30420e28420e20420e18420e10410e08410e90020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b3901345f49820e00eb0a55880e00c00b84020000c40d0da30e00d30d0d860e00e20d0d840e00f10d0d800e008b0e0a9d0e01950e1000007f000000",
+        "types": [],
+        "sites": [
+          [
+            95,
+            73,
+            1794,
+            0
+          ],
+          [
+            1387,
+            85,
+            1800,
+            0
+          ],
+          [
+            1472,
+            260,
+            0,
+            0
+          ],
+          [
+            1732,
+            13,
+            1827,
+            0
+          ],
+          [
+            1747,
+            13,
+            1798,
+            0
+          ],
+          [
+            1762,
+            13,
+            1796,
+            0
+          ],
+          [
+            1777,
+            13,
+            1792,
+            0
+          ],
+          [
+            1803,
+            10,
+            1821,
+            1
+          ],
+          [
+            1813,
+            16,
+            0,
+            0
+          ]
+        ],
+        "filters": {
+          "1": [
+            -1
+          ]
+        }
+      }
+    }
+  ]
+}

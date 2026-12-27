@@ -1,0 +1,28 @@
+RE-010-i3924-ad23-liquidate-handlers Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+1062 static #115 handler trials from 354 inputs across 3 routes
+16 interpreted mutations rejected and 45 additional error words inspected
+central two independent Rust object builds agree
+central 0x262aa00 756 of 868 instruction starts visited
+4277 raw of 4455 bytes, 4271 fixed, 46 checked operands, 21 LSDA spans, equal unwind
+rejected 35640 single-bit changes, truncation, 3 swapped fields and 3 frame changes
+central.hex 174f2f8dff9b47e6ab380a8b1a042393b74230cf6354f96cc449d2748d1302ab
+central matched 354 target vectors, state shift 0x0
+central rejected Rust change outer_10000
+central rejected Rust change inner_10000
+central rejected Rust change isolated_120000
+central rejected Rust change empty_group
+rejected before_loop fixed differences 66 unwind equal
+rejected sixteen_units fixed differences 0 unwind padding
+records.json cd6bc25d4ce6d66d1d0ba28a234934110893d30e110448c75b774f3e46d83f79
+action-dispatch-ad23-liquidate-handlers.json d11ec6bed2eab1ab3d0d163b17d4fcf8e81e72c5b95d40914d44bdd660d12394
+1 complete Liquidate handler FDEs, relocation-qualified code and equal unwind.
+No full component or linked-image claim.

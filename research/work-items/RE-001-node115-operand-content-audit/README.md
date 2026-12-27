@@ -180,6 +180,30 @@ Addresses and texts are in [reuse.tsv](reuse.tsv). None of these rows is changed
 5. `audit.py --collect` joins them. `evidence.json.xz` keeps the compiled content of every field, so `--check` needs no compiler.
    Home folders in compiled Location paths are stored as `~/`.
 
+## Operands that name a C symbol: "same linked symbol"
+
+A rule for operand counts of every component, agreed on 2026-12-27 by the sessions that hold them. The counts above are not affected: they cover data operands only,
+and a symbol without content in the build is open here.
+
+A call from Rust code to a C function that the harness only declares is not "equal by content". It may count as "same linked symbol" if all of this holds:
+
+1. The harness declares the symbol under the exact exported name and with the signature of the pinned crate.
+2. The symbol has external linkage and global binding in the object of the pinned crate version. Static functions and compiler variants (`.constprop`, `.isra`, `.part`)
+   do not count.
+3. The function at the target's address is registered to exactly that symbol and matched over its whole extent with that object. Its own operands are compared, not
+   masked and not filled from the target. If another function of the node has the same code outside its fields, the fields must tell the two apart; otherwise the
+   operand stays open. Where the node calls through a pointer slot (`call [rip+...]`), or the operand is the slot itself, the relocation of the slot must resolve to
+   exactly that function (`0x64df4a0` to `0x635de30` for `_rjem_sdallocx`); the slot address alone proves nothing.
+4. The label passes upward: an operand whose callee reaches such a symbol anywhere below it is "same linked symbol" too, never "equal by content". This includes
+   callees in core, alloc and std.
+
+Every packet gives two figures: the strict one, and the strict one plus linked symbols. The split is always shown, and no gate cites the second figure as if it were the first.
+
+Limit: the name in a declaration written by hand is our choice. The label shows that the call reaches the function we named, not that the original source called it by
+that name. A harness that is rebuilt anyway should link the real crate, which is the better proof.
+
+Known to need a recount: RE-001-node115-vaults-operand-content and RE-001-node115-assets-operand-content, whose "equal by content" includes such symbols below a callee.
+
 ## Reproduce
 
 ```sh

@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/"research/work-items/RE-002-node115-alloc-p04-firewall-retain"
 sys.path.insert(0, str(ROOT/"tools"))
 from byte_progress import load_registry  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 spec = importlib.util.spec_from_file_location("alloc_p04_firewall_retain", PACKET/"rebuild.py")
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -51,7 +53,8 @@ class AllocP04FirewallRetain(unittest.TestCase):
         self.assertEqual(record["operands"][1], dict(offset=367, destination="0x4d31a70"))
 
     def test_registry_row_uses_the_packet(self):
-        found = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and w["start"] == 0x51eab50]
+        found = [unfilled(w, DEPENDENCY_WAVES) for w in load_registry(ROOT)["windows"]
+                 if w["target"] == "node115" and w["start"] == 0x51eab50]
         self.assertEqual(len(found), 1)
         self.assertEqual((found[0]["end"], found[0]["dependency"]), (0x51eacea, "rust-alloc"))
         self.assertIn(PACKET.name, found[0]["evidence"])

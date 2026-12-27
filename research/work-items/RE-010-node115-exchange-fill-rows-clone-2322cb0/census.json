@@ -1,0 +1,130 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 36842672,
+   "end": 36843388,
+   "role": "clone a vector of fill rows with the orders of both participants",
+   "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h9adcc7a297cfdcb3E",
+   "source_offset": 0,
+   "source_body_sha256": "6e75e7fccb886489a991f4c61b8433a75498a7eaf161891b80800018888f48e2",
+   "target_body_sha256": "3b7d36dd523139e99f3a8af08a1ad89276a0a08fd18a72ddb196c85ec39ff4e0",
+   "relocations": [
+    {
+     "offset": 51,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 190,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 197,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 302,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 670,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 689,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 704,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 712,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x33",
+     "node": "0x6355830",
+     "build": "_rjem_malloc",
+     "slot": "0x64df480",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0xbe",
+     "node": "0x296cfa0",
+     "build": "_ZN123_$LT$core..iter..adapters..cloned..Cloned$LT$I$GT$$u20$as$u20$core..iter..traits..unchecked_iterator..UncheckedIterator$GT$14next_unchecked17h3befe50e5756d3d3E",
+     "check": "other body: node 1054 bytes, build 1020",
+     "note": "copy of one participant row: same library function, but this build inlines another part of it"
+    },
+    {
+     "offset": "0xc5",
+     "slot": "0x64df508",
+     "node": "memcpy",
+     "build": "memcpy",
+     "check": "same import"
+    },
+    {
+     "offset": "0x12e",
+     "node": "0x296cfa0",
+     "build": "_ZN123_$LT$core..iter..adapters..cloned..Cloned$LT$I$GT$$u20$as$u20$core..iter..traits..unchecked_iterator..UncheckedIterator$GT$14next_unchecked17h3befe50e5756d3d3E",
+     "check": "other body: node 1054 bytes, build 1020",
+     "note": "copy of one participant row: same library function, but this build inlines another part of it"
+    },
+    {
+     "offset": "0x29e",
+     "node": "0x141e264",
+     "build": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "slot": "0x64df498",
+     "check": "body equal outside its fields (21 bytes)"
+    },
+    {
+     "offset": "0x2b1",
+     "node": "0x2301ab0",
+     "build": "_ZN4core3ptr125drop_in_place$LT$core..array..Guard$LT$fills..Order$LT$core..option..Option$LT$fills..Pair$LT$fills..Unit$GT$$GT$$GT$$GT$$GT$17he3fd06d30728199cE.llvm.4018285716867027437",
+     "check": "other body: node 110 bytes, build 105",
+     "note": "drop glue of the array guard of participant rows: same function, one test compiled differently"
+    },
+    {
+     "offset": "0x2c0",
+     "node": "0x23000a0",
+     "build": ".text._ZN4core3ptr56drop_in_place$LT$alloc..vec..Vec$LT$fills..Trade$GT$$GT$17h28adf12ea6a8d3bbE",
+     "check": "other body: node 101 bytes, build 247",
+     "note": "drop glue of the vector of fill rows; this build inlines the drop of a row"
+    },
+    {
+     "offset": "0x2c8",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 716,
+    "raw_equal_bytes": 686,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 684,
+    "equal_non_relocation_bytes": 684,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

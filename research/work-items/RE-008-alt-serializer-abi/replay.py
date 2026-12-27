@@ -165,12 +165,14 @@ def replay(write=False):
             continue
         i = indices[a]
         current = windows[i]
-        while (("relocations-wave" in current.get("evidence", "") or current.get("evidence", "").endswith("-relocations-final/comparison.json"))
+        while (("relocations-wave" in current.get("evidence", "") or current.get("evidence", "").endswith(("-relocations-final/comparison.json", "-relocation-fields/records.json")))
                and "prior_candidate" in current):
             nxt = current["prior_candidate"]
             check((nxt["start"], nxt["end"], nxt["target_body_sha256"]) ==
                   (current["start"], current["end"], current["target_body_sha256"]), "wave identity")
             current = nxt
+        if not write:
+            current = P["former_owner"](current)
         if current["evidence"] == P["PEER"]:
             current = P["predecessor"](current, REPORT, write)
         if a in SIBLINGS:

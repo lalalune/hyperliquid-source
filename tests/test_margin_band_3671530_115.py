@@ -52,9 +52,10 @@ class MarginBand3671530Test(unittest.TestCase):
         )
         self.assertEqual(len(self.doc["external_witnesses"]), 8)
         self.assertTrue(self.doc["relocation_qualified"])
-        self.assertFalse(self.doc["registered_in_byte_windows"])
+        self.assertTrue(self.doc["registered_in_byte_windows"])
 
-    def test_no_overlap_with_byte_windows(self):
+    def test_only_the_registered_window_overlaps(self):
+        found = []
         paths = [ROOT / "research/byte-windows.json", *sorted((ROOT / "research/byte-windows").glob("*.json"))]
         checked = 0
         for path in paths:
@@ -62,11 +63,10 @@ class MarginBand3671530Test(unittest.TestCase):
             for w in doc.get("windows", []) if isinstance(doc, dict) else doc:
                 if isinstance(w, dict) and w.get("target") == "node115" and "start" in w and "end" in w:
                     checked += 1
-                    self.assertFalse(
-                        w["start"] < END and START < w["end"],
-                        f"Unexpected overlap with {w.get('id')} in {path.name}",
-                    )
+                    if w["start"] < END and START < w["end"]:
+                        found.append((w["id"], w["start"], w["end"]))
         self.assertGreater(checked, 0)
+        self.assertEqual(found, [("sw1226-unknown-small-3671530", START, END)])
 
     def test_manifest_hashes_match(self):
         lines = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()

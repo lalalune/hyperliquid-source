@@ -85,21 +85,13 @@
       "source_kind": "upstream source instantiated by a clean-room type",
       "target_body_sha256": "4d0aa3d0cd555db875bd9d1841f15153b852c095f54da8ea5ff59b6db00708de",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Vec<u64>::from_iter (SpecFromIterNested) over the per-dex asset-id price map",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 304800,
+        "offset": 76856,
         "length": 259,
-        "body_sha256": "b2ad382275055a81ce9aeb7bb5d1c6ee413a4494a4ae4b10958779a273347cfa"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          140,
-          "relocations"
-        ]
+        "body_sha256": "4d0aa3d0cd555db875bd9d1841f15153b852c095f54da8ea5ff59b6db00708de"
       },
       "dependency": "rust-alloc",
       "prior_candidate": {
@@ -112,23 +104,51 @@
         "source_kind": "upstream source instantiated by a clean-room type",
         "target_body_sha256": "4d0aa3d0cd555db875bd9d1841f15153b852c095f54da8ea5ff59b6db00708de",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Vec<u64>::from_iter (SpecFromIterNested) over the per-dex asset-id price map",
-        "evidence": "research/work-items/RE-007-i3916-dex-registry-book-refresh/records.json",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3916-dex-registry-book-refresh/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 450,
+          "offset": 304800,
           "length": 259,
-          "body_sha256": "72b2985dbe0622ef08f847ef30c91e790b5f2c35e5e3795a8a3776bd58bf7918"
+          "body_sha256": "b2ad382275055a81ce9aeb7bb5d1c6ee413a4494a4ae4b10958779a273347cfa"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3916-dex-registry-book-refresh/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            140,
             "relocations"
           ]
         },
-        "dependency": "rust-alloc"
+        "dependency": "rust-alloc",
+        "prior_candidate": {
+          "id": "node115-dex-registry-book-refresh-3d6f260",
+          "component": "dex-registry",
+          "target": "node115",
+          "start": 64418400,
+          "end": 64418659,
+          "label": "Vec<u64>::from_iter over (0..n).map(asset id dex*10000+i).map(book lookup or 0); allocates n*8 bytes and calls the fold 0x37bfc90 (0x3d6f260)",
+          "source_kind": "upstream source instantiated by a clean-room type",
+          "target_body_sha256": "4d0aa3d0cd555db875bd9d1841f15153b852c095f54da8ea5ff59b6db00708de",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Vec<u64>::from_iter (SpecFromIterNested) over the per-dex asset-id price map",
+          "evidence": "research/work-items/RE-007-i3916-dex-registry-book-refresh/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-dex-registry-book-refresh/bodies.bin",
+            "encoding": "binary",
+            "offset": 450,
+            "length": 259,
+            "body_sha256": "72b2985dbe0622ef08f847ef30c91e790b5f2c35e5e3795a8a3776bd58bf7918"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-dex-registry-book-refresh/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          },
+          "dependency": "rust-alloc"
+        }
       }
     }
   ]

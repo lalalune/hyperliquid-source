@@ -11,6 +11,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 HERE = ROOT / "research/work-items/RE-001-node115-alloc-erc20-transfer-vec-clone"
 ELF = ROOT / "artifacts/node/115/hl-node"
@@ -72,7 +74,7 @@ class Erc20TransferVecClone(unittest.TestCase):
             self.assertIsNone(r["id"])
             self.assertTrue(r["registered_by"])
         for i, r in enumerate(self.doc["records"]):
-            w = self.reg[r["id"]]
+            w = unfilled(self.reg[r["id"]], DEPENDENCY_WAVES)  # the row this packet registered, before the dependency fill
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (r["start"], r["end"], "foundation", "rust-alloc"))
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
             b = self.bodies[r["probe"]]

@@ -16,7 +16,6 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x22fc7f0	226	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2305400	261	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2312020	209	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
-0x25d9350	712	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of StakingLinkTracker: user_to_staking_link2
 0x2600210	120	abci	foundation	R3	strong	RE-001-node115-ownership-rules: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
 0x2600490	120	abci	foundation	R3	strong	RE-001-node115-ownership-rules: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
 0x2600690	120	abci	foundation	R3	strong	RE-001-node115-ownership-rules: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
@@ -24,11 +23,6 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2600890	120	abci	foundation	R3	strong	RE-001-node115-ownership-rules: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
 0x26a55a0	740	abci	foundation	R3	probable	RE-001-node115-ownership-rules: typed file reader or writer of base (.rmp or JSON); same code as the copies in the base runs
 0x26b34f0	209	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
-0x275c4f0	687	abci	staking	R1	probable	RE-001-node115-ownership-rules: uses the names of ActionTracker: eti vtr qre sta
-0x275c7a0	841	abci	staking	R1	probable	RE-001-node115-ownership-rules: MessagePack writer of ActionTracker (key sta, a Time and the votes): copies of the body of 0x518c2b0, which is registered under staking; only sequences of (action, tracker) of ValidatorL1VoteTracker call them
-0x275ce30	897	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
-0x276b8a0	767	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of Staking: epoch_states active_epoch
-0x2771e90	671	abci	staking	R1	probable	RE-001-node115-ownership-rules: uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x277bad0	261	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x282e340	86	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x282e400	120	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
@@ -42,8 +36,6 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2830040	298	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x289be20	931	abci	l1-shared	R1	probable	RE-001-node115-ownership-rules: reader of QuorumStatus
 0x28b53c0	222	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
-0x2925b40	764	abci	assets	R1	strong	RE-001-node115-ownership-rules: uses the field names of SpotInfo: tokens deploy_time
-0x2928d10	693	abci	assets	R1	strong	RE-001-node115-ownership-rules: uses the field names of Aqav2TokenInfo: tes trs tea erc
 0x292c9d0	25	abci	l1-shared	R1	probable	RE-001-node115-ownership-rules: derive text names QuorumStatus (T3)
 0x2930f20	309	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x29315e0	309	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -88,7 +80,6 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2ce75d0	280	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2ce76f0	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2ce7750	280	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
-0x2ce7870	713	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of Delegations: user_to_delegations validator_to_state
 0x2ce80f0	304	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2ce8220	316	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2ce8360	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
@@ -119,7 +110,6 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x2ce9e40	298	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2ce9f70	145	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2cea010	333	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
-0x2cea160	1454	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of CStaking: signer_to_last_manual_unjail_time
 0x2cea710	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2cea860	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x2cea8c0	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
@@ -148,16 +138,10 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x3672610	595	abci	foundation	R1	probable	RE-001-node115-ownership-rules: writes t, v of LatestValue; the two keys are short, the run holds the other LatestValue writers
 0x3673480	834	abci	foundation	R1	probable	RE-001-node115-ownership-rules: writes v, m, b of MedianStreamTracker
 0x3678140	931	abci	l1-shared	R1	probable	RE-001-node115-ownership-rules: reader of QuorumStatus
-0x3690580	841	abci	staking	R1	probable	RE-001-node115-ownership-rules: MessagePack writer of ActionTracker (key sta, a Time and the votes): copies of the body of 0x518c2b0, which is registered under staking; only sequences of (action, tracker) of ValidatorL1VoteTracker call them
-0x3690ec0	897	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
-0x36c6550	767	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of Staking: epoch_states active_epoch
-0x36cc890	671	abci	staking	R1	probable	RE-001-node115-ownership-rules: uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x36cd050	25	abci	l1-shared	R1	probable	RE-001-node115-ownership-rules: derive text names QuorumStatus (T3)
 0x36dcbf0	129	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x36de320	141	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x37bb490	96	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
-0x3c434c0	693	abci	assets	R1	strong	RE-001-node115-ownership-rules: uses the field names of SpotInfo: tokens deploy_time
-0x3c466b0	693	abci	assets	R1	strong	RE-001-node115-ownership-rules: uses the field names of Aqav2TokenInfo: tes trs tea erc
 0x3c6e8a0	222	abci	foundation	R3	probable	RE-001-node115-ownership-rules: same instructions as a map generic of base, numbers left out
 0x3d0c310	299	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x3d0cbb0	1491	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -185,7 +169,6 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x3d30970	280	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x3d30a90	298	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x3d30c60	289	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
-0x3d30d90	1726	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of CStaking: signer_to_last_manual_unjail_time
 0x3d316f0	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x3d32130	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x3d32190	271	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
@@ -244,23 +227,17 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x41ca880	120	abci	foundation	R3	strong	RE-001-node115-ownership-rules: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
 0x41caa00	120	abci	foundation	R3	strong	RE-001-node115-ownership-rules: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
 0x41cab00	120	abci	foundation	R3	strong	RE-001-node115-ownership-rules: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
-0x420b3f0	508	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of EpochTracker: epoch_values n_keep current_round
-0x420b5f0	511	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of EpochTracker: epoch_values n_keep current_round
 0x4229ed0	271	abci	foundation	R1	strong	RE-001-node115-ownership-rules: fields of BucketGuard
 0x422ed40	740	abci	foundation	R3	probable	RE-001-node115-ownership-rules: typed file reader or writer of base (.rmp or JSON); same code as the copies in the base runs
 0x44e2f60	91	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
-0x46a02f0	434	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of StakingLinkTracker: user_to_staking_link2
 0x46ed210	129	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x475b9e0	296	abci	foundation/vendored-crates	R1	probable	the body prints the type name ErrorStack of the openssl crate, a library type; the matched window is a copy with another text
 0x486c4b0	309	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x486e3e0	309	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4b30570	4277	foundation/vendored-crates	abci	R1	strong	derive text of HardforkHashTracker
 0x4bb9430	3617	foundation/vendored-crates	abci	R1	strong	derive text of HardforkHashTracker
-0x4d748f0	508	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of EpochTracker: epoch_values n_keep current_round
-0x4d74d40	511	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of EpochTracker: epoch_values n_keep current_round
 0x4d769a0	1215	abci	foundation	R1	strong	RE-001-node115-ownership-rules: writes the fields of DeterministicEma
 0x4d76e60	558	abci	foundation	R1	strong	RE-001-node115-ownership-rules: writes the fields of DeterministicEma
-0x4d77b00	760	abci	assets	R1	strong	RE-001-node115-ownership-rules: uses the field names of TokenGenesis: existing_token_balances blacklist_users
-0x4d77e00	1083	abci	assets	R1	strong	RE-001-node115-ownership-rules: uses the field names of TokenGenesis: existing_token_balances blacklist_users
 0x4d7d8b0	222	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x4da9220	222	abci	foundation	R3	probable	RE-001-node115-ownership-rules: same instructions as a map generic of base, numbers left out
 0x4da9f80	219	abci	foundation	R3	probable	RE-001-node115-ownership-rules: same instructions as a map generic of base, numbers left out
@@ -273,13 +250,8 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x50dd9d0	740	abci	foundation	R3	probable	RE-001-node115-ownership-rules: typed file reader or writer of base (.rmp or JSON); same code as the copies in the base runs
 0x50de010	740	abci	foundation	R3	probable	RE-001-node115-ownership-rules: typed file reader or writer of base (.rmp or JSON); same code as the copies in the base runs
 0x50deb30	740	abci	foundation	R3	probable	RE-001-node115-ownership-rules: typed file reader or writer of base (.rmp or JSON); same code as the copies in the base runs
-0x518c8d0	897	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
-0x51a77c0	767	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of Staking: epoch_states active_epoch
-0x51a7d80	543	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of EpochState: start_time validator_states
-0x51a94e0	630	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
 0x520a4d0	96	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x520cd30	107	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
-0x5363e30	434	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of StakingLinkTracker: user_to_staking_link2
 0x53d5d70	25	abci	l1-shared	R1	probable	RE-001-node115-ownership-rules: derive text names QuorumStatus (T3)
 0x53da7c0	309	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x53dae80	309	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -303,7 +275,6 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x5674660	96	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x5674ef0	316	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x5675030	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
-0x56751e0	1454	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of CStaking: signer_to_last_manual_unjail_time
 0x5675790	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x56757f0	96	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x5675d30	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
@@ -348,22 +319,17 @@ start	bytes	owner_on_main	proposed	rule	strength	evidence
 0x5829d20	120	abci	foundation	R3	strong	RE-001-node115-ownership-rules: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
 0x5829da0	120	abci	foundation	R3	strong	RE-001-node115-ownership-rules: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
 0x5829ea0	120	abci	foundation	R3	strong	RE-001-node115-ownership-rules: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
-0x5940170	671	abci	staking	R1	probable	RE-001-node115-ownership-rules: uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x59471e0	226	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5951270	815	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a02200	595	abci	foundation	R1	probable	RE-001-node115-ownership-rules: writes t, v of LatestValue; the two keys are short, the run holds the other LatestValue writers
 0x5a02460	320	abci	foundation	R1	probable	RE-001-node115-ownership-rules: writes t, v of LatestValue; the two keys are short, the run holds the other LatestValue writers
 0x5a03320	781	abci	foundation	R1	probable	RE-001-node115-ownership-rules: writes v, m, b of MedianStreamTracker
-0x5a2b210	693	abci	assets	R1	strong	RE-001-node115-ownership-rules: uses the field names of Aqav2TokenInfo: tes trs tea erc
 0x5a3dd20	226	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5aad9a0	86	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x5aaf000	280	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x5aaf9b0	96	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x5aafca0	92	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
 0x5ab0a20	280	abci	foundation/vendored-crates	R2	strong	RE-001-node115-ownership-rules: one-key field writer: one key, no value field, no type, no first-party line
-0x5aeade0	499	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of EpochValues: initial_round round_to_val
-0x5aeb0f0	519	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of EpochValues: initial_round round_to_val
-0x5b07290	663	abci	staking	R1	strong	RE-001-node115-ownership-rules: uses the names of Delegations: user_to_delegations validator_to_state
 0x5b0c670	226	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5b20920	388	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5b26420	209	abci	foundation/rust-core	R2	strong	RE-001-node115-ownership-rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type

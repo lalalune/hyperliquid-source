@@ -4,6 +4,8 @@ import json
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-boxed-state-arc-drop"
 spec = importlib.util.spec_from_file_location("foundation_boxed_state_arc_drop", PACKET / "verify.py")
@@ -23,7 +25,9 @@ class BoxedStateArcDrop(unittest.TestCase):
 
     def test_bodies_and_shard(self):
         c = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual(json.loads(verify.SHARD.read_text()), verify.shard(c))
+        live = json.loads(verify.SHARD.read_text())
+        live["windows"] = packet_rows(ROOT, live["windows"], PACKET.name)
+        self.assertEqual(live, verify.shard(c))
         img = verify.Image()
         pool = (PACKET / "bodies.bin").read_bytes()
         for w in c["windows"]:

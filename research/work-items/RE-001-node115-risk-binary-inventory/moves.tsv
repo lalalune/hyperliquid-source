@@ -1,0 +1,420 @@
+start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
+0x1840820	2395	foundation	risk	now	R1	probable	names UserStates with 6 elements, the field user_states of Clearinghouse
+0x184c3b0	365	foundation/vendored-crates	risk	now	R1	strong	names MarginTierSerde
+0x1850400	501	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
+0x186d0f0	689	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfig (T4)
+0x186d3b0	513	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfigs (T4)
+0x18742e0	568	foundation	risk	now	R1	probable	effects.tsv: derive text names MidToSpotOracleEmaTracker (T4)
+0x18a4100	737	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x191bf90	5377	foundation/vendored-crates	risk	now	R1	strong	uses the names of OracleSnapshot: perp_to_position n_open_positions
+0x192cc40	15394	exchange	risk	now	R1	probable	names FundingTracker
+0x19da470	5074	risk	action-wire	peer	R1	probable	names RawMarginTier (T3: held by RawMarginTable only)
+0x1a7a660	5893	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
+0x1a88450	6858	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfig (T4)
+0x1ace980	6953	assets	risk	now	R1	probable	effects.tsv: derive text names OracleUpdates (T4)
+0x1b8b270	4909	dex-registry	risk	now	R1	probable	reader or writer of the one-letter names p P c of BackstopLiquidatorTokenParams; the dex-registry list gives them to risk
+0x1bcc7d0	2509	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleKey (T4)
+0x1bd8050	6626	foundation	risk	now	R1	probable	effects.tsv: derive text names MidToSpotOracleEmaTracker (T4)
+0x1c0c170	6371	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfigs (T4)
+0x1db20b0	737	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x1dead50	476	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: compares the key with the whole set disabled reduceOnly enabled and passes the array 0x644d270 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=3 and the name "Hip3CrossMarginTradingMode" (26) to deserialize_enum. Called by 0x2bc69c0. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x1debba0	455	foundation/vendored-crates	risk	now	R1	strong	answers.tsv: compares an enum key with the whole variant set Spot, Mark, ExternalPerp (array 0x642d150, count 3). That is the enum OracleKind (visitor text at 0x22f5b60); Spot is a variant name here, not the type Spot. OracleKind is risk by its file l1/src/clearinghouse/oracle/oracle_kind.rs
+0x1df0580	409	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: reader: takes all variants e, x, d; T4
+0x1df3840	699	foundation/vendored-crates	risk	now	R1	probable	names ReferenceOracleKey
+0x1e216e0	365	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: compares the key with the whole set disabled reduceOnly enabled and passes the array 0x644d270 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=3 and the name "Hip3CrossMarginTradingMode" (26) to deserialize_enum. Called by 0x2bc69c0. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x1e22220	307	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: reader: takes all variants e, x, d; T4
+0x1e23270	336	foundation/vendored-crates	risk	now	R1	strong	answers.tsv: compares an enum key with the whole variant set Spot, Mark, ExternalPerp (array 0x642d150, count 3). That is the enum OracleKind (visitor text at 0x22f5b60); Spot is a variant name here, not the type Spot. OracleKind is risk by its file l1/src/clearinghouse/oracle/oracle_kind.rs
+0x1e51aa0	2918	foundation	risk	now	R1	strong	visitor code with the expecting text of LiquidationCounters
+0x1e79950	2698	foundation/vendored-crates	risk	now	R1	probable	names ReferenceOracleConfig
+0x1e7eb40	2803	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of Position
+0x1e89eb0	2723	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of PositionMap
+0x1eb9d50	2429	assets	risk	now	R1	strong	effects.tsv: derive text names OraclePx (T4)
+0x1eda470	3235	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of BackstopLiquidator
+0x1ef5670	3761	foundation	risk	now	R1	probable	effects.tsv: derive text names MidToSpotOracleEmaTracker (T4)
+0x1f1f790	3542	foundation/vendored-crates	risk	now	R1	probable	names OracleUpdates
+0x1f31100	1867	risk	action-wire	peer	R1	probable	names RawMarginTier (T3: held by RawMarginTable only)
+0x1f39a30	3675	risk/vendored-crates	risk	now	R1	probable	names ReferenceOracleConfigs
+0x1f41c00	1873	risk/vendored-crates	risk	now	R1	strong	names OracleSnapshot
+0x1f42360	2301	foundation	risk	now	R1	strong	visitor code with the expecting text of CumFunding
+0x1f76fb0	2151	foundation	risk	now	R1	strong	visitor code with the expecting text of UserBalance
+0x1f9a4f0	2092	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of BackstopLiquidatorTokenParams
+0x1f9ffa0	838	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: compares the key with the whole set disabled reduceOnly enabled and passes the array 0x644d270 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=3 and the name "Hip3CrossMarginTradingMode" (26) to deserialize_enum. Called by 0x2b960b0. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x1fa0880	975	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: compares the key with the whole set disabled reduceOnly enabled and passes the array 0x644d270 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=3 and the name "Hip3CrossMarginTradingMode" (26) to deserialize_enum. Called by 0x2b95ec0. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x1fa11f0	833	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: reader: takes all variants e, x, d; T4
+0x1fa3be0	1079	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: reader: takes all variants e, x, d; T4
+0x227a750	238	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: writer of the enum: writes disabled, reduceOnly or enabled, the whole variant set; its only callers are writers of VoteGlobalAction. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x22841c0	327	action-wire/vendored-crates	risk	peer	R1	strong	answers-round-3.tsv: writer: writes all variants disabled, reduceOnly, enabled. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x22e2d20	618	foundation/vendored-crates	risk	now	R1	strong	uses the names of SpotClearinghouse: token_to_genesis token_to_max_supply
+0x22e6ba0	870	exchange	risk	now	R1	strong	uses the names of SpotClearinghouse: token_to_genesis token_to_max_supply
+0x22e7f80	566	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rsi (handed over by 0x22e5c90)
+0x22f0470	584	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rsi (handed over by 0x23f0a80)
+0x22ff590	101	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x230f810	1097	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2339870	325	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2339b60	280	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2339c80	92	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2339e20	96	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2339f50	92	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x233a1b0	333	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x233a750	92	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x233aba0	286	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x233b250	280	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2428f90	185	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x242a960	101	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x242add0	185	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x242ba70	185	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x242d480	185	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x25ab440	1667	foundation/vendored-crates	risk	now	R1	strong	uses the names of ReferenceOracle: ktm utl roc
+0x25c5290	362	action-wire/vendored-crates	risk	peer	R1	strong	answers-round-3.tsv: writer: writes all variants e, x, d and passes the type name "Hip3BackstopLiquidatorMode"; T4
+0x25c6380	387	action-wire/vendored-crates	risk	peer	R1	strong	answers-round-3.tsv: writer: writes all variants e, x, d and passes the type name "Hip3BackstopLiquidatorMode"; T4
+0x25d7420	17	foundation	risk	now	R1	probable	effects.tsv: passes the type name RawLeverage: reviewed
+0x25d7440	17	foundation	risk	now	R1	probable	effects.tsv: passes the type name RawLeverage: reviewed
+0x2678bc0	526	foundation/vendored-crates	risk	now	R1	strong	uses the names of MarginTierSerde: lower_bound max_leverage maintenance_deduction
+0x267d5e0	560	risk/vendored-crates	risk	now	R1	strong	uses the names of Clearinghouse: total_net_deposit total_non_bridge_deposit perform_auto_deleveraging
+0x2684b60	447	risk/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of OracleKindMap
+0x268c320	411	foundation/vendored-crates	risk	now	R1	strong	uses the names of Clearinghouse: total_net_deposit total_non_bridge_deposit perform_auto_deleveraging
+0x269b490	394	risk	action-wire	peer	R1	probable	answers-round-3.tsv: writer: writes all variants borrow, supply, repay, withdraw; T3
+0x269b620	394	risk	action-wire	peer	R1	probable	answers-round-3.tsv: writer: writes all variants borrow, supply, repay, withdraw; T3
+0x269b7b0	690	risk	action-wire	peer	R1	probable	answers-round-3.tsv: writer: writes all variants borrow, repay, withdraw, supply, the whole set of BoleOperation; T3: only BoleAction, SystemBoleAction and SetBole (action-wire) hold it, same answer as the other bodies of the type
+0x2741f50	504	foundation/vendored-crates	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
+0x2742150	504	exchange	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
+0x2758eb0	669	risk	assets	now	R1	strong	effects.tsv: uses the field names of TokenGenesis: existing_token_balances blacklist_users
+0x275a430	859	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
+0x275a790	672	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
+0x275aa30	385	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
+0x27693a0	573	risk	action-wire	peer	R1	strong	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
+0x27695e0	284	risk	action-wire	peer	R1	strong	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
+0x276ac10	1386	exchange	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
+0x276b430	987	assets	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
+0x276e270	1602	dex-registry	risk	now	R5a	probable	effects.tsv: own source line l1/src/clearinghouse/cl_trait.rs:720; the file also appears in code of other components
+0x2774070	25	risk	action-wire	peer	R1	strong	names ScalarUpdates (T2+T3: held by ValidatorL1UpdateReferenceOracleAction only; its writers 0x27693a0, 0x3c23a80 and 0x53d0e10 stand between action-wire writers in three units)
+0x2775be0	185	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2777f20	101	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x282e080	289	risk	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key daily_exchange_scaled_and_raw_vlms and hands the value on; only serializers of risk call it
+0x282e4e0	92	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x282ec90	289	risk	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key daily_exchange_scaled_and_raw_vlms and hands the value on; only serializers of risk call it
+0x2868660	392	risk	assets	now	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants normal, noCross, strictIsolated; T2
+0x28687f0	406	risk	assets	now	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants normal, noCross, strictIsolated; T2
+0x2868990	144	risk	assets	now	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants normal, noCross, strictIsolated; T2
+0x286c9d0	642	risk	action-wire	peer	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x643e4a8 to the unknown-name error; 0x2871710 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
+0x286cc60	656	risk	action-wire	peer	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x643e4a8 to the unknown-name error; 0x2871710 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
+0x286cef0	452	risk	action-wire	peer	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x643e4a8 to the unknown-name error; 0x2871710 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
+0x287fb20	252	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x643f8d8 and set (proxy setOracle) as other bodies of the type. T2 (writers between action-wire writers in two units) and T3 (only Hip3DeployAction holds it)
+0x287fc20	266	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x643f8d8 and set (proxy setOracle) as other bodies of the type. T2 (writers between action-wire writers in two units) and T3 (only Hip3DeployAction holds it)
+0x2880720	187	risk	action-wire	peer	R1	strong	answers-round-3.tsv: compares the key with the whole set G P and passes the array 0x643f928 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=2 and the name "SetGossipPriority" (17) to deserialize_enum. T2 (writers between action-wire writers in two units, gaps 16,626 and 5,922 B) and T3 (only VoteGlobalAction holds it). Called by 0x1a9e830 0x1fa3280
+0x28807e0	64	risk	action-wire	peer	R1	strong	answers-round-3.tsv: compares the key with the whole set G P and passes the array 0x643f928 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=2 and the name "SetGossipPriority" (17) to deserialize_enum. T2 (writers between action-wire writers in two units, gaps 16,626 and 5,922 B) and T3 (only VoteGlobalAction holds it). Called by 0x1a9e830
+0x2880820	257	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set l L i d b o and passes the array 0x643f948 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=6 and the name "SetUsdcEvmContract" (18) to deserialize_enum. T3: only VoteGlobalAction holds it. Called by 0x1bb3c40 0x1fae190
+0x2880930	243	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set l L i d b o and passes the array 0x643f948 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=6 and the name "SetUsdcEvmContract" (18) to deserialize_enum. T3: only VoteGlobalAction holds it. Called by 0x1f9edc0
+0x2880a30	114	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set l L i d b o and passes the array 0x643f948 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=6 and the name "SetUsdcEvmContract" (18) to deserialize_enum. T3: only VoteGlobalAction holds it. Called by 0x1bb3c40 0x1fae190
+0x2882620	213	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x643faf8 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x1faa6c0
+0x2882700	227	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x643faf8 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x19636e0 0x1faaec0
+0x28827f0	96	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x643faf8 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x19636e0
+0x288f630	206	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x643e3f8 and set (pmdl pmln pmbm ubgln ubglm ubuln ubulm) as other bodies of the type. T3: only VoteGlobalAction holds SetBole
+0x288f700	228	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x643e3f8 and set (pmdl pmln pmbm ubgln ubglm ubuln ubulm) as other bodies of the type. T3: only VoteGlobalAction holds SetBole
+0x2897710	284	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x2897830	386	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x2897b00	537	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x2897d20	419	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x2897ed0	573	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x28983a0	386	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x2898530	677	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x28987e0	284	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x2898900	419	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x2924bf0	140	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x2924c80	311	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x2924dc0	548	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x2924ff0	311	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x2929480	222	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes both variants Enabled and Disabled; T3
+0x292c810	25	risk	assets	now	R1	probable	answers-round-3.tsv: writes only the derive text of MarginMode (Visitor::expecting); T2
+0x292d5b0	25	risk	action-wire	peer	R1	probable	names RawMarginTier (T3: held by RawMarginTable only)
+0x292dc90	25	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
+0x29a08c0	17	foundation	risk	now	R1	probable	effects.tsv: passes the type name MaxLeverage: reviewed
+0x2b70b60	196	abci	risk	now	R1	probable	answers-round-3.tsv: one-key field writer that also writes the value: key hcm and all variants disabled, reduceOnly, enabled; the state type around it (Locus) is not shown by the body. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk. Probable: the body also writes the key hcm of the state type around it
+0x2b959b0	326	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x1fa3be0 knows only variants e, x, d; Hip3BackstopLiquidatorMode, T4
+0x2b95cd0	495	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x1fa11f0 knows only variants e, x, d; Hip3BackstopLiquidatorMode, T4
+0x2b95ec0	495	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x1fa0880 knows only variants disabled, reduceOnly, enabled. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk. Probable: the variants show one step away only
+0x2b960b0	326	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x1f9ffa0 knows only variants disabled, reduceOnly, enabled. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk. Probable: the variants show one step away only
+0x2ba3250	205	action-wire	risk	peer	R1	strong	answers-round-3.tsv: field visitor: compares its text with all variants e, x, d; T4
+0x2ba3320	78	action-wire	risk	peer	R1	strong	answers-round-3.tsv: field visitor: compares its text with all variants e, x, d; T4
+0x2bbad80	811	dex-registry	risk	now	R1	probable	reader or writer of the one-letter names p P c of BackstopLiquidatorTokenParams; the dex-registry list gives them to risk
+0x2bc6720	672	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x1e22220 knows only variants e, x, d; Hip3BackstopLiquidatorMode, T4
+0x2bc69c0	672	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x1e216e0 knows only variants disabled, reduceOnly, enabled. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk. Probable: the variants show one step away only
+0x2c7cd20	25	risk	staking	now	R1	strong	effects.tsv: expecting text struct UserState passed only by the reader 0x1e9aec0 of the UserState of CStaking and by its visitor methods
+0x2c87910	101	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2d17ac0	791	assets	risk	now	R1	probable	writes the names of OraclePx: u p d in
+0x2d20ef0	669	risk	foundation	now	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x2d21190	789	risk	foundation	now	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x2d214b0	930	risk	foundation	now	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x2d56030	233	risk	foundation	now	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
+0x2d57b80	218	risk	foundation	now	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
+0x2e470c0	395	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2e476e0	280	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2e47800	410	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2e479a0	276	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2e48b30	298	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2e49310	410	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2edfbb0	311	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x2f13a70	284	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x2f13b90	284	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x2fd2be0	365	foundation/vendored-crates	risk	now	R1	strong	names MarginTierSerde
+0x2fd7060	501	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
+0x2fef050	591	assets	risk	now	R1	probable	effects.tsv: derive text names OracleUpdates (T4)
+0x2ff4a70	689	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfig (T4)
+0x2ff4d30	513	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfigs (T4)
+0x2fff280	280	foundation/vendored-crates	risk	now	R1	probable	names ReferenceOracleKey
+0x317a5b0	4909	dex-registry	risk	now	R1	probable	reader or writer of the one-letter names p P c of BackstopLiquidatorTokenParams; the dex-registry list gives them to risk
+0x3231af0	15394	exchange	risk	now	R1	probable	names FundingTracker
+0x3286350	5893	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
+0x328b2a0	2509	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleKey (T4)
+0x3296e10	6953	assets	risk	now	R1	probable	effects.tsv: derive text names OracleUpdates (T4)
+0x32f14a0	5074	risk	action-wire	peer	R1	probable	names RawMarginTier (T3: held by RawMarginTable only)
+0x33157a0	6858	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfig (T4)
+0x3319ce0	6371	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfigs (T4)
+0x3373a10	6870	assets	risk	now	R1	probable	effects.tsv: derive text names MidToSpotOracleEmaTracker (T4)
+0x3667610	266	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x64688f8 and set (proxy setOracle) as other bodies of the type. T2 (writers between action-wire writers in two units) and T3 (only Hip3DeployAction holds it)
+0x3667720	252	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x64688f8 and set (proxy setOracle) as other bodies of the type. T2 (writers between action-wire writers in two units) and T3 (only Hip3DeployAction holds it)
+0x366c3a0	353	abci	risk	now	R1	strong	three equal bodies that pass the type name OracleKindMap and write its keys Oracle, ReferenceOracle
+0x3671020	484	assets	risk	now	R1	probable	writes the names of ReferenceOracleKey: p s nativePx usdtUsdcPx
+0x3672410	507	risk	foundation	now	R1	probable	effects.tsv: writes t, v of LatestValue; the two keys are short, the run holds the other LatestValue writers
+0x3672870	669	risk	foundation	now	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x3672db0	930	risk	foundation	now	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x3673160	789	risk	foundation	now	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x3694ed0	811	dex-registry	risk	now	R1	probable	reader or writer of the one-letter names p P c of BackstopLiquidatorTokenParams; the dex-registry list gives them to risk
+0x389b070	411	foundation/vendored-crates	risk	now	R1	strong	uses the names of MarginTierSerde: lower_bound max_leverage maintenance_deduction
+0x38b1700	560	foundation/vendored-crates	risk	now	R1	strong	uses the names of Clearinghouse: total_net_deposit total_non_bridge_deposit perform_auto_deleveraging
+0x38b7ea0	791	assets	risk	now	R1	probable	writes the names of OraclePx: u p d in
+0x3919330	395	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x3919be0	410	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x3919d80	276	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x391a550	410	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x391ad00	298	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x391b660	280	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x3943c20	975	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: compares the key with the whole set disabled reduceOnly enabled and passes the array 0x648a6d8 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=3 and the name "Hip3CrossMarginTradingMode" (26) to deserialize_enum. Called by 0x4449cd0. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x394f950	838	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: compares the key with the whole set disabled reduceOnly enabled and passes the array 0x648a6d8 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=3 and the name "Hip3CrossMarginTradingMode" (26) to deserialize_enum. Called by 0x44499b0. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x3950a90	833	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: reader: takes all variants e, x, d; T4
+0x39510d0	1079	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: reader: takes all variants e, x, d; T4
+0x3bcf6b0	406	risk	assets	now	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants normal, noCross, strictIsolated; T2
+0x3bcf850	392	risk	assets	now	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants normal, noCross, strictIsolated; T2
+0x3bcf9e0	144	risk	assets	now	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants normal, noCross, strictIsolated; T2
+0x3bdf2c0	25	risk	action-wire	peer	R1	strong	names ScalarUpdates (T2+T3: held by ValidatorL1UpdateReferenceOracleAction only; its writers 0x27693a0, 0x3c23a80 and 0x53d0e10 stand between action-wire writers in three units)
+0x3bf4cb0	751	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rdi (handed over by 0x2c767d0)
+0x3bfac10	682	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rdi (handed over by 0x2c01920)
+0x3bfc100	632	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rdi (hands it to 0x3bf4b00)
+0x3bfd020	800	exchange	risk	now	R1	strong	uses the names of SpotClearinghouse: token_to_genesis token_to_max_supply
+0x3bfe280	669	risk	assets	now	R1	strong	effects.tsv: uses the field names of TokenGenesis: existing_token_balances blacklist_users
+0x3bffc30	859	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
+0x3bfff90	672	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
+0x3c00230	385	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
+0x3c0dc30	486	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rdi (handed over by 0x23f0a80)
+0x3c0f840	705	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rsi (handed over by 0x517c040)
+0x3c0fe80	379	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rdi (handed over by 0x23f0a80)
+0x3c11570	871	orderbook	risk	now	R4	probable	works on one SpotClearinghouse, its argument rdi (handed over by 0x57caa40)
+0x3c11a70	278	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rdi (handed over by 0x23f0a80)
+0x3c11de0	549	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rsi (handed over by 0x3c0c8b0)
+0x3c23a80	573	risk	action-wire	peer	R1	strong	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
+0x3c40400	492	risk	assets	now	R1	strong	effects.tsv: uses the field names of PerpMeta: universe marginTableIdToMarginTable
+0x3c410d0	311	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x3c41210	548	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x3c41440	140	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x3c46a00	222	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes both variants Enabled and Disabled; T3
+0x3c4d4d0	25	risk	assets	now	R1	probable	answers-round-3.tsv: writes only the derive text of MarginMode (Visitor::expecting); T2
+0x3d2fa20	196	abci	risk	now	R1	probable	answers-round-3.tsv: one-key field writer that also writes the value: key hcm and all variants disabled, reduceOnly, enabled; the state type around it (Locus) is not shown by the body. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk. Probable: the body also writes the key hcm of the state type around it
+0x3d34a30	286	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x3d34b50	286	risk	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key evm_transfer_escrows and hands the value on; only serializers of risk call it
+0x3d37710	280	risk	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key token_to_pending_evm_contract and hands the value on; only serializers of risk call it
+0x3d4ebc0	690	risk	action-wire	peer	R1	probable	answers-round-3.tsv: writer: writes all variants borrow, repay, withdraw, supply, the whole set of BoleOperation; T3: only BoleAction, SystemBoleAction and SetBole (action-wire) hold it, same answer as the other bodies of the type
+0x3d4ee80	394	risk	action-wire	peer	R1	probable	answers-round-3.tsv: writer: writes all variants borrow, supply, repay, withdraw; T3
+0x3d96a20	185	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x3f233f0	169	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x3f7c320	455	foundation/vendored-crates	risk	now	R1	strong	answers.tsv: compares an enum key with the whole variant set Spot, Mark, ExternalPerp (array 0x642d150, count 3). That is the enum OracleKind (visitor text at 0x22f5b60); Spot is a variant name here, not the type Spot. OracleKind is risk by its file l1/src/clearinghouse/oracle/oracle_kind.rs
+0x3f7da40	409	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: reader: takes all variants e, x, d; T4
+0x3f7f300	476	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: compares the key with the whole set disabled reduceOnly enabled and passes the array 0x648a6d8 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=3 and the name "Hip3CrossMarginTradingMode" (26) to deserialize_enum. Called by 0x44a32a0. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x3f88b10	746	foundation/vendored-crates	risk	now	R1	probable	names ReferenceOracleKey
+0x3fb6bd0	336	foundation/vendored-crates	risk	now	R1	strong	answers.tsv: compares an enum key with the whole variant set Spot, Mark, ExternalPerp (array 0x642d150, count 3). That is the enum OracleKind (visitor text at 0x22f5b60); Spot is a variant name here, not the type Spot. OracleKind is risk by its file l1/src/clearinghouse/oracle/oracle_kind.rs
+0x3fb91c0	365	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: compares the key with the whole set disabled reduceOnly enabled and passes the array 0x648a6d8 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=3 and the name "Hip3CrossMarginTradingMode" (26) to deserialize_enum. Called by 0x44a32a0. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x3fb9ac0	307	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: reader: takes all variants e, x, d; T4
+0x3fe1dc0	3041	foundation	risk	now	R1	strong	visitor code with the expecting text of LiquidationCounters
+0x4012ab0	2034	risk	action-wire	peer	R1	probable	names RawMarginTier (T3: held by RawMarginTable only)
+0x401ad80	3584	foundation	risk	now	R1	strong	visitor code with the expecting text of PositionMap
+0x4028a80	2172	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of BackstopLiquidatorTokenParams
+0x402e7c0	2864	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of Position
+0x4048d10	3994	foundation/vendored-crates	risk	now	R1	probable	names MidToSpotOracleEmaTracker
+0x4071c00	2776	foundation/vendored-crates	risk	now	R1	probable	names ReferenceOracleConfig
+0x4072e60	2444	foundation	risk	now	R1	strong	visitor code with the expecting text of CumFunding
+0x408f330	2335	foundation	risk	now	R1	strong	visitor code with the expecting text of UserBalance
+0x40bcb50	7492	foundation/vendored-crates	risk	now	P	probable	effects.tsv: RE-001-node115-open-lead-rulings (strong, reviewed): JSON reader of the per-user perpetual state (fields u, p, D, l, S, r): one of the five visitors of that field set in the binary; the other JSON reader 0x1e5b990 and th
+0x40be8a0	2504	foundation/vendored-crates	risk	now	R1	strong	names OraclePx
+0x40e5950	3666	foundation/vendored-crates	risk	now	R1	probable	names OracleUpdates
+0x41a9ea0	238	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: writer of the enum: writes disabled, reduceOnly or enabled, the whole variant set; its only callers are writers of VoteGlobalAction. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x41b3f80	320	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: writer of the enum: writes disabled, reduceOnly or enabled, the whole variant set; its only callers are writers of VoteGlobalAction. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x41ca180	120	risk	foundation	now	R3	strong	effects.tsv: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
+0x41ca500	120	risk	foundation	now	R3	strong	effects.tsv: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
+0x41ca980	120	risk	foundation	now	R3	strong	effects.tsv: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
+0x41caa80	120	risk	foundation	now	R3	strong	effects.tsv: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
+0x41cab80	120	risk	foundation	now	R3	strong	effects.tsv: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
+0x41cac00	120	risk	foundation	now	R3	strong	effects.tsv: equal body to 0x14ce4e0: in the base part of .text and not library code on main; reached from 0x156f3b0
+0x4207750	501	assets	risk	now	R1	probable	writes the names of ReferenceOracleConfig: m n r k c in
+0x420ad70	17	foundation	risk	now	R1	probable	effects.tsv: passes the type name RawLeverage: reviewed
+0x420ad90	17	foundation	risk	now	R1	probable	effects.tsv: passes the type name RawLeverage: reviewed
+0x433da60	233	risk	foundation	now	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
+0x44490a0	504	exchange	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
+0x44492a0	504	foundation/vendored-crates	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
+0x44494a0	495	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x3950a90 knows only variants e, x, d; Hip3BackstopLiquidatorMode, T4
+0x4449860	326	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x39510d0 knows only variants e, x, d; Hip3BackstopLiquidatorMode, T4
+0x44499b0	326	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x394f950 knows only variants disabled, reduceOnly, enabled. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk. Probable: the variants show one step away only
+0x4449cd0	495	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x3943c20 knows only variants disabled, reduceOnly, enabled. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk. Probable: the variants show one step away only
+0x444cd90	205	action-wire	risk	peer	R1	strong	answers-round-3.tsv: field visitor: compares its text with all variants e, x, d; T4
+0x444ce60	78	action-wire	risk	peer	R1	strong	answers-round-3.tsv: field visitor: compares its text with all variants e, x, d; T4
+0x446bcb0	17	foundation	risk	now	R1	probable	effects.tsv: passes the type name MaxLeverage: reviewed
+0x446bdd0	393	assets	risk	now	R4	probable	works on one Clearinghouse, its argument rdi (handed over by 0x4482830)
+0x4472ea0	1018	assets	risk	now	R4	probable	works on one Clearinghouse, its argument rdi (read at offsets that only this type has)
+0x4477930	964	assets	risk	now	R4	probable	works on one Clearinghouse, its argument rdi (handed over by 0x4479590)
+0x4479590	1166	assets	risk	now	R4	probable	works on one Clearinghouse, its argument rdi (handed over by 0x446c200)
+0x447db40	1020	assets	risk	now	R4	probable	works on one Clearinghouse, its argument rdi (read at offsets that only this type has)
+0x4482830	276	assets	risk	now	R4	probable	works on one Clearinghouse, its argument rsi (hands it to 0x447db40)
+0x4484470	819	risk	orderbook	now	R1	probable	writer of the one-letter names P l n p s of PerpData, which only OpenOrderTracker holds (T3)
+0x44a2ed0	720	dex-registry	risk	now	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x3fb9ac0 knows only variants e, x, d; Hip3BackstopLiquidatorMode, T4
+0x44a32a0	720	dex-registry	risk	now	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x3fb91c0 knows only variants disabled, reduceOnly, enabled. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk. Probable: the variants show one step away only
+0x44d98d0	1386	exchange	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
+0x44dd8e0	185	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x44df380	185	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x44f5e80	289	risk	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key daily_exchange_scaled_and_raw_vlms and hands the value on; only serializers of risk call it
+0x44f8850	289	risk	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key daily_exchange_scaled_and_raw_vlms and hands the value on; only serializers of risk call it
+0x4526210	17	dex-registry	risk	now	R1	strong	newtype code that passes the type name PxEmaTracker
+0x46767c0	364	action-wire/vendored-crates	risk	peer	R1	strong	answers-round-3.tsv: writer: writes all variants e, x, d and passes the type name "Hip3BackstopLiquidatorMode"; T4
+0x4678210	376	action-wire/vendored-crates	risk	peer	R1	strong	answers-round-3.tsv: writer: writes all variants e, x, d and passes the type name "Hip3BackstopLiquidatorMode"; T4
+0x4682ab0	642	risk	action-wire	peer	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x6491878 to the unknown-name error; 0x4686df0 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
+0x4682d40	656	risk	action-wire	peer	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x6491878 to the unknown-name error; 0x4686df0 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
+0x46831b0	452	risk	action-wire	peer	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x6491878 to the unknown-name error; 0x4686df0 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
+0x4690a70	187	risk	action-wire	peer	R1	strong	answers-round-3.tsv: compares the key with the whole set G P and passes the array 0x64926d8 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=2 and the name "SetGossipPriority" (17) to deserialize_enum. T2 (writers between action-wire writers in two units, gaps 16,626 and 5,922 B) and T3 (only VoteGlobalAction holds it). Called by 0x316e440 0x39497b0
+0x4690b30	64	risk	action-wire	peer	R1	strong	answers-round-3.tsv: compares the key with the whole set G P and passes the array 0x64926d8 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=2 and the name "SetGossipPriority" (17) to deserialize_enum. T2 (writers between action-wire writers in two units, gaps 16,626 and 5,922 B) and T3 (only VoteGlobalAction holds it). Called by 0x316e440
+0x4690b70	243	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set l L i d b o and passes the array 0x64926f8 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=6 and the name "SetUsdcEvmContract" (18) to deserialize_enum. T3: only VoteGlobalAction holds it. Called by 0x3950790
+0x4690c70	257	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set l L i d b o and passes the array 0x64926f8 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=6 and the name "SetUsdcEvmContract" (18) to deserialize_enum. T3: only VoteGlobalAction holds it. Called by 0x311f7d0 0x39423c0
+0x4690d80	114	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set l L i d b o and passes the array 0x64926f8 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=6 and the name "SetUsdcEvmContract" (18) to deserialize_enum. T3: only VoteGlobalAction holds it. Called by 0x311f7d0 0x39423c0
+0x4691b40	227	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x6492818 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x3228c90 0x3951810
+0x4691c30	213	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x6492818 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x3945780
+0x4691d10	96	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x6492818 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x3228c90
+0x4698f20	206	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x6491778 and set (pmdl pmln pmbm ubgln ubglm ubuln ubulm) as other bodies of the type. T3: only VoteGlobalAction holds SetBole
+0x4699160	228	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x6491778 and set (pmdl pmln pmbm ubgln ubglm ubuln ubulm) as other bodies of the type. T3: only VoteGlobalAction holds SetBole
+0x469c500	502	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x46de250	25	risk	action-wire	peer	R1	probable	names RawMarginTier (T3: held by RawMarginTable only)
+0x46de270	25	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
+0x47f03b0	445	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of BoleToken
+0x47f2a30	419	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of BoleToken
+0x47f2be0	411	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of ReferenceOracleScalar
+0x47fc260	401	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of BoleToken
+0x47fde90	374	foundation/vendored-crates	risk	now	R1	probable	visitor code with the expecting text of ReferenceOracleConfigChange
+0x48184a0	2395	foundation	risk	now	R1	probable	names UserStates with 6 elements, the field user_states of Clearinghouse
+0x4823940	365	foundation/vendored-crates	risk	now	R1	strong	names MarginTierSerde
+0x4824bc0	1094	exchange	risk	now	R1	strong	visitor code with the expecting text of LiquidationCounters
+0x4827c70	501	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
+0x483c0a0	591	assets	risk	now	R1	probable	effects.tsv: derive text names OracleUpdates (T4)
+0x4841d00	650	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfigs (T4)
+0x484c6a0	280	foundation/vendored-crates	risk	now	R1	probable	names ReferenceOracleKey
+0x48784c0	737	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x48cb080	2509	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleKey (T4)
+0x493e3e0	5074	risk	action-wire	peer	R1	probable	names RawMarginTier (T3: held by RawMarginTable only)
+0x494c830	5893	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
+0x49a7790	6953	assets	risk	now	R1	probable	effects.tsv: derive text names OracleUpdates (T4)
+0x4a5d800	4909	dex-registry	risk	now	R1	probable	reader or writer of the one-letter names p P c of BackstopLiquidatorTokenParams; the dex-registry list gives them to risk
+0x4b561b0	6626	foundation	risk	now	R1	probable	effects.tsv: derive text names MidToSpotOracleEmaTracker (T4)
+0x4b7e420	6371	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfigs (T4)
+0x4b8e8f0	6858	assets	risk	now	R1	probable	effects.tsv: derive text names ReferenceOracleConfig (T4)
+0x4b9f0b0	15394	exchange	risk	now	R1	probable	names FundingTracker
+0x4c05860	5377	foundation/vendored-crates	risk	now	R1	strong	uses the names of OracleSnapshot: perp_to_position n_open_positions
+0x4d72a90	501	assets	risk	now	R1	probable	writes the names of ReferenceOracleConfig: m n r k c in
+0x4d77860	669	risk	assets	now	R1	strong	effects.tsv: uses the field names of TokenGenesis: existing_token_balances blacklist_users
+0x4d79060	672	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
+0x4d79300	385	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
+0x4d79490	859	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
+0x4da94e0	233	risk	foundation	now	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
+0x4da9cc0	218	risk	foundation	now	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
+0x4e14760	240	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of PortfolioMarginReturns
+0x4e18150	226	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of LiquidationCounters
+0x509f910	1667	foundation/vendored-crates	risk	now	R1	strong	uses the names of ReferenceOracle: ktm utl roc
+0x50ad180	362	action-wire/vendored-crates	risk	peer	R1	strong	answers-round-3.tsv: writer: writes all variants e, x, d and passes the type name "Hip3BackstopLiquidatorMode"; T4
+0x50b0720	387	action-wire/vendored-crates	risk	peer	R1	strong	answers-round-3.tsv: writer: writes all variants e, x, d and passes the type name "Hip3BackstopLiquidatorMode"; T4
+0x51751e0	266	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x64a3108 and set (proxy setOracle) as other bodies of the type. T2 (writers between action-wire writers in two units) and T3 (only Hip3DeployAction holds it)
+0x517d8b0	819	risk	orderbook	now	R1	probable	writer of the one-letter names P l n p s of PerpData, which only OpenOrderTracker holds (T3)
+0x517f6d0	791	assets	risk	now	R1	probable	writes the names of OraclePx: u p d in
+0x520a530	410	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x520a6d0	395	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x520bba0	410	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x520bd40	276	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x520cb30	280	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x520d3d0	298	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x5302880	399	consensus/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: writer: writes all variants disabled, reduceOnly, enabled. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x530f610	327	action-wire/vendored-crates	risk	peer	R1	strong	answers-round-3.tsv: writer: writes all variants disabled, reduceOnly, enabled. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x534dbc0	656	risk	action-wire	peer	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x64a64c8 to the unknown-name error; 0x534f7a0 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
+0x534de50	452	risk	action-wire	peer	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x64a64c8 to the unknown-name error; 0x534f7a0 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
+0x5358a30	187	risk	action-wire	peer	R1	strong	answers-round-3.tsv: compares the key with the whole set G P and passes the array 0x64a7768 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=2 and the name "SetGossipPriority" (17) to deserialize_enum. T2 (writers between action-wire writers in two units, gaps 16,626 and 5,922 B) and T3 (only VoteGlobalAction holds it). Called by 0x4a38f30 0x5684280
+0x5358af0	64	risk	action-wire	peer	R1	strong	answers-round-3.tsv: compares the key with the whole set G P and passes the array 0x64a7768 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=2 and the name "SetGossipPriority" (17) to deserialize_enum. T2 (writers between action-wire writers in two units, gaps 16,626 and 5,922 B) and T3 (only VoteGlobalAction holds it). Called by 0x4a38f30
+0x5358b30	257	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set l L i d b o and passes the array 0x64a7788 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=6 and the name "SetUsdcEvmContract" (18) to deserialize_enum. T3: only VoteGlobalAction holds it. Called by 0x49e8500 0x5681c90
+0x5358c40	114	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set l L i d b o and passes the array 0x64a7788 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=6 and the name "SetUsdcEvmContract" (18) to deserialize_enum. T3: only VoteGlobalAction holds it. Called by 0x49e8500 0x5681c90
+0x5359670	227	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x64a78e8 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x4b69c70 0x5681060
+0x5359760	96	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x64a78e8 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x4b69c70
+0x535dc20	206	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x64a6418 and set (pmdl pmln pmbm ubgln ubglm ubuln ubulm) as other bodies of the type. T3: only VoteGlobalAction holds SetBole
+0x535f540	537	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x535f760	419	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x535f910	284	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x535fa30	386	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x535fbc0	316	risk	action-wire	peer	R1	probable	answers-round-3.tsv: equal body (calls and data addresses masked) to 0x28979c0, with the same callers by type
+0x535fd00	573	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x53601d0	419	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x53604c0	386	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x5360650	284	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x5360770	677	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x537ed90	811	dex-registry	risk	now	R1	probable	reader or writer of the one-letter names p P c of BackstopLiquidatorTokenParams; the dex-registry list gives them to risk
+0x53d0e10	284	risk	action-wire	peer	R1	strong	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
+0x53d0f30	573	risk	action-wire	peer	R1	strong	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
+0x53d6610	25	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
+0x53d68b0	25	risk	action-wire	peer	R1	strong	names ScalarUpdates (T2+T3: held by ValidatorL1UpdateReferenceOracleAction only; its writers 0x27693a0, 0x3c23a80 and 0x53d0e10 stand between action-wire writers in three units)
+0x53d6a30	25	risk	action-wire	peer	R1	probable	names RawMarginTier (T3: held by RawMarginTable only)
+0x546d410	495	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x5686ba0 knows only variants e, x, d; Hip3BackstopLiquidatorMode, T4
+0x546d7d0	495	action-wire	risk	peer	R1	probable	answers-round-3.tsv: visit_enum or Deserialize body: its variant reader 0x5684590 knows only variants disabled, reduceOnly, enabled. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk. Probable: the variants show one step away only
+0x546ff50	205	action-wire	risk	peer	R1	strong	answers-round-3.tsv: field visitor: compares its text with all variants e, x, d; T4
+0x5470020	78	action-wire	risk	peer	R1	strong	answers-round-3.tsv: field visitor: compares its text with all variants e, x, d; T4
+0x56764b0	212	abci	risk	now	R1	probable	answers-round-3.tsv: one-key field writer that also writes the value: key hcm and all variants disabled, reduceOnly, enabled; the state type around it (Locus) is not shown by the body. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk. Probable: the body also writes the key hcm of the state type around it
+0x5684590	975	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: compares the key with the whole set disabled reduceOnly enabled and passes the array 0x64a9e60 to the unknown-name error. 0x2871710 0x4686df0 0x534f7a0 pass this array with n=3 and the name "Hip3CrossMarginTradingMode" (26) to deserialize_enum. Called by 0x546d7d0. T3 is silent, because the state carrier Locus holds the type directly (key hcm); T4: the reviewed table row says risk
+0x5686ba0	833	foundation/vendored-crates	risk	now	R1	strong	answers-round-3.tsv: reader: takes all variants e, x, d; T4
+0x57cc180	690	risk	action-wire	peer	R1	probable	answers-round-3.tsv: writer: writes all variants borrow, repay, withdraw, supply, the whole set of BoleOperation; T3: only BoleAction, SystemBoleAction and SetBole (action-wire) hold it, same answer as the other bodies of the type
+0x57cc440	394	risk	action-wire	peer	R1	probable	answers-round-3.tsv: writer: writes all variants borrow, supply, repay, withdraw; T3
+0x57cc5d0	394	risk	action-wire	peer	R1	probable	answers-round-3.tsv: writer: writes all variants borrow, supply, repay, withdraw; T3
+0x58d5d40	687	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of MarginTierSerde
+0x5938fc0	1602	dex-registry	risk	now	R5a	probable	effects.tsv: own source line l1/src/clearinghouse/cl_trait.rs:720; the file also appears in code of other components
+0x593a150	1602	dex-registry	risk	now	R5a	probable	effects.tsv: own source line l1/src/clearinghouse/cl_trait.rs:720; the file also appears in code of other components
+0x59cf230	266	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x59fdd20	406	risk	assets	now	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants normal, noCross, strictIsolated; T2
+0x59fdec0	144	risk	assets	now	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants normal, noCross, strictIsolated; T2
+0x5a02020	233	risk	foundation	now	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
+0x5a02860	507	risk	foundation	now	R1	probable	effects.tsv: writes t, v of LatestValue; the two keys are short, the run holds the other LatestValue writers
+0x5a02f70	930	risk	foundation	now	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x5a03630	789	risk	foundation	now	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x5a03bf0	669	risk	foundation	now	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x5a268c0	734	risk	assets	now	R1	strong	effects.tsv: uses the field names of PerpMeta: universe marginTableIdToMarginTable
+0x5a273a0	311	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x5a274e0	140	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x5a27570	548	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x5a277a0	311	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x5a2b560	222	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes both variants Enabled and Disabled; T3
+0x5a2f310	25	risk	assets	now	R1	probable	answers-round-3.tsv: writes only the derive text of MarginMode (Visitor::expecting); T2
+0x5ae6050	504	exchange	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
+0x5aeab70	618	foundation/vendored-crates	risk	now	R1	strong	uses the names of SpotClearinghouse: token_to_genesis token_to_max_supply
+0x5af02c0	889	exchange	risk	now	R1	strong	uses the names of SpotClearinghouse: token_to_genesis token_to_max_supply
+0x5af1960	566	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rsi (handed over by 0x517af50)
+0x5af1ba0	566	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rsi (handed over by 0x57caa40)
+0x5b00190	1386	exchange	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
+0x5b00700	987	exchange	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
+0x5b01050	584	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rsi (handed over by 0x590da50)
+0x5b10160	101	risk	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5b68120	286	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x5b683d0	280	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x5b68aa0	325	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x5b68f20	289	risk	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key daily_exchange_scaled_and_raw_vlms and hands the value on; only serializers of risk call it
+0x5b69840	280	risk	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key token_fees_collected and hands the value on; only serializers of risk call it
+0x5b69960	92	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x5b6ad90	289	risk	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key daily_exchange_scaled_and_raw_vlms and hands the value on; only serializers of risk call it
+0x5b6b090	92	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x5b6b750	96	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x5b6b9f0	333	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x5b6bc90	92	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line

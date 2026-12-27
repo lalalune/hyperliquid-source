@@ -1,0 +1,19 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33 5.0.7
+Baseline 2263 bytes. Two identical objects 96dbd15155a11b8511c27c80424d4c3221fab394a14fc64480f215f5677dbc9a.
+0x433bcf0 to 0x433c5c9, 524 instructions, 2265 bytes, 2223 raw equal, 44 RELA bytes, 2221 equal outside RELA across target, object and linked runner.
+9 call sites via GOT 0x64e6d98. 11 checked references. 2 dynamic drop calls unresolved.
+Rejected mutations: body, direct, got, offset, kind, addend, symbol, extent
+{"counters": {"account_err0": 18, "account_err1": 22, "account_err2": 45, "account_err3": 37, "account_err4": 42, "account_none": 154, "account_some": 675, "db_a": 318, "db_as": 675, "db_none": 3207, "journal_push": 1611, "noncanonical_input": 2942, "occupied": 1239, "return_0": 1319, "return_1": 1611, "return_2": 1270, "slot_err0": 14, "slot_err1": 19, "slot_err2": 27, "slot_err3": 37, "slot_err4": 40, "slot_none": 284, "slot_some": 254, "vacant": 2961}, "disagreements": 0, "rows": 4200, "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "vectors_sha256": "236b1ab861eb40883f012ed0abe1e32bf8283a879fb2a4eedb1491c3a2c520ec"}
+4200 projected #115 storage loads agreed
+Rejected bypass of the account guard
+assertion `left == right` failed: reads 1
+  left: "s"
+ right: "as"

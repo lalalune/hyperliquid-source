@@ -1,0 +1,30 @@
+{
+ "builds": {
+  "sg": {
+   "library": "sg",
+   "units": 4
+  }
+ },
+ "bindings": {
+  "^memcmp$": "memcmp",
+  "_Unwind_Resume$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x37bf830",
+   "build": "sg",
+   "symbol": "adapters\\.\\.map\\.\\.Map.*4fold17h",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "Map::fold over a set of owners: looks up the signer of each, or keeps the owner, and appends it to the reserved vector",
+   "bindings": {
+    "16binary_search_by17h": "0x4554cb0",
+    "option13unwrap_failed$": "0x1680c10",
+    "(^|\\.L|\\.\\.)anon\\.\\w+\\.\\d+(\\.llvm|$)": [
+     "0x646ebd8",
+     "0x646aa60"
+    ]
+   }
+  }
+ ]
+}

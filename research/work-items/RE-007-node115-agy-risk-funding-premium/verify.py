@@ -10,6 +10,7 @@ Pure Python stdlib (no pyelftools, capstone, or numpy). Never executes hl-node.
 import argparse
 import hashlib
 import json
+import re
 import os
 from pathlib import Path
 import shutil
@@ -351,6 +352,11 @@ def run_controls(img: NodeImage, reb: bytes, pla: bytes, doc: dict) -> int:
     return 7
 
 
+def without_hashes(doc: dict) -> str:
+    """The records with the compiler's hashes in symbol names blanked: they depend on the folder of the build."""
+    return re.sub(r"(?<=17h)[0-9a-f]{16}(?=E)|(?<=Lanon\.)[0-9a-f]{32}", "", json.dumps(doc, sort_keys=True))
+
+
 def run_rebuild_and_mutation_control(img: NodeImage, write: bool = False) -> None:
     rc = subprocess.run(["rustc", "+1.95.0", "--version"], capture_output=True, text=True, check=False)
     check(rc.returncode == 0 and rc.stdout.strip() == TOOLCHAIN, f"need {TOOLCHAIN}, got {rc.stdout.strip()!r}")
@@ -378,7 +384,7 @@ def run_rebuild_and_mutation_control(img: NodeImage, write: bool = False) -> Non
         comm_doc = json.loads((HERE / "records.json").read_text())
         check(reb1 == comm_reb, "rebuilt.bin differs from committed")
         check(pla1 == comm_pla, "placed.bin differs from committed")
-        check(doc1 == comm_doc, "records.json differs from committed")
+        check(without_hashes(doc1) == without_hashes(comm_doc), "records.json differs from committed")
 
         # Source-mutation negative control: change clamp(-0.5, 0.5) -> clamp(-0.25, 0.5)
         mut_dir = tdp / "mut_harness"

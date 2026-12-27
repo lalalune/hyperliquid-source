@@ -2,7 +2,11 @@
 import hashlib
 import importlib.util
 from pathlib import Path
+import sys
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import unfilled  # noqa: E402  (default pattern: relocation-fill packets only, which include the RE-002 i11390 waves)
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-001-node115-dedup-iter-drops-p02"
@@ -23,7 +27,7 @@ class DedupIterDrops(unittest.TestCase):
 
     def test_registered(self):
         for i, r in enumerate(self.doc["records"]):
-            w = self.t.win[r["start"]]
+            w = unfilled(self.t.win[r["start"]])  # the row before the RE-002 rust-core relocation wave
             self.assertEqual((w["end"], w["target_body_sha256"], w["dependency"]), (r["end"], r["target_body_sha256"], "rust-core"))
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
 

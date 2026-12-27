@@ -1,0 +1,68 @@
+$ python3 -B research/work-items/RE-004-node115-live-market-ids/verify.py
+tests live_ids test result: ok. 3 passed
+1 builds, each made twice: 12 identical objects
+0x5b70590 live_ids: 1247 bytes, raw-equal 1146, outside fields 1123/1123, 31 operands, exception table 36 bytes equal, 1123 bit flips rejected
+  +0x05b -> 0x59443d0 callee 385/385 bytes, equal outside fields
+  +0x0a0 -> 0x59443d0 callee 385/385 bytes, equal outside fields
+  +0x0b2 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x12e -> 0x649e918 record with pointers, not compared
+  +0x168 -> 0x4ef4010 callee 1149/319 bytes, different
+  +0x1d9 -> 0x4716cc0 callee 1144/205 bytes, different
+  +0x1e5 -> 0x64fd958 record with pointers, not compared
+  +0x205 -> 0x64fd958 record with pointers, not compared
+  +0x22f -> 0x46de680 callee 1159/496 bytes, different
+  +0x24c -> 0x64e5048 GOT slot, RELATIVE 0x43bbcd0
+  +0x258 -> 0x64fd958 record with pointers, not compared
+  +0x274 -> 0x64fd958 record with pointers, not compared
+  +0x28a -> 0x6476b20 record with pointers, not compared
+  +0x291 -> 0x6476b48 record with pointers, not compared
+  +0x297 -> 0x64df9f0 GOT slot, RELATIVE 0x5c87d50
+  +0x2d0 -> 0x649e918 record with pointers, not compared
+  +0x2dc -> 0x64fd958 record with pointers, not compared
+  +0x2e3 -> 0x64e5048 GOT slot, RELATIVE 0x43bbcd0
+  +0x31c -> 0x4ef4010 callee 1149/319 bytes, different
+  +0x38d -> 0x4716cc0 callee 1144/205 bytes, different
+  +0x399 -> 0x64fd958 record with pointers, not compared
+  +0x3dc -> 0x46de680 callee 1159/496 bytes, different
+  +0x416 -> 0x64fd958 record with pointers, not compared
+  +0x42c -> 0x6476b20 record with pointers, not compared
+  +0x433 -> 0x6476b48 record with pointers, not compared
+  +0x439 -> 0x64df9f0 GOT slot, RELATIVE 0x5c87d50
+  +0x498 -> 0x6476678 record with pointers, not compared
+  +0x4a8 -> 0x64df620 GOT slot, RELATIVE 0x1680cbf
+  +0x4ba -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x4d3 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x4db -> 0x63f0a50 external callee, not compared
+0x5b96cd0 live_ids: 1247 bytes, raw-equal 1146, outside fields 1123/1123, 31 operands, exception table 36 bytes equal, 1123 bit flips rejected
+  +0x05b -> 0x59443d0 callee 385/385 bytes, equal outside fields
+  +0x0a0 -> 0x59443d0 callee 385/385 bytes, equal outside fields
+  +0x0b2 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x12e -> 0x649e918 record with pointers, not compared
+  +0x168 -> 0x4ef4010 callee 1149/319 bytes, different
+  +0x1d9 -> 0x4716cc0 callee 1144/205 bytes, different
+  +0x1e5 -> 0x64fd958 record with pointers, not compared
+  +0x205 -> 0x64fd958 record with pointers, not compared
+  +0x22f -> 0x46de680 callee 1159/496 bytes, different
+  +0x24c -> 0x64e5048 GOT slot, RELATIVE 0x43bbcd0
+  +0x258 -> 0x64fd958 record with pointers, not compared
+  +0x274 -> 0x64fd958 record with pointers, not compared
+  +0x28a -> 0x6476b20 record with pointers, not compared
+  +0x291 -> 0x6476b48 record with pointers, not compared
+  +0x297 -> 0x64df9f0 GOT slot, RELATIVE 0x5c87d50
+  +0x2d0 -> 0x649e918 record with pointers, not compared
+  +0x2dc -> 0x64fd958 record with pointers, not compared
+  +0x2e3 -> 0x64e5048 GOT slot, RELATIVE 0x43bbcd0
+  +0x31c -> 0x4ef4010 callee 1149/319 bytes, different
+  +0x38d -> 0x4716cc0 callee 1144/205 bytes, different
+  +0x399 -> 0x64fd958 record with pointers, not compared
+  +0x3dc -> 0x46de680 callee 1159/496 bytes, different
+  +0x416 -> 0x64fd958 record with pointers, not compared
+  +0x42c -> 0x6476b20 record with pointers, not compared
+  +0x433 -> 0x6476b48 record with pointers, not compared
+  +0x439 -> 0x64df9f0 GOT slot, RELATIVE 0x5c87d50
+  +0x498 -> 0x6476678 record with pointers, not compared
+  +0x4a8 -> 0x64df620 GOT slot, RELATIVE 0x1680cbf
+  +0x4ba -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x4d3 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x4db -> 0x63f0a50 external callee, not compared
+packet reproduced

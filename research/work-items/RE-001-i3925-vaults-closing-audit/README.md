@@ -80,3 +80,19 @@ through the same section and GOT rules as the live fields. The original
 revision 1,591 archived destinations and three live masks were checked.
 [Offline rerun](placed.log) rejects all ten changes. This check concerns
 the historical 235-function set only. It does not enlarge the identity audit.
+
+## RE-001 #3925 · The mask controls when no window is masked, and what the list covers today
+
+Commit 16ffa4c4ee2 (2026-12-26 19:06) filled the last three fields, those of 0x3dda220. Since then the check passed but the
+controls stopped with StopIteration, because they took the first live window with masks. They now take the first function
+whose current row, or a row it replaced (`prior_candidate`), still has exactly the archived fields: at this
+revision 0x17fdca0, `node115-w20-serde-core-17fdca0`, 9 fields. Its unplaced body is in the repository and its digest is checked.
+The unchanged masks must first be accepted and give the archived rows of fields.tsv; then the moved, the removed and the
+relabelled mask are refused as before. A StopIteration no longer counts as a refusal, and each control prints its reason
+([log](replaced.log)).
+
+The 235 functions are the vaults list of 2026-12-25, **not the current one**. 191 of them (334,021 bytes) are on the
+[current list](../RE-001-node115-vaults-binary-inventory/) of 269; 44 have another owner now (21,017 bytes). 78 functions of the
+current list (67,062 bytes) are not in this audit; the [identity closure](../RE-001-node115-agy-vaults-identity-closure/) covers all 269.
+For the 235, all are raw-equal after placement now, no field is masked, and the 5 callees named missing above have a window
+(798 of 798 direct targets, 78 of 78 through `.got`). The table above is the state of 2026-12-25.

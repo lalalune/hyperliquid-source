@@ -1,0 +1,27 @@
+{
+ "builds": {
+  "u2": {
+   "manifest": "harness/Cargo.toml",
+   "package": "app",
+   "all_units": 2
+  }
+ },
+ "bindings": {
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_NtNtCs[0-9A-Za-z]+_3net4link4LinkEE16binary_search_byNCNvMs_NtCs[0-9A-Za-z]+_4base6l1_mapINtB2a_5L1MapB17_B1d_E3get0EB1h_(\\.llvm\\.\\d+)?$": "0x57f7020",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_RNvMNtNtNtCs[0-9A-Za-z]+_5tokio4sync4mpsc4listINtB2_2TxNtNtCs[0-9A-Za-z]+_3net4link5TimedE4pushBU_(\\.llvm\\.\\d+)?$": "0x581aab0",
+  "^_RNvMsn_NtCs[0-9A-Za-z]+_5alloc4syncINtB5_3ArcINtNtB7_3vec3VechEE9drop_slowCs[0-9A-Za-z]+_3net(\\.llvm\\.\\d+)?$": "0x5a8e7c0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x57e77f0",
+   "symbol": "3net5table4send$",
+   "component": "consensus",
+   "label": "Consensus: put a frame with its time into the outgoing queue of a link found by address",
+   "build": "u2"
+  }
+ ]
+}

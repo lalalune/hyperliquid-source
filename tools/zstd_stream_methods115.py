@@ -502,15 +502,26 @@ def _drain_compress(holder, token, data, max_calls=10000):
 
 def frame_has_checksum(frame):
     """True iff the zstd frame descriptor carries the checksum flag
-    (bit 0x04 of the descriptor byte, second byte of the frame)."""
-    if len(frame) < 2:
+    (bit 0x04 of the descriptor byte, which follows the 4-byte
+    little-endian magic 0xFD2FB528)."""
+    if len(frame) < 5 or frame[:4] != b"\x28\xb5\x2f\xfd":
         return False
-    return bool(frame[1] & 0x04)
+    return bool(frame[4] & 0x04)
 
 
 def decompress_direct(frame, out_capacity=1 << 20):
     """Decompress a frame with the system lib directly (independent oracle
-    for round-trip checks, not through the model)."""
+    for round-trip checks, not through the model).
+
+    ``out_capacity`` is the per-call output chunk size, not a cap on the
+    result: the stream is drained until the frame is fully decoded, so
+    output larger than one chunk is returned whole instead of being
+    silently truncated to the first chunk. A frame that ends mid-stream
+    (input exhausted with a non-zero hint) raises instead of returning
+    the partial prefix.
+    """
+    if out_capacity <= 0:
+        raise ValueError("out_capacity must be positive")
     lib = _load_lib()
     dctx = lib.ZSTD_createDCtx()
     try:
@@ -519,16 +530,24 @@ def decompress_direct(frame, out_capacity=1 << 20):
                                 ctypes.c_void_p).value
         inbuf.size = len(frame)
         inbuf.pos = 0
-        outbuf_raw = ctypes.create_string_buffer(out_capacity)
-        out = ZSTD_outBuffer()
-        out.dst = ctypes.cast(outbuf_raw, ctypes.c_void_p).value
-        out.size = out_capacity
-        out.pos = 0
-        ret = lib.ZSTD_decompressStream(dctx, ctypes.byref(out),
-                                        ctypes.byref(inbuf))
-        if is_error(ret):
-            raise RuntimeError(f"direct decompress failed: {ret:#x}")
-        return outbuf_raw.raw[:out.pos]
+        chunks = []
+        while True:
+            outbuf_raw = ctypes.create_string_buffer(out_capacity)
+            out = ZSTD_outBuffer()
+            out.dst = ctypes.cast(outbuf_raw, ctypes.c_void_p).value
+            out.size = out_capacity
+            out.pos = 0
+            ret = lib.ZSTD_decompressStream(dctx, ctypes.byref(out),
+                                            ctypes.byref(inbuf))
+            if is_error(ret):
+                raise RuntimeError(f"direct decompress failed: {ret:#x}")
+            chunks.append(outbuf_raw.raw[:out.pos])
+            if inbuf.pos >= inbuf.size:
+                if ret != 0:
+                    raise RuntimeError(
+                        "direct decompress incomplete: frame ends "
+                        f"mid-stream (hint {ret})")
+                return b"".join(chunks)
     finally:
         lib.ZSTD_freeDCtx(dctx)
 
@@ -547,16 +566,25 @@ def compress_direct(data):
                                 ctypes.c_void_p).value
         inbuf.size = len(data)
         inbuf.pos = 0
-        outbuf_raw = ctypes.create_string_buffer(len(data) + 1024)
-        out = ZSTD_outBuffer()
-        out.dst = ctypes.cast(outbuf_raw, ctypes.c_void_p).value
-        out.size = len(data) + 1024
-        out.pos = 0
-        ret = lib.ZSTD_compressStream2(cctx, ctypes.byref(out),
-                                       ctypes.byref(inbuf), 2)
-        assert not is_error(ret), ret
-        assert ret == 0, ret
-        return outbuf_raw.raw[:out.pos]
+        # Drain in chunks: a single len(data) + 1024 output buffer is
+        # not ZSTD_compressBound -- incompressible input expands by a
+        # block header per 128 KiB block, so past ~45 MiB the one-shot
+        # call fills the buffer with bytes still to flush (ret > 0)
+        # and the old assert fired instead of returning the frame.
+        chunks = []
+        while True:
+            outbuf_raw = ctypes.create_string_buffer(1 << 16)
+            out = ZSTD_outBuffer()
+            out.dst = ctypes.cast(outbuf_raw, ctypes.c_void_p).value
+            out.size = 1 << 16
+            out.pos = 0
+            ret = lib.ZSTD_compressStream2(cctx, ctypes.byref(out),
+                                           ctypes.byref(inbuf), 2)
+            assert not is_error(ret), ret
+            chunks.append(outbuf_raw.raw[:out.pos])
+            if ret == 0:
+                assert inbuf.pos == inbuf.size
+                return b"".join(chunks)
     finally:
         lib.ZSTD_freeCCtx(cctx)
 

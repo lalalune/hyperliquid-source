@@ -1,0 +1,40 @@
+RE-001 #3917 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+$ python3 -B research/work-items/RE-001-i3917-bridge-row-placement/verify.py
+0x5afcc70 355 -> 402 other sites 11 of 13 wrong sibling differs at [228, 229, 230]
+0x5afd6b0 355 -> 402 other sites 11 of 13 wrong sibling differs at [81, 82, 83]
+0x44d46b0 696 -> 770 other sites 15 of 20 wrong sibling differs at [304, 305, 306, 307]
+Fresh six-unit build 1
+Finished `release` profile [optimized] target(s) in 2m 17s
+verify.py --objects (build 1 release/deps)
+0x5afcc70 355 -> 402 other sites 11 of 13 wrong sibling differs at [228, 229, 230]
+0x5afd6b0 355 -> 402 other sites 11 of 13 wrong sibling differs at [81, 82, 83]
+0x44d46b0 696 -> 770 other sites 15 of 20 wrong sibling differs at [304, 305, 306, 307]
+Fresh six-unit build 2
+Finished `release` profile [optimized] target(s) in 1m 09s
+verify.py --objects (build 2 release/deps)
+0x5afcc70 355 -> 402 other sites 11 of 13 wrong sibling differs at [228, 229, 230]
+0x5afd6b0 355 -> 402 other sites 11 of 13 wrong sibling differs at [81, 82, 83]
+0x44d46b0 696 -> 770 other sites 15 of 20 wrong sibling differs at [304, 305, 306, 307]
+Original pretty row rebuild
+0x44d46b0 3 [95, 230]
+registered 1 770 696 690
+Python suites after placement
+[1/5] test_bridge_row_placement_115.py
+Ran 1 test in 0.399s
+OK
+[2/5] test_identity_gate_scopes_115.py
+Ran 3 tests in 0.001s
+OK
+[3/5] test_pretty_un_row_115.py
+Ran 1 test in 13.489s
+OK
+[4/5] test_residual_unit_sweep_115.py
+Ran 36 tests in 3.346s
+OK
+[5/5] test_u128_hex_seq_json_2967b00_115.py
+Ran 5 tests in 2.338s
+OK
+Isolated unittest discovery: 5 files attempted; 0 failed.

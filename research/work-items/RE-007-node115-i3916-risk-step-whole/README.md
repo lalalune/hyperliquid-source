@@ -23,7 +23,7 @@ CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=work/target cargo test --offline --locked \
   --manifest-path src/exchange/Cargo.toml --test risk_step_whole_115
 ```
 
-`whole.py` runs the function without a jump. `vectors.txt` has 631 lines `name|input|result`: named cases, mixed ones and drawn ones.
+`whole.py` runs the function without a jump. `vectors.txt` has 632 lines `name|input|result`: named cases, mixed ones and drawn ones.
 
 ## Observations
 
@@ -47,7 +47,8 @@ CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=work/target cargo test --offline --locked \
 
    Bit 0 of `+0x7b8` switches this off for class 4, and bit 0 of `+0x7b9` for all others. An error of `0x2a83ef0` is dropped.
 5. **Sales of the DEX's own account** (`0x276e270`). For each position the price is the mark moved by `max_slippage`,
-   down for a sale and up for a purchase, on the tick; a value that is not finite gives 1. The share is `1 - (1 + x + x²/2)` with
+   down for a sale and up for a purchase, on the tick; a value that is not finite gives 1.
+   A sale takes the next tick even from an exact one. That step and the product with the tick saturate (`0x294e458..0x294e480`). The share is `1 - (1 + x + x²/2)` with
    `x = -elapsed / half_life`, so half of the position after exactly one half-life, and all of it after more or without a half-life.
    The size is at most what the first margin tier's leverage allows and at least 12 USDC, and the order is reduce-only.
 6. **The `hil` mode** at `+0x3850`: 0 takes over and sells, 1 only sells, 2 does neither.
@@ -59,11 +60,15 @@ CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=work/target cargo test --offline --locked \
 field `risk` for what it did not hold yet (`+0x4b8`, `+0x4f0`, `+0x4fc`, `+0x508`, the entry notional at `+0x30` and the times at `+0x68` of an account),
 the exchange one for its own words. `load` and `store` convert between the row and `PerpClearinghouseState`. `RiskHost`
 stands for the excluded callees. `risk_step_whole_115` builds an exchange field by field and compares every call with its
-arguments, the counters, the switches and the clearinghouse: 631 of 631 equal.
+arguments, the counters, the switches and the clearinghouse: 632 of 632 equal.
 
 Corrections on the way: 24 of the first 445 cases differed, because the row lost the set of active accounts (`+0x110`) in a step
 that scans all accounts. The model was corrected, not the vectors. The 150 mixed cases added after that passed at once, and so did the 36 cases and the drawn
 orders of the trigger part.
+
+Review found that the step to the next tick did not saturate in the model. At the highest price that code panics wherever overflow
+is checked, which includes the release profile of `src/hl-node`. The release profile of `src/exchange` alone does not check it, and
+there the sale got price 1. The case `own positions, highest price, decimals 6` fails with that code in both and passes now.
 
 Controls (`offline.log`):
 
@@ -75,7 +80,7 @@ Controls (`offline.log`):
   - 8 in `0x276e270` keep the share between 0 and 1 and the size within an integer. With an elapsed time from 0 to one half-life the
     share is at most a half, so these limits never apply. The `clamp` of the Rust function is untested for the same reason.
   - `0x294e1fb` chooses between two compiled loops over the small form of the position map; both give the same result. The B-tree form is not run.
-- Model: 40 single edits of the three new source files. 39 make the replay fail. The other one leaves out reading exchange
+- Model: 41 single edits of the three new source files. 40 make the replay fail. The other one leaves out reading exchange
   `+0x40`, the next order id and row `+0x4b8` again after a takeover, which matters only if settling it changes one of them. The stand-ins do not.
 
 ## Limits

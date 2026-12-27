@@ -12,6 +12,24 @@ reconstruction packet for issue `#11389` (`vendored-crates` / `serde_json` `.tex
    - `<serde_json::value::Value as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>>>` (CGU variant 2, `-C codegen-units=5`, ThinLTO).
    - Outlines `Serializer::serialize_str` (3 sites) and `itoa::Buffer::format<u64>` / `itoa::write` (1 site) while inlining the `i64` formatting path (including overflow checks) and preserving the non-void `Result` return ABI.
 
+## Helper and operands of `0x159ce70`
+
+- The build needs the function `w_nums` in [harness/src/bin/b_159ce70.rs](harness/src/bin/b_159ce70.rs), which writes unrelated number collections. Without it the match is lost (control
+  `drop_w_nums_outlining_159ce70` in [offline.log](offline.log)). It is a build device and no claim about the node.
+- `verify.py` compares the bytes outside the 29 relocation fields. It does not compare callees, the `memcpy` slot or the jump table, and `records.json` holds no symbol for a field.
+- Observation, read from the node on 2026-12-26 and not compared with the compiled object. The names are those of the registered windows at these addresses.
+
+| Field offsets in the body | Target in the node | Name there |
+| --- | --- | --- |
+| 48 | `0x4685b4`, jump table | six entries: `0x159cead`, `0x159cfa9`, `0x159cf2f`, `0x159cf59`, `0x159ced4`, `0x159cfe2`, all inside the body |
+| 151, 558, 1231 | `0x159ce70` | the function itself |
+| 224 | `0x1599120` | `write_i64` |
+| 276, 481, 639 | `0x159cbe0` | `serde_json::ser::format_escaped_str_contents` |
+| 1040 | `0x1599300` | `write_u64` |
+| 680, 713, 755, 803, 1016, 1270, 1300, 1333, 1366, 1408, 1447, 1483, 1519, 1552, 1585, 1621, 1660, 1697 | `0x14cac50` | `RawVecInner::reserve::do_reserve_and_handle` |
+| 1096 | slot `0x64e13d0`, relocated to `0x5d0e4c0` | `zmij` writer for `f64` |
+| 1145 | slot `0x64df508` | import `memcpy` |
+
 ## Provenance & Hygiene
 
 - Built offline with `rustc +1.95.0` (`--offline --locked`, empty `CARGO_HOME`, `CARGO_INCREMENTAL=0`), `opt-level = 3`, `debug = 1`, `panic = "unwind"`, `lto = "thin"`, `overflow-checks = true`.

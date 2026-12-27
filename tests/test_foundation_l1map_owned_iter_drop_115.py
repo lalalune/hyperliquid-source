@@ -4,6 +4,8 @@ import json
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-l1map-owned-iter-drop"
 spec = importlib.util.spec_from_file_location("foundation_l1map_owned_iter_drop", PACKET / "verify.py")
@@ -23,16 +25,8 @@ class OwnedIterDrop(unittest.TestCase):
     def test_bodies_and_shard(self):
         c = json.loads((PACKET / "census.json").read_text())
         live = json.loads(verify.SHARD.read_text())
-        # RE-001-i3906-foundation-relocations-wave4 may re-register a window; this packet's own row is then its prior_candidate.
-        for i, row in enumerate(live["windows"]):
-            if "agy-foundation-relocation-fields" in str(row.get("evidence", "")) and isinstance(row.get("prior_candidate"), dict):
-                row = row["prior_candidate"]
-                live["windows"][i] = row
-            if "foundation-relocations-wave4" in row["evidence"]:
-                prior = row["prior_candidate"]
-                for field in ("id", "start", "end", "target", "target_body_sha256"):
-                    self.assertEqual(row[field], prior[field])
-                live["windows"][i] = prior
+        # Relocation packets re-register these windows; this packet's own rows are then their history.
+        live["windows"] = packet_rows(ROOT, live["windows"], PACKET.name)
         self.assertEqual(live, verify.shard(c))
         img = verify.Image()
         pool = (PACKET / "bodies.bin").read_bytes()

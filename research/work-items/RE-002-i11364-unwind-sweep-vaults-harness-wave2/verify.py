@@ -16,6 +16,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -130,7 +131,8 @@ def check(target, rows=None, records=None):
     if records is None:
         records = [json.loads(l) for l in (HERE / 'records.jsonl').read_text().splitlines() if l.strip()]
     unwind.require(rows[0] == HEADER, 'header')
-    reg = {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w.get('target', 'node115') == 'node115'}
+    moved_back = runpy.run_path(str(HERE.parent / 'RE-001-node115-function-owners/moved.py'))['restore']  # owners before later moves
+    reg = {w['start']: w for w in moved_back(byte_progress.load_registry(ROOT)['windows']) if w.get('target', 'node115') == 'node115'}
     kept = {r['start']: r for r in records}
     seen = set()
     for line in rows[1:]:

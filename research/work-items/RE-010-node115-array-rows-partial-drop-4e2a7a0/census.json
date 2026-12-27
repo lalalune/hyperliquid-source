@@ -1,0 +1,142 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 81962912,
+   "end": 81963636,
+   "role": "drop the unconsumed rows of an array iterator: each row holds a map from 20-byte keys to vectors",
+   "symbol": "_ZN129_$LT$$u5b$core..mem..maybe_uninit..MaybeUninit$LT$T$GT$$u3b$$u20$N$u5d$$u20$as$u20$core..array..iter..iter_inner..PartialDrop$GT$12partial_drop17h8c670477b955ec6dE",
+   "source_offset": 0,
+   "source_body_sha256": "9598240e1c3b5312db26db84a5ade0080c0bf4dbab66f2602be5f5ee599c432d",
+   "target_body_sha256": "b5daa2b7c61b5d000d4bccf7ac5e9b7988f1f3803767324f7a832b442a3c1fb6",
+   "relocations": [
+    {
+     "offset": 397,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 461,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 499,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 519,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 576,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 659,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 701,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 714,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 720,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x18d",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x1cd",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x1f3",
+     "node": "0x51dcf80",
+     "build": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h3bd997fba9bb2d6fE.llvm.12337995158851166956",
+     "check": "other body: node 938 bytes, build 922",
+     "note": "BTreeMap IntoIter::dying_next with the same leaf and inner sizes; this build lays the body out differently"
+    },
+    {
+     "offset": "0x207",
+     "node": "0x51dcf80",
+     "build": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h3bd997fba9bb2d6fE.llvm.12337995158851166956",
+     "check": "other body: node 938 bytes, build 922",
+     "note": "BTreeMap IntoIter::dying_next with the same leaf and inner sizes; this build lays the body out differently"
+    },
+    {
+     "offset": "0x240",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x293",
+     "node": "0x635de30",
+     "build": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x2bd",
+     "node": "0x4e4feb0",
+     "build": "_ZN4core3ptr134drop_in_place$LT$$LP$u64$C$map_pair_guard..L1Map$LT$map_pair_guard..User$C$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$2$u5d$$GT$$GT$$RP$$GT$17h56358ad98984b527E.llvm.7002861406282088831",
+     "check": "body equal outside its fields (504 bytes)"
+    },
+    {
+     "offset": "0x2ca",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x2d0",
+     "node": "0x1680cab",
+     "build": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "check": "body equal outside its fields (20 bytes)"
+    }
+   ],
+   "comparison": {
+    "bytes": 724,
+    "raw_equal_bytes": 691,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 688,
+    "equal_non_relocation_bytes": 688,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

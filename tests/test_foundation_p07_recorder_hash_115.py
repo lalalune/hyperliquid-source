@@ -6,6 +6,8 @@ import struct
 import sys
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research/work-items/RE-001-node115-foundation-p07-recorder-hash"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -57,8 +59,8 @@ class P07RecorderHash(unittest.TestCase):
         self.assertEqual(sum(r["end"] - r["start"] for r in recs), self.doc["summary"]["bytes"])
 
     def test_windows_compare_with_destinations_and_controls(self):
-        for i, r in enumerate(self.doc["records"]):
-            w = self.reg[r["id"]]
+        own = packet_rows(ROOT, [self.reg[r["id"]] for r in self.doc["records"]], HERE.name)
+        for i, (r, w) in enumerate(zip(self.doc["records"], own)):
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (r["start"], r["end"], r["component"], r["dependency"]))
             if r["dependency"]:
                 self.assertTrue("stand-in" in w["label"] or "real type" in w["label"], w["label"])

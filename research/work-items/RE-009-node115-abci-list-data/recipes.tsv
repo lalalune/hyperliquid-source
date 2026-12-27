@@ -1,0 +1,11 @@
+packet	command
+RE-001-node115-residual-engine-fill	bash $p/build.sh $W-a
+RE-002-node115-elf-root-enums	bash $p/build.sh $W/a
+RE-002-node115-elf-root-shapes	bash $p/build.sh $W/a
+RE-002-node115-elf-root-visitors	mkdir -p $W; rustc +1.95.0 --edition=2024 --crate-type=lib -Copt-level=3 -Coverflow-checks=true -Ccodegen-units=1 --emit=obj --out-dir $W $p/visitors.rs
+RE-008-node115-hash-sig-tracker-rmp-serialize	python3 -B $p/verify.py --build
+RE-009-i3923-abci-exchange-locus-wave6	python3 -B -O $p/verify.py --verify --rebuild
+RE-009-i3923-abci-large-structs-wave5	python3 -B -O $p/verify.py --verify --rebuild
+RE-009-node115-storage-abci-debug-byte-matches	python3 -B $p/verify.py
+RE-012-node115-step-samplers	d=$W-g; mkdir -p $d; CARGO_TARGET_DIR=$PWD/$d/build106 CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 build --locked --offline --manifest-path src/node-runtime/Cargo.toml --lib --release; cp -R $d/build106 $d/build107; bash $p/link.sh $d; bash $p/compile.sh $d
+RE-015-node115-freeze-abci-height-path	python3 -B $p/rebuild.py --check

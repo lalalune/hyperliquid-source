@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-002-node115-oncecell-b256-debug"
 SHARD = ROOT / "research/byte-windows/dep-rust-core-oncecell-b256-debug.json"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 class OnceCellB256Debug115Test(unittest.TestCase):
@@ -27,7 +29,7 @@ class OnceCellB256Debug115Test(unittest.TestCase):
         records = json.loads((PKT / "records.json").read_text())["records"]
         shard = json.loads(SHARD.read_text())
         self.assertEqual(len(shard["windows"]), 2)
-        for w in shard["windows"]:
+        for w in as_registered(shard["windows"], PKT.name):
             r = records[w["relocations"]["pointer"][1]]
             self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
                              (r["start"], r["end"], r["target_body_sha256"]))

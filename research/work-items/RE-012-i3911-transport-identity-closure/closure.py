@@ -69,6 +69,12 @@ BINDINGS = ITEMS / 'RE-012-i3911-transport-compiled-operands/bindings.tsv'
 PROOFS = {'code': 'read, the compiled function has equal code', 'data': 'read, the compiled content is equal',
           'import': 'read, the compiled name is the import', 'jemalloc': 'read, the allocator entry point of that name'}
 LAID_OUT = ('RE-006-i3911-transport-dec24-own-window-placement',)
+# Matched functions laid out at the source positions of #115 emit the remaining 32 panic Locations (95 + 20 = 115 operands).
+SOURCE_POSITIONS = ITEMS / 'RE-006-node115-transport-4of4-dec24-source-positions/locations.tsv'
+BLOCK_IN_PLACE = ITEMS / 'RE-012-i3911-transport-block-in-place-locations/records.json'
+# Matched transport functions compiled in the same build with the real static and the matched function behind it (30 + 14 = 44 operands).
+BUILD_MODE_CELL = ITEMS / 'RE-006-node115-transport-4of4-dec24-build-mode-cell/records.json'
+STATICS_OTHERS = ITEMS / 'RE-012-i3911-transport-statics-others/operands.tsv'
 KNOWN = ('equal', 'only a path or line difference')
 # Data packets that must have been compiled again from start to end: the number of compiled sections in the log and in the records.
 REBUILT = ('RE-012-node115-transport-named-data',)
@@ -134,11 +140,19 @@ class World:
                 key = int(w['start'], 16), x['offset']
                 if self.audit.get(key) not in (*KNOWN, 'differs'):
                     self.audit[key] = x['class']
+        for w in json.loads(BUILD_MODE_CELL.read_text())['windows']:
+            for off in w['operands']:
+                self.audit[int(w['start'], 16), off] = 'equal'
+        for r in table(STATICS_OTHERS):
+            if r['compare result'] == 'equal outside fields':
+                self.audit[int(r['function'], 16), int(r['field'])] = 'equal'
         self.bindings = {(int(r['function'], 16), int(r['field'])): (r['dest'], r['proof']) for r in table(BINDINGS) if r['proof'] in PROOFS}
         self.logs = {p: (ITEMS / p / 'offline.log').read_text() for p in REBUILT}
         self.sections = {p: sum(len(r['harness']) for r in json.loads((ITEMS / p / 'records.json').read_text())) for p in REBUILT}
         self.laid_out = {x['value'] - x['addend'] for p in LAID_OUT for r in json.loads((ITEMS / p / 'records.json').read_text())['records']
                          for x in r['fields'] if x['rule'] in ('content', 'group') and x['equal']}
+        self.laid_out |= {int(r['address'], 16) for r in table(SOURCE_POSITIONS)}
+        self.laid_out |= {int(s[1], 16) for w in json.loads(BLOCK_IN_PLACE.read_text())['windows'].values() for s in w['sites']}
 
         # The unwind packets of this component keep where the compiled body has relocations, without their type.
         self.places = collections.defaultdict(set)

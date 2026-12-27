@@ -16,14 +16,16 @@ open(path, "w").write(text.replace(old, new))
 PY
     # A fault that does not compile proves nothing.
     if ! $T --no-run >/dev/null 2>&1; then echo "control $name: DOES NOT BUILD"; status=1
-    elif $T >/dev/null 2>&1; then echo "control $name: NOT rejected"; status=1
+    elif $T -- gas_search eth_estimate_gas >/dev/null 2>&1; then echo "control $name: NOT rejected"; status=1
     else echo "control $name: rejected"; fi
     mv "$file.orig" "$file"
     touch "$file"
 }
+# Without a fault the same tests pass.
+$T -- gas_search eth_estimate_gas >/dev/null 2>&1 || { echo "the unchanged source fails"; exit 2; }
 status=0
 fault $D/gas_search.rs "const TOLERANCE: f64 = 0.015;" "const TOLERANCE: f64 = 0.0;" "exact search"
 fault $D/gas_search.rs "const CALL_STIPEND: u64 = 2_300;" "const CALL_STIPEND: u64 = 2_301;" "stipend"
 fault $D/evm_call.rs "    if plain_transfer" "    if !plain_transfer" "21000 gas tried for the wrong calls"
-fault $D/evm_call.rs "if parsed.requested_gas.is_some() || parsed.explicit_gas_price.is_some() =>" "if false =>" "no second run after a revert"
+fault $D/evm_call.rs "if parsed.requested_gas.is_some() || parsed.fees.gas_price.is_some() =>" "if false =>" "no second run after a revert"
 exit $status

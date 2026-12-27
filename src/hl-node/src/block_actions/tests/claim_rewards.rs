@@ -33,6 +33,7 @@ fn run(
 ) -> Result<Vec<ActionResult>, String> {
     let action = Planned {
         multi_sig: None,
+        broadcaster: None,
         context: ActionContext {
             chain: ChainSelector::Testnet,
             nonce,
@@ -48,6 +49,7 @@ fn run(
         chain: ChainName::Testnet,
         time_ms: TIME,
         sub_ms_ns: 0,
+        bundles: Vec::new(),
         actions: vec![action],
     }
     .run_with_claims(ledgers, (1, 1), events)
