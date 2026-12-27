@@ -1,0 +1,356 @@
+== Offline replay, Capstone 5.0.7 ==
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'cases': 501, 'exit_timeout': 159, 'arm20.0': 2454, 'read': 5220, 'timer': 2925, 'finish': 2454, 'cancel': 159, 'drop': 2454, 'pending': 2766, 'decode': 2136, 'queued': 1953, 'exit_frame': 159, 'exit_decode': 159, 'exit_closed': 24} 12 nested 9652212 steps 3541 visited 10 controls
+
+== Static dialer and wire controls ==
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows=11 identical=11 row_instructions=13 controls=2
+
+== macOS arm64, Rust 1.95.0, node-runtime ==
+     Running tests/gossip_candidates.rs (<build>/target/debug/deps/gossip_candidates-0bcbf0b03a5af6a7)
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test expired_exchange_writes_nothing_and_success_restores_socket_limits ... ok
+test failed_connector_can_discover_over_loopback_and_retry_after_wrong_variant ... ok
+test live_greeting_stalled_body_exhausts_connector_budget ... ok
+test live_redial_expires_during_third_wait_before_discovery ... ok
+test live_redial_interrupted_then_invalid_then_accepted ... ok
+test live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant ... ok
+test live_stream_checks_all_six_replies_and_retains_the_next_frame ... ok
+test reconnect_shuffles_fixed_roots_again_after_a_successful_handshake ... ok
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+test startup_retry_uses_verified_ips_on_the_selected_chain ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.28s
+     Running tests/nv_reader.rs (<build>/target/debug/deps/nv_reader-ba2edb4c762adcfd)
+test cancelling_pending_input_releases_socket_before_receiver_observes_eof ... ok
+test deadline_cancellation_and_drain_follow_the_producer ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+== Before live reader change, one vCPU ==
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 1 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd checkstiming.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+a41bd1b9558426e84f29bf4e99a56ebffb8b23a9427bee9da8bb5a63d97ebde0  /bin/hl-node
+76f613ed8edf540ea56e6d955ecd9115e0494b80a930b265f031ec2bafa19ffa  /bin/test-live
+
+running 1 test
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+
+thread 'a_failed_peer_is_dialed_again_and_then_another_one' (88) panicked at tests/live_stream_processes.rs:312:9:
+22.206720184 for 20
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    a_failed_peer_is_dialed_again_and_then_another_one
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 54.93s
+
+live exit=101
+guest tests finished
+[   83.503257] reboot: Power down
+
+== New reader, same timing and split tests, one vCPU ==
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 1 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd checksreader.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+1d7f2839ea6a293cec4561b4347fa2bd73a8b02f99891fa233e253e8ed38142e  /bin/hl-node
+2dbc9e97d746862c322d988dd56933d274076694401111dc20d4a6b538392716  /bin/test-end
+94b349917396af8b4b606f3b0ea71ad995eab42cb690cb12ec8affb3c28eef83  /bin/test-live
+
+running 2 tests
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... gossip override loaded: chain=Testnet roots=1 reserved=0
+
+thread 'a_split_stream_brings_transactions_first_and_is_passed_on' (228) panicked at tests/live_stream_processes.rs:217:5:
+7.81550013s
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    a_split_stream_brings_transactions_first_and_is_passed_on
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 73.03s
+
+live exit=101
+
+running 1 test
+test a_broken_stream_or_a_block_that_cannot_be_applied_ends_the_process ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 51.27s
+
+end exit=0
+guest tests finished
+[  151.114126] reboot: Power down
+
+== Same guest image, two vCPUs ==
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd checksreader.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+1d7f2839ea6a293cec4561b4347fa2bd73a8b02f99891fa233e253e8ed38142e  /bin/hl-node
+2dbc9e97d746862c322d988dd56933d274076694401111dc20d4a6b538392716  /bin/test-end
+94b349917396af8b4b606f3b0ea71ad995eab42cb690cb12ec8affb3c28eef83  /bin/test-live
+
+running 2 tests
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+
+thread 'a_failed_peer_is_dialed_again_and_then_another_one' (95) panicked at tests/live_stream_processes.rs:312:9:
+4.873495 for 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test a_split_stream_brings_transactions_first_and_is_passed_on ... gossip override loaded: chain=Testnet roots=1 reserved=0
+ok
+
+failures:
+
+failures:
+    a_failed_peer_is_dialed_again_and_then_another_one
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 63.13s
+
+live exit=101
+
+running 1 test
+test a_broken_stream_or_a_block_that_cannot_be_applied_ends_the_process ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.51s
+
+end exit=0
+guest tests finished
+[  150.108515] reboot: Power down
+
+== Earlier macOS library run on the source from deadlines.md ==
+    http_server::inventory_tests::every_request_type_and_method_answers_as_the_inventory_says
+test result: FAILED. 535 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2422.94s
+
+== Same test binary, shorter temporary directory ==
+test http_server::inventory_tests::every_request_type_and_method_answers_as_the_inventory_says ... missing {"dex":"","type":"webData2","user":"0x5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d"} {"error":"webData2 requires state that is not loaded"}
+test http_server::refusal_tests::configured_main_refuses_unknown_dex_and_missing_table_without_inventing_state ... ok
+test http_server::refusal_tests::dex_length_precedes_registry_reads_but_local_unavailability_is_separate ... ok
+test http_server::refusal_tests::snapshot_peer_check_precedes_path_length_and_both_variants_share_the_bound ... not writing snapshot to file because request was not from localhost: 198.51.100.2
+test live_stream::tests::only_loopback_addresses_are_dialed ... ok
+test loopback_sync::client_rpc::tests::client_blocks_across_processes ... ok
+test loopback_sync::client_rpc::tests::interrupted_reply_is_not_retried ... ok
+test loopback_sync::client_rpc::tests::malformed_or_over_limit_frames_never_dispatch ... ok
+test loopback_sync::client_rpc::tests::prefixes_and_range_rejections ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 527 filtered out; finished in 11.84s
+
+== Integrated sources ==
+Revision 8a2a630836a2d82397ab8aeb60013ff900de7a98
+e23dfff1b9b5f927e969257428f2a8bbc61167faf81338646073fdfe39eb02ea  src/hl-node/src/loopback_sync.rs
+c14d738e67f1a15537526e855561e510b1b184e484a62315ae65c7b4b124abc3  src/hl-node/tests/observe_gossip.rs
+d88dddee77ff6c9cf3dc9c8d19e1a74946ed78432e47f1b783875f107f3bb6e9  src/hl-node/tests/sync_gossip.rs
+1334c4974d264ce39da19c18e95a793600c127910440c3f0bcddf1efd5ac11e2  src/node-runtime/src/gossip_rpc/query.rs
+4f5fc1db4fcd614d0c898ee350708604b2447d185637579f86fa0cccea9da193  src/node-runtime/tests/client_blocks_dial.rs
+8efe04e187cefb8978a27cb52a013b0ec88b05f7abe267b8f3b5ea936a651ea8  src/hl-node/src/live_stream.rs
+72efc9c8044b9495b0800f5823ae2b1fce8a0996c455395a2053c040880d99e0  src/hl-node/tests/live_stream_processes.rs
+21a9adf3d79995e47e2d6987fa6d5d8dcff0834afb259bebe9e07696418500b1  src/hl-node/Cargo.toml
+0e8b006937501c3292a228306ad404cafb50e7849f93a3a00dab56f63a79a113  src/hl-node/Cargo.lock
+
+== Combined return checks, catch-up and follow ==
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd checksjoint.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+ab94a4f31052cf6ca2448e9040569a8b76477d8fabe1e0661de3de39d1908adf  /bin/hl-node
+f636f33bb6925987bf1372b4289b43678308e9aea476f55277526c38a7ec470d  /bin/test-live
+c6a4e7b6ff224224dfe8841d2013dc1a025e19ac5bb254ec91ad589555c72a6d  /bin/test-loop
+492f3b8227858bcaf9da21e0feefe38945db38d02305fa220e3dd10094290047  /bin/test-observe
+7210c5ebf0dff264a79fa7cf97ccadca8204130fae96c460e9662263228ea983  /bin/test-sync
+
+running 6 tests
+test catch_up_after_admission_keeps_the_live_address_on_every_port ... gossip override loaded: chain=Testnet roots=1 reserved=0
+live=127.128.94.84 status, claim, blocks=[127.128.94.84, 127.128.94.84, 127.128.94.84]
+ok
+test catch_up_before_admission_gets_the_peer_only_reply ... gossip built-in roots=2
+loopback peer 127.128.94.80: unavailable: Peer-only request
+ok
+test periodic_checks_publish_the_peer_flag_then_release_a_failed_stream ... admitted one unverified stream
+
+thread 'periodic_checks_publish_the_peer_flag_then_release_a_failed_stream' (727) panicked at tests/observe_gossip.rs:803:5:
+assertion failed: start.elapsed() >= Duration::from_secs(9)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (829) panicked at <repo>/src/node115-base/src/liner.rs:33:41:
+/tmp/hl-records-return-checks-94/data/node_logs/gossip_connections/hourly/20261227/4: No such file or directory (os error 2)
+FAILED
+test return_check_shares_one_deadline_across_header_and_body ... gossip built-in roots=2
+accepted delayed Peers reply after 5.554217s
+incomplete Peers reply closed after 10.24326s
+ok
+test return_check_uses_the_peers_wire_and_decode_budgets ... gossip built-in roots=2
+rejected 417 rows, 10001 raw bytes and 10001 decoded bytes
+accepted 416 rows in 10000 decoded bytes, wire body 10000
+accepted 416 rows in 10000 decoded bytes, wire body 1707
+ok
+test the_reconstructed_listener_admits_an_observer_and_delivers_a_client ... selected non-default listener answered both return checks
+ok
+
+failures:
+
+failures:
+    periodic_checks_publish_the_peer_flag_then_release_a_failed_stream
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 125.59s
+
+observe exit=101
+
+running 3 tests
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... checkpoint sync: requested_chain=Testnet roots=1 discovery=off dry_run=false
+127.0.0.1 TCP connected, awaiting live greeting
+127.0.0.1 callback on 4002
+127.0.0.1 answered Peers callback on 4002
+127.0.0.1 callback on 4001
+127.0.0.1 live greeting accepted
+
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x328f163a6461fa6fef3e542e01dbeb452eb41d38649d61ba6f77f8136ba6822e","network_root_verified":false,"peer":"root","requested_chain":"Testnet","round":2}
+ok
+test follow_retries_failed_replay_from_the_last_persisted_page_row ... {"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":1,"kind":"checkpoint","local_abci_root":"0xfffcb88d4a4d5abb8b3c1bc9b946bbc263bab7ac4de2fd4894d9157ad1e374b9","network_root_verified":false,"peer":"root","requested_chain":"Testnet","round":1}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xa8cb705add267dd599b1e7afcdcb0560240b64fa79cc6b9d12207ce33f8e313d","network_root_verified":false,"peer":"root","requested_chain":"Testnet","round":2}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":3,"kind":"checkpoint","local_abci_root":"0x8f74c2b89236ebf631a0067895fa964a0b86bc04b1a2da0c792bb287ee367148","network_root_verified":false,"peer":"root","requested_chain":"Testnet","round":3}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":4,"kind":"checkpoint","local_abci_root":"0x9bcc093067cf0fd04c3f21598b6e6e109e5314b7e47dd700c832ce840a026b19","network_root_verified":false,"peer":"root","requested_chain":"Testnet","round":4}
+ok
+test missing_parent_waits_for_the_same_peers_rpc_listener ... received one round 1 query from 127.132.141.91 after 2.247424s
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x328f163a6461fa6fef3e542e01dbeb452eb41d38649d61ba6f77f8136ba6822e","network_root_verified":false,"peer":"root","requested_chain":"Testnet","round":2}
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 105.96s
+
+sync exit=0
+
+running 2 tests
+test gossip_permits_are_held_during_decode_and_unknown_sources_cannot_read_blocks ... gossip built-in roots=2
+ok
+test listening_follower_without_stakes_respects_peer_only_gate_and_admits_via_dial_back ... gossip built-in roots=2
+gossip built-in roots=2
+gossip built-in roots=2
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 37.24s
+
+loop exit=0
+
+running 1 test
+test two_nodes_follow_each_other ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 44.04s
+
+live exit=0
+guest tests finished
+[  399.311048] reboot: Power down
+
+== Isolated periodic check on same binaries ==
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 1 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd checksperiod.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+ab94a4f31052cf6ca2448e9040569a8b76477d8fabe1e0661de3de39d1908adf  /bin/hl-node
+f636f33bb6925987bf1372b4289b43678308e9aea476f55277526c38a7ec470d  /bin/test-live
+c6a4e7b6ff224224dfe8841d2013dc1a025e19ac5bb254ec91ad589555c72a6d  /bin/test-loop
+492f3b8227858bcaf9da21e0feefe38945db38d02305fa220e3dd10094290047  /bin/test-observe
+7210c5ebf0dff264a79fa7cf97ccadca8204130fae96c460e9662263228ea983  /bin/test-sync
+
+running 1 test
+test periodic_checks_publish_the_peer_flag_then_release_a_failed_stream ... admitted one unverified stream
+verified one stream after 10.047481831s
+malformed periodic reply removed the stream after 20.172331353s
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 24.50s
+
+observe exit=0
+guest tests finished
+[   57.300481] reboot: Power down
+
+== Identical socket lifetime test against old and updated nodes ==
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd checkshalf-overlay.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+ab94a4f31052cf6ca2448e9040569a8b76477d8fabe1e0661de3de39d1908adf  /bin/hl-node
+f636f33bb6925987bf1372b4289b43678308e9aea476f55277526c38a7ec470d  /bin/test-live
+c6a4e7b6ff224224dfe8841d2013dc1a025e19ac5bb254ec91ad589555c72a6d  /bin/test-loop
+492f3b8227858bcaf9da21e0feefe38945db38d02305fa220e3dd10094290047  /bin/test-observe
+7210c5ebf0dff264a79fa7cf97ccadca8204130fae96c460e9662263228ea983  /bin/test-sync
+a41bd1b9558426e84f29bf4e99a56ebffb8b23a9427bee9da8bb5a63d97ebde0  /bin/old-node
+original executable
+
+running 1 test
+test failed_greeting_closes_the_socket_before_redial ... gossip built-in roots=2
+
+thread 'failed_greeting_closes_the_socket_before_redial' (99) panicked at tests/live_stream_processes.rs:385:38:
+called `Result::unwrap()` on an `Err` value: Os { code: 11, kind: WouldBlock, message: "Resource temporarily unavailable" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    failed_greeting_closes_the_socket_before_redial
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 7.59s
+
+original exit=101
+updated executable
+
+running 1 test
+test failed_greeting_closes_the_socket_before_redial ... gossip built-in roots=2
+failed greeting closed after 18.353ms
+replacement greeting after 2.108027s
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 19.56s
+
+live exit=0
+guest tests finished
+[   71.955933] reboot: Power down
+
+== Full live_stream_processes on the integrated build ==
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd checkscomplete-overlay.cpio -nic none -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+ab94a4f31052cf6ca2448e9040569a8b76477d8fabe1e0661de3de39d1908adf  /bin/hl-node
+f636f33bb6925987bf1372b4289b43678308e9aea476f55277526c38a7ec470d  /bin/test-live
+c6a4e7b6ff224224dfe8841d2013dc1a025e19ac5bb254ec91ad589555c72a6d  /bin/test-loop
+492f3b8227858bcaf9da21e0feefe38945db38d02305fa220e3dd10094290047  /bin/test-observe
+7210c5ebf0dff264a79fa7cf97ccadca8204130fae96c460e9662263228ea983  /bin/test-sync
+
+running 5 tests
+test a_failed_peer_is_dialed_again_and_then_another_one ... gossip built-in roots=2
+ok
+test a_node_that_does_not_listen_opens_no_stream ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... gossip override loaded: chain=Testnet roots=1 reserved=0
+ok
+test failed_greeting_closes_the_socket_before_redial ... gossip built-in roots=2
+failed greeting closed after 3.52ms
+replacement greeting after 2.008992s
+ok
+test two_nodes_follow_each_other ... gossip built-in roots=2
+gossip built-in roots=2
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 118.43s
+
+live exit=0
+guest tests finished
+[  148.423948] reboot: Power down
+
+== Read-only Testnet status and dry run on integrated build ==
+qemu-system-x86_64 -machine q35,accel=tcg -cpu max -smp 2 -m 2048M -no-reboot -display none -nodefaults -serial stdio -kernel sysroot/boot/vmlinuz-6.1.0-50-cloud-amd64 -initrd checksonline-overlay.cpio -netdev user,id=n0,ipv6=off -device virtio-net-pci,netdev=n0 -append console=ttyS0 quiet panic=1 init=/init rdinit=/init
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+ab94a4f31052cf6ca2448e9040569a8b76477d8fabe1e0661de3de39d1908adf  /bin/hl-node
+9976c4b43236781ed425754b7e266179f816e35b4280d9123f7974d2b5909ecc  node_metadata.json
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  node_artifact_2.json
+signed release index=1340 hardfork=1634
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1013572942,"latest_height":829771249,"peer":"root","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+first status exit=0
+signed release index=1340 hardfork=1634
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=true discovery=off state_limit=268435456 evm_limit=268435456
+bound dry run exit=0
+signed release index=1340 hardfork=1634
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1013573120,"latest_height":829771416,"peer":"root","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+second status exit=0
+guest tests finished
+[   23.357235] reboot: Power down

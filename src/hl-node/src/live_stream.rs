@@ -13,7 +13,7 @@
 
 use std::collections::{BTreeMap, HashSet, VecDeque};
 use std::hash::{BuildHasher, Hasher, RandomState};
-use std::io::{self, ErrorKind, Read};
+use std::io::{self, ErrorKind};
 use std::net::{Ipv4Addr, Shutdown, SocketAddr, SocketAddrV4, TcpStream};
 use std::pin::pin;
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -23,7 +23,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use net_utils::gossip::{BroadcastGroup, TcpGreeting};
-use net_utils::tcp::read_bincode_frame;
+use net_utils::tcp::asynchronous::Stream;
 use net_utils::{FramedTcpStream, GossipRpcRequest, GossipRpcResponse, PeerEntry};
 use node_runtime::connections::{ReplayConnections, ReplaySchedule};
 use node_runtime::gossip_config::GossipStartup;
@@ -55,8 +55,6 @@ const KNOWN_TRANSACTIONS: usize = 1_000;
 const RELAYED_TRANSACTIONS: usize = 100_000;
 /// `0x5a80918`, for a frame, its decompressed body and the decoder.
 const MESSAGE_LIMIT: u64 = 10_000_000;
-/// `0x5a806f0` gives each message this long, from the end of the one before.
-const MESSAGE_TIMEOUT: Duration = Duration::from_secs(20);
 
 type Admission = BlockAdmissionError<BlockRuleError<ProposerError>>;
 
@@ -226,36 +224,29 @@ fn gossip_error(error: impl ToString) -> NodeError {
     NodeError::Gossip(error.to_string())
 }
 
-/// Reads one message within a deadline, however many reads it takes.
-struct Timed<'a>(&'a TcpStream, Instant);
-
-impl Read for Timed<'_> {
-    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        let left = self.1.saturating_duration_since(Instant::now());
-        if left.is_zero() {
-            return Err(ErrorKind::TimedOut.into());
-        }
-        self.0.set_read_timeout(Some(left))?;
-        self.0.read(buf)
-    }
-}
-
-/// `0x5a806f0`. Returns when the stream ends, a message is late or cannot be
-/// read, or the receiver is gone.
-fn read_messages(stream: &TcpStream, sender: &NvSender) {
-    loop {
-        let mut timed = Timed(stream, Instant::now() + MESSAGE_TIMEOUT);
-        let message: Result<NvWireMessage, _> = read_bincode_frame(
-            &mut timed,
-            MESSAGE_LIMIT,
-            MESSAGE_LIMIT,
-            Some(MESSAGE_LIMIT),
-        );
-        let Ok(message) = message else { return };
-        if sender.send(message.0).is_err() {
-            return;
-        }
-    }
+/// INFERRED #115 RE-012-peer-ingress. Poll the frame before its timer
+/// (0x5a80cb9, 0x5a80cf5). Drop the reader and sender on every exit.
+fn read_messages(ip: Ipv4Addr, stream: TcpStream, sender: NvSender) -> io::Result<()> {
+    stream.set_nonblocking(true)?;
+    let driver = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    driver.block_on(async move {
+        let socket = tokio::net::TcpStream::from_std(stream)?;
+        let peer = Stream::new(socket, ip, NodePort::Gossip.port());
+        let _ = sender
+            .forward_timed(
+                peer,
+                async |stream, timed, description, limit, blocking| {
+                    stream
+                        .read_bincode::<NvWireMessage>(timed, description, limit, blocking)
+                        .await
+                },
+                tokio::time::sleep,
+            )
+            .await;
+        Ok(())
+    })
 }
 
 /// The peer whose stream is open, and the number of streams opened so far.
@@ -347,13 +338,13 @@ impl NvPeerIo<Admission> for Dialer {
         if !ip.is_loopback() {
             return Err(NodeError::Config(format!("{ip} is not a loopback address")));
         }
-        let mut socket = None;
-        NvStreamCandidates::connect_live(greeting, |left| {
+        // INFERRED #115 RE-012-peer-ingress. Retain only the socket
+        // accepted by the greeting. A failed stream drops at 0x5a66fb1.
+        let accepted = NvStreamCandidates::connect_live(greeting, |left| {
             let stream = dial(self.address, ip, NodePort::Gossip, left).map_err(gossip_error)?;
-            socket = Some(stream.try_clone().map_err(gossip_error)?);
             FramedTcpStream::new(stream, MESSAGE_LIMIT, MESSAGE_LIMIT).map_err(gossip_error)
         })?;
-        socket.ok_or(NodeError::PeerTimeout)
+        Ok(accepted.into_inner())
     }
 
     async fn discover(&mut self, ip: Ipv4Addr) -> Result<Vec<PeerEntry>, NodeError> {
@@ -372,7 +363,11 @@ impl NvPeerIo<Admission> for Dialer {
 
     fn start_reader(&mut self, ip: Ipv4Addr, peer: TcpStream, sender: NvSender) {
         self.socket = peer.try_clone().ok();
-        thread::spawn(move || read_messages(&peer, &sender));
+        thread::spawn(move || {
+            if let Err(error) = read_messages(ip, peer, sender) {
+                eprintln!("live stream from {ip}: cannot start reader: {error}");
+            }
+        });
         self.report(ip, "open".into());
         let mut current = lock(&self.current);
         *current = (current.0 + 1, Some(ip));
