@@ -16,6 +16,31 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -114,7 +139,7 @@ def decode(code, start):
             if 0x80 <= second <= 0x8f:
                 displacement = integer(4, True)
                 target = start + pos + displacement
-                op, args = 'j' + CONDITIONS[second & 15], [hex(target)]
+                op, args = 'j' + CONDITIONS[second & 15], [_hex_strict(target)]
             elif 0x90 <= second <= 0x9f:
                 operand, _, ext = modrm(8)
                 demand(ext == 0 and not rex & 4, 'unsupported SETcc extension')
@@ -139,7 +164,7 @@ def decode(code, start):
             displacement = integer(4 if opcode in (0xe8, 0xe9) else 1, True)
             target = start + pos + displacement
             op = ('call' if opcode == 0xe8 else 'jmp') if opcode >= 0xe8 else 'j' + CONDITIONS[opcode & 15]
-            args = [hex(target)]
+            args = [_hex_strict(target)]
         elif opcode in (0x89, 0x8b, 0x8d, 0x39, 0x3b, 0x85, 0x31,
                         0x29, 0x01, 0x03, 0x20, 0x84):
             bits = 8 if opcode in (0x20, 0x84) else width
@@ -294,7 +319,7 @@ def rel32_scan(data, text, target):
             va = text['address'] + pos - text['offset']
             destination = va + 5 + struct.unpack_from('<i', data, pos + 1)[0]
             if destination == target:
-                hits.append({'va': va, 'opcode': hex(opcode), 'target': destination,
+                hits.append({'va': va, 'opcode': _hex_strict(opcode), 'target': destination,
                              'file_offset': pos, 'bytes': data[pos:pos + 5].hex()})
             pos += 1
     return sorted(hits, key=lambda r: r['va'])
