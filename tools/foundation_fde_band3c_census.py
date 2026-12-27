@@ -362,7 +362,7 @@ def manifest_entries(packet):
 
 def write_packet(packet, evidence, frames, window, tools):
     packet = Path(packet)
-    if packet.exists():
+    if packet.exists() or packet.is_symlink():
         _packet_names(packet, complete=False)
     packet.mkdir(parents=True, exist_ok=True)
     (packet / 'evidence.json').write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
