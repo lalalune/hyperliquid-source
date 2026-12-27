@@ -320,7 +320,11 @@ def repeats_body(owned, packet, row):
             or "id" in row or "source_length" in row):
         return False
     owner = owned.get((start, end))
+    # A recorded target digest must match: a missing digest on both
+    # sides compared equal (None == None) and credited the row as
+    # repeating a body neither side ever identified.
     if not isinstance(owner, dict) \
+            or not _is_digest(owner.get("target_body_sha256")) \
             or row.get("target_body_sha256") != owner.get("target_body_sha256"):
         return False
     size, digest = row.get("source_size"), row.get("source_body_sha256")
