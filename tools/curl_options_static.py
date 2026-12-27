@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-012: node115 curl command-builder material and argument bindings; static only."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -82,7 +90,7 @@ def analyze(data):
         if rels.get(int(slot,16))!=(row['info'],int(row['addend'],16)):
             raise ValueError('curl code/source/format relocation changed')
     for address,raw in spec['format_objects'].items():
-        if read(data,int(address,16),len(bytes.fromhex(raw)))[1]!=bytes.fromhex(raw):
+        if read(data,int(address,16),len(strict_fromhex(raw)))[1]!=strict_fromhex(raw):
             raise ValueError('curl formatter object changed')
     for a,raw in LITERALS.items():
         if read(data,a,len(raw))[1]!=raw:
@@ -106,7 +114,7 @@ def analyze(data):
             if body[0x2c:0x33]!=bytes.fromhex('4c8b2e4c8b7608') or body[0x79:0x7d]!=bytes.fromhex('4d85ed74'):
                 raise ValueError('curl connect presence/value gate changed')
         for item in row['references']+row['transfers']:
-            site,target=int(item['site'],16),int(item['target'],16);code=bytes.fromhex(item['hex'])
+            site,target=int(item['site'],16),int(item['target'],16);code=strict_fromhex(item['hex'])
             if read(data,site,len(code))[1]!=code:
                 raise ValueError('curl reference/call operand changed')
             displacement=3 if item in row['references'] else (2 if item['kind']=='rip' else 1)
