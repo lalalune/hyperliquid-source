@@ -28,6 +28,17 @@ must be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1046,7 +1057,7 @@ def build(data):
         raise Reject('input is not node #115')
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     functions, insn_rows = [], []
     bodies = {}
     for role, va in FUNCTIONS:
@@ -1211,7 +1222,7 @@ def build(data):
     # Reader comparison.
     rinputs = reader_inputs()
     rd_rows, rd_ok, rd_total = [], 0, 0
-    neg_rd = {k: 0 for k in READER_NEGATIVES}
+    neg_rd = strict_dict_comp(((k), (0)) for k in (READER_NEGATIVES))
     reader_ok = {}
     for text in rinputs:
         row = [esc(text), len(text)]
@@ -1242,7 +1253,7 @@ def build(data):
     neg_vis = {'prefix_match': wrong_prefix, 'case_fold': wrong_casefold, 'swap_first_two': wrong_swap,
                'first4_only': wrong_first4, 'length_only': wrong_length_only,
                'first_byte_only': wrong_first_byte}
-    neg_counts = {k: 0 for k in neg_vis}
+    neg_counts = strict_dict_comp(((k), (0)) for k in (neg_vis))
     neg_counts['raw_error_text'] = 0
     lossy_inputs = owned_frees = 0
     for text in inputs:
@@ -1283,12 +1294,12 @@ def build(data):
         outcome_kind_names=[n.decode() for n in NAMES], outcome_kind_pools=['0x%x' % p for p in VARIANT_POOLS],
         readers=len(READERS), reader_inputs=len(rinputs), reader_cases=rd_total, reader_matches=rd_ok,
         reader_ok_inputs=reader_ok,
-        reader_error_codes={'0x%x' % va: reader_info[va]['codes'] for va, _, _ in READERS},
+        reader_error_codes=strict_dict_comp((('0x%x' % va), (reader_info[va]['codes'])) for va, _, _ in (READERS)),
         visitor_inputs=len(inputs), accepted_inputs=accepted, invalid_utf8_inputs=lossy_inputs,
         visitor_cases=vis_total, visitor_matches=vis_ok, owned_copy_frees=owned_frees,
-        callees={a: b for a, b in callee_rows},
+        callees=strict_dict_comp(((a), (b)) for a, b in (callee_rows)),
         distinct_paths=len(paths),
-        negative_controls={'%s/%s' % (a, b): n for a, b, n, _ in negatives},
+        negative_controls=strict_dict_comp((('%s/%s' % (a, b)), (n)) for a, b, n, _ in (negatives)),
         all_negative_controls_caught=all(n > 0 for _, _, n, _ in negatives),
         reconstruction_matches_all=(rd_ok == rd_total and vis_ok == vis_total),
     )
