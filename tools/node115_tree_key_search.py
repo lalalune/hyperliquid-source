@@ -246,7 +246,7 @@ def main():
     for name in ('README.md', 'verify.py'):
         if not (args.out / name).is_file():
             raise ValueError('missing packet input ' + name)
-    encoded = (json.dumps(record, indent=2) + '\n').encode()
+    encoded = (json.dumps(record, indent=2, sort_keys=True) + '\n').encode()
     (args.out / 'records.json').write_bytes(encoded)
     names = ('README.md', 'records.json', 'verify.py')
     manifest = ''.join(hashlib.sha256((args.out / n).read_bytes()).hexdigest() + '  ' + n + '\n' for n in names)
