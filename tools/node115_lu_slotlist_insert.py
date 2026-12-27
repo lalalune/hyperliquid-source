@@ -94,6 +94,17 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1926,11 +1937,11 @@ def check_disjoint():
     its own, so its JSON is exact-spelled, not exact-typed."""
     total = 0
     overlaps = []
-    paths = glob.glob(os.path.join(
-        str(ROOT), "research/work-items/*/records.json"))
-    paths += glob.glob(
+    paths = _sorted_paths(glob.glob(os.path.join(
+        str(ROOT), "research/work-items/*/records.json")))
+    paths += _sorted_paths(glob.glob(
         "/home/hatch/workspace/hl-wt-calls*/research/work-items/"
-        "*/records.json")
+        "*/records.json"))
     ranges = [(start, stop, name)
               for name, start, stop, _s in EXCERPTS]
     for path in sorted(set(paths)):
