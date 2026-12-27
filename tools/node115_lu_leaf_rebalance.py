@@ -53,6 +53,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SLUG = "RE-001-node115-lu-leaf-rebalance"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -793,7 +812,7 @@ def _elf_sections(data):
         off = e_shoff + index * 64
         if off + 64 > len(data):
             raise ValueError("ELF section header %d is truncated" % index)
-        return struct.unpack_from("<IIQQQQIIQQ", data, off)
+        return _unpack_from_strict("<IIQQQQIIQQ", data, off)
 
     first = header(0)
     if e_shnum == 0:
@@ -925,7 +944,7 @@ def _parse_eh_frame(data, base_va):
     while pos < n:
         if pos + 4 > n:
             raise ValueError(".eh_frame record header is truncated")
-        length = struct.unpack_from("<I", data, pos)[0]
+        length = _unpack_from_strict("<I", data, pos)[0]
         if length == 0:
             if any(data[pos:n]):
                 raise ValueError(".eh_frame terminator has trailing bytes")
@@ -935,7 +954,7 @@ def _parse_eh_frame(data, base_va):
         if length < 4 or pos + 4 + length > n:
             raise ValueError(".eh_frame record escapes the section")
         rec_end = pos + 4 + length
-        cie_id = struct.unpack_from("<I", data, pos + 4)[0]
+        cie_id = _unpack_from_strict("<I", data, pos + 4)[0]
         if cie_id == 0:
             body = pos + 8
             if body >= rec_end:
@@ -1008,8 +1027,8 @@ def _parse_eh_frame(data, base_va):
             if pos + 16 > rec_end:
                 raise ValueError("FDE record is truncated")
             field = pos + 8
-            loc = struct.unpack_from("<i", data, field)[0] + field + base_va
-            rng = struct.unpack_from("<I", data, field + 4)[0]
+            loc = _unpack_from_strict("<i", data, field)[0] + field + base_va
+            rng = _unpack_from_strict("<I", data, field + 4)[0]
             _range_pair(loc, loc + rng, "FDE range")
             fdes.append((loc, loc + rng))
         pos = rec_end
@@ -1092,7 +1111,7 @@ def _rela_entries(data):
     _nm, _typ, _addr, off, size, entsize = sections[".rela.dyn"]
     if entsize != 24 or size % entsize:
         raise ValueError(".rela.dyn entry identity is not exact")
-    return [struct.unpack_from("<QQq", data, off + i * entsize)
+    return [_unpack_from_strict("<QQq", data, off + i * entsize)
             for i in range(size // entsize)]
 
 
@@ -1765,7 +1784,7 @@ def _verneed_map(data, off, size, dynstr):
     while pos < end:
         if pos + 16 > end:
             raise ValueError("verneed record is truncated")
-        _ver, _cnt, _file, aux, nxt = struct.unpack_from(
+        _ver, _cnt, _file, aux, nxt = _unpack_from_strict(
             "<HHIII", data, pos)
         if aux == 0:
             raise ValueError("verneed record has no vernaux")
@@ -1774,7 +1793,7 @@ def _verneed_map(data, off, size, dynstr):
             if apos + 16 > end:
                 raise ValueError("vernaux record is truncated")
             _hash, _flags, other, name_off, anext = \
-                struct.unpack_from("<IHHII", data, apos)
+                _unpack_from_strict("<IHHII", data, apos)
             name = _dynstr_text(dynstr, name_off, "version name")
             if other in out and out[other] != name:
                 raise ValueError("duplicate version index: %d" % other)
@@ -1820,7 +1839,7 @@ def _rela_rows(image):
             sections[".gnu.version"]
         if vs_size % 2:
             raise ValueError(".gnu.version identity is not exact")
-        versym = [struct.unpack_from("<H", image, vs_off + 2 * i)[0]
+        versym = [_unpack_from_strict("<H", image, vs_off + 2 * i)[0]
                   for i in range(vs_size // 2)]
 
     def symbol(index):
@@ -1828,7 +1847,7 @@ def _rela_rows(image):
             return None
         if index >= sym_size // sym_ent:
             raise ValueError("relocation symbol index escapes .dynsym")
-        name_off = struct.unpack_from(
+        name_off = _unpack_from_strict(
             "<I", image, sym_off + index * sym_ent)[0]
         name = _dynstr_text(dynstr, name_off, "symbol name")
         if index < len(versym):
@@ -1874,7 +1893,7 @@ def _e8_census_scan(text_bytes, text_va, target):
     found = {}
     for i in range(max(len(text_bytes) - 4, 0)):
         if text_bytes[i] == 0xE8:
-            rel = struct.unpack_from("<i", text_bytes, i + 1)[0]
+            rel = _unpack_from_strict("<i", text_bytes, i + 1)[0]
             va = text_va + i
             if va + 5 + rel == target:
                 found[va] = text_bytes[i:i + 5].hex()
@@ -1995,7 +2014,7 @@ def verify(root, packet_dir, binary_path):
                 LOCATIONS.items():
             off = _mapped_offset(sections, loc_va, 24, 0x2000,
                                  "Location")
-            _q0, ln, line, col = struct.unpack_from(
+            _q0, ln, line, col = _unpack_from_strict(
                 "<QQII", image, off)
             typ, sym, addend = rows.get(loc_va, (None, None, None))
             if addend != file_va or sym is not None:
