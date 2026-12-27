@@ -163,8 +163,7 @@ def readelf_frames(snapshot):
     lines = {}
     for line in native.splitlines():
         m = re.match(
-            r"^[0-9a-f]+ [0-9a-f]+ [0-9a-f]+ FDE cie=[0-9a-f]+ "
-            r"pc=([0-9a-f]+)\.\.([0-9a-f]+)\s*$", line)
+            '^[0-9a-f]+ [0-9a-f]+ [0-9a-f]+ FDE cie=[0-9a-f]+ pc=([0-9a-f]+)\\.\\.([0-9a-f]+)\\s*\\Z', line, flags=re.ASCII)
         if m:
             lo, hi = int(m.group(1), 16), int(m.group(2), 16)
             if hi > lo:
@@ -288,7 +287,7 @@ ARG_REGS = ("rdi", "rsi", "rdx", "rcx", "r8", "r9")
 CALLER_SAVED = ("rax", "rcx", "rdx", "rsi", "rdi",
                 "r8", "r9", "r10", "r11")
 
-INSN_LINE = re.compile(r"^ ([0-9a-f]+):\t([0-9a-f ]*?)\s*\t(.*)$")
+INSN_LINE = re.compile('^ ([0-9a-f]+):\\t([0-9a-f ]*?)\\s*\\t(.*)\\Z', flags=re.ASCII)
 
 
 class Insn:
@@ -370,8 +369,8 @@ def split_operands(text):
 
 def parse_memory(operand):
     """Parse 'QWORD PTR [base+index*scale+disp]' style operands."""
-    m = re.match(r"^(?:(BYTE|WORD|DWORD|QWORD|XMMWORD) PTR )?\[([^]]*)\]$",
-                 operand)
+    m = re.match('^(?:(BYTE|WORD|DWORD|QWORD|XMMWORD) PTR )?\\[([^]]*)\\]\\Z',
+                 operand, flags=re.ASCII)
     if not m:
         return None
     size = {"BYTE": 8, "WORD": 16, "DWORD": 32, "QWORD": 64,
