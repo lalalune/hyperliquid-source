@@ -105,6 +105,13 @@ def _section_identity(sections, name):
     align = section["align"]
     need(align >= 1 and align & (align - 1) == 0,
          "%s alignment %d is not a power of two" % (name, align))
+    # sh_addralign is not just a power of two: ELF requires sh_addr
+    # congruent to 0 modulo it, and the span must not wrap the
+    # 64-bit address space (elf_index.sections() refuses both).
+    need(section["addr"] % align == 0,
+         "%s address is not aligned to its sh_addralign" % name)
+    need(section["addr"] + section["size"] <= 1 << 64,
+         "%s span wraps the address space" % name)
     if link_name is None:
         need(section["link"] == 0, "%s link %d is not zero" % (name, section["link"]))
     else:
