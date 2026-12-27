@@ -11,6 +11,18 @@ from bole_rate115 import SHA256, load_image
 from byte_progress import require
 from default_name_115 import matcher_wrapper_decision
 
+EXPECTED_BEFORE_TXT_EXACT = ['all 108 tests passed', 'submission kind 2 same custom False', 'submission kind 4 same custom True']
+
+def before_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_BEFORE_TXT_EXACT else 'before.txt'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if before_txt_exact_mismatch(open(_exact_dir / 'before.txt').read().splitlines()):
+    raise AssertionError('before.txt exact mismatch')
+
+
 image = load_image()
 print("Linux x86-64 #115", SHA256)
 decoder = Cs(CS_ARCH_X86, CS_MODE_64)
