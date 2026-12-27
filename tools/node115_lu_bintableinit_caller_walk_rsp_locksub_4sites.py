@@ -4,6 +4,14 @@
 Byte reads only; never executes the target binary. Run from the worktree root.
 Exit 0 only when every check passes; each failure is printed with FAIL.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import bisect
 import glob
 import hashlib
@@ -471,7 +479,7 @@ def lea_rip_target(parsed):
         return None
     if not re.fullmatch(r"[0-9a-f]{2}(?: [0-9a-f]{2})*", byte_text):
         raise ValueError("lea bytes are not exact: %r" % (parsed,))
-    byts = bytes.fromhex(byte_text.replace(" ", ""))
+    byts = strict_fromhex(byte_text.replace(" ", ""))
     if len(byts) != 7 or byts[:3] != b"\x48\x8d\x35":
         raise ValueError("lea is not lea disp32(%%rip),%%rsi: %r"
                          % (parsed,))
@@ -780,7 +788,7 @@ def tgt_of(line):
         raise ValueError("call target line is not an instruction: %r"
                          % (line,))
     addr = int(parsed[0], 16)
-    byts = bytes.fromhex(parsed[1].replace(" ", ""))
+    byts = strict_fromhex(parsed[1].replace(" ", ""))
     if len(byts) != 5 or byts[0] != 0xE8:
         return None
     return addr + 5 + struct.unpack("<i", byts[1:5])[0]
@@ -1008,7 +1016,7 @@ def main(argv=()):
         return target
 
     def call_target(parsed):
-        byts = bytes.fromhex(parsed[1].replace(" ", ""))
+        byts = strict_fromhex(parsed[1].replace(" ", ""))
         if len(byts) != 5 or byts[0] != 0xE8:
             raise ValueError("call is not a direct rel32 call: %r"
                              % (parsed,))
