@@ -191,7 +191,25 @@ def check_tests():
     print("ok: model tests")
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['0035bff8 0000000000000044 0035bffc FDE cie=00000000 pc=0000000005f45cf0..0000000005f45e5d', '0035dd8c 0000000000000010 0035dd90 FDE cie=00000000 pc=0000000005f6b620..0000000005f6b660', '0035e8e8 0000000000000024 0035e8ec FDE cie=00000000 pc=0000000005f78060..0000000005f780bf']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+EXPECTED_RELOCATIONS_TXT_EXACT = ['R_X86_64_RELATIVE relocations naming the packet windows, from census.py:', 'lookup 0x5f45cf0: none', 'leaf 0x5f6b620: none', 'append 0x5f78060: none', 'No window address appears as a RELATIVE addend in .rela.dyn or .rela.plt.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
