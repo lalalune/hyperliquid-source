@@ -486,6 +486,9 @@ class FactoryEntry:
 
 # --- the registry ---------------------------------------------------------
 
+_default_library_holder = None
+
+
 class ObjectLibrary:
     """rocksdb::ObjectLibrary (0x80 bytes): mutex (+0x00..0x28),
     unordered_map (+0x28), name string (+0x60, "default").
@@ -510,7 +513,13 @@ class ObjectLibrary:
         fills the control block (vtable 0x64D00F0, counts
         0x100000001), zeroes the mutex, builds the map (1 bucket)
         and the name "default"; later calls return the holder."""
-        return ObjectLibrary()
+        # Was: return ObjectLibrary() -- a fresh registry per call,
+        # so registrations and the once-guards never persisted
+        # across default() handles.
+        global _default_library_holder
+        if _default_library_holder is None:
+            _default_library_holder = ObjectLibrary()
+        return _default_library_holder
 
     # -- 0x61f8700 count ------------------------------------------------
     def count(self):
