@@ -71,6 +71,17 @@ Usage: python3 tools/node115_lu_context_merge.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import glob
 import hashlib
 import json
@@ -112,8 +123,7 @@ LOOP_END = 0x63D8E5D
 SCALAR_START = 0x63D8B20
 SCALAR_END = 0x63D8BE0
 EXCERPTS = [('mg_entry', 0x63D8B20, 0x63D8B8C, 17), ('mg_scalar', 0x63D8B8C, 0x63D8BE0, 12), ('mg_loop', 0x63D8BE0, 0x63D8C63, 19), ('mg_exit', 0x63D8E5D, 0x63D8E67, 3)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63D8B20, 'f30f1efa'), (0x63D8B24, '4889f14889f8'), (0x63D8B8C, '4c8d91000c0000'), (0x63D8BEA, '4881c180010000480580010000'), (0x63D8E60, '0f857afdffff'), (0x63D8E66, 'c3'), (0x63D8E70, 'f30f1efa')]
 PADDING = [(0x63D8B15, 11), (0x63D8E67, 9)]
 EXHIBIT_CALLS = {}
@@ -777,7 +787,7 @@ def _validate_tables():
     spans=sorted((start,stop) for _n,start,stop,_s in EXCERPTS)
     for (a0,a1),(b0,_b1) in zip(spans, spans[1:]):
         if a1 > b0: raise ValueError("exhibits overlap")
-    if EXHIBITS != {name:(start,stop,stop-start,strict) for name,start,stop,strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start,stop,stop-start,strict))) for name,start,stop,strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 7 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
@@ -1803,8 +1813,7 @@ def check_census(data):
              and rec["census"]["lea_to_fde"] == []
              and rec["census"]["rela_dyn_entries"] == 60723
              and rec["census"]["rela_dyn_addend_hits"] == 0
-             and rec["call_sites"] == {hex(s): hex(FDE_START)
-                                       for s in CALLERS},
+             and rec["call_sites"] == strict_dict_comp(((hex(s)), (hex(FDE_START))) for s in (CALLERS)),
              "records census is not exact")
     _raddr, rela_off, rela_size, _rentsize = sections_map[".rela.dyn"]
     _require((rela_off, rela_size) == (RELA_OFF, RELA_SIZE),
