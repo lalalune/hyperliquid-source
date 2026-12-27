@@ -15,6 +15,17 @@ import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET_REL = 'research/work-items/RE-001-node115-ring-span'
@@ -184,7 +195,7 @@ def decode(code, start):
 
 
 # Independently transcribed instruction obligations, checked against parsed operands.
-EXPECTED_ASSEMBLY = '''mov rax, rdi
+EXPECTED_ASSEMBLY = _evidence_lines('''mov rax, rdi
 mov rcx, qword [rsi]
 mov rdx, rcx
 neg rdx
@@ -241,7 +252,7 @@ mov qword [rax+0x28], 0x0
 mov qword [rax+0x30], rcx
 mov qword [rax+0x38], rdx
 mov qword [rax+0x40], r8
-ret'''.splitlines()
+ret''')
 
 
 def parameters(rows):
