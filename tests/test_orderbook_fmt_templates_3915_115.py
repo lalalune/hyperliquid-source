@@ -14,6 +14,7 @@ import byte_progress  # noqa: E402
 
 class OrderbookFmtTemplates115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'offline.log', 'probe-src/Cargo.toml', 'probe-src/l1/Cargo.toml', 'probe-src/l1/src/book/book/impl_insert_order.rs', 'probe-src/l1/src/book/book/mod.rs', 'probe-src/l1/src/book/book_orders.rs', 'probe-src/l1/src/book/level.rs', 'probe-src/l1/src/books.rs', 'probe-src/l1/src/lib.rs', 'probe-src/l1/src/slab/slab.rs', 'probe.bin', 'records.json', 'target.json', 'templates.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
