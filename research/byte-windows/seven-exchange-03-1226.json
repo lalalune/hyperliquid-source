@@ -5,7 +5,7 @@
    "id": "s1226-exchange-03-2c21ec0",
    "component": "exchange",
    "target": "node115",
-   "label": "Add an outcome to a question, pay the holders and publish the update, event append inlined (0x2c21ec0)",
+   "label": "Add an outcome to a question, pay the holders and publish the update, event append inlined (0x2c21ec0); operand doubts: 0x3c09590, 0x3bf4430, 0x3c093d0, 0x4524e40, 0x2c219d0, 0x241a3c0 and the drop 0x24722c0 are stand-ins, tree walk 0x2445700 has another block order, the panic location is in the harness file",
    "start": 46276288,
    "end": 46278533,
    "target_body_sha256": "4a67fbf61b41970287a34cdf5f6f515cd3ad734d488d867e3c6923b0dfabcef7",
@@ -25,7 +25,7 @@
    "id": "s1226-exchange-03-2c5d0f0",
    "component": "exchange",
    "target": "node115",
-   "label": "Register a question and publish it with its id (0x2c5d0f0)",
+   "label": "Register a question and publish it with its id (0x2c5d0f0); operand doubts: 0x3c08a60, 0x3c07ba0 and 0x241a3c0 are stand-ins",
    "start": 46518512,
    "end": 46519470,
    "target_body_sha256": "9f5aae844050302d493e05d30e4e7938eebb3c604d463c026f6c9411b48a409c",
@@ -45,7 +45,7 @@
    "id": "s1226-exchange-03-2761cd0",
    "component": "exchange",
    "target": "node115",
-   "label": "One lending change with caps: access check, user state, attempts, last check (0x2761cd0)",
+   "label": "One lending change with caps: access check, user state, attempts, last check (0x2761cd0); operand doubts: 0x451d1c0, 0x369a210 and 0x3bf4fa0 are stand-ins, tree walk 0x2444fa0 differs in the rebuild",
    "start": 41295056,
    "end": 41295830,
    "target_body_sha256": "7c6d7007bde599b745503f081733f11410b1ef721d2c81be1455b8e050df366c",
@@ -56,7 +56,7 @@
     "length": 774,
     "body_sha256": "7c6d7007bde599b745503f081733f11410b1ef721d2c81be1455b8e050df366c"
    },
-   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 256 codegen units",
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 256 codegen units, -Cllvm-args=-import-instr-limit=50",
    "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-010-i3919-lending-attempt-callers/records.json",
    "relocations": null
@@ -65,7 +65,7 @@
    "id": "s1226-exchange-03-2761fe0",
    "component": "exchange",
    "target": "node115",
-   "label": "One lending change without caps: switch check, user state, attempts, last check (0x2761fe0)",
+   "label": "One lending change without caps: switch check, user state, attempts, last check (0x2761fe0); operand doubts: 0x369a210 and 0x3bf4fa0 are stand-ins, the attempts 0x2bb48c0 are not reconstructed, tree walk 0x2444fa0 differs in the rebuild",
    "start": 41295840,
    "end": 41296614,
    "target_body_sha256": "2bdaafeeac7b788c0f3aaa1999651e92190fa1c5e15993011cc80b6ccbd397b9",
@@ -76,7 +76,7 @@
     "length": 774,
     "body_sha256": "2bdaafeeac7b788c0f3aaa1999651e92190fa1c5e15993011cc80b6ccbd397b9"
    },
-   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 256 codegen units",
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 256 codegen units, -Cllvm-args=-import-instr-limit=50",
    "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-010-i3919-lending-attempt-callers/records.json",
    "relocations": null
@@ -85,7 +85,7 @@
    "id": "s1226-exchange-03-2c3cf30",
    "component": "exchange",
    "target": "node115",
-   "label": "Perp order placement closure, answer (0x2c3cf30); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "label": "Perp order placement closure, answer (0x2c3cf30); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line, the drops of the result, the events and the argument have other lengths (allocator interface)",
    "start": 46386992,
    "end": 46387928,
    "target_body_sha256": "a37829ce2b369d2ba2018b35b146d5a72eeacb4e4a9c7c8cd89ba44f54238b68",
@@ -96,7 +96,7 @@
     "length": 936,
     "body_sha256": "a37829ce2b369d2ba2018b35b146d5a72eeacb4e4a9c7c8cd89ba44f54238b68"
    },
-   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, relocation-model=pie, thin LTO inside the crate",
    "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
    "relocations": null
@@ -105,7 +105,7 @@
    "id": "s1226-exchange-03-5598040",
    "component": "dex-registry",
    "target": "node115",
-   "label": "Perp order placement closure, answer (0x5598040); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "label": "Perp order placement closure, answer (0x5598040); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line, the drops of the result, the events and the argument have other lengths (allocator interface)",
    "start": 89751616,
    "end": 89752552,
    "target_body_sha256": "07bfcf417f8284f324b2654655d116c80ba009d6a687e832bf9f8195169c8b0c",
@@ -116,7 +116,7 @@
     "length": 936,
     "body_sha256": "07bfcf417f8284f324b2654655d116c80ba009d6a687e832bf9f8195169c8b0c"
    },
-   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, relocation-model=pie, thin LTO inside the crate",
    "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
    "relocations": null
@@ -125,7 +125,7 @@
    "id": "s1226-exchange-03-2c3cb80",
    "component": "exchange",
    "target": "node115",
-   "label": "Perp order placement closure, nested answer (0x2c3cb80); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "label": "Perp order placement closure, nested answer (0x2c3cb80); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line, the drops of the result, the events and the argument have other lengths (allocator interface)",
    "start": 46386048,
    "end": 46386992,
    "target_body_sha256": "02dcc4f63ec81b753cb6cdc67fda64849a0139bcad86a74f198e444ae19d647a",
@@ -136,7 +136,7 @@
     "length": 944,
     "body_sha256": "02dcc4f63ec81b753cb6cdc67fda64849a0139bcad86a74f198e444ae19d647a"
    },
-   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, relocation-model=pie, thin LTO inside the crate",
    "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
    "relocations": null
@@ -145,7 +145,7 @@
    "id": "s1226-exchange-03-559c760",
    "component": "orderbook",
    "target": "node115",
-   "label": "Perp order placement closure, nested answer (0x559c760); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "label": "Perp order placement closure, nested answer (0x559c760); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line, the drops of the result, the events and the argument have other lengths (allocator interface)",
    "start": 89769824,
    "end": 89770768,
    "target_body_sha256": "eb4c0b414eacc3419723430d99a03525daa080bcbcc9ce6f85d56912e5d70f62",
@@ -156,7 +156,7 @@
     "length": 944,
     "body_sha256": "eb4c0b414eacc3419723430d99a03525daa080bcbcc9ce6f85d56912e5d70f62"
    },
-   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, relocation-model=pie, thin LTO inside the crate",
    "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
    "relocations": null
@@ -165,7 +165,7 @@
    "id": "s1226-exchange-03-559cd60",
    "component": "dex-registry",
    "target": "node115",
-   "label": "Perp order placement closure, answer, dexes at +0x4630 (0x559cd60); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "label": "Perp order placement closure, answer, dexes at +0x4630 (0x559cd60); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line, the drops of the result, the events and the argument have other lengths (allocator interface)",
    "start": 89771360,
    "end": 89772296,
    "target_body_sha256": "1f69cdddb772381436423425e795cf5699f27ce246031e08e21128bc0dd1d922",
@@ -176,7 +176,7 @@
     "length": 936,
     "body_sha256": "1f69cdddb772381436423425e795cf5699f27ce246031e08e21128bc0dd1d922"
    },
-   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, relocation-model=pie, thin LTO inside the crate",
    "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
    "relocations": null
@@ -185,7 +185,7 @@
    "id": "s1226-exchange-03-559d110",
    "component": "dex-registry",
    "target": "node115",
-   "label": "Perp order placement closure, nested answer, dexes at +0x4630 (0x559d110); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line",
+   "label": "Perp order placement closure, nested answer, dexes at +0x4630 (0x559d110); operand doubts: insert and flush are stand-ins, error drop modelled with fewer variants, both panic locations are one macro line, the drops of the result, the events and the argument have other lengths (allocator interface)",
    "start": 89772304,
    "end": 89773248,
    "target_body_sha256": "5e9a03bbc68f99ad4d44c2880400dbe0498d1d96e28902835dfe3ac73c820d8a",
@@ -196,7 +196,7 @@
     "length": 944,
     "body_sha256": "5e9a03bbc68f99ad4d44c2880400dbe0498d1d96e28902835dfe3ac73c820d8a"
    },
-   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, thin LTO inside the crate",
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0, 256 codegen units, relocation-model=pie, thin LTO inside the crate",
    "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-006-i3915-perp-place-closures-match/records.json",
    "relocations": null

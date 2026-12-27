@@ -54,12 +54,21 @@ Operands (18 in each function):
   variants modelled), of the result, of the two event vectors and of the second argument. The drops
   of the result and of the argument differ from the harness only in the allocator call: the node passes
   flags 0, the harness an alignment.
-- The two event vectors have elements of 0x2b8 bytes with equal drop code. The harness has two types,
-  but LLVM merges their drops into one function; the node calls two copies.
+- The two event vectors have elements of 0x2b8 bytes. In the node both drops have equal code and call the
+  same element drop (`0x22fcdc0`, or `0x5b0cb20` in the `0x55..` functions), so they may be one type.
+  The harness has two types, but LLVM merges their drops into one function. That function has the same
+  steps in 211 bytes against 194: it keeps the address of the element drop in a register, and frees
+  with an alignment.
 - Panic locations: `l1/src/books.rs:19:47` and `l1/src/dex_registry/perp_dex.rs:34:33` in the node.
   The harness writes the closures with a macro, so both are its call site.
 - The `Debug` table of the error has equal size and alignment words; its two pointers are the error
   drop and a stand-in for `0x46ef6d0`.
 
-Not shown: the callees, exception tables, and the whole executable.
+The unwind record (range, frame program, personality, call-site and action tables) of every
+function is equal too, measured with `tools/unwind_compare_115.py`.
+
+The library is compiled with `relocation-model=pie`. With the default `pic` of a library the bodies
+are two bytes longer.
+
+Not shown: the callees, and the whole executable.
 No node was run and no network was used.

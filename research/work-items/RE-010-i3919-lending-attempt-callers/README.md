@@ -30,8 +30,8 @@ Both run one lending change for one account:
 - The reference to the metadata is taken in the block that builds the closure, after the lookup.
 - The closure is written in the call. Its captures are, in order, time, address, token, operation,
   flags, reserves, amount, metadata.
-- The switch check is a method that returns a `Result`. Returning a bool, or taking the two flags by
-  value, changes the tests in the jump table arms.
+- The switch check is a method on a reference to the two flags. Taking them by value changes the tests
+  in the jump table arms. Whether it returns a `Result` or a bool makes no difference.
 - The generic function for the attempts is private to the crate. If a generic public function can
   reach it, it is exported and called through the GOT.
 
@@ -42,7 +42,9 @@ Names and types are inferred.
 `python3 -B check.py --rebuild` builds the workspace in [harness](harness/) (rustc 1.95.0,
 opt-level 3, overflow checks, thin LTO, 256 codegen units, no external packages) and compares both
 functions. The workspace is that of the packet above, with the feature `apart` and
-`-import-instr-limit=50` for the same reasons. `placed.bin` holds the object bodies with each
+`-import-instr-limit=50` for the same reasons. The option decides the callee `0x2bb68e0` (3,023 bytes
+without it); the two functions of this packet have the same bytes without it.
+`placed.bin` holds the object bodies with each
 relocation field filled with its destination read from #115; every destination is checked first and
 listed in `records.json`. Output: [offline.log](offline.log).
 
@@ -55,5 +57,8 @@ Operands (22):
   loop) and the B-tree step `0x2444fa0` (938 bytes, 675 in the harness, which inlines less).
 - Imports and the allocator are identified by symbol.
 
-Not shown: the source of `0x2bb48c0`, exception tables, and the whole executable.
+The unwind record (range, frame program, personality, call-site and action tables) of every
+function is equal too, measured with `tools/unwind_compare_115.py`.
+
+Not shown: the source of `0x2bb48c0`, and the whole executable.
 No node was run and no network was used.
