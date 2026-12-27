@@ -97,7 +97,19 @@ def check(record, repo, readme):
     return errors
 
 
+EXPECTED_README_MD_SHA256 = '299c29b02892ce634f16c59dfaf13f361206d35d30eb83032a864da23b454dcc'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--repo', type=Path, default=PACKET.parents[2])
     args = ap.parse_args()
