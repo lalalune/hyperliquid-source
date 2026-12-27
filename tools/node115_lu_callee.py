@@ -153,8 +153,7 @@ MANIFEST_NAMES = [
 
 _U64 = (1 << 64) - 1
 _RANGE_RE = re.compile(
-    r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)"
-    r"(?:\s*\((\d+) bytes\))?\s*\Z")
+    '\\s*(0x[0-9a-fA-F]+)\\s*\\.\\.\\s*(0x[0-9a-fA-F]+)(?:\\s*\\((\\d+) bytes\\))?\\s*\\Z', flags=re.ASCII)
 _INSN_RE = re.compile(
     r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
     r"([a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(\S(?:.*\S)?))?\Z")
@@ -414,8 +413,7 @@ def parse_line(l):
 
 
 STRICT = re.compile(
-    r"^ *([1-9a-f][0-9a-f]*):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
-    r"([a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(.*))?$")
+    '^ *([1-9a-f][0-9a-f]*):\\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\\t([a-z][a-z0-9]*(?:\\.[a-z0-9]+)*)(?: +(.*))?\\Z', flags=re.ASCII)
 
 
 def _strict_tuples(lines):
