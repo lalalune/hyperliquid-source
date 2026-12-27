@@ -565,6 +565,16 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x00, 0x41):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pshufb" if three == 0x00 else "phminposuw", ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] == 0x0F:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("palignr", ("x", reg), rm, 16, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1180,6 +1190,26 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("pshufb", "palignr", "phminposuw"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "pshufb":
+                out = 0
+                for lane in range(16):
+                    index = (right >> (8 * lane)) & 0xFF
+                    byte = 0 if index & 0x80 else (left >> (8 * (index & 0x0F))) & 0xFF
+                    out |= byte << (8 * lane)
+                self.xmm[row.a[1]] = out
+            elif op == "palignr":
+                count = row.target
+                if count >= 32:
+                    self.xmm[row.a[1]] = 0
+                else:
+                    pair = left << 128 | right
+                    self.xmm[row.a[1]] = (pair >> (8 * count)) & ((1 << 128) - 1)
+            else:
+                words = [(right >> (16 * lane)) & 0xFFFF for lane in range(8)]
+                smallest = min(words)
+                self.xmm[row.a[1]] = smallest | words.index(smallest) << 16
         else:
             self.step_vector(row, op)
         return row.next
