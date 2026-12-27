@@ -1,0 +1,64 @@
+RE-006 #3915 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x23cdf16 e8c5040000 call 0x23ce3e0 FDE 8730 f368a91f2695393be27d5e8c118f054a5bfeb35385651a5b69e329909d83c0db 1730
+0x23cf538 498b9088000000 mov rdx, qword ptr [r8 + 0x88]
+0x23cf53f 4869d810010000 imul rbx, rax, 0x110
+0x23cf546 833c1a02 cmp dword ptr [rdx + rbx], 2
+0x23cf54a 0f84df020000 je 0x23cf82f
+0x23cf550 488d0c1a lea rcx, [rdx + rbx]
+0x23cf564 0fb6b9d2000000 movzx edi, byte ptr [rcx + 0xd2]
+0x23cf571 4084ff test dil, dil
+0x23cf574 480f45c6 cmovne rax, rsi
+0x23cf589 400fb6cf movzx ecx, dil
+0x23cf58d 894c2440 mov dword ptr [rsp + 0x40], ecx
+0x23cf591 c1e105 shl ecx, 5
+0x23cf954 e8c7f00200 call 0x23fea20
+0x23cf993 488b8888000000 mov rcx, qword ptr [rax + 0x88]
+0x23cf99a 4c8b3c19 mov r15, qword ptr [rcx + rbx]
+0x23cf99e 4983ff02 cmp r15, 2
+0x23cf9a2 0f8487feffff je 0x23cf82f
+0x23cf9c7 4801cb add rbx, rcx
+0x23cf9d6 488d7308 lea rsi, [rbx + 8]
+0x23cf9da 488dbc2498000000 lea rdi, [rsp + 0x98]
+0x23cf9e2 ba08010000 mov edx, 0x108
+0x23cf9e7 ff151bfb1004 call qword ptr [rip + 0x410fb1b]
+0x23cf9ed 48c70302000000 mov qword ptr [rbx], 2
+0x23cfa52 0fb6842462010000 movzx eax, byte ptr [rsp + 0x162]
+0x23cfa90 8884246c020000 mov byte ptr [rsp + 0x26c], al
+0x23cfa97 48c784242002000002000000 mov qword ptr [rsp + 0x220], 2
+0x23cfac6 488db42420020000 lea rsi, [rsp + 0x220]
+0x23cface bab8020000 mov edx, 0x2b8
+0x23d0274 e8f7b06b00 call 0x2a8b370
+0x23d0295 8b4c2440 mov ecx, dword ptr [rsp + 0x40]
+0x23d029c ff15a6571104 call qword ptr [rip + 0x41157a6]
+9 mandatory sites on ordinary release paths, maintenance optional
+registered cancel_perp 8485 65caf6f2dee50c31d2d305593832b1fd91c132617e32fb7b090f0037ad34a2cf
+0x15fa 498d7708 lea rsi, [r15 + 8]
+0x1601 488dbc2410020000 lea rdi, [rsp + 0x210]
+0x1609 ba08010000 mov edx, 0x108
+0x160e ff1500000000 call qword ptr [rip]
+0x162c 488dbc24a8000000 lea rdi, [rsp + 0xa8]
+0x1634 ba08010000 mov edx, 0x108
+0x1639 488db42410020000 lea rsi, [rsp + 0x210]
+0x1641 ff1500000000 call qword ptr [rip]
+0x16a3 0fb6842472010000 movzx eax, byte ptr [rsp + 0x172]
+0x16ab 88442478 mov byte ptr [rsp + 0x78], al
+0x1715 0fb6542478 movzx edx, byte ptr [rsp + 0x78]
+0x171a 8854084c mov byte ptr [rax + rcx + 0x4c], dl
+0x1d21 448b842470010000 mov r8d, dword ptr [rsp + 0x170]
+0x1d3d 41c1e810 shr r8d, 0x10
+0x1d41 4183e001 and r8d, 1
+0x1d65 e800000000 call 0x1d6a
+rustc 1.95.0 (59807616e 2026-04-14)
+original two builds 0fb686d200000089c2c3 event/release removed removed
+inputs (0, 0) expected (0, 0) got (0, 0)
+inputs (0, 1) expected (1, 0) got (1, 1)
+inputs (1, 0) expected (0, 1) got (0, 0)
+inputs (1, 1) expected (1, 1) got (1, 1)
+source discrimination failures 2 / 4
+revised two builds 0fb686d20000000fb697d2000000c3 event/release removed before
+inputs (0, 0) expected (0, 0) got (0, 0)
+inputs (0, 1) expected (1, 0) got (1, 0)
+inputs (1, 0) expected (0, 1) got (0, 1)
+inputs (1, 1) expected (1, 1) got (1, 1)
+source discrimination failures 0 / 4
+rejected changed release field +0xd3
