@@ -90,6 +90,7 @@ class P01HyperConnTaskDrop(unittest.TestCase):
                 self.assertFalse(compare(bytes(bad), tgt, r["relocations"])["relocation_qualified"], i)
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (HERE / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'build.sh', 'offline.log', 'pack.py', 'windows.json'})
         for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(sha256((HERE / name).read_bytes()).hexdigest(), digest, name)
