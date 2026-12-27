@@ -1,0 +1,70 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows 1e4ed268bbb17635735f00271500035a8dd2732548b89d3a643d52d7ac4f299d [('mov', 'rax, qword ptr [rdi + 8]'), ('mov', 'rdx, qword ptr [rdi + 0x10]'), ('ret', '')]
+fields 4c5706c94f291feeddd95c45dce34010e4bb2257c0236b8cf52c1bb75c129fff [('mov', 'rax, rdi'), ('movups', 'xmm0, xmmword ptr [rsi + 8]'), ('movups', 'xmm1, xmmword ptr [rsi + 0x20]'), ('movups', 'xmmword ptr [rdi], xmm0'), ('movups', 'xmmword ptr [rdi + 0x10], xmm1'), ('ret', '')]
+FDE 0xec0338 0x44bfe10 551 febba0bca7f012edc4cbe8ab3da83bd6007444095ff7c27da86cec7ebd84708d
+FDE 0x1292794 0x419a670 1062 2222e245f6d92461f6ee43fc22af39cc51148730fa134f5eafbe34872806ecfd
+0x44bffa8 0x7d2d9d b'namedOutcomes'
+0x44bffc6 0x7d39d4 b'UnvalidatedCollection'
+0x419a9f8 0x7c65df b'expected tuple'
+0x44bffc2 add r14, 0x60
+0x44bffd8 mov r8, r14
+0x44bffdb call 0x419a670
+0x419a806 add r12, 0x30
+0x419a9cd add r14, 0x30
+0x419a8df mov byte ptr [rcx + rax], 0x92
+0x419a6c9 shr rax, 0x20
+0x419a92b cmp eax, -1
+row stride accepted 48 rejected 96
+0x419a709 call 0x3d50270
+0x419a75e call 0x3d50270
+0x419a77c call 0x41c6110
+  rsi, qword ptr [rbx + 8] rdx, qword ptr [rbx + 0x10]
+0x419a796 call 0x41c6110
+  rsi, qword ptr [rbx + 0x20] rdx, qword ptr [rbx + 0x28]
+0x419a7bb call 0x3d50270
+0x419a7db call 0x41c6110
+  rsi, qword ptr [r12 + 8] rdx, qword ptr [r12 + 0x10]
+0x419a7f7 call 0x41c6110
+  rsi, qword ptr [r12 + 0x20] rdx, qword ptr [r12 + 0x28]
+0x419a817 call 0x41acea0
+0x419a84e call qword ptr [rip + 0x2344c2c]
+0x419a8fa call 0x41c6610
+  rsi, qword ptr [rbp + r14 + 8] rdx, qword ptr [rbp + r14 + 0x10]
+0x419a918 call 0x41c6610
+  rsi, qword ptr [rbp + r14 + 0x20] rdx, qword ptr [rbp + r14 + 0x28]
+0x419a960 call 0x43bd910
+0x419a980 call 0x3d50270
+0x419a99c call 0x41c6110
+  rsi, qword ptr [rbp + r14 + 8] rdx, qword ptr [rbp + r14 + 0x10]
+0x419a9b4 call 0x41c6110
+  rsi, qword ptr [rbp + r14 + 0x20] rdx, qword ptr [rbp + r14 + 0x28]
+0x419aa39 call qword ptr [rip + 0x2344a61]
+0x419aa58 call qword ptr [rip + 0x2344ac2]
+0x419aa6a call qword ptr [rip + 0x2344a28]
+0x419aa88 call qword ptr [rip + 0x2344a12]
+0x419aa91 call 0x63f0a50
+_RINvNtCsx6CDYU75Kt_3rmp6encode15write_array_lenQNtNtCsit5rbx8rXu2_9rmp_serde6encode14FallibleWriterECs7jqqOeWqT6J_16alt_state_decode
+FDE 0xd2c2b8 0x25e7940 713 cba93ec329b71b6015a19ec996b830c9a750f4d29d53fc10ba3b858236cc1fb1
+FDE 0xe5e444 0x3d50270 713 34e7871d6bc388afc28966de90fd524ca35cde67347519f6ecd230a4a5978ccb
+78 0x25eab50 0x3d52310
+226 0x231dc90 0x43bd550
+461 0x231dc90 0x43bd550
+565 0x231dc90 0x43bd550
+637 0x231e050 0x43bd910
+670 0x231e050 0x43bd910
+703 0x231e050 0x43bd910
+raw differences [78, 79, 226, 227, 228, 229, 461, 462, 463, 464, 565, 566, 567, 568, 637, 638, 639, 640, 670, 671, 672, 673, 703, 704, 705, 706] fixed equal 685
+rejected single-byte flips incl operands 713
+_RNvXsg_NtCsit5rbx8rXu2_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs85B59eKxs6Y_10serde_core3ser12SerializeSeq3endCs7jqqOeWqT6J_16alt_state_decode
+FDE 0x10e82f4 0x227e2e0 446 000a1582c76beb724745bada73d2cbdd49df581a6860bbf343cb16a51f67cee1
+FDE 0x12938ec 0x41acea0 446 42fcdd29d04dd93b4d97a0081240f3c7e705aa06bd60020f6b6032d798474e42
+83 0x25e7940 0x3d50270
+216 0x64df4a0 0x64df4a0
+237 0x64df508 0x64df508
+271 0x64df4a0 0x64df4a0
+331 0x231dc90 0x43bd550
+401 0x231e050 0x43bd910
+434 0x64df4a0 0x64df4a0
+442 0x63f0a50 0x63f0a50
+raw differences [83, 84, 85, 86, 216, 217, 218, 219, 237, 238, 239, 240, 271, 272, 273, 274, 332, 333, 402, 403, 434, 435, 436, 437, 442, 443, 444, 445] fixed equal 414
+rejected single-byte flips incl operands 446
