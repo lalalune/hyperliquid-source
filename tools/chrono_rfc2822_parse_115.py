@@ -22,6 +22,25 @@ import re
 import struct
 import sys
 import types
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -353,7 +372,7 @@ class Spec:
 
     def put(self, st, offset, value):
         """Set-once: a present field must hold the same value, otherwise the parse is impossible. True means impossible."""
-        flag, held = struct.unpack_from("<II", st, offset)
+        flag, held = _unpack_from_strict("<II", st, offset)
         if flag == 1 and "put-overwrites" not in self.m:
             return held != value & 0xFFFFFFFF
         st[offset:offset + 8] = word(1, value)
@@ -556,9 +575,9 @@ class Wrong(Spec):
             kept = bytearray(got[2])
             kept[F_WEEKDAY] = initial_state(case)[F_WEEKDAY]
             return ("out", got[1], bytes(kept))
-        if "wrong-year-stored-raw" in m and case.kind == P2822 and struct.unpack_from("<I", got[2], F_YEAR)[0] == 1:
+        if "wrong-year-stored-raw" in m and case.kind == P2822 and _unpack_from_strict("<I", got[2], F_YEAR)[0] == 1:
             kept = bytearray(got[2])
-            value = struct.unpack_from("<I", kept, F_YEAR + 4)[0]
+            value = _unpack_from_strict("<I", kept, F_YEAR + 4)[0]
             kept[F_YEAR + 4:F_YEAR + 8] = struct.pack("<I", value % 100 if 1900 <= value < 2100 else value)
             return ("out", got[1], bytes(kept))
         return got
@@ -615,7 +634,7 @@ def _decode_psadbw(read, va):
                 index = None
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
-                disp = struct.unpack_from("<i", window, pos)[0]
+                disp = _unpack_from_strict("<i", window, pos)[0]
                 pos += 4
                 return cpu.Insn(va, pos, "psadbw", ("x", reg), ("m", None, index, scale, disp, False), 16)
         elif rm == 5 and mod == 0:
@@ -624,10 +643,10 @@ def _decode_psadbw(read, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from("<b", window, pos)[0]
+            disp = _unpack_from_strict("<b", window, pos)[0]
             pos += 1
         elif mod == 2 or rip:
-            disp = struct.unpack_from("<i", window, pos)[0]
+            disp = _unpack_from_strict("<i", window, pos)[0]
             pos += 4
         if rip:
             disp = va + pos + disp
@@ -806,7 +825,7 @@ def with_presets(stream, case):
             held = state[offset]
             pre.append((offset, bytes((held if mode < 9 and held != 7 else next(stream) % 8,))))
             continue
-        flag, value = struct.unpack_from("<II", state, offset)
+        flag, value = _unpack_from_strict("<II", state, offset)
         wanted = value if flag == 1 and mode < 9 else (next(stream) % 3000)
         pre.append((offset, word(1 if mode < 9 or next(stream) % 3 else 2, wanted)))
     return Case(case.kind, case.data, case.arg, pre)
@@ -1012,7 +1031,7 @@ def classify(case, outcome):
     if outcome[0] == "hour":
         return "ret-%d" % outcome[1], 0
     blob = outcome[1]
-    stage = sum(1 for offset in FIELDS if struct.unpack_from("<I", outcome[2], offset)[0] == 1) if case.kind == P2822 else 0
+    stage = sum(1 for offset in FIELDS if _unpack_from_strict("<I", outcome[2], offset)[0] == 1) if case.kind == P2822 else 0
     if case.kind == WEEK:
         return ("err-%d" % blob[0] if blob[0] < 8 and blob[0x10] == 7 else "ok"), stage
     if blob[0:8] == bytes(8):
@@ -1076,14 +1095,14 @@ def text_calls(image):
         at = hit.start()
         if at + 5 > size:
             continue
-        target = (address + at + 5 + struct.unpack_from("<i", blob, at + 1)[0]) & U64
+        target = (address + at + 5 + _unpack_from_strict("<i", blob, at + 1)[0]) & U64
         if target in wanted:
             found.append((address + at, target, "call" if blob[at] == 0xE8 else "jmp"))
     for hit in re.finditer(rb"\xff[\x15\x25]", blob):
         at = hit.start()
         if at + 6 > size:
             continue
-        slot = (address + at + 6 + struct.unpack_from("<i", blob, at + 2)[0]) & U64
+        slot = (address + at + 6 + _unpack_from_strict("<i", blob, at + 2)[0]) & U64
         if slot in slots:
             found.append((address + at, slots[slot], "slot-call" if blob[at + 1] == 0x15 else "slot-jmp"))
     return found
