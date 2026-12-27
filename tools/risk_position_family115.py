@@ -12,6 +12,21 @@ Standard library only.
 """
 
 
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
+
 import argparse
 import bisect
 import collections
@@ -2113,7 +2128,7 @@ def put_table(memory, case):
             if hits:
                 slot = (pos + hits[0]) & mask
                 if not ctrl[slot] & 0x80:
-                    slot = next(i for i in range(16) if ctrl[i] & 0x80)
+                    slot = _next_required((i for i in range(16) if ctrl[i] & 0x80), 'i matching ctrl[i] & 0x80')
                 return slot
             stride += 16
             pos = (pos + stride) & mask
@@ -2121,7 +2136,7 @@ def put_table(memory, case):
     stream = lcg(case.shape)
     key = query_key(case)
     wanted = siphash13(case.k0, case.k1, key) >> 57
-    other = next(i for i, (name, _) in enumerate(case.map) if name != key)
+    other = _next_required((i for i, (name, _) in enumerate(case.map) if name != key), 'i matching name != key')
     for number in range(case.filler):
         h = next(stream)
         if number < case.collide:
@@ -2945,7 +2960,7 @@ def edits_for(image, rows, seen):
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.op in ("cmov", "set"):
-            at = next(i for i in range(row.size) if data[i] == 0x0F) + 1
+            at = _next_required((i for i in range(row.size) if data[i] == 0x0F), 'i matching data[i] == 0x0F') + 1
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.imm_at is not None and row.op not in ("call", "jmp"):
@@ -3060,7 +3075,7 @@ def structural_controls(image, world, sample, sites):
     wrong.probe_index = wrong.map_index
     maps = [case for case in sample if case.family in ("map", "check")]
     rows.append(("probe index panic mapped to the map index site", "detected" if first_failure(world, maps, wrong) is not None else "MISSED"))
-    probe = next(case for case in sample if case.family == "test" and case.name == "tag one passes")
+    probe = _next_required((case for case in sample if case.family == "test" and case.name == "tag one passes"), 'case matching case.family == "test" and case.name == "tag one passes"')
     before, got = run_case(world, probe)
     mangled = TestCase(probe.name, probe.side, probe.keys, probe.map, probe.once, (probe.route[0] + 1, probe.route[1]), probe.p10, probe.p18, probe.p20, probe.p28, probe.step)
     rows.append(("an altered route result changes the logged helper request", "detected" if spec_test(mangled, sites) != got else "MISSED"))
