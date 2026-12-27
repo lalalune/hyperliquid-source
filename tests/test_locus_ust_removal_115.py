@@ -12,6 +12,7 @@ ARTIFACT = ROOT / "artifacts/node/115/hl-node"
 
 class LocusUstRemoval(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['research/work-items/RE-010-i11358-locus-ust-removal/README.md', 'research/work-items/RE-010-i11358-locus-ust-removal/check.py', 'research/work-items/RE-010-i11358-locus-ust-removal/follow.py', 'research/work-items/RE-010-i11358-locus-ust-removal/functions.tsv', 'research/work-items/RE-010-i11358-locus-ust-removal/offline.log', 'research/work-items/RE-010-i11358-locus-ust-removal/reach.tsv', 'research/work-items/RE-010-i11358-locus-ust-removal/sites.tsv', 'tests/test_locus_ust_removal_115.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, path = line.split("  ")
             self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), digest, path)
