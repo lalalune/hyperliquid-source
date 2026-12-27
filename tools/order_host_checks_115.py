@@ -33,6 +33,17 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import decimal_scaled_u64 as cpu  # noqa: E402
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
 U64 = cpu.U64
@@ -1272,7 +1283,7 @@ def main(argv=None):
                 arg.encode("utf-8")
         except UnicodeEncodeError:
             raise ToolError("main requires an exact argv list of strings")
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=_evidence_lines(__doc__)[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
     measure = generate(args.out)
