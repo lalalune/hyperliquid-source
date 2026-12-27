@@ -19,7 +19,7 @@ WINDOW_ID = "node115-fp-i3912-tagged-arm-reassess-fees-46d72c0"
 class TestActionWireI3912TaggedArmReassessFees115(unittest.TestCase):
     def test_manifest(self) -> None:
         lines = [l for l in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if l.strip()]
-        self.assertEqual(len(lines), 8)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'README.md', 'build.sh', 'controls.py', 'driver.rs', 'offline.log', 'rebuilt.bin', 'records.json', 'verify.py'})
         for line in lines:
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
