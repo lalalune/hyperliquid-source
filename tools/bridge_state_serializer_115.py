@@ -98,11 +98,20 @@ def extra_decode(image, va):
     else:
         if rm == 5 and mod == 0:
             raise Reject('unsupported addressing in extra form at 0x%x' % va)
+        index, scale = None, 1
         if rm == 4:
             sib = raw[i]
             i += 1
-            if (sib >> 3) & 7 != 4 or (sib & 7) == 5:
+            if mod == 0 and (sib & 7) == 5:
                 raise Reject('unsupported sib in extra form at 0x%x' % va)
+            # Index field 4 is no index only without REX.X; with
+            # REX.X it is r12.  Other fields name an index register
+            # (REX.X extends it) scaled by the SIB scale bits, and
+            # base field 5 with mod 1/2 is rbp/r13 plus disp.
+            field = (sib >> 3) & 7
+            if field != 4 or rex & 2:
+                index = field | (((rex >> 1) & 1) << 3)
+                scale = 1 << (sib >> 6)
             base = (sib & 7) | ((rex & 1) << 3)
         else:
             base = rm | ((rex & 1) << 3)
@@ -113,7 +122,7 @@ def extra_decode(image, va):
         elif mod == 2:
             disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
             i += 4
-        rmo = ('mem', base, None, 1, disp, False)
+        rmo = ('mem', base, index, scale, disp, False)
     # 66h without REX.W selects the 16-bit operand size.
     kw = dict(va=va, w=w, size=8 if w else 2 if pre == 0x66 else 4, reg=reg, rm=rmo)
     if op == 0xf6:
@@ -218,8 +227,9 @@ class Machine(B.Machine):
                 take = (not self.cf) if op == 'cmovae' else self.cf
                 if take:
                     self.put(('reg', ins.reg), self.get(ins.rm, size), size)
-                elif size == 4:
-                    self.put(('reg', ins.reg), self.regs[ins.reg], 4)
+                # Not taken: destination is unmodified, upper
+                # half included (cmov r32 does not zero-extend
+                # on the not-taken path).
             elif op in ('setne', 'setb', 'setbe', 'seta'):
                 v = {'setne': not self.zf, 'setb': self.cf, 'setbe': self.cf or self.zf,
                      'seta': not (self.cf or self.zf)}[op]
@@ -355,6 +365,7 @@ def ring_words(w160, w168, w170, w178):
     if type(w160) is not int or type(w168) is not int or type(w170) is not int or type(w178) is not int:
         raise ValueError('ring_words requires exact int words')
     """The nine word slice descriptor the body builds at rsp for the ring member."""
+    w160, w168, w170, w178 = w160 & MASK, w168 & MASK, w170 & MASK, w178 & MASK
     k = KNOBS
     if w160 == k['niche']:
         some = 1 if (w168 != 0 if k['some_nonzero'] else w168 > 1) else 0
@@ -382,6 +393,7 @@ def ring_words(w160, w168, w170, w178):
 def model_events(flag, st, var=(False, False)):
     """Ordered (role, arguments) a clean run issues; `st` holds the state words used."""
     k = KNOBS
+    flag &= 0xff  # the serializer flag is the byte at +0xb
     ev = []
     cnt = k['count']
     ev.append(('begin1' if k['arm'](flag) else 'begin0', FRAME, 'ser', cnt))
@@ -407,18 +419,18 @@ def model_events(flag, st, var=(False, False)):
     ev.append(('f60', FRAME, 'ser', 's+0x60'))
     key(3)
     if var[1]:
-        ev.append(('f64', FRAME, 'ser', st[k['f64_src']]))
+        ev.append(('f64', FRAME, 'ser', st[k['f64_src']] & MASK))
     else:
-        ev.append(('f64', 'ser', st[k['f64_src']]))
+        ev.append(('f64', 'ser', st[k['f64_src']] & MASK))
     key(4)
     ev.append(('f180', FRAME, 's+0x180', 'ser'))
     for role, disp in fields[5:11]:
         ev.append((role, FRAME, 'ser', 's+0x%x' % disp))
-    ev.append(('bal', FRAME, 'ser', NAMED_TAIL[0], k['bal_len'], st[k['bal_src']]))
+    ev.append(('bal', FRAME, 'ser', NAMED_TAIL[0], k['bal_len'], st[k['bal_src']] & MASK))
     if var[0]:
-        ev.append(('pruned', FRAME, 'ser', st[0x1d0]))
+        ev.append(('pruned', FRAME, 'ser', st[0x1d0] & MASK))
     else:
-        ev.append(('pruned', FRAME, 'ser', NAMED_TAIL[1], k['pruned_len'], st[0x1d0]))
+        ev.append(('pruned', FRAME, 'ser', NAMED_TAIL[1], k['pruned_len'], st[0x1d0] & MASK))
     ev.append(('oaw', FRAME, 'ser', NAMED_TAIL[2], 3, st[0x1e4] & k['oaw_mask']))
     ev.append(('tail', FRAME, 'ser', 's+0x0') if not k['tail_swap'] else ('tail', FRAME, 's+0x0', 'ser'))
     return ev
@@ -427,6 +439,7 @@ def model_events(flag, st, var=(False, False)):
 def model_run(flag, st, fail_k, shape, var=(False, False)):
     """Return (events, out words) for a run whose call number `fail_k` (or none) fails with `shape`."""
     k = KNOBS
+    shape = tuple(v & MASK for v in shape)  # three-word result
     full = model_events(flag, st, var)
     if fail_k < 0:
         if k['success_clear']:
@@ -446,11 +459,12 @@ def model_run(flag, st, fail_k, shape, var=(False, False)):
 
 def fail_possible(role, shape, var=(False, False)):
     """A callee result counts as a failure unless it equals the success marker of that role."""
+    head = shape[0] & MASK
     if role in ('begin0', 'begin1'):
-        return shape[0] != BEGIN_OK_TAG
+        return head != BEGIN_OK_TAG
     if role == 'key' or (role == 'f64' and not var[1]):
-        return shape[0] != KEY_OK
-    return shape[0] != OK_MARK
+        return head != KEY_OK
+    return head != OK_MARK
 
 
 # ---------------------------------------------------------------- harness
@@ -619,8 +633,8 @@ def make_state(rng, kind):
 
 def set_ring(st, w160, w168, w170, w178):
     for disp, v in ((0x160, w160), (0x168, w168), (0x170, w170), (0x178, w178)):
-        st[disp] = v
-        st['raw'][disp // 8] = v
+        st[disp] = v & MASK
+        st['raw'][disp // 8] = v & MASK
 
 
 RING_FIXED = (
