@@ -45,6 +45,15 @@ def load():
         # Project only compiler metadata. No observed destinations or slots.
         fields = [(r["offset"], r["kind"], r["addend"], symbol(r["symbol"]), tuple(r.get("table", ())))
                   for r in model["fields"]]
+        end = 0
+        for pos, kind, add, name, arms in fields:
+            require(pos >= end and raw[pos:pos+4] == bytes(4), "field placeholder")
+            require(kind in (2, 4, 9)
+                    and (add == -4 or (kind == 2 and add == 116 and "7DEFAULT" in name)),
+                    "field kind/addend")
+            require(not arms or (len(arms) == 5 and len(set(arms)) == 5
+                                 and all(0 <= arm < SIZE for arm in arms)), "table arms")
+            end = pos + 4
         cases.append((start, raw, fields))
     require(cases[0][2] == cases[1][2], "unpaired fields")
     return cases
