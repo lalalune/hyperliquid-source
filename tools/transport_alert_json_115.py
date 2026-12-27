@@ -13,6 +13,21 @@ Standard library only.
     python3 tools/transport_alert_json_115.py --out <dir>
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import collections
 import hashlib
@@ -701,7 +716,7 @@ def structural_controls(image, harness, cases):
             return
         out.append((name, False, "no error"))
 
-    pick = next(case for case in cases if case.kind == "alert" and case.cap > 100 and case.fail_at is None and case.depth < 4 and case.indent)
+    pick = _next_required((case for case in cases if case.kind == "alert" and case.cap > 100 and case.fail_at is None and case.depth < 4 and case.indent), 'case matching case.kind == "alert" and case.cap > 100 and case.fail_at is None and case.depth < 4 and case....')
     raises("wrong image digest", lambda: load_image(core.BINARY, "0" * 64), EvidenceError)
     for entry, name in BODIES:
         raises("mid-function address of %s is not an FDE start" % name, lambda entry=entry: image.exact_fde(entry + 1), EvidenceError)
