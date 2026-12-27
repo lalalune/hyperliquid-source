@@ -12,6 +12,18 @@ sys.path.insert(0, str(ROOT / "tools"))
 import bole_user_reply115 as b
 import x86_115 as x
 
+EXPECTED_OFFLINE_LOG_EXACT = ['4 selector and displacement mutations rejected', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', '144 callback runs, 288 share reads and 288 conversions', 'sha256 bb8bb63e542246eb993dbfafcc6212aa69707a71d5835f314dbdbcc93d98faf4', '0 unit tree tree tree [[100, 100], [200, 200]] [11, 100, 33, 200]', '0 fraction tree tree tree [[22, 23], [44, 43]] [11, 22, 33, 43]', '0 zero tree tree tree [[0, 0], [0, 0]] [11, 0, 33, 0]', '0 floor tree tree tree [[1, 1], [2, 0]] [11, 0, 33, 0]', '0 exact-max tree tree tree [[18446744073709551615, 18446744073709551615], [18446744073709551615, 18446744073709551615]] [11, 18446744073709551615, 33, 18446744073709551615]', "0 borrow-overflow tree tree tree [[18446744073709551615, 'error 3'], [1, 0]] [0, 0, 33, 0]", "0 supply-overflow tree tree tree [[1, 1], [18446744073709551615, 'error 3']] [11, 0, 0, 0]", "0 both-overflow tree tree tree [[18446744073709551615, 'error 3'], [18446744073709551615, 'error 3']] [0, 0, 0, 0]", '0 absent-leg tree tree tree [[0, 0], [0, 0]] error 241']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 spec = importlib.util.spec_from_file_location("vault_amount", HERE.parent /
                                              "RE-010-node115-vault-extra-term-vectors/verify.py")
 v = importlib.util.module_from_spec(spec)
