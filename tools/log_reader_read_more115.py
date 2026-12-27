@@ -531,7 +531,8 @@ def generate_cases(seed=115):
             "read_script": [{"ok": ok,
                              "bytes": _bytes(size, i).hex(),
                              "state": state}]})
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 2: drain_path (600) ---
     n = [0]
@@ -589,7 +590,8 @@ def generate_cases(seed=115):
             "read_script": [{"ok": True,
                              "bytes": _bytes(100, i).hex(),
                              "state": None}]})
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 3: sequences (600) ---
     n = [0]
@@ -676,11 +678,13 @@ def generate_cases(seed=115):
                            "state": None})
         sq({"buffer": "", "end_of_buffer_offset": rng.randrange(0, 1 << 16),
             "calls": calls, "read_script": script})
-    assert n[0] == 600, n[0]
+    if not (n[0] == 600):
+        raise AssertionError(n[0])
 
     # --- group 4: bindings (600) ---
     rows.extend(_bindings_rows())
-    assert len(rows) == 2400, len(rows)
+    if not (len(rows) == 2400):
+        raise AssertionError(len(rows))
     return rows
 
 def _read_binary():
@@ -826,7 +830,8 @@ def _bindings_rows():
         add(f"bind-byte-{off:04d}", "byte_value",
             {"start": hex(start), "offset": off},
             {"byte": body[off]})
-    assert len(rows) == 600, len(rows)
+    if not (len(rows) == 600):
+        raise AssertionError(len(rows))
     return rows
 
 
