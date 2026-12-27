@@ -161,10 +161,17 @@ def relocations(data):
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        body = data[sec['offset']:sec['offset'] + sec['size']]
+        if sec['offset'] < 0 or sec['size'] < 0 or len(body) != sec['size'] or len(body) % 24:
+            raise ValueError('relocation section is truncated')
+        for va, info, addend in struct.iter_unpack('<QQq', body):
             if info & 0xffffffff == 8:
+                if va in rel:
+                    raise ValueError('duplicate relative relocation record')
                 rel[va] = addend
             elif info & 0xffffffff == 6:
+                if va in glob:
+                    raise ValueError('duplicate glob-dat relocation record')
                 glob[va] = info >> 32
     return rel, glob
 
