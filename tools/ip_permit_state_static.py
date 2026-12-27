@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-001: node115 capacity guard, encoded state and conditional CAS step."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -49,7 +57,7 @@ def parameters(data):
     for va,raw in [(0x47710fe,'48c1e8'),(0x4771128,'4d01e4'),(0x4770f62,'498b47'),
                    (0x4770f70,'a8'),(0x4770f78,'4883f8'),(0x4770f82,'488d48'),
                    (0x4770f86,'f0490fb14f'),(0x4771145,'4c8960')]:
-        code=bytes.fromhex(raw)
+        code=strict_fromhex(raw)
         if read(data,va,len(code))[1]!=code:
             raise ValueError('permit parameter opcode changed')
     return {'capacity_shift':read(data,0x4771101,1)[1][0],
