@@ -368,6 +368,85 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x07 == 0x01 and window[pos + 1] == 0x15) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x07 == 0x01 and window[pos + 2] == 0x15)):
+        # AVX VEX.128 unpack of the
+        # high double-precision lanes
+        # (VEX.128.66.0F.WIG 15 /r
+        # vunpckhpd, pp=66; canonical
+        # encoding is the 2-byte VEX C5
+        # form, the 3-byte VEX C4 form
+        # with m-mmmm=0F is also accepted
+        # and is required for a high r/m
+        # xmm via VEX.B; L=1 is the
+        # separate ymm form, opcode 14
+        # vunpcklpd, pp none (vunpckhps)
+        # /F3/F2, m-mmmm 0F38/0F3A and
+        # any legacy prefix or REX before
+        # the VEX prefix are all
+        # rejected; only VEX prefix bytes
+        # C4/C5 match here, so the legacy
+        # SSE unpckhpd (66 0F 15) path is
+        # untouched; there is no EVEX
+        # handling here):
+        # dest xmm in ModRM reg field
+        # (VEX.R inverted), first source
+        # xmm in VEX.vvvv (inverted),
+        # second source in r/m (VEX.B
+        # inverted in the C4 form, VEX.X
+        # for SIB index).  VEX.W is
+        # ignored (WIG, C4 form), L must
+        # be 0.  Memory source is 16
+        # bytes; disp8/disp32 are
+        # unscaled, RIP-relative disp32.
+        op = "vunpckhpd"
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = vex_b = 0
+            cc = (~(window[pos] >> 3)) & 15
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            cc = (~(window[pos + 1] >> 3)) & 15
+            pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1531,25 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vunpckhpd":
+            # AVX VEX.128 unpack of the
+            # high double-precision lanes
+            # (VEX.128.66.0F.WIG 15 /r,
+            # pp=66): dest is [src1 high
+            # 64 bits, src2 high 64 bits],
+            # src1 in cc and src2 in
+            # row.b (16-byte memory source
+            # via vector()).  Both sources
+            # are read before dest is
+            # written, so dest may alias
+            # either source.  Native-
+            # verified incl. C4 W=1 (WIG),
+            # aliasing and memory source.
+            source1 = self.xmm[row.cc & 15]
+            source2 = self.vector(row.b)
+            result = (((source1 >> 64) & 0xFFFFFFFFFFFFFFFF)
+                      | (((source2 >> 64) & 0xFFFFFFFFFFFFFFFF) << 64))
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
