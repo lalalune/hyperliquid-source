@@ -505,7 +505,18 @@ def record_contradiction(root, question_id, *, url, summary, against_review_url)
     review_urls = {entry["url"] for entry in row.get("evidence_review", [])}
     if against_review_url not in review_urls:
         raise ValueError(f"{question_id}: against_review_url {against_review_url} is not in evidence_review")
+    # Validate the entry the loader will judge before touching the file:
+    # writing first and letting load_questions refuse left the invalid
+    # contradiction persisted in the registry.
+    if not isinstance(url, str) or not (PR_REF.fullmatch(url) or ISSUE_REF.fullmatch(url)):
+        raise ValueError(f"{question_id}: invalid contradiction url {url!r}")
+    if not isinstance(summary, str) or not summary.strip():
+        raise ValueError(f"{question_id}: contradiction summary must be non-empty")
     contradictions = list(row.get("contradictions", []))
+    if any(isinstance(item, dict) and item.get("url") == url
+           and item.get("against_review_url") == against_review_url
+           and item.get("status") == "open" for item in contradictions):
+        raise ValueError(f"{question_id}: open contradiction {url} already recorded")
     contradictions.append({
         "url": url,
         "summary": summary,
@@ -513,8 +524,13 @@ def record_contradiction(root, question_id, *, url, summary, against_review_url)
         "status": "open",
     })
     row["contradictions"] = contradictions
+    original = path.read_bytes()
     path.write_text(json.dumps(row, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    return load_questions(root)
+    try:
+        return load_questions(root)
+    except Exception:
+        path.write_bytes(original)
+        raise
 
 
 def validate_reservations(data, known_question_ids, now=None):
