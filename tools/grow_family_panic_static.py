@@ -460,6 +460,8 @@ def _reader(secs, data):
             start = section['address']
             if section['type'] != 8 and start <= va < start + section['size']:
                 offset = section['offset'] + va - start
+                if count < 0 or va + count > start + section['size'] or offset + count > len(data):
+                    raise ValueError('read extends past the truncated section')
                 return offset, data[offset:offset + count]
         raise ValueError(f'address {va:#x} is not file-backed')
     return read
@@ -467,6 +469,8 @@ def _reader(secs, data):
 
 def _relocations(secs, data):
     rela = secs['.rela.dyn']
+    if rela['size'] % 24 or rela['offset'] < 0 or rela['offset'] + rela['size'] > len(data):
+        raise ValueError('truncated relocation section')
     out = {}
     for offset in range(rela['offset'], rela['offset'] + rela['size'], 24):
         r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, offset)
