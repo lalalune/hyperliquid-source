@@ -73,6 +73,11 @@ orders, in some runs also trigger orders. `0x54df490(out, exchange, &update, 1)`
   2 (Testnet is 2) and the block time is more than 30 seconds after the time at +0x4df8: 120 seconds and 200 blocks.
   `hl-node` keeps the words and asks the gate, but does not set them, and its orders and withdrawals do not read them.
   It compares the block time in whole milliseconds.
+  Only tests set the words, the age limit and the period so far, so the gate has no effect in a run without them.
+- #115 takes the age and the bucket from the block time that it is given and only the gate from the clock at +0x60, which
+  never goes back. `hl-node` uses the clock for all of them.
+- A stored `post_only_until_time` of three zero words with a height would skip the height check in `hl-node`; #115 has no
+  such exception.
 - The period of the guard and the age limit come from the state file of the target. In `hl-node` they are zero and absent
   until a state gives them, and then no update is repeated.
 - No gate changes and no byte window.
