@@ -30,6 +30,18 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ['Relocation / PLT notes for the RE-001 shard refresh window (node #115).', '', 'Window 0x605e170..0x605e20d:', '- No relocation names this routine: a .rela.dyn scan finds no', '  R_X86_64_RELATIVE slot whose addend is 0x605e170, and a whole-file', '  qword search finds no stored copy of the address (see census.py).', '  The routine is reached only by the two direct calls listed in', '  callers.tsv.', '- The window contains no rip-relative access and no GOT read: both', '  of its calls are direct rel32 transfers (CPUID selector 0x60d5cd0', '  at site 0x605e17b, seed-word getter 0x61c4080 at site 0x605e1d0),', '  and its one TLS access is an fs:0 load with the immediate', '  displacement -0x408 applied to the loaded TCB pointer (initial-exec', '  thread-local storage; no dynamic relocation is involved in-window).', '- No .rodata string reference in-window.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+    raise AssertionError('relocations.txt exact mismatch')
+
+
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]
 BIN = ROOT / "work/hl-node-115.bin"
