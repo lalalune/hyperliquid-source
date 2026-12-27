@@ -26,7 +26,7 @@ import unwind_compare_115 as uc  # noqa: E402
 
 VALID_RESULTS = ("equal", "padding", "call-site-ranges", "cfa-and-table")
 RANK = {name: i for i, name in enumerate(VALID_RESULTS)}
-HEX16 = re.compile(r"^[0-9a-f]{16}$")
+HEX16 = re.compile('^[0-9a-f]{16}\\Z', flags=re.ASCII)
 
 BULK_RESULTS = "research/work-items/RE-002-node115-unwind-comparison/results.tsv"
 BV_RESULTS = "research/work-items/RE-002-i11364-build-variants/results.tsv"
