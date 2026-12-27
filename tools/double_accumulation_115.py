@@ -61,6 +61,12 @@ TWO63 = 1 << 63
 
 
 def _exact(name, value):
+    # Widths/bias are pinned: rebound, values wrapped and
+    # converted under foreign constants.
+    if globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("MASK32") != (1 << 32) - 1 or \
+            globals().get("TWO63") != 1 << 63:
+        raise ValueError("double accumulation constants are not pinned")
     # Stored fields are exact integers: bool is an int subclass, so
     # True/False would otherwise alias 1/0 in the masks below, and
     # float/str/None crash with TypeError in the masking instead of
@@ -162,6 +168,12 @@ def double_to_unsigned_bits(x):
     # isnan, and a numeric subclass compares/subtracts through
     # its own dunders below, spelling a different operand than
     # its face value.
+    # TWO63 is the conversion bias: rebound, doubles
+    # converted under a foreign bias.
+    if globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("MASK32") != (1 << 32) - 1 or \
+            globals().get("TWO63") != 1 << 63:
+        raise ValueError("double accumulation constants are not pinned")
     if type(x) not in (int, float):
         raise ValueError("value must be a number")
     if type(x) is int:
