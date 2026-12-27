@@ -354,6 +354,9 @@ def decode_one(code, i, va):
             reg, rm = modrm(64, True)
             names = {0x58: 'addsd', 0x59: 'mulsd', 0x5c: 'subsd', 0x5d: 'minsd', 0x5e: 'divsd', 0x5f: 'maxsd'}
             return done(names[b2], (('x', reg | rr << 3), rm), 64)
+        if b2 == 0x59 and mand is None:
+            reg, rm = modrm(128, True)
+            return done('mulps', (('x', reg | rr << 3), rm), 128)
         if b2 == 0x5c and p66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
@@ -721,6 +724,32 @@ class Machine:
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[0] & 0xffffffff | (s[0] & 0xffffffff) << 32,
                                    d[0] >> 32 | (s[0] >> 32) << 32]
+        elif op == 'mulps':
+            # Packed single multiply (0F 59, no prefix): four 32-bit
+            # lanes, the first NaN operand wins and is quieted, a fresh
+            # NaN is the indefinite value.
+            d = self.xmm[ops[0][1]]
+            s = self.xrd128(ops[1])
+            out = []
+            for lane in range(4):
+                one = (d[lane // 2] >> (32 * (lane % 2))) & 0xffffffff
+                two = (s[lane // 2] >> (32 * (lane % 2))) & 0xffffffff
+                nan = next((b for b in (one, two)
+                            if (b >> 23) & 0xff == 0xff and b & ((1 << 23) - 1)), None)
+                if nan is not None:
+                    result_bits = nan | (1 << 22)
+                else:
+                    result = (struct.unpack('<f', struct.pack('<I', one))[0]
+                              * struct.unpack('<f', struct.pack('<I', two))[0])
+                    if result != result:
+                        result_bits = 0xffc00000
+                    else:
+                        try:
+                            result_bits = struct.unpack('<I', struct.pack('<f', result))[0]
+                        except OverflowError:
+                            result_bits = 0xff800000 if result < 0 else 0x7f800000
+                out.append(result_bits)
+            self.xmm[ops[0][1]] = [out[0] | out[1] << 32, out[2] | out[3] << 32]
         elif op == 'subpd':
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
