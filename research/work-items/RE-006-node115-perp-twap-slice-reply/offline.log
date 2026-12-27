@@ -1,0 +1,87 @@
+two builds agree with bodies.bin and records.json
+0x5a11d90..0x5a124cc 1852 bytes, 1732 raw-equal, 0 differences outside 148 operand bytes
+  +85 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$5entry -> 0x4dc5ad0: NOT PROVEN: compiled callee has [1227] bytes, destination 984 (foundation L1Map entry (0x4dc5ad0))
+  +93 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$10or_default -> 0x4da6d70: NOT PROVEN: compiled callee has [315] bytes, destination 332 (foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-ba)
+  +240 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x57f36b0: compiled callee equals the 283-byte destination outside its operands
+  +415 kind 2 vtable:&_ZN4core3ptr42drop_in_place$LT$alloc..string..String -> 0x64b80b8: the node has the same vtable words there, and 4 of 4 functions are equal outside their operands
+  +440 kind 9 _ZN51_$LT$base..Reject$u20$as$u20$core..fmt..Display$GT$3fmt -> 0x41c9b70: NOT PROVEN: compiled callee has [144] bytes, destination 1003 (Order error formatter via action tags 61, 200, 392 (0x41c9b70))
+  +660 kind 4 _ZN2up7tracker12advance_wide -> 0x5a13910: NOT PROVEN: compiled callee has [1708] bytes, destination 1625 (Order books: perpetual TWAP step, from the tracker entry to the next due moment or the rem)
+  +683 kind 4 _ZN2up5slice8describe -> 0x4e4c690: NOT PROVEN: compiled callee has [174] bytes, destination 586 (Action error reply converter (0x4e4c690))
+  +786 kind 4 _ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ -> 0x44e0810: NOT PROVEN: compiled callee has [605] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)
+  +812 kind 4 _ZN2up7tracker14running_record -> 0x5182b60: NOT PROVEN: compiled callee has [207] bytes, destination 1202 (node115_perp_running_twap_record::twap::running_record [probe names] (0x5182b60))
+  +1065 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59630a0: compiled callee equals the 100-byte destination outside its operands
+  +1095 kind 9 memcpy -> memcpy: same import
+  +1126 kind 4 _ZN2up5slice11remove_perp -> 0x5a10250: NOT PROVEN: compiled callee has [503] bytes, destination 779 (TWAP secondary-first take (0x5a10250))
+  +1252 kind 4 _ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ -> 0x5a4a6f0: NOT PROVEN: compiled callee has [605] bytes, destination 842 (exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent)
+  +1300 kind 9 _ZN4base6report -> 0x4524e40: NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))
+  +1394 kind 2 location:l1/src/qtys/mod.rs:831:1 -> 0x64bc7e8: the node has the same panic location there
+  +1487 kind 2 location:l1/src/qtys/mod.rs:833:1 -> 0x64bc890: the node has the same panic location there
+  +1569 kind 2 location:l1/src/qtys/mod.rs:831:1 -> 0x64b0ae0: the node has the same panic location there
+  +1577 kind 9 _ZN4base6report -> 0x4524e40: NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))
+  +1603 kind 2 location:l1/src/qtys/mod.rs:833:1 -> 0x64a12c8: the node has the same panic location there
+  +1611 kind 9 _ZN4base6report -> 0x4524e40: NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))
+  +1637 kind 2 const:6120446973706c617920696d706c656d656e746174696f6e207265 -> 0x93a961: the node has the same constant b'a Display implementation returned an error unexpectedly' there
+  +1644 kind 2 vtable:0 0 1 &_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNt -> 0x64b8358: the node has the same vtable words there, and 1 of 1 functions are equal outside their operands
+  +1651 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x64b80e8: the node has the same panic location there
+  +1667 kind 9 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x1680c30: compiled callee equals the 82-byte destination outside its operands
+  +1686 kind 2 const:63616c6c65642060526573756c743a3a756e77726170282960206f -> 0x7d3212: the node has the same constant b'called `Result::unwrap()` on an `Err` value' there
+  +1693 kind 2 vtable:&_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$  -> 0x648c5f8: NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands
+  +1700 kind 2 location:l1/src/dex_registry/clearinghouses.rs:11:29 -> 0x648b990: the node has the same panic location there
+  +1719 kind 9 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x1680c30: compiled callee equals the 82-byte destination outside its operands
+  +1737 kind 4 _ZN4core3ptr55drop_in_place$LT$up..tracker..Event$LT$86_usiz -> 0x5947550: NOT PROVEN: compiled callee has [213] bytes, destination 1091 (Perp book event drop, 632-byte vector element)
+  +1745 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +1761 kind 4 _ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ -> 0x44e0810: NOT PROVEN: compiled callee has [605] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)
+  +1769 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +1798 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1806 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +1827 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +1840 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1848 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+0x5a131d0..0x5a1390c 1852 bytes, 1731 raw-equal, 0 differences outside 148 operand bytes
+  +85 kind 4 _ZN2up6l1_map18L1Map$LT$K$C$V$GT$5entry -> 0x4dc5ad0: NOT PROVEN: compiled callee has [1227] bytes, destination 984 (foundation L1Map entry (0x4dc5ad0))
+  +93 kind 4 _ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$10or_default -> 0x4da6d70: NOT PROVEN: compiled callee has [315] bytes, destination 332 (foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-ba)
+  +240 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin -> 0x57f36b0: compiled callee equals the 283-byte destination outside its operands
+  +415 kind 2 vtable:&_ZN4core3ptr42drop_in_place$LT$alloc..string..String -> 0x64b80b8: the node has the same vtable words there, and 4 of 4 functions are equal outside their operands
+  +440 kind 9 _ZN51_$LT$base..Reject$u20$as$u20$core..fmt..Display$GT$3fmt -> 0x41c9b70: NOT PROVEN: compiled callee has [144] bytes, destination 1003 (Order error formatter via action tags 61, 200, 392 (0x41c9b70))
+  +660 kind 4 _ZN2up7tracker12advance_perp -> 0x5a145d0: NOT PROVEN: compiled callee has [1708] bytes, destination 1625 (Order books: perpetual TWAP step, second copy (0x5a145d0) [layout stand-in types])
+  +683 kind 4 _ZN2up5slice8describe -> 0x4e4c690: NOT PROVEN: compiled callee has [174] bytes, destination 586 (Action error reply converter (0x4e4c690))
+  +786 kind 4 _ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ -> 0x44e0810: NOT PROVEN: compiled callee has [605] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)
+  +812 kind 4 _ZN2up7tracker14running_record -> 0x5182b60: NOT PROVEN: compiled callee has [207] bytes, destination 1202 (node115_perp_running_twap_record::twap::running_record [probe names] (0x5182b60))
+  +1065 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one -> 0x59630a0: compiled callee equals the 100-byte destination outside its operands
+  +1095 kind 9 memcpy -> memcpy: same import
+  +1126 kind 4 _ZN2up5slice11remove_perp -> 0x5a10250: NOT PROVEN: compiled callee has [503] bytes, destination 779 (TWAP secondary-first take (0x5a10250))
+  +1252 kind 4 _ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ -> 0x5a4a6f0: NOT PROVEN: compiled callee has [605] bytes, destination 842 (exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent)
+  +1300 kind 9 _ZN4base6report -> 0x4524e40: NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))
+  +1394 kind 2 location:l1/src/qtys/mod.rs:831:1 -> 0x64bc7e8: the node has the same panic location there
+  +1487 kind 2 location:l1/src/qtys/mod.rs:833:1 -> 0x64bc890: the node has the same panic location there
+  +1569 kind 2 location:l1/src/qtys/mod.rs:831:1 -> 0x64b0ae0: the node has the same panic location there
+  +1577 kind 9 _ZN4base6report -> 0x4524e40: NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))
+  +1603 kind 2 location:l1/src/qtys/mod.rs:833:1 -> 0x64a12c8: the node has the same panic location there
+  +1611 kind 9 _ZN4base6report -> 0x4524e40: NOT PROVEN: compiled callee has [41] bytes, destination 369 (foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity))
+  +1637 kind 2 const:6120446973706c617920696d706c656d656e746174696f6e207265 -> 0x93a961: the node has the same constant b'a Display implementation returned an error unexpectedly' there
+  +1644 kind 2 vtable:0 0 1 &_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNt -> 0x64b8358: the node has the same vtable words there, and 1 of 1 functions are equal outside their operands
+  +1651 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x64b80e8: the node has the same panic location there
+  +1667 kind 9 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x1680c30: compiled callee equals the 82-byte destination outside its operands
+  +1686 kind 2 const:63616c6c65642060526573756c743a3a756e77726170282960206f -> 0x7d3212: the node has the same constant b'called `Result::unwrap()` on an `Err` value' there
+  +1693 kind 2 vtable:&_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$  -> 0x648c5f8: NOT PROVEN: the node has the same vtable words there, and 0 of 2 functions are equal outside their operands
+  +1700 kind 2 location:l1/src/dex_registry/clearinghouses.rs:11:29 -> 0x648b990: the node has the same panic location there
+  +1719 kind 9 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed -> 0x1680c30: compiled callee equals the 82-byte destination outside its operands
+  +1737 kind 4 _ZN4core3ptr55drop_in_place$LT$up..tracker..Event$LT$86_usiz -> 0x5947550: NOT PROVEN: compiled callee has [213] bytes, destination 1091 (Perp book event drop, 632-byte vector element)
+  +1745 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +1761 kind 4 _ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ -> 0x44e0810: NOT PROVEN: compiled callee has [605] bytes, destination 842 (Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810)
+  +1769 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+  +1798 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1806 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +1827 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +1840 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1848 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+rejected: calls moved one byte off an FDE start (50)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (74)
+rejected: one-bit code changes (3408)
+rejected: starts inside an FDE (2)
+rejected: truncated bodies (2)

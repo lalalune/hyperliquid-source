@@ -1,0 +1,196 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "orders": "rustc +1.95.0 --edition=2024 -Coverflow-checks=yes --target x86_64-unknown-linux-gnu -Ccodegen-units=2 -Copt-level=3 --crate-type=cdylib -Clto=thin -Clinker=true -Csave-temps -o probe.so orders.rs"
+ },
+ "records": [
+  {
+   "role": "close-orders-a",
+   "start": 95962608,
+   "end": 95963211,
+   "frame": {
+    "start": 95962608,
+    "end": 95963211,
+    "fde": 20715940,
+    "cie": 17028612,
+    "lsda": 4164992
+   },
+   "build": "orders",
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hf948788eec463c8cE",
+   "source_offset": 0,
+   "source_body_sha256": "7136d76cfb2124cd6fc8fa0b30d4ce76cdd612cbcba7b218ab0c3bc101d9ca9d",
+   "target_body_sha256": "d6cd3ebc9e142bbff6e2560d6bdd4033b09c7da91ac74d507009eb1f91c7c069",
+   "lsda_bytes": 20,
+   "relocations": [
+    {
+     "offset": 33,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core4iter6traits8iterator8Iterator8find_map17he44cf0fb787b719cE.llvm.1961181850357975861",
+     "target_destination": 88336784,
+     "check": "callee 744/744 bytes, equal outside fields"
+    },
+    {
+     "offset": 135,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "target_destination": 105772160,
+     "check": "GOT slot, RELATIVE 0x6355830"
+    },
+    {
+     "offset": 395,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core4iter6traits8iterator8Iterator8find_map17he44cf0fb787b719cE.llvm.1961181850357975861",
+     "target_destination": 88336784,
+     "check": "callee 744/744 bytes, equal outside fields"
+    },
+    {
+     "offset": 491,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hddb33de09248dba7E.llvm.1961181850357975861",
+     "target_destination": 93731344,
+     "check": "callee 117/142 bytes, different"
+    },
+    {
+     "offset": 561,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target_destination": 105772184,
+     "check": "GOT slot, RELATIVE 0x141e264"
+    },
+    {
+     "offset": 591,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 599,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "external callee, not compared"
+    }
+   ],
+   "comparison": {
+    "bytes": 603,
+    "raw_equal_bytes": 579,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 575,
+    "equal_non_relocation_bytes": 575,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "role": "close-orders-b",
+   "start": 96013840,
+   "end": 96014443,
+   "frame": {
+    "start": 96013840,
+    "end": 96014443,
+    "fde": 20721904,
+    "cie": 17028612,
+    "lsda": 4168160
+   },
+   "build": "orders",
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hf948788eec463c8cE",
+   "source_offset": 603,
+   "source_body_sha256": "7136d76cfb2124cd6fc8fa0b30d4ce76cdd612cbcba7b218ab0c3bc101d9ca9d",
+   "target_body_sha256": "dfd55b08b2438fdc6f8350cd3771cdef9e59126f196ffbe853f3ae417997f090",
+   "lsda_bytes": 20,
+   "relocations": [
+    {
+     "offset": 33,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core4iter6traits8iterator8Iterator8find_map17he44cf0fb787b719cE.llvm.1961181850357975861",
+     "target_destination": 88336784,
+     "check": "callee 744/744 bytes, equal outside fields"
+    },
+    {
+     "offset": 135,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "target_destination": 105772160,
+     "check": "GOT slot, RELATIVE 0x6355830"
+    },
+    {
+     "offset": 395,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core4iter6traits8iterator8Iterator8find_map17he44cf0fb787b719cE.llvm.1961181850357975861",
+     "target_destination": 88336784,
+     "check": "callee 744/744 bytes, equal outside fields"
+    },
+    {
+     "offset": 491,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hddb33de09248dba7E.llvm.1961181850357975861",
+     "target_destination": 93731344,
+     "check": "callee 117/142 bytes, different"
+    },
+    {
+     "offset": 561,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target_destination": 105772184,
+     "check": "GOT slot, RELATIVE 0x141e264"
+    },
+    {
+     "offset": 591,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 599,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "external callee, not compared"
+    }
+   ],
+   "comparison": {
+    "bytes": 603,
+    "raw_equal_bytes": 579,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 575,
+    "equal_non_relocation_bytes": 575,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "jem.rs": "6844c170c98a08127b6fd67f63acef0849ff14f4b3e30fb0943f0069673b15da",
+  "orders.rs": "0708e7ec3bf7e715e935c2590e4bf922362ebebfc3ed0f9c661b722b7bf0e308"
+ }
+}

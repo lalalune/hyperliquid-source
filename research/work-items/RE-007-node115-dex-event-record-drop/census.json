@@ -1,0 +1,257 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "record": "rustc +1.95.0 --edition=2024 -Coverflow-checks=yes --target x86_64-unknown-linux-gnu -Ccodegen-units=16 -Copt-level=3 --crate-type=cdylib -Clto=thin -Clinker=true -Csave-temps -o probe.so record.rs"
+ },
+ "records": [
+  {
+   "role": "event-record-drop",
+   "start": 94626256,
+   "end": 94627555,
+   "frame": {
+    "start": 94626256,
+    "end": 94627555,
+    "fde": 20590892,
+    "cie": 17028612,
+    "lsda": 4082948
+   },
+   "build": "record",
+   "symbol": "_ZN4core3ptr35drop_in_place$LT$record..Record$GT$17h4c0ba07c6330a4e3E",
+   "source_offset": 0,
+   "source_body_sha256": "792e585e74b725fc7f4f74ae80d17e5aefc31f72ac40321e4f5357367a631dc6",
+   "target_body_sha256": "c5815e0155e11041a12d585f88bf48a8c51fede5b61215eb1fa3c76f16762ba8",
+   "lsda_bytes": 52,
+   "relocations": [
+    {
+     "offset": 46,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".rodata._ZN4core3ptr35drop_in_place$LT$record..Record$GT$17h4c0ba07c6330a4e3E",
+     "target_destination": 9670516,
+     "check": "switch table, 8 entries lead to the same offsets +0x43f +0x1f6 +0xe3 +0x11a +0x3b +0x24f +0x3b +0x14e"
+    },
+    {
+     "offset": 91,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 137,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 173,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 244,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 325,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN66_$LT$record..element..Element$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3f7a46a862ff72abE",
+     "target_destination": 95492288,
+     "check": "callee 185/185 bytes, equal outside fields"
+    },
+    {
+     "offset": 366,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 412,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 448,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 561,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr33drop_in_place$LT$record..Node$GT$17ha6755e659fe47497E",
+     "target_destination": 94684400,
+     "check": "callee 196/297 bytes, different"
+    },
+    {
+     "offset": 613,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr34drop_in_place$LT$record..Event$GT$17h7ea3ff1446235e40E",
+     "target_destination": 94704208,
+     "check": "callee 239/238 bytes, different"
+    },
+    {
+     "offset": 825,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 896,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr33drop_in_place$LT$record..Node$GT$17ha6755e659fe47497E",
+     "target_destination": 94684400,
+     "check": "callee 196/297 bytes, different"
+    },
+    {
+     "offset": 957,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 991,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h5e252230e09f9300E.llvm.11576360888212206122",
+     "target_destination": 85839744,
+     "check": "callee 938/938 bytes, different"
+    },
+    {
+     "offset": 1018,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 1031,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h5e252230e09f9300E.llvm.11576360888212206122",
+     "target_destination": 85839744,
+     "check": "callee 938/938 bytes, different"
+    },
+    {
+     "offset": 1132,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 1214,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr96drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$4$u5d$$GT$$GT$$GT$17h4d24bb264acd2472E",
+     "target_destination": 94729664,
+     "check": "callee 30/30 bytes, equal outside fields"
+    },
+    {
+     "offset": 1222,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "external callee, not compared"
+    },
+    {
+     "offset": 1248,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN66_$LT$record..element..Element$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3f7a46a862ff72abE",
+     "target_destination": 95492288,
+     "check": "callee 185/185 bytes, equal outside fields"
+    },
+    {
+     "offset": 1281,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 1289,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "external callee, not compared"
+    },
+    {
+     "offset": 1295,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target_destination": 105772224,
+     "check": "GOT slot, RELATIVE 0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 1299,
+    "raw_equal_bytes": 1226,
+    "relocation_bytes": 96,
+    "non_relocation_bytes": 1203,
+    "equal_non_relocation_bytes": 1203,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "jem.rs": "6844c170c98a08127b6fd67f63acef0849ff14f4b3e30fb0943f0069673b15da",
+  "record.rs": "fcff3edd4df2b42958216ffd1f09f20d4fd1b911c054db27b476051226741368"
+ }
+}
