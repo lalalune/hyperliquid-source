@@ -14,6 +14,8 @@ DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 class ForwarderLimiter115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-rpc-forwarder-and-limiter/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build-codecs.sh', 'build-limiter.sh', 'codecs.json', 'codecs.log', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'limiter.json', 'limiter.log', 'limiter_profile.rs', 'objects.bin', 'offline.log', 'records.json', 'verify.py'])
         rows = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
         self.assertGreaterEqual(len(rows), 13)
         for row in rows:
