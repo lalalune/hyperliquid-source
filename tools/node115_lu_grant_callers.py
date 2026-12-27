@@ -30,6 +30,25 @@ import sys
 from pathlib import Path
 
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research" / "work-items" / "RE-001-node115-lu-grant-callers"
@@ -76,10 +95,10 @@ def parse_sections(data):
     sections = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        (name, stype, _flags, addr, offset, size) = struct.unpack_from("<IIQQQQ", data, off)
+        (name, stype, _flags, addr, offset, size) = _unpack_from_strict("<IIQQQQ", data, off)
         sections.append((name, stype, addr, offset, size))
     str_off = e_shoff + e_shstrndx * e_shentsize
-    (_n, _t, _f, _str_addr, shstr_off, _s) = struct.unpack_from("<IIQQQQ", data, str_off)
+    (_n, _t, _f, _str_addr, shstr_off, _s) = _unpack_from_strict("<IIQQQQ", data, str_off)
 
     def get_str(name_off):
         end = data.index(b"\x00", shstr_off + name_off)
@@ -92,7 +111,7 @@ def parse_sections(data):
     for (addr, offset, size, stype) in by_name.values():
         if stype == 4:  # SHT_RELA
             for j in range(0, size, 24):
-                (r_offset, r_info, r_addend) = struct.unpack_from("<QQq", data, offset + j)
+                (r_offset, r_info, r_addend) = _unpack_from_strict("<QQq", data, offset + j)
                 r_type = r_info & 0xFFFFFFFF
                 if r_type == 8:  # R_X86_64_RELATIVE
                     rela[r_offset] = r_addend
@@ -122,11 +141,11 @@ def census(data, by_name):
         b0 = text[i]
         b1 = text[i + 1]
         if b0 == 0xE8:
-            (rel,) = struct.unpack_from("<i", text, i + 1)
+            (rel,) = _unpack_from_strict("<i", text, i + 1)
             if base + i + 5 + rel == GRANT_FDE:
                 e8 += 1
         elif b0 == 0xFF and b1 in (0x15, 0x25):
-            (disp,) = struct.unpack_from("<i", text, i + 2)
+            (disp,) = _unpack_from_strict("<i", text, i + 2)
             if base + i + 6 + disp == GRANT_SLOT:
                 got += 1
                 site_set.add(base + i)
@@ -185,7 +204,7 @@ def verify(data=None):
 
     # panic Location struct (file, line, col) in .data.rel.ro
     loc_off = va_to_off(by_name, 0x649CC08)
-    (_ptr, _len, line, col) = struct.unpack_from("<QQII", data, loc_off)
+    (_ptr, _len, line, col) = _unpack_from_strict("<QQII", data, loc_off)
     if (line, col) != (64, 17):
         raise ValueError("panic location changed: 0x649cc08")
     # the file pointer reads 0 in the image; its relocation names the string
