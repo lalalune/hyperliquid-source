@@ -81,7 +81,18 @@ def rejected(*args):
     raise AssertionError("change accepted")
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'rustc 1.95.0 (59807616e 2026-04-14) two clean offline locked builds agree', '0x53485b0 376/410 raw, 374/374 outside RELA; 9 fields and 3 call sites checked; rejected 410 flips, 9 omissions, 9 redirects; 0 window(s) here', '', 'running 2 tests', '..', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     raw = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     require(digest(raw) == SHA, "artifact digest")
     secs = {s["name"]: s for s in sections(raw)}
