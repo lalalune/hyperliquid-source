@@ -138,14 +138,14 @@ def resolve_id_name(input_str, id_str, bss_str, parse_ok, parsed):
     # early arms.
     input_str = _exact_str(input_str, "input_str")
     if input_str == "":
-        surviving = None if parsed is None else _exact_entries(parsed, "parsed")
+        surviving = None if parsed is None else dict(_exact_entries(parsed, "parsed"))
         return _exact_str(id_str, "id_str"), surviving, status
     bss_str = _exact_str(bss_str, "bss_str")
     if input_str == bss_str:
-        surviving = None if parsed is None else _exact_entries(parsed, "parsed")
+        surviving = None if parsed is None else dict(_exact_entries(parsed, "parsed"))
         return _exact_str(id_str, "id_str"), surviving, status
     if "=" not in input_str:
-        surviving = None if parsed is None else _exact_entries(parsed, "parsed")
+        surviving = None if parsed is None else dict(_exact_entries(parsed, "parsed"))
         return input_str, surviving, status
     if not _exact_bool(parse_ok, "parse_ok"):
         # Parse failure is discarded: name falls back to the input, the
