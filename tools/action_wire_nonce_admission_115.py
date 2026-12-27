@@ -410,6 +410,19 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and window[pos] == 0xF9 and not opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movdiri register operand at %#x" % va)
+            return finish("movdiri", rm, ("r", reg), width)
+        if two == 0x38 and window[pos] == 0xF8 and (opsize or rep or repne):
+            pos += 1
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movdir64b register operand at %#x" % va)
+            name = "movdir64b" if opsize else "enqcmds" if rep else "enqcmd"
+            return finish(name, rm, ("r", reg), 8)
         if two == 0xC6 and not opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1248,6 +1261,16 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("movdiri", "movdir64b", "enqcmd", "enqcmds"):
+            if op == "movdiri":
+                self.memory.write(self.address(row.a), width, self.get(row.b, width))
+            else:
+                src = self.regs[row.b[1]]
+                dst = self.address(row.a)
+                for offset in range(64):
+                    self.memory.write(dst + offset, 1, self.memory.read(src + offset, 1))
+                if op in ("enqcmd", "enqcmds"):
+                    self.zf = False
         else:
             self.step_vector(row, op)
         return row.next
