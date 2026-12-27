@@ -664,6 +664,14 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xC3 and not (opsize or rep or repne):
+            # MOVNTI m32/m64, r32/r64: a non-temporal store; the value
+            # and address stored are those of a plain mov store. The
+            # 66/F2/F3 forms are refused rather than guessed at.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movnti register operand at %#x" % va)
+            return finish("movnti", rm, ("r", reg), width)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1291,6 +1299,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "movnti":
+            self.put(row.a, width, self.get(row.b, width))
         else:
             self.step_vector(row, op)
         return row.next
