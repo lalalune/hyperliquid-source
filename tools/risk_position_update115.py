@@ -364,6 +364,47 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte in (0xC4, 0xC5):
+        # AVX512BW/DQ KNOTB / KNOTW / KNOTD / KNOTQ
+        # (VEX.L0 0F 44 /r): bitwise NOT of a mask
+        # register into another mask register. pp and
+        # VEX.W select the width: pp=01,W=0 knotb
+        # (8 bits), pp=00,W=0 knotw (16), pp=01,W=1
+        # knotd (32), pp=00,W=1 knotq (64); the
+        # two-byte VEX form has W=0. Destination is
+        # the ModRM reg field, source the r/m field,
+        # both k0-k7, so VEX.R must be 1 (no extension)
+        # while VEX.X/VEX.B are ignored by hardware
+        # with mod=3 (verified natively). VEX.vvvv
+        # must be 1111, VEX.L must be 0 and m-mmmm
+        # must be 0F. Rejected (all native #UD):
+        # pp=10/11, VEX.L=1, VEX.vvvv other than 1111,
+        # m-mmmm other than 0F, VEX.R=0, another
+        # opcode, a memory source (mod != 3), a legacy
+        # prefix or REX before VEX, and EVEX (no EVEX
+        # form exists).
+        if byte == 0xC5:
+            vex = window[pos]
+            pos += 1
+            vex_w = 0
+            if not vex & 0x80:
+                raise EvidenceError("knot VEX.R at %#x" % va)
+        else:
+            if not window[pos] & 0x80 or window[pos] & 0x1F != 1:
+                raise EvidenceError("knot VEX.R/m-mmmm at %#x" % va)
+            vex = window[pos + 1]
+            vex_w = vex >> 7
+            pos += 2
+        if (vex >> 3) & 0xF != 0xF or vex & 4 or vex & 3 not in (0, 1) or window[pos] != 0x44:
+            raise EvidenceError("unsupported knot form at %#x" % va)
+        pos += 1
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("knot memory operand at %#x" % va)
+        op = {(0, 1): "knotb", (0, 0): "knotw", (1, 1): "knotd", (1, 0): "knotq"}[(vex_w, vex & 3)]
+        return finish(op, ("k", reg), ("k", rm), {"knotb": 1, "knotw": 2, "knotd": 4, "knotq": 8}[op])
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1427,6 +1468,22 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("knotb", "knotw", "knotd", "knotq"):
+            # AVX512BW/DQ KNOTB/W/D/Q (VEX.L0 0F 44 /r):
+            # dest mask register row.a gets the bitwise
+            # NOT of source mask register row.b over
+            # 8/16/32/64 bits (row.width bytes), with
+            # all higher destination bits zeroed.
+            # Mask-register state is kept in self.k
+            # (k0-k7), created zeroed on first use as
+            # no other mask instruction is modelled
+            # yet. Flags are not affected. The source
+            # is read before the destination is written,
+            # so dest may alias source.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            mask = (1 << (8 * row.width)) - 1
+            self.k[row.a[1]] = ~self.k[row.b[1]] & mask
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
