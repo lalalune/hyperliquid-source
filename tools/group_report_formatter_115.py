@@ -127,11 +127,11 @@ def _snprintf(buf, offset, text):
     the would-be length. Only offset > BUFFER_SIZE (rem < 0) underflows
     size_t and raises ValueError.
     """
-    rem = BUFFER_SIZE - offset
+    rem = 1000 - offset  # pinned buffer
     if rem < 0:
         raise ValueError("snprintf remaining size underflow at offset %d" % offset)
     if rem == 0:
-        return buf[:BUFFER_SIZE - 1], len(text)
+        return buf[:999], len(text)
     return buf[:offset] + text[:rem - 1], len(text)
 
 
@@ -208,7 +208,7 @@ def format_group_report(obj, groups):
             begin, end = pair
             cnt64 = _group_element_count(begin, end)
             chunk = "%d " % _c_percent_d(cnt64)
-            rem = BUFFER_SIZE - ebp
+            rem = 1000 - ebp
             out, written = _snprintf(out, ebp, chunk)
             # 0x5f6c3d5..0x5f6c3d8: cmp %r15d,%eax; jge 5f6c3e6 —
             # truncation breaks out with ebp unchanged.
