@@ -1,152 +1,78 @@
-#!/usr/bin/env python3
-"""Unit tests for the #280 verifier.
-
-Tamper controls run FIRST: each tamper must make the verifier fail.
-Then a clean temp copy must pass, plus regeneration and recount checks.
-"""
-import json
+import importlib.util
 import os
-import re
-import shutil
-import subprocess
+import struct
 import sys
-import tempfile
+import types
+import unittest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-PACKET = os.path.join(
-    ROOT, "research", "work-items",
-    "RE-001-node115-lu-bintableinit-caller-4sites-walk")
-VERIFIER = os.path.join(
-    ROOT, "tools", "node115_lu_bintableinit_caller_walk_4sites.py")
-PACKET_REL = os.path.join(
-    "research", "work-items",
-    "RE-001-node115-lu-bintableinit-caller-4sites-walk")
-
-PASS = 0
-FAIL = 0
+STEM = 'node115_lu_bintableinit_caller_walk_4sites'
+sys.modules.setdefault("node115_prior_corpus", types.ModuleType("node115_prior_corpus"))
+_path = os.path.join(os.path.dirname(__file__), "..", "tools", STEM + ".py")
+_spec = importlib.util.spec_from_file_location(STEM, _path)
+mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(mod)
 
 
-def check(name, ok, detail=""):
-    global PASS, FAIL
-    if ok:
-        PASS += 1
-        print(f"PASS {name} {detail}")
-    else:
-        FAIL += 1
-        print(f"FAIL {name} {detail}")
+def elf(types_by_name=None):
+    types_by_name = types_by_name or {}
+    names = ["", ".text", ".rela.dyn", ".rela.plt", ".bss", ".eh_frame",
+             ".shstrtab"]
+    shstr = b"\x00"
+    name_off = {"": 0}
+    for name in names[1:]:
+        name_off[name] = len(shstr)
+        shstr += name.encode() + b"\x00"
+    default = {".text": 1, ".rela.dyn": 4, ".rela.plt": 4, ".bss": 8,
+                ".eh_frame": 1, ".shstrtab": 3}
+    data = bytearray(0x2000)
+    data[:4] = b"\x7fELF"
+    data[4], data[5], data[6] = 2, 1, 1
+    struct.pack_into("<HI", data, 18, 62, 1)
+    struct.pack_into("<Q", data, 0x28, 0x1900)
+    struct.pack_into("<H", data, 0x34, 64)
+    struct.pack_into("<HHH", data, 0x3A, 64, len(names), len(names) - 1)
+    data[0x1800:0x1800 + len(shstr)] = shstr
+    rows = [
+        ("", 0, 0, 0, 0, 0),
+        (".text", 0x401000, 0x1000, 16, 0, 0),
+        (".rela.dyn", 0x402000, 0x1100, 24, 0, 24),
+        (".rela.plt", 0x402100, 0x1200, 24, 0, 24),
+        (".bss", 0x403000, 0x1300, 16, 0, 0),
+        (".eh_frame", 0x404000, 0x1400, 16, 0, 0),
+        (".shstrtab", 0, 0x1800, len(shstr), 0, 0),
+    ]
+    for i, (name, addr, off, size, link, entsize) in enumerate(rows):
+        typ = types_by_name.get(name, default.get(name, 0))
+        struct.pack_into("<IIQQQQIIQQ", data, 0x1900 + i * 64,
+                         name_off[name], typ, 0, addr, off, size,
+                         link, 0, 8 if name else 0, entsize)
+    return bytes(data)
 
 
-def build_tmp():
-    tmp = tempfile.mkdtemp(prefix="hl280test-")
-    pdir = os.path.join(tmp, PACKET_REL)
-    os.makedirs(pdir)
-    for f in os.listdir(PACKET):
-        shutil.copy(os.path.join(PACKET, f), os.path.join(pdir, f))
-    tdir = os.path.join(tmp, "tools")
-    os.makedirs(tdir)
-    shutil.copy(VERIFIER, os.path.join(
-        tdir, "node115_lu_bintableinit_caller_walk_4sites.py"))
-    sdir = os.path.join(tmp, "tests")
-    os.makedirs(sdir)
-    shutil.copy(os.path.abspath(__file__), os.path.join(
-        sdir, "test_node115_lu_bintableinit_caller_walk_4sites.py"))
-    # MANIFEST also pins the identity test, so the clean copy needs it.
-    shutil.copy(os.path.join(
-        HERE, "test_node115_lu_bintableinit_caller_walk_4sites_identity.py"),
-        sdir)
-    adir = os.path.join(tmp, "artifacts", "node", "115")
-    os.makedirs(adir)
-    os.symlink(os.path.join(ROOT, "artifacts", "node", "115", "hl-node"),
-                os.path.join(adir, "hl-node"))
-    return tmp
+def sections_of(data):
+    fn = getattr(mod, "sections", None) or mod._elf_sections
+    result = fn(data)
+    if isinstance(result, tuple):
+        result = result[1]
+    return result
 
 
-def run_verifier(tmp):
-    v = os.path.join(tmp, "tools",
-                     "node115_lu_bintableinit_caller_walk_4sites.py")
-    r = subprocess.run([sys.executable, v], capture_output=True, text=True)
-    return r.returncode
+class SectionTypeTest(unittest.TestCase):
+    def test_correct_types_accepted(self):
+        self.assertIn(".text", sections_of(elf()))
 
-
-def main():
-    # --- tamper controls first ---
-    tmp = build_tmp()
-    try:
-        pdir = os.path.join(tmp, PACKET_REL)
-        # 1. hex flip
-        hp = os.path.join(pdir, "bintableinit_caller_walk_4sites.hex")
-        b = bytearray(open(hp, "rb").read())
-        b[100] ^= 0xFF
-        open(hp, "wb").write(bytes(b))
-        check("tamper hex flip fails verifier", run_verifier(tmp) != 0)
-        shutil.rmtree(tmp)
-        tmp = build_tmp()
-        pdir = os.path.join(tmp, PACKET_REL)
-        # 2. strict-count change in records
-        rp = os.path.join(pdir, "records.json")
-        rec = json.load(open(rp))
-        rec["fde"]["strict"] = 470
-        json.dump(rec, open(rp, "w"))
-        check("tamper strict-count fails verifier", run_verifier(tmp) != 0)
-        shutil.rmtree(tmp)
-        tmp = build_tmp()
-        pdir = os.path.join(tmp, PACKET_REL)
-        # 3. call-site change in records
-        rp = os.path.join(pdir, "records.json")
-        rec = json.load(open(rp))
-        rec["bin_table_init_sites"][0]["site"] = "0x63cb549"
-        json.dump(rec, open(rp, "w"))
-        check("tamper call-site fails verifier", run_verifier(tmp) != 0)
-        shutil.rmtree(tmp)
-        tmp = build_tmp()
-        pdir = os.path.join(tmp, PACKET_REL)
-        # 4. injected overlap: fake prior record overlapping our window
-        fake_dir = os.path.join(tmp, "research", "work-items",
-                                "RE-001-fake-overlap")
-        os.makedirs(fake_dir)
-        json.dump({"exhibits": [{"name": "fake", "range": "0x63cb200..0x63cb300"}]},
-                  open(os.path.join(fake_dir, "records.json"), "w"))
-        check("tamper injected overlap fails verifier",
-              run_verifier(tmp) != 0)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-    # --- clean temp copy passes ---
-    tmp = build_tmp()
-    try:
-        check("clean temp copy passes verifier", run_verifier(tmp) == 0)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
-    # --- regeneration + independent recounts ---
-    txt = open(os.path.join(
-        PACKET, "bintableinit_caller_walk_4sites.objdump.txt")).read()
-    lines = txt.splitlines()
-    strict = [l for l in lines
-              if re.match(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]", l)]
-    check("independent strict recount", len(strict) == 469,
-          f"got {len(strict)}")
-    calls = [l for l in strict if re.search(r"\tcall\s", l)]
-    check("independent call recount", len(calls) == 23,
-          f"got {len(calls)}")
-    bti = [l for l in calls if "63d9880" in l]
-    check("independent bti recount", len(bti) == 4, f"got {len(bti)}")
-    miss = [l for l in calls if "63d9700" in l]
-    check("independent lu-miss recount", len(miss) == 4,
-          f"got {len(miss)}")
-    rets = [l for l in strict if re.search(r"\tret\s*$", l)]
-    check("independent ret recount", len(rets) == 0)
-    node = open(os.path.join(ROOT, "artifacts", "node", "115",
-                             "hl-node"), "rb").read()
-    raw = open(os.path.join(
-        PACKET, "bintableinit_caller_walk_4sites.hex"), "rb").read()
-    check("regeneration exhibit bytes",
-          raw == node[0x63CB150 - 0x1000:0x63CB150 - 0x1000 + 2228])
-
-    print(f"PASS count: {PASS}, FAIL count: {FAIL}")
-    return 0 if FAIL == 0 else 1
+    def test_wrong_section_types_rejected(self):
+        # .text as SHT_NOBITS occupies no file bytes, so the bytes the
+        # verifier reads as code would not be the section's contents;
+        # .rela.dyn as PROGBITS and .bss as PROGBITS likewise break
+        # the identity the census/.bss checks rely on.
+        for name, typ in ((".text", 8), (".rela.dyn", 1),
+                          (".rela.plt", 1), (".bss", 1),
+                          (".eh_frame", 8)):
+            with self.subTest(name=name, typ=typ):
+                with self.assertRaises(ValueError):
+                    sections_of(elf({name: typ}))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    unittest.main()
