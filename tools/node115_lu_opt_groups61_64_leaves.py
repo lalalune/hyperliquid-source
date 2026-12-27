@@ -26,6 +26,31 @@ import re
 import struct
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 SLUG = "RE-001-node115-lu-opt-groups61-64-leaves"
 BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -135,7 +160,7 @@ def main():
     rela_out = subprocess.run(["readelf", "-r", binary_path], capture_output=True, text=True).stdout
     rel = {}
     n_relative = 0
-    for line in rela_out.splitlines():
+    for line in _split_ascii_lines(rela_out):
         m = re.match(r"\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
             rel[int(m.group(1), 16)] = int(m.group(2), 16)
@@ -154,7 +179,7 @@ def main():
         raw = open(os.path.join(packet_dir, name + ".hex"), "rb").read()
         check(raw == data[hs - 0x1000:he - 0x1000], "%s .hex equals binary slice" % name)
         check(len(raw) == he - hs, "%s length == FDE size" % name)
-        txt = open(os.path.join(packet_dir, name + ".objdump.txt")).read().splitlines()
+        txt = _split_ascii_lines(open(os.path.join(packet_dir, name + ".objdump.txt")).read())
         strict = sum(1 for l in txt if STRICT_RE.match(l))
         check(strict == exhibits[name]["strict"], "%s strict recount %d" % (name, strict))
         check(exhibits[name]["bytes"] == he - hs, "%s records bytes" % name)
@@ -165,7 +190,7 @@ def main():
     frames = subprocess.run(["readelf", "--debug-dump=frames", binary_path],
                             capture_output=True, text=True).stdout
     fdes = {}
-    for line in frames.splitlines():
+    for line in _split_ascii_lines(frames):
         m = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m:
             fdes[int(m.group(1), 16)] = int(m.group(2), 16)
@@ -204,7 +229,7 @@ def main():
         else:
             check(calls == ["63f0d70"], "%s single call is __stack_chk_fail PLT" % name)
         bad = []
-        for l in txt.splitlines():
+        for l in _split_ascii_lines(txt):
             m = re.match(r"\s*([0-9a-f]+):\t[0-9a-f ]+\t(j\w+|call)\s+([0-9a-f]+)", l)
             if m:
                 tgt = int(m.group(3), 16)
