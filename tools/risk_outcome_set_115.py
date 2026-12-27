@@ -20,6 +20,7 @@ import itertools
 import argparse
 import hashlib
 import json
+import math
 import pathlib
 import struct
 import sys
@@ -206,7 +207,7 @@ def decode(code, va):
         form["r"] = (op & 7) | ((rex & 1) << 3)
     elif op in (0xc3, 0x90, 0x98, 0x99, 0x0f0b, 0xcc):
         pass
-    elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
+    elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x0f51, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd0, 0xd1, 0xd2, 0xd3, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
@@ -858,6 +859,49 @@ class Machine:
             self.put(f["rm"], 8, self.reg(f["reg"], 8, f), f, va)
         elif op == 0x38:
             self.flags_sub(self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f), 8)
+        elif op == 0x0f51:  # sqrtps/sqrtpd/sqrtss/sqrtsd by prefix
+            def sqrt_d(bits):
+                if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                    return bits | (1 << 51)  # quiet a signalling NaN
+                number = struct.unpack("<d", bits.to_bytes(8, "little"))[0]
+                if number < 0:
+                    return 0xFFF8000000000000
+                return int.from_bytes(
+                    struct.pack("<d", math.sqrt(number)), "little")
+            def sqrt_f(bits):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return bits | (1 << 22)
+                number = struct.unpack("<f", bits.to_bytes(4, "little"))[0]
+                if number < 0:
+                    return 0xFFC00000
+                return int.from_bytes(
+                    struct.pack("<f", math.sqrt(number)), "little")
+            rm = f["rm"]
+            if f["rep"] or f["f2"]:  # sqrtss (F3) / sqrtsd (F2): low lane only
+                count = 8 if f["f2"] else 4
+                src = (self.xmm[rm[1]] & ((1 << (8 * count)) - 1)
+                       if rm[0] == "r"
+                       else self.load(self.ea(rm, f, va), count))
+                low = sqrt_d(src) if f["f2"] else sqrt_f(src)
+                self.xmm[f["reg"]] = (self.xmm[f["reg"]]
+                                      & ~((1 << (8 * count)) - 1) | low)
+            else:
+                rm = f["rm"]
+                if rm[0] == "r":
+                    other = self.xmm[rm[1]]
+                else:
+                    at = self.ea(rm, f, va)
+                    if at % 16:  # packed m128 must be 16-byte aligned
+                        fail(f"packed SSE from unaligned {at:#x} at {va:#x}")
+                    other = self.load(at, 16)
+                if f["p66"]:  # sqrtpd
+                    self.xmm[f["reg"]] = (
+                        sqrt_d(other & ((1 << 64) - 1))
+                        | sqrt_d(other >> 64) << 64)
+                else:  # sqrtps
+                    self.xmm[f["reg"]] = sum(
+                        sqrt_f(other >> (32 * i) & 0xFFFFFFFF) << (32 * i)
+                        for i in range(4))
         elif op == 0x0f57:
             rm = f["rm"]
             other = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
