@@ -631,6 +631,16 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSE4.1 pack-with-unsigned-saturation and horizontal
+            # minimum; other 66 0F38 forms stay undecodable here.
+            three = window[pos]
+            if three in (0x2B, 0x41):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish({0x2B: "packusdw",
+                               0x41: "phminposuw"}[three],
+                              ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1218,6 +1228,30 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("packusdw", "phminposuw"):
+            source, result = self.vector(row.b), 0
+            if op == "packusdw":
+                # Signed dwords saturate to unsigned words; the low
+                # four words come from the destination, the high
+                # four from the source.
+                values = []
+                for operand in (self.xmm[row.a[1]], source):
+                    for index in range(4):
+                        lane = (operand >> (32 * index)) & MASK[4]
+                        if lane & SIGN[4]:
+                            lane -= 1 << 32
+                        values.append(min(max(lane, 0), MASK[2]))
+                for index, value in enumerate(values):
+                    result |= value << (16 * index)
+            else:
+                # phminposuw reads only the source: word 0 is its
+                # smallest unsigned word, word 1 the index of the
+                # first occurrence, and the remaining words are zero.
+                words = [(source >> (16 * index)) & MASK[2]
+                         for index in range(8)]
+                smallest = min(words)
+                result = smallest | (words.index(smallest) << 16)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
