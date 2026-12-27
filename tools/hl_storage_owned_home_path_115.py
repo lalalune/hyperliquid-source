@@ -371,6 +371,95 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos] & 0x1F == 0x11 and window[pos + 3] in (0xD5, 0xE5):
+        # AVX512BW/VL VPMULLW (66 0F D5)
+        # and VPMULHW (66 0F E5), the
+        # unmasked EVEX.128 forms
+        # (pp=66, m-mmmm=0F; EVEX.W is
+        # ignored for both, native and
+        # objdump verified for W=1):
+        # dest xmm is ModRM reg
+        # (EVEX.R inverted; EVEX.R'
+        # must be 1 so dest stays in
+        # xmm0-15, the registers
+        # modelled here), src1 xmm is
+        # EVEX.vvvv carried in cc
+        # (EVEX.V' must be 1 so it
+        # stays in xmm0-15) and src2
+        # is ModRM r/m (xmm, EVEX.B
+        # inverted, or mem128 with
+        # EVEX.X/B GPR extension, disp8
+        # scaled by 16).  Only the
+        # unmasked form is accepted: a
+        # writemask (aaa != 0, with or
+        # without z; no mask registers
+        # modelled), L'L != 00 (ymm/zmm
+        # forms), EVEX.R' = 0 (dest
+        # xmm16-31), EVEX.V' = 0
+        # (src1 xmm16-31), EVEX.X = 0
+        # with a register src2 (src2
+        # xmm16-31), z with aaa=0,
+        # EVEX.b (native #UD for both
+        # a register and a memory src2
+        # in the EVEX.128 form), pp
+        # other than 66, m-mmmm other
+        # than 0F, another opcode, a
+        # legacy prefix or REX before
+        # the EVEX prefix, and the VEX
+        # form (valid AVX
+        # vpmullw/vpmulhw, a separate
+        # variant) are all rejected
+        # (native #UD for z/aaa=0,
+        # EVEX.b, L'L=11, wrong pp,
+        # wrong m-mmmm and a legacy
+        # prefix or REX; opcode E4 is
+        # VPMULHUW, a different
+        # instruction).
+        opcode = window[pos + 3]
+        vvvv = (~(window[pos + 1] >> 3)) & 0xF
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpmullw/vpmulhw src2 xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vpmullw" if opcode == 0xD5 else "vpmulhw", ("x", reg | vex_r), operand, 16, cc=vvvv)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1432,6 +1521,54 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmullw", "vpmulhw"):
+            # AVX512BW/VL VPMULLW (66 0F
+            # D5) / VPMULHW (66 0F E5),
+            # EVEX.128 pp=66 m-mmmm=0F /r,
+            # unmasked, EVEX.W ignored:
+            # dest row.a xmm gets, per
+            # signed word lane, the low
+            # 16 bits (vpmullw) or the
+            # high 16 bits (vpmulhw,
+            # arithmetic shift) of the
+            # signed 32-bit product of
+            # src1 xmm[cc] (EVEX.vvvv)
+            # and src2 row.b (xmm or
+            # mem128).  Both sources are
+            # read before dest is
+            # written, so dest may alias
+            # either source.
+            # Native-verified incl.
+            # negative lanes and lane
+            # extremes, EVEX.W=1 ignored
+            # for both, mem128 source,
+            # disp8 scaling by 16, SIB
+            # index, high registers, and
+            # #UD for EVEX.b register and
+            # memory, z with aaa=0,
+            # L'L=11, wrong pp, wrong
+            # m-mmmm and a legacy prefix
+            # or REX before EVEX;
+            # aaa != 0, L'L=01/10 and
+            # xmm16-31 forms execute
+            # natively and are rejected
+            # at decode as separate
+            # variants, as is the VEX
+            # form; opcode E4 is
+            # VPMULHUW.
+            src1 = self.xmm[row.cc & 15]
+            src2 = self.vector(row.b)
+            result = 0
+            for lane in range(8):
+                a = src1 >> (16 * lane) & 0xFFFF
+                b = src2 >> (16 * lane) & 0xFFFF
+                if a >> 15:
+                    a -= 1 << 16
+                if b >> 15:
+                    b -= 1 << 16
+                product = a * b
+                result |= ((product if op == "vpmullw" else product >> 16) & 0xFFFF) << (16 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
