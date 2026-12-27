@@ -4,7 +4,7 @@ import os
 import sys
 import unittest
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import re015_spot_mark_codec_115 as mod  # noqa: E402
 
 VA = 0x1000
