@@ -114950,22 +114950,42 @@
       "end": 93093432,
       "target_body_sha256": "2fe26046e7954efaa539a962be4724f66559a660c8ae2d974312e12f13069590",
       "source": {
-        "path": "research/work-items/RE-008-alt-exchange-book-multi/bodies.bin",
+        "path": "research/work-items/RE-006-i3911-transport-scope-placement/placed.bin",
         "encoding": "binary",
-        "offset": 18786,
+        "offset": 8679,
         "length": 424,
-        "body_sha256": "616aa9b15182121d9c655b26a857f7ab0266c796fa9149bbe6aea55f9477f8e2"
+        "body_sha256": "2fe26046e7954efaa539a962be4724f66559a660c8ae2d974312e12f13069590"
       },
-      "source_kind": "sysroot and published-crate rebuild",
+      "source_kind": "Target-assisted NodeIp and AlertConfig placement from published scope census, peer operands and reviewed destinations",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-008-alt-exchange-book-multi/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-alt-exchange-book-multi/census.json",
-        "pointer": [
-          "windows",
-          186,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-i3911-transport-scope-placement/records.json",
+      "prior_candidate": {
+        "id": "node115-alt-decode10-58c7c90",
+        "label": "<<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<alt_state_decode::NodeIp> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<r (0x58c7c90)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 93093008,
+        "end": 93093432,
+        "target_body_sha256": "2fe26046e7954efaa539a962be4724f66559a660c8ae2d974312e12f13069590",
+        "source": {
+          "path": "research/work-items/RE-008-alt-exchange-book-multi/bodies.bin",
+          "encoding": "binary",
+          "offset": 18786,
+          "length": 424,
+          "body_sha256": "616aa9b15182121d9c655b26a857f7ab0266c796fa9149bbe6aea55f9477f8e2"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-alt-exchange-book-multi/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-alt-exchange-book-multi/census.json",
+          "pointer": [
+            "windows",
+            186,
+            "relocations"
+          ]
+        }
       }
     },
     {
