@@ -230,7 +230,7 @@ def store_bases(asm):
     require(type(asm) is str, 'expected exact str disassembly')
     bases = set()
     for line in asm.splitlines():
-        m = re.match(r'^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*\t(mov|movups|movaps|movsd|movq|add|sub|and|or|xor|inc|dec)\s+\w*\s*(?:PTR )?\[([a-z0-9]+)', line)
+        m = re.match('^\\s*[0-9a-f]+:\\t(?:[0-9a-f]{2} )+\\s*\\t(mov|movups|movaps|movsd|movq|add|sub|and|or|xor|inc|dec)\\s+\\w*\\s*(?:PTR )?\\[([a-z0-9]+)', line, flags=re.ASCII)
         if m:
             bases.add(m[2])
     return sorted(bases)
