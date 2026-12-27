@@ -34,6 +34,10 @@ def _qword(value, label):
     # Exact int only: an int subclass masks through its own
     # __and__, so its face value is not the qword in the object,
     # and a float/str spelling would fault raw in the mask.
+    # MASK is the qword width: rebound, fields wrapped
+    # at a foreign width.
+    if globals().get("MASK") != (1 << 64) - 1:
+        raise ValueError("MASK constant is not pinned")
     if type(value) is not int:
         raise ValueError("%s must be an integer qword" % label)
     return value & MASK
@@ -187,10 +191,19 @@ def match_hash(node, query):
             return _attr(prev, "nxt", "chain entry") is not None
 
 
+_PINNED_VALUE_OF = value_of
+_PINNED_MATCH_LINEAR = match_linear
+_PINNED_MATCH_HASH = match_hash
+
+
 def scan(nodes, query):
     """The 0x5f134b0 scan: minimum nonzero 0xc38 value over the
     unmatched nodes, or 0 when there is none (including an empty
     outer list and a null query counting every node)."""
+    # Match/value helpers are pinned: rebound, a foreign
+    # callee supplied the match or minimum.
+    if globals().get('value_of') is not _PINNED_VALUE_OF or globals().get('match_linear') is not _PINNED_MATCH_LINEAR or globals().get('match_hash') is not _PINNED_MATCH_HASH:
+        raise ValueError('scan helpers are not pinned')
     _exact_list(nodes, "nodes")
     best = 0
     for node in nodes:
