@@ -364,7 +364,7 @@ def symbol_name(image, index):
 def collect_relocs(image, expected_relocs=None):
     expected_relocs = RELOCS if expected_relocs is None else expected_relocs
     sec = image.section(".rela.dyn")
-    if sec["size"] % 24:
+    if sec["type"] != 4 or sec["size"] % 24:
         raise ValueError("unaligned RELA section")
     selected = {}
     for pos in range(sec["offset"], sec["offset"] + sec["size"], 24):
