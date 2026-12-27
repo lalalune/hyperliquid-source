@@ -71,6 +71,31 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -406,16 +431,16 @@ def slot_bindings(data):
     for role, (slot, rtype, addend) in SLOT_BINDINGS.items():
         if by_offset.get(slot, []) != [(rtype, 0, addend)]:
             raise ValueError('slot binding changed')
-        out[role] = {'slot': hex(slot), 'type': rtype,
+        out[role] = {'slot': _hex_strict(slot), 'type': rtype,
                      'type_name': 'R_X86_64_RELATIVE',
-                     'addend': hex(addend)}
+                     'addend': _hex_strict(addend)}
     entries = by_offset.get(ISATTY_SLOT, [])
     if len(entries) != 1 or entries[0][0] != ISATTY_RELOCATION[0] \
             or entries[0][1] != ISATTY_RELOCATION[1] or entries[0][2] != 0:
         raise ValueError('isatty binding changed')
     if dynsym_name(data, ISATTY_RELOCATION[1]) != ISATTY_NAME:
         raise ValueError('isatty binding changed')
-    out['isatty'] = {'slot': hex(ISATTY_SLOT), 'section': '.got',
+    out['isatty'] = {'slot': _hex_strict(ISATTY_SLOT), 'section': '.got',
                      'relocation_type': ISATTY_RELOCATION[0],
                      'relocation_type_name': 'R_X86_64_GLOB_DAT',
                      'symbol_index': ISATTY_RELOCATION[1],
@@ -432,7 +457,7 @@ def _pin(data, site, expected, label):
     raw = read(data, site, len(bytes.fromhex(expected)))[1]
     if raw.hex() != expected:
         raise ValueError(f'{label} changed')
-    return hex(site)
+    return _hex_strict(site)
 
 
 def _pins(data, table):
@@ -475,22 +500,22 @@ def branch_stream_identity(data):
             raise ValueError('branch build streams differ outside '
                              'displacement fields')
         entry = {'segment': index + 1,
-                 'a': (hex(a0), hex(a1)), 'b': (hex(b0), hex(b1)),
+                 'a': (_hex_strict(a0), _hex_strict(a1)), 'b': (_hex_strict(b0), _hex_strict(b1)),
                  'bytes': len(raw_a),
                  'differing_bytes': len(differing),
-                 'displacement_fields': [(hex(lo), hex(hi))
+                 'displacement_fields': [(_hex_strict(lo), _hex_strict(hi))
                                          for lo, hi in seg['displacements']]}
         if index == 0:
-            entry['lea_targets_a'] = [hex(_rip_target(data, a0, 7)),
-                                      hex(_rip_target(data, a0 + 26, 7))]
-            entry['lea_targets_b'] = [hex(_rip_target(data, b0, 7)),
-                                      hex(_rip_target(data, b0 + 26, 7))]
-            entry['call_target_a'] = hex(_rip_target(data, a0 + 61, 5))
-            entry['call_target_b'] = hex(_rip_target(data, b0 + 61, 5))
-            if entry['lea_targets_a'] != [hex(FORMAT_STRING), hex(FORMAT_PIECE2)] \
+            entry['lea_targets_a'] = [_hex_strict(_rip_target(data, a0, 7)),
+                                      _hex_strict(_rip_target(data, a0 + 26, 7))]
+            entry['lea_targets_b'] = [_hex_strict(_rip_target(data, b0, 7)),
+                                      _hex_strict(_rip_target(data, b0 + 26, 7))]
+            entry['call_target_a'] = _hex_strict(_rip_target(data, a0 + 61, 5))
+            entry['call_target_b'] = _hex_strict(_rip_target(data, b0 + 61, 5))
+            if entry['lea_targets_a'] != [_hex_strict(FORMAT_STRING), _hex_strict(FORMAT_PIECE2)] \
                     or entry['lea_targets_b'] != entry['lea_targets_a'] \
-                    or entry['call_target_a'] != hex(COLLECT) \
-                    or entry['call_target_b'] != hex(COLLECT):
+                    or entry['call_target_a'] != _hex_strict(COLLECT) \
+                    or entry['call_target_b'] != _hex_strict(COLLECT):
                 raise ValueError('branch build displacement targets changed')
         else:
             loads_a = [_rip_target(data, a0 + off, 7)
@@ -499,11 +524,11 @@ def branch_stream_identity(data):
                        for off in (0x11, 0x1c, 0x27)]
             if loads_a != loads_b or loads_a != [0x468aff, 0x468aef, FORMAT_STRING]:
                 raise ValueError('branch string-copy targets changed')
-            entry['string_load_targets'] = [hex(x) for x in loads_a]
-            entry['jump_targets_a'] = [hex(_rip_target(data, a0 + 0x0b, 6)),
-                                       hex(_rip_target(data, a0 + 0x7c, 6))]
-            entry['jump_targets_b'] = [hex(_rip_target(data, b0 + 0x0b, 6)),
-                                       hex(_rip_target(data, b0 + 0x7c, 6))]
+            entry['string_load_targets'] = [_hex_strict(x) for x in loads_a]
+            entry['jump_targets_a'] = [_hex_strict(_rip_target(data, a0 + 0x0b, 6)),
+                                       _hex_strict(_rip_target(data, a0 + 0x7c, 6))]
+            entry['jump_targets_b'] = [_hex_strict(_rip_target(data, b0 + 0x0b, 6)),
+                                       _hex_strict(_rip_target(data, b0 + 0x7c, 6))]
         out.append(entry)
     return out
 
@@ -536,8 +561,8 @@ def direct_call_census(data):
             return None
         return starts[i]
 
-    return {role: {'sites': [hex(s) for s in sites],
-                   'containing_fdes': [hex(containing(s)) if containing(s) else None
+    return {role: {'sites': [_hex_strict(s) for s in sites],
+                   'containing_fdes': [_hex_strict(containing(s)) if containing(s) else None
                                        for s in sites]}
             for role, sites in found.items()}
 
@@ -568,13 +593,13 @@ def consumer_trace(data):
             'words the second record then copies.'),
         'descriptor_record': {
             'stack_base': 'rsp+0x20', 'consumed_bytes': '0x38',
-            'written_fields': {hex(k): hex(v) for k, v
+            'written_fields': {_hex_strict(k): _hex_strict(v) for k, v
                                in descriptor_record_fields().items()},
             'unwritten_offset': '0x28',
-            'format_string': {'va': hex(FORMAT_STRING),
+            'format_string': {'va': _hex_strict(FORMAT_STRING),
                               'bytes': len(FORMAT_STRING_BYTES),
                               'text': FORMAT_STRING_BYTES.decode('ascii')},
-            'second_piece': hex(FORMAT_PIECE2)},
+            'second_piece': _hex_strict(FORMAT_PIECE2)},
         'branch_identity': identity,
         'divergence': {
             'first_differing_sites': ('0x15a46ad', '0x15a4904'),
@@ -594,7 +619,7 @@ def consumer_trace(data):
                     'format_consumer via slot 0x64df6e8',
                     'descriptor_emit via slot 0x64e1460',
                     'descriptor_map_insert (direct call)'],
-                'overflow_piece': {'va': hex(OVERFLOW_PIECE),
+                'overflow_piece': {'va': _hex_strict(OVERFLOW_PIECE),
                                    'legible': '_overflow{}'},
                 'entry_words_read': (
                     'the found entry pointer/length words at '
@@ -632,7 +657,7 @@ def collect_trace(data):
             'The input record is consumed as the cursor seed '
             'only: no field of it is copied into any element '
             'or into the output header.'),
-        'cfg_edges': sorted((hex(s), hex(t)) for s, t in COLLECT_CFG),
+        'cfg_edges': sorted((_hex_strict(s), _hex_strict(t)) for s, t in COLLECT_CFG),
     }
 
 
@@ -676,7 +701,7 @@ def bind_trace(data):
         'consumer_call': {
             'path': bind_path(0),
             'output_under_file_initial_state':
-                {k: (hex(v) if isinstance(v, int) else v)
+                {k: (_hex_strict(v) if isinstance(v, int) else v)
                  for k, v in bind_consumer_call_output(0).items()
                  if k != 'word_0x18'},
             'note': ('word +0x18 is the boxed second record '
@@ -684,7 +709,7 @@ def bind_trace(data):
                      'remaining fields are the pinned model '
                      'output for that call.'),
         },
-        'cfg_edges': sorted((hex(s), hex(t)) for s, t in BIND_CFG),
+        'cfg_edges': sorted((_hex_strict(s), _hex_strict(t)) for s, t in BIND_CFG),
     }
 
 
@@ -707,10 +732,10 @@ def analyze(data):
         for kind in ['fde', 'cie']:
             va = fdes[(a, b)][kind]
             n = struct.unpack('<I', read(data, va, 4)[1])[0] + 4
-            records[kind] = {'va': hex(va),
+            records[kind] = {'va': _hex_strict(va),
                              'bytes_hex': read(data, va, n)[1].hex()}
-        return {'role': role, 'start': hex(a), 'end': hex(b),
-                'file_offset': hex(offset), 'bytes': b - a,
+        return {'role': role, 'start': _hex_strict(a), 'end': _hex_strict(b),
+                'file_offset': _hex_strict(offset), 'bytes': b - a,
                 'sha256': sha, 'frames': records}
 
     owners = [frame_records(a, b, sha, role)
