@@ -14,6 +14,17 @@ readelf output is parsed and the binary is never executed. Standard library only
     python3 tools/chrono_rfc2822_parse_115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import hashlib
 import json
@@ -1216,7 +1227,7 @@ def analyse(image, mutate=True):
     harness = Harness(image)
     spec = Spec()
     tally, samples = {}, []
-    chosen = {kind: [] for kind in TARGETS}
+    chosen = strict_dict_comp(((kind), ([])) for kind in (TARGETS))
     total = check_stream(harness, named_cases(), spec, tally, samples, 1, chosen)
     for case in named_cases():
         chosen[case.kind].append(case)
