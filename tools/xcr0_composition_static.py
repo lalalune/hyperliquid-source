@@ -9,6 +9,21 @@ separates the XCR0-derived terms from the CPUID-derived ones: which
 fields of A (R13 at the suffix) and B (RDX at the suffix) each XCR0
 term drives, and hence which fields of the published words C0-C2.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -479,14 +494,14 @@ def trace(data):
 
 
 def call_census(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_next_required((s for s in sections(data) if s['name']=='.text'), "s matching s['name']=='.text'")
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
         if base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_next_required((s for s in sections(data) if s['name']=='.rela.dyn'), "s matching s['name']=='.rela.dyn'")
     rela_hits=0
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         if v==LEAF:
