@@ -377,6 +377,19 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex:
+        vex2 = window[pos]
+        vex2_v = (~(vex2 >> 3)) & 15
+        vex2_op = window[pos + 1]
+        if ((vex2 >> 2) & 1 and not vex2 & 3
+                and vex2_op in (0x41, 0x42, 0x45, 0x46, 0x47, 0x4A)
+                and window[pos + 2] >> 6 == 3):
+            rex = 0 if vex2 & 0x80 else 4
+            pos += 2
+            reg, rm = modrm(True)
+            name = {0x41: "kandw", 0x42: "kandnw", 0x45: "korw",
+                    0x46: "kxnorw", 0x47: "kxorw", 0x4A: "kaddw"}[vex2_op]
+            return finish(name, ("x", reg), rm, 16, cc=vex2_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1180,6 +1193,24 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("kandw", "kandnw", "korw", "kxnorw", "kxorw", "kaddw"):
+            if not hasattr(self, "kmask"):
+                self.kmask = [0] * 8
+            left = self.kmask[row.cc & 7] & 0xFFFF
+            right = self.kmask[row.b[1] & 7] & 0xFFFF
+            if op == "kandw":
+                result = left & right
+            elif op == "kandnw":
+                result = ~left & right
+            elif op == "korw":
+                result = left | right
+            elif op == "kxnorw":
+                result = ~(left ^ right)
+            elif op == "kxorw":
+                result = left ^ right
+            else:
+                result = left + right
+            self.kmask[row.a[1] & 7] = result & 0xFFFF
         else:
             self.step_vector(row, op)
         return row.next
