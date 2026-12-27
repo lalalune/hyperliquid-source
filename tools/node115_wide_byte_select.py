@@ -4,6 +4,21 @@
 Python 3.10+ stdlib and the repository's stdlib ELF/FDE parsers only. No native
 disassembler, subprocess, target execution, network, or third-party packages.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -173,7 +188,7 @@ def validate_sections(data):
     for name in ('.text', '.eh_frame', '.eh_frame_hdr', '.rela.dyn', '.data.rel.ro'):
         if sum(s['name'] == name for s in secs) != 1:
             raise ValueError('missing or duplicate section')
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     if (text['type'], text['flags'], text['address'], text['offset'], text['size']) != (
             1, 6, TEXT_START, TEXT_OFFSET, TEXT_END - TEXT_START):
         raise ValueError('text section changed')
@@ -196,7 +211,7 @@ def frame_record(data, secs):
     if len(indexed) != 1 or (indexed[0]['start'], indexed[0]['fde'],
                             indexed[0]['next_index_upper_bound']) != (START, FDE, PAD_END):
         raise ValueError('unwind index changed')
-    frame = next(s for s in secs if s['name'] == '.eh_frame')
+    frame = _next_required((s for s in secs if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
     return {**expected, 'file_offset': fde_off,
             'section_offset': FDE - frame['address'], 'bytes': FDE_HEX,
             'cie_file_offset': cie_off, 'cie_bytes': CIE_HEX,
@@ -225,7 +240,7 @@ def direct_candidates(data):
 
 def pointer_references(data, secs):
     """Record actual relocation addends, without interpreting their users."""
-    rela = next(s for s in secs if s['name'] == '.rela.dyn')
+    rela = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     if rela['type'] != 4 or rela['size'] % 24:
         raise ValueError('unsupported RELA section')
     refs = []
