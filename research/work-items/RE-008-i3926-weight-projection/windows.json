@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-weight-projection-5acae30",
+      "component": "consensus",
+      "target": "node115",
+      "start": 95202864,
+      "end": 95204590,
+      "label": "Collect adjusted validator weights in input order",
+      "boundary_basis": "Full Rust symbol and node FDE, equal unwind and exception records",
+      "target_body_sha256": "ab255ae95d27384b4c4b808f50f2cbc40e82c0ea5152ae3c6a68ca65709316b4",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-weight-projection/linked.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1726,
+        "body_sha256": "ab255ae95d27384b4c4b808f50f2cbc40e82c0ea5152ae3c6a68ca65709316b4"
+      },
+      "source_kind": "Rust with target-assisted placement",
+      "evidence": "research/work-items/RE-008-i3926-weight-projection/compiler.json",
+      "relocations": null,
+      "unwind": {
+        "result": "equal",
+        "record": "4f5c999ea3712242",
+        "fde_bytes": 84,
+        "lsda_bytes": 73,
+        "evidence": "research/work-items/RE-008-i3926-weight-projection/compiler.json",
+        "harness": "research/work-items/RE-008-i3926-weight-projection/build.py",
+        "symbol": "alloc::vec::Vec::from_iter (SpecFromIterNested, adjusted validator weights)"
+      },
+      "prior_candidate": {
+        "id": "node115-i3926-weight-projection-5acae30",
+        "component": "consensus",
+        "target": "node115",
+        "start": 95202864,
+        "end": 95204590,
+        "label": "Collect adjusted validator weights in input order",
+        "boundary_basis": "Full Rust symbol and node FDE, equal unwind and exception records",
+        "target_body_sha256": "ab255ae95d27384b4c4b808f50f2cbc40e82c0ea5152ae3c6a68ca65709316b4",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-weight-projection/object.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1726,
+          "body_sha256": "764f7a085a9c08412296aecad66f1139e7c2b968cc46ace0bf568d1ffd21fb7f"
+        },
+        "source_kind": "Rust 1.95.0 post-ThinLTO object",
+        "evidence": "research/work-items/RE-008-i3926-weight-projection/compiler.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-weight-projection/compiler.json",
+          "pointer": [
+            "fields"
+          ]
+        },
+        "unwind": {
+          "result": "equal",
+          "record": "4f5c999ea3712242",
+          "fde_bytes": 84,
+          "lsda_bytes": 73,
+          "evidence": "research/work-items/RE-008-i3926-weight-projection/compiler.json",
+          "harness": "research/work-items/RE-008-i3926-weight-projection/build.py",
+          "symbol": "alloc::vec::Vec::from_iter (SpecFromIterNested, adjusted validator weights)"
+        }
+      }
+    }
+  ]
+}
