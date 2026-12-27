@@ -1,0 +1,9 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x22e6180 take the next level of a user's view and record the own orders on it: 527 bytes, raw equal 509, outside fields 507/507, 507 byte changes rejected
+  +0x0b0 0x2389af0 other body: node 548 bytes, build 516 (rustc 1.95.0 B-tree Iter::next, registered as node115-w20-sysroot-mono-2389af0; same steps, this build places three blocks differently)
+  +0x0ee 0x23ff510 body equal outside its fields (505 bytes)
+  +0x196 0x5962620 other body: node 100 bytes, build 43 (RawVec::grow_one of the Rust library, registered as node115-coll-w12-5962620; the node has the growth inlined, this build calls it)
+  +0x203 0x635de30 defined outside the build (_rjem_sdallocx, an external symbol of the harness)
+  +0x20b 0x63f0a50 defined outside the build (_Unwind_Resume)

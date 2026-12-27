@@ -1,0 +1,24 @@
+[package]
+name = "level-step"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+jem = { path = "jem" }
+hl_re006_ob_book = { path = "book" }
+
+[[bin]]
+name = "level-step"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]
+
+[profile.release.package.hl_re006_ob_book]
+codegen-units = 4
