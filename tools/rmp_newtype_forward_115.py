@@ -12,6 +12,17 @@ each body and of the real leaf writers (array header and Compound::end of both s
 cases, with the inner serializers as argument-checking contract stubs, and compares the written bytes, the result
 record, the ordered fallible-call list and every inner argument. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1655,7 +1666,7 @@ def all_cases(per_body=PER_BODY):
 # ---------------------------------------------------------------- static checks
 def extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in list(BODIES) + list(REAL) + sorted(INNER):
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -1904,7 +1915,7 @@ def generate(out, per_body=PER_BODY):
     image = Image(BINARY.read_bytes())
     ext = extents(image)
     static = static_rows(image, ext)
-    msgs = {r["va"]: r["msg"] for r in static}
+    msgs = strict_dict_comp(((r["va"]), (r["msg"])) for r in (static))
     sites = byte_sites(image, ext)
     cases = all_cases(per_body)
     results, bad = evaluate(image, ext, msgs, cases)
