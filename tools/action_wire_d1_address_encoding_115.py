@@ -6,6 +6,19 @@ import json
 from pathlib import Path
 import sys
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections
@@ -136,11 +149,11 @@ def extract(data, *, expected_digest=TARGET_SHA256):
         literal_evidence[hex(va)] = raw.decode('ascii')
 
     schema_path = ROOT / 'research/work-items/action-wire-typed-data-structs-115/eip712.tsv'
-    schema_rows = [line.split('\t') for line in schema_path.read_text(encoding='utf-8').splitlines()]
+    schema_rows = [line.split('\t') for line in _evidence_lines(schema_path.read_text(encoding='utf-8'))]
     require(any(len(row) >= 2 and row[0] == '0x44290c0' and row[1] == EIP712_TYPE
                 for row in schema_rows), 'existing typed-data evidence lacks the exact d1 builder schema')
     arms_path = ROOT / 'research/work-items/RE-010-action-serialize-tag-dispatch-115/arms.tsv'
-    arm_rows = [line.split('\t') for line in arms_path.read_text(encoding='utf-8').splitlines()]
+    arm_rows = [line.split('\t') for line in _evidence_lines(arms_path.read_text(encoding='utf-8'))]
     require(any(len(row) == 11 and row[0] == '0x2bce570' and row[1] == '75'
                 and row[4] == 'SendToEvmWithData' and row[9] == '0x240eef0'
                 for row in arm_rows), 'existing action serializer evidence lacks the d1 payload serializer binding')
