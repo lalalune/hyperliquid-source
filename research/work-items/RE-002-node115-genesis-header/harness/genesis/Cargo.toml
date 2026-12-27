@@ -1,0 +1,15 @@
+[package]
+name = "genesis"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+alloy-primitives = { version = "=1.6.1", features = ["asm-keccak", "rlp", "map"] }
+alloy-trie = { version = "=0.9.5", features = ["ethereum"] }
+alloy-rlp = "0.3"
+# versions that fit the node's crate Locations (RE-002-node115-data-objects/versions.tsv)
+bytes = "=1.11.1"
+nybbles = "=0.4.8"
+arrayvec = "=0.7.8"
+smallvec = "=1.13.2"
+const-hex = "=1.14.0"
+ruint = "=1.18.0"

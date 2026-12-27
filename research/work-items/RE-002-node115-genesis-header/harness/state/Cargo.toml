@@ -1,0 +1,8 @@
+[package]
+name = "state"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+genesis = { path = "../genesis" }
+alloy-primitives = { version = "=1.6.1", features = ["asm-keccak", "rlp", "map"] }
+alloy-trie = { version = "=0.9.5", features = ["ethereum"] }
