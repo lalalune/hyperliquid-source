@@ -82,7 +82,18 @@ def check_facts(image, relocations, packet, decoder):
             raise ValueError("unknown fact kind")
 
 
+EXPECTED_VERIFICATION_JSON_EXACT = {'issue': 3909, 'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'selected_windows': 7, 'selected_bytes': 2435, 'selected_instructions': 562, 'semantic_facts': 63, 'semantic_corruptions_rejected': ['different chain initializer', 'wrong Once callback', 'wrong selector consumer edge', 'changed first key', 'changed second key', 'changed third key', 'changed fourth key', 'wrong key tail store', 'wrong publication field', 'compare16 instead of20', 'unequal-key continuation', 'wrong initial Once state', 'wrong selector table arm', 'wrong imported comparator'], 'scope': 'selected static windows, not full component or runtime equivalence'}
+
+def verification_json_exact_mismatch(value):
+    return None if value == EXPECTED_VERIFICATION_JSON_EXACT else 'verification.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if verification_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'verification.json'))):
+        raise AssertionError('verification.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     args = parser.parse_args()
