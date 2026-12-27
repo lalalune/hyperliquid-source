@@ -1,0 +1,69 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions_examined": 532,
+  "decisions": {
+    "evm-rpc": 112,
+    "library": 337,
+    "other:foundation": 1,
+    "other:foundation/rust-core": 26,
+    "undecided": 56
+  },
+  "owned": {
+    "functions": 168,
+    "bytes": 296701,
+    "states": {
+      "none": 3,
+      "raw-equal": 165
+    },
+    "strength": {
+      "strong": {
+        "functions": 77,
+        "bytes": 200801
+      },
+      "probable": {
+        "functions": 35,
+        "bytes": 63172
+      },
+      "weak": {
+        "functions": 56,
+        "bytes": 32728
+      }
+    },
+    "rules": {
+      "C": 7,
+      "M": 14,
+      "N": 14,
+      "R1": 29,
+      "R5a": 48,
+      "R7": 56
+    }
+  },
+  "registered_under_evm_rpc": {
+    "functions": 192,
+    "bytes": 271978,
+    "states": {
+      "raw-equal": 192
+    }
+  },
+  "registered_with_a_library_tag_not_counted": 337,
+  "registered_under_evm_rpc_not_owned": {
+    "functions": 27,
+    "bytes": 6235,
+    "decisions": {
+      "other:foundation": 1,
+      "other:foundation/rust-core": 26
+    }
+  },
+  "owned_but_registered_elsewhere": {
+    "functions": 3,
+    "bytes": 30958,
+    "owners": {
+      "none": 3
+    }
+  },
+  "owned_without_a_matching_window": [
+    "0x17480e0",
+    "0x2a07040",
+    "0x2a098b0"
+  ]
+}
