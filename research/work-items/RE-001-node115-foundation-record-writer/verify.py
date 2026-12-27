@@ -68,7 +68,18 @@ def borrowed_table(image, build, section, dest):
                 for k, v in entries.items()])
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'Replay a', '11 bodies, 1001 bytes, 831 raw equal', '10 bodies, 727 bytes, 627 raw equal', 'Rejected opcode, caller, literal, TypeId, dispatch, formatter GOT and layout mutations.', 'Replay b', '11 bodies, 1001 bytes, 831 raw equal', '10 bodies, 727 bytes, 627 raw equal', 'Rejected opcode, caller, literal, TypeId, dispatch, formatter GOT and layout mutations.', 'test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s', 'test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s', 'test prepare_append_and_strict_flush ... ok', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s', 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def verify(image, deps):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     sites = calls(image)
     defs = {}
     for f in sorted(deps.glob("opener.*.rcgu.o")):
