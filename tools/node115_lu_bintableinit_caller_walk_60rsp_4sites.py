@@ -16,6 +16,17 @@ import re
 import struct
 import sys
 from collections import Counter
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-60rsp"
 WINDOW_START = 0x6365660
@@ -979,7 +990,7 @@ def main(argv):
     work_items = os.path.join(root, "research", "work-items")
     if not os.path.isdir(work_items):
         raise ValueError("work-items dir is not exact: %r" % work_items)
-    merged_dirs = [d for d in os.listdir(work_items) if d == SLUG]
+    merged_dirs = [d for d in _sorted_paths(os.listdir(work_items)) if d == SLUG]
     check("slug-unique", len(merged_dirs) == 1)
 
     # 12. raw-e8 census grouped by enclosing FDE (C-level find loop)
