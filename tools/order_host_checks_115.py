@@ -240,6 +240,11 @@ class Machine(cpu.Machine):
         if operand[0] == "r":
             return self.xmm[operand[1]]
         at = self.address(operand)
+        # Every caller (punpcklbw/pshuf*/pcmpeqb/pcmpeqd) takes an
+        # xmm/m128 source, whose memory form requires 16-byte
+        # alignment (#GP otherwise); refuse an unaligned source.
+        if at % 16:
+            fail(f"unaligned m128 source {at:#x}")
         low, high = self.load(at, 8), self.load(at + 8, 8)
         return None if low is None or high is None else struct.pack("<QQ", low, high)
 

@@ -242,10 +242,14 @@ class Machine(cpu.Machine):
             return
         # pcmpeqb/pand take an xmm/m128 source: a memory operand was
         # silently replaced by the xmm register named by the r/m field.
+        # The m128 form requires 16-byte alignment (#GP otherwise), so
+        # an unaligned source faults instead of being read.
         if modrm >> 6 == 3:
             right = self.xmm[rm]
         else:
             at = self.address(self.operand(insn))
+            if at % 16:
+                fail(f"unaligned m128 source {at:#x} for pcmpeqb/pand")
             low, high = self.load(at, 8), self.load(at + 8, 8)
             right = None if low is None or high is None else struct.pack("<QQ", low, high)
         left = self.xmm[reg]
