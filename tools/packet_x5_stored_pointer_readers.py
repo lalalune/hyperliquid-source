@@ -51,6 +51,21 @@ attributable to one slot by static evidence and are outside this
 packet's question, exactly as the callers' callers were outside
 the previous packet's.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -126,7 +141,7 @@ def va_offset(segs, va):
 
 
 def relocations(data, secs, name):
-    sec = next(s for s in secs if s['name'] == name)
+    sec = _next_required((s for s in secs if s['name'] == name), "s matching s['name'] == name")
     out = []
     for p in range(sec['offset'], sec['offset'] + sec['size'], 24):
         r_off, r_info, r_add = struct.unpack_from('<QQq', data, p)
@@ -182,8 +197,8 @@ def verify_rip_refs(data, exec_secs, target, md):
         cands.extend(disp_candidates(data, sec, target))
     for disp_off, disp_va, k in cands:
         end_va = disp_va + 4 + k
-        sec = next(s for s in by_name.values()
-                   if s['address'] <= disp_va < s['address'] + s['size'])
+        sec = _next_required((s for s in by_name.values()
+                   if s['address'] <= disp_va < s['address'] + s['size']), "s matching s['address'] <= disp_va < s['address'] + s['size']")
         end_off = sec['offset'] + (end_va - sec['address'])
         for start_off in range(max(sec['offset'], end_off - 15),
                                disp_off + 1):
@@ -359,7 +374,7 @@ def record_geometry(stream, store_idx):
 def raw_direct_counts(data, secs, wanted):
     """Raw census: e8/e9 byte occurrences in .text whose rel32 lands
     on a wanted start (counts only, unverified)."""
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, off, size = text['address'], text['offset'], text['size']
     counts = {w: 0 for w in wanted}
     for op in (0xE8, 0xE9):
@@ -476,8 +491,8 @@ def analyze(data):
         else:
             form = 'header'
             base = slot - 0x18
-            drop_entry = next(r for r in rels_dyn
-                              if r['offset'] == base)
+            drop_entry = _next_required((r for r in rels_dyn
+                              if r['offset'] == base), "r matching r['offset'] == base")
             drop = drop_entry['addend']
             assert drop in fde_starts, \
                 'header drop %#x is not an FDE body start' % drop
@@ -596,7 +611,7 @@ def analyze(data):
                            sorted(all_targets))
     imms = imm_materialisations(data, list(exec_secs.values()),
                                 sorted(all_targets), md)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
+    dynsym = _next_required((s for s in secs if s['name'] == '.dynsym'), "s matching s['name'] == '.dynsym'")
     dynsym_hits = 0
     for i in range(dynsym['size'] // 24):
         val = struct.unpack_from('<Q', data,
@@ -761,7 +776,7 @@ def frames_lines(data, records):
     wanted = {int(e['body']['start'], 16) for e in records['stored']}
     wanted |= {int(r['body']['start'], 16)
                for e in records['stored'] for r in e['readers']}
-    frame_sec = next(s for s in secs if s['name'] == '.eh_frame')
+    frame_sec = _next_required((s for s in secs if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
     lines = []
     for f in fdes:
         if f['start'] not in wanted:
