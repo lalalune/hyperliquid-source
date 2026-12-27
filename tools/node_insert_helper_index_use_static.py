@@ -89,6 +89,17 @@ This tool authenticates the whole capture, pins those facts in
 bytes, and regenerates the packet.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -424,7 +435,7 @@ def relative_relocations(data):
 
 def glob_dat_symbols(data):
     """Resolve R_X86_64_GLOB_DAT slots to their dynamic symbols."""
-    section_map = {s['name']: s for s in sections(data)}
+    section_map = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     dynsym = section_map['.dynsym']
     dynstr = section_map['.dynstr']
     strings = data[dynstr['offset']:dynstr['offset'] + dynstr['size']]
@@ -577,9 +588,9 @@ def branch_target(ops):
 
 
 def build_cfg(insns):
-    by_va = {va: (mn, ops) for va, mn, ops in insns}
+    by_va = strict_dict_comp(((va), ((mn, ops))) for va, mn, ops in (insns))
     order = [va for va, _, _ in insns]
-    next_va = {order[i]: order[i + 1] for i in range(len(order) - 1)}
+    next_va = strict_dict_comp(((order[i]), (order[i + 1])) for i in (range(len(order) - 1)))
     succ = {}
     for va, mn, ops in insns:
         nxt = next_va.get(va)
@@ -664,7 +675,7 @@ def check_spec_pins(spec, body, start):
 def analyze(data, binary=TARGET):
     section_list = sections(data)
     frames, fdes, extents = fde_extents(data)
-    by_range = {(item['start'], item['end']): item for item in fdes}
+    by_range = strict_dict_comp((((item['start'], item['end'])), (item)) for item in (fdes))
     relas = relative_relocations(data)
     for slot, target in SLOT_BINDINGS.items():
         require(relas.get(slot) == target,
@@ -703,7 +714,7 @@ def analyze(data, binary=TARGET):
     text_body = data[text['offset']:text['offset'] + text['size']]
 
     def census(opcode, targets):
-        hits = {target: [] for target in targets}
+        hits = strict_dict_comp(((target), ([])) for target in (targets))
         cursor = text_body.find(bytes([opcode]))
         while cursor != -1:
             site = text['address'] + cursor
@@ -835,7 +846,7 @@ def analyze(data, binary=TARGET):
     slot_calls = {}
     direct_calls = {}
     order = [va for va, _, _ in insns]
-    next_va = {order[i]: order[i + 1] for i in range(len(order) - 1)}
+    next_va = strict_dict_comp(((order[i]), (order[i + 1])) for i in (range(len(order) - 1)))
     for va, mn, ops in insns:
         if mn != 'call':
             continue
@@ -1000,8 +1011,7 @@ def analyze(data, binary=TARGET):
         },
         'exits': {
             'ret': hx(RET_SITE),
-            'epilogue_entries': {hx(k): [hx(v) for v in vals]
-                                 for k, vals in preds.items()},
+            'epilogue_entries': strict_dict_comp(((hx(k)), ([hx(v) for v in vals])) for k, vals in (preds.items())),
             'epilogue_form': ('[out] = rbp, [out+0x8] = rcx, '
                               '[out+0x10] = rax at '
                               '0x4c4a5da/0x4c4a5dd/0x4c4a5e1; '
@@ -1033,16 +1043,9 @@ def analyze(data, binary=TARGET):
         'cursor_record_fate': ('read-only: fields +0x0, +0x8 '
                                'and +0x10; no store through rsi '
                                'exists in the body'),
-        'slot_call_census': {hx(k): [hx(v) for v in vals]
-                             for k, vals in slot_calls.items()},
-        'slot_bindings_used': {
-            hx(k): hx(v) for k, v in SLOT_BINDINGS.items()
-            if k in slot_calls or k == 0x64DF770
-        },
-        'glob_dat_bindings_used': {
-            hx(k): v for k, v in GLOB_DAT_BINDINGS.items()
-            if k in slot_calls
-        },
+        'slot_call_census': strict_dict_comp(((hx(k)), ([hx(v) for v in vals])) for k, vals in (slot_calls.items())),
+        'slot_bindings_used': strict_dict_comp(((hx(k)), (hx(v))) for k, v in (SLOT_BINDINGS.items()) if (k in slot_calls or k == 0x64DF770)),
+        'glob_dat_bindings_used': strict_dict_comp(((hx(k)), (v)) for k, v in (GLOB_DAT_BINDINGS.items()) if (k in slot_calls)),
         'every_path_store_proof': {
             'method': ('instruction-level control-flow graph '
                        'over the 473 decoded instructions; '
@@ -1061,7 +1064,7 @@ def analyze(data, binary=TARGET):
 
     # ---- the lookup callees: not the forward-1 map readback ---
     import bisect
-    fde_ends = {start: end for start, end in by_range}
+    fde_ends = strict_dict_comp(((start), (end)) for start, end in (by_range))
     fde_starts = sorted(fde_ends)
 
     def containing_fde(va):
@@ -1087,7 +1090,7 @@ def analyze(data, binary=TARGET):
         direct = {}
         lslot = {}
         lorder = [va for va, _, _ in linsns]
-        lnext = {lorder[i]: lorder[i + 1] for i in range(len(lorder) - 1)}
+        lnext = strict_dict_comp(((lorder[i]), (lorder[i + 1])) for i in (range(len(lorder) - 1)))
         for va, mn, ops in linsns:
             if mn != 'call':
                 continue
@@ -1141,8 +1144,7 @@ def analyze(data, binary=TARGET):
                          'bounds check against the array count '
                          'that aborts via slot 0x64df770'),
                 'stride_site': hx(stride70),
-                'materialisation_calls': {hx(k): hx(v)
-                                          for k, v in direct.items()},
+                'materialisation_calls': strict_dict_comp(((hx(k)), (hx(v))) for k, v in (direct.items())),
             },
             'probe_signature': {
                 'hash_constant_present': hash_present,
@@ -1154,10 +1156,7 @@ def analyze(data, binary=TARGET):
                 'direct_e8_call_sites': [
                     hx(va) for va in want_sites[lstart]
                 ],
-                'containing_fdes': {
-                    hx(va): hx(containing_fde(va))
-                    for va in want_sites[lstart]
-                },
+                'containing_fdes': strict_dict_comp(((hx(va)), (hx(containing_fde(va)))) for va in (want_sites[lstart])),
                 'form': ('a shared container accessor: each '
                          'RE-006 caller calls its lookup four '
                          'times, and further FDEs call it too; '
@@ -1228,9 +1227,8 @@ def analyze(data, binary=TARGET):
             'relative_relocation_count': len(relas),
             'body_slot_references': body_refs,
             'body_addend_references': addend_refs,
-            'slot_bindings': {hx(k): hx(v) for k, v in SLOT_BINDINGS.items()},
-            'glob_dat_bindings': {hx(k): v for k, v in
-                                  GLOB_DAT_BINDINGS.items()},
+            'slot_bindings': strict_dict_comp(((hx(k)), (hx(v))) for k, v in (SLOT_BINDINGS.items())),
+            'glob_dat_bindings': strict_dict_comp(((hx(k)), (v)) for k, v in (GLOB_DAT_BINDINGS.items())),
         },
         'capture': {
             'fde_count': len(fdes),
@@ -1287,12 +1285,8 @@ def analyze(data, binary=TARGET):
                 for name, spec in LOOKUPS.items()
             },
             'downstream': downstream_record,
-            'direct_e8_call_sites': {
-                hx(target): [hx(va) for va in want_sites[target]]
-                for target in census_targets
-            },
-            'direct_e9_references': {hx(target): []
-                                     for target in census_targets},
+            'direct_e8_call_sites': strict_dict_comp(((hx(target)), ([hx(va) for va in want_sites[target]])) for target in (census_targets)),
+            'direct_e9_references': strict_dict_comp(((hx(target)), ([])) for target in (census_targets)),
         },
         'trace': {
             'node_insert': helper_trace,
