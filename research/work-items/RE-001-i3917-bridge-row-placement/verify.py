@@ -188,7 +188,10 @@ def main():
         start = r["start"]
         shard = "research/byte-windows/" + SHARDS[start] + ".json"
         require(index["shards"].count(shard) == 1, shard)
-        rows = json.loads((ROOT / shard).read_bytes())["windows"]
+        # Some shards are also pinned evidence. A stale pin makes the
+        # entire registry fail to load, even if these rows are correct.
+        raw = pinned(ROOT / shard, pins) if shard in pins else (ROOT / shard).read_bytes()
+        rows = json.loads(raw)["windows"]
         live, = [w for w in rows if w["start"] == start]
         row, = as_registered([live], HERE.name)
         require(row["evidence"] == path(HERE / "records.json") and "relocations" not in row
