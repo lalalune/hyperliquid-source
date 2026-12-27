@@ -581,6 +581,11 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0xD6 and opsize and not rep and not repne:
+            # MOVQ xmm2/m64, xmm1 (66 0F D6): store the low qword.
+            # F3/F2 0F D6 are MOVQ2DQ/MOVDQ2Q (MMX), not this.
+            reg, rm = modrm(True)
+            return finish("movq", rm, ("x", reg), 8)
         if two == 0x38:
             three = window[pos]
             pos += 1
