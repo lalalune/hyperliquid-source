@@ -11,6 +11,8 @@ PACKET = ROOT / "research/work-items/RE-010-i11358-locus-ust-writers"
 
 class LocusUstWritersTest(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i11358-locus-ust-writers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['research/work-items/RE-010-i11358-locus-ust-writers/README.md', 'research/work-items/RE-010-i11358-locus-ust-writers/check.py', 'research/work-items/RE-010-i11358-locus-ust-writers/offline.log', 'research/work-items/RE-010-i11358-locus-ust-writers/writers.tsv'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
