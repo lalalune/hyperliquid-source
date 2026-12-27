@@ -54,9 +54,13 @@ import itertools,capstone
 def oracle(binary=native.TARGET):
  blob=Path(binary).read_bytes()
  if len(blob)!=105896032 or hashlib.sha256(blob).hexdigest()!=native.SHA:raise ValueError('pinned node115 identity mismatch')
- record=native.analyze(blob);assert record==json.loads((native.PACKET/'records.json').read_text())
+ record=native.analyze(blob)
+ if not (record==json.loads((native.PACKET/'records.json').read_text())):
+     raise AssertionError("record==json.loads((native.PACKET/'records.json').read_text())")
  image=Image(blob)
- for a,b,_,_ in native.OWNERS.values():assert image.fde_of(a)==(a,b)
+ for a,b,_,_ in native.OWNERS.values():
+     if not (image.fde_of(a)==(a,b)):
+         raise AssertionError('image.fde_of(a)==(a,b)')
  stimuli=set();alphabet=[0,1,(1<<63)-1,cpu.U64];bases=[0,1,2,3,1<<62,(1<<63)-1,1<<63,cpu.U64-1,cpu.U64];statuses=[0,1,2,cpu.U64]
  for size in range(4):
   for values in itertools.product(alphabet,repeat=size):
@@ -73,19 +77,24 @@ def oracle(binary=native.TARGET):
  inputs=[];expected=[];seen=set()
  for status,basis,split,values in sorted(stimuli):
   first,second=values[:split],values[split:];result,trace=evaluate(image,status,basis,first,second)
-  assert result==model(status,basis,first,second),(status,basis,split,values,result)
+  if not (result==model(status,basis,first,second)):
+      raise AssertionError((status,basis,split,values,result))
   inputs.append(f'{status}\t{basis}\t{split}\t'+(','.join(map(str,values)) or '-')+'\n');expected.append(result+'\n');seen.update(trace)
  controls=[]
  for name,va,new,args in [('carry-bypass',0x422e2f9,0,(1,1,(cpu.U64,1),())),('right-factor',0x422e3de,2,(1,1,(1,),())),('wide-condition',0x422e3ef,0x93,(1,2,(3,),())),('first-status',0x422e3d0,2,(1,1,(),()))]:
   changed=bytearray(blob);off=image.file_offset(va);old=changed[off];changed[off]=new;private=Image(bytes(changed))
-  before,_=evaluate(image,*args);after,_=evaluate(private,*args);assert before!=after,(name,before,after)
+  before,_=evaluate(image,*args);after,_=evaluate(private,*args)
+  if not (before!=after):
+      raise AssertionError((name,before,after))
   try:native.analyze(changed)
   except ValueError as e:rejected=str(e)
   else:raise ValueError('native binding accepted mutation')
   controls.append({'name':name,'va':hex(va),'old':old,'new':new,'inputs':args,'before':before,'after':after,'binding_rejected':rejected})
  cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);rows=[]
  for va in sorted(seen):
-  ins=image.fetch(va);raw=blob[ins.off:ins.off+ins.size];independent=list(cs.disasm(raw,va));assert len(independent)==1 and independent[0].size==ins.size
+  ins=image.fetch(va);raw=blob[ins.off:ins.off+ins.size];independent=list(cs.disasm(raw,va))
+  if not (len(independent)==1 and independent[0].size==ins.size):
+      raise AssertionError('len(independent)==1 and independent[0].size==ins.size')
   rows.append({'va':hex(va),'raw_hex':raw.hex(),'size':ins.size})
  return {'inputs':''.join(inputs).encode(),'expected':''.join(expected).encode(),'record':record,'controls':controls,'selected_instructions':rows,'rows':len(stimuli)}
 
