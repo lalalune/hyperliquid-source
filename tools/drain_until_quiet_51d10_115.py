@@ -102,8 +102,9 @@ def drain_until_quiet(obj, worker):
     # while work is still pending at +0x1430/+0x143c.
     if type(obj) is not DrainObject:
         raise TypeError("obj must be a DrainObject")
-    if not callable(worker):
-        raise TypeError("worker must be callable")
+    # The worker is called only on a pending iteration: a
+    # quiet object never calls it, so it stays unchecked
+    # there (like the dword while the qword is non-zero).
     calls = 0
     qword_reads = 0
     dword_reads = 0
@@ -119,6 +120,8 @@ def drain_until_quiet(obj, worker):
             raise ValueError("pending_qword field must be stored")
         if _pending(pending_qword, UINT64_MAX,
                     "pending_qword") != 0:
+            if not callable(worker):
+                raise TypeError("worker must be callable")
             worker(CALLEE_ARG_OFFSET)
             calls += 1
             continue
@@ -128,6 +131,8 @@ def drain_until_quiet(obj, worker):
             raise ValueError("pending_dword field must be stored")
         if _pending(pending_dword, UINT32_MAX,
                     "pending_dword") != 0:
+            if not callable(worker):
+                raise TypeError("worker must be callable")
             worker(CALLEE_ARG_OFFSET)
             calls += 1
             continue
