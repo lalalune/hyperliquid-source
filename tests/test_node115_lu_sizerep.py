@@ -91,6 +91,8 @@ class SizeRepTests(unittest.TestCase):
                          bytes.fromhex("48b90000000000000070"))
 
     def test_manifest_coverage(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-sizerep/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_sizerep.py', '../../../tests/test_node115_lu_sizerep_identity.py', '../../../tools/node115_lu_sizerep.py', 'EVIDENCE.md', 'README.md', 'records.json', 'sr_entry.hex', 'sr_entry.objdump.txt', 'sr_index.hex', 'sr_index.objdump.txt', 'sr_round2.hex', 'sr_round2.objdump.txt', 'sr_small.hex', 'sr_small.objdump.txt', 'sr_table.hex', 'sr_table.objdump.txt'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             lines = [l for l in f.read().splitlines() if l.strip()]
         self.assertEqual(len(lines), 16)
