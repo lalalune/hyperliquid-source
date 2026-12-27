@@ -210,6 +210,8 @@ def call_census(data):
     starts = [e['start'] for e in entries]
     text = next(s for s in secs if s['name'] == '.text')
     body = data[text['offset']:text['offset'] + text['size']]
+    if len(body) != text['size']:
+        raise ValueError('.text section is truncated')
     base = text['address']
     callers = {}
     wanted = {c for c, _, _ in CHAIN} | {ENTRY, JSON_MATCHER}
