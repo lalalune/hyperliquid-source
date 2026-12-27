@@ -6,6 +6,14 @@ repository's ELF/FDE readers, and does not launch a disassembler or the node.
 """
 from __future__ import annotations
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import csv
 import hashlib
@@ -336,8 +344,8 @@ def selected_fdes(data, sec):
 def check_windows(data, sec):
     rows = []
     for label, va, expected in WINDOWS:
-        raw, off, name = read_va(data, sec, va, len(bytes.fromhex(expected)))
-        need(raw, bytes.fromhex(expected), label)
+        raw, off, name = read_va(data, sec, va, len(strict_fromhex(expected)))
+        need(raw, strict_fromhex(expected), label)
         rows.append({'label': label, 'va': hex(va), 'file_offset': hex(off), 'section': name, 'raw_hex': raw.hex()})
     return rows
 
@@ -356,7 +364,7 @@ def check_edges(data, sec):
 def check_rip(data, sec):
     rows = []
     for label, va, prefix_hex, expected in RIP:
-        prefix = bytes.fromhex(prefix_hex)
+        prefix = strict_fromhex(prefix_hex)
         raw, off, name = read_va(data, sec, va, len(prefix) + 4)
         target = rip_target(va, raw, prefix)
         if target != expected:
@@ -654,9 +662,9 @@ def select_route(key: bytes, enabled: bool, scaled: list[dict], iterator: list[d
     for record in iterator:
         if type(record.get('private_index_accepted')) is not bool:
             raise ValueError('private_index_accepted must be an exact bool')
-    if enabled and any(bytes.fromhex(r['key_hex']) == key for r in scaled):
+    if enabled and any(strict_fromhex(r['key_hex']) == key for r in scaled):
         return 'scaled'
-    if any(r['private_index_accepted'] and bytes.fromhex(r['key_hex']) == key for r in iterator):
+    if any(r['private_index_accepted'] and strict_fromhex(r['key_hex']) == key for r in iterator):
         return 'private'
     return 'registry'
 
