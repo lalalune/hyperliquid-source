@@ -16,3 +16,8 @@ class BridgeRowPlacement(unittest.TestCase):
             b"0x5afd6b0 355 -> 402 other sites 11 of 13 wrong sibling differs at [81, 82, 83]",
             b"0x44d46b0 696 -> 770 other sites 15 of 20 wrong sibling differs at [304, 305, 306, 307]",
         ])
+
+    def test_six_unit_unwinds(self):
+        sweep = ROOT / "research/work-items/RE-002-i11364-unwind-sweep-bridge-rows"
+        log = subprocess.check_output([sys.executable, "-B", str(sweep / "verify.py")], cwd=ROOT)
+        self.assertEqual(log.splitlines(), (sweep / "results.tsv").read_bytes().splitlines())
