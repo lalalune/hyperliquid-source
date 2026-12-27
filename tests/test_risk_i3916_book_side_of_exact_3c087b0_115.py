@@ -22,7 +22,7 @@ from verify_packets import parse_manifest, resolved  # noqa: E402
 class TestRiskBookSideOfExact3c087b0115(unittest.TestCase):
     def test_manifest_sha256_and_no_runtime_version_drift(self) -> None:
         rows = parse_manifest(PACKET / "MANIFEST.sha256")
-        self.assertEqual(len(rows), 8)
+        self.assertEqual({rel.strip().lstrip('*') for _, rel in rows}, {'research/work-items/RE-007-i3916-risk-book-side-of-exact-3c087b0/Cargo.lock', 'research/work-items/RE-007-i3916-risk-book-side-of-exact-3c087b0/Cargo.toml', 'research/work-items/RE-007-i3916-risk-book-side-of-exact-3c087b0/README.md', 'research/work-items/RE-007-i3916-risk-book-side-of-exact-3c087b0/comparison.json', 'research/work-items/RE-007-i3916-risk-book-side-of-exact-3c087b0/main.rs', 'research/work-items/RE-007-i3916-risk-book-side-of-exact-3c087b0/placed.bin', 'research/work-items/RE-007-i3916-risk-book-side-of-exact-3c087b0/unlinked.bin', 'research/work-items/RE-007-i3916-risk-book-side-of-exact-3c087b0/verify.py'})
         for expected_digest, rel in rows:
             target = resolved(ROOT, PACKET, rel)
             self.assertIsNotNone(target, f"Unresolved manifest row: {rel}")
