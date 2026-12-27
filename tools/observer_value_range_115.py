@@ -38,6 +38,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -162,7 +181,7 @@ def slot_calls(data, slot):
         raise ValueError('slot-call census requires exact bytes data and int slot')
     base, code = text(data)
     return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
-            if base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
+            if base + m.start() + 6 + _unpack_from_strict('<i', code, m.start() + 2)[0] == slot]
 
 
 def framer(fdes):
@@ -243,7 +262,7 @@ def bind(data, fdes):
             raise ValueError(f'instruction at {va:#x} changed')
     for va, prefix_len, length, target in RIP_REFS:
         raw = read_va(data, va, length)
-        if va + length + struct.unpack_from('<i', raw, prefix_len)[0] != target:
+        if va + length + _unpack_from_strict('<i', raw, prefix_len)[0] != target:
             raise ValueError(f'reference at {va:#x} changed')
     if struct.unpack('<Q', read_va(data, SATURATED, 8))[0] != TWO_POW_64:
         raise ValueError('saturation constant changed')
