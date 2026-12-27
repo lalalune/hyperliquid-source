@@ -28,6 +28,21 @@ Continues #5940, which found that observer +0x200 sums the count argument and
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import json
@@ -212,7 +227,7 @@ def direct_calls(data, target):
         raise ValueError('direct-call census requires a qword target')
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('direct-call census requires exact bytes data and int target')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     return [base + m.start() for m in re.finditer(rb'\xe8', code)
             if m.start() + 5 <= len(code)
