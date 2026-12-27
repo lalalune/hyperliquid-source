@@ -643,6 +643,9 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0xEC, 0xED, 0xDC, 0xDD) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xEC: "paddsb", 0xED: "paddsw", 0xDC: "paddusb", 0xDD: "paddusw"}[two], ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1262,6 +1265,23 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("paddsb", "paddsw", "paddusb", "paddusw"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            size = 1 if op.endswith("b") else 2
+            bits = 8 * size
+            signed = op[4] == "s"
+            out = 0
+            for lane in range(16 // size):
+                a = (left >> (bits * lane)) & MASK[size]
+                b = (right >> (bits * lane)) & MASK[size]
+                if signed:
+                    a -= 1 << bits if a >> (bits - 1) else 0
+                    b -= 1 << bits if b >> (bits - 1) else 0
+                    value = min((1 << (bits - 1)) - 1, max(-(1 << (bits - 1)), a + b))
+                else:
+                    value = min(MASK[size], a + b)
+                out |= (value & MASK[size]) << (bits * lane)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
