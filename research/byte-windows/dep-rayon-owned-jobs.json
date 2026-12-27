@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-rayon-owned-job-565dd80",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 90561920,
+      "end": 90562587,
+      "label": "Rayon owned StackJob::execute via LockLatch (0x565dd80)",
+      "source_kind": "Rust 1.95.0 ThinLTO, Rayon 1.10.0 and rayon-core 1.12.1 with an owned capture and optional result model, RELA placement and IE to LE relaxation",
+      "boundary_basis": "Complete x86-64 FDE and StackJob symbol with matching CIE, CFA and LSDA, job pointer at 0x4f0d735",
+      "target_body_sha256": "b17e09ecb9761dbe7c0d2288533e1a8b6c2fb4d41e109b997f3c8668e1f9b72e",
+      "evidence": "research/work-items/RE-002-i11389-rayon-owned-jobs/records.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-rayon-owned-jobs/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 667,
+        "body_sha256": "b17e09ecb9761dbe7c0d2288533e1a8b6c2fb4d41e109b997f3c8668e1f9b72e"
+      }
+    },
+    {
+      "id": "node115-rayon-owned-job-56696e0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 90609376,
+      "end": 90610170,
+      "label": "Rayon owned StackJob::execute via SpinLatch (0x56696e0)",
+      "source_kind": "Rust 1.95.0 ThinLTO, Rayon 1.10.0 and rayon-core 1.12.1 with an owned capture and optional result model, RELA placement and IE to LE relaxation",
+      "boundary_basis": "Complete x86-64 FDE and StackJob symbol with matching CIE, CFA and LSDA, job pointer at 0x59eae99",
+      "target_body_sha256": "f0579eb1f783d7f5c1aa8b2aa7c4b7b1ff317faa1b94622d9f9732cc3139e973",
+      "evidence": "research/work-items/RE-002-i11389-rayon-owned-jobs/records.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-rayon-owned-jobs/placed.bin",
+        "encoding": "binary",
+        "offset": 667,
+        "length": 794,
+        "body_sha256": "f0579eb1f783d7f5c1aa8b2aa7c4b7b1ff317faa1b94622d9f9732cc3139e973"
+      }
+    }
+  ]
+}
