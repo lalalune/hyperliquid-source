@@ -266,11 +266,12 @@ def read(data, va, n):
     if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
         raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
     for s in sections(data):
-        if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va < s['address'] + s['size']:
+        # SHT_NULL (0) and SHT_NOBITS (8) have no file bytes; the whole
+        # span must lie inside one file-backed section and inside data.
+        if s['type'] not in (0, 8) and (s.get('flags', 2) & 2) and s['address'] <= va and va + n <= s['address'] + s['size']:
             off = s['offset'] + va - s['address']
-            if off + n > s['offset'] + s['size']:
-                break
-            return off, data[off:off + n]
+            if off + n <= len(data):
+                return off, data[off:off + n]
     raise ValueError(f'unmapped {va:#x}')
 
 
@@ -303,7 +304,10 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = next((s for s in sections(data)
+              if s['name'] == '.rela.dyn' and s['type'] not in (0, 8)), None)
+    if s is None or s['size'] % 24 or s['offset'] + s['size'] > len(data):
+        raise ValueError('missing or truncated .rela.dyn section')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
         offset, info, addend = struct.unpack_from('<QQq', data, off)
