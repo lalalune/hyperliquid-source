@@ -13,6 +13,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-tls-lock-id'
@@ -150,7 +175,7 @@ def generate(binary,output):
         snap=Path(directory)/'node115.elf';snap.write_bytes(data)
         frames=subprocess.check_output(['readelf','-wf',str(snap)],text=True)
         for name,(a,b,_) in OWNERS.items():
-            matched=[l for l in frames.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            matched=[l for l in _split_ascii_lines(frames) if f'pc={a:016x}..{b:016x}' in l]
             if len(matched)!=1:
                 raise ValueError('native TLS FDE disagreement')
             rows.extend(matched)
@@ -162,7 +187,7 @@ def generate(binary,output):
                 raise ValueError('TLS dataflow site not native instruction start')
             (output/f'{name}.objdump.txt').write_bytes(asm.replace(str(snap),'<authenticated-node115>').encode('utf-8'))
         relocations=subprocess.check_output(['readelf','-rW',str(snap)],text=True)
-        chosen=[l for l in relocations.splitlines() if re.match(r'^000000000(?:64df9f8|64dffe0|63f8db0|64015b8)\s',l)]
+        chosen=[l for l in _split_ascii_lines(relocations) if re.match(r'^000000000(?:64df9f8|64dffe0|63f8db0|64015b8)\s',l)]
         if len(chosen)!=4 or 'bcmp@GLIBC_2.2.5' not in '\n'.join(chosen):
             raise ValueError('native comparison/source relocation disagreement')
         (output/'selected-relocations.txt').write_bytes(('\n'.join(chosen)+'\n').encode('utf-8'))
