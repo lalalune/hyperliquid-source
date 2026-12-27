@@ -26,6 +26,8 @@ class TestConsensusBincodeDecodeAndStakingByteMatches115(unittest.TestCase):
         sys.path.insert(0, str(REPO / "tools"))
         import verify_packets
 
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-consensus-bincode-decode-and-staking-byte-matches/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bincode_fork.rs', 'consensus_decode.rs', 'consensus_encode.rs', 'logic.rs', 'logic_stubs.rs', 'records.json', 'verify.py'])
         entries = verify_packets.parse_manifest(MANIFEST)
         self.assertEqual(len(entries), 8)
         for expected_sha, rel_name in entries:
