@@ -380,6 +380,15 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and window[pos] == 0xC7 and window[pos + 1] < 0xC0 and ((window[pos + 1] >> 3) & 7) in (6, 7):
+        _kind = (window[pos + 1] >> 3) & 7
+        pos += 1
+        reg, rm = modrm()
+        if _kind == 7 and not (opsize or rep or repne):
+            return finish("vmptrst", rm, w=8)
+        if _kind == 6:
+            return finish("vmclear" if opsize else "vmxon" if rep else "vmptrld", rm, w=8)
+        raise EvidenceError("unsupported vmx memory form at %#x" % va)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1047,6 +1056,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vmclear", "vmptrld", "vmptrst", "vmxon"):
+            raise Halt("unmodelled %s at %#x" % (op, row.va))
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
