@@ -77,6 +77,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
@@ -425,7 +444,7 @@ def relocations(data):
 def dynsym_name(data, index):
     sym = next(s for s in sections(data) if s['name'] == '.dynsym')
     strs = next(s for s in sections(data) if s['name'] == '.dynstr')
-    st_name = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
+    st_name = _unpack_from_strict('<I', data, sym['offset'] + 24 * index)[0]
     start = strs['offset'] + st_name
     return data[start:data.index(b'\0', start)].decode()
 
@@ -442,17 +461,17 @@ def _pin(body, base, va, hexbytes, what):
 
 
 def _call_target(body, base, va, insn_len=5):
-    disp = struct.unpack_from('<i', body, va - base + 1)[0]
+    disp = _unpack_from_strict('<i', body, va - base + 1)[0]
     return va + insn_len + disp
 
 
 def _slot_target(body, base, va):
-    disp = struct.unpack_from('<i', body, va - base + 2)[0]
+    disp = _unpack_from_strict('<i', body, va - base + 2)[0]
     return va + 6 + disp
 
 
 def _rip_target(body, base, va, insn_len):
-    disp = struct.unpack_from('<i', body, va - base + insn_len - 4)[0]
+    disp = _unpack_from_strict('<i', body, va - base + insn_len - 4)[0]
     return va + insn_len + disp
 
 
@@ -485,7 +504,7 @@ def body_call_census(body, base, targets):
         idx = body.find(opcode)
         while idx != -1:
             site = base + idx
-            tgt = site + 5 + struct.unpack_from('<i', body, idx + 1)[0]
+            tgt = site + 5 + _unpack_from_strict('<i', body, idx + 1)[0]
             if tgt in by_va:
                 by_va[tgt].append(site)
             idx = body.find(opcode, idx + 1)
@@ -500,8 +519,8 @@ def body_slot_census(body, base, slots):
         idx = body.find(opcode)
         while idx != -1:
             site = base + idx
-            if site + 6 + struct.unpack_from('<i', body, idx + 2)[0] in by_slot:
-                by_slot[site + 6 + struct.unpack_from('<i', body, idx + 2)[0]].append(site)
+            if site + 6 + _unpack_from_strict('<i', body, idx + 2)[0] in by_slot:
+                by_slot[site + 6 + _unpack_from_strict('<i', body, idx + 2)[0]].append(site)
             idx = body.find(opcode, idx + 1)
     return by_slot
 
@@ -513,9 +532,9 @@ def body_lea_targets(body, base):
     for i in range(len(body) - 7):
         b0 = body[i]
         if 0x40 <= b0 <= 0x4f and body[i + 1] == 0x8d and (body[i + 2] & 0xc7) == 0x05:
-            hits.append((base + i, base + i + 7 + struct.unpack_from('<i', body, i + 3)[0]))
+            hits.append((base + i, base + i + 7 + _unpack_from_strict('<i', body, i + 3)[0]))
         elif b0 == 0x8d and (body[i + 1] & 0xc7) == 0x05:
-            hits.append((base + i, base + i + 6 + struct.unpack_from('<i', body, i + 2)[0]))
+            hits.append((base + i, base + i + 6 + _unpack_from_strict('<i', body, i + 2)[0]))
     return hits
 
 
@@ -528,7 +547,7 @@ def slot_census(data, slot, owner):
         idx = blob.find(opcode)
         while idx != -1:
             site = base + idx
-            if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == slot:
+            if site + 6 + _unpack_from_strict('<i', blob, idx + 2)[0] == slot:
                 fde = owner(site)
                 found.append({'site': hex(site),
                               'fde_start': hex(fde) if fde else None,
