@@ -404,6 +404,14 @@ def decode(read, va):
         if opsize and not wide:
             raise EvidenceError("16-bit near branch at %#x" % va)  # Intel ignores 66 here, AMD does not
         return finish("ret", target=immediate(2) & 0xFFFF if byte == 0xC2 else None)
+    if byte == 0xC7 and window[pos] == 0xF8 and not opsize and not rep and not repne:
+        pos += 1
+        rel = immediate(4)
+        return finish("xbegin", target=va + pos + rel)
+    if byte == 0xC6 and window[pos] == 0xF8 and not opsize and not rep and not repne:
+        pos += 1
+        value = immediate(1) & 0xFF
+        return finish("xabort", ("i", value))
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -448,6 +456,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] in (0xD5, 0xD6):
+            name = "xend" if window[pos] == 0xD5 else "xtest"
+            pos += 1
+            return finish(name)
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -1276,6 +1288,20 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("xbegin", "xend", "xabort", "xtest"):
+            if op == "xbegin":
+                self.rtm_depth = getattr(self, "rtm_depth", 0) + 1
+                self.rtm_fallback = row.target
+                self.regs[RAX] = 0xFFFFFFFF
+            elif op == "xend":
+                self.rtm_depth = max(0, getattr(self, "rtm_depth", 0) - 1)
+            elif op == "xabort":
+                if getattr(self, "rtm_depth", 0):
+                    self.rtm_depth = 0
+                    self.regs[RAX] = row.a[1] << 24 | 1
+                    return getattr(self, "rtm_fallback", row.next)
+            else:
+                self.zf = not getattr(self, "rtm_depth", 0)
         else:
             self.step_vector(row, op)
         return row.next
