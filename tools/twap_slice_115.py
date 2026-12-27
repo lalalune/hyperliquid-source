@@ -448,6 +448,14 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x0D and not opsize and not rep and not repne and (window[pos] >> 3) & 7 in (0, 1):
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("prefetchw register operand at %#x" % va)
+            return finish("prefetchw" if reg & 7 else "prefetch")
+        if two == 0xAE and opsize and not rep and not repne and (window[pos] >> 3) & 7 in (6, 7) and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("clwb" if reg & 7 == 6 else "clflushopt")
         if two == 0x0B:
             return finish("ud2")
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
@@ -1276,6 +1284,8 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("prefetch", "prefetchw", "clwb", "clflushopt"):
+            pass  # cache hint / writeback: no modelled interpreter state
         else:
             self.step_vector(row, op)
         return row.next
