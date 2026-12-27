@@ -140,6 +140,10 @@ def copy_active_handle(holder, global_byte=0):
     if isinstance(pointer, (int, str, float, complex)) and \
             type(pointer) not in (int, str):
         raise TypeError("pointer must be an exact qword or opaque token")
+    if type(pointer) is int:
+        # The copied pointer is the pair's first qword: a wide
+        # integer spelling wraps like the control qword does.
+        pointer &= MASK64
     if _is_null_qword(control):
         return pointer, None, None
     if type(control) is not ControlBlock:
