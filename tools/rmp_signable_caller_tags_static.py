@@ -21,6 +21,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-rmp-signable-caller-tags'
@@ -120,17 +139,17 @@ def _pin(body, base, va, hexbytes, what):
 
 
 def _call_target(body, base, va, insn_len=5):
-    disp = struct.unpack_from('<i', body, va - base + 1)[0]
+    disp = _unpack_from_strict('<i', body, va - base + 1)[0]
     return va + insn_len + disp
 
 
 def _branch_target(body, base, va, insn_len, disp_at):
-    disp = struct.unpack_from('<i', body, va - base + disp_at)[0]
+    disp = _unpack_from_strict('<i', body, va - base + disp_at)[0]
     return va + insn_len + disp
 
 
 def _branch_target8(body, base, va):
-    disp = struct.unpack_from('<b', body, va - base + 1)[0]
+    disp = _unpack_from_strict('<b', body, va - base + 1)[0]
     return va + 2 + disp
 
 
@@ -170,7 +189,7 @@ def jmp_sites(body, base, target):
     idx = body.find(b'\xeb')
     while idx != -1:
         va = base + idx
-        disp = struct.unpack_from('<b', body, idx + 1)[0]
+        disp = _unpack_from_strict('<b', body, idx + 1)[0]
         if va + 2 + disp == target:
             sites.append(va)
         idx = body.find(b'\xeb', idx + 1)
@@ -184,7 +203,7 @@ def jne_sites(body, base, target):
     idx = body.find(b'\x75')
     while idx != -1:
         va = base + idx
-        disp = struct.unpack_from('<b', body, idx + 1)[0]
+        disp = _unpack_from_strict('<b', body, idx + 1)[0]
         if va + 2 + disp == target:
             sites.append(va)
         idx = body.find(b'\x75', idx + 1)
@@ -239,7 +258,7 @@ def call_census(data):
         idx = blob.find(opcode)
         while idx != -1:
             site = base + idx
-            tgt = site + 5 + struct.unpack_from('<i', blob, idx + 1)[0]
+            tgt = site + 5 + _unpack_from_strict('<i', blob, idx + 1)[0]
             if tgt in targets:
                 i = bisect.bisect_right(starts, site) - 1
                 owner = starts[i] if i >= 0 and starts[i] <= site < ends[starts[i]] else None
