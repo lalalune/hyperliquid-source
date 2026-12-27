@@ -26,6 +26,7 @@ class SerdeMonomorphWave3Census115Tests(unittest.TestCase):
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
 
     def test_packet_verifies_and_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness_aliases/Cargo.lock', 'harness_aliases/Cargo.toml', 'harness_aliases/src/main.rs', 'harness_main/Cargo.lock', 'harness_main/Cargo.toml', 'harness_main/src/main.rs', 'harness_w2_e0/Cargo.lock', 'harness_w2_e0/Cargo.toml', 'harness_w2_e0/src/main.rs', 'licenses.json'])
         self.mod.verify()
         lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 14)
