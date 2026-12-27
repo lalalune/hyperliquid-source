@@ -14,6 +14,8 @@ from byte_progress import load_registry  # noqa: E402
 
 class RmpOwnedWriter(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-rmp-owned-writer/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/o0n/Cargo.toml', 'harness/o0n/src/lib.rs', 'harness/o0t/Cargo.toml', 'harness/o0t/src/lib.rs', 'harness/o1n/Cargo.toml', 'harness/o1n/src/lib.rs', 'harness/s0/Cargo.toml', 'harness/s0/src/lib.rs', 'harness/s1/Cargo.toml', 'harness/s1/src/lib.rs', 'harness/s2/Cargo.toml', 'harness/s2/src/lib.rs', 'harness/s3/Cargo.toml', 'harness/s3/src/lib.rs', 'harness/s4/Cargo.toml', 'harness/s4/src/lib.rs', 'harness/s5/Cargo.toml', 'harness/s5/src/lib.rs', 'harness/src/main.rs', 'harness/vals/Cargo.toml', 'harness/vals/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(maxsplit=1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
