@@ -216,6 +216,8 @@ def _exact_last_byte(last_byte):
 def xxh64_oneshot(data, seed=0):
     """XXH64, one-shot reference implementation of the public algorithm."""
     seed = _exact_seed(seed)
+    if type(data) is memoryview:
+        data = data.tobytes()
     n = len(data)
     i = 0
     if n >= 32:
