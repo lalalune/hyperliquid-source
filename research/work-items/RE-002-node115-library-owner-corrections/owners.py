@@ -27,20 +27,35 @@ def dump_like(text, doc):
                 if json.dumps(old, ensure_ascii=asc, **kw) + nl == text: return json.dumps(doc, ensure_ascii=asc, **kw) + nl
     raise SystemExit("unknown registry format")
 
+def unique_rows():
+    by = {}
+    for r in rows:
+        if r["id"] in by: raise SystemExit("duplicate correction " + r["id"])
+        by[r["id"]] = r
+    return by
+
 def apply():
-    by = dict((r["id"], r) for r in rows); n = 0
+    by = unique_rows(); n = 0; seen = {}
     for f in files():
         text = f.read_text(); doc = json.loads(text); hit = [w for w in doc["windows"] if w["id"] in by]
         for w in hit:
-            r = by[w["id"]]; n += 1
+            r = by[w["id"]]; n += 1; seen[w["id"]] = seen.get(w["id"], 0) + 1
             if r["dependency"]: w["dependency"] = r["dependency"]
             else: w.pop("dependency", None)
             w["component"] = r.get("component", w["component"]); w["label"] = r.get("label", w["label"])
         if hit: f.write_text(dump_like(text, doc))
+    if set(seen) != set(by) or any(c != 1 for c in seen.values()):
+        raise SystemExit("corrections not applied exactly once: " +
+                         repr(sorted(set(by) ^ set(seen))[:4]))
     print("applied", n)
 
 def registered():
-    return dict((w["id"], w) for f in files() for w in json.loads(f.read_text())["windows"])
+    out = {}
+    for f in files():
+        for w in json.loads(f.read_text())["windows"]:
+            if w["id"] in out: raise SystemExit("duplicate registered window " + w["id"])
+            out[w["id"]] = w
+    return out
 
 def corrected(w, r):
     return w.get("dependency") == r["dependency"] and w["label"] == r.get("label", w["label"])
@@ -48,9 +63,10 @@ def corrected(w, r):
 def check():
     # A later placement may supersede a corrected row and keep it as prior_candidate (same id), also with an owner that a recorded move gave it.
     cur = dict((w["id"], w) for w in vaults_before(registered().values()))
-    bad = [r["id"] for r in rows if r["id"] in cur and not corrected(cur[r["id"]], r)
+    unique_rows()
+    bad = [r["id"] for r in rows if r["id"] not in cur or (not corrected(cur[r["id"]], r)
            and not ((cur[r["id"]].get("prior_candidate") or {}).get("id") == r["id"] and corrected(cur[r["id"]]["prior_candidate"], r)
-                    and r["dependency"] in (cur[r["id"]].get("dependency"), moved_before([cur[r["id"]]])[0].get("dependency")))]
+                    and r["dependency"] in (cur[r["id"]].get("dependency"), moved_before([cur[r["id"]]])[0].get("dependency"))))]
     if bad: raise SystemExit(f"{len(bad)} windows carry the old owner, first {bad[0]}")
     print("CHECKED", len(rows), "windows")
 
@@ -58,7 +74,7 @@ def derive():
     node = (ROOT / "artifacts/node/115/hl-node").read_bytes(); S = dict((s["name"], s) for s in sections(node))
     def at(sec, va, n):
         o = S[sec]["offset"] + va - S[sec]["address"]; return node[o:o + n]
-    cur = registered(); old = dict((r["id"], r) for r in rows); lit = 0; want = set()
+    cur = registered(); old = unique_rows(); lit = 0; want = set()
     for w in cur.values():
         # A later placement may relabel a row; the rows it kept as prior_candidate still name the symbol.
         r = old.get(w["id"], dict()); row = w
@@ -76,4 +92,5 @@ def derive():
     if want != rule: raise SystemExit(f"rule selects {len(want)} windows, file lists {len(rule)}: {sorted(want ^ rule)[:4]}")
     print("DERIVED", len(rule), "trait-impl windows and", lit, "literals")
 
-dict(derive=derive, apply=apply, check=check)[sys.argv[1].lstrip("-")]()
+if __name__ == "__main__":
+    dict(derive=derive, apply=apply, check=check)[sys.argv[1].lstrip("-")]()
