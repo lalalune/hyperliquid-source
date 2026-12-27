@@ -49,7 +49,7 @@ def build(rustc, output):
     for name, before, after in MUTATIONS:
         need(source.count(before) == 1, 'compiled mutation binding')
     need(source.count('|cadence|') == 1, 'compiled mutation binding')
-    need(not output.exists(), 'output must be new')
+    need(not (output.exists() or output.is_symlink()), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
     subprocess.run([sys.executable, str(ROOT / 'tools/exchange_freeze_115_freeze.py'), str(replay)], check=True)
