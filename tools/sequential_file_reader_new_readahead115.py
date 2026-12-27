@@ -315,9 +315,14 @@ def roundup(x, y):
     ((x + y - 1) / y) * y, computed by the binary as
     (x + y - 1) - (x + y - 1) % y. A zero alignment faults
     (#DE) in the binary; the model raises ZeroDivisionError."""
+    # x/y are size_t: the binary's add/divide wrap at 64 bits,
+    # so a near-2**64 size rounds to a wrapped size_t, not a
+    # Python integer past the qword range.
+    x &= (1 << 64) - 1
+    y &= (1 << 64) - 1
     if y == 0:
         raise ZeroDivisionError("Roundup by zero alignment")
-    return ((x + y - 1) // y) * y
+    return (((x + y - 1) & ((1 << 64) - 1)) // y) * y & ((1 << 64) - 1)
 
 
 def align_up(addr, alignment):
@@ -330,9 +335,13 @@ def align_up(addr, alignment):
     mask formula can even round DOWN (a negative offset). The
     model reproduces the binary's arithmetic exactly rather than
     a textbook AlignUp."""
+    # addr/alignment are qwords: mask both, and the aligned
+    # pointer itself wraps at 64 bits.
+    addr &= (1 << 64) - 1
+    alignment &= (1 << 64) - 1
     if alignment == 0:
         raise ZeroDivisionError("AlignUp by zero alignment")
-    return (addr + alignment - 1) & ~(alignment - 1)
+    return ((addr + alignment - 1) & ~(alignment - 1)) & ((1 << 64) - 1)
 
 
 class FakeFSSequentialFile:
