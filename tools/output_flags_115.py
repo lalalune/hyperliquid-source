@@ -29,6 +29,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -165,7 +190,7 @@ def bind(data):
             raise ValueError(f'lookup call at {call:#x} changed')
         if result is not None:
             fixed(data, result, result_hex)
-        lookups.append({'name': name, 'name_va': hex(target), 'lookup': hex(callee), 'offset': offset})
+        lookups.append({'name': name, 'name_va': _hex_strict(target), 'lookup': _hex_strict(callee), 'offset': offset})
     fixed(data, ASSEMBLY[0], ASSEMBLY[1])
     fixed(data, STYLE[0], STYLE[1])
     lo = read_va(data, rip_target(data, STYLE_21[0][0], b'\x66\x0f\x74\x05', 8), 16)
@@ -186,7 +211,7 @@ def bind(data):
             raise ValueError(f'gate branch at {je:#x} changed')
         if rip_target(data, lea, b'\x48\x8d\x05', 7) != name_va or read_va(data, name_va, len(name)) != name.encode():
             raise ValueError(f'writer name at {lea:#x} changed')
-        gates.append({'setter_byte': offset, 'test': hex(test), 'writer_name': name})
+        gates.append({'setter_byte': offset, 'test': _hex_strict(test), 'writer_name': name})
 
     return {
         'target': RELATIVE,
@@ -194,17 +219,17 @@ def bind(data):
         'task': 'RE-008',
         'component': 'abci',
         'reader': {
-            'fn': hex(READER), 'slot': hex(READER_SLOT),
-            'callers': [{'call': hex(v), 'tag': t, 'subcommand': s} for v, t, s in SUBCOMMANDS],
+            'fn': _hex_strict(READER), 'slot': _hex_strict(READER_SLOT),
+            'callers': [{'call': _hex_strict(v), 'tag': t, 'subcommand': s} for v, t, s in SUBCOMMANDS],
             'lookups': lookups,
             'packed_qword_plus_0x18_bytes_from': list(PACKED),
             'replica_cmds_style': {'actions': 0, 'actions-and-responses': 1, 'recent-actions': 2, 'other': 'panic'},
         },
         'setter': {
-            'fn': hex(SETTER), 'slot': hex(SETTER_SLOT),
+            'fn': _hex_strict(SETTER), 'slot': _hex_strict(SETTER_SLOT),
             'reads': '+0x0, +0x8, +0x10 (qwords) and bytes +0x18 .. +0x23',
-            'global_flush': '+0x20 != 0 -> mov byte [slot %s], 1 at 0x51cf3e7' % hex(GLOBAL_SLOT),
-            'pair_panic': '+0x21 and +0x22 both set -> %s %r' % (hex(SETTER_PANIC), PANIC_TEXT[1].decode()),
+            'global_flush': '+0x20 != 0 -> mov byte [slot %s], 1 at 0x51cf3e7' % _hex_strict(GLOBAL_SLOT),
+            'pair_panic': '+0x21 and +0x22 both set -> %s %r' % (_hex_strict(SETTER_PANIC), PANIC_TEXT[1].decode()),
             'gates': gates,
         },
         'gates_changed': False,
