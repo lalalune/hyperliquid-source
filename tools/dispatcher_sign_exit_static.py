@@ -925,6 +925,8 @@ def dispatcher_analysis(insns):
 def direct_transfer_census(data, secs, snapshot, ranges, target):
     text_sec = next(s for s in secs if s["name"] == ".text")
     blob = data[text_sec["offset"]:text_sec["offset"] + text_sec["size"]]
+    if len(blob) != text_sec["size"]:
+        raise ValueError(".text section is truncated")
     base = text_sec["address"]
     raw = {"call": [], "jmp": []}
     for m in re.finditer(rb"[\xe8\xe9]", blob):
