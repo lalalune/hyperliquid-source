@@ -357,22 +357,20 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and 0x10 <= window[pos + 3] <= 0x15:
-        # AVX512F/VL unsigned-saturating down-convert, 128-bit
-        # unmasked (EVEX.128.F3.0F38.W0 10 vpmovuswb,
-        # 11 vpmovusdb, 12 vpmovusqb, 13 vpmovusdw,
-        # 14 vpmovusqw, 15 vpmovusqd): source xmm in ModRM
-        # reg (EVEX.R/R'), dest in r/m (xmm or memory
-        # of 8/4/2/8/4/8 bytes respectively).  Only
-        # aaa=0, z=0, b=0, L'L=00 (P2 exactly 0x08),
-        # vvvv=1111 and W=0 (P1 exactly 0x7E) accepted;
-        # registers above xmm15 raise EvidenceError.
-        # Disp8 scaled by dest size.
-        op = {0x10: "vpmovuswb", 0x11: "vpmovusdb",
-              0x12: "vpmovusqb", 0x13: "vpmovusdw",
-              0x14: "vpmovusqw", 0x15: "vpmovusqd"}[window[pos + 3]]
-        disp_scale = {0x10: 8, 0x11: 4, 0x12: 2,
-                      0x13: 8, 0x14: 4, 0x15: 8}[window[pos + 3]]
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] in (0x10, 0x11, 0x13):
+        # AVX512BW/VL unsigned-saturating pack,
+        # 128-bit unmasked (EVEX.128.F3.0F38.W0):
+        # 10 vpmovuswb, 11 vpmovusdb, 13 vpmovusdw.
+        # Source xmm in ModRM reg (EVEX.R/R'),
+        # dest is r/m (xmm or m64/m32).  Only P1
+        # exactly 0x7E (W=0, reserved EVEX.vvvv=
+        # 1111, pp=F3) and P2 exactly 0x08 (z=0,
+        # L'L=00, b=0, aaa=0) accepted; registers
+        # above xmm15 raise EvidenceError (no k
+        # registers).  Disp8 scaled by dest size
+        # (8 for wb/dw, 4 for db).
+        op_name = {0x10: "vpmovuswb", 0x11: "vpmovusdb", 0x13: "vpmovusdw"}[window[pos + 3]]
+        dest_bytes = 4 if window[pos + 3] == 0x11 else 8
         evex_r = 0 if window[pos] & 0x80 else 8
         evex_x = 0 if window[pos] & 0x40 else 8
         evex_b = 0 if window[pos] & 0x20 else 8
@@ -383,12 +381,12 @@ def decode(read, va):
         mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
         src = reg | evex_r | evex_rr
         if src > 15:
-            raise EvidenceError("vpmovus register at %#x" % va)
+            raise EvidenceError("%s register at %#x" % (op_name, va))
         operand = None
         if mod == 3:
             operand = ("x", rm | evex_b | (evex_x << 1))
             if operand[1] > 15:
-                raise EvidenceError("vpmovus register at %#x" % va)
+                raise EvidenceError("%s register at %#x" % (op_name, va))
         else:
             base, index, scale, rip = None, None, 1, False
             if rm == 4:
@@ -411,7 +409,7 @@ def decode(read, va):
             if operand is None:
                 disp = 0
                 if mod == 1:
-                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    disp = struct.unpack_from("<b", window, pos)[0] * dest_bytes
                     pos += 1
                 elif mod == 2 or rip:
                     if rip:
@@ -419,7 +417,7 @@ def decode(read, va):
                     disp = struct.unpack_from("<i", window, pos)[0]
                     pos += 4
                 operand = ("m", base, index, scale, disp, rip)
-        return finish(op, operand, ("x", src), disp_scale)
+        return finish(op_name, operand, ("x", src), dest_bytes)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1536,28 +1534,33 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
-        elif op in ("vpmovuswb", "vpmovusdb", "vpmovusqb", "vpmovusdw", "vpmovusqw", "vpmovusqd"):
-            # AVX512F/VL unsigned-saturating down-convert,
+        elif op in ("vpmovuswb", "vpmovusdb", "vpmovusdw"):
+            # AVX512BW/VL unsigned-saturating pack,
             # 128-bit unmasked (EVEX.128.F3.0F38.W0
-            # 10-15): each unsigned source element
-            # clamped to dest unsigned max; dest xmm upper zeroed,
-            # memory dest written at dest size only
-            # (wb/dw/qd 8, db/qw 4, qb 2 bytes).
-            # Native-verified vectors in the test.
-            src_bytes, dst_bytes, count = {
-                "vpmovuswb": (2, 1, 8), "vpmovusdb": (4, 1, 4),
-                "vpmovusqb": (8, 1, 2), "vpmovusdw": (4, 2, 4),
-                "vpmovusqw": (8, 2, 2), "vpmovusqd": (8, 4, 2)}[op]
+            # 10/11/13): unsigned source lanes in
+            # the source xmm (row.b) saturate to
+            # the unsigned dest lane maximum.
+            # vpmovuswb: 8x u16 -> 8x u8 (low 64);
+            # vpmovusdw: 4x u32 -> 4x u16 (low 64);
+            # vpmovusdb: 4x u32 -> 4x u8 (low 32).
+            # A register dest zeroes the bits above
+            # the result; a memory dest writes
+            # exactly 8 (wb/dw) or 4 (db) bytes.
+            # Native-verified vectors are in the
+            # accompanying test.  The source is
+            # read before dest is written, so dest
+            # may alias the source.
+            src_bits, dst_bits, lanes = {"vpmovuswb": (16, 8, 8), "vpmovusdw": (32, 16, 4), "vpmovusdb": (32, 8, 4)}[op]
             source = self.xmm[row.b[1]]
+            limit = (1 << dst_bits) - 1
             result = 0
-            for lane in range(count):
-                elem = min((source >> (8 * src_bytes * lane)) & ((1 << (8 * src_bytes)) - 1), (1 << (8 * dst_bytes)) - 1)
-                result |= elem << (8 * dst_bytes * lane)
+            for lane in range(lanes):
+                value = (source >> (src_bits * lane)) & ((1 << src_bits) - 1)
+                result |= min(value, limit) << (dst_bits * lane)
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = result
             else:
-                self.memory.write(self.address(row.a),
-                                  dst_bytes * count, result)
+                self.memory.write(self.address(row.a), dst_bits * lanes // 8, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
