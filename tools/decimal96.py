@@ -233,6 +233,13 @@ def limb_relation(lo, mid, hi, flags, params):
         rotated = (value >> 1) | ((value & 1) << 63)
         if rotated >= m64:
             break
+        # The committed quotients are the next u32 limbs. Parameter
+        # words at their validated widths can still drive a quotient
+        # negative or past u32 (a maximal multiplier makes 10*qhi
+        # overshoot hi), and committing it returned a limb no
+        # Decimal96 word can hold.
+        need(all(0 <= q <= U32 for q in (qhi, qmid, qlo)),
+             'limb quotient outside u32')
         hi, mid, lo = qhi, qmid, qlo
         scale -= 1
     return (flags & 0x80000000) | (scale << 16), hi, lo, mid
