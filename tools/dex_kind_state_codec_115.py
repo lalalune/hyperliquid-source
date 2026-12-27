@@ -674,6 +674,12 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
             or any(type(k) is not int or type(word) is not int
                    for k, word in value.items()):
         raise ValueError('recon_serialize requires exact dict/int operands')
+    # The writer is a Vec<u8>: length past capacity is no Vec
+    # state, and Writer.put only grows a one-byte store when
+    # cap == len, so such a state stored the marker/key bytes
+    # past capacity with no reserve call at all.
+    if not 0 <= length <= cap:
+        raise ValueError('recon_serialize requires 0 <= length <= cap')
     v = variant or {}
     log = []
     w = Writer(cap, length, log, v.get('reserve_inclusive', False))
