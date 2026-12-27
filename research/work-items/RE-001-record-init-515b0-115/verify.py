@@ -57,7 +57,18 @@ def fail(msg):
     sys.exit(1)
 
 
+EXPECTED_CALLERS_TSV_EXACT = ['target\tsite\tkind\tcaller_fde', '0x5d515b0\t0x5d69632\tcall\t0x5d68dc0..0x5d6980a', '0x5d515b0\t0x5d69d49\tcall\t0x5d69a00..0x5d6a6d9', '0x5d515b0\t0x5d6a7c9\tcall\t0x5d6a740..0x5d6ad0c', '0x5d515b0\t0x5d6b017\tcall\t0x5d6ad90..0x5d6b4d5', '0x5d515b0\t0x5d6b691\tcall\t0x5d6b530..0x5d6b7d4', '0x5d515b0\t0x5d73818\tcall\t0x5d72ed0..0x5d73e60', '0x5d515b0\t0x5d779e7\tcall\t0x5d77770..0x5d7833f', '0x5d515b0\t0x5d77ab8\tcall\t0x5d77770..0x5d7833f', '0x5d515b0\t0x5d7f748\tcall\t0x5d7f3b0..0x5d7fb40', '0x5d515b0\t0x5e6b60c\tcall\t0x5e68fd0..0x5e6b82a', '0x5d515b0\t0x5e6d9ab\tcall\t0x5e6bb10..0x5e6e054', '0x5d515b0\t0x5f8a135\tcall\t0x5f89ef0..0x5f8bb08', '0x5d515b0\t0x5f8a274\tcall\t0x5f89ef0..0x5f8bb08', '0x5d515b0\t0x5f8a414\tcall\t0x5f89ef0..0x5f8bb08', '0x5d515b0\t0x5f8a9b8\tcall\t0x5f89ef0..0x5f8bb08', '0x5d515b0\t0x5f95dfa\tcall\t0x5f95b80..0x5f98c8d', '0x5d515b0\t0x5f960ed\tcall\t0x5f95b80..0x5f98c8d']
+
+def callers_tsv_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_CALLERS_TSV_EXACT else 'callers.tsv'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if callers_tsv_exact_mismatch(open(_exact_dir / 'callers.tsv').read().splitlines()):
+        raise AssertionError('callers.tsv exact mismatch')
     data = BIN.read_bytes()
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
