@@ -26,6 +26,21 @@ each candidate validated against the decoded rows of its
 containing FDE, so the branchless subset and the flag-site
 uniqueness are exact, not sampled.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import bisect
 import json
 import re
@@ -521,8 +536,8 @@ def analyze(data):
             raise PacketError(f'chain body {name} returns or lacks int3')
     plt_rows = _decode(data, secs, PLT_ADDR, PLT_ADDR + 16)
     _frozen_rows('plt_rows', plt_rows, 'plt stub')
-    plt_sec = next(s['name'] for s in secs
-                   if s['address'] <= PLT_ADDR < s['address'] + s['size'])
+    plt_sec = _next_required((s['name'] for s in secs
+                   if s['address'] <= PLT_ADDR < s['address'] + s['size']), "s['name'] matching s['address'] <= PLT_ADDR < s['address'] + s['size']")
     plt = {'addr': _hx(PLT_ADDR), 'section': plt_sec,
            'rows': [[_hx(a), plt_rows[a][1]] for a in sorted(plt_rows)],
            'slot': _hx(PLT_SLOT),
@@ -531,7 +546,7 @@ def analyze(data):
                     if e[3] == BODIES['panic_shim_len'][0]]
     if fmt0_addends != [[_hx(FMT_SLOT), 8]]:
         raise PacketError(f'formatter rela addends drift: {fmt0_addends}')
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text_sec['offset']:text_sec['offset'] + text_sec['size']]
     va0 = text_sec['address']
     e8_counts = {}
