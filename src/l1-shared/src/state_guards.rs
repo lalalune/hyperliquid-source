@@ -115,3 +115,30 @@ impl BoleAccess {
         }
     }
 }
+
+/// Select the quantity for an uncapped BOLE operation (node #115, 0x2bb52a0).
+///
+/// An explicit request gets one attempt. Otherwise each refusal, including a
+/// failed maximum lookup, advances to the next factor. A terminal fault
+/// stops immediately. The first quantity stays an integer even above 2^53.
+/// Only the two retries use binary64.
+/// Return a successful no-op immediately, or the final refusal on exhaustion.
+/// Both callbacks must leave the original position intact on refusal.
+pub fn try_bole_amount<T, E>(
+    requested: Option<u64>,
+    mut maximum: impl FnMut() -> Result<u64, E>,
+    mut attempt: impl FnMut(u64) -> Result<T, E>,
+    is_refusal: impl Fn(&E) -> bool,
+) -> Result<T, E> {
+    if let Some(amount) = requested {
+        return attempt(amount);
+    }
+    let mut result = maximum().and_then(&mut attempt);
+    for factor in [0.99, 0.9] {
+        if !matches!(&result, Err(error) if is_refusal(error)) {
+            break;
+        }
+        result = maximum().and_then(|base| attempt((base as f64 * factor) as u64));
+    }
+    result
+}

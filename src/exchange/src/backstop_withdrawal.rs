@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 use std::num::NonZeroU64;
 
+use l1_shared::state_guards::try_bole_amount;
 use node115_element_builder::Reserve;
 
 use crate::backstop_trading::{NO_RESERVE, VALUE_OUT_OF_RANGE};
@@ -259,17 +260,12 @@ pub fn withdraw(
         let reserve = reserves.get(&token).ok_or(Status(NO_RESERVE))?;
         plan(reserve, &position, amount, now, fee_rate).map_err(Status)
     };
-    let found = match amount {
-        Some(amount) => attempt(amount)?,
-        None => {
-            // A refused attempt is repeated with 0.99 and then 0.9 of the largest amount.
-            let largest = largest(positions, reserves, token, tokens)?;
-            let part = |factor: f64| attempt((largest as f64 * factor) as u64);
-            attempt(largest)
-                .or_else(|_| part(0.99))
-                .or_else(|_| part(0.9))?
-        }
-    };
+    let found = try_bole_amount(
+        amount,
+        || largest(positions, reserves, token, tokens),
+        attempt,
+        |error| matches!(error, Status(_)),
+    )?;
     let Some(plan) = found else {
         return Ok(None);
     };

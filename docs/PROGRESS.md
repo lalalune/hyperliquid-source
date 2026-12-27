@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **76/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17467 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17469 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 7/23 | 30.43% |
 | Target .text bytes compared | 78,723,125/83,719,936 | 94.03152% |
-| Target .text bytes raw-equal | 77,315,820/83,719,936 | 92.35055% |
-| Target .text bytes relocation-qualified | 78,685,883/83,719,936 | 93.98703% |
+| Target .text bytes raw-equal | 77,315,898/83,719,936 | 92.35064% |
+| Target .text bytes relocation-qualified | 78,686,700/83,719,936 | 93.98801% |
 | Non-.text file-backed bytes compared | 20,443,650/22,176,096 | 92.18778% |
 | Non-.text file-backed bytes raw-equal | 20,443,650/22,176,096 | 92.18778% |
 | Whole-ELF bytes compared | 99,166,775/105,896,032 | 93.64541% |
-| Whole-ELF bytes raw-equal | 97,759,470/105,896,032 | 92.31646% |
+| Whole-ELF bytes raw-equal | 97,759,548/105,896,032 | 92.31654% |
 | First-party .text bytes compared | 30,450,645/83,719,936 | 36.37204% |
 | Indexed unwind starts with a comparison window at the same address | 134,271/135,313 | 99.22993% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,365/17,467 | 99.42% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,367/17,469 | 99.42% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -116,7 +116,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,723,125/83,719,936 bytes (94.03152%). Raw-equal positions: 77,315,820/83,719,936 (92.35055%). Whole ELF reproduced: no.
+Compared .text: 78,723,125/83,719,936 bytes (94.03152%). Raw-equal positions: 77,315,898/83,719,936 (92.35064%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,443,650/22,176,096 bytes (92.18778%). Raw-equal positions: 20,443,650/22,176,096 (92.18778%).
 
@@ -95392,7 +95392,7 @@ Of 135,313 node #115 unwind-index entries, 134,271 start at the address of a com
 | [signer error cleanup model, original type unknown (boxed)](../research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json) | `0x3f46d10..0x3f46d75` | rustc 1.95.0 ThinLTO unplaced compiler section | 90/101 (89.11%) |
 | [signer error cleanup model, original type unknown (_ZN56_$LT$probe..Payload$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3057411913726eb3E)](../research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json) | `0x3f41600..0x3f416a6` | rustc 1.95.0 ThinLTO unplaced compiler section | 162/166 (97.59%) |
 | [staged exchange entries cleanup model, original type unknown (second)](../research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json) | `0x2307c30..0x2307c92` | rustc 1.95.0 ThinLTO O2 unplaced compiler section | 94/98 (95.92%) |
-| [exchange outcome template check: every keyword of an L1Map<String, _> must appear as {keyword} in the question, description or optional parent texts, else Err("unused template keyword"); unmatched same-extent candidate (same length, two instructions scheduled differently) (0x4492f10)](../research/work-items/RE-010-node115-exchange-template-keywords/records.json) | `0x4492f10..0x4493241` | Rust 1.95.0 ThinLTO object before placement | 739/817 (90.45%) |
+| [Outcome template check: every keyword must appear as {keyword} in the question, the description or the optional pair of texts (0x4492f10)](../research/work-items/RE-010-i3919-template-keyword-pair/records.json) | `0x4492f10..0x4493241` | clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 3 codegen units | 817/817 (100.00%) |
 | [exchange generic token registration (state +0x170a flag): dex_registry forward (name = format of state +0xb8, zero user, 100000) -> index, BTreeSet<u64> insert at +0x290, String 18446744073709551615, address 0x32..index-BE plus clone to 0x55c9dd0, then 0x55c2db0 (0x55d6390)](../research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json) | `0x55d6390..0x55d6713` | first-party clean-room rebuild | 899/899 (100.00%) |
 | [exchange generic token registration (state +0xb9a flag): dex_registry forward (name = format of state +0xb8, zero user, 100000) -> index, BTreeSet<u64> insert at +0x290, String 18446744073709551615, address 0x32..index-BE plus clone to 0x55c8fe0, then 0x55c2510 (0x55d6720)](../research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json) | `0x55d6720..0x55d6aa3` | first-party clean-room rebuild | 899/899 (100.00%) |
 | [MessagePack next_element for TwapTracker layout](../research/work-items/RE-010-i3919-tracker-seq/records.json) | `0x18bb480..0x18bb522` | rustc 1.95.0 ThinLTO unplaced compiler section | 159/162 (98.15%) |

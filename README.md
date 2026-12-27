@@ -92,7 +92,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 611 of 641 | 1,252 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **83%** | 618 of 663 | 946 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,676 of 1,741 | 2,669 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,180 of 1,347 | 3,418 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,181 of 1,347 | 3,418 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **59%** | 747 of 781 | 623 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **54%** | 849 of 929 | 1,231 KB |
 
