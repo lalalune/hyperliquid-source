@@ -10,6 +10,8 @@ PACKET = ROOT / "research/work-items/RE-010-node115-holding-collect"
 
 class HoldingCollect(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-holding-collect/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/asset/mod.rs', 'harness/l1/src/asset/pdi.rs', 'harness/l1/src/cap.rs', 'harness/l1/src/count.rs', 'harness/l1/src/lib.rs', 'harness/l1/src/perp_meta.rs', 'harness/l1/src/qtys/impl_sz.rs', 'harness/l1/src/qtys/mod.rs', 'harness/l1/src/scan.rs', 'harness/l1/src/smallmap.rs', 'harness/l1/src/spot_value.rs', 'offline.log', 'records.json', 'specs.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
