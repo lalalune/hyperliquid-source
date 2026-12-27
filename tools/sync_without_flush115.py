@@ -312,6 +312,23 @@ PACKET = Path(__file__).resolve().parents[1] / "research" / \
 CASES = PACKET / "cases.tsv"
 
 
+def _strict_json_loads(text):
+    def _no_dup(pairs):
+        obj = {}
+        for k, v in pairs:
+            if k in obj:
+                raise ValueError(f"duplicate JSON key: {k!r}")
+            obj[k] = v
+        return obj
+    def _no_const(name):
+        raise ValueError(f"non-finite JSON constant: {name}")
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
+
+def _evidence_lines(text):
+    return text.split("\n")
+
+
 class IsSyncThreadSafeThrew(Exception):
     """The effective file's IsSyncThreadSafe threw (no pad)."""
 
@@ -654,8 +671,8 @@ def verify_cases(path=CASES):
         for line in fh:
             group, case_id, inputs_json, expected_json = \
                 line.rstrip("\n").split("\t")
-            inputs = json.loads(inputs_json)
-            expected = json.loads(expected_json)
+            inputs = _strict_json_loads(inputs_json)
+            expected = _strict_json_loads(expected_json)
             if case_id not in by_id:
                 mismatches.append((case_id, "unknown case id"))
                 continue
@@ -886,7 +903,7 @@ def live_check():
     out2 = subprocess.check_output(
         ["readelf", "--debug-dump=frames-interp", str(BIN)]).decode()
     fdes = {}
-    for line in out2.splitlines():
+    for line in _evidence_lines(out2):
         mm = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if mm:
             fdes[int(mm.group(1), 16)] = int(mm.group(2), 16)
