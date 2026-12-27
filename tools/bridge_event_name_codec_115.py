@@ -669,6 +669,12 @@ def recon_classify(text, names=NAMES):
 
 
 def lossy(text):
+    # The conversion runs on the exact input bytes: a str
+    # crashed raw on .decode and a bytearray came back as a
+    # mutable alias of the caller's buffer instead of the
+    # owned copy the visitor frees.
+    if type(text) is not bytes:
+        raise ValueError('lossy requires exact bytes text')
     try:
         text.decode('utf-8')
         return text, False
