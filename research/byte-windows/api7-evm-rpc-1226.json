@@ -1,0 +1,25 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-evm-rpc-i3922-code-read-2a4c480",
+   "label": "evm-rpc eth_getCode read callback (0x2a4c480)",
+   "component": "evm-rpc",
+   "target": "node115",
+   "start": 44352640,
+   "end": 44355802,
+   "target_body_sha256": "4961bb9547196c1e7aa6d901052b27976aa561eea0f787f91dedd463e1699cf6",
+   "source": {
+    "path": "research/work-items/RE-011-i3922-code-read-1226/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 3162,
+    "body_sha256": "4961bb9547196c1e7aa6d901052b27976aa561eea0f787f91dedd463e1699cf6"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe with its 73 relocation fields placed from the bound destinations",
+   "boundary_basis": "Complete #115 FDE 0x2a4c480..0x2a4d0da, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-011-i3922-code-read-1226/records.json",
+   "relocations": null
+  }
+ ]
+}

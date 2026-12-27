@@ -1,0 +1,11 @@
+[package]
+name = "sampler"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "=1.0.105"
+alloy-primitives = { version = "=1.7.3", default-features = false }
+revm-bytecode = "=41.0.0"
