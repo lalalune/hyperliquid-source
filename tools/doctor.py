@@ -7,6 +7,37 @@ import re
 import shutil
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 
 # One identity table for every discovered tool. A probe used to accept any
@@ -54,7 +85,7 @@ _JAVA_PICKED_UP = re.compile(
 
 
 def _identity_lines(name, text):
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    lines = [line.strip() for line in _split_ascii_lines(text) if line.strip()]
     if name == 'java':
         while lines and _JAVA_PICKED_UP.match(lines[0]):
             lines.pop(0)
@@ -230,7 +261,7 @@ def _ghidra_version(ghidra):
     except OSError:
         return None
     version = None
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         match = re.match(r'\s*application\.version\s*[=:]\s*(.*?)\s*$', line)
         if match:
             version = match.group(1) or None
