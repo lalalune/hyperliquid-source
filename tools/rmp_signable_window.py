@@ -21,6 +21,17 @@ the host, never by this checker.
 Exit status: 0 when every recorded value matches the saved packet evidence,
 1 with an AssertionError otherwise (including a not-yet-written packet file).
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import struct
@@ -264,7 +275,7 @@ def printable_runs(body):
 def run_counts(blob, table):
     _data(blob, "ELF image")
     _table(table)
-    counts = dict((needle, 0) for needle in NEEDLES)
+    counts = strict_dict(((needle, 0) for needle in NEEDLES))
     rmp_vas = []
     per_section = {}
     total = 0
@@ -340,7 +351,7 @@ def derive(blob, table):
             ".data.rel.ro": per_section[".data.rel.ro"],
             "total": total,
         },
-        "run_counts": dict((needle.decode("ascii"), counts[needle]) for needle in NEEDLES),
+        "run_counts": strict_dict(((needle.decode("ascii"), counts[needle]) for needle in NEEDLES)),
         "path_record": record,
     }
     return observed
