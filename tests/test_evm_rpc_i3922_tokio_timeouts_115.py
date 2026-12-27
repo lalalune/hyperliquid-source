@@ -12,6 +12,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class TokioTimeouts115Test(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'offline.log', 'records.json', 'objects.bin', 'objects.json', 'verify.py', 'extract.py', 'link.py', 'target.py', 'build.sh', 'Cargo.toml', 'Cargo.lock', 'src/main.rs', 'addresses.txt'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
