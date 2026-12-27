@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A repeated binary_range is one shared range, not two overlaps."""
 import os, sys, unittest
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import question_registry as mod
 
 def q(qid, ranges):
