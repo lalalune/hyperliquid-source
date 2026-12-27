@@ -81,6 +81,7 @@ def decode_export(output, start, end, body):
     require(0 <= start <= end, 'Disassembly extent is inverted or negative')
     require(len(body) == end - start, 'Disassembly bytes/extent changed')
     rows = []
+    seen_section_header = False
     cursor = start
     last_chunk = 0
     # Split on LF only: splitlines() would also break rows at form feeds,
@@ -94,7 +95,15 @@ def decode_export(output, start, end, body):
                 'Disassembly output contains a control character')
         if not line.strip():
             continue
-        if _FILE_HEADER.match(line) or _SECTION_HEADER.match(line):
+        if _FILE_HEADER.match(line):
+            continue
+        if _SECTION_HEADER.match(line):
+            # One extent is one section's disassembly: a second header,
+            # or one after rows began, claims the following rows for a
+            # different section than the bytes attested here.
+            require(not seen_section_header and not rows,
+                    'Disassembly has a second section header')
+            seen_section_header = True
             continue
         label = _LABEL.match(line)
         if label:
