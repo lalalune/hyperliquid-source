@@ -597,6 +597,11 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0x16 and rep and not repne and not opsize:
+            # SSE3 duplicate-odd-dwords load; the bare form is
+            # movhps/movlhps and stays undecodable here.
+            reg, rm = modrm(True)
+            return finish("movshdup", ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1172,6 +1177,11 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "movshdup":
+            source = self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                ((source >> (32 * (index | 1))) & MASK[4])
+                << (32 * index) for index in range(4))
         else:
             self.step_vector(row, op)
         return row.next
