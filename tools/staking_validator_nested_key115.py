@@ -606,6 +606,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x2A:
+            # SSE4.1 non-temporal aligned load: 16 bytes from a
+            # memory operand into the destination xmm.
+            pos += 1
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movntdqa register operand at %#x" % va)
+            return finish("movntdqa", ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1224,6 +1232,9 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "movntdqa":
+            self.xmm[row.a[1]] = self.memory.read(
+                self.address(row.b), 16)
         else:
             self.step_vector(row, op)
         return row.next
