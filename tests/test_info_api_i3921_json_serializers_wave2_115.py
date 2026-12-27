@@ -19,6 +19,8 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 class TestInfoApiJsonSerializersWave2115(unittest.TestCase):
     def test_manifest_and_pinned_verification(self) -> None:
         manifest = PACKET_DIR / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3921-info-api-json-serializers-wave2-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'comparison.json', 'src/lib.rs', 'src/main.rs', 'verify.py'])
         self.assertTrue(manifest.is_file())
         entries = [
             line.split("  ", 1)
