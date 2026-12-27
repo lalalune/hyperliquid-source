@@ -27,6 +27,9 @@ class MissingRowParents(unittest.TestCase):
         self.assertEqual([p["version"] for p in lock if p["name"] == "cfg-if"], ["1.0.4"])
 
     def test_manifests(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11387-missing-row-parents/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'manifests.json', 'offline.log', 'parents.py', 'rows.json'])
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11387-cfg-if-const-hex-builds/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'builds.json', 'compare.py', 'offline.log'])
         for packet in (PARENTS, BUILDS):
             for line in (packet / "MANIFEST.sha256").read_text().splitlines():
                 digest, name = line.split(maxsplit=1)
