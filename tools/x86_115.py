@@ -541,6 +541,12 @@ def decode(read, va):
         if two == 0x1F:
             modrm()
             return finish("nop")
+        if two == 0x38 and window[pos] in (0x29, 0x37) and opsize and not rep and not repne:
+            # SSE4.1 PCMPEQQ (66 0F 38 29) and PCMPGTQ (66 0F 38 37)
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("pcmpeqq" if three == 0x29 else "pcmpgtq", ("x", reg), rm, 16)
         if two == 0x1E and rep and window[pos] == 0xFA:
             pos += 1
             return finish("nop")                                      # endbr64
@@ -1791,6 +1797,19 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pcmpeqq", "pcmpgtq"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in (0, 64):
+                one, two = (left >> at) & MASK[8], (right >> at) & MASK[8]
+                if op == "pcmpeqq":
+                    hit = one == two
+                else:
+                    hit = ((one - (1 << 64) if one & SIGN[8] else one) >
+                           (two - (1 << 64) if two & SIGN[8] else two))
+                if hit:
+                    lanes |= MASK[8] << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
