@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """RE-003: a static three-byte fixture certificate, never captured-code execution."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -93,7 +108,7 @@ def transfer_certificate(prefix):
 def analyze(data):
     _, fs, _ = fde_extents(data)
     frames = {(f['start'], f['end']): f for f in fs}
-    relsec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    relsec = _next_required((s for s in sections(data) if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     rels = {}
     for a, i, v in struct.iter_unpack('<QQq', data[relsec['offset']:relsec['offset']+relsec['size']]):
         # A second record for one slot silently shadowed the
