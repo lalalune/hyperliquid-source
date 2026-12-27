@@ -13,6 +13,17 @@ import re
 import struct
 import sys
 from bisect import bisect_right
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.environ.get("HL_NODE_BIN", os.path.join(ROOT, "artifacts/node/115/hl-node"))
@@ -983,13 +994,13 @@ def main(argv=()):
     # a non-git temp copy it vacuously passed, and once merged it
     # always finds its own slug in the committed tree.)
     work_items = os.path.join(ROOT, "research", "work-items")
-    slug_dirs = ([name for name in os.listdir(work_items) if name == SLUG]
+    slug_dirs = ([name for name in _sorted_paths(os.listdir(work_items)) if name == SLUG]
                  if os.path.isdir(work_items) else [])
     check("slug packet present exactly once",
           slug_dirs == [SLUG] and os.path.isdir(PACKET))
     same_slug_elsewhere = False
-    for d in glob.glob("/home/hatch/workspace/hl-wt-calls*/research/"
-                       "work-items/" + SLUG + "/records.json"):
+    for d in _sorted_paths(glob.glob("/home/hatch/workspace/hl-wt-calls*/research/"
+                       "work-items/" + SLUG + "/records.json")):
         try:
             r2 = _parse_json(_read_file(d, "prior records"), "prior records")
             w2 = r2.get("window") if isinstance(r2, dict) else None
