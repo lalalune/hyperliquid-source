@@ -31,6 +31,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, frame, read_va, relative_relocations, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 def _require_fields(*names):
@@ -171,7 +196,7 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'sender_origin': {
-            'builder': hex(BUILDER) + ': closure +0x0..+0x78 = arg 4 (r15) bytes 0..0x78; +0x78 runner; '
+            'builder': _hex_strict(BUILDER) + ': closure +0x0..+0x78 = arg 4 (r15) bytes 0..0x78; +0x78 runner; '
                        '+0x80/+0x88 slow abci block channel and counter; 0xb8 closure boxed, vtable 0x64b8a00',
             'closure_sender': '+0x28 (driver 0x5a3455d), counter +0x30 (0x5a34554)',
             'pollers': {'0x2aeaef0': 'rcx = copy of state +0x9d0 (0x2aed259 → 0x2aed2ea)',
@@ -181,27 +206,27 @@ def bind(data, fdes):
             'so': 'sender = poller state +0x9f8, counter = +0xa00',
         },
         'channel': {
-            'push': hex(PUSH) + ': tail index xadd [chan+8]; blocks of 0x520 bytes (32 slots x 0x28), '
+            'push': _hex_strict(PUSH) + ': tail index xadd [chan+8]; blocks of 0x520 bytes (32 slots x 0x28), '
                     'start index +0x500, next +0x508, ready bits +0x510, observed tail +0x518',
-            'push_sites': {hex(k): hex(v) for k, v in sorted(PUSH_SITES.items())},
+            'push_sites': {_hex_strict(k): _hex_strict(v) for k, v in sorted(PUSH_SITES.items())},
             'sender_fields': {'0x5a34440': '[closure+0x28] / +0x30', '0x5a6db30': '[rcx+0x28] / +0x30',
                               '0x59ec200': '[r12+0x50] / +0x58', '0x5a6c8f0': '[rsi] / +0x8'},
-            'callers_0x5a6db30': [hex(v) for v in callers_db30],
-            'callers_0x5a6c8f0': [hex(v) for v in callers_c8f0],
+            'callers_0x5a6db30': [_hex_strict(v) for v in callers_db30],
+            'callers_0x5a6c8f0': [_hex_strict(v) for v in callers_c8f0],
         },
         'receive': {
-            'pop': hex(POP) + ' (same block layout, 0x28-byte slot read at +rdx*8)',
-            'pop_callers': [hex(v) for v in pop_callers],
+            'pop': _hex_strict(POP) + ' (same block layout, 0x28-byte slot read at +rdx*8)',
+            'pop_callers': [_hex_strict(v) for v in pop_callers],
             'pop_callers_reached_by': {'0x64e7230': '0x5a8b510', '0x64e72f8': '0x5a8d5b0'},
-            'second_pop': hex(POP2),
-            'second_pop_callers': [hex(v) for v in pop2_callers],
-            'functions_freeing_0x520_blocks': [hex(v) for v in block_frees(data, fdes)],
+            'second_pop': _hex_strict(POP2),
+            'second_pop_callers': [_hex_strict(v) for v in pop2_callers],
+            'functions_freeing_0x520_blocks': [_hex_strict(v) for v in block_frees(data, fdes)],
         },
         'l1_hash': {
-            'blocking_helper': hex(BLOCKING) + ': edx != 0 enters blocking mode; then calls ' + hex(L1_HASH)
+            'blocking_helper': _hex_strict(BLOCKING) + ': edx != 0 enters blocking mode; then calls ' + _hex_strict(L1_HASH)
                                + ' (0x452ac61)',
-            'worker_call': hex(WORKER_CALL) + ' with edx = 1 (0x54847a5)',
-            'body': hex(L1_HASH) + ': BLAKE3 IV 0x457ae0, update slot 0x64df510 → 0x160b3a0, finalize slot '
+            'worker_call': _hex_strict(WORKER_CALL) + ' with edx = 1 (0x54847a5)',
+            'body': _hex_strict(L1_HASH) + ': BLAKE3 IV 0x457ae0, update slot 0x64df510 → 0x160b3a0, finalize slot '
                     '0x64df518 → 0x160bcd0, 32-byte output; WARN "computed l1 hash: " with height and elapsed',
         },
         'gates_changed': False,
