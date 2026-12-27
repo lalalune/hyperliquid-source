@@ -457,6 +457,38 @@ fn vaults_that_trade_match_the_handlers_of_node_115() {
     }
 }
 
+/// Direct #115 calls to 0x44a9430 on the state of the isolated sequences.
+/// Read back the ledger before each projection, including after price changes.
+#[test]
+fn vault_equity_matches_node_115_with_cross_and_isolated_positions() {
+    let mut compared = 0;
+    for line in include_str!("../../tests/data/vault_position_equity_115.tsv").lines() {
+        let mut amounts = line.split('\t');
+        let name = amounts.next().unwrap();
+        let named = |text: &str| text.split('\t').next() == Some(name);
+        let (counts, differs) = replay_with(ISOLATED, THREE_MARKETS, named, |world, fields| {
+            let result = world.run(fields);
+            world.store();
+            let expected = amounts.next().unwrap();
+            let rows = world.vaults.summaries(&world.perps, &world.spot).unwrap();
+            if expected == "-" {
+                assert!(rows.is_empty());
+            } else {
+                let value = number::<i64>(expected);
+                assert_eq!(rows.len(), 1);
+                assert_eq!(rows[0].vault_address, world.who("v0"));
+                assert_eq!(rows[0].tvl, value as f64 / 1e6, "{name} {fields:?}");
+                compared += 1;
+            }
+            result
+        });
+        assert!(differs.is_empty(), "{}", differs.join("\n\n"));
+        assert_eq!(counts[0], 1);
+        assert!(amounts.next().is_none());
+    }
+    assert_eq!(compared, 95);
+}
+
 /// A missing child makes the cancellation unsafe. Refuse it before removing
 /// the parent or the remaining trigger.
 #[test]

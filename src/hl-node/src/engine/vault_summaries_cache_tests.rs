@@ -118,8 +118,8 @@ fn vault_summaries_follow_the_startup_cache_the_count_rule_and_the_wall_clock() 
     engine.write().unwrap().perps_mut().trading.as_mut().unwrap().hold(A, 0, held);
     assert_eq!(ask(&leader(&L1)).body, format!("[{a},{c}]"));
 
-    // A fifth vault changes the count. The rebuild values A's position, which
-    // this engine refuses, and the refusal holds while the count stays.
+    // A fifth vault changes the count. A has a position without
+    // leverage terms, and the refusal holds while the count stays.
     let mut five = four();
     five.push((E, L2, "e", (DAY, (0, 0)), false));
     engine.write().unwrap().ledgers.vaults = vaults(&five);

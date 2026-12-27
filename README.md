@@ -80,11 +80,11 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **100%** | 388 of 388 | 487 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,899 of 5,915 | 9,234 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,511 of 6,543 | 4,917 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,900 of 5,916 | 9,235 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,512 of 6,544 | 4,918 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 752 of 761 | 841 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **91%** | 2,358 of 2,368 | 1,184 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **90%** | 768 of 771 | 1,375 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **90%** | 193 of 196 | 306 KB |
@@ -134,7 +134,7 @@ resolve the other six padding differences and add 22 comparisons.
 The [alert builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-alerts/)
 add five exact comparisons. Across the full list, 4,858 unwind records match
 exactly and 389 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
-cover 58 data addresses, including one shared with EVM RPC. Another 228
+cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
 pending full function ownership, code, data, callee and unwind comparisons
@@ -177,7 +177,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
 | [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates. [Local block replay](research/work-items/RE-004-i3913-node-fees/) applies a supplied schedule, combines spot and perpetual volume and settles fee trials |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [269 functions match after placement (401,083 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Exchange owns the create and distribution handlers](research/work-items/RE-001-i3925-vaults-handler-owners/). The identity gate remains open because [two helpers match multiple Rust declarations](research/work-items/RE-001-i3925-vaults-receiver-alternatives/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). [Cancelling a trigger preserves newer client ID mappings](research/work-items/RE-010-i3925-vaults-trigger-client/). Nested vaults remain unsupported. |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [269 functions match after placement (401,083 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Exchange owns the create and distribution handlers](research/work-items/RE-001-i3925-vaults-handler-owners/). The identity gate remains open because [two helpers match multiple Rust declarations](research/work-items/RE-001-i3925-vaults-receiver-alternatives/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). [Cancelling a trigger preserves newer client ID mappings](research/work-items/RE-010-i3925-vaults-trigger-client/). [Equity queries value cross and isolated positions](research/work-items/RE-010-i3925-vaults-position-equity/). Nested vaults remain unsupported. |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
 | Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |

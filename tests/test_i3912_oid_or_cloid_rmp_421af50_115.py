@@ -10,6 +10,10 @@ PACKET = ROOT / "research/work-items/RE-008-i3912-oid-or-cloid-rmp-421af50-115"
 SHARD = ROOT / "research/byte-windows/re-008-i3912-oid-or-cloid-rmp-421af50-115.json"
 
 
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import ReplacedRows
+
+
 class OidOrCloidRmpContentReaderTest(unittest.TestCase):
     def test_recorded_body_replays(self):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)
@@ -22,7 +26,10 @@ class OidOrCloidRmpContentReaderTest(unittest.TestCase):
         (record,) = json.loads((PACKET / "records.json").read_text())["records"]
         self.assertEqual((window["start"], window["end"]), (0x421AF50, 0x421B142))
         self.assertEqual(window["component"], "action-wire")
-        self.assertEqual(window["source"]["body_sha256"], record["source_body_sha256"])
+        rows = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_bytes()))
+        compiled = rows.pinned(window, lambda row: row["source"]["body_sha256"] == record["source_body_sha256"])
+        self.assertEqual(compiled["source"]["path"], str((PACKET / "bodies.bin").relative_to(ROOT)))
+        self.assertEqual(rows.record(compiled["relocations"]), record["relocations"])
         self.assertEqual(window["target_body_sha256"], record["target_body_sha256"])
 
     def test_call_fields_literals_and_callee_bodies(self):
