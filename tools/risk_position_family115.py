@@ -376,6 +376,13 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and not opsize and not rep and not repne and not rex
+            and window[pos] == 0x01
+            and window[pos + 1] in (0xD0, 0xD1, 0xEE, 0xEF)):
+        name = {0xD0: "xgetbv", 0xD1: "xsetbv",
+                0xEE: "rdpkru", 0xEF: "wrpkru"}[window[pos + 1]]
+        pos += 2
+        return finish(name)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1176,6 +1183,26 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("xgetbv", "xsetbv", "rdpkru", "wrpkru"):
+            if op == "xgetbv":
+                xcr = getattr(self, "xcr", None)
+                if xcr is None:
+                    xcr = self.xcr = {}
+                value = xcr.get(self.regs[1] & 0xFFFFFFFF, 0)
+                self.regs[0] = value & 0xFFFFFFFF
+                self.regs[2] = (value >> 32) & 0xFFFFFFFF
+            elif op == "xsetbv":
+                xcr = getattr(self, "xcr", None)
+                if xcr is None:
+                    xcr = self.xcr = {}
+                xcr[self.regs[1] & 0xFFFFFFFF] = (
+                    (self.regs[0] & 0xFFFFFFFF)
+                    | ((self.regs[2] & 0xFFFFFFFF) << 32))
+            elif op == "rdpkru":
+                self.regs[0] = getattr(self, "pkru", 0) & 0xFFFFFFFF
+                self.regs[2] = 0
+            else:
+                self.pkru = self.regs[0] & 0xFFFFFFFF
         else:
             self.step_vector(row, op)
         return row.next
