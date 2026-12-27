@@ -20,6 +20,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1750,7 +1775,7 @@ def facts(image, ext, va):
     if end != ENDS[(fam, layout)]:
         fail(f"body {va:#x} ends with {end:#x}, expected {ENDS[(fam, layout)]:#x}")
     if gots != [MALLOC_GOT, ALLOC_ERROR_GOT, FREE_GOT]:
-        fail(f"body {va:#x} .got calls {[hex(g) for g in gots]}")
+        fail(f"body {va:#x} .got calls {[_hex_strict(g) for g in gots]}")
     imms = [f.get("imm") for _, f in insns if f.get("imm") is not None]
     if CFG_MASK not in imms or BUF_CAP not in imms or (1 << 63) not in [i & M64 for i in imms]:
         fail(f"body {va:#x} lacks the compound constants")
@@ -1779,13 +1804,13 @@ def chain_facts(image, ext, va):
     gots = sorted({(v + f["len"] + f["rm"][4]) & M64 for v, f in insns
                    if f["op"] == 0xff and f["reg"] & 7 == 2 and f["rm"][0] == "m" and f["rm"][1] == "rip"})
     if len(calls) != 6 or gots != [COUNT_PANIC_GOT]:
-        fail(f"chain {va:#x} has {len(calls)} calls, GOTs {[hex(g) for g in gots]}")
+        fail(f"chain {va:#x} has {len(calls)} calls, GOTs {[_hex_strict(g) for g in gots]}")
     if layout == "a":
         ok = len(set(calls)) == 1
     else:
         ok = calls[0] == calls[1] == calls[2] == calls[4] != calls[3] == calls[5]
     if not ok:
-        fail(f"chain {va:#x} call pattern {[hex(x) for x in calls]}")
+        fail(f"chain {va:#x} call pattern {[_hex_strict(x) for x in calls]}")
     loc = None
     for i, (v, f) in enumerate(insns):
         if f["op"] == 0x8d and f["rm"][0] == "m" and f["rm"][1] == "rip" and f["reg"] == 7:
