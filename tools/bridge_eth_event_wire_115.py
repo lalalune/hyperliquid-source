@@ -957,7 +957,8 @@ class Machine:
                             self.of = bool(result & SIGN[width]) != self.cf
                         else:
                             self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
-            self.put(row.a, width, result)
+            if count:
+                self.put(row.a, width, result)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -1060,7 +1061,8 @@ class Machine:
                     self.cf = bool(source >> (count - 1) & 1)
                 if count == 1:
                     self.of = bool((value ^ result) & SIGN[width])
-            self.put(row.a, width, result)
+            if count:
+                self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
