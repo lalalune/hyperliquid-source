@@ -136,7 +136,10 @@ def fallback_lookup(obj, query, index, callee):
     # wraps at 64 bits, so index bits 61-63 do not select the entry.
     # A masked -1 becomes 2**61 - 1: still out of range, raising
     # IndexError from the list rather than wrapping to the end.
-    entry = _ptr(array[index & ENTRY_INDEX_MASK], "array entry")
+    # The scaled offset wraps at the pinned 61-bit index mask:
+    # reading the rebindable ENTRY_INDEX_MASK global let the
+    # callee above re-index this load by rebounding it.
+    entry = _ptr(array[index & (((1 << 64) - 1) >> 3)], "array entry")
     if entry is not None:
         return entry
     return _ptr(_field(obj, "default_0xd08"), "default")
