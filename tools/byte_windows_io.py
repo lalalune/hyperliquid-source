@@ -183,14 +183,20 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     # (which json.dumps would otherwise write as the invalid JSON
     # tokens NaN/Infinity) must refuse the whole registry, not leave
     # earlier shards rewritten when a later payload fails to encode.
+    # Encode every payload before writing any file, too: the index is
+    # spelled ensure_ascii=False, so a lone-surrogate string in index
+    # metadata (evidence_sha256, say) only failed when write_text
+    # encoded it -- after the shard payloads above it in the list had
+    # already been rewritten, leaving a partially rewritten registry.
     payloads = [
-        (path, json.dumps(shard, separators=(",", ":"), allow_nan=False) + "\n")
+        (path, (json.dumps(shard, separators=(",", ":"), allow_nan=False)
+                + "\n").encode("utf-8"))
         for path, shard in shards
     ]
     payloads.append((
         index_path,
-        json.dumps(index, separators=(",", ":"), ensure_ascii=False,
-                   allow_nan=False) + "\n",
+        (json.dumps(index, separators=(",", ":"), ensure_ascii=False,
+                    allow_nan=False) + "\n").encode("utf-8"),
     ))
     for path, payload in payloads:
-        path.write_text(payload, encoding="utf-8")
+        path.write_bytes(payload)
