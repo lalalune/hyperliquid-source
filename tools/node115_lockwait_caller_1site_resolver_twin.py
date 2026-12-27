@@ -89,6 +89,12 @@ def sections(node):
         if end < 0:
             raise ValueError("unterminated section name in .shstrtab")
         name = node[str_off + name_off:end].decode()
+        _want_type = {".text": 1, ".eh_frame": 1, ".bss": 8,
+                      ".rela.dyn": 4, ".rela.plt": 4}.get(name)
+        if _want_type is not None and vals[1] != _want_type:
+            raise ValueError(
+                "section %r has wrong type %d, want %d"
+                % (name, vals[1], _want_type))
         out[name] = vals
     return out
 
