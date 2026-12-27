@@ -8,18 +8,25 @@ ok    weak.tsv is the counted functions whose owner nothing in the body shows
 ok    no weak row is decided as consensus
 ok    every undecided function names what would decide it
 ok    every hand decision is in the table
-ok    16 functions without a window that use an owned one are decided
+ok    12 functions without a window that use an owned one are decided
 ok    a function that leaves consensus and is reached from consensus alone is library or base code, or shows a type of its own
 ok    differences.tsv lists all 0 functions on which effects.tsv and this table differ
+ok    the table follows all 51 decided answers of answers.tsv and answers-round-3.tsv on its functions 
+ok    47 bodies decided as drop code take one pointer and hold no type and no first-party line 
+ok    none of the 2491 functions below them is counted here, holds a type or holds a first-party line outside base/ 
+ok    control: below the vote handler 0x2e07a00 there are such functions
+ok    the tables of 8 Debug bodies hold the names that decisions.tsv states
+ok    9 bodies refer to the type name that decisions.tsv states; 0x4301aa0 names User, not Validator
+ok    only ConsensusStatus 0x2e13c40 reaches 0x2785e50, through heartbeat_statuses, and only that one reaches 0x2785fa0
 ok    control: without derive texts 19 readers and writers of consensus types are no longer found
 ok    control: without Locations 0x4ec7ff0 (node/src/consensus/liner.rs) is not found
 ok    control: without the field names 0x5966290 is not the Debug of Tc
 ok    control: a caller from another component makes a hand decision fail: 0x2e20050: decisions.tsv says consensus, the call graph says mixed
 ok    control: one changed decision changes the count
 ok    control: a dropped row is noticed
-ok    the two decodes of the 451 owned functions find the same addresses, 110 operands of instructions with a 0x66 prefix included
-ok    1047 addresses in .rodata, .data.rel.ro, .data are reproduced
-ok    1538 called or referenced functions are reproduced
+ok    the two decodes of the 397 owned functions find the same addresses, 110 operands of instructions with a 0x66 prefix included
+ok    1031 addresses in .rodata, .data.rel.ro, .data are reproduced
+ok    1461 called or referenced functions are reproduced
 ok    measure.json follows from the three tables and the binary
 ok    every recorded data window is registered in this checkout and holds its address
 ok    no unwind verdict of this checkout is worse than the recorded one; each `equal` is proved again from the binary
@@ -28,7 +35,7 @@ ok    control: one missing function changes the call table
 ok    control: one missing data window changes the totals
 ok    control: one changed unwind verdict changes the totals
 ok    the unwind totals add up to the owned functions
-ok    1586 data operands of 408 windows are found again at the recorded addresses
+ok    1559 data operands of 356 windows are found again at the recorded addresses
 ok    gate.json follows from the three tables
 ok    the open unwind records and the reused bodies are those of counted functions
 ok    control: one missing window changes the operands

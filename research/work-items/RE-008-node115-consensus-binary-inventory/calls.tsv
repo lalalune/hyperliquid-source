@@ -24,7 +24,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x1548bb0	1	0x5945030	call	foundation	raw-equal	Latency observer constructor (0x1548bb0)
 0x154c700	1	0x24b7920	call	foundation	raw-equal	Named lock id constructor (0x154c700)
 0x154ce40	5	0x2af7150	call	foundation	raw-equal	IP registry UTC cadence (0x154ce40)
-0x15516f0	2	0x24b7920	call	foundation	raw-equal	Remove lock name and all incident ordering edges
+0x15516f0	1	0x24b7920	call	foundation	raw-equal	Remove lock name and all incident ordering edges
 0x15609d0	1	0x2e098e0	call	foundation	raw-equal	foundation cached argument summary (0x1560a40) [FDE twin of 0x1560a40; relocation destinations unverified]
 0x1560a40	4	0x2317b10	call	foundation	raw-equal	foundation cached argument summary (0x1560a40)
 0x1562120	12	0x2a4fc50	call	foundation	raw-equal	Random one-in-N sampler (0x1562120)
@@ -32,7 +32,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x1564620	2	0x2af77f0	call	foundation	raw-equal	base suffix hash of a generated name (0x1564620)
 0x1567990	1	0x2e13ea0	call	foundation	raw-equal	Foundation UTC unix_millis
 0x1567ba0	1	0x2e07a00	call	foundation	raw-equal	Foundation UTC absolute_seconds
-0x1570bf0	7	0x24b3bd0	call	foundation	raw-equal	foundation registration release (0x1570bf0)
 0x1570f30	3	0x2e07a00	call	foundation	raw-equal	foundation observer deadline (0x1570f30)
 0x1588750	6	0x27861e0	call	foundation	raw-equal	base wallet prehash result (0x1588750)
 0x15b8aa0	1	0x5a2ee00	address	foundation/rust-core	relocation-qualified	<&core::net::ip_addr::Ipv4Addr as core::fmt::Display>::fmt (0x15b8aa0)
@@ -59,11 +58,11 @@ target	functions	first_user	how	owner	compare_state	label
 0x1680bd0	12	0x2a4fc50	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
 0x1680c10	35	0x24b7700	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
 0x1680c30	4	0x2e1b6b0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
-0x1680cab	183	0x1a4cce0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x1680cab	148	0x1a4cce0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 0x1680e60	8	0x25fbb90	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
 0x1680e80	9	0x24b7920	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
 0x16815e0	3	0x1a4cce0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts13from_utf8_mut
-0x1681da0	36	0x1835d70	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3add
+0x1681da0	35	0x1835d70	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3add
 0x1681e40	13	0x1a4cce0	call	foundation/rust-core	raw-equal	_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
 0x1681e60	11	0x2af8be0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed
 0x1681e80	15	0x2af77f0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic
@@ -75,7 +74,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x16893b0	1	0x24b7920	address	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvXsb_NtNtCsgEmfK2I1SDS_4core3net6parserNtB5_14AddrParseErrorNtNtB9_3fmt7Display3fmt
 0x1689420	2	0x2e1b6b0	address	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt
 0x1689750	1	0x2e30d40	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt
-0x17cdfd0	1	0x269f210	jump	foundation/vendored-crates	relocation-qualified	<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_stat
 0x17fbb40	2	0x1835d70	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17ha8567e1385db0611E
 0x1835d70	1	0x1a4cce0	call	consensus	raw-equal	ValidatorConfig serde visit_seq over a byte SeqDeserializer: key H256 through impl-serde, SentryIps (0x1835d70)
 0x187da50	1	0x1a4cce0	call	foundation/rust-core	relocation-qualified	Rust core Result<T, rmp_serde::decode::Error> drop layout 0x187da50 (payload unknown)
@@ -107,9 +105,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x22fcb30	1	0x2351d60	call	foundation/rust-core	relocation-qualified	Ring with 96-byte entries: 3Vec via 0x2448aa0
 0x22fe9a0	1	0x23669d0	call	consensus/rust-core	raw-equal	Mempool drop glue for vector of rejected batches
 0x2308050	1	0x237c6f0	call	foundation	raw-equal	drop glue of the owning L1Map<[u8; 20], [u64; 2]> iterator (0x2308050)
-0x230bc90	3	0x2317b10	call		none	
+0x230bc90	1	0x2317b10	call		none	
 0x230c870	1	0x2351d60	call	foundation/rust-alloc	raw-equal	Wrapped ring cleanup with 248-byte elements at 0x230c870
-0x23114c0	1	0x2311c70	call	action-wire/rust-core	relocation-qualified	same compiled body as node115-wire-high-drop-563cb50 (0x563cb50), but 1 of 3 callee/data referents differ: +0x4e 0x563c200->0x23108c0. Concrete type n
 0x2313be0	1	0x2351d60	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<core::result:
 0x23168c0	1	0x2e157c0	call	foundation/rust-alloc	relocation-qualified	foundation node115-i3929-sw1-23168c0 (0x23168c0)
 0x2317460	1	0x2e157c0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0 sysroot) Vec<X>::extend_trusted from vec::IntoIter<(alloc::sync::Arc<u64>, alloc::sync::Arc<u64>)> mapped into the B variant of a 
@@ -117,7 +114,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2317b10	1	0x2af77f0	call		none	
 0x2318720	1	0x2db0090	call	consensus/rust-alloc	raw-equal	Consensus map construction: keep the last entry of equal keys (0x2318720)
 0x231b6f0	1	0x2e098e0	call	consensus/rust-alloc	relocation-qualified	alloc (rustc 1.95.0) in-place collect of a filter_map over vec::IntoIter of 0x1b0-byte rows (0x231b6f0)
-0x231e050	18	0x2346b80	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x231e050	20	0x2346b80	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
 0x2326070	1	0x2e098e0	call	foundation/rust-alloc	relocation-qualified	Rust alloc Vec drop layout 0x2326070 (payload unknown)
 0x2328280	1	0x2e157c0	call	consensus/rust-alloc	relocation-qualified	Consensus channels: <Vec<Split> as Drop>::drop (0x2328280)
 0x23316c0	1	0x2af7150	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::set::BTreeS
@@ -172,10 +169,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x243dd70	1	0x2e1da10	call	consensus/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) BTreeMap::remove for a 32-byte key and a 376-byte value with a capacity niche [stand-in types; caller 0x2e1da10 is consen
 0x243e020	1	0x2e098e0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) BTreeMap tree_remove for a value that owns heap data [stand-in types] (0x243e020)
 0x2440270	1	0x2e098e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$3get17h41996f8c107ca5faE (one of 4 identical bodies)
-0x2445350	2	0x2a95520	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x2445700	1	0x237c6f0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
-0x2447f90	9	0x2311c70	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
-0x2448aa0	7	0x2786a20	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+0x2447f90	6	0x234c640	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+0x2448aa0	4	0x2786a20	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x244f590	1	0x294bd80	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x245d980	1	0x2e30150	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0) BTreeMap::clone::clone_subtree, 20-byte key, ten words [stand-in types; owner unknown] (0x245d980)
 0x245e760	1	0x2e19800	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtre
@@ -189,20 +185,20 @@ target	functions	first_user	how	owner	compare_state	label
 0x246cc20	1	0x2e098e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h0067dfec1f0
 0x246cc70	1	0x2e098e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h0067dfec1f0
 0x246d490	3	0x2a5ac50	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::BTreeM
-0x246df60	4	0x2a96f10	call	foundation/rust-alloc	relocation-qualified	<alloc::collections::btree::map::BTreeMap<alt_state_decode::Hash32, alt_state_decode::UniqueKeyState<alt_state_decode::UserUsd, alt_state_decode::Vali
-0x246e3a0	10	0x2311c70	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
+0x246df60	2	0x2e157c0	call	foundation/rust-alloc	relocation-qualified	<alloc::collections::btree::map::BTreeMap<alt_state_decode::Hash32, alt_state_decode::UniqueKeyState<alt_state_decode::UserUsd, alt_state_decode::Vali
+0x246e3a0	7	0x2af6580	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x246fa80	6	0x2e07a00	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..
 0x2470ac0	1	0x2e11b00	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
 0x24716c0	1	0x2e098e0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
-0x24726c0	3	0x24b7700	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
+0x24726c0	1	0x24b7700	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
 0x2472ae0	2	0x2e098e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x2473860	1	0x2e098e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x24762d0	1	0x2e08b90	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
-0x247d530	4	0x2a96f10	call	foundation/rust-alloc	relocation-qualified	alloc::collections::btree::map::BTreeMap::drop 0x247d530
-0x247d7d0	3	0x2a95520	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
-0x247dcd0	4	0x2a96f10	call	foundation/rust-alloc	relocation-qualified	alloc::collections::btree::map::BTreeMap::drop 0x247dcd0
+0x247d530	2	0x2e157c0	call	foundation/rust-alloc	relocation-qualified	alloc::collections::btree::map::BTreeMap::drop 0x247d530
+0x247d7d0	1	0x2e11b00	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
+0x247dcd0	2	0x2e098e0	call	foundation/rust-alloc	relocation-qualified	alloc::collections::btree::map::BTreeMap::drop 0x247dcd0
 0x2480500	1	0x2351d60	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
-0x2480c00	3	0x2a96f10	call	foundation/rust-alloc	relocation-qualified	foundation drop (0x52514e0) [FDE twin of 0x52514e0; relocation destinations unverified]
+0x2480c00	1	0x2e1da10	call	foundation/rust-alloc	relocation-qualified	foundation drop (0x52514e0) [FDE twin of 0x52514e0; relocation destinations unverified]
 0x2485330	1	0x24b7920	address	foundation/rust-alloc	relocation-qualified	_RNvXs_NvXsf_NtNtCslNYArtu3iFV_5alloc5boxed7convertINtBc_3BoxDNtNtCsgEmfK2I1SDS_4core5error5ErrorNtNtB11_6marker4SyncNtB (0x2485330)
 0x24a6610	1	0x2e30d40	call	foundation/rust-core	relocation-qualified	core::fmt Debug unsigned 64-bit reference (0x24a6610)
 0x24a7c50	5	0x1a4cce0	address	abci/rust-core	raw-equal	Rust 1.95.0 core, capture string formatting (0x24a7c50)
@@ -210,10 +206,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x24ab4c0	1	0x24b7920	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-24ab4c0 (0x24ab4c0)
 0x24ab6a0	1	0x24b7920	call	consensus/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of a consensus record: a value dropped by 0x24b3f00, a byte vector, a value dropped through the GOT by 0x15516f0, tw
 0x24acd80	2	0x2351d60	call	consensus/rust-core	relocation-qualified	Server map release of a slice of 248-byte entries (0x24acd80)
-0x24ae4a0	3	0x2a95520	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<[([u8; 20: us
+0x24ae4a0	1	0x2e11b00	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<[([u8; 20: us
 0x24b3f00	1	0x24b7920	call	consensus	raw-equal	consensus drop_in_place<(L1Map<[u8; 24], ()>, BTreeMap<[u8; 32], ()>, BTreeMap<[u8; 32], ()>, TailDrop)> (0x24b3f00)
-0x24b43d0	1	0x24b3bd0	call	storage/rust-core	raw-equal	Storage _ZN4core3ptr55drop_in_place$LT$dir_lifetime..singleton..Singleton$GT$17hf9d5788dcbf5b87eE (0x1696730) [FDE twin of 0x1696730; relocation desti
-0x24b4e20	1	0x24b3bd0	call	foundation	raw-equal	same compiled body as node115-re008-validator-writer-563a7f0 (0x563a7f0), but 2 of 13 callee/data referents differ: +0x4c 0x582c410->0x2337a10, +0xbe 
 0x24b6c20	1	0x24b7920	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-24b6c20 (0x24b6c20)
 0x24b7700	1	0x2af6580	call	consensus	raw-equal	Stakes, active signers, round and flag of the validator state (0x24b7700)
 0x24b8a80	1	0x24b7920	address	transport	raw-equal	NodeIp::fmt@0x24b8a80
@@ -250,13 +244,14 @@ target	functions	first_user	how	owner	compare_state	label
 0x24ef080	1	0x2e098e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
 0x24f5e70	1	0x24b7920	call	foundation/rust-alloc	relocation-qualified	<alloc::collections::vec_deque::VecDeque<(exch::Date, book::AddCrossScaledVlm)> as core::clone::Clone>::clone (0x24f5e70) [clone code of the recovered
 0x24f6ac0	1	0x24b7920	call	foundation/rust-alloc	relocation-qualified	<alloc::collections::vec_deque::VecDeque<(exch::Date, book::AddCrossScaledVlm)> as core::clone::Clone>::clone (0x24f6ac0) [clone code of the recovered
-0x24f9930	3	0x2a96f10	call	foundation/rust-alloc	relocation-qualified	Rust VecDeque::drop layout 0x24f9930 (payload unknown)
-0x24fb270	3	0x2a96f10	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x24fb270)
-0x24fb630	2	0x2a96f10	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x24fb630)
-0x2500990	3	0x2a96f10	call	foundation/rust-alloc	relocation-qualified	foundation drop (0x585c920) [FDE twin of 0x585c920; relocation destinations unverified]
+0x24f9930	1	0x2e20050	call	foundation/rust-alloc	relocation-qualified	Rust VecDeque::drop layout 0x24f9930 (payload unknown)
+0x24fb270	1	0x2e1a120	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x24fb270)
+0x2500990	1	0x2e1da10	call	foundation/rust-alloc	relocation-qualified	foundation drop (0x585c920) [FDE twin of 0x585c920; relocation destinations unverified]
 0x2502370	1	0x2af7150	call	foundation	raw-equal	Shared store: 0x29dd5e0
 0x2506050	2	0x25ed1c0	call	evm/vendored-crates	relocation-qualified	serde_json () _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17h16a18014d3aa38
+0x258f170	1	0x2785fa0	call	foundation/vendored-crates	raw-equal	serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry [serde_json 1.0.154 raw_value+unbounded_depth monomorph]
 0x2590810	1	0x274b9b0	call	foundation/vendored-crates	raw-equal	serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry
+0x25952a0	1	0x2785e50	call	foundation/vendored-crates	raw-equal	serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry
 0x2599420	2	0x25fbb90	call	action-wire/vendored-crates	relocation-qualified	Serializer generic instantiated for an Action payload (_ZN10serde_core3ser12SerializeMap15serialize_entry)
 0x2599890	1	0x2785d30	call	foundation/vendored-crates	raw-equal	serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry [serde_json 1.0.154 raw_value+unbounded_depth monomorph]
 0x259da10	2	0x25fbb90	call	foundation/vendored-crates	relocation-qualified	Consensus JSON field20 (0x259da10)
@@ -264,7 +259,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x25a4a60	1	0x25fbb90	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core3ser12SerializeMap15serialize_entry17h9cafac7b40343c23E
 0x25aa460	1	0x2785d30	call	foundation/vendored-crates	relocation-qualified	serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser12SerializeMap15serialize_entry)
 0x25b0f10	1	0x274b9b0	call	foundation/vendored-crates	relocation-qualified	Consensus JSON pretty_number (0x25b0f10)
-0x25b8c60	4	0x25fbb90	call	foundation/vendored-crates	relocation-qualified	Consensus JSON compact_number (0x25b8c60)
+0x25b8c60	5	0x25fbb90	call	foundation/vendored-crates	relocation-qualified	Consensus JSON compact_number (0x25b8c60)
+0x25bb0a0	1	0x2785e50	call	foundation/vendored-crates	raw-equal	serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry
+0x25bb650	1	0x2785e50	call	foundation/vendored-crates	raw-equal	serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry [serde_json 1.0.154 raw_value+unbounded_depth monomorph]
 0x25bc110	1	0x2786e90	call	foundation/vendored-crates	raw-equal	serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry
 0x25bd380	1	0x25fbb90	call	node-runtime/vendored-crates	relocation-qualified	serde_core compact IPv4 address serializer (0x50a2ad0) [FDE twin of 0x50a2ad0; relocation destinations unverified]
 0x25bf330	5	0x25ed1c0	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E
@@ -355,7 +352,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x292c660	1	0x2e30d40	call	consensus	raw-equal	consensus <&Validator as Debug>::fmt@0x292c660 (RE-008-node115-consensus-staking-logic-byte-matches)
 0x2931ab0	1	0x2e1b6b0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x2931ab0)
 0x294acb0	1	0x2e098e0	call	consensus	raw-equal	Consensus: lowest certified round over rows with a block or its hash (0x294acb0) [probe names] (0x294acb0)
-0x294bd80	1	0x2351d60	call		none	
+0x294bd80	1	0x2351d60	call	consensus	relocation-qualified	Consensus: next timeout of an owned ordered map whose signer is in a B-tree set; released timeouts are dropped on the way (0x294bd80)
 0x29b4360	1	0x2af8be0	call	foundation	raw-equal	foundation lock scope with inlined acquisition (0x29b4360)
 0x29b9a90	1	0x2af7150	call	foundation	raw-equal	foundation lock scope with inlined acquisition (0x29b9a90)
 0x29be600	1	0x2af7150	call	foundation	raw-equal	foundation lock scope with inlined acquisition (0x29be600)
@@ -370,62 +367,38 @@ target	functions	first_user	how	owner	compare_state	label
 0x29f7780	1	0x2afa140	call	consensus	raw-equal	Consensus admission: count and start an external transaction connection (0x29f7780)
 0x2a93410	1	0x2afa140	call	consensus	raw-equal	drop_in_place of an async state machine (state byte +0xe8; state 3 drops a tokio Readiness at +0x160 and an Option<Waker> at +0x178; state 4 drops a t
 0x2a93d90	1	0x2af77f0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedReceiver<PeerView>> (0x2a93d90)
-0x2a93fd0	1	0x2a95520	call	consensus	raw-equal	consensus drop_in_place<(VecDeque<u64>, L1Map<[u8; 24], ()>)> (0x2dd84b0) [FDE twin of 0x2dd84b0; every relocation destination equals the canonical on
 0x2a95520	1	0x2af77f0	call	consensus	raw-equal	drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout st
 0x2a96b10	1	0x2af77f0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedReceiver<Words>> (0x2a96b10)
-0x2a96f10	1	0x2a95520	call	consensus	raw-equal	Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer }, second copy (0x2a
-0x2a9a9d0	1	0x2a96f10	call	consensus	raw-equal	consensus drop_in_place<(VecDeque<u64>, L1Map<[u8; 40], ()>)> (0x2ddbc50) [FDE twin of 0x2ddbc50; every relocation destination equals the canonical on
-0x2a9c190	1	0x2a95520	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
 0x2a9dc20	1	0x2af6580	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_PMPPPP$GT$$GT$17h3413b872760d10c6E [layo
-0x2a9e4d0	1	0x2a96f10	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::User, alt_state_decode::staking::ValidatorState>> (0x2a9e4d0) [body matched at 36
 0x2a9eec0	1	0x2af6580	call	consensus	raw-equal	Consensus channels: drop Option<L1Map<Digest, ()>> (0x2a9eec0)
-0x2a9f7c0	1	0x2a96f10	call	consensus	raw-equal	consensus drop_in_place<L1Map<u64, Drop96>> (0x2ddff80) [FDE twin of 0x2ddff80; every relocation destination equals the canonical one]
-0x2aa2d70	1	0x2a96f10	call	node-runtime	raw-equal	drop_in_place::<Vec408OrBTree> (0x2aa2d70)
 0x2aa42e0	1	0x2af6580	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x2aa42e0)
-0x2aa4440	1	0x2a96f10	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::CValidator, alt_state_decode::CValidatorProfile>> (0x2aa4440) [body matched at 16
-0x2aa4640	1	0x2a96f10	call	node-runtime	raw-equal	drop_in_place::<Vec32AndMap64> (0x2aa4640)
 0x2aa8790	1	0x2afa140	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map tuple
-0x2aa8850	1	0x2a95520	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState>> (0x2aa8850) [body matched at
 0x2aa8ca0	2	0x2af8be0	call	transport/rust-core	raw-equal	Listener body deadline cleanup (0x2aa8ca0)
 0x2aaa0e0	2	0x2af8be0	call	transport/rust-core	raw-equal	Listener timed header cleanup (0x2aaa0e0)
-0x2aac880	1	0x2a95520	call	consensus	raw-equal	consensus drop_in_place<([u64; 2], Vec<u8>, L1Map<K96b, V96b>)> (0x2df2fd0) [FDE twin of 0x2df2fd0; every relocation destination equals the canonical 
 0x2aacdb0	1	0x2afa140	call	consensus	raw-equal	consensus drop_in_place<[Drop448; 3]> (0x2aacdb0)
 0x2aad8a0	1	0x2af77f0	call	consensus	raw-equal	consensus drop_in_place of Box<T> for a 0xe8-byte enum T (u32 tag; variant 1 owns a payload with drop 0x2a95c40) (0x2aad8a0)
 0x2aae850	1	0x2af8be0	call	info-api	raw-equal	exact copy of node115-info-error-cleanup-29ec3c0 (0x29ec3c0); every callee and data referent is equivalent. Source window: info result shared error cl
 0x2ab0780	1	0x2af8be0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h51da039b87943d61E
-0x2ab37b0	1	0x2ab6d40	jump	foundation/rust-core	relocation-qualified	Consensus ownership tc_a (0x4f33110) [FDE twin of 0x4f33110; relocation destinations unverified]
 0x2ab4690	1	0x2af77f0	call	consensus	raw-equal	Consensus messages: drop Message (0x2ab4690)
-0x2ab4880	2	0x2a95520	call jump	consensus	raw-equal	consensus drop_in_place of a struct { field with drop 0x2abbcc0, String, Vec<u8> wrapper with an upstream Drop impl (0x1570bf0) } (0x2ab4880); twin of
 0x2ab5540	1	0x2afa140	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr58drop_in_place$LT$hl_w20_unb_probe..gen_drops2..G_AAPPP$GT$17h0450a30ad0cf14bfE [layout-equivalent type param
 0x2ab6d40	1	0x2af8be0	call	consensus	raw-equal	Consensus messages: drop Outbound (0x2ab6d40)
 0x2ab8410	1	0x2af7150	call	consensus	raw-equal	consensus drop_in_place<(L1Map<[u8; 24], ()>, BTreeMap<[u8; 32], ()>, BTreeMap<[u8; 32], ()>, TailDrop)> (0x24b3f00) [FDE twin of 0x24b3f00; every rel
-0x2ab8580	1	0x2a95520	call	consensus	raw-equal	Server drop of 248-byte-entry map and optional certificate (0x2ab8580)
-0x2ab8e20	1	0x2ab6d40	jump	foundation/rust-core	relocation-qualified	Consensus ownership parent_a (0x4f34080) [FDE twin of 0x4f34080; relocation destinations unverified]
 0x2ab9110	1	0x2afa140	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr58drop_in_place$LT$hl_w20_unb_probe..gen_drops2..G_AMPPP$GT$17h42430e1f1ca8c7ecE [layout-equivalent type param
 0x2ab9630	1	0x2af77f0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedReceiver<u64>> (0x2ab9630)
 0x2ab9750	3	0x2af8be0	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr57drop_in_place$LT$net_utils..tcp..asynchronous..Stream$GT$
-0x2ab9910	1	0x2ab4880	call	storage/rust-core	raw-equal	Storage _ZN4core3ptr55drop_in_place$LT$dir_lifetime..singleton..Singleton$GT$17hf9d5788dcbf5b87eE (0x1696730) [FDE twin of 0x1696730; relocation desti
 0x2aba920	1	0x2af77f0	call	consensus/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of an outer consensus enum: dataful value (0x2abc3f0), message enum at +8 (Box<0x190> via 0x2ab6d40 + free, Arc, Vec
 0x2abac90	1	0x2afa140	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr55drop_in_place$LT$tokio..net..tcp..stream..TcpStream$GT$
-0x2abb930	1	0x2a95520	call	node-runtime	raw-equal	drop_in_place of a struct {L1Map<u64, (L1Map<u64, 24 B>, BTreeSet<[u8; 20]>)> @0, L1Map<u64, BTreeSet<[u8; 20]>> @0x28, BTreeSet<[u8; 20]> @0x70}, cal
-0x2abbcc0	1	0x2ab4880	call	foundation	raw-equal	same compiled body as node115-re008-validator-writer-563a7f0 (0x563a7f0), but 2 of 13 callee/data referents differ: +0x4c 0x582c410->0x2337a10, +0xbe 
-0x2abc340	1	0x2a96f10	call	consensus	raw-equal	Consensus channels: drop View (0x2abc340)
-0x2abc3f0	2	0x2a95520	call	consensus	raw-equal	Consensus channels: drop PeerView (0x2abc3f0)
+0x2abc3f0	1	0x2af7150	call	consensus	raw-equal	Consensus channels: drop PeerView (0x2abc3f0)
 0x2abd2a0	1	0x2af6580	call	consensus	raw-equal	Consensus status and channels: drop Stakes (0x2abd2a0)
-0x2abd640	2	0x2a95520	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x178, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
-0x2abdc20	1	0x2a95520	call	node-runtime/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for a struct of four L1Map-style VecDeque-or-BTreeMap fields, a 0xb0-byte value dropped out of line and a String with an
+0x2abd640	1	0x2af77f0	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x178, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x2ac03f0	2	0x2af9c10	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedSender<String>> (0x2ac03f0)
 0x2ac1e10	1	0x2af77f0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedReceiver<Task>> (0x2ac1e10)
 0x2ac1ea0	2	0x2af8be0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedSender<Task>> (0x2ac1ea0)
 0x2ac1fb0	3	0x2af8be0	call	foundation/rust-core	relocation-qualified	Rust dependency template from 0x4783b60
 0x2ac23e0	1	0x2af77f0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedSender<Message>> (0x2ac23e0)
-0x2ac3360	1	0x2a96f10	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedSender<Stored>> (0x2ac3360)
 0x2ac3470	2	0x2af8be0	call	transport/rust-core	raw-equal	TCP frame cancellation (0x2ac3470)
 0x2ac6260	1	0x2af77f0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedReceiver<Words/2>> (0x2ac6260)
-0x2ac76f0	1	0x2a95520	call	foundation/rust-core	relocation-qualified	core relocation-qualified match: _ZN4core3ptr93drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$tokio..time..sleep..Sleep$
-0x2ac8920	1	0x2ab6d40	jump	consensus	raw-equal	Consensus messages: drop Status (0x2ac8920)
 0x2ac9270	1	0x2af8be0	call	consensus	raw-equal	consensus drop_in_place of a struct { String, Arc<A>, Z with an outlined drop } (0x2ac9270)
-0x2ac9620	1	0x2a96f10	call	node-runtime	raw-equal	exact copy of node115-fp-re008-vecdeque-iter-2e066f0 (0x2e066f0); every callee and data referent is equivalent. Owner from this copy's own callers. So
 0x2af6580	1	0x2af7150	call	consensus	raw-equal	Snapshot of the execution state (0x2af6580)
 0x2b13a30	1	0x29f7280	call	foundation/vendored-crates	relocation-qualified	tokio::task::spawn::spawn::<tk::sa::{closure#0}> [stand-in type arguments] (0x2b13a30)
 0x2b13c40	1	0x29f7780	call	foundation/vendored-crates	relocation-qualified	tokio::task::spawn::spawn::<tk::sb::{closure#0}> [stand-in type arguments] (0x2b13c40)
@@ -436,10 +409,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2b8ca30	1	0x1a4cce0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_map17h00473ba522969a47E
 0x2b8d6e0	1	0x1a4cce0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_seq17h00b912bcd61bb08dE
 0x2b90490	1	0x1a4cce0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor18visit_borrowed_str17h99666808317f37a0E
-0x2c85400	1	0x2c8e900	call		none	
 0x2c99f50	1	0x2af77f0	call	consensus	raw-equal	Consensus messages: drop Message (0x2c99f50)
-0x2c9d5b0	1	0x2c9a120	call	storage/rust-core	raw-equal	Storage _ZN4core3ptr55drop_in_place$LT$dir_lifetime..singleton..Singleton$GT$17hf9d5788dcbf5b87eE (0x1696730) [FDE twin of 0x1696730; relocation desti
-0x2c9f2c0	1	0x2c9a120	call	foundation	raw-equal	same compiled body as node115-re008-validator-writer-563a7f0 (0x563a7f0), but 2 of 13 callee/data referents differ: +0x4c 0x582c410->0x2337a10, +0xbe 
 0x2cacbe0	1	0x2e098e0	call	consensus	raw-equal	consensus lookup in a u64-keyed L1Map field at +0x20, 32-byte values (L1Map::get inlined) (0x2cacbe0)
 0x2caccd0	1	0x2e098e0	call	consensus	raw-equal	consensus lookup in a u64-keyed L1Map field at +0x20, 12-byte values (L1Map::get inlined) (0x2caccd0)
 0x2cacdb0	1	0x2e1fe30	call	consensus	raw-equal	Consensus bounded insertion-order cache Recent<K, V>::insert over L1Map (#[track_caller], caller Location node/src/consensus/mempool.rs:826:44; K = u6
@@ -455,7 +425,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x2ccf3d0	1	0x2cdca20	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17hcd30d8fed125d7f3E
 0x2ccf750	1	0x2af77f0	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$10find_block17ha32f3766136850b7E
 0x2cd7d90	1	0x2cd7830	call	serialization	raw-equal	bincode-fork [u64; 4] signature limb decoder (0x2cd7d90)
-0x2cdb160	2	0x2ac6c80	call	foundation/vendored-crates	relocation-qualified	tokio 1.53.1 <tokio::sync::mpsc::chan::Tx<T, S> as Drop>::drop with list::Tx::close inlined (payload slot size from the target block; payload type not
 0x2cdca20	1	0x2af77f0	call		none	
 0x2cde180	1	0x2afa140	call	consensus	raw-equal	Connection tasks: poll three connections from a random start (0x2cde180)
 0x2ceda40	1	0x2af8be0	call	transport	raw-equal	Metered unbounded send, listener task, 64-byte item (0x2ceda40) [other inlining limit for the probe crate; flags -inline-threshold=275]
@@ -487,60 +456,59 @@ target	functions	first_user	how	owner	compare_state	label
 0x2dd3fb0	1	0x237c6f0	call	consensus	raw-equal	consensus-unjail-cooldown 0x2dd3fb0
 0x2dd4310	1	0x23669d0	call	consensus	raw-equal	mempool: filter closure, used committed nonce or broadcaster policy gives the rejection reason [probe names] (0x2dd4310)
 0x2dd7c30	1	0x2e098e0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr84drop_in_place$LT$alloc..vec..Vec$LT$$LP$u32$C$alloc..vec..Vec$LT$u64$GT$$RP$$GT$$GT$17hd8c42e63f927248dE
-0x2dd84b0	2	0x2dd8f00	call	consensus	raw-equal	consensus drop_in_place<(VecDeque<u64>, L1Map<[u8; 24], ()>)> (0x2dd84b0)
+0x2dd84b0	1	0x2e1b6b0	call	consensus	raw-equal	consensus drop_in_place<(VecDeque<u64>, L1Map<[u8; 24], ()>)> (0x2dd84b0)
 0x2dd8f00	1	0x2e1b6b0	call	consensus	raw-equal	drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout st
-0x2dd9aa0	2	0x2dd8f00	call	consensus	raw-equal	Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer } (0x2dd9aa0) [layou
-0x2ddbc50	2	0x2dd9aa0	call	consensus	raw-equal	consensus drop_in_place<(VecDeque<u64>, L1Map<[u8; 40], ()>)> (0x2ddbc50)
+0x2dd9aa0	1	0x2e1b6b0	call	consensus	raw-equal	Consensus state: drop_in_place of a consensus state part { four ring-or-tree maps, two trees, sender, three handles, named writer } (0x2dd9aa0) [layou
+0x2ddbc50	1	0x2e1b6b0	call	consensus	raw-equal	consensus drop_in_place<(VecDeque<u64>, L1Map<[u8; 40], ()>)> (0x2ddbc50)
 0x2ddbd20	2	0x2e098e0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr81drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_PPPPA$GT$$GT$17hd4d242e117c8ab9fE [layou
 0x2ddbeb0	1	0x2e098e0	call	consensus	raw-equal	consensus drop_in_place<L1Map<[u8; 16], [u8; 16]>> (0x2777090) [FDE twin of 0x2777090; every relocation destination equals the canonical one]
 0x2ddbee0	1	0x2e098e0	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
-0x2ddc7b0	3	0x2dd8f00	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
+0x2ddc7b0	2	0x2e098e0	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
 0x2ddead0	2	0x2e098e0	call	foundation/rust-core	relocation-qualified	Consensus ownership block_a (0x4f35b70) [FDE twin of 0x4f35b70; relocation destinations unverified]
-0x2ddee30	2	0x2dd9aa0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::User, alt_state_decode::staking::ValidatorState>> (0x2ddee30) [body matched at 36
+0x2ddee30	1	0x2e1b6b0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::User, alt_state_decode::staking::ValidatorState>> (0x2ddee30) [body matched at 36
 0x2ddf190	2	0x2e08b90	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
-0x2ddff80	2	0x2dd9aa0	call	consensus	raw-equal	consensus drop_in_place<L1Map<u64, Drop96>> (0x2ddff80)
+0x2ddff80	1	0x2e1b6b0	call	consensus	raw-equal	consensus drop_in_place<L1Map<u64, Drop96>> (0x2ddff80)
 0x2de2610	1	0x2e11b00	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-2de2610 (0x2de2610)
 0x2de3ac0	1	0x2e1b6b0	call	consensus	raw-equal	consensus drop_in_place<(NoDrop24, L1Map<u64, Drop240>)> (0x2de3ac0)
-0x2de43e0	2	0x2dd9aa0	call	consensus	raw-equal	consensus drop_in_place<L1Map<K408, V408>> (stride 408 B) (0x2de43e0)
+0x2de43e0	1	0x2e1b6b0	call	consensus	raw-equal	consensus drop_in_place<L1Map<K408, V408>> (stride 408 B) (0x2de43e0)
 0x2de54f0	1	0x2e1b6b0	call	consensus	raw-equal	consensus drop_in_place<(NoDrop24, L1Map<u64, Drop608>)> (0x2de54f0)
-0x2de5f30	2	0x2dd9aa0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::CValidator, alt_state_decode::CValidatorProfile>> (0x2de5f30) [body matched at 16
-0x2de6400	2	0x2dd9aa0	call	consensus	raw-equal	consensus drop_in_place<(VecDeque<[u8; 32]>, L1Map<[u8; 64], ()>)> (0x2de6400)
-0x2deb420	3	0x2dd8f00	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState>> (0x2deb420) [body matched at
-0x2df2fd0	2	0x2dd8f00	call	consensus	raw-equal	consensus drop_in_place<([u64; 2], Vec<u8>, L1Map<K96b, V96b>)> (0x2df2fd0)
+0x2de5f30	1	0x2e1b6b0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::CValidator, alt_state_decode::CValidatorProfile>> (0x2de5f30) [body matched at 16
+0x2de6400	1	0x2e1b6b0	call	consensus	raw-equal	consensus drop_in_place<(VecDeque<[u8; 32]>, L1Map<[u8; 64], ()>)> (0x2de6400)
+0x2deb420	2	0x2e11b00	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState>> (0x2deb420) [body matched at
+0x2df2fd0	1	0x2e1b6b0	call	consensus	raw-equal	consensus drop_in_place<([u64; 2], Vec<u8>, L1Map<K96b, V96b>)> (0x2df2fd0)
 0x2df6730	2	0x2e08a00	call	info-api	raw-equal	exact copy of node115-info-error-cleanup-29ec3c0 (0x29ec3c0); every callee and data referent is equivalent. Source window: info result shared error cl
-0x2df6940	7	0x2df9c40	call	foundation	raw-equal	Flushing drop of the lazy append writer (0x2df6940)
+0x2df6940	6	0x2e098e0	call	foundation	raw-equal	Flushing drop of the lazy append writer (0x2df6940)
 0x2df7e50	1	0x2e098e0	call	action-wire	raw-equal	drop glue of a first-party type (_ZN4core3ptr67drop_in_place$LT$node115_alt_trading_action_deserialize..Action$GT$)
 0x2df8ec0	4	0x2e08750	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
 0x2df8f70	4	0x2e098e0	call	foundation/rust-core	relocation-qualified	Consensus ownership tc_a (0x4f33110) [FDE twin of 0x4f33110; relocation destinations unverified]
 0x2df91e0	1	0x2e098e0	call	consensus/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of a consensus message enum: Boxed(Box<0x190-byte value>) via 0x2e00890, Shared(Arc), Rows(Vec<0x1b0-byte row: block
 0x2df9a70	6	0x2e07a00	call	consensus	raw-equal	Consensus messages: drop Message (0x2df9a70)
-0x2df9c40	3	0x2dd8f00	call jump	consensus	raw-equal	consensus drop_in_place of a struct { Option<A> with outlined drop 0x2df6940, String, Wv with an upstream Drop impl over a Vec<u8> } (0x2df9c40)
+0x2df9c40	1	0x2e1b6b0	call	consensus	raw-equal	consensus drop_in_place of a struct { Option<A> with outlined drop 0x2df6940, String, Wv with an upstream Drop impl over a Vec<u8> } (0x2df9c40)
 0x2dfa460	1	0x2e07a00	call	foundation/rust-core	relocation-qualified	Consensus ownership block_a (0x4f35b70) [FDE twin of 0x4f35b70; relocation destinations unverified]
 0x2dfa490	7	0x2e07a00	call	consensus	raw-equal	consensus drop_in_place<QcError>-layout copy (0x2dfa490), callers in mempool.rs/timer.rs/state.rs/signature_tracker.rs paths
-0x2dfa500	2	0x2dd8f00	call	foundation/rust-core	relocation-qualified	core relocation-qualified match: _ZN4core3ptr93drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$tokio..time..sleep..Sleep$
-0x2dfbd90	3	0x2dd8f00	call	consensus	raw-equal	exact copy of node115-re008-server-votes-2c9c8e0 (0x2c9c8e0); every callee and data referent is equivalent. Owner from this copy's own callers. Source
+0x2dfa500	1	0x2e1b6b0	call	foundation/rust-core	relocation-qualified	core relocation-qualified match: _ZN4core3ptr93drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$tokio..time..sleep..Sleep$
+0x2dfbd90	2	0x2e19920	call	consensus	raw-equal	exact copy of node115-re008-server-votes-2c9c8e0 (0x2c9c8e0); every callee and data referent is equivalent. Owner from this copy's own callers. Source
 0x2dfc290	5	0x2e07a00	call	foundation/rust-core	relocation-qualified	Consensus ownership parent_a (0x4f34080) [FDE twin of 0x4f34080; relocation destinations unverified]
 0x2dfc880	1	0x2e098e0	call	consensus	raw-equal	Consensus status and channels: drop Status (0x2dfc880)
-0x2dfcf60	1	0x2df9c40	call	storage/rust-core	raw-equal	Storage _ZN4core3ptr55drop_in_place$LT$dir_lifetime..singleton..Singleton$GT$17hf9d5788dcbf5b87eE (0x1696730) [FDE twin of 0x1696730; relocation desti
 0x2dfd4b0	5	0x2e098e0	call	foundation/rust-core	relocation-qualified	exact copy of node115-occupied-drop-2438380 (0x2438380); every callee and data referent is equivalent. Source window: Rust drop_in_place for the share
 0x2dfdd30	2	0x2e157c0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr58drop_in_place$LT$hl_w20_unb_probe..gen_drops2..G_AAPPP$GT$17h0450a30ad0cf14bfE [layout-equivalent type param
 0x2dfe180	1	0x2e098e0	call	consensus	raw-equal	Consensus status and channels: drop SnapshotInner (0x2dfe180)
-0x2dfe240	2	0x2dd8f00	call	consensus	raw-equal	drop_in_place of a struct {L1Map<u64, (L1Map<u64, 24 B>, BTreeSet<[u8; 20]>)> @0, L1Map<u64, BTreeSet<[u8; 20]>> @0x28, BTreeSet<[u8; 20]> @0x70}, cal
-0x2dfe7a0	2	0x2dd9aa0	call	consensus	raw-equal	Consensus channels: drop View (0x2dfe7a0)
-0x2dfe850	3	0x2dd8f00	call	consensus	raw-equal	Consensus channels: drop PeerView (0x2dfe850)
-0x2dff1d0	2	0x2dd8f00	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x178, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
+0x2dfe240	1	0x2e1b6b0	call	consensus	raw-equal	drop_in_place of a struct {L1Map<u64, (L1Map<u64, 24 B>, BTreeSet<[u8; 20]>)> @0, L1Map<u64, BTreeSet<[u8; 20]>> @0x28, BTreeSet<[u8; 20]> @0x70}, cal
+0x2dfe7a0	1	0x2e1b6b0	call	consensus	raw-equal	Consensus channels: drop View (0x2dfe7a0)
+0x2dfe850	2	0x2e098e0	call	consensus	raw-equal	Consensus channels: drop PeerView (0x2dfe850)
+0x2dff1d0	1	0x2e1b6b0	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x178, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x2dff490	1	0x2e215f0	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x168, align 8, out-of-line drop of the field at offset 0x10 [layout-equivalent representati
-0x2dff5c0	2	0x2dd8f00	call	node-runtime/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for a struct of four L1Map-style VecDeque-or-BTreeMap fields, a 0xb0-byte value dropped out of line and a String with an
+0x2dff5c0	1	0x2e1b6b0	call	node-runtime/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for a struct of four L1Map-style VecDeque-or-BTreeMap fields, a 0xb0-byte value dropped out of line and a String with an
 0x2dff7b0	1	0x2e098e0	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, T = (A, B) of 0x1b0 bytes with out-of-line A drop at 0 and B drop at 0x178 (B drop may unwind); element d
 0x2e00890	1	0x2e098e0	call	consensus	raw-equal	Consensus messages: drop Box<Outbound> (0x2e00890)
 0x2e00b30	1	0x2e098e0	call	foundation/vendored-crates	relocation-qualified	vec_map relocation-qualified match: _ZN4core3ptr91drop_in_place$LT$vec_map..VecMap$LT$clap..args..arg_builder..positional..PosBuilde
 0x2e01fe0	1	0x2e098e0	call	foundation/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x168, align 8, out-of-line drop of the field at offset 0x10 [layout-equivalent representati
 0x2e02a10	1	0x2e157c0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::vec::V
-0x2e02be0	2	0x2dd9aa0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedSender<Stored>> (0x2e02be0)
+0x2e02be0	1	0x2e1b6b0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedSender<Stored>> (0x2e02be0)
 0x2e04460	1	0x2e11b00	call	consensus/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of a value with a vector of 21-byte items, a B-tree and two ring-or-B-tree maps (layout stand-ins) (0x2e04460)
 0x2e04810	1	0x2e08b90	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
 0x2e064e0	1	0x2e098e0	call	consensus	raw-equal	Consensus status and channels: drop Option<Stakes> (0x2e064e0)
-0x2e066f0	2	0x2dd9aa0	call	consensus	raw-equal	consensus drop_in_place of a struct { Vec<32-byte>, u64, enum { BTreeSet<32-byte>, (Vec<32-byte>, u64) } } (0x2e066f0)
+0x2e066f0	1	0x2e1b6b0	call	consensus	raw-equal	consensus drop_in_place of a struct { Vec<32-byte>, u64, enum { BTreeSet<32-byte>, (Vec<32-byte>, u64) } } (0x2e066f0)
 0x2e06970	1	0x25fbb90	call	foundation/vendored-crates	relocation-qualified	itoa u64 decimal writer (0x2e06970)
 0x2e07a00	2	0x2e098e0	call	consensus	raw-equal	Consensus: vote on a proposal (0x2e07a00)
 0x2e08750	4	0x2e08b90	call	consensus	raw-equal	Consensus signing and votes: take a quorum certificate (0x2e08750)
@@ -613,7 +581,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x47710e0	1	0x2afa140	call	transport	raw-equal	IpSemaphore constructor Pool::new (0x47710e0)
 0x4771f70	7	0x2a4fc50	call	transport	raw-equal	net_utils/src/rw_lock.rs blocked-writer delay recorder (0x4771f70)
 0x47721f0	1	0x24b7920	call	transport	raw-equal	Profiled read/write lock acquisition factory (0x47721f0)
-0x47a4290	1	0x5380120	jump	foundation/vendored-crates	relocation-qualified	<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_stat
 0x47d2d20	2	0x480e170	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17ha8567e1385db0611E
 0x480e170	1	0x4951b60	call		none	
 0x4838e90	1	0x4aeedc0	call	consensus	raw-equal	HeartbeatJailingConfig::visit_seq over a byte string, rmp-serde error type (0x4838e90)
@@ -723,12 +690,11 @@ target	functions	first_user	how	owner	compare_state	label
 0x4e406f0	2	0x2e112f0	call	consensus	raw-equal	Validator stakes saturating total weight sum (0x4e406f0)
 0x4e44c00	2	0x2e112f0	call	consensus	raw-equal	Validator stakes saturating selected weight sum (0x4e44c00)
 0x4e4e020	12	0x4ec7b10	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr109drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_lib..P$LT$hl_w20_vd_lib..E5$C$7_usize$GT$$GT$$GT$17hcd1224
-0x4e507b0	2	0x4e3d680	call	foundation	raw-equal	Flushing drop of the lazy append writer (0x4e507b0)
+0x4e507b0	1	0x4e3d680	call	foundation	raw-equal	Flushing drop of the lazy append writer (0x4e507b0)
 0x4e509c0	2	0x4ec7a00	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h1134ad4f9362449fE [layout-equivalent type parameters; original 
 0x4e50b60	9	0x4ec8170	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2508ed0fe6d566deE.llvm.15978880480965210258
 0x4e50c80	1	0x4eca5d0	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr46drop_in_place$LT$tokio..time..sleep..Sleep$GT$
 0x4e51000	9	0x4ec8170	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$17h5360b018b0f4d30aE.llvm.9113773921622053662
-0x4e514a0	1	0x4e50d90	call	storage/rust-core	raw-equal	masked twin of FDE 0x1696730 (0x4e514a0)
 0x4e51b80	2	0x4ec9510	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17hafbdb501460010aeE.llvm.1246
 0x4e52940	1	0x595ec00	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core4hash11BuildHasher8hash_one17h5055852d223fe4beE (one of 2 identical bodies)
 0x4ec7a00	1	0x57e8870	call	consensus	raw-equal	Block summary to abbreviated JSON (0x4ec7a00)
@@ -745,15 +711,13 @@ target	functions	first_user	how	owner	compare_state	label
 0x4ecaba0	1	0x5967060	call	consensus	raw-equal	Block timestamp buffer (0x4ecaba0)
 0x4ecacb0	1	0x5967290	call	consensus	raw-equal	Block timestamp count (0x4ecacb0)
 0x4ece230	1	0x59f73d0	call	transport/vendored-crates	raw-equal	Disconnected client anyhow message (0x4ece230)
-0x4ecece0	1	0x5a8bec0	call	foundation/vendored-crates	relocation-qualified	<lru::LruCache<K, V> as Drop>::drop, 88-byte nodes, lru 0.16.3 [stand-in type arguments] (0x4ecece0)
-0x4ecfb50	2	0x594e400	call	foundation/vendored-crates	relocation-qualified	foundation node115-i3929-hi-4ecfb50 (0x4ecfb50)
-0x4ecfb90	2	0x594e400	call	foundation/vendored-crates	raw-equal	foundation node115-i3929-hi-4ecfb90 (0x4ecfb90)
+0x4ecfb50	1	0x595e810	call	foundation/vendored-crates	relocation-qualified	foundation node115-i3929-hi-4ecfb50 (0x4ecfb50)
+0x4ecfb90	1	0x595e810	call	foundation/vendored-crates	raw-equal	foundation node115-i3929-hi-4ecfb90 (0x4ecfb90)
 0x4ecfdc0	1	0x595e810	call	foundation/vendored-crates	relocation-qualified	foundation node115-i3929-hi-4ecfdc0 (0x4ecfdc0)
 0x4ef0f40	1	0x543d7a0	call	foundation/vendored-crates	relocation-qualified	_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full (0x4ef0f40)
 0x4ef8240	1	0x4fbb4c0	call	foundation/rust-std	relocation-qualified	HashMap::insert, 32-byte key, u64 value, rustc-hash 2.1.0 (0x4ef8240)
 0x4ef8440	1	0x595ec00	call	foundation/vendored-crates	relocation-qualified	foundation node115-i3929-hi-4ef8440 (0x4ef8440)
 0x4ef8a10	1	0x595ec00	call	foundation/vendored-crates	raw-equal	hashbrown (0.12.3,0.17.2) _ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17ha4dea9555631c1f3E
-0x4ef9360	1	0x5a8bec0	call	foundation/vendored-crates	raw-equal	hashbrown (0.16.1) _ZN9hashbrown3raw13RawTableInner16drop_inner_table17h6ad08e2f56b87115E
 0x4efbdc0	1	0x595ec00	call	foundation/rust-std	raw-equal	rustc 1.95.0 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h0e89aef9827ff722E
 0x4efeeb0	1	0x4ec7b10	call	foundation/vendored-crates	raw-equal	hashbrown (0.12.3,0.14.5) _ZN9hashbrown3raw5inner21RawTable$LT$T$C$A$GT$16with_capacity_in17h6b936c119b3ae03aE (one of 2 identical bodies)
 0x4eff9e0	1	0x52633c0	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
@@ -797,14 +761,14 @@ target	functions	first_user	how	owner	compare_state	label
 0x4f33060	1	0x4fb4830	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr210drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$12_usize$C$1584_usize$GT$$C$hl
 0x4f33110	1	0x4fb4830	call	foundation/rust-core	relocation-qualified	Consensus ownership tc_a (0x4f33110)
 0x4f335c0	1	0x4fae2f0	call	consensus	raw-equal	Consensus messages: drop Committed, list inlined (0x4f335c0)
-0x4f33710	3	0x4f35760	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr58drop_in_place$LT$hl_w20_unb_probe..gen_drops2..G_AAPPP$GT$17h0450a30ad0cf14bfE [layout-equivalent type param
+0x4f33710	2	0x4faf560	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr58drop_in_place$LT$hl_w20_unb_probe..gen_drops2..G_AAPPP$GT$17h0450a30ad0cf14bfE [layout-equivalent type param
 0x4f33da0	1	0x4faf9c0	call	consensus	raw-equal	Consensus channels: drop Stored (0x4f33da0)
 0x4f34080	2	0x4fae2f0	call	foundation/rust-core	relocation-qualified	Consensus ownership parent_a (0x4f34080)
 0x4f34240	2	0x4faeb90	call	foundation/rust-core	relocation-qualified	_ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$ (0x4f34240)
 0x4f34540	1	0x4fae2f0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr77drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_A$GT$$GT$17h3feb47c6fbcad488E [layout-eq
 0x4f34be0	1	0x4fae2f0	call	consensus	raw-equal	Consensus messages: drop Vec<Committed> (0x4f34be0)
 0x4f353a0	1	0x4faffd0	call	serialization	raw-equal	Drop pending shared envelope on allocation failure
-0x4f354e0	2	0x4f35760	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedReceiver<Stored>> (0x4f354e0)
+0x4f354e0	1	0x4faf9c0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedReceiver<Stored>> (0x4f354e0)
 0x4f35570	1	0x4faf560	call	consensus	raw-equal	Consensus status and channels: drop Counted<UnboundedSender<Stored>> (0x4f35570)
 0x4f35760	1	0x4faf560	call	consensus	raw-equal	Consensus RPC store worker future drop (0x4f35760)
 0x4f35b70	2	0x4faef80	call	foundation/rust-core	relocation-qualified	Consensus ownership block_a (0x4f35b70)
@@ -936,11 +900,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x51d84e0	2	0x57d4af0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17h258d374ccd65788dE
 0x51dc470	8	0x514ef40	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x51dcbd0	2	0x595cb30	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
-0x51dcf80	1	0x5a53da0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
-0x51dda90	1	0x5a4bfb0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x51ded00	2	0x5a7e540	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x51df460	3	0x4de0e50	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6cadc562587ca015E.llvm
-0x51e0a80	1	0x5a53da0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x51ec970	1	0x5a72360	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h2625becfe7a44ad8E
 0x51f5470	1	0x595c3a0	call	foundation/rust-alloc	relocation-qualified	alloc (1.95.0) _ZN5alloc11collections5btree8navigate35LeafRange$LT$BorrowType$C$K$C$V$GT$25perform_next_back_checked17h220fd8921d657c6aE
 0x51f5620	1	0x595e5c0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::navigate::LeafRange<BorrowType,K,V>::perform_next_back_checked
@@ -961,8 +922,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5242510	8	0x4dfe6d0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x5246b60	1	0x59d6b80	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..
 0x5247710	3	0x57bbd90	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
-0x524c040	1	0x5a53da0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0 sysroot) BTreeMap Drop::drop for 200-byte L1Map rows [stand-in types] (0x524c040)
-0x524f190	2	0x4de2150	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
+0x524f190	1	0x4de2150	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
 0x5259050	2	0x52633c0	call	foundation/vendored-crates	raw-equal	serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE
 0x52590c0	2	0x52633c0	call	foundation/vendored-crates	raw-equal	serde_json (1.0.140) _ZN10serde_json2de21Deserializer$LT$R$GT$12ignore_value17h0ea134f00b4187d4E.llvm.506976532894490
 0x525a070	2	0x52633c0	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17h06c70e1bdef48907E
@@ -1013,8 +973,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x5616370	1	0x5aa86a0	address	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h3c0b22f98dcec94eE [layout-equivalent type parameters; original nod
 0x5617fc0	1	0x595ec00	call	foundation	raw-equal	foundation timed bucket reset_counters (0x5617fc0)
 0x56329b0	1	0x543d7a0	call	evm-rpc/vendored-crates	relocation-qualified	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, 
-0x5638da0	1	0x5635ef0	call	storage/rust-core	raw-equal	masked twin of FDE 0x1696730 (0x5638da0)
-0x563a7f0	1	0x5635ef0	call	foundation	raw-equal	Foundation optional RecordWriter cleanup (0x563a7f0)
 0x564b510	1	0x5960390	call	consensus	raw-equal	Consensus TC parallel producer dispatch (0x564b510)
 0x5656770	1	0x4aeedc0	call	node-runtime	raw-equal	Duration RMP deserialize entry (marker peek/decode + finite >= 0.0 guard, #3927 wave6)
 0x5679ee0	1	0x5a79730	call	foundation/vendored-crates	relocation-qualified	foundation node115-i3929-dw2-5679ee0 (0x5679ee0)
@@ -1035,7 +993,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x57d1dc0	1	0x5a71ee0	call	foundation	raw-equal	FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x57d1dc0)
 0x57d37c0	1	0x5a71e20	call	foundation	raw-equal	FileModTimeTracker<T>::reload_if_changed (0x57d37c0)
 0x57d4af0	1	0x57f1d60	call		none	
-0x57d7420	2	0x57f1d60	call jump	foundation/rust-core	relocation-qualified	Heartbeat nested row slice drop (0x57d7420)
+0x57d7420	1	0x57f1d60	call jump	foundation/rust-core	relocation-qualified	Heartbeat nested row slice drop (0x57d7420)
 0x57d82f0	1	0x5a7e540	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr115drop_in_place$LT$tokio..sync..mpsc..bounded..Receiver$LT$alloc..boxed..Box$LT$serde_json..raw..RawValue$GT$$GT$$GT$17heb0c
 0x57d8340	1	0x5824840	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr81drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_PPPPA$GT$$GT$17hd4d242e117c8ab9fE [layou
 0x57d8780	1	0x57e8d40	call	foundation/rust-core	raw-equal	core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown] [FDE twin 
@@ -1077,14 +1035,10 @@ target	functions	first_user	how	owner	compare_state	label
 0x5808d90	1	0x4dbf950	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h0a214e650ab16fdaE [layout-equivalent type parameters;
 0x58091e0	1	0x4d54540	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hb0d95469ea6c66e4E [layout-equivalent type parameters;
 0x580ade0	1	0x4d55380	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17ha8819d6562d5dbdfE [layout-equivalent type parameters;
-0x5818c00	1	0x5a47e90	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17haaab070cd1bb74f0E
-0x5818e00	3	0x5a3b0b0	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h8c7f24e1632e62d2E
 0x58193b0	1	0x5a7f6f0	call	transport/vendored-crates	raw-equal	Tokio MPSC queued frame pop (0x58193b0)
-0x5819590	3	0x5a444e0	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17hb1bd21edf9037a8cE
-0x5819960	2	0x5a7dce0	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17hab04056f1e83eb5dE
-0x5819b20	1	0x5aab740	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h3d0e7df6df622637E
-0x5819d10	2	0x5a472b0	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h513ad70e0c5c64caE
-0x5819f10	2	0x5a55820	call	foundation/vendored-crates	raw-equal	tokio (1.44.2) _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h14583b4099a0335dE
+0x5819960	1	0x5a7dce0	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17hab04056f1e83eb5dE
+0x5819d10	1	0x5a7b2c0	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h513ad70e0c5c64caE
+0x5819f10	1	0x5a7d380	call	foundation/vendored-crates	raw-equal	tokio (1.44.2) _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h14583b4099a0335dE
 0x581a6e0	1	0x5a794a0	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h819a545be005caeeE
 0x581aab0	2	0x57e77f0	call	foundation/vendored-crates	unmatched	tokio (1.53.1) mpsc::list::Tx<T>::push, T = 24-byte payload {Arc<String>, u64, u32} (layout stand-in); unmatched same-extent candidate, partial: one 1
 0x581acb0	1	0x5a7d380	call	consensus/vendored-crates	relocation-qualified	Tokio list Tx::push for the 24-byte timed buffer
@@ -1092,8 +1046,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x581b0c0	1	0x5a7d380	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17hed0ce306644f3b91E
 0x581b2b0	1	0x5a7b2c0	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17hc056f245a851a8adE
 0x581b6b0	4	0x5a79730	call	consensus/vendored-crates	relocation-qualified	Tokio list Tx::push for the 64-byte forwarding task
-0x581be00	1	0x5a3db20	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17h1cd91c833f11c758E
-0x581c340	5	0x4c29a20	call	foundation/vendored-crates	raw-equal	tokio (1.53.1) _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17he54f13ffcd7a73cbE
 0x581f7a0	3	0x2e1b6b0	address	consensus	raw-equal	consensus Validator::fmt@0x581f7a0 (RE-008-node115-consensus-staking-logic-byte-matches)
 0x581fd50	2	0x5a7c4d0	address	consensus	raw-equal	consensus MsgKind::fmt@0x581fd50 (RE-008-node115-consensus-staking-logic-byte-matches)
 0x581fe40	2	0x24b7920	address	foundation/rust-core	relocation-qualified	core::fmt 20-byte field display (0x150d0c0) [FDE twin of 0x150d0c0; relocation destinations unverified]
@@ -1138,7 +1090,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x582ad40	1	0x57e7100	address	consensus	raw-equal	consensus ConsensusCounter::fmt@0x582ad40 (RE-008-node115-consensus-staking-logic-byte-matches)
 0x582e140	1	0x4fb4830	call	foundation/rust-alloc	relocation-qualified	Rust dependency template from 0x583a870
 0x584f6c0	3	0x4faffd0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
-0x585ab30	1	0x5a53da0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x585ab30)
 0x5860830	1	0x5a77350	call	transport	raw-equal	timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860830)
 0x5860e10	1	0x59f73d0	call	transport	raw-equal	timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860e10)
 0x58610b0	3	0x4fc92c0	call	transport	raw-equal	transport net_utils/src/tcp/write.rs outlined encode wrapper (0x58610b0)
@@ -1167,13 +1118,10 @@ target	functions	first_user	how	owner	compare_state	label
 0x594aee0	1	0x595e810	call	consensus	raw-equal	Consensus pending metric cleanup (0x594aee0)
 0x594e400	1	0x595e810	call	consensus	raw-equal	Consensus shared metric allocation cleanup (0x594e400)
 0x594ea90	1	0x5a79730	call	consensus	raw-equal	Consensus RPC boxed future vector drop (0x594ea90)
-0x5951600	1	0x59538f0	call	foundation	raw-equal	Flushing drop of the lazy append writer (0x5951600)
 0x5951ca0	3	0x595f490	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2508ed0fe6d566deE.llvm.15978880480965210258
 0x5953240	2	0x595fd20	call	foundation/rust-core	raw-equal	Consensus ownership qc (0x5953240)
-0x59538f0	1	0x594e400	call	consensus	raw-equal	same compiled body as node115-fp-re008-nested-future-drop-2df9c40 (0x2df9c40), but 1 of 9 callee/data referents differ: +0x15 0x2df6940->0x5951600. Ow
 0x59539d0	1	0x595fd20	call	consensus	raw-equal	consensus drop_in_place<QcError> (0x59539d0), drop glue of the QC check error enum (types.rs)
 0x5953fe0	2	0x595f490	call	foundation/rust-core	relocation-qualified	_ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$ (0x5953fe0)
-0x5954530	1	0x59538f0	call	storage/rust-core	raw-equal	masked twin of FDE 0x1696730 (0x5954530)
 0x5956600	1	0x59664c0	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0xa8, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representative
 0x5958e60	1	0x5961e40	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for InPlaceDrop of 72-byte items dropped by 0x5951ca0 (layout stand-in) (0x5958e60)
 0x5959ee0	2	0x595f490	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN4core3ptr109drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_lib..P$LT$hl_w20_vd_lib..E5$C$7_usize$GT$$GT$$GT$17hcd1224
@@ -1240,15 +1188,14 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a2ee00	1	0x5aa86a0	address	consensus	raw-equal	Address in the consensus validator and IP mismatch error (0x5a2ee00)
 0x5a2f550	2	0x5a794a0	call	foundation	raw-equal	Listener retry delay poll (0x5a2f550)
 0x5a2f670	1	0x5a79730	call	consensus	raw-equal	same compiled body as node115-fp-storage-archive-join-error-29b0880 (0x29b0880), but 1 of 10 callee/data referents differ: +0x38 0x2a02770->0x5aa9050.
-0x5a39fb0	1	0x5a8bec0	call	foundation/rust-core	relocation-qualified	Observer cleanup layout witness, lock state
 0x5a3a2c0	1	0x59f73d0	call	consensus	raw-equal	Consensus batch-30: Coroutine drop (+0xcfc: +0x150, +0x80, String@+0x118) (0x5a3a2c0)
 0x5a3a4a0	1	0x5a79040	call	consensus	raw-equal	Consensus status and channels: drop UnboundedSender<Task> (0x5a3a4a0)
-0x5a3aaf0	5	0x5a3abe0	call	consensus	raw-equal	consensus drop_in_place<Links> (0x5a3aaf0): numbered Counted<UnboundedSender<Numbered<Frame>>> inlined, plain Counted<UnboundedSender<Frame>> called; 
+0x5a3aaf0	4	0x5a79040	call	consensus	raw-equal	consensus drop_in_place<Links> (0x5a3aaf0): numbered Counted<UnboundedSender<Numbered<Frame>>> inlined, plain Counted<UnboundedSender<Frame>> called; 
 0x5a3abe0	1	0x5a7c7d0	call	consensus	raw-equal	Paired channel worker future destructor
 0x5a3ad30	1	0x5a7c7d0	call	consensus	raw-equal	External transaction forwarding future destructor
-0x5a3b0b0	2	0x5a56dc0	call	consensus	raw-equal	Consensus Task receiver shutdown (0x5a3b0b0)
+0x5a3b0b0	1	0x5a79040	call	consensus	raw-equal	Consensus Task receiver shutdown (0x5a3b0b0)
 0x5a3bd30	1	0x5a7c7d0	call	consensus	raw-equal	Consensus status and channels: drop Counted<UnboundedReceiver<Numbered<Bytes>>> (0x5a3bd30)
-0x5a3bd90	3	0x5a3abe0	call	consensus	raw-equal	Consensus status and channels: drop Counted<UnboundedSender<Numbered<Bytes>>> (0x5a3bd90)
+0x5a3bd90	2	0x5a7c7d0	call	consensus	raw-equal	Consensus status and channels: drop Counted<UnboundedSender<Numbered<Bytes>>> (0x5a3bd90)
 0x5a3be70	1	0x5a7e360	call	foundation/rust-core	relocation-qualified	core drop_in_place for "node_ip_updater" launch future (layout witness)
 0x5a3c560	1	0x5ab72c0	call	consensus	raw-equal	Consensus status and channels: drop UnboundedSender<Stored> (0x5a3c560)
 0x5a3ce10	1	0x5ab72c0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr115drop_in_place$LT$tokio..sync..mpsc..bounded..Receiver$LT$alloc..boxed..Box$LT$serde_json..raw..RawValue$GT$$GT$$GT$17heb0c
@@ -1262,22 +1209,19 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a3fbc0	1	0x59f73d0	call	transport/rust-core	raw-equal	TCP response timer and frame cleanup (0x5a3fbc0)
 0x5a40000	1	0x5a77350	call	transport/rust-core	relocation-qualified	Drop of a typed frame write (0x5a40000)
 0x5a40070	1	0x5a7c7d0	call	consensus	raw-equal	Consensus status and channels: drop UnboundedSender<Numbered<Bytes>> (0x5a40070)
-0x5a40290	2	0x5a53da0	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0xc8, align 8 [layout-equivalent representative (u64, (D, 
+0x5a40290	1	0x5a71ee0	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0xc8, align 8 [layout-equivalent representative (u64, (D, 
 0x5a406d0	1	0x5a7c7d0	call	consensus	raw-equal	Consensus status and channels: drop UnboundedReceiver<Numbered<Bytes>> (0x5a406d0)
 0x5a40830	1	0x5a71ee0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState>> (0x5a40830) [body matched at
 0x5a411d0	1	0x59f73d0	call	consensus	raw-equal	consensus drop_in_place of a struct holding an async block future (+0x70) and a nested u8-tagged Arc enum struct (0x5a411d0); caller FDE 0x59f73d0 ref
-0x5a41320	1	0x5a8bec0	call	consensus/rust-core	relocation-qualified	drop_in_place of A336 (0x6c8-byte record: rows vector, String, GOT-released field, two 680-byte fields, optional A97 record) (0x5a41320)
 0x5a41550	1	0x59f73d0	call	consensus	raw-equal	Consensus RPC nested future drop (outer)
-0x5a416b0	1	0x5a8bec0	call	node-runtime/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for a 0x6b8-byte struct: an Option<u64>-like 16-byte field, a String, an Option, None in a nanosecond field, of a record
 0x5a41a80	1	0x5a77350	call	consensus	raw-equal	consensus drop_in_place of a struct holding a field at +0x70 and a nested struct with a u8-tagged Arc enum (0x5a41a80; .text bytes only, FDE LSDA not 
-0x5a41b00	1	0x5a53da0	call	consensus	raw-equal	Consensus batch-29: drop_in_place<String + Option<TaskHandle>> (consensus task handle drop) (0x5a41b00)
 0x5a41b30	1	0x59f73d0	call	consensus	raw-equal	consensus drop_in_place of Result<Vec<Committed>, E2> with a u8-tagged error enum E2 (0x5a41b30)
 0x5a42c50	1	0x5a79730	call	consensus	raw-equal	consensus drop_in_place of an outer async future (0x5a42c50) awaiting the 0x5a49e90-shaped future at +0x10 (called from server.rs/rpc.rs poll 0x5a7973
-0x5a432b0	2	0x5a53da0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr210drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$16_usize$C$1644_usize$GT$$C$hl
+0x5a432b0	1	0x5a71ee0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr210drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$16_usize$C$1644_usize$GT$$C$hl
 0x5a437d0	1	0x4e052f0	call	foundation/rust-core	relocation-qualified	Consensus ownership entries (0x5a437d0)
 0x5a439c0	1	0x5a7c7d0	call	node-runtime/vendored-crates	relocation-qualified	unbounded channel state of numbered shared items, tokio::sync::mpsc::chan::Chan<Numb<Arc<_>>, unbounded::Semaphore> (0x5a439c0)
 0x5a43ad0	1	0x59f73d0	call	consensus	raw-equal	Consensus RPC nested future drop (stage)
-0x5a43dc0	2	0x5a53da0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr219drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$6_usize$C$1296_usize$GT$$C$hl_
+0x5a43dc0	1	0x5a71ee0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr219drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$6_usize$C$1296_usize$GT$$C$hl_
 0x5a43f70	1	0x5a7e540	call	foundation/rust-core	relocation-qualified	Tokio Chan drop for a 24-byte shared message (layout witness)
 0x5a442b0	1	0x5a79040	call	consensus	raw-equal	Consensus channel initialization ArcInner cleanup (Task)
 0x5a444e0	1	0x5ab72c0	call	consensus	raw-equal	Consensus channel initialization ArcInner cleanup (Stored)
@@ -1288,28 +1232,22 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a462f0	1	0x5a77350	call	transport/rust-core	raw-equal	RPC body deadline cleanup (0x5a462f0)
 0x5a46730	1	0x59f73d0	call	transport/rust-core	raw-equal	TCP response transfer cleanup (0x5a46730)
 0x5a46b70	1	0x59f73d0	call	transport/rust-core	raw-equal	TCP response duration cleanup (0x5a46b70)
-0x5a47090	1	0x5a3b0b0	call	consensus	raw-equal	Consensus channels: drop the receiver guard of Task (0x5a47090)
 0x5a47120	1	0x5a77350	call	transport/rust-core	raw-equal	RPC timed header cleanup (0x5a47120)
-0x5a47480	1	0x5aab0d0	call	consensus	raw-equal	Consensus channels: drop the receiver guard of Stored (0x5a47480)
 0x5a47f20	2	0x59f73d0	call	transport/rust-core	raw-equal	TcpClient transfer cleanup (0x5a47f20)
 0x5a48650	1	0x59f73d0	call	consensus	raw-equal	consensus drop_in_place of an async fn future (state +0x2968) whose awaitee is an async fn future holding a struct with an async block future field (0
 0x5a486d0	1	0x59f73d0	call	consensus	raw-equal	consensus drop_in_place of an async fn future (state +0x1bc2) holding a struct with an async block future field and a drop flag across an await (0x5a4
 0x5a49e90	1	0x5a79730	call	consensus	raw-equal	consensus drop_in_place of an async future (0x5a49e90): String in unresumed state, tokio JoinHandle awaited in state 3 (called from server.rs/rpc.rs p
 0x5a4b8f0	1	0x5a79730	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h1134ad4f9362449fE [layout-equivalent type parameters; original 
 0x5a4bfb0	3	0x5a7c4d0	call	consensus	raw-equal	Consensus messages: drop Outbound (0x5a4bfb0)
-0x5a4c3b0	1	0x5a4bfb0	jump	foundation/rust-core	relocation-qualified	Consensus ownership tc_b (0x5a4c3b0)
-0x5a4c620	7	0x5a3b0b0	call	node-runtime	raw-equal	core::ptr::drop_in_place::<EnumBoxArcVec> (1-to-1 unique, #3927 wave7)
-0x5a4cfe0	1	0x5a472b0	call	consensus	raw-equal	Consensus messages: drop Message (0x5a4cfe0)
-0x5a4d200	3	0x5a53da0	call	foundation	raw-equal	Drop of the rolling record writer, with its last flush (0x5a4d200)
+0x5a4c620	4	0x5a79730	call	node-runtime	raw-equal	core::ptr::drop_in_place::<EnumBoxArcVec> (1-to-1 unique, #3927 wave7)
+0x5a4d200	1	0x5a71ee0	call	foundation	raw-equal	Drop of the rolling record writer, with its last flush (0x5a4d200)
 0x5a4da30	2	0x59f73d0	call	consensus	raw-equal	consensus drop_in_place<QcError> second copy (0x5a4da30), other codegen unit; callers in network.rs and rpc.rs/server.rs paths
 0x5a4daa0	1	0x5a79730	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr280drop_in_place$LT$tokio..runtime..task..core..Cell$LT$tokio..runtime..blocking..task..BlockingTask$LT$tokio.
 0x5a4dd90	1	0x5a77350	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr58drop_in_place$LT$hl_w20_unb_probe..gen_drops2..G_AAPPP$GT$17h0450a30ad0cf14bfE [layout-equivalent type param
 0x5a4de00	1	0x5a79730	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr54drop_in_place$LT$tokio..runtime..scheduler..Handle$GT$17h92c633a8de8a8001E
 0x5a4e6a0	1	0x5a79730	call	consensus	raw-equal	consensus drop_in_place of a four-Arc value with nested two-Arc struct glue inlined (0x5a4e6a0); callers include rpc.rs/server.rs FDE 0x5a79730
-0x5a4e770	3	0x5a444e0	call	node-runtime	raw-equal	core::ptr::drop_in_place::<Box376OrArc> (node-runtime CGU 2, #3927 wave6)
 0x5a4e800	1	0x5a7b2c0	call	foundation/rust-core	relocation-qualified	out_recver ordered capture teardown, layout witness
 0x5a4f080	1	0x5a77350	call	node-runtime	raw-equal	core::ptr::drop_in_place::<Vec<Elem400>> (#3927 wave5)
-0x5a4fc50	1	0x5a4bfb0	jump	foundation/rust-core	relocation-qualified	Consensus ownership parent_b (0x5a4fc50)
 0x5a50500	1	0x5a794a0	call	consensus	raw-equal	Consensus status and channels: drop Counted<UnboundedSender<u64>> (0x5a50500)
 0x5a505e0	2	0x59f73d0	call	node-runtime	raw-equal	core::ptr::drop_in_place::<(Option<EnumDrop152>, String)> (1-to-1 unique, #3927 wave5)
 0x5a50650	3	0x59f73d0	call	transport/rust-core	raw-equal	Stream drop on replacement (0x5a50650)
@@ -1317,15 +1255,15 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a516f0	1	0x5a7b2c0	call	consensus	raw-equal	consensus drop_in_place of an enum A(two-Arc struct) | B(Arc) (0x5a516f0) with null-pointer niche; caller FDE 0x5a7b2c0 references server.rs
 0x5a517f0	1	0x5a758f0	call	foundation/rust-core	relocation-qualified	_ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$ (0x5a517f0)
 0x5a51a80	1	0x5a77350	call	node-runtime/vendored-crates	relocation-qualified	pair of semaphore permits, (tokio OwnedSemaphorePermit, OwnedSemaphorePermit) (0x5a51a80)
-0x5a52040	2	0x4dfe6d0	call	consensus	raw-equal	Consensus channels: drop PeerView (0x5a52040)
+0x5a52040	1	0x4dfe6d0	call	consensus	raw-equal	Consensus channels: drop PeerView (0x5a52040)
 0x5a52490	2	0x5a794a0	call	transport/rust-core	raw-equal	Listener timer entry drop (0x5a52490)
 0x5a52790	2	0x5a794a0	call	transport/rust-core	raw-equal	Listener delay cancellation (0x5a52790)
 0x5a53da0	1	0x5a71ee0	call	consensus	raw-equal	Heartbeat tracker drop (0x5a53da0)
 0x5a54100	1	0x5a79730	call	node-runtime	raw-equal	core::ptr::drop_in_place::<WrapVec432> (#3927 wave7)
 0x5a555c0	2	0x5a7c7d0	call	consensus	raw-equal	consensus drop_in_place of (tokio UnboundedReceiver of a 64-byte message, Arc of an 8-byte value) (0x5a555c0); caller FDE 0x5a7dce0 references server.
-0x5a55620	3	0x5a3abe0	call jump	consensus	raw-equal	Consensus status and channels: drop Counted<UnboundedSender<Bytes>> (0x5a55620)
-0x5a55820	3	0x5a3abe0	call	consensus	raw-equal	Paired channel worker counted input destructor
-0x5a55ca0	2	0x5a3abe0	call	node-runtime	raw-equal	core::ptr::drop_in_place::<PairUnw40> (#3927 wave7)
+0x5a55620	2	0x5a7c7d0	call	consensus	raw-equal	Consensus status and channels: drop Counted<UnboundedSender<Bytes>> (0x5a55620)
+0x5a55820	2	0x5a7c7d0	call	consensus	raw-equal	Paired channel worker counted input destructor
+0x5a55ca0	1	0x5a7d380	call	node-runtime	raw-equal	core::ptr::drop_in_place::<PairUnw40> (#3927 wave7)
 0x5a55ef0	1	0x5a77350	call	node-runtime	raw-equal	core::ptr::drop_in_place::<WrapOptVec400> (#3927 wave7)
 0x5a56dc0	1	0x5a79040	call	consensus	raw-equal	Consensus status and channels: drop Counted<UnboundedReceiver<Task>> (0x5a56dc0)
 0x5a56e20	3	0x5a79730	call	consensus	raw-equal	consensus drop_in_place of (tokio UnboundedSender of a 64-byte message, Arc of an 8-byte value) (0x5a56e20); callers include rpc.rs/server.rs FDEs 0x5
@@ -1335,12 +1273,10 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a59590	1	0x5a77350	call	transport/rust-core	raw-equal	Frame wire and optional body cleanup (0x5a59590)
 0x5a59800	1	0x5a79730	call	consensus	raw-equal	Consensus RPC lookup and selection future cancellation (0x5a59800)
 0x5a59ce0	1	0x59f73d0	call	consensus	raw-equal	consensus drop_in_place<Result<String, anyhow::Error>> (0x5a59ce0), argument-promoted (cap, ptr); called from network.rs/rpc.rs FDE 0x59f73d0
-0x5a5b1e0	1	0x5a8bec0	call	foundation/rust-core	relocation-qualified	drop_in_place of A97 (optional record with a 48-byte-bucket hash table, None in a nanosecond field) (0x5a5b1e0)
 0x5a5b2e0	2	0x59f73d0	call	transport/rust-core	raw-equal	Client connect cancellation (0x5a5b2e0)
 0x5a5b3b0	1	0x5a77350	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place<tasks::session::session::{{closure}}> [stand-in type arguments] (0x5a5b3b0)
 0x5a5b750	1	0x5a77000	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place<tasks::session::task<tasks::session::session::{{closure}}>::{{closure}}> [stand-in type argumen (0x5a5b750)
 0x5a5ba50	1	0x5a79040	call	transport	raw-equal	Drop the 152-byte blocking forwarding capture (0x5a5ba50)
-0x5a5bad0	1	0x5a4bfb0	jump	consensus	raw-equal	Consensus channels: drop Status (0x5a5bad0)
 0x5a5be80	1	0x5a7c7d0	call	consensus	raw-equal	Consensus status and channels: drop UnboundedSender<Bytes> (0x5a5be80)
 0x5a5c270	2	0x59f73d0	call	transport/rust-core	raw-equal	TcpClient write cancellation (0x5a5c270)
 0x5a5c2e0	1	0x5a7b2c0	call	consensus	raw-equal	consensus drop_in_place of an async move block future (0x5a5c2e0) capturing the four-Arc value and the (Sender, Arc) pair; caller FDE 0x5a7b2c0 refere
@@ -1364,30 +1300,23 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a7f3a0	1	0x5a7b2c0	call	consensus	raw-equal	Consensus broadcast: send a message to every peer (0x5a7f3a0)
 0x5a8b3e0	4	0x2e1b6b0	call	consensus/rust-alloc	relocation-qualified	Consensus channels: Arc<Vec<Row>>::drop_slow (0x5a8b3e0)
 0x5a8bd00	1	0x5a7f6f0	call	consensus/rust-alloc	relocation-qualified	same compiled body as node115-fp-consensus-5a8d420 (0x5a8d420), but 1 of 4 callee/data referents differ: +0xf 0x5a42870->0x5a43f70. Concrete type not 
-0x5a8c0f0	11	0x2ac6c80	call jump	consensus/rust-alloc	relocation-qualified	Consensus channels: Arc<AtomicU64>::drop_slow (0x5a8c0f0)
-0x5a8c110	9	0x2a96f10	call jump	node-runtime/rust-alloc	relocation-qualified	Arc::drop_slow of the locked rejection log (0x5a8c110)
-0x5a8c3e0	5	0x4c29a20	call	foundation/rust-alloc	relocation-qualified	Arc::drop_slow for Tokio channel of shared buffers (layout witness)
+0x5a8c0f0	1	0x5a7dce0	call	consensus/rust-alloc	relocation-qualified	Consensus channels: Arc<AtomicU64>::drop_slow (0x5a8c0f0)
+0x5a8c110	6	0x2afa140	call	node-runtime/rust-alloc	relocation-qualified	Arc::drop_slow of the locked rejection log (0x5a8c110)
 0x5a8c530	4	0x5a7c7d0	call	foundation/rust-alloc	relocation-qualified	Arc::drop_slow layout witness, sender map and set
-0x5a8ca60	8	0x29f7280	call jump	foundation/rust-alloc	relocation-qualified	Arc::drop_slow layout witness, 24-byte ring and three trees
+0x5a8ca60	6	0x29f7280	call	foundation/rust-alloc	relocation-qualified	Arc::drop_slow layout witness, 24-byte ring and three trees
 0x5a8cdb0	1	0x5a794a0	call		none	
-0x5a8d2f0	1	0x5a55820	call	consensus/rust-alloc	relocation-qualified	Consensus channels: Arc<Chan<String>>::drop_slow (0x5a8d2f0)
-0x5a8d420	4	0x2ac6c80	call jump	consensus/rust-alloc	relocation-qualified	Consensus batch-29: Arc<#[repr(align(128))] DropInner>::drop_slow (consensus 128B-aligned inner release) (0x5a8d420)
-0x5a8d490	1	0x4f354e0	call	consensus/rust-alloc	relocation-qualified	Consensus channels: Arc<Chan<Stored>>::drop_slow (0x5a8d490)
 0x5a8d7c0	3	0x2e1b6b0	call	foundation/rust-alloc	relocation-qualified	Consensus ownership envelope (0x5a8d7c0)
-0x5a8d900	1	0x5a3b0b0	call jump	consensus/rust-alloc	relocation-qualified	Consensus channels: Arc<Chan<Task>>::drop_slow (0x5a8d900)
-0x5a8ddb0	9	0x29f7280	call	consensus/rust-alloc	relocation-qualified	Consensus batch-29: Arc<String + [u64; 2]>::drop_slow (consensus named payload release) (0x5a8ddb0)
+0x5a8ddb0	7	0x29f7280	call	consensus/rust-alloc	relocation-qualified	Consensus batch-29: Arc<String + [u64; 2]>::drop_slow (consensus named payload release) (0x5a8ddb0)
 0x5a8df90	5	0x29f7280	call	foundation/rust-alloc	relocation-qualified	Weak-count guard: weak count at +8
-0x5a8e090	6	0x2a95520	call	foundation/rust-alloc	relocation-qualified	Arc strides: entry 0x5a8e090
+0x5a8e090	2	0x2e157c0	call	foundation/rust-alloc	relocation-qualified	Arc strides: entry 0x5a8e090
 0x5a8e150	1	0x595f2e0	call	foundation/rust-alloc	relocation-qualified	Arc::drop_slow layout witness, tree with plain entries
-0x5a8e320	3	0x4f35760	call	foundation/rust-alloc	relocation-qualified	Arc::drop_slow layout witness, lock with 408-byte ring entries
-0x5a8e7c0	23	0x2705af0	address call jump	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha09ff6975277027dE
-0x5a8e800	4	0x4f35760	call	foundation/rust-alloc	relocation-qualified	Arc::drop_slow layout witness, lock with 40-byte ring entries
+0x5a8e320	2	0x4faf9c0	call	foundation/rust-alloc	relocation-qualified	Arc::drop_slow layout witness, lock with 408-byte ring entries
+0x5a8e7c0	19	0x2705af0	address call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha09ff6975277027dE
+0x5a8e800	3	0x4faf560	call	foundation/rust-alloc	relocation-qualified	Arc::drop_slow layout witness, lock with 40-byte ring entries
 0x5a8e8a0	1	0x595f2e0	call	foundation/rust-alloc	relocation-qualified	out_recver shared callback and four tables, layout witness
-0x5a8eb50	5	0x2a95520	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0) Arc<T>::drop_slow, ArcInner 0x38 bytes, T = Mutex<L1Map<9-variant key, 0xf8-byte row>> (ring Drop and tree IntoIter Drop out of l
-0x5a8ee10	1	0x5a406d0	call jump	consensus/rust-alloc	relocation-qualified	same compiled body as node115-fp-consensus-5a8d420 (0x5a8d420), but 1 of 4 callee/data referents differ: +0xf 0x5a42870->0x5a439c0. Concrete type not 
-0x5a8ee80	1	0x5a5cf00	call jump	consensus/rust-alloc	relocation-qualified	same compiled body as node115-fp-consensus-5a8d420 (0x5a8d420), but 1 of 4 callee/data referents differ: +0xf 0x5a42870->0x5a3fac0. Concrete type not 
-0x5a8eef0	3	0x2a95520	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0) Arc<T>::drop_slow, ArcInner 0x80 bytes, T = Mutex<client-cache layout: [u64; 6], L1Map<u64, (Arc<_>, Arc<_>)>, [u64; 3]> [layout-
-0x5a8f2e0	2	0x5a3abe0	call	foundation/rust-alloc	relocation-qualified	Arc::drop_slow layout witness, lock with 40-byte hash buckets
+0x5a8eb50	1	0x2e1b6b0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0) Arc<T>::drop_slow, ArcInner 0x38 bytes, T = Mutex<L1Map<9-variant key, 0xf8-byte row>> (ring Drop and tree IntoIter Drop out of l
+0x5a8eef0	1	0x2e1b6b0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0) Arc<T>::drop_slow, ArcInner 0x80 bytes, T = Mutex<client-cache layout: [u64; 6], L1Map<u64, (Arc<_>, Arc<_>)>, [u64; 3]> [layout-
+0x5a8f2e0	1	0x5a7d380	call	foundation/rust-alloc	relocation-qualified	Arc::drop_slow layout witness, lock with 40-byte hash buckets
 0x5a8fd20	1	0x5a7e540	call	foundation/vendored-crates	relocation-qualified	tokio::task::spawn::spawn::<tk::sc::{closure#0}> [stand-in type arguments] (0x5a8fd20)
 0x5aa6e80	1	0x5a7b2c0	call	foundation/vendored-crates	raw-equal	tokio (1.53.1) _ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17h039706e3e6530c0cE
 0x5aa7150	1	0x5a77000	call	foundation/vendored-crates	raw-equal	tokio (1.53.1) _ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17h039706e3e6530c0cE
@@ -1395,12 +1324,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5aa76a0	1	0x5a77000	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio7runtime9scheduler14current_thread6Handle5spawn17h75c93a65565d8f95E
 0x5aa86a0	1	0x59f73d0	call	consensus	raw-equal	consensus: thiserror Display for the 46-variant consensus verification error (Hardfork mismatch .. Tx too large) (0x5aa86a0)
 0x5aa9050	3	0x59f73d0	call	transport/vendored-crates	raw-equal	TCP RPC anyhow formatting (0x5aa9050)
-0x5aab0d0	1	0x4f354e0	call	consensus	raw-equal	Consensus channels: <Rx<Stored> as Drop>::drop (0x5aab0d0)
 0x5aab270	1	0x5a7f6f0	call	foundation/vendored-crates	relocation-qualified	Tokio bounded Rx drop, shared handle and Instant layout witness
-0x5aab740	1	0x5a406d0	call	consensus	raw-equal	Consensus channels: drain a closing channel of Numbered<Bytes> (0x5aab740)
-0x5aab800	1	0x5a3e040	call	foundation/vendored-crates	relocation-qualified	<tokio::sync::mpsc::chan::Rx<T, S> as core::ops::drop::Drop>::drop::_{{closure}}::Guard<T, S>::drain (0x5aab800): 7 of 8 references agree
-0x5aab990	1	0x5a55820	call	foundation/vendored-crates	raw-equal	tokio (1.44.2,1.45.1) _ZN82_$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop28_$
-0x5aaba30	1	0x5a5cf00	call	consensus	raw-equal	Consensus channels: drain a closing channel of Bytes (0x5aaba30)
 0x5aabb20	1	0x4faf9c0	call	foundation/vendored-crates	relocation-qualified	Tokio 1.53.1 receive poll for 48-byte RPC updates (0x5aabb20)
 0x5aac2c0	1	0x564b510	call	foundation/vendored-crates	relocation-qualified	rayon Chain::drive_unindexed of the parallel timeout-certificate check over the two halves of a ring buffer, join and in (0x5aac2c0)
 0x5ab1930	1	0x5a72eb0	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStructVariant>::serialize_field
@@ -1433,12 +1357,12 @@ target	functions	first_user	how	owner	compare_state	label
 0x5acfd40	1	0x2e098e0	call		none	
 0x5ad0110	1	0x2e098e0	call		none	
 0x5ad7af0	1	0x5a79730	call	consensus	raw-equal	Consensus RPC queue (collect boxed queue)
-0x5b0aa00	3	0x5a59800	call	consensus	raw-equal	Consensus RPC timeout future drop (0x5b0aa00)
+0x5b0aa00	2	0x5a79730	call	consensus	raw-equal	Consensus RPC timeout future drop (0x5b0aa00)
 0x5b0b620	1	0x5b2b500	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr58drop_in_place$LT$hl_w20_unb_probe..gen_drops2..G_AAPPP$GT$17h0450a30ad0cf14bfE [layout-equivalent type param
 0x5b0d780	1	0x5b2b150	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
 0x5b0dd90	1	0x5acc6d0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr81drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_PPPPA$GT$$GT$17hd4d242e117c8ab9fE [layou
 0x5b0ef30	1	0x59f73d0	call	consensus	raw-equal	consensus drop_in_place of Result<Option<Vec<Loaded>>, anyhow::Error> (0x5b0ef30)
-0x5b133d0	3	0x5a59800	call	consensus	raw-equal	consensus drop_in_place of Box<T> for a 0x2a00-byte future T (drop 0x5b0aa00) (0x5b133d0); 8 direct callers
+0x5b133d0	2	0x5a79730	call	consensus	raw-equal	consensus drop_in_place of Box<T> for a 0x2a00-byte future T (drop 0x5b0aa00) (0x5b133d0); 8 direct callers
 0x5b15ac0	2	0x5ad7af0	call	consensus	raw-equal	Consensus RPC boxed future vector drop (0x5b15ac0)
 0x5b19ab0	1	0x5b7bc60	call	consensus	raw-equal	consensus drop_in_place<L1MapIntoIter<u64, [u8; 16]>> (CGU-2) (0x5b19ab0)
 0x5b1a6c0	1	0x5acae30	call	consensus	raw-equal	consensus drop_in_place<L1MapIntoIter<[u8; 20], u64>> (CGU-1) (0x5b1a6c0)
@@ -1486,7 +1410,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5bb1a60	7	0x2a4fc50	call	foundation/vendored-crates	raw-equal	parking_lot (0.12.3) _ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow
 0x5bb2110	7	0x2a4fc50	call	foundation/vendored-crates	raw-equal	parking_lot (0.12.3) _ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow
 0x5bb5650	23	0x29f7280	call	foundation/vendored-crates	raw-equal	parking_lot (0.12.3,0.12.5) _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h85d992166f0209eeE
-0x5bb59d0	30	0x29f7280	call	transport/vendored-crates	relocation-qualified	IP registry parking_lot contended lock (0x5bb59d0)
+0x5bb59d0	24	0x29f7280	call	transport/vendored-crates	relocation-qualified	IP registry parking_lot contended lock (0x5bb59d0)
 0x5bb78f0	1	0x2e1fe30	address	foundation/vendored-crates	raw-equal	primitive-types 0.12.2: _ZN60_$LT$primitive_types..H256$u20$as$u20$core..fmt..Display$GT$3fmt17h60e43922159ed5f7E
 0x5bb8e10	1	0x5a77350	call	foundation/vendored-crates	relocation-qualified	primitive_types Standard::sample::<OsRng> for H256 (0x5bb8e10)
 0x5bb9340	1	0x4e37090	call	foundation/rust-std	raw-equal	std (rustc-1.95.0-sysroot) _ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17hf6bc4b85e46f3850E.llvm.17883673292925991201
@@ -1495,7 +1419,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5bbd780	2	0x5b5bc90	call	foundation/rust-core	raw-equal	Rust _ZN4core3ops8function6FnOnce9call_once
 0x5c4f380	1	0x595a500	address	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17hfc874f713465a090E (one of 3 identical bodies)
 0x5c4fba0	1	0x57e8870	call	foundation/vendored-crates	raw-equal	serde_json 1.0.152 _ZN63_$LT$serde_json..value..Value$u20$as$u20$core..fmt..Display$GT$3fmt17h49212bdfa2b48324E
-0x5c54800	16	0x274b890	call	foundation/vendored-crates	raw-equal	serde_json (1.0.120,1.0.140) _ZN10serde_json5error5Error6syntax17h6c2b17b422dd79f9E
+0x5c54800	18	0x274b890	call	foundation/vendored-crates	raw-equal	serde_json (1.0.120,1.0.140) _ZN10serde_json5error5Error6syntax17h6c2b17b422dd79f9E
 0x5c55230	3	0x4ec9510	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154 _ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$3end17hc886bb02a948
 0x5c55420	3	0x4ec9510	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ops8function6FnOnce9call_once17hf62e66d787d1b4aeE.llvm.14590025933667799290
 0x5c558a0	19	0x4d522c0	call	foundation/vendored-crates	raw-equal	serde_json 1.0.152 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map17h18f21f337f01e2c1E
@@ -1505,7 +1429,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5c84210	21	0x2a4fc50	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
 0x5c842e0	26	0x2a4fc50	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now
 0x5c87d50	29	0x2317b10	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
-0x5c9b050	19	0x2af77f0	call	foundation/rust-std	raw-equal	std::process::abort
+0x5c9b050	10	0x2af77f0	call	foundation/rust-std	raw-equal	std::process::abort
 0x5c9b830	1	0x2e098e0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio6__print
 0x5c9d1c0	4	0x4e37090	call	foundation/rust-std	raw-equal	held lock access panic
 0x5ca0d20	9	0x2cdca20	call	foundation/rust-std	raw-equal	_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register
@@ -1516,7 +1440,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x5ce1860	1	0x5a2f670	address	foundation/vendored-crates	raw-equal	tokio 1.44.2/1.45.1/1.46.1/1.52.3/1.54.1: one of 7 identical bodies, e.g. _ZN77_$LT$tokio..runtime..task..error..JoinError$u20$as$u20$core..fmt..Displ
 0x5ce2080	2	0x2cdca20	call	foundation/rust-std	raw-equal	std (rustc-1.95.0-sysroot) _ZN3std6thread5local17LocalKey$LT$T$GT$4with17he0dfe851fffeed82E
 0x5ce5310	1	0x5a7f6f0	call	foundation/vendored-crates	raw-equal	tokio 1.44.2 (overflow-checks): _ZN5tokio4sync15batch_semaphore9Semaphore18add_permits_locked17h069d6471d7a34249E.llvm.2164554768586270185
-0x5ce57c0	6	0x5a3b0b0	call	foundation/vendored-crates	raw-equal	tokio (1.53.1,1.53.3) _ZN5tokio4sync6notify11NotifyGuard14notify_waiters17h40778bd3d43c2953E
 0x5ce86d0	3	0x5a794a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha6057981584fe1e9E
 0x5ce8da0	3	0x5a794a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4c45b5e1b6a2ae6eE
 0x5ce91b0	5	0x2cdca20	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4task12atomic_waker11AtomicWaker15register_by_ref
@@ -1535,5 +1458,5 @@ target	functions	first_user	how	owner	compare_state	label
 0x6355830	65	0x2346b80	address call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
 0x6355900	1	0x5824b60	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_calloc
 0x63577f0	5	0x5a79040	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_mallocx
-0x635de30	145	0x1a4cce0	address call jump	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+0x635de30	124	0x1a4cce0	address call jump	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
 0x63f0210	2	0x595cb30	address call	foundation/compiler-builtins	raw-equal	Rust 1.95.0 _RNvNtNtCs7Mp4AFc2blE_17compiler_builtins4math17full_availability3fma

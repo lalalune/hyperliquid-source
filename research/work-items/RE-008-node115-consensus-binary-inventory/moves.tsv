@@ -21,6 +21,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x22fe120	171	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2310be0	200	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2311670	187	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2311c70	190	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x2313280	443	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x23c18b0	118	consensus	staking	now	R1	strong	effects.tsv: uses the names of VoteChoice: yes no abstain
 0x23c2ed0	223	consensus	staking	now	R1	strong	effects.tsv: uses the names of ProposalCategory: accelerated constitutional
@@ -29,11 +30,13 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x243af50	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x24a9f30	201	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x24ae640	67	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x24b3bd0	161	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x24b3f00	353	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x24b4bc0	39	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x24b6d00	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x25e1e80	17	consensus	assets	now	R1	strong	effects.tsv: newtype code that passes the type name Token
 0x262da90	73	consensus	foundation	now	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
+0x269f210	17	consensus	orderbook	now	R1	strong	passes the type name Cloid; answers-round-3.tsv of the ownership rules gives both to orderbook
 0x26b3160	39	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x26b6c70	39	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x26b76b0	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -48,16 +51,20 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x2784440	232	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2784530	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2785d30	284	staking	consensus	now	R1	strong	uses the names of Stakes: validator_to_stake hard_validators
+0x2785e50	326	abci	consensus	now	R1	probable	T3: 0x2785e50 writes since_last_success last_ack_duration reported_horizon_status, the rows of heartbeat_statuses, which only ConsensusStatus (0x2e13c40) holds; 0x2785fa0 writes round and horizon_status, the value of reported_horizon_status, which only 0x2785e50 holds
+0x2785fa0	281	abci	consensus	now	R1	probable	T3: 0x2785e50 writes since_last_success last_ack_duration reported_horizon_status, the rows of heartbeat_statuses, which only ConsensusStatus (0x2e13c40) holds; 0x2785fa0 writes round and horizon_status, the value of reported_horizon_status, which only 0x2785e50 holds
 0x27860c0	281	abci	consensus	now	R1	strong	uses the names of RpcRequest: until_block_hash after_round
 0x2786e90	284	abci	consensus	now	R1	strong	uses the names of HorizonStatus: horizon_margin n_queries_beyond_horizon
 0x292d570	25	consensus	action-wire	peer	R1	probable	derive text names SignatureTrackerName (T3, types.tsv of the rules: held by VoteGlobalAction only)
 0x2932d80	39	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x29af600	47	consensus	foundation/rust-core	now	R2	strong	derived Debug of core::net::parser::AddrKind: the table 0x6445a40 names Ip Ipv4 Ipv6 Socket SocketV4 SocketV6
 0x29b0530	25	consensus	evm	now	R1	probable	derive text names BuildBlockContext (T3: held by HyperEvm only; type-owners.tsv says evm too)
 0x29e8c00	188	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x29ee000	353	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x29f2580	270	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x29f2a90	270	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x29f52d0	95	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2a8d920	47	consensus	foundation/vendored-crates	now	R2	strong	derived Debug of the UserError of h2: the table 0x644b0a8 names InactiveStreamId UnexpectedFrameType PayloadTooBig and so on
 0x2a931a0	201	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a93270	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a93300	270	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -66,8 +73,10 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x2a93e20	270	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a93f30	158	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a93fd0	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2a95520	1604	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x2a96b10	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a96ba0	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2a96f10	1160	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x2a9a360	39	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a9a9d0	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2a9dea0	41	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -85,11 +94,14 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x2aacdb0	95	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2aad8a0	71	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ab4690	451	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ab4880	161	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x2ab6020	199	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ab6d40	347	consensus	foundation/rust-core	now	R2	probable	drop glue of the outbound message enum: a jump table over the variants, each arm only drops its fields
 0x2ab8410	353	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ab8580	294	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ab9630	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ab96c0	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2aba8d0	69	consensus	foundation/rust-core	now	R2	probable	drop glue of a struct or a future: it takes the pointer alone and only drops the fields
 0x2abbde0	138	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2abc340	168	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2abc3f0	945	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -105,8 +117,10 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x2ac3360	270	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ac6260	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ac62f0	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ac6c80	137	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x2ac8920	405	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ac9270	95	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c7c710	47	consensus	foundation/vendored-crates	now	R2	strong	derived Debug of the OutOfGasError of revm: its table names Basic MemoryLimit Memory Precompile InvalidOperand ReentrancySentry
 0x2c820f0	201	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c821c0	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c82250	270	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -125,15 +139,18 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x2c8c4b0	102	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c8cad0	39	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c8e090	100	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8e900	62	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x2c928c0	124	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c92a70	97	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c94300	334	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c995f0	622	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c99f50	451	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c9a120	161	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x2c9b0e0	199	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c9c770	353	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c9c8e0	294	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2c9d1f0	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c9dc30	69	consensus	foundation/rust-core	now	R2	probable	drop glue of a struct or a future: it takes the pointer alone and only drops the fields
 0x2c9f600	138	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca02f0	168	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca03a0	945	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -147,12 +164,15 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x2ca6ba0	270	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca8ca0	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ca8d30	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ca9d00	137	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x2cab640	585	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2cac3f0	213	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2cad330	602	consensus	foundation	now	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
 0x2dd7a90	137	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2dd7b20	270	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2dd84b0	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2dd8f00	1604	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
+0x2dd9aa0	1160	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x2ddbc20	39	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ddbc50	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ddbeb0	39	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -168,6 +188,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x2de6400	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2df2fd0	334	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2df9a70	451	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2df9c40	163	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x2dfa490	101	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2dfbd90	294	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2dfc880	371	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -180,6 +201,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x2e02be0	270	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2e064e0	232	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2e066f0	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2e4eed0	47	consensus	foundation/vendored-crates	now	R2	strong	derived Debug of the ErrorKind of http::uri: the table 0x6453750 names InvalidUriChar InvalidScheme InvalidAuthority and so on
 0x2fd3520	170	consensus	abci	now	R1	probable	derive text names MakeQuorumState (T3: held by HashSignatureTracker (l1/src/abci/hash_signature_tracker.rs) only; type-owners.tsv says abci too)
 0x2feb170	564	consensus	exchange	now	R1	probable	derive text names GossipPriorityGasAuction (T3, types.tsv of the rules: held by PriorityTracker only)
 0x3156020	5934	consensus	exchange	now	R1	probable	derive text names GossipPriorityGasAuction (T3, types.tsv of the rules: held by PriorityTracker only)
@@ -195,11 +217,13 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x4229630	25	consensus	abci	now	R1	probable	derive text names MakeQuorumState (T3: held by HashSignatureTracker (l1/src/abci/hash_signature_tracker.rs) only; type-owners.tsv says abci too)
 0x4231230	90	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x43512c0	25	consensus	evm	now	R1	probable	derive text names BuildBlockContext (T3: held by HyperEvm only; type-owners.tsv says evm too)
+0x44db560	47	consensus	foundation/vendored-crates	now	R2	strong	derived Debug of the OutOfGasError of revm: its table names Basic MemoryLimit Memory Precompile InvalidOperand ReentrancySentry
 0x46de310	25	consensus	action-wire	peer	R1	probable	derive text names SignatureTrackerName (T3, types.tsv of the rules: held by VoteGlobalAction only)
 0x48242f0	170	consensus	abci	now	R1	probable	derive text names MakeQuorumState (T3: held by HashSignatureTracker (l1/src/abci/hash_signature_tracker.rs) only; type-owners.tsv says abci too)
 0x4837f70	564	consensus	exchange	now	R1	probable	derive text names GossipPriorityGasAuction (T3, types.tsv of the rules: held by PriorityTracker only)
 0x4afd380	5934	consensus	exchange	now	R1	probable	derive text names GossipPriorityGasAuction (T3, types.tsv of the rules: held by PriorityTracker only)
 0x4b74ab0	5194	consensus	node-runtime	now	R1	probable	derive text names Hardfork (T4: type-owners.tsv, basis split. T3 says l1-shared (Context holds it); rules.md leaves that contradiction open)
+0x4c29a20	238	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x4c34520	314	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4c35270	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4d69bd0	118	consensus	staking	now	R1	strong	effects.tsv: uses the names of VoteChoice: yes no abstain
@@ -208,6 +232,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x4d7e590	17	consensus	assets	now	R1	strong	effects.tsv: newtype code that passes the type name Token
 0x4dbf230	289	consensus	foundation	now	R1	strong	effects.tsv: equal body to 0x3cc5980: given up by RE-001-node115-staking-binary-inventory: L1Map from a list of rows: it sorts by a 20-byte key, removes doubles and puts more than 64 rows in a BTreeMap. No name, Location or constant 
 0x4de6f50	238	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x4de74b0	238	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x4debeb0	57	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4df82d0	219	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4df83b0	235	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -217,6 +242,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x4df9c30	945	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4dfe2f0	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4e08870	425	consensus	foundation	now	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
+0x4e50d90	163	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x4f2d710	90	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4f306e0	304	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4f30d40	202	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -226,13 +252,17 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x4f33da0	132	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4f34aa0	148	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x4f34be0	92	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x4f354e0	137	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x4f35570	238	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x4f35760	321	consensus	foundation/rust-core	now	R2	probable	drop glue of a struct or a future: it takes the pointer alone and only drops the fields
 0x4faed00	281	abci	consensus	now	R1	strong	uses the names of RpcRequest: until_block_hash after_round
 0x51ad920	25	consensus	evm	now	R1	probable	derive text names Mempool (T3: held by BuildBlockContext, that by HyperEvm; type-owners.tsv says evm too)
 0x51aef40	90	consensus	foundation/rust-core	now	R2	strong	effects.tsv: equal body to 0x2307e10: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x51af5c0	238	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x51c68d0	314	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x51c87d0	203	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x525b610	57	consensus	foundation/rust-core	now	R2	strong	effects.tsv: answers-round-3.tsv: Equal body of the answered 0x1d935a0: same masked code, callees, keys, types, texts and lines, also in the callees down to level four. takes only the pointer; 1 direct ...
+0x5380120	17	consensus	orderbook	now	R1	strong	passes the type name Cloid; answers-round-3.tsv of the ownership rules gives both to orderbook
 0x53d6950	25	consensus	action-wire	peer	R1	probable	derive text names SignatureTrackerName (T3, types.tsv of the rules: held by VoteGlobalAction only)
 0x53d7f10	90	consensus	foundation/rust-core	now	R2	strong	effects.tsv: equal body to 0x2307e10: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x53d83a0	90	consensus	foundation/rust-core	now	R2	strong	effects.tsv: equal body to 0x2307e10: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -243,10 +273,12 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x5624e00	90	consensus	foundation/rust-core	now	R2	strong	effects.tsv: equal body to 0x2307e10: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x56277c0	266	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5627f50	90	consensus	foundation/rust-core	now	R2	strong	effects.tsv: equal body to 0x2307e10: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5635ef0	161	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x56365d0	101	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x563d680	57	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x563fda0	90	consensus	foundation/rust-core	now	R2	strong	effects.tsv: equal body to 0x2307e10: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5641640	288	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x57d6fe0	238	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x57d9890	57	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x57d99a0	148	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x57dbf80	304	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -271,26 +303,34 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x5947390	92	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x594aee0	55	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x594bfe0	259	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x594e400	439	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x594ea90	236	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x59538f0	163	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x59539d0	92	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5953e40	411	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x59572b0	92	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5957530	187	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5958ef0	1206	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x59d0e90	169	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a2e0b0	47	consensus	foundation/vendored-crates	now	R2	strong	derived Debug of the OutOfGasError of revm: its table names Basic MemoryLimit Memory Precompile InvalidOperand ReentrancySentry
 0x5a3a1e0	222	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3a2c0	158	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3a4a0	171	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3aaf0	240	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a3abe0	329	consensus	foundation/rust-core	now	R2	probable	drop glue of a struct or a future: it takes the pointer alone and only drops the fields
 0x5a3ad30	284	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a3b0b0	482	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
 0x5a3bd30	84	consensus	foundation/rust-core	now	R2	strong	effects.tsv: equal body to 0x5a555c0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3bd90	222	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3c560	171	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3c610	266	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3cfc0	97	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a3db20	171	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
+0x5a3e040	351	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
 0x5a3ef40	124	consensus	foundation/rust-core	now	R2	strong	effects.tsv: equal body to 0x2a991a0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a3f700	90	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a40070	171	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a406d0	351	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
 0x5a411d0	136	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a41550	249	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a41a80	124	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -300,16 +340,23 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x5a42a50	57	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a42c50	69	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a43ad0	176	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a442b0	209	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
+0x5a444e0	205	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
 0x5a44740	97	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a44a60	64	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a44eb0	236	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a456b0	105	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a47090	130	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
+0x5a472b0	148	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
 0x5a47350	97	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a473c0	188	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a47480	119	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
 0x5a479c0	64	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a47e90	130	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
 0x5a48650	115	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a486d0	80	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a49e90	62	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a4bfb0	347	consensus	foundation/rust-core	now	R2	probable	drop glue of the outbound message enum: a jump table over the variants, each arm only drops its fields
 0x5a4cfe0	445	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a4da30	101	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a4e6a0	199	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -318,20 +365,30 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x5a516f0	132	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a51f90	168	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a52040	945	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a53da0	851	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
 0x5a555c0	84	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a55620	222	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a55820	616	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
+0x5a56dc0	84	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x5a56e20	222	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a56f00	148	consensus	foundation/rust-core	now	R2	probable	effects.tsv: answers-round-3.tsv: Same masked code as the answered 0x29eeb00, other callee: 0x5a8e150 in place of 0x161a9e0, 0x5a8e8a0 in place of 0x161a9e0. takes only the pointer; lowers three Arc ...
 0x5a59330	288	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a59630	451	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a59800	566	consensus	foundation/rust-core	now	R2	probable	drop glue of a struct or a future: it takes the pointer alone and only drops the fields
 0x5a59ce0	36	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a5a2a0	84	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a5bad0	681	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a5be80	171	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5a5c2e0	261	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5a5cf00	351	consensus	foundation/rust-core	now	R2	probable	drop glue of a tokio channel end: it closes the channel, wakes the waiters, takes the queued values out and drops them; R2 counts the Drop work of a library type as drop glue
 0x5a72a20	494	node-runtime	consensus	now	R1	strong	uses the names of HeartbeatJailingConfig: dry_run latency_ema_jail_threshold
 0x5a72c10	661	node-runtime	consensus	now	R1	strong	uses the names of HeartbeatJailingConfig: dry_run latency_ema_jail_threshold
+0x5a8bec0	552	consensus	foundation/rust-core	now	R2	probable	drop glue: it takes the pointer alone and only drops fields; one field is a record writer of foundation whose own Drop flushes. effects.tsv has 44 strong drop glue rows that reach the same flush
+0x5aab0d0	406	consensus	foundation/vendored-crates	now	R2	probable	drain of a tokio receiver on drop: takes the queued values out and drops them. The equal place in 0x5a3e040 and 0x5a55820 calls 0x5aab800 and 0x5aab990, on main the tokio Drop of Rx
+0x5aab740	192	consensus	foundation/vendored-crates	now	R2	probable	drain of a tokio receiver on drop: takes the queued values out and drops them. The equal place in 0x5a3e040 and 0x5a55820 calls 0x5aab800 and 0x5aab990, on main the tokio Drop of Rx
+0x5aaba30	184	consensus	foundation/vendored-crates	now	R2	probable	drain of a tokio receiver on drop: takes the queued values out and drops them. The equal place in 0x5a3e040 and 0x5a55820 calls 0x5aab800 and 0x5aab990, on main the tokio Drop of Rx
 0x5b09270	25	consensus	abci	now	R1	probable	derive text names MakeQuorumState (T3: held by HashSignatureTracker (l1/src/abci/hash_signature_tracker.rs) only; type-owners.tsv says abci too)
+0x5b0a910	238	consensus	foundation/rust-core	now	R2	strong	drop glue: same body outside operands as functions that effects.tsv of the ownership rules calls drop glue; it takes the pointer alone and every callee releases
 0x5b0aa00	257	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5b0ef30	123	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x5b133d0	62	consensus	foundation/rust-core	now	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -352,3 +409,4 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x5b2d510	312	consensus	foundation/vendored-crates	now	R2	strong	effects.tsv: equal body to 0x3d99000: slice partition_point or Vec::dedup over rows, without a name or constant of staking; used by other components too
 0x5b2e730	312	consensus	foundation/vendored-crates	now	R2	strong	effects.tsv: equal body to 0x3d99000: slice partition_point or Vec::dedup over rows, without a name or constant of staking; used by other components too
 0x5b7bc60	1918	consensus/rust-alloc	consensus	now	R5a	strong	every Location is in node/src/consensus/node_ips.rs
+0x5bdb080	47	consensus	foundation/vendored-crates	now	R2	strong	derived Debug of the OutOfGasError of revm: its table names Basic MemoryLimit Memory Precompile InvalidOperand ReentrancySentry
