@@ -283,6 +283,8 @@ class IdentityTest(unittest.TestCase):
             walk.parse_eh_frame("x" * 100)
 
     def test_packet_records_manifest_controls(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-miss-caller-1site-dispatch2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['EVIDENCE.md', 'README.md', 'lu_miss_caller_1site_dispatch2.hex', 'lu_miss_caller_1site_dispatch2.objdump.txt', 'records.json'])
         raw = (PACKET / "records.json").read_bytes()
         rec = walk._read_records(raw)
         # Canonical JSON round-trip is the recorded spelling
