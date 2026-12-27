@@ -29,6 +29,14 @@ the input builder 0x4e34ce0 fills 59 slots and passes them through slot
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import re
@@ -115,7 +123,7 @@ def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed check requires exact bytes data, int va and str expect')
     try:
-        raw = bytes.fromhex(expect)
+        raw = strict_fromhex(expect)
     except ValueError:
         raise ValueError('fixed check requires a hex expectation') from None
     if not raw:
