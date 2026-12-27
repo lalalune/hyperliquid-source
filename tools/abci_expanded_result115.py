@@ -14,6 +14,31 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -430,7 +455,7 @@ def check_windows(data, sec_rows, specs=WINDOWS):
         actual = bytes(data[off:off + len(expected)])
         if actual != expected:
             raise ValueError('selected instruction window changed')
-        rows.append((label, hex(va), hex(off), len(actual), actual.hex()))
+        rows.append((label, _hex_strict(va), _hex_strict(off), len(actual), actual.hex()))
     return rows
 
 
@@ -481,7 +506,7 @@ def transfer_rows(data, sec_rows, fdes):
                          'less', 'greater_or_equal', 'less_or_equal', 'greater')[cc]
         else:
             condition = '-'
-        rows.append((owner, hex(va), hex(off), raw.hex(), kind, hex(target), condition))
+        rows.append((owner, _hex_strict(va), _hex_strict(off), raw.hex(), kind, _hex_strict(target), condition))
     return rows
 
 
@@ -509,16 +534,16 @@ def operand_rows(data, sec_rows):
         raw = read_va(data, sec_rows, va, size, executable=True)
         value = int.from_bytes(raw[offset:offset + width], 'little')
         values[name] = value
-        rows.append((name, hex(va), hex(file_offset(data, sec_rows, va, size, executable=True)),
-                     raw.hex(), offset, width, hex(value)))
+        rows.append((name, _hex_strict(va), _hex_strict(file_offset(data, sec_rows, va, size, executable=True)),
+                     raw.hex(), offset, width, _hex_strict(value)))
     push_va = 0x55f4760
     push_raw = read_va(data, sec_rows, push_va, 10, executable=True)
     if not covered_by_window(push_va, len(push_raw)):
         raise ValueError('nested prologue not in pinned window')
     values['nested_push_count'] = count_pushes(push_raw)
-    rows.append(('nested_push_count', hex(push_va),
-                 hex(file_offset(data, sec_rows, push_va, len(push_raw), executable=True)),
-                 push_raw.hex(), 0, len(push_raw), hex(values['nested_push_count'])))
+    rows.append(('nested_push_count', _hex_strict(push_va),
+                 _hex_strict(file_offset(data, sec_rows, push_va, len(push_raw), executable=True)),
+                 push_raw.hex(), 0, len(push_raw), _hex_strict(values['nested_push_count'])))
     return rows, values
 
 
@@ -547,8 +572,8 @@ def contextual_worker_slot(data, sec_rows):
     raw = read_va(data, sec_rows, slot, 8)
     if raw != bytes(8) or addend != 0x5a6e1e0:
         raise ValueError('contextual worker slot changed')
-    return [('context', hex(slot), hex(file_offset(data, sec_rows, slot, 8)),
-             hex(offset), 8, 0, hex(addend), raw.hex())]
+    return [('context', _hex_strict(slot), _hex_strict(file_offset(data, sec_rows, slot, 8)),
+             _hex_strict(offset), 8, 0, _hex_strict(addend), raw.hex())]
 
 
 def location_rows(data, sec_rows):
@@ -564,8 +589,8 @@ def location_rows(data, sec_rows):
         value = read_va(data, sec_rows, string_va, length)
         if value != b'l1/src/abci/state.rs':
             raise ValueError('Location path changed')
-        rows.append((hex(address), hex(file_offset(data, sec_rows, address, 24)),
-                     hex(relocation_off), hex(string_va), length, line, column,
+        rows.append((_hex_strict(address), _hex_strict(file_offset(data, sec_rows, address, 24)),
+                     _hex_strict(relocation_off), _hex_strict(string_va), length, line, column,
                      value.decode('ascii'), raw.hex()))
     return rows
 
@@ -609,9 +634,9 @@ def lsda_rows(data, sec_rows, fde):
         previous_end = start + length
         if landing and landing >= fde['end'] - fde['start']:
             raise ValueError('LSDA landing outside FDE')
-        rows.append((fde['role'], hex(va), hex(begin), hex(fde['start'] + start),
-                     hex(fde['start'] + start + length),
-                     hex(fde['start'] + landing) if landing else '-', action,
+        rows.append((fde['role'], _hex_strict(va), _hex_strict(begin), _hex_strict(fde['start'] + start),
+                     _hex_strict(fde['start'] + start + length),
+                     _hex_strict(fde['start'] + landing) if landing else '-', action,
                      bytes(data[begin:pos]).hex()))
     if pos != end:
         raise ValueError('misaligned LSDA table')
@@ -743,49 +768,49 @@ def verify_joins(values, transfer_records):
     if any(edges.get(site) != target for site, target in expected.items()):
         raise ValueError('selected direct-call join changed')
     return {
-        'worker_callback_owner_offset': hex(values['worker_captured_owner']),
-        'worker_allocation_to_body_offset': hex(values['worker_owner_body']),
-        'worker_owner_guard_offset': hex(values['worker_owner_guard']),
-        'worker_owner_argument_offset': hex(worker_owner_arg),
-        'worker_result_base': hex(result_base),
-        'worker_result_head_destination': hex(result_head),
-        'worker_result_extra_destination': hex(values['worker_result_extra_destination']),
-        'worker_result_flag_destination': hex(values['worker_result_flag_destination']),
-        'worker_result_tail_destination': hex(tail_destination),
-        'worker_pending_offset': hex(values['worker_pending_write_offset']),
-        'worker_pending_sentinel': hex(values['worker_pending_sentinel']),
-        'guard_state_argument_offset': hex(arg_offset),
-        'item_state_argument_offset': hex(forwarded),
-        'sort_first_count': hex(values['sort_first_count']),
-        'sort_second_count': hex(values['sort_second_count']),
-        'wrapper_count_output_offset': hex(values['wrapper_count_output']),
-        'parent_output_pointer_offset': hex(values['parent_output_pointer'] - values['parent_output_base']),
-        'projection_cursor_offset': hex(values['projection_input_cursor']),
-        'projection_capacity_offset': hex(values['projection_input_capacity']),
-        'projection_end_offset': hex(values['projection_input_end']),
-        'item_input_stride': hex(values['item_input_stride']),
-        'item_output_stride': hex(values['item_output_stride']),
-        'projected_stride': hex(values['projection_output_stride']),
-        'projection_capacity_factor': hex(capacity_factor),
-        'omitted_row_tail_bytes': hex(values['item_output_stride'] - values['projection_output_stride']),
-        'handler_map_state_offset': hex(values['handler_map_base']),
-        'insert_row_stride': hex(stride),
-        'insert_row_key_offset': hex(values['insert_key_head']),
-        'insert_value_offset': hex(values['insert_value']),
-        'handler_and_nested_value_offset': hex(values['handler_value_word']),
-        'combined_row_word_offset': hex(values['insert_value'] + values['handler_value_word']),
-        'alias_row_stride': hex((1 + (1 << (alias_sib >> 6))) << values['alias_stride_shift']),
-        'handler_inline_key_offset': hex(values['handler_key_head']),
-        'alias_key_offset': hex(values['alias_key']),
-        'alias_replacement_offset': hex(values['alias_value_head']),
-        'nested_multiplier': hex(1 << values['nested_multiplier_shift']),
-        'gate_zero_code': hex(values['gate_zero_code']),
-        'membership_miss_code': hex(values['membership_miss_code']),
-        'handler_nested_flag': hex(values['handler_nested_flag']),
-        'nested_stack_argument_offset': hex(stack_argument),
-        'handler_multiplier': hex(values['handler_multiplier']),
-        'state_clock_offset': hex(values['handler_clock_head']),
-        'value_clock_offset': hex(values['handler_value_clock_head']),
+        'worker_callback_owner_offset': _hex_strict(values['worker_captured_owner']),
+        'worker_allocation_to_body_offset': _hex_strict(values['worker_owner_body']),
+        'worker_owner_guard_offset': _hex_strict(values['worker_owner_guard']),
+        'worker_owner_argument_offset': _hex_strict(worker_owner_arg),
+        'worker_result_base': _hex_strict(result_base),
+        'worker_result_head_destination': _hex_strict(result_head),
+        'worker_result_extra_destination': _hex_strict(values['worker_result_extra_destination']),
+        'worker_result_flag_destination': _hex_strict(values['worker_result_flag_destination']),
+        'worker_result_tail_destination': _hex_strict(tail_destination),
+        'worker_pending_offset': _hex_strict(values['worker_pending_write_offset']),
+        'worker_pending_sentinel': _hex_strict(values['worker_pending_sentinel']),
+        'guard_state_argument_offset': _hex_strict(arg_offset),
+        'item_state_argument_offset': _hex_strict(forwarded),
+        'sort_first_count': _hex_strict(values['sort_first_count']),
+        'sort_second_count': _hex_strict(values['sort_second_count']),
+        'wrapper_count_output_offset': _hex_strict(values['wrapper_count_output']),
+        'parent_output_pointer_offset': _hex_strict(values['parent_output_pointer'] - values['parent_output_base']),
+        'projection_cursor_offset': _hex_strict(values['projection_input_cursor']),
+        'projection_capacity_offset': _hex_strict(values['projection_input_capacity']),
+        'projection_end_offset': _hex_strict(values['projection_input_end']),
+        'item_input_stride': _hex_strict(values['item_input_stride']),
+        'item_output_stride': _hex_strict(values['item_output_stride']),
+        'projected_stride': _hex_strict(values['projection_output_stride']),
+        'projection_capacity_factor': _hex_strict(capacity_factor),
+        'omitted_row_tail_bytes': _hex_strict(values['item_output_stride'] - values['projection_output_stride']),
+        'handler_map_state_offset': _hex_strict(values['handler_map_base']),
+        'insert_row_stride': _hex_strict(stride),
+        'insert_row_key_offset': _hex_strict(values['insert_key_head']),
+        'insert_value_offset': _hex_strict(values['insert_value']),
+        'handler_and_nested_value_offset': _hex_strict(values['handler_value_word']),
+        'combined_row_word_offset': _hex_strict(values['insert_value'] + values['handler_value_word']),
+        'alias_row_stride': _hex_strict((1 + (1 << (alias_sib >> 6))) << values['alias_stride_shift']),
+        'handler_inline_key_offset': _hex_strict(values['handler_key_head']),
+        'alias_key_offset': _hex_strict(values['alias_key']),
+        'alias_replacement_offset': _hex_strict(values['alias_value_head']),
+        'nested_multiplier': _hex_strict(1 << values['nested_multiplier_shift']),
+        'gate_zero_code': _hex_strict(values['gate_zero_code']),
+        'membership_miss_code': _hex_strict(values['membership_miss_code']),
+        'handler_nested_flag': _hex_strict(values['handler_nested_flag']),
+        'nested_stack_argument_offset': _hex_strict(stack_argument),
+        'handler_multiplier': _hex_strict(values['handler_multiplier']),
+        'state_clock_offset': _hex_strict(values['handler_clock_head']),
+        'value_clock_offset': _hex_strict(values['handler_value_clock_head']),
         'conditions': 'Selected paths and static layout only; runtime aliases, helper effects and dispatch remain unresolved.',
     }
 
@@ -832,8 +857,8 @@ def reference_rows(data, sec_rows):
     target = va + 7 + struct.unpack_from('<i', raw, 3)[0]
     if target != 0x64aa208:
         raise ValueError('Location reference target changed')
-    return [('handler_location', hex(va), hex(file_offset(data, sec_rows, va, 7, executable=True)),
-             raw.hex(), hex(target))]
+    return [('handler_location', _hex_strict(va), _hex_strict(file_offset(data, sec_rows, va, 7, executable=True)),
+             raw.hex(), _hex_strict(target))]
 
 
 def saturating_add(left, right):
@@ -942,10 +967,10 @@ def collect(data):
     unwind = [row for fde in fdes for row in lsda_rows(data, sec_rows, fde)]
     unwind_links = link_unwind(transfers, unwind, fdes)
     joins = verify_joins(values, transfers)
-    function_rows = [(f['role'], hex(f['start']), hex(f['end']),
-                      hex(file_offset(data, sec_rows, f['start'], len(f['body']), executable=True)),
-                      len(f['body']), hex(f['fde']), hex(f['cie']),
-                      hex(f['lsda']) if f['lsda'] else '-', f['index'],
+    function_rows = [(f['role'], _hex_strict(f['start']), _hex_strict(f['end']),
+                      _hex_strict(file_offset(data, sec_rows, f['start'], len(f['body']), executable=True)),
+                      len(f['body']), _hex_strict(f['fde']), _hex_strict(f['cie']),
+                      _hex_strict(f['lsda']) if f['lsda'] else '-', f['index'],
                       hashlib.sha256(f['body']).hexdigest(), f['body'].hex()) for f in fdes]
     summary = {
         'binary_sha256': digest,
