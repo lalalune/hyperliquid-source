@@ -992,7 +992,8 @@ class Machine:
                         self.cf = bool(res & 1)
                         if n == 1:
                             self.of = bool(res >> (ins.width - 1) & 1) != self.cf
-                    self.wr(ops[0], res)
+                    if n:
+                        self.wr(ops[0], res)
                     rip = nxt
                     continue
                 if op == 'sar':
@@ -1015,7 +1016,7 @@ class Machine:
                         else:
                             self.of = False
                     self.nz(res, ins.width)
-                self.wr(ops[0], res)
+                    self.wr(ops[0], res)
             elif op == 'call':
                 self.call(ins)
             else:
