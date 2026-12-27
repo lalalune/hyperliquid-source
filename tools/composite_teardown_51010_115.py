@@ -218,6 +218,15 @@ def teardown_composite(obj):
     ptr_end = _identity("ptr_end", _field(obj, "ptr_end", "object"))
     ptr_cap_size = (_qword("ptr_cap_size", _field(obj, "ptr_cap_size", "object"))
                     if ptr_begin is not None else None)
+    delete_ids = [member] + [entry[0] for entry in first_plan + second_plan
+                             if entry is not None]
+    seen_ids = set()
+    for identity in delete_ids:
+        if identity is None:
+            continue
+        if identity in seen_ids:
+            raise ValueError("delete identity appears twice")
+        seen_ids.add(identity)
     events = []
     # Phase 1: member.
     if member is not None:
