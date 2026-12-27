@@ -39,7 +39,7 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         catalogue.validate_progress(comps, prog, ROOT)
         done, total = catalogue.progress_totals(comps, prog)
         self.assertEqual(total, 92)
-        self.assertGreaterEqual(done, 73)
+        self.assertGreaterEqual(done, 72)
         row = prog["components"]["vaults"]
         self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": False})
         self.assertEqual(row["total_function_windows"], 269)

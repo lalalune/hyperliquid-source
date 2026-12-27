@@ -24,8 +24,10 @@ node #115 (artifacts/node/115/hl-node, SHA-256 a6e2897c...301):
   5. Unwind & exception-table closure: all 488/488 (100.00%) counted `fees` windows and all
      84/84 (100.00%) `fees`-tagged dependency windows (dep_unwind_vas.txt) have verified
      `equal`/`padding` unwind records via tools/unwind_registry.py (0 missing/non-equal).
-  6. Progress gate consistency: research/progress.json records `fees` 4/4 (`identity: true`),
+  6. Progress gate consistency: research/progress.json records `fees` with `identity: false`,
      `total_function_windows == 488`, `raw_equal_bodies == 488`, `normalized_only_bodies == 0`.
+     The gate is open since 2026-12-26: the pinned list is not the whole component
+     (RE-001-node115-identity-gate-scopes).
 
 Static parsing only; never executes artifacts/node/115/hl-node.
 
@@ -374,9 +376,9 @@ def compute_audit(
     prog = json.loads((root / "research/progress.json").read_text(encoding="utf-8"))
     frow = dict(prog["components"]["fees"])
     if tamper_progress:
-        frow["gates"] = dict(frow["gates"], identity=False)
-    check(frow["gates"] == {"mapped": True, "built": True, "behavior": True, "identity": True},
-          f"fees progress gates not 4/4: {frow['gates']}")
+        frow["gates"] = dict(frow["gates"], identity=True)
+    check(frow["gates"] == {"mapped": True, "built": True, "behavior": True, "identity": False},
+          f"fees identity gate is not open: {frow['gates']}")
     check(frow["total_function_windows"] == 488 and frow["raw_equal_bodies"] == 488 and frow["normalized_only_bodies"] == 0,
           f"fees progress counts mismatch: {frow}")
 
@@ -461,7 +463,7 @@ def self_test(root: Path = ROOT) -> None:
             raise AssertionError(f"negative control {name} was NOT rejected!")
     p = res["pillars"]
     print(
-        f"SELF-TEST PASS: fees 4/4 (counted={p['code_identity']['raw_equal_functions']}/488 raw-equal "
+        f"SELF-TEST PASS: fees windows, gate open (counted={p['code_identity']['raw_equal_functions']}/488 raw-equal "
         f"{p['code_identity']['raw_equal_bytes']} B, direct={p['call_and_got_closure']['direct_text_targets']}, "
         f"got={p['call_and_got_closure']['got_text_targets']}, data_refs={p['data_and_vtable_closure']['distinct_data_refs']}/1018, "
         f"vslots={p['data_and_vtable_closure']['vtable_text_slots']}, "
@@ -486,7 +488,7 @@ def main() -> None:
         res = compute_audit()
         committed = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
         check(res == committed, "live audit differs from committed records.json")
-        print("CHECK PASS: fees 4/4 matches committed records.json")
+        print("CHECK PASS: fees windows match committed records.json, gate open")
 
 
 if __name__ == "__main__":
