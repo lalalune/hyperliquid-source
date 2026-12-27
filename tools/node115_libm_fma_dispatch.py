@@ -65,7 +65,7 @@ def _rel8_target(data: bytes, address: int, opcode: bytes) -> int:
 
 def _relocations(data: bytes) -> dict[int, tuple[int, int, int]]:
     sec = next((s for s in sections(data) if s["name"] == ".rela.dyn"), None)
-    _require(sec is not None and sec["size"] % 24 == 0,
+    _require(sec is not None and sec["type"] == 4 and sec["size"] % 24 == 0,
              "missing or malformed .rela.dyn")
     raw = data[sec["offset"]:sec["offset"] + sec["size"]]
     result: dict[int, tuple[int, int, int]] = {}
