@@ -45,7 +45,7 @@ MASK32 = (1 << 32) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
