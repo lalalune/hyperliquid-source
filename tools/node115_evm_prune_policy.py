@@ -10,6 +10,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TOOLS = Path(__file__).resolve().parent
 if str(TOOLS) not in sys.path:
@@ -228,7 +247,7 @@ class Image:
             sec = rels[0]
             self._relocs = {}
             for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-                va, info, addend = struct.unpack_from('<QQq', self.data, off)
+                va, info, addend = _unpack_from_strict('<QQq', self.data, off)
                 if va in self._relocs:
                     raise ValueError('duplicate dynamic relocation slot')
                 self._relocs[va] = (info, addend, off)
@@ -262,7 +281,7 @@ def decode_branch(code, site):
 def relative(code, site, prefix):
     if not code.startswith(prefix) or len(code) != len(prefix) + 4:
         raise ValueError('relative operand opcode mismatch')
-    return site + len(code) + struct.unpack_from('<i', code, len(prefix))[0]
+    return site + len(code) + _unpack_from_strict('<i', code, len(prefix))[0]
 
 
 def must_bytes(im, va, expected, executable=True):
