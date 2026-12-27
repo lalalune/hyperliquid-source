@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-001: node115 latency-associated two observers and uncapped record, static only."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -104,7 +115,7 @@ def analyze(data):
         code=read(data,site,6)[1]
         if code[:2]!=b'\x0f\x84' or site+6+struct.unpack_from('<i',code,2)[0]!=target:raise ValueError('latency guard transfer changed')
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    rels=strict_dict_comp(((a), ((i,v))) for a,i,v in (struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])))
     if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):raise ValueError('latency relocation changed')
     path=b'node/src/abci_latency_sampler.rs'
     if read(data,0x44bf3e,len(path))[1]!=path:raise ValueError('latency source path changed')
@@ -120,9 +131,9 @@ def analyze(data):
         rawframes[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
     return {'target_sha256':SHA,'start':hex(START),'end':hex(END),'bytes':END-START,'instructions':143,
             'file_offset':hex(off),'body_sha256':BODY_SHA,'frames':rawframes,'parameters':p,
-            'relocations':{hex(a):hex(v) for a,v in BINDINGS.items()},
-            'rip_bindings':{hex(a):hex(v) for a,(_,v) in RIP.items()},
-            'direct_calls':{hex(a):hex(v) for a,v in DIRECT.items()},
+            'relocations':strict_dict_comp(((hex(a)), (hex(v))) for a,v in (BINDINGS.items())),
+            'rip_bindings':strict_dict_comp(((hex(a)), (hex(v))) for a,(_,v) in (RIP.items())),
+            'direct_calls':strict_dict_comp(((hex(a)), (hex(v))) for a,v in (DIRECT.items())),
             'observations':['initial tuple-provider call precedes inactive-anchor guard',
                             'optional first observer at object+0x260 receives zero for earlier anchor, else nonnegative projected pair; no local cap',
                             'normal second observer at object+0x4c0 receives min(60,nonnegative projected pair)',
