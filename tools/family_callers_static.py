@@ -23,6 +23,21 @@ reproduce the #2598 result exactly.  Every string or file offset
 resolves through the section table (.rodata identity-mapped,
 .text delta 0x1000, .data.rel.ro delta 0x2000).
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import bisect
 import hashlib
 import json
@@ -80,7 +95,7 @@ FROZEN = {'bodies': {'inner_c750': [45860688, 45863075, '1e485c8260263eee0fb80e2
 
 def _raw_ref_scan(data, secs, targets, slots):
     """Raw references to any target start in .text (superset scan)."""
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     va0, fo0, size = text_sec['address'], text_sec['offset'], text_sec['size']
     blob = data[fo0:fo0 + size]
     wanted = set(targets)
