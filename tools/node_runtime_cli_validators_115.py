@@ -734,6 +734,10 @@ def call_wrapper(img, name, text, cap, parse_err, fmt_text, fmt_fail, patches=No
 def model_wrapper(name, text, cap, parse_err, fmt_text, fmt_fail):
     if type(name) is not str or type(text) is not bytes or type(cap) is not int or type(fmt_text) is not bytes:
         raise ValueError('model_wrapper requires exact str name, bytes text/fmt_text and int cap')
+    if type(parse_err) is not bool or type(fmt_fail) is not bool or cap < 0:
+        # Truthiness let 'false'/1 spell the panic/parse-error
+        # arms and a negative cap a negative free count.
+        raise ValueError('model_wrapper requires exact bool flags and non-negative cap')
     """Observed wrapper contract: (outcome, events, frees) or None when the format-failure panic path is taken."""
     ev = [('parse', len(text))]
     if not parse_err:
