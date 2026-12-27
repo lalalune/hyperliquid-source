@@ -6,6 +6,25 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -53,7 +72,7 @@ def sections(data):
     off = struct.unpack_from('<Q', data, 40)[0]
     size, count, names_id = struct.unpack_from('<HHH', data, 58)
     require(size == 64 and 0 < names_id < count and off + size * count <= len(data), 'section table')
-    rows = [struct.unpack_from('<IIQQQQIIQQ', data, off + i * size) for i in range(count)]
+    rows = [_unpack_from_strict('<IIQQQQIIQQ', data, off + i * size) for i in range(count)]
     names = rows[names_id]
     require(names[4] + names[5] <= len(data), 'section names')
     strings = data[names[4]:names[4]+names[5]]
@@ -128,7 +147,7 @@ def scan_calls(data, text):
             if pos < 0:
                 break
             va = text['address'] + pos-start
-            if va+5+struct.unpack_from('<i', data, pos+1)[0] == START:
+            if va+5+_unpack_from_strict('<i', data, pos+1)[0] == START:
                 hits.append({'address': hex(va), 'bytes': bytes(data[pos:pos+5]).hex(),
                              'kind': 'call' if op == 0xe8 else 'jump', 'target': hex(START)})
             pos += 1
