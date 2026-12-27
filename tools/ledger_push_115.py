@@ -337,6 +337,17 @@ def decode_one(code, i, va):
             reg, rm = modrm(128, True)
             v = imm(1)
             return done('pshufd' if mand == 0x66 else 'pshuflw', (('x', reg | rr << 3), rm, ('i', v[1] & 0xff)), 128)
+        if b2 == 0x38 and mand == 0x66:
+            # 66 0F 38 28 /r PMULDQ xmm1, xmm2/m128: signed even
+            # dword lanes multiply into qword lanes (see do_sse).
+            # The 66 prefix is mandatory; without it, or with
+            # F2/F3 as the mandatory prefix, 0F 38 28 is not
+            # PMULDQ and stays unlisted.
+            if code[i] != 0x28:
+                raise EvidenceError(f'{va:#x}: unlisted opcode 0f 38 {code[i]:02x}')
+            i += 1
+            reg, rm = modrm(128, True)
+            return done('pmuldq', (('x', reg | rr << 3), rm), 128)
         if b2 == 0xd7 and mand == 0x66:
             reg, rm = modrm(128, True)
             if rm[0] != 'x':
@@ -791,7 +802,7 @@ class Machine:
                 self.xmm[ops[0][1]] = [self.rd(ops[1]) & 0xffffffff, 0]
             else:
                 self.wr(ops[0], self.xmm[ops[1][1]][0] & 0xffffffff)
-        elif op in ('pcmpeqb', 'pcmpeqd', 'pcmpgtb', 'pcmpgtd', 'pand', 'pmullw', 'por', 'pxor', 'psubq', 'punpcklbw', 'pshufd', 'pshuflw', 'pmovmskb'):
+        elif op in ('pcmpeqb', 'pcmpeqd', 'pcmpgtb', 'pcmpgtd', 'pand', 'pmullw', 'pmuldq', 'por', 'pxor', 'psubq', 'punpcklbw', 'pshufd', 'pshuflw', 'pmovmskb'):
             d = self.xb(ops[1]) if op == 'pmovmskb' else self.xb(ops[0])
             s = self.xb(ops[1])
             if op == 'pcmpeqb':
@@ -815,6 +826,14 @@ class Machine:
                 r = b''.join(((int.from_bytes(d[i:i + 2], 'little')
                                * int.from_bytes(s[i:i + 2], 'little'))
                               & 0xffff).to_bytes(2, 'little') for i in range(0, 16, 2))
+            elif op == 'pmuldq':
+                # Packed signed dword multiply: the even 32-bit
+                # lanes (0 and 2) of each operand multiply into
+                # full signed 64-bit results; odd lanes are
+                # ignored and no flags are affected.
+                r = b''.join(((signed(int.from_bytes(d[i:i + 4], 'little'), 32)
+                               * signed(int.from_bytes(s[i:i + 4], 'little'), 32))
+                              & U64).to_bytes(8, 'little') for i in (0, 8))
             elif op == 'psubq':
                 # Packed qword subtract, each 64-bit lane modulo 2**64;
                 # no borrow between lanes and no flags are affected.
