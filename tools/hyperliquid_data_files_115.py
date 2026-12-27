@@ -29,6 +29,17 @@ binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -237,10 +248,10 @@ def bind(data, fdes):
             'fn': hex(PATH_FN),
             'direct_callers': [hex(v) for v in path_callers],
             'wrapper': '%s (rdi name -> rsi at 0x5942b4f, path at 0x5942b57, write 0x50de010 at 0x5942b6f)' % hex(WRAPPER),
-            'wrapper_callers': {hex(v): hex(frame(fdes, v)) for v in wrapper_callers},
+            'wrapper_callers': strict_dict_comp(((hex(v)), (hex(frame(fdes, v)))) for v in (wrapper_callers)),
             'names_passed': 'visor_abci_state (records %s) at every wrapper call and at 0x5a396d3'
                             % ', '.join(hex(v) for v in NAME_RECORDS),
-            'wrapper_locations': {hex(k): '%s:%d:%d' % v for k, v in LOCATIONS.items() if k != 0x649da28},
+            'wrapper_locations': strict_dict_comp(((hex(k)), ('%s:%d:%d' % v)) for k, v in (LOCATIONS.items()) if (k != 0x649da28)),
         },
         'value_writer': {
             'fn': hex(WRITER),
