@@ -63,7 +63,7 @@ def va_to_off(data, va):
 
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 INSN_RE = re.compile(
-    r"^\s*([0-9a-f]+):\t[0-9a-f ]+\t([a-z][a-z0-9.]*)\s*(.*)$")
+    '^\\s*([0-9a-f]+):\\t[0-9a-f ]+\\t([a-z][a-z0-9.]*)\\s*(.*)\\Z', flags=re.ASCII)
 JUMP_MNEMS = {
     "jmp", "je", "jne", "ja", "jae", "jb", "jbe", "jl", "jle", "jg",
     "jge", "jo", "jno", "js", "jns", "jp", "jnp", "jcxz", "jecxz",
