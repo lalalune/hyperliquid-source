@@ -401,8 +401,9 @@ def decode_rip(data, sec, va, opcode, expected=None):
 
 def relocation_index(data, sec):
     rel = section_named(sec, '.rela.dyn')
-    if rel['type'] != 4 or rel['size'] % 24:
-        raise ValueError('Unexpected RELA section')
+    if rel['type'] != 4 or rel['size'] % 24 or rel['offset'] < 0 \
+            or rel['offset'] + rel['size'] > len(data):
+        raise ValueError('Unexpected RELA section: truncated')
     rows = {}
     for pos in range(rel['offset'], rel['offset'] + rel['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, pos)
@@ -427,6 +428,9 @@ def relative_relocation(data, sec, relocs, slot, expected=None):
 def dynamic_symbol_name(data, sec, index):
     syms = section_named(sec, '.dynsym')
     strings = section_named(sec, '.dynstr')
+    if syms['offset'] < 0 or syms['offset'] + syms['size'] > len(data) \
+            or strings['offset'] < 0 or strings['offset'] + strings['size'] > len(data):
+        raise ValueError('Truncated dynamic symbol/string section')
     if syms['type'] != 11 or strings['type'] != 3 or index < 0 or (index + 1) * 24 > syms['size']:
         raise ValueError('Dynamic symbol index outside table')
     pos = syms['offset'] + index * 24
