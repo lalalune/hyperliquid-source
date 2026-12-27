@@ -108,6 +108,25 @@ import subprocess
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -1350,7 +1369,7 @@ def rela_entries(data):
             continue
         for i in range(section['offset'],
                        section['offset'] + section['size'], 24):
-            off, info, addend = struct.unpack_from('<QQq', data, i)
+            off, info, addend = _unpack_from_strict('<QQq', data, i)
             entries[off] = (info & 0xFFFFFFFF, info >> 32, addend)
     return entries
 
@@ -1371,11 +1390,11 @@ def rip_references(data, target):
                                       0x3B, 0x03, 0x2B, 0x85, 0x63) \
                 and (body[idx + 2] & 0xC7) == 0x05:
             if base + idx + 7 + \
-                    struct.unpack_from('<i', body, idx + 3)[0] == target:
+                    _unpack_from_strict('<i', body, idx + 3)[0] == target:
                 refs.add(base + idx)
         elif word == 0xFF and body[idx + 1] in (0x15, 0x25):
             if base + idx + 6 + \
-                    struct.unpack_from('<i', body, idx + 2)[0] == target:
+                    _unpack_from_strict('<i', body, idx + 2)[0] == target:
                 refs.add(base + idx)
     return sorted(refs)
 
@@ -1390,11 +1409,11 @@ def dynsym_name(data, index):
         raise ValueError(f'dynsym index {index} out of range')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     st = secs[sh_link]
-    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    name_off = _unpack_from_strict('<I', data, ds['offset'] + 24 * index)[0]
     if name_off >= st['size']:
         raise ValueError(f'dynsym name offset {name_off} outside string table')
     start = st['offset'] + name_off
@@ -1450,7 +1469,7 @@ def config_slot_census(data):
         i = body.find(opcode)
         while i != -1:
             target = (base + i + 5 +
-                      struct.unpack_from('<i', body, i + 1)[0])
+                      _unpack_from_strict('<i', body, i + 1)[0])
             check(target != CONFIG_CALLEE,
                   f'direct call to the config callee at '
                   f'{base + i:#x}')
