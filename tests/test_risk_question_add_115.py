@@ -57,6 +57,7 @@ class RiskQuestionAdd115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['research/work-items/RE-007-node115-risk-question-add/README.md', 'research/work-items/RE-007-node115-risk-question-add/bodies.bin', 'research/work-items/RE-007-node115-risk-question-add/callers.py', 'research/work-items/RE-007-node115-risk-question-add/cfi.sh', 'research/work-items/RE-007-node115-risk-question-add/cfi_compare.py', 'research/work-items/RE-007-node115-risk-question-add/negatives.py', 'research/work-items/RE-007-node115-risk-question-add/offline.log', 'research/work-items/RE-007-node115-risk-question-add/packet.json', 'research/work-items/RE-007-node115-risk-question-add/records.json', 'research/work-items/RE-007-node115-risk-question-add/register.py', 'research/work-items/RE-007-node115-risk-question-add/verify.py', 'src/node115-risk-question-add/Cargo.lock', 'src/node115-risk-question-add/Cargo.toml', 'src/node115-risk-question-add/README.md', 'src/node115-risk-question-add/src/main.rs', 'tests/test_risk_question_add_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
