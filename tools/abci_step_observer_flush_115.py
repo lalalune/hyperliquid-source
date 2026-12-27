@@ -35,6 +35,25 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -234,7 +253,7 @@ def rip_target(data, va, prefix, length):
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
     width = length - len(prefix)
-    disp = struct.unpack_from('<b' if width == 1 else '<i', raw, len(prefix))[0]
+    disp = _unpack_from_strict('<b' if width == 1 else '<i', raw, len(prefix))[0]
     return va + length + disp
 
 
@@ -279,7 +298,7 @@ def dynamic_symbol_name(data, index):
     # name must also terminate inside .dynstr, not later in the file.
     if dynsym is None or dynstr is None or not 0 <= index < dynsym['size'] // 24:
         raise ValueError('dynamic symbol index out of range')
-    name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
+    name_off = _unpack_from_strict('<I', data, dynsym['offset'] + 24 * index)[0]
     if name_off >= dynstr['size']:
         raise ValueError('dynamic symbol name out of range')
     start = dynstr['offset'] + name_off
@@ -349,7 +368,7 @@ def slot_calls(data, slot):
         if index < 0 or index + 6 > len(raw):
             return out
         start = index + 1
-        if base + index + 6 + struct.unpack_from('<i', raw, index + 2)[0] == slot:
+        if base + index + 6 + _unpack_from_strict('<i', raw, index + 2)[0] == slot:
             out.append(base + index)
 
 
