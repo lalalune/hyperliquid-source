@@ -285,7 +285,19 @@ def check_children(t, matches, helpers):
               len(fields), w["source"]["path"])
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '588244d1d53e2c3c1bd8f7be4ad5163d173b7e3a7c20a11ced5a4dedd47a4b3f'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main(roots):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     if not __debug__ or len(roots) != 2 or roots[0].resolve() == roots[1].resolve():
         raise ValueError("supply two distinct build directories, assertions enabled")
     t = census.Target()
