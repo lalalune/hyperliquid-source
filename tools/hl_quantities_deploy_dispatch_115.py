@@ -667,6 +667,11 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xC7 and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if (reg & 7) not in (6, 7) or rm[0] != "r":
+                raise EvidenceError("unsupported 0fc7 group at %#x" % va)
+            return finish("rdrand" if (reg & 7) == 6 else "rdseed", rm, None, width)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1244,6 +1249,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("rdrand", "rdseed"):
+            self.rng_state = (getattr(self, "rng_state", 0x9E3779B97F4A7C15) * 6364136223846793005 + 1442695040888963407) & MASK[8]
+            self.put(row.a, row.width, self.rng_state >> (64 - 8 * row.width))
+            self.cf = True
+            self.of = self.sf = self.zf = self.pf = False
         else:
             self.step_vector(row, op)
         return row.next
