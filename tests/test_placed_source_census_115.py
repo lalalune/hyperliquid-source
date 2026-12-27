@@ -19,6 +19,8 @@ class PlacedSourceCensus(unittest.TestCase):
         cls.rows = cls.doc['rows']
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-placed-source-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'census-107a7718e2.json', 'census.json', 'census.py', 'delta.py', 'offline-107a7718e2.log', 'offline.log', 'run.sh', 'summary.py'])
         for line in (PKT / 'MANIFEST.sha256').read_text().splitlines():
             h, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / name.strip()).read_bytes()).hexdigest(), h, name)
