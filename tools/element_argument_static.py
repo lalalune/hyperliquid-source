@@ -39,6 +39,21 @@ takes it as the 3rd argument (rdx) -- its call site in 0x36a1330
 passes the element in rdx, and caller_b2's pinned body copies 0xb0
 bytes from rdx on its miss arm.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import re
@@ -3559,7 +3574,7 @@ def _dynsym_name(data, secs, index):
     """Resolve a .dynsym index to its symbol name via sh_link."""
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
+    dynsym_idx = _next_required((i for i, s in enumerate(secs) if s['type'] == 11), "i matching s['type'] == 11")
     link = struct.unpack_from('<I', data, shoff + dynsym_idx * entsize + 40)[0]
     dynsym = secs[dynsym_idx]
     dynstr = secs[link]
@@ -3789,7 +3804,7 @@ def _value_writes(rows, reg, before):
 
 def _e8_callers(data, secs, ordered, targets):
     """Binary-wide E8 census: target -> [(site, (fde_start, fde_end))]."""
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     tbody = _section_bytes(data, secs, text_sec['address'],
                            text_sec['address'] + text_sec['size'])
     tva = text_sec['address']
@@ -3877,7 +3892,7 @@ def analyze(data):
             raise AssertionError(
                 f'{name} stores through its element register %{reg}: '
                 f'{stores!r}')
-        site = next(s['site'] for s in SITES if s['fde'] == name)
+        site = _next_required((s['site'] for s in SITES if s['fde'] == name), "s['site'] matching s['fde'] == name")
         writes = _value_writes(rows, reg, site)
         if writes != bind_expect[name]:
             raise AssertionError(
@@ -3887,7 +3902,7 @@ def analyze(data):
             'stores_through_element_register': 0,
             'value_writes_before_site': [_hx(a) for a in writes]}
     for name in ('jc1', 'jc2', 'jc3'):
-        site = next(s['site'] for s in SITES if s['fde'] == name)
+        site = _next_required((s['site'] for s in SITES if s['fde'] == name), "s['site'] matching s['fde'] == name")
         text = decoded[name][site + 5][1]
         if 'add' not in text or '0xb0' not in text or '%rbp' not in text:
             raise AssertionError(
