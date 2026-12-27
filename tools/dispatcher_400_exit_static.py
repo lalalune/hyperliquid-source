@@ -102,6 +102,25 @@ import struct
 import subprocess
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,7 +151,7 @@ SWAP_VA = 0x452EC0
 
 SIGMA = b"expand 32-byte k"
 DBL_SIGMA = b"".join(
-    struct.pack("<I", 2 * struct.unpack_from("<I", SIGMA, i)[0])
+    struct.pack("<I", 2 * _unpack_from_strict("<I", SIGMA, i)[0])
     for i in range(0, 16, 4))
 ROT8_MASK = bytes([3, 0, 1, 2, 7, 4, 5, 6,
                    11, 8, 9, 10, 15, 12, 13, 14])
@@ -194,7 +213,7 @@ def sections(data):
     if shoff and (count == 0 or names_index == 0xffff):
         if entsize < 64 or shoff + entsize > len(data):
             raise ValueError('Invalid or unsupported ELF section table')
-        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, shoff)
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = _unpack_from_strict('<IIQQQQIIQQ', data, shoff)
         if count == 0:
             count = _sh0_size
         if names_index == 0xffff:
@@ -204,7 +223,7 @@ def sections(data):
         raise ValueError("Invalid or unsupported ELF section table")
     raw = []
     for index in range(count):
-        name, typ, flags, addr, off, size = struct.unpack_from(
+        name, typ, flags, addr, off, size = _unpack_from_strict(
             "<IIQQQQ", data, shoff + index * entsize)
         if typ != 8 and off + size > len(data):
             raise ValueError("Section outside file")
@@ -1022,7 +1041,7 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
         i = m.start()
         if i + 5 > len(blob):
             continue
-        rel = struct.unpack_from("<i", blob, i + 1)[0]
+        rel = _unpack_from_strict("<i", blob, i + 1)[0]
         va = base + i
         if va + 5 + rel == target:
             raw["call" if blob[i] == 0xE8 else "jmp"].append(va)
