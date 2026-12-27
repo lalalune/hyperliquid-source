@@ -6,6 +6,31 @@ import os
 from pathlib import Path
 import subprocess
 import decimal96 as native
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT, COMPONENT, PACKET = native.ROOT, native.COMPONENT, native.PACKET
 CRATE = 'node115_decimal96_normalize'
@@ -43,7 +68,7 @@ def controls(data):
             reason = str(error)
         else:
             raise ValueError('lower-layer changed instruction was accepted')
-        results.append({'name': name, 'image_va': hex(va), 'inputs': witness,
+        results.append({'name': name, 'image_va': _hex_strict(va), 'inputs': witness,
                         'expected': expected, 'counterfactual': observed,
                         'lower_layer_rejection': reason, 'capture_executed': False})
     return results
