@@ -574,7 +574,18 @@ def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
     return res, len(direct_e8), len(rejected)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3929-trigger-newtype-variant-579c740/harness/Cargo.toml', '', 'running 5 tests', 'test tests::layout_invariants_match_node115 ... ok', 'test tests::some_bad_px_maps_l1_error ... ok', 'test tests::some_ok_parses_trigger_order ... ok', 'test tests::some_raw_err_propagates ... ok', 'test tests::none_reports_invalid_type_newtype_variant ... ok', '', 'test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '   Compiling ext v0.1.0 (/tmp/neon_779/hl_repo/research/work-items/RE-001-i3929-trigger-newtype-variant-579c740/harness/ext)', '   Compiling trigger_newtype_variant_579c740 v0.1.0 (/tmp/neon_779/hl_repo/research/work-items/RE-001-i3929-trigger-newtype-variant-579c740/harness)', '    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s', '     Running unittests src/lib.rs (/tmp/neon_779/stage_td_779b/debug/deps/trigger_newtype_variant_579c740-b05faf8a688cd77a)', '   Doc-tests trigger_newtype_variant_579c740', '', '$ python3 -B research/work-items/RE-001-i3929-trigger-newtype-variant-579c740/verify.py --check --controls --rebuild', 'OK: 0x579c740..0x579c8f3 (435 B) verified against a6e2897cd051... (raw_equal=405/435, non_reloc=399/399, relocation_qualified=True, 9/9 external witnesses, 1 direct caller)', 'OK: 7/7 single-byte tamper controls rejected:', '  - option_none_discriminant_0x16: Byte mismatch in segment_0 at +0x0..+0x22', '  - ok_niche_tag_0x09: Byte mismatch in segment_2 at +0x77..+0x142', '  - l1_ok_tag_0x1a2: Byte mismatch in segment_2 at +0x77..+0x142', '  - parse_px_got_disp: Witness disp at +0x73 (insn +0x71, GOT 0x64e4d00 -> 0x3be4ba0 (node115-orderbook-sz-text-3be4ba0, parse_px)) resolved to 0x64e4c00, expected 0x64e4d00', '  - custom_l1err_call_disp: Witness disp at +0x142 (insn +0x141, direct call 0x4891cf0 (node115-dcopy-4891cf0, RmpError::custom::<L1Error>)) resolved to 0x4891df0, expected 0x4891cf0', '  - unexpected_unit_variant_0x0d: Byte mismatch in segment_3 at +0x146..+0x156', '  - compiled_string_slot_disp: relocation_qualified dropped to False (equal_non_reloc=398/399)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main() -> None:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--check", action="store_true")
