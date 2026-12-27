@@ -415,6 +415,21 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] in (0x00, 0x01)):
+        field = (window[pos + 1] >> 3) & 7
+        mod = window[pos + 1] >> 6
+        table = ({0: "sldt", 1: "str", 2: "lldt", 3: "ltr"}
+                 if window[pos] == 0x00 else
+                 {0: "sgdt", 1: "sidt", 2: "lgdt", 3: "lidt",
+                  4: "smsw", 6: "lmsw"})
+        if field in table and (mod != 3 or table[field] in
+                               ("sldt", "str", "lldt", "ltr", "smsw", "lmsw")):
+            name = table[field]
+            pos += 1
+            reg, rm = modrm()
+            return finish(name, rm,
+                          w=2 if name in ("lldt", "ltr", "lmsw") else width)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1245,6 +1260,33 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("lgdt", "sgdt", "lidt", "sidt", "lldt", "sldt",
+                    "ltr", "str", "smsw", "lmsw"):
+            desc = getattr(self, "descriptor", None)
+            if desc is None:
+                desc = self.descriptor = {"gdtr": (0, 0), "idtr": (0, 0),
+                                          "ldtr": 0, "tr": 0, "cr0_low": 0}
+            if op in ("lgdt", "lidt"):
+                addr = self.address(row.a)
+                desc["gdtr" if op == "lgdt" else "idtr"] = (
+                    self.memory.read(addr, 2), self.memory.read(addr + 2, 8))
+            elif op in ("sgdt", "sidt"):
+                addr = self.address(row.a)
+                limit, base = desc["gdtr" if op == "sgdt" else "idtr"]
+                self.memory.write(addr, 2, limit)
+                self.memory.write(addr + 2, 8, base)
+            elif op == "lldt":
+                desc["ldtr"] = self.get(row.a, 2)
+            elif op == "ltr":
+                desc["tr"] = self.get(row.a, 2)
+            elif op == "lmsw":
+                desc["cr0_low"] = self.get(row.a, 2) & 0xF
+            elif op == "sldt":
+                self.put(row.a, width, desc["ldtr"])
+            elif op == "str":
+                self.put(row.a, width, desc["tr"])
+            else:
+                self.put(row.a, width, desc["cr0_low"])
         else:
             self.step_vector(row, op)
         return row.next
