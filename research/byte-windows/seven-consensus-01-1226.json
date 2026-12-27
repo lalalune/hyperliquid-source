@@ -135,6 +135,33 @@
      "fields"
     ]
    }
+  },
+  {
+   "id": "s1226-consensus-01-5ba4680",
+   "component": "consensus",
+   "target": "node115",
+   "start": 96093824,
+   "end": 96094617,
+   "label": "Consensus: collect (owner, payload reference) of the owners that have a payload for a key (0x5ba4680)",
+   "target_body_sha256": "a38ddd0621d25818a5914096d440fd8d263fd64558ca3074a83cf69df43560d3",
+   "source": {
+    "path": "research/work-items/RE-008-node115-payloads-by-owner/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 793,
+    "body_sha256": "762df560a44dfc2d4e7ece36570dc69a70f734745cb8339f82c8c720627a5c70"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, release profile (opt-level 3, overflow checks, thin LTO)",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound to one #115 address",
+   "evidence": "research/work-items/RE-008-node115-payloads-by-owner/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-payloads-by-owner/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
   }
  ]
 }
