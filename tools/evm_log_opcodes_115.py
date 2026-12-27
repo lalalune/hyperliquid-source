@@ -970,7 +970,7 @@ class Machine:
         elif op == 0x0fa5:  # shld r/m64, r64, cl
             if size != 64:
                 fail("shld width")
-            count = self.regs[1] & 63
+            count = self.regs[1] & 31
             a, b = self.get(f["rm"], 64, f, va), self.reg(f["reg"], 64, f)
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
