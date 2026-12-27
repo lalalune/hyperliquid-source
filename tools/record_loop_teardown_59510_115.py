@@ -91,7 +91,7 @@ def record_loop_teardown(holder):
     for index, record in enumerate(holder["records"]):
         if type(record) is not list:
             raise ValueError("record is not a list: %r" % (record,))
-        if len(record) != len(FIELDS):
+        if len(record) != 11:  # pinned eleven fields
             raise ValueError("each record holds exactly eleven fields")
         for field_index, field in enumerate(record):
             op = dispose_string(field)
