@@ -59,6 +59,14 @@ that do exist sit one frame up at every call site in the binary,
 each dropping that caller's own state, exactly as in the cluster
 pattern the grow-panic packet established for the grow/insert pair.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -628,7 +636,7 @@ def analyze(data):
 
     # Byte pins, direct calls, slot calls.
     for va, want, _label in PINS:
-        if read(va, len(bytes.fromhex(want)))[1] != bytes.fromhex(want):
+        if read(va, len(strict_fromhex(want)))[1] != strict_fromhex(want):
             raise ValueError(f'byte pin changed at {va:#x}')
     for site, target, _label in DIRECT_CALL_PINS:
         if read(site, 5)[1] != _direct_call(site, target):
