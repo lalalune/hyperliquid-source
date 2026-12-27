@@ -387,6 +387,7 @@ def parse_fdes(data, section):
     cies = {}
     extents = []
     pos = base
+    terminated = False
     while pos < limit:
         record = pos
         if pos + 4 > limit:
@@ -396,6 +397,7 @@ def parse_fdes(data, section):
         if length == 0:
             if any(data[pos:limit]):
                 raise AssertionError('non-zero bytes after .eh_frame terminator')
+            terminated = True
             break
         if length == 0xFFFFFFFF:
             if pos + 8 > limit:
@@ -429,6 +431,8 @@ def parse_fdes(data, section):
                     raise AssertionError('FDE augmentation data overruns its record')
             extents.append((start, start + span))
         pos = record_end
+    if not terminated:
+        raise AssertionError('.eh_frame lacks a zero terminator')
     return extents
 
 
