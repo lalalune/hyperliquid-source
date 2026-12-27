@@ -1,0 +1,27 @@
+node #115   Linux x86-64   Python 3.12.3   Rust 1.95.0   offline
+Instruction model
+80 spot sends matched
+12 queue requests matched
+0x2bff858 changed the observations
+0x2bfcbf6 changed the observations
+0x2bfcbc7 changed the observations
+0x2bfdf3c changed the observations
+0x2bfc282 changed the observations
+Fee implementation on 7b14c9361 before controls
+test l1_to_evm::tests::queue_fee_keeps_the_transfer_even_if_the_other_payer_cannot_pay ... ok
+test spot_send::tests::spot_send_uses_the_main_dex_before_a_later_quote ... ok
+test result: ok. 586 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.90s
+Control: require available > debit
+test spot_send::tests::spot_send_uses_the_main_dex_before_a_later_quote ... FAILED
+  left: Ok(Err(261))
+ right: Ok(Ok(true))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 585 filtered out; finished in 0.00s
+Control: charge class transfer to the payer instead of the sender
+test l1_to_evm::tests::queue_fee_keeps_the_transfer_even_if_the_other_payer_cannot_pay ... FAILED
+  left: Ok(Ok(true))
+ right: Ok(Err(52))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 585 filtered out; finished in 0.00s
+Restored fee implementation on f7ff93846
+test l1_to_evm::tests::queue_fee_keeps_the_transfer_even_if_the_other_payer_cannot_pay ... ok
+test spot_send::tests::spot_send_uses_the_main_dex_before_a_later_quote ... ok
+test result: ok. 586 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.39s
