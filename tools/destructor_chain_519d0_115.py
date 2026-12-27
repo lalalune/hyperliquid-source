@@ -195,7 +195,7 @@ def destroy_chain(obj):
         if element is None:
             continue
         events.append(("destroy", element))
-        events.append(("delete", element, ELEMENT_DELETE_SIZE))
+        events.append(("delete", element, 0xD20))  # pinned element size
     # Phase 3: field handling, in binary order.
     if first_count != 0:
         obj.first_count = 0
