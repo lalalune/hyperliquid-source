@@ -376,6 +376,35 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] in (0x7D, 0xFD) and window[pos + 2] == 0x08 and window[pos + 3] == 0x63:
+        # AVX512VBMI2 compress, 128-bit register form,
+        # unmasked (EVEX.128.66.0F38 63: W=0
+        # vpcompressb, W=1 vpcompressw).  P1 exactly
+        # 0x7D/0xFD also fixes pp=66 and the reserved
+        # EVEX.vvvv=1111.  Only aaa=0, z=0, b=0,
+        # L'L=00, V'=1 (P2 exactly 0x08) accepted;
+        # registers above xmm15 raise EvidenceError
+        # (no k regs, so no writemask form).  The
+        # destination is ModRM.rm and the source is
+        # ModRM.reg (compress-store direction); a
+        # memory destination (mod != 3, the store
+        # form) is not claimed here.
+        op = "vpcompressw" if window[pos + 1] == 0xFD else "vpcompressb"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpcompress store at %#x" % va)
+        dest = rm | evex_b | (evex_x << 1)
+        src = reg | evex_r | evex_rr
+        if dest > 15 or src > 15:
+            raise EvidenceError("vpcompress register at %#x" % va)
+        return finish(op, ("x", dest), ("x", src), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1474,23 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpcompressb", "vpcompressw"):
+            # AVX512VBMI2 compress, 128-bit register
+            # form, unmasked (EVEX.128.66.0F38 63,
+            # W=0 vpcompressb / W=1 vpcompressw):
+            # with no writemask (aaa=0) every byte
+            # (b) or word (w) element of the source
+            # is selected, in order, so the 128-bit
+            # destination is exactly the source.
+            # Native-verified against AVX512VBMI2/VL
+            # execution for source bytes
+            # 0x10..0x1F (both forms reproduce the
+            # source unchanged).  Masked and store
+            # forms are rejected at decode (no k
+            # registers are modelled).  Source is
+            # read before dest is written, so dest
+            # may alias source.
+            self.xmm[row.a[1]] = self.vector(row.b)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
