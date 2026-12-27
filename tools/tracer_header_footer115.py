@@ -242,8 +242,9 @@ def set_payload_map(payload_map, payload_type):
     """
     if type(payload_map) is not int or type(payload_type) is not int:
         raise ValueError("payload_map and payload_type must be exact ints")
-    new = (payload_map & 0xFFFFFFFFFFFFFFFF) | (1 << (payload_type & 63))
-    return new & 0xFFFFFFFFFFFFFFFF, new != payload_map
+    old = payload_map & 0xFFFFFFFFFFFFFFFF
+    new = old | (1 << (payload_type & 63))
+    return new, new != old
 
 
 def header_payload():
