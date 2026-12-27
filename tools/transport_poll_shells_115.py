@@ -219,8 +219,9 @@ def decode(code, va):
             dst, src = ('r', reg), rm
         else:
             dst, src = rm, ('r', reg)
-        if op == 0x63:
-            size = 8
+        # MOVSXD keeps the operand size: plain 63 is r32 (identity,
+        # upper half cleared), 66 63 is r16 (upper bits preserved);
+        # only REX.W sign-extends r/m32 to 64.
         # LEA keeps the operand size: 8d c3 zeroes the upper half
         # of RAX and 66 8d c3 writes only AX.
         return done(name, size, dst, src, lock)
@@ -505,7 +506,10 @@ class Machine:
                         v = sx(v, 8 * ins.c) & M64
                     self.put(ins.a, size, v, nxt)
                 elif op == 'movslq':
-                    self.put(ins.a, 8, sx(self.get(ins.b, 4, nxt), 32) & M64, nxt)
+                    if size == 8:
+                        self.put(ins.a, 8, sx(self.get(ins.b, 4, nxt), 32) & M64, nxt)
+                    else:
+                        self.put(ins.a, size, self.get(ins.b, size, nxt), nxt)
                 else:
                     self.put(ins.a, size, self.get(ins.b, size, nxt), nxt)
             elif op == 'lea':
