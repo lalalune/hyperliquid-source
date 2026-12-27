@@ -5,6 +5,21 @@ The decoder is deliberately a rejecting subset, not a general x86 disassembler.
 The equations below model values, never execute captured code or advance a PC.
 New code is independently authored under the repository MIT license.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -302,7 +317,7 @@ def rel32_scan(data, text, target):
 
 def source_record(data, secs, caller_rows):
     site, slot, string = 0x2eedfa1, 0x6461510, 0x4402cd
-    instruction = next(r for r in caller_rows if r['va'] == site)
+    instruction = _next_required((r for r in caller_rows if r['va'] == site), "r matching r['va'] == site")
     demand(instruction['op'] == 'lea' and instruction['args'][0] == 'rdx', 'source LEA changed')
     raw = bytes.fromhex(instruction['bytes'])
     demand(len(raw) == 7 and raw[:3] == bytes.fromhex('488d15') and
