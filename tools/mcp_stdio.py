@@ -70,7 +70,10 @@ def _parse_frame(line):
         value = json.loads(line, object_pairs_hook=_unique_object,
                            parse_constant=_reject_constant,
                            parse_float=_finite_float)
-    except (ValueError, UnicodeDecodeError) as error:
+    except (ValueError, UnicodeDecodeError, RecursionError) as error:
+        # A frame nested past the decoder's recursion limit is the same
+        # malformed shape as any other invalid JSON here; it must not
+        # leak a RecursionError past the documented RuntimeError.
         raise RuntimeError(f'REA stdio server sent an invalid JSON frame: {error}') from error
     if not isinstance(value, dict):
         raise RuntimeError('REA stdio server sent a non-object JSON frame')
