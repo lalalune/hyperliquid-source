@@ -45,19 +45,13 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x50d3f40	0x50d4949	2569	undecided			names no type and holds no first-party Location; 0 of 2 callers are counted (0x54cae80 0x54cbc70); unit: between 0x50cbfe0 and 0x50d4b40	a compiled source that equals the body, or the owner of its callers
 0x447c7d0	0x447d1cc	2556	undecided			l1/src/clearinghouse/oracle/oracle.rs l1/src/perp_meta.rs; 3 of 6 callers are counted (0x28cd7a0 0x2c2cf50 0x538cd30 0x5397b50 and 2 more)	which of these files is its own: they are inlined in several components
 0x22d9da0	0x22da78f	2543	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x299df00); own-names: typeMa typeMai	a compiled source that equals the body, or the owner of its callers
-0x2c69d40	0x2c6a63c	2300	undecided			l1/src/dex_registry/clearinghouses.rs; 1 of 1 callers are counted (0x28cd7a0)	which of these files is its own: they are inlined in several components
-0x55f5e90	0x55f678c	2300	undecided			l1/src/dex_registry/clearinghouses.rs; 1 of 1 callers are counted (0x5397b50)	which of these files is its own: they are inlined in several components
-0x55f6790	0x55f708c	2300	undecided			l1/src/dex_registry/clearinghouses.rs; 1 of 1 callers are counted (0x538cd30)	which of these files is its own: they are inlined in several components
-0x36a1330	0x36a1c1b	2283	undecided			only Locations of utility files: base/src/l1_map/entry.rs; 3 of 3 callers are counted (0x28cd7a0 0x538cd30 0x5397b50)	a compiled source that equals the body, or the owner of its callers
-0x3c42880	0x3c43141	2241	undecided			only Locations of utility files: base/src/l1_map/entry.rs; 3 of 7 callers are counted (0x28cd7a0 0x2c47660 0x38b4700 0x538cd30 and 3 more)	a compiled source that equals the body, or the owner of its callers
 0x3c01190	0x3c01a32	2210	undecided			only Locations of utility files: l1/src/qtys/impl_wei.rs; 3 of 3 callers are counted (0x283b5b0 0x567c830 0x567d220); reached-only: from 0x283b5b0 0x567c830 0x567d220; callee: called by 0x567d220	a compiled source that equals the body, or the owner of its callers
 0x366df10	0x366e79e	2190	undecided			names no type and holds no first-party Location; 0 of 9 callers are counted (0x2830710 0x2bdf8f0 0x2c509b0 0x5434da0 and 5 more); caller: calls 0x46ef710 through 0x366c160	a compiled source that equals the body, or the owner of its callers
 0x22ed900	0x22ee14d	2125	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x2d23610); caller: calls 0x46ef710 through 0x2c71eb0	a compiled source that equals the body, or the owner of its callers
 0x2c52d30	0x2c53543	2067	undecided			l1/src/books.rs l1/src/spot_meta.rs; 1 of 2 callers are counted (0x28cd7a0 0x2948700)	which of these files is its own: they are inlined in several components
 0x55c3680	0x55c3e93	2067	undecided			l1/src/books.rs l1/src/spot_meta.rs; 1 of 2 callers are counted (0x538cd30 0x5439d70)	which of these files is its own: they are inlined in several components
 0x55c3ea0	0x55c46b3	2067	undecided			l1/src/books.rs l1/src/spot_meta.rs; 1 of 2 callers are counted (0x5397b50 0x5439240)	which of these files is its own: they are inlined in several components
-0x45a09f0	0x45a11c3	2003	undecided			passes SetSubDeployerInput beside Address User; 0 of 1 callers are counted (0x467bc00); name-shared: SetSubDeployerInput; reached-only: from 0x36a77e0 0x36a9460; unit: between 0x459f900 and 0x45a1910	a compiled source that names the function
-0x2beecd0	0x2bef496	1990	undecided			names no type and holds no first-party Location; 1 of 2 callers are counted (0x28cd7a0 0x2bf2a60)	a compiled source that equals the body, or the owner of its callers
+0x45a09f0	0x45a11c3	2003	undecided	action-wire	vendored-crates	passes SetSubDeployerInput beside Address User	a rule for library generics that inline a wrapper around an action type
 0x287dcb0	0x287e441	1937	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x468e470	0x468ec01	1937	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x5357850	0x5357fe1	1937	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
@@ -66,8 +60,7 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x5053a10	0x5054183	1907	undecided	action-wire	vendored-crates	passes DecimalString beside PerpCoin	a rule for library generics that inline a wrapper around an action type
 0x2588530	0x2588c9a	1898	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x2d56ca0); own-names: dateTime hlPerp shortString string uDecimal; reached-only: from 0x28f6cb0 0x2900650 0x2911730	a compiled source that equals the body, or the owner of its callers
 0x3bfe5b0	0x3bfecf3	1859	action-wire	action-wire		its only type-naming callers are SpotClearinghouse (risk)	the name of its own type: a caller shows a use, not an owner
-0x3c01a40	0x3c02183	1859	undecided			only Locations of utility files: l1/src/qtys/impl_wei.rs; 3 of 3 callers are counted (0x283b5b0 0x567c830 0x567d220); reached-only: from 0x283b5b0 0x567c830 0x567d220; callee: called by 0x567d220	a compiled source that equals the body, or the owner of its callers
-0x459ec70	0x459f3a1	1841	undecided			passes SetSubDeployerInput beside Address User; 0 of 1 callers are counted (0x467d650); name-shared: SetSubDeployerInput; reached-only: from 0x36a8550; unit: between 0x459e390 and 0x459f500	a compiled source that names the function
+0x459ec70	0x459f3a1	1841	undecided	action-wire	vendored-crates	passes SetSubDeployerInput beside Address User	a rule for library generics that inline a wrapper around an action type
 0x25dbb90	0x25dc2ad	1821	undecided			names no type and holds no first-party Location; 0 of 2 callers are counted (0x24048e0 0x2404e90); unit: between 0x25db0d0 and 0x25e1c50	a compiled source that equals the body, or the owner of its callers
 0x46b2340	0x46b2a3c	1788	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x36abb10	0x36ac1f4	1764	undecided			names no type and holds no first-party Location; 0 of 3 callers are counted (0x2e215f0 0x4fad300 0x5a82670); unit: between 0x36ab910 and 0x36ad4e0	a compiled source that equals the body, or the owner of its callers
@@ -92,9 +85,6 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x44c2130	0x44c2723	1523	undecided			names no type and holds no first-party Location; 0 of 3 callers are counted (0x2c59960 0x55cfe90 0x55d1ff0); unit: between 0x44bd910 and 0x44c2fe0	a compiled source that equals the body, or the owner of its callers
 0x2748820	0x2748e06	1510	undecided	exchange		nearest type-naming callers SetSubDeployerInput; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x3bdfd00	0x3be02e6	1510	undecided	exchange		nearest type-naming callers SetSubDeployerInput; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
-0x2541380	0x2541923	1443	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x250a870); reached-only: from 0x28ebdf0 0x28eef60	a compiled source that equals the body, or the owner of its callers
-0x461d2a0	0x461d843	1443	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x459f3b0); reached-only: from 0x36b1600 0x36b3f80	a compiled source that equals the body, or the owner of its callers
-0x5028680	0x5028c23	1443	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x4fe4970); reached-only: from 0x53b7790 0x53ba900	a compiled source that equals the body, or the owner of its callers
 0x2c552f0	0x2c5588f	1439	undecided			l1/src/spot_meta.rs; 1 of 1 callers are counted (0x28cd7a0)	which of these files is its own: they are inlined in several components
 0x55c8120	0x55c86bf	1439	undecided			l1/src/spot_meta.rs; 1 of 1 callers are counted (0x538cd30)	which of these files is its own: they are inlined in several components
 0x25ddf30	0x25de4a9	1401	undecided			names no type and holds no first-party Location; 0 of 5 callers are counted (0x21f6dd0 0x22521f0 0x22959b0 0x22b8c90 and 1 more); own-names: orderType reduceOnly triggerPx; unit: between 0x25db0d0 and 0x25e1c50	a compiled source that equals the body, or the owner of its callers
@@ -114,14 +104,12 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x2ba3710	0x2ba3b92	1154	undecided	dex-registry		nearest type-naming callers SetSubDeployerInput; owner on main stays: dex-registry	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x444d6e0	0x444db62	1154	undecided	dex-registry		nearest type-naming callers SetSubDeployerInput; owner on main stays: dex-registry	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x25ddab0	0x25ddf26	1142	undecided			names no type and holds no first-party Location; 0 of 4 callers are counted (0x21f6dd0 0x2295cb0 0x22b8700 0x23f73d0); own-names: limitPx orderType reduceOnly triggerPx; unit: between 0x25db0d0 and 0x25e1c50	a compiled source that equals the body, or the owner of its callers
-0x53aa8d0	0x53aad45	1141	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x510cde0	0x510d22a	1098	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x25dd010	0x25dd458	1096	undecided			names no type and holds no first-party Location; 0 of 5 callers are counted (0x2402ed0 0x2403980 0x260df80 0x2d387e0 and 1 more); unit: between 0x25db0d0 and 0x25e1c50	a compiled source that equals the body, or the owner of its callers
 0x44c1cf0	0x44c212a	1082	undecided			names no type and holds no first-party Location; 0 of 3 callers are counted (0x2c59960 0x55cfe90 0x55d1ff0); unit: between 0x44bd910 and 0x44c2fe0	a compiled source that equals the body, or the owner of its callers
 0x5206760	0x5206b8e	1070	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x50cb540	0x50cb96d	1069	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x419a670	0x419aa96	1062	undecided			names no type and holds no first-party Location; 1 of 1 callers are counted (0x44bfe10)	a compiled source that equals the body, or the owner of its callers
-0x396d0a0	0x396d4ab	1035	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x3a8a1f0); caller: calls 0x46ef710 through 0x30461f0	a compiled source that equals the body, or the owner of its callers
 0x41c9b70	0x41c9f5b	1003	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x1fa7d70	0x1fa813e	974	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x3949e30	0x394a1fe	974	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
@@ -140,8 +128,6 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x445f710	0x445fa95	901	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x5478360	0x54786e5	901	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x46b4230	0x46b45b3	899	undecided			names no type and holds no first-party Location; 0 of 3 callers are counted (0x45ef2b0 0x4618510 0x47324f0); unit: between 0x46b3cb0 and 0x46b4ac0	a compiled source that equals the body, or the owner of its callers
-0x3968880	0x3968c01	897	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x3a346d0); caller: calls 0x46ef710 through 0x46f3570	a compiled source that equals the body, or the owner of its callers
-0x42096d0	0x4209a50	896	undecided			names no type and holds no first-party Location; 3 of 4 callers are counted (0x28cd7a0 0x38b3f90 0x538cd30 0x5397b50)	a compiled source that equals the body, or the owner of its callers
 0x4219a10	0x4219d8d	893	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x38a1f30); own-names: is_position_tpsl next_key prev_key resting_sz	a compiled source that equals the body, or the owner of its callers
 0x287b080	0x287b3ea	874	undecided	dex-registry		nearest type-naming callers DelayedAction MultiSigPayload; owner on main stays: dex-registry	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x3666e10	0x366717a	874	undecided	dex-registry		nearest type-naming callers DelayedAction MultiSigPayload; owner on main stays: dex-registry	the name of the type it decodes or writes (a matched source with that name, or its table of names)
@@ -162,16 +148,9 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x46b79c0	0x46b7ce5	805	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x4730610); reached-only: from 0x4730610; unit: between 0x46b5700 and 0x46b8da0	a compiled source that equals the body, or the owner of its callers
 0x3742da0	0x37430bf	799	undecided	foundation		nearest type-naming callers VoteGlobalAction; owner on main stays: foundation	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x37a1cd0	0x37a1fef	799	undecided	foundation		nearest type-naming callers VoteGlobalAction; owner on main stays: foundation	the name of the type it decodes or writes (a matched source with that name, or its table of names)
-0x1c5df90	0x1c5e2a9	793	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
-0x24b47e0	0x24b4af9	793	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
-0x34acdc0	0x34ad0d9	793	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
-0x45347a0	0x4534ab9	793	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
-0x4c33480	0x4c33799	793	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
-0x57e2cc0	0x57e2fd9	793	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x1fa2f70	0x1fa327d	781	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x3941ce0	0x3941fed	781	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x567dc80	0x567df8d	781	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
-0x50f10e0	0x50f13eb	779	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x25d7ab0	0x25d7db9	777	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x448f7d0	0x448fad9	777	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x2893980	0x2893c79	761	undecided			names no type and holds no first-party Location; 1 of 3 callers are counted (0x25b15c0 0x28940f0 0x291df40); reached-only: from 0x291df40 0x2d3bd10 0x2d43c30; unit: between 0x2893090 and 0x2893c80	a compiled source that equals the body, or the owner of its callers
@@ -258,7 +237,6 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x26904d0	0x2690705	565	undecided	exchange		nearest type-naming callers BoleAction; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x3d438a0	0x3d43ad5	565	undecided	exchange		nearest type-naming callers BoleAction; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x57c2bc0	0x57c2df5	565	undecided	exchange		nearest type-naming callers BoleAction; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
-0x38b7c70	0x38b7e9f	559	undecided			names no type and holds no first-party Location; 3 of 3 callers are counted (0x28cd7a0 0x538cd30 0x5397b50)	a compiled source that equals the body, or the owner of its callers
 0x24a4e60	0x24a5072	530	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x57c8590	0x57c87a2	530	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x421ad40	0x421af4f	527	undecided			names no type and holds no first-party Location; 1 of 2 callers are counted (0x399ec30 0x3a0f430); reached-only: from 0x399ec30 0x3a0f430	a compiled source that equals the body, or the owner of its callers
@@ -354,6 +332,9 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x53af550	0x53af6b9	361	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x44b8050	0x44b81b6	358	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x21cea90	0x21cebea	346	undecided			names no type and holds no first-party Location; 0 of 1 callers are counted (0x1ff30a0); reached-only: from 0x20d33f0; caller: calls 0x46ef710 through 0x2e325b0	a compiled source that equals the body, or the owner of its callers
+0x2861210	0x2861365	341	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
+0x4440270	0x44403c5	341	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
+0x4d60f00	0x4d61055	341	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x3c453f0	0x3c45544	340	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x5934910	0x5934a58	328	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x46aee10	0x46aef57	327	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
@@ -363,7 +344,6 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x28905f0	0x2890732	322	undecided	staking		nearest type-naming callers CValidatorAction; owner on main stays: staking	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x4220020	0x4220162	322	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x4467ae0	0x4467c22	322	undecided	staking		nearest type-naming callers CValidatorAction; owner on main stays: staking	the name of the type it decodes or writes (a matched source with that name, or its table of names)
-0x4d7fdb0	0x4d7fef2	322	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x54a9b20	0x54a9c62	322	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x2ee3cc0	0x2ee3df7	311	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x28917d0	0x2891902	306	undecided	staking		nearest type-naming callers ValidatorL1VoteAction; owner on main stays: staking	the name of the type it decodes or writes (a matched source with that name, or its table of names)
@@ -413,8 +393,13 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x3667720	0x366781c	252	undecided	risk		nearest type-naming callers Hip3DeployAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x41fa8a0	0x41fa99b	251	action-wire	action-wire		its only type-naming callers are Signature (foundation)	the name of its own type: a caller shows a use, not an owner
 0x57c19d0	0x57c1acb	251	action-wire	action-wire		its only type-naming callers are Signature (foundation)	the name of its own type: a caller shows a use, not an owner
+0x2861370	0x2861465	245	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
+0x4440530	0x4440625	245	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x2880930	0x2880a23	243	undecided	risk		nearest type-naming callers DelayedAction MultiSigPayload; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x4690b70	0x4690c63	243	undecided	risk		nearest type-naming callers DelayedAction MultiSigPayload; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
+0x22a79f0	0x22a7ae2	242	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
+0x4515ea0	0x4515f92	242	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
+0x4d43240	0x4d43332	242	undecided	vaults		nearest type-naming callers VoteGlobalVaultModification; owner on main stays: vaults	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x2ba6860	0x2ba694a	234	undecided	assets		nearest type-naming callers DelayedAction MultiSigPayload; owner on main stays: assets	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x4453850	0x445393a	234	undecided	assets		nearest type-naming callers DelayedAction MultiSigPayload; owner on main stays: assets	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x54830c0	0x54831aa	234	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
@@ -444,11 +429,8 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x5a2c190	0x5a2c270	224	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x5a2ece0	0x5a2edc0	224	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x2415210	0x24152e9	217	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
-0x28bb360	0x28bb439	217	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x2edfcf0	0x2edfdc9	217	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x4220170	0x4220249	217	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
-0x44a7d60	0x44a7e39	217	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
-0x4d7ff00	0x4d7ffd9	217	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x54a9a40	0x54a9b19	217	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x2882620	0x28826f5	213	undecided	risk		nearest type-naming callers VoteGlobalAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x4691c30	0x4691d05	213	undecided	risk		nearest type-naming callers VoteGlobalAction; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
@@ -464,7 +446,6 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x23bd610	0x23bd6cb	187	action-wire	action-wire		its only type-naming callers are Slab (orderbook)	the name of its own type: a caller shows a use, not an owner
 0x23befa0	0x23bf05b	187	action-wire	action-wire		its only type-naming callers are Book (orderbook)	the name of its own type: a caller shows a use, not an owner
 0x23c27e0	0x23c289b	187	action-wire	action-wire		its only type-naming callers are Locus (exchange)	the name of its own type: a caller shows a use, not an owner
-0x28656c0	0x286577b	187	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x28659c0	0x2865a7b	187	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x287d420	0x287d4db	187	undecided	exchange		nearest type-naming callers DelayedAction MultiSigPayload UniqueKeyState VoteGlobalAction; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x2880720	0x28807db	187	undecided	risk		nearest type-naming callers DelayedAction MultiSigPayload UniqueKeyState; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
@@ -472,11 +453,9 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x38b2cd0	0x38b2d8b	187	action-wire	action-wire		its only type-naming callers are Book (orderbook)	the name of its own type: a caller shows a use, not an owner
 0x41fddd0	0x41fde8b	187	action-wire	action-wire		its only type-naming callers are Slab (orderbook)	the name of its own type: a caller shows a use, not an owner
 0x41fe8c0	0x41fe97b	187	action-wire	action-wire		its only type-naming callers are Locus (exchange)	the name of its own type: a caller shows a use, not an owner
-0x4446840	0x44468fb	187	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x468e370	0x468e42b	187	undecided	exchange		nearest type-naming callers DelayedAction MultiSigPayload UniqueKeyState VoteGlobalAction; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x4690a70	0x4690b2b	187	undecided	risk		nearest type-naming callers DelayedAction MultiSigPayload UniqueKeyState; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x46996b0	0x469976b	187	undecided	risk		nearest type-naming callers GossipPriorityGasAuctionChange; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
-0x4d63350	0x4d6340b	187	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x5357750	0x535780b	187	undecided	exchange		nearest type-naming callers DelayedAction MultiSigPayload UniqueKeyState VoteGlobalAction; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x5358a30	0x5358aeb	187	undecided	risk		nearest type-naming callers DelayedAction MultiSigPayload UniqueKeyState; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x535e920	0x535e9db	187	undecided	risk		nearest type-naming callers GossipPriorityGasAuctionChange; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
@@ -565,17 +544,14 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x484e180	0x484e1c2	66	action-wire	action-wire		its only type-naming callers are BolePool (exchange)	the name of its own type: a caller shows a use, not an owner
 0x4850760	0x48507a2	66	undecided	foundation		nearest type-naming callers SetBole; owner on main stays: foundation	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x23c28a0	0x23c28e0	64	action-wire	action-wire		its only type-naming callers are Locus (exchange)	the name of its own type: a caller shows a use, not an owner
-0x2865780	0x28657c0	64	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x2865a80	0x2865ac0	64	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x287d4e0	0x287d520	64	undecided	exchange		nearest type-naming callers UniqueKeyState VoteGlobalAction; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x2890fa0	0x2890fe0	64	undecided	risk		nearest type-naming callers GossipPriorityGasAuctionChange; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x38b2d90	0x38b2dd0	64	action-wire	action-wire		its only type-naming callers are Book (orderbook)	the name of its own type: a caller shows a use, not an owner
 0x41fde90	0x41fded0	64	action-wire	action-wire		its only type-naming callers are Slab (orderbook)	the name of its own type: a caller shows a use, not an owner
 0x41fe980	0x41fe9c0	64	action-wire	action-wire		its only type-naming callers are Locus (exchange)	the name of its own type: a caller shows a use, not an owner
-0x4446900	0x4446940	64	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x468e430	0x468e470	64	undecided	exchange		nearest type-naming callers UniqueKeyState VoteGlobalAction; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x4699770	0x46997b0	64	undecided	risk		nearest type-naming callers GossipPriorityGasAuctionChange; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
-0x4d63410	0x4d63450	64	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x5357810	0x5357850	64	undecided	exchange		nearest type-naming callers UniqueKeyState VoteGlobalAction; owner on main stays: exchange	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x535e9e0	0x535ea20	64	undecided	risk		nearest type-naming callers GossipPriorityGasAuctionChange; owner on main stays: risk	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x58c3dd0	0x58c3e10	64	action-wire	action-wire		its only type-naming callers are Slab (orderbook)	the name of its own type: a caller shows a use, not an owner
@@ -584,6 +560,7 @@ start	end	bytes	decision	registered_owner	registered_dependency	evidence	would_d
 0x594ef80	0x594efb0	48	undecided	foundation		nearest type-naming callers SetGlobalAction; owner on main stays: foundation	the name of the type it decodes or writes (a matched source with that name, or its table of names)
 0x25eacf0	0x25ead1f	47	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x51ad190	0x51ad1bf	47	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
+0x54a4470	0x54a4490	32	undecided			names no type and holds no first-party Location; 0 of 2 callers are counted (0x55aa140 0x55ab210); unit: between 0x54a1340 and 0x54a4490	a compiled source that equals the body, or the owner of its callers
 0x14651b0	0x14651c9	25	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x5c3edf0	0x5c3ee09	25	action-wire	action-wire		no name, Location or call links it to an action type	the type in the source of its landed match, or a caller that names one
 0x22f8fb0	0x22f8fc1	17	undecided	foundation		nearest type-naming callers RegisterTokensAndOutcomeArgs SettleOutcomeArgs; owner on main stays: foundation	the name of the type it decodes or writes (a matched source with that name, or its table of names)
