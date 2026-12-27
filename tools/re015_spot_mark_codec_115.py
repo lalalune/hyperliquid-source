@@ -15,6 +15,17 @@ through the same comparison and must be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -714,7 +725,7 @@ def build(data):
         raise Reject('input is not node #115')
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     functions, insn_rows = [], []
     bodies = {}
     for role, va in FUNCTIONS:
@@ -738,8 +749,8 @@ def build(data):
     err_targets = sorted(set(t for va in VISITORS_TAGGED for _, t in callee_of(image, va, by_start[va]['end'])))
     if set(grow_targets) & set(err_targets):
         raise Reject('serializer and visitor callees overlap')
-    stubs = {t: grow_stub for t in grow_targets}
-    stubs.update({t: error_stub for t in err_targets})
+    stubs = strict_dict_comp(((t), (grow_stub)) for t in (grow_targets))
+    stubs.update(strict_dict_comp(((t), (error_stub)) for t in (err_targets)))
 
     # Serializer arms: every immediate store into the vector (marker byte and
     # name words) and every reserve bound, in body order.
@@ -866,7 +877,7 @@ def build(data):
         visitor_inputs=len(inputs), accepted_inputs=accepted, visitor_cases=vis_total, visitor_matches=vis_ok,
         grow_callees=['0x%x' % t for t in grow_targets], error_callees=['0x%x' % t for t in err_targets],
         distinct_paths=len(paths),
-        negative_controls={'%s/%s' % (a, b): n for a, b, n, _ in negatives},
+        negative_controls=strict_dict_comp((('%s/%s' % (a, b)), (n)) for a, b, n, _ in (negatives)),
         all_negative_controls_caught=all(n > 0 for _, _, n, _ in negatives),
         reconstruction_matches_all=(ser_ok == ser_total and vis_ok == vis_total),
     )
