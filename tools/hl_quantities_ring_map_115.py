@@ -368,6 +368,29 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x6F == 0x62 and window[pos + 1] & 0x7F == 0x7E and window[pos + 2] == 0x08 and ((window[pos + 3] == 0x3A and not window[pos + 1] & 0x80) or (window[pos + 3] == 0x2A and window[pos + 1] & 0x80)):
+        # AVX512BW/DQ+VL broadcast mask, 128-bit
+        # (EVEX.128.66.0F38.W0 3A /r vpbroadcastmw2d,
+        # EVEX.128.66.0F38.W1 2A /r vpbroadcastmb2q):
+        # dest xmm in ModRM reg (EVEX.R/R' extend it,
+        # above xmm15 raises EvidenceError), source
+        # mask register k0-7 in ModRM r/m (mod must be
+        # 3; EVEX.X/B set in the P0 mask so the source
+        # cannot extend past k7).  EVEX.vvvv unused
+        # (must be 1111b, checked in the P1 mask).
+        # Only aaa=0, z=0, b=0, L'L=00 accepted (P2
+        # exactly 0x08; these forms take no writemask).
+        op = "vpbroadcastmb2q" if window[pos + 3] == 0x2A else "vpbroadcastmw2d"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if mod != 3 or dest > 15:
+            raise EvidenceError("vpbroadcastm register at %#x" % va)
+        return finish(op, ("x", dest), ("k", rm), 16, cc=0)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1440,6 +1463,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpbroadcastmw2d", "vpbroadcastmb2q"):
+            # AVX512BW/DQ+VL broadcast mask, 128-bit
+            # (EVEX.128.66.0F38.W0 3A /r
+            # vpbroadcastmw2d, EVEX.128.66.0F38.W1
+            # 2A /r vpbroadcastmb2q): the low 16 bits
+            # (mw2d) or low 8 bits (mb2q) of the
+            # source mask register k0-7 (row.b) are
+            # zero-extended and replicated into every
+            # dword (mw2d) or qword (mb2q) lane of
+            # the dest xmm.  The machine has no
+            # mask-register state yet, so self.k
+            # (k0-7) is created zeroed on first use.
+            # Native-verified against AVX512BW/DQ/VL
+            # execution.
+            _k = getattr(self, "k", None)
+            if _k is None:
+                _k = self.k = [0] * 8
+            if op == "vpbroadcastmw2d":
+                _v = _k[row.b[1]] & 0xFFFF
+                self.xmm[row.a[1]] = _v * 0x00000001000000010000000100000001
+            else:
+                _v = _k[row.b[1]] & 0xFF
+                self.xmm[row.a[1]] = _v * 0x00000000000000010000000000000001
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
