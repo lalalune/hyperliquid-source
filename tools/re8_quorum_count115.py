@@ -347,6 +347,13 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and not opsize and not rep and not repne and window[pos] in (0x78, 0x79):
+        two = window[pos]
+        pos += 1
+        reg, rm = modrm()
+        if two == 0x78:
+            return finish("vmread", rm, ("r", reg), 8)
+        return finish("vmwrite", ("r", reg), rm, 8)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1030,6 +1037,8 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vmread", "vmwrite"):
+            self.put(row.a, 8, self.get(row.b, 8))
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
