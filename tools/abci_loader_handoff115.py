@@ -11,6 +11,25 @@ import mmap
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -648,7 +667,7 @@ def selected_relocations(data, secs):
     wanted = {x[1] for x in RELOCATIONS} | {x[1] for x in LOCATIONS}
     found = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot in wanted:
             if slot in found:
                 raise ValueError('duplicate selected relocation')
@@ -669,7 +688,7 @@ def selected_relocations(data, secs):
     entry = dynsym['offset'] + 7 * 24
     if entry + 24 > dynsym['offset'] + dynsym['size']:
         raise ValueError('symbol index outside dynsym')
-    name_off = struct.unpack_from('<I', data, entry)[0]
+    name_off = _unpack_from_strict('<I', data, entry)[0]
     if name_off >= dynstr['size']:
         raise ValueError('symbol name outside dynstr')
     start = dynstr['offset'] + name_off
