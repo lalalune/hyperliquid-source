@@ -430,7 +430,7 @@ def immediate_rows(data, secs, specs=IMMEDIATES):
 
 def relocations(data, secs, wanted):
     _require_fields('struct')
-    relas = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] != 8]
+    relas = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     if len(relas) != 1 or relas[0]['size'] % 24:
         raise ValueError('missing or invalid RELA section')
     s = relas[0]
