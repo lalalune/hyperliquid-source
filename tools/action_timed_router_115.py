@@ -379,6 +379,72 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] == 0x08 and window[pos + 3] == 0x43:
+        # AVX512F/VL VGETEXPSD, unmasked
+        # EVEX.LIG.66.0F38.W1 43 /r:
+        # dest xmm is ModRM reg
+        # (EVEX.R inverted), source1
+        # (merge) xmm is EVEX.vvvv
+        # inverted in cc, source2 is
+        # ModRM r/m (xmm or mem64,
+        # disp8 scaled by 8).  Only
+        # pp=66, m-mmmm=0F38, W=1,
+        # L'L=00, aaa=0, b=0, z=0,
+        # EVEX.R'=1 and EVEX.V'=1
+        # (reg/vvvv stay in xmm0-15);
+        # EVEX.X extends SIB index,
+        # X=0 with mod=3 (r/m xmm16+)
+        # rejected.  Writemask, L'L,
+        # b (SAE), R'/V' cleared and
+        # X=0 mod=3 are native-valid
+        # but unmodelled; b with mem,
+        # z with aaa=0, pp!=66,
+        # m-mmmm!=0F38, other opcode,
+        # legacy/REX prefix and VEX
+        # form are native #UD; W=0 is
+        # VGETEXPSS, a different insn.
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vgetexpsd r/m xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vgetexpsd", ("x", reg | vex_r), operand, 8, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1434,6 +1500,36 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgetexpsd":
+            # AVX512F/VL VGETEXPSD
+            # (EVEX.LIG.66.0F38.W1 43):
+            # dest low 64 = unbiased
+            # exponent of source2 low
+            # 64 as a double (zero ->
+            # -inf, inf -> +inf, NaN ->
+            # quieted NaN with sign and
+            # payload preserved,
+            # denormal -> exponent of
+            # the normalised value);
+            # dest bits 127:64 come
+            # from source1 (cc), bits
+            # above 127 zeroed natively
+            # and unmodelled.  Sources
+            # read before dest written,
+            # so dest may alias either.
+            # Native-verified.
+            src = self.vector(row.b) & ((1 << 64) - 1)
+            merge = self.xmm[row.cc] & ~((1 << 64) - 1)
+            exp = (src >> 52) & 0x7FF
+            mant = src & ((1 << 52) - 1)
+            if exp == 0x7FF:
+                result = src | (1 << 51) if mant else 0x7FF0000000000000
+            elif exp == 0 and not mant:
+                result = 0xFFF0000000000000
+            else:
+                unbiased = exp - 1023 if exp else mant.bit_length() - 1 - 1074
+                result = struct.unpack("<Q", struct.pack("<d", float(unbiased)))[0]
+            self.xmm[row.a[1]] = merge | result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
