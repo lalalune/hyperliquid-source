@@ -386,6 +386,18 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0x0F and opsize and not rep and not repne and window[pos] == 0x78 and window[pos + 1] >= 0xC0:
+        pos += 1
+        reg, rm = modrm(True)
+        length = immediate(1) & 0xFF
+        index = immediate(1) & 0xFF
+        return finish("extrq", rm, None, 16, cc=length, target=index)
+    if byte == 0x0F and repne and not opsize and window[pos] == 0x2A:
+        pos += 1
+        reg, rm = modrm(True)
+        length = immediate(1) & 0xFF
+        index = immediate(1) & 0xFF
+        return finish("insertq", ("x", reg), rm, 16, cc=length, target=index)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1059,6 +1071,19 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("extrq", "insertq"):
+            _len = row.cc & 63 or 64
+            _idx = row.target & 63
+            _mask = (1 << _len) - 1 if _len < 64 else (1 << 64) - 1
+            if op == "extrq":
+                _v = self.xmm[row.a[1]] & 0xFFFFFFFFFFFFFFFF
+                self.xmm[row.a[1]] = (_v >> _idx) & _mask
+            else:
+                source = self.xmm[row.b[1]] & 0xFFFFFFFFFFFFFFFF if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+                _dst = self.xmm[row.a[1]]
+                _field = (source & _mask) << _idx
+                _keep = ~(_mask << _idx) & 0xFFFFFFFFFFFFFFFF
+                self.xmm[row.a[1]] = (_dst & ~0xFFFFFFFFFFFFFFFF) | ((_dst & _keep) | _field) & 0xFFFFFFFFFFFFFFFF
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
