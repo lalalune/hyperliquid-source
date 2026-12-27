@@ -147,7 +147,7 @@ def _exact_crc(crc):
     u32 width, as the stored word does.
     """
     if type(crc) is not int:
-        raise ValueError('crc is not an exact integer: %r' % (crc,))
+        raise ValueError('crc is not an exact integer')
     return crc & 0xFFFFFFFF
 
 
@@ -159,7 +159,7 @@ def _exact_prior(prior):
     guard reads while its stored bytes are appended verbatim.
     """
     if type(prior) not in (bytes, bytearray):
-        raise ValueError('prior is not exact bytes: %r' % (prior,))
+        raise ValueError('prior is not exact bytes')
     return bytes(prior)
 
 
@@ -182,8 +182,7 @@ def guard_allows(length):
     runs exactly when length <= max_size - 4.
     """
     if type(length) is not int:
-        raise ValueError('length is not an exact integer: %r'
-                         % (length,))
+        raise ValueError('length is not an exact integer')
     return length <= MAX_SIZE - 4
 
 
@@ -220,7 +219,7 @@ def extend_bitwise(crc, data):
     """Stored-form CRC32C extend, bit by bit (complement-in/out)."""
     crc = _exact_crc(crc) ^ 0xFFFFFFFF
     if type(data) not in (bytes, bytearray):
-        raise ValueError('data is not exact bytes: %r' % (data,))
+        raise ValueError('data is not exact bytes')
     for byte in data:
         crc ^= byte
         for _ in range(8):
