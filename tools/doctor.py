@@ -7,6 +7,54 @@ import re
 import shutil
 import subprocess
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 
 # One identity table for every discovered tool. A probe used to accept any
@@ -54,7 +102,7 @@ _JAVA_PICKED_UP = re.compile(
 
 
 def _identity_lines(name, text):
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    lines = [_ascii_ws_strip(line) for line in text.splitlines() if _ascii_ws_strip(line)]
     if name == 'java':
         while lines and _JAVA_PICKED_UP.match(lines[0]):
             lines.pop(0)
@@ -128,12 +176,12 @@ def _ghidra_version_key(directory):
 
 
 def locate_ghidra():
-    explicit = os.environ.get('GHIDRA_INSTALL_DIR', '').strip()
+    explicit = _ascii_ws_strip(os.environ.get('GHIDRA_INSTALL_DIR', ''))
     if explicit:
         directory = Path(explicit)
         return directory if _native_launcher(directory) else None
     candidates = []
-    legacy = os.environ.get('GHIDRA_HOME', '').strip()
+    legacy = _ascii_ws_strip(os.environ.get('GHIDRA_HOME', ''))
     if legacy:
         candidates.append(Path(legacy))
     discovered = []
@@ -153,7 +201,7 @@ def _executable_file(path):
 
 
 def locate_llvm():
-    explicit = os.environ.get('LLVM_OBJDUMP', '').strip()
+    explicit = _ascii_ws_strip(os.environ.get('LLVM_OBJDUMP', ''))
     if explicit:
         # A named file must be runnable, not merely present: returning a
         # non-executable path reports an llvm-objdump that cannot start.
