@@ -428,6 +428,21 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x77 and not opsize and not rep and not repne:
+            return finish("emms")
+        if two == 0x0E and not opsize and not rep and not repne:
+            return finish("femms")
+        if two in (0x6E, 0x6F, 0x7F, 0xE7, 0xF7) and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if two == 0x6E:
+                return finish("movdmm", ("x", reg), rm, 4)
+            if two == 0x6F:
+                return finish("movqmm", ("x", reg), rm, 8)
+            if two == 0x7F:
+                return finish("movqmm", rm, ("x", reg), 8)
+            if rm[0] == "x" and two == 0xE7:
+                raise EvidenceError("movntq register operand at %#x" % va)
+            return finish("movntq" if two == 0xE7 else "maskmovq", rm, ("x", reg), 8)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1240,6 +1255,28 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("emms", "femms", "movdmm", "movqmm", "movntq", "maskmovq"):
+            if not hasattr(self, "mm"):
+                self.mm = [0] * 8
+            if op in ("emms", "femms"):
+                pass
+            elif op == "movdmm":
+                self.mm[row.a[1]] = self.get(row.b, 4) if row.b[0] != "x" else self.mm[row.b[1]] & MASK[4]
+            elif op == "movqmm":
+                if row.a[0] == "x":
+                    self.mm[row.a[1]] = self.mm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+                elif row.a[0] == "r":
+                    self.put(row.a, 8, self.mm[row.b[1]])
+                else:
+                    self.memory.write(self.address(row.a), 8, self.mm[row.b[1]])
+            elif op == "movntq":
+                self.memory.write(self.address(row.a), 8, self.mm[row.b[1]])
+            else:
+                mask = self.mm[row.a[1]] if row.a[0] == "x" else 0
+                data = self.mm[row.b[1]]
+                for lane in range(8):
+                    if mask >> (8 * lane + 7) & 1:
+                        self.memory.write((self.regs[RDI] + lane) & MASK[8], 1, (data >> (8 * lane)) & 0xFF)
         else:
             self.step_vector(row, op)
         return row.next
