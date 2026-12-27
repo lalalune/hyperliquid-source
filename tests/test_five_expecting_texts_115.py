@@ -18,6 +18,7 @@ SAME = "id", "target", "start", "end", "target_body_sha256"    # a later owner m
 
 class FiveExpectingTexts(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'comparison.json', 'expecting.o.xz', 'expecting.rs', 'offline.log', 'placed.bin', 'repair.py', 'texts.tsv'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
