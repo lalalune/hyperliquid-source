@@ -1416,7 +1416,7 @@ def structural_controls(image, harness, cases):
     rows = []
     blob = bytearray(image.blob)
     blob[1000] ^= 1
-    with tempfile.TemporaryDirectory() as folder:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         path = pathlib.Path(folder) / "hl-node"
         path.write_bytes(bytes(blob))
         try:
