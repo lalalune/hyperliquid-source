@@ -340,7 +340,11 @@ def reader(data):
     require(len({s['name'] for s in ss}) == len(ss), 'duplicate section names')
 
     def mapping(va, size):
-        choices = [s for s in ss if s['type'] != 8 and s['address'] <= va
+        # Only an alloc PROGBITS section is a loaded image mapping (as in
+        # elf_index._is_alloc_progbits); a STRTAB/RELA/NOBITS or non-alloc
+        # section answering for a VA is not the bytes at that address.
+        choices = [s for s in ss if s['type'] == 1 and s['flags'] & 2
+                   and s['address'] <= va
                    and va+size <= s['address']+s['size']]
         require(len(choices) == 1, 'ambiguous or absent file mapping')
         s = choices[0]
@@ -425,13 +429,13 @@ def extract(data):
                  result_test['operands'] == [reg(0, 64, 0x48), reg(0, 64, 0x48)]), 'caller result use changed')
         caller_rows.append({'call': call, 'result_test': result_test, 'owner_fde': owner,
                             'owner_body_sha256': digest(read(owner['start'], owner['end']-owner['start']))})
-    owner = next(f for f in fdes if f['start'] == SOURCE_OWNER)
-    require(owner['start'] < SOURCE_LEA < owner['end'] and owner['start'] < CALL_SITES[0] < owner['end'], 'source owner changed')
+    owner = next((f for f in fdes if f['start'] == SOURCE_OWNER), None)
+    require(owner is not None and owner['start'] < SOURCE_LEA < owner['end'] and owner['start'] < CALL_SITES[0] < owner['end'], 'source owner changed')
     source_insn = decode(read(SOURCE_LEA, 7), SOURCE_LEA)[0]
     require(source_insn['op'] == 'lea' and source_insn['operands'][0]['name'] == 'rsi' and
-            source_insn['operands'][1]['target'] == LOCATION, 'source Location reference changed')
-    reloc_section = next(s for s in ss if s['name'] == '.rela.dyn')
-    require(reloc_section['type'] == 4 and reloc_section['size'] % 24 == 0, 'invalid relocation section')
+            source_insn['operands'][1].get('target') == LOCATION, 'source Location reference changed')
+    reloc_section = next((s for s in ss if s['name'] == '.rela.dyn'), None)
+    require(reloc_section is not None and reloc_section['type'] == 4 and reloc_section['size'] % 24 == 0, 'invalid relocation section')
     relocs = []
     for off in range(reloc_section['offset'], reloc_section['offset']+reloc_section['size'], 24):
         at, info, addend = struct.unpack_from('<QQq', data, off)
