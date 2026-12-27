@@ -409,6 +409,10 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xC7 and not opsize and not rep and not repne and (window[pos] >> 3) & 7 in (3, 4, 5) and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            name = {3: "xrstors", 4: "xsavec", 5: "xsaves"}[reg & 7]
+            return finish(name, rm, w=8)
         if two == 0xC6 and not opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1218,6 +1222,22 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("xsavec", "xsaves", "xrstors"):
+            addr = self.address(row.a)
+            if op == "xrstors":
+                self.mxcsr = self.memory.read(addr + 24, 4) & 0xFFBF
+                for index in range(16):
+                    self.xmm[index] = int.from_bytes(self.memory.bytes_at(addr + 160 + 16 * index, 16), "little")
+            else:
+                for offset in range(576):
+                    self.memory.write(addr + offset, 1, 0)
+                self.memory.write(addr + 24, 4, getattr(self, "mxcsr", 0x1F80))
+                self.memory.write(addr + 28, 4, 0xFFBF)
+                for index in range(16):
+                    for lane in range(16):
+                        self.memory.write(addr + 160 + 16 * index + lane, 1,
+                                          (self.xmm[index] >> (8 * lane)) & 0xFF)
+                self.memory.write(addr + 512, 8, 0x7)
         else:
             self.step_vector(row, op)
         return row.next
