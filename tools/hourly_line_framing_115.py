@@ -32,6 +32,31 @@ import sys
 from collections import Counter
 from pathlib import Path
 from types import MappingProxyType
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item  # noqa: E402
@@ -239,22 +264,22 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'visor_abci_states_line': {
-            'writer_call': hex(0x4e3ff5c) + ' -> framer ' + hex(FRAMER),
+            'writer_call': hex(0x4e3ff5c) + ' -> framer ' + _hex_strict(FRAMER),
             'framing': "'[' (0x50e50ed), time via %s, ',' (0x50e513d), value via %s, ']' (0x50e51d4), "
-                       "'\\n' (0x50e521b), line writer %s (0x50e5231)" % (hex(TIME_WRITER), hex(COMPACT), hex(LINE_WRITER)),
+                       "'\\n' (0x50e521b), line writer %s (0x50e5231)" % (_hex_strict(TIME_WRITER), _hex_strict(COMPACT), _hex_strict(LINE_WRITER)),
             'shape': '[<"time">,<compact visor_abci_state object>]\\n',
         },
         'time_writer': {
-            'fn': hex(TIME_WRITER),
+            'fn': _hex_strict(TIME_WRITER),
             'quotes': [hex(0x4fcd889), hex(0x4fcd8ec)],
-            'format': 'core::fmt::write via slot 0x64df6f0 -> 0x1680500, pieces 0x649ffd0, Display ' + hex(DISPLAY),
+            'format': 'core::fmt::write via slot 0x64df6f0 -> 0x1680500, pieces 0x649ffd0, Display ' + _hex_strict(DISPLAY),
             'display': "date via slot 0x64e1158 -> 0x1628bc0 ('-' at 0x1628d09), 'T' (0x57a6f34), "
                        "time at +4 via slot 0x64e1160 -> 0x162a760 (':' at 0x162a81f, nanos vs 1e9 at 0x162a789)",
             'direct_calls': len(time_calls),
         },
         'other_hourly_writers': {
-            'abci_hashes (#6034)': hex(0x4e3a8dc) + ' -> ' + hex(HASHES_FRAMER) + ': record 0x537d5e0, then \\n (0x50e60bb); no time, no [ ]',
-            'abci_digest_quorum (#6033)': hex(0x4e3a15c) + ' -> ' + hex(QUORUM_FRAMER) + ': record 0x537d7b0, then \\n (0x50e70db); no time, no [ ]',
+            'abci_hashes (#6034)': hex(0x4e3a8dc) + ' -> ' + _hex_strict(HASHES_FRAMER) + ': record 0x537d5e0, then \\n (0x50e60bb); no time, no [ ]',
+            'abci_digest_quorum (#6033)': hex(0x4e3a15c) + ' -> ' + _hex_strict(QUORUM_FRAMER) + ': record 0x537d7b0, then \\n (0x50e70db); no time, no [ ]',
         },
         'line_writer_census': {
             'call_sites': len(sites),
