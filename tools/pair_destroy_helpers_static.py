@@ -375,7 +375,7 @@ def _objdump(path, start, end):
 
 
 def _decoded(data, start, end):
-    with tempfile.TemporaryDirectory() as directory:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         snapshot = Path(directory) / 'node115.elf'
         snapshot.write_bytes(data)
         asm = _objdump(snapshot, start, end)
@@ -714,7 +714,7 @@ def generate(binary, output):
     report = analyze(data)
     output.mkdir(parents=True, exist_ok=True)
     lines = []
-    with tempfile.TemporaryDirectory() as directory:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         snapshot = Path(directory) / 'node115.elf'
         snapshot.write_bytes(data)
         native = subprocess.check_output(['readelf', '-wf', str(snapshot)],
