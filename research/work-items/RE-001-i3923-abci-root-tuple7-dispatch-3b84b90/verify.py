@@ -607,7 +607,18 @@ def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
     return res, len(vtable_leas), len(rejected)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3923-abci-root-tuple7-dispatch-3b84b90/harness/Cargo.toml', '', 'running 5 tests', 'test tests::dispatch_record_visits_all_seven_singleton_slices ... ok', 'test tests::record_field_offsets_match_observed_displacements ... ok', 'test tests::slice_array_footprint_matches_stack_frame_slice_slots ... ok', 'test tests::trait_object_kinds_are_distinct_across_five_vtable_types ... ok', 'test tests::vtable_sizes_and_alignments_match_rodata_metadata ... ok', '', 'test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '$ python3 -B research/work-items/RE-001-i3923-abci-root-tuple7-dispatch-3b84b90/verify.py --check --controls --rebuild', 'OK: 0x3b84b90..0x3b84ce5 (341 B) verified against a6e2897cd051... (raw_equal=318/341, non_reloc=317/317, relocation_qualified=True, 6/6 external witnesses [5 .data.rel.ro vtables + call 0x41ae3e0], owner vtable 0x648ccc8 ref 0x44e781e in FDE 82159)', 'OK: 7/7 single-byte tamper controls rejected:', '  - prologue_sub_rsp_0xe8: Byte mismatch in prologue (sub rsp,0xe8; deref &&Record; vt1 lea) at +0x0..+0x15', '  - vtable1_0x6488430_disp: Witness disp at +0x15 (insn +0x12, .data.rel.ro vtable 0x6488430 (size=24, align=8; fields +0x00, +0x18)) resolved to 0x648842f, expected 0x6488430', '  - vtable2_0x648cbb0_disp: Witness disp at +0x38 (insn +0x35, .data.rel.ro vtable 0x648cbb0 (size=20, align=1; field +0x70)) resolved to 0x648cbb1, expected 0x648cbb0', '  - vtable3_0x6488548_disp: Witness disp at +0x50 (insn +0x4d, .data.rel.ro vtable 0x6488548 (size=21, align=1; fields +0x84, +0x99)) resolved to 0x6488549, expected 0x6488548', '  - field_offset_0x99: Byte mismatch in fat ptrs +0x99/+0x30 and vt4 lea at +0x54..+0x76', '  - callee_0x41ae3e0_disp: Witness disp at +0x149 (insn +0x148, direct call 0x41ae3e0 (node115-fp-elf-root-group-41ae3e0, 7-tuple root group)) resolved to 0x41ae3df, expected 0x41ae3e0', '  - compiled_slice_len_1: relocation_qualified dropped to False (equal_non_reloc=316/317)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main() -> None:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--check", action="store_true")
