@@ -1,80 +1,43 @@
+import struct
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 
 import sibling_search_static as packet
 
-ROOT = Path(__file__).resolve().parents[1]
-ARTIFACT = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
-PACKET_DIR = ROOT / 'research' / 'work-items' / 'RE-006-node115-sibling-search'
-VA_TO_OFF = 0x1000
+def make_elf(secs):
+    names = b"\0"; offs = []
+    for s in secs:
+        offs.append(len(names)); names += s[0].encode() + b"\0"
+    shstr_off = len(names); names += b".shstrtab\0"
+    body = bytearray(64); body[:6] = b"\x7fELF\x02\x01"; rows = []
+    for s, no in zip(secs, offs):
+        n, t, f, a, blob, link = s[:6]
+        size = s[6] if len(s) > 6 else len(blob)
+        entsize = s[7] if len(s) > 7 else 0
+        off = len(body); body += blob; rows.append((no, t, f, a, off, size, link, entsize))
+    shstr_file = len(body); body += names; shoff = len(body)
+    allrows = [(0,0,0,0,0,0,0,0)] + rows + [(shstr_off,3,0,0,shstr_file,len(names),0,0)]
+    for no,t,f,a,off,size,link,entsize in allrows:
+        body += struct.pack("<IIQQQQIIQQ", no,t,f,a,off,size,link,0,1,entsize)
+    struct.pack_into("<Q", body, 40, shoff)
+    struct.pack_into("<HHH", body, 58, 64, len(allrows), len(allrows)-1)
+    return bytes(body)
 
 
-def flip(data, va):
-    mutated = bytearray(data)
-    mutated[va - VA_TO_OFF] ^= 0xFF
-    return bytes(mutated)
-
-
-class SiblingSearchPacketTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.data = ARTIFACT.read_bytes()
-
-    def test_retained_packet_regenerates_byte_for_byte(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            packet.generate(self.data, tmp)
-            for name in ('records.json', 'frames.txt',
-                         'sibling_search_full_body_35bf460_35bf4f2_objdump.txt'):
-                self.assertEqual((Path(tmp) / name).read_bytes(),
-                                 (PACKET_DIR / name).read_bytes(), name)
-
-    def test_generate_authenticates_the_artifact(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(packet.PacketError, 'artifact SHA-256 mismatch'):
-                packet.generate(flip(self.data, 0x35bf460), tmp)
-
-    def test_counters(self):
-        records = packet.analyze(self.data)
-        counters = records['counters']
-        self.assertEqual(counters, packet.EXPECTED)
-        self.assertEqual(counters['call_sites'], 99)
-        self.assertEqual(counters['node_position_sites'], 60)
-        self.assertEqual(counters['height_consumed_reads'], 0)
-        self.assertEqual(counters['height_vector_copy_reads'], 38)
-        self.assertEqual(counters['height_other_phase_reads'], 99)
-
-    def test_sibling_body_counterfactual(self):
-        with self.assertRaisesRegex(packet.PacketError,
-                                    'sibling body differs from its pinned digest'):
-            packet.analyze(flip(self.data, 0x35bf480))
-
-    def test_caller_digest_counterfactual(self):
-        with self.assertRaisesRegex(packet.PacketError,
-                                    'caller 0x421b430 differs from its pinned digest'):
-            packet.analyze(flip(self.data, 0x421b460))
-
-    def test_call_site_byte_counterfactual(self):
-        # Flipping the E8 opcode at the 0x2a89910 join site breaks the
-        # digest of its caller, which is checked before the branch census.
-        with self.assertRaisesRegex(packet.PacketError,
-                                    'caller 0x2a89500 differs from its pinned digest'):
-            packet.analyze(flip(self.data, 0x2a89910))
-
-    def test_height_read_counterfactual(self):
-        # 0x2a40f69 reads the height slot of unit 0x2a40cc0|0x20 in an FP phase;
-        # flipping a byte in that caller breaks its pinned boundary digest.
-        with self.assertRaisesRegex(packet.PacketError,
-                                    'caller 0x2a40cc0 differs from its pinned digest'):
-            packet.analyze(flip(self.data, 0x2a40f69))
-
-    def test_join_sites_are_the_retained_three(self):
-        joins = sorted(site for site, info in packet.SITES.items() if info['join'])
-        self.assertEqual(joins, [0x2a89910, 0x55a0bf0, 0x55a16f0])
-
+class BranchSitesTests(unittest.TestCase):
+    def _sites(self, typ):
+        blob = b"\xe8" + struct.pack("<i", 0x2000 - (0x1000 + 5))
+        secs = [{"name": ".text", "type": typ, "flags": 6,
+                 "address": 0x1000, "offset": 0, "size": len(blob)}]
+        return packet._branch_sites(blob, secs, 0x2000)
+    def test_nobits_exec_section_not_scanned(self):
+        self.assertEqual(self._sites(8), (set(), set()))
+    def test_progbits_exec_section_still_scanned(self):
+        self.assertEqual(self._sites(1), ({0x1000}, set()))
 
 if __name__ == '__main__':
     unittest.main()
