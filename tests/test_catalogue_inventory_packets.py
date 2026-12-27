@@ -139,6 +139,13 @@ class InventoryPacketTests(unittest.TestCase):
                              {0x200: (6, False), 0x206: (10, True)})
             self.assertEqual(self.code(root, [window(0x202, 4), window(0x20a, 2)])['evm'],
                              {0x200: (10, False), 0x202: (4, True), 0x20a: (2, True)})
+            # A matched prefix starting at the function start likewise
+            # leaves its remainder; the row is not dropped whole.
+            self.assertEqual(self.code(root, [window(0x200, 10)])['evm'],
+                             {0x200: (10, True), 0x20a: (6, False)})
+            # A window covering the whole function leaves no remainder.
+            self.assertEqual(self.code(root, [window(0x200, 16)])['evm'],
+                             {0x200: (16, True)})
             # A window that runs past the end of the function is still refused.
             for bad in ([window(0x206, 11)], [window(0x202, 4), window(0x20a, 7)]):
                 with self.assertRaisesRegex(ValueError, 'overlaps a registered window'):
