@@ -40,6 +40,46 @@
    "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
    "evidence": "research/work-items/RE-010-i3919-question-events-inline/records.json",
    "relocations": null
+  },
+  {
+   "id": "s1226-exchange-03-2761cd0",
+   "component": "exchange",
+   "target": "node115",
+   "label": "One lending change with caps: access check, user state, attempts, last check (0x2761cd0)",
+   "start": 41295056,
+   "end": 41295830,
+   "target_body_sha256": "7c6d7007bde599b745503f081733f11410b1ef721d2c81be1455b8e050df366c",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-lending-attempt-callers/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 774,
+    "body_sha256": "7c6d7007bde599b745503f081733f11410b1ef721d2c81be1455b8e050df366c"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 256 codegen units",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-i3919-lending-attempt-callers/records.json",
+   "relocations": null
+  },
+  {
+   "id": "s1226-exchange-03-2761fe0",
+   "component": "exchange",
+   "target": "node115",
+   "label": "One lending change without caps: switch check, user state, attempts, last check (0x2761fe0)",
+   "start": 41295840,
+   "end": 41296614,
+   "target_body_sha256": "2bdaafeeac7b788c0f3aaa1999651e92190fa1c5e15993011cc80b6ccbd397b9",
+   "source": {
+    "path": "research/work-items/RE-010-i3919-lending-attempt-callers/placed.bin",
+    "encoding": "binary",
+    "offset": 774,
+    "length": 774,
+    "body_sha256": "2bdaafeeac7b788c0f3aaa1999651e92190fa1c5e15993011cc80b6ccbd397b9"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 256 codegen units",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-010-i3919-lending-attempt-callers/records.json",
+   "relocations": null
   }
  ]
 }
