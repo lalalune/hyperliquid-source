@@ -49,6 +49,11 @@ def hash_entry(data, seed):
     # payloads (bytes, bytearray, byte memoryview) hash as before.
     if type(seed) is not int:
         raise ValueError("seed must be an exact integer")
+    # MASK32/MULT are the dword wrap and pinned multiplier:
+    # rebound, the same payload hashed to a foreign value.
+    if globals().get("MASK32") != 0xFFFFFFFF or \
+            globals().get("MULT") != 0xC6A4A793:
+        raise ValueError("hash constants are not pinned")
     if isinstance(data, memoryview):
         if data.itemsize != 1:
             raise ValueError("data must be a bytes-like payload")
