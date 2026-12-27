@@ -28,7 +28,14 @@ def _exact_dict(value, name):
     # The counter/element records are plain dicts: a dict
     # subclass can lie through __getitem__/__contains__ about
     # the flag byte and counters the leaf reads and stores.
-    if type(value) is not dict:
+    # Every key must likewise be an exact str: a non-exact key
+    # whose hash collides with a field name and whose __eq__
+    # turns true after insertion shadows the exact field in
+    # dict lookup, so _field's exact-key presence check alone
+    # would still read (and the stores below would still
+    # write) the shadowing entry instead of the field itself.
+    if type(value) is not dict or any(
+            type(key) is not str for key in value):
         raise ValueError("%s must be an exact dict" % name)
     return value
 
