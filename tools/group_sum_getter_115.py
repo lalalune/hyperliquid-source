@@ -163,7 +163,16 @@ def group_sum(obj, callee):
             if count > len(items):
                 raise ValueError(
                     "descriptor count names more items than supplied")
-            if not callable(callee):
+            # callable() only checks the slot exists: a callee
+            # whose metaclass __call__ property raises passed
+            # this gate and leaked raw at the first item call.
+            try:
+                ok = callable(callee)
+                if ok:
+                    callee.__call__
+            except Exception:
+                ok = False
+            if not ok:
                 raise ValueError("callee is not callable")
         for j in range(count):
             field10 = _exact_keys(
