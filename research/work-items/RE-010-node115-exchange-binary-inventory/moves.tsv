@@ -1,0 +1,312 @@
+start	bytes	owner_on_main	proposed	rule	strength	evidence
+0x180ac80	783	assets	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
+0x1814070	468	foundation	exchange	R1	probable	effects.tsv: derive text names ReserveLegState (T4)
+0x18279b0	1100	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve; T3
+0x1829e00	508	exchange	orderbook	R1	probable	derive text names TwapHeapKey
+0x18376b0	124	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
+0x1837c80	720	exchange	orderbook	R1	probable	derive text names UserCloidTracker
+0x1839480	1171	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x1863df0	564	consensus	exchange	R1	probable	derive text names GossipPriorityGasAuction
+0x1864d10	488	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x1865e30	889	foundation	exchange	R1	probable	effects.tsv: derive text names DeployerState (T3)
+0x18a9570	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x192cc40	15394	exchange	risk	R1	probable	derive text names FundingTracker
+0x19968d0	8889	foundation	exchange	R1	probable	effects.tsv: derive text names DeployerState (T3)
+0x1998b90	8357	exchange	orderbook	R1	probable	derive text names UserCloidTracker
+0x19cf7e0	6727	assets	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
+0x19e9950	5226	foundation/vendored-crates	exchange	R1	probable	derive text names ValidatorL1StreamTracker
+0x19faf80	8741	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x1a140a0	4932	assets	exchange	R1	probable	effects.tsv: derive text names ReserveLegState (T4)
+0x1a54380	7459	exchange	orderbook	R1	probable	derive text names TwapHeapKey
+0x1a63db0	6125	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x1ad9870	5934	consensus	exchange	R1	probable	derive text names GossipPriorityGasAuction
+0x1bf03f0	5972	exchange	orderbook	R1	probable	derive text names CloidTracker
+0x1c1e610	20296	foundation/vendored-crates	exchange	R1	strong	derive text names OutcomeTracker
+0x1c3f8c0	6824	foundation/vendored-crates	exchange	R1	probable	derive text names Reserve
+0x1db6da0	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x1debf40	485	foundation/vendored-crates	exchange	R1	strong	answers.tsv: compares an enum key with the whole variant set StandaloneOutcome, Question, QuestionOutcome (array 0x6432d68, count 3). That is the enum TemplateRole; Question is a variant name here, not the type Question. TemplateRole is exchange, T4 reviewed
+0x1e21040	397	foundation/vendored-crates	exchange	R1	strong	answers.tsv: compares an enum key with the whole variant set StandaloneOutcome, Question, QuestionOutcome (array 0x6432d68, count 3). That is the enum TemplateRole; Question is a variant name here, not the type Question. TemplateRole is exchange, T4 reviewed
+0x1e59890	2603	foundation/vendored-crates	exchange	R1	probable	derive text names ValidatorL1StreamTracker
+0x1e73a40	3359	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x1e889a0	5387	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x1e8a960	2433	foundation/vendored-crates	exchange	R1	probable	derive text names ReserveLegState
+0x1eea9b0	3552	foundation	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
+0x1f04230	2592	foundation/vendored-crates	exchange	R1	probable	answers.tsv: reader: takes the keys a, cw, pw, visitor text "struct GossipPriorityGasAuction" (0x292d930); T3: only the PriorityTracker reader (0x19271c0 and copies, exchange) reads a list of it; the table row transport is only a split
+0x1f12800	1443	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
+0x1f28d90	3630	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x2034a00	7117	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x20829a0	3904	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x2088140	3924	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x2090cc0	5574	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x22fc050	584	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x22fd6f0	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x22ff180	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2300e30	210	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x23025c0	210	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x23cc620	335	exchange	action-wire	R1	probable	answers-round-3.tsv: writer: writes all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x23ccbc0	334	exchange	action-wire	R1	probable	answers-round-3.tsv: writer: writes all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x24208c0	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of RawRateCurve (Visitor::expecting); T3
+0x25505a0	3963	foundation/vendored-crates	exchange	R1	strong	answers.tsv: writes map entries whose value has the keys r, n, d, k, i, with r one of Question, StandaloneOutcome{side_names} and QuestionOutcome{parent}: this is Template with TemplateRole. Question is a variant name here, not the type Question; T4 reviewed gives exchange; T3 is silent (holders of several owners)
+0x267ac30	456	foundation/vendored-crates	exchange	R1	probable	answers.tsv: list reader that passes the type name "GossipPriorityGasAuction" (24) and its 3 field names a, cw, pw to the struct reader 0x1f04230. T3: only PriorityTracker (exchange) holds it; T2 is silent. The table row says transport, only a split. Same answer as for 0x389c1d0 in the first round
+0x2690e20	399	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x2690fb0	413	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x2691150	178	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x2691210	156	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x26a1c90	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of BoleOperation (Visitor::expecting); T3
+0x2742150	504	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
+0x274b3a0	499	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
+0x274b5a0	434	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
+0x275abc0	917	foundation	exchange	R1	strong	effects.tsv: writes the fields of OutcomeTracker or of its deployer row
+0x275b820	1193	assets	exchange	R1	strong	effects.tsv: writes the fields of OutcomeTracker or of its deployer row
+0x276ac10	1386	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
+0x2782330	117	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x27823b0	204	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x286d0c0	480	exchange	action-wire	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x643e4a8 to the unknown-name error; 0x2871710 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
+0x287d420	187	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x643f188 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
+0x287d4e0	64	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x643f188 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
+0x288f7f0	197	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with the 9 field names of the variant SetBole::Reserve; called only by its two readers, which hold the text of SetBole::Reserve (0x1df8ae0 and 0x21ab360). T3: only VoteGlobalAction holds SetBole
+0x2895920	649	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
+0x2895f10	446	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
+0x2907a40	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToHint
+0x2907a60	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToHint
+0x2907e40	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToValue
+0x2907e60	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToValue
+0x29082d0	326	exchange	action-wire	R1	probable	holds the field names of UnvalidatedTemplateInstance: deployerFeeScale id keywordToValue
+0x2908420	552	exchange	action-wire	R1	probable	holds the field names of UnvalidatedTemplateInstance: deployerFeeScale id keywordToValue
+0x29248a0	306	exchange	assets	R1	probable	effects.tsv: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
+0x29249e0	523	exchange	assets	R1	probable	effects.tsv: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
+0x292cdb0	25	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x292d890	25	exchange	fees	R1	probable	derive text names UserTokenState
+0x292d930	25	orderbook	exchange	R1	probable	derive text names GossipPriorityGasAuction
+0x292da70	25	node-runtime	exchange	R1	probable	derive text names ValidatorL1StreamTracker
+0x299ea40	284	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x299ec70	98	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x29ac100	222	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x29ac1e0	362	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x29ac350	222	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x2ac4810	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2b556c0	903	exchange	foundation	R3	probable	effects.tsv: raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x1e30110
+0x2baf330	1208	exchange	foundation	R1	strong	effects.tsv: writes the fields of DeterministicEma
+0x2baf7f0	547	exchange	foundation	R1	strong	effects.tsv: writes the fields of DeterministicEma
+0x2bb15e0	17	foundation	exchange	R1	probable	effects.tsv: passes the type name Outcome: reviewed
+0x2bb1f90	17	foundation	exchange	R1	probable	effects.tsv: passes the type name SettledOutcome: reviewed
+0x2bbf0b0	17	assets	exchange	R1	probable	passes the type name ReserveIndex
+0x2c2cf50	1942	dex-registry	exchange	R5a	probable	owned-generic-instance: generic frame exchange/impl_abstraction.rs:279, first call 0x2a8a770, after the line 0x2a88380, 14 instances, 23 callers
+0x2c2d6f0	1904	dex-registry	exchange	R5a	probable	owned-generic-instance: generic frame exchange/impl_abstraction.rs:279, first call 0x2a8a770, after the line 0x2a88380, 14 instances, 23 callers
+0x2c2f930	1891	dex-registry	exchange	R5a	probable	owned-generic-instance: generic frame exchange/impl_abstraction.rs:279, first call 0x2a8a770, after the line 0x2a88380, 14 instances, 23 callers
+0x2c7d190	25	node-runtime	exchange	R1	probable	derive text names PriorityTracker
+0x2c7d270	25	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x2c7d4d0	25	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
+0x2c86d90	90	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c87230	43	exchange	foundation/rust-core	R2	strong	answers-round-3.tsv: Equal body of the answered 0x3006290: same masked code, callees, keys, types, texts and lines, also in the callees down to level four. takes only the pointer; 1 direct free call(s), calls 0x247a370; 1 callee(s) opened, only release code; no first-party line, text, key or type in the tree, no record flush
+0x2c87360	33	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c87980	113	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8b060	56	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8bf50	210	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8c860	102	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8daa0	210	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8e100	36	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8e550	227	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8e940	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c8fb80	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c92440	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c92f20	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2c9ff60	117	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ca0220	204	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ca29a0	42	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ca29d0	109	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ca2d10	57	exchange	foundation/rust-core	R2	strong	answers-round-3.tsv: Same masked code as the answered 0x1d935a0, other callee: 0x2474870 in place of 0x2474d20. takes only the pointer; 1 direct free call(s), calls 0x2474870; 1 callee(s) opened, only release code; no first-party line, text, key or type in the tree, no record flush
+0x2ca2e20	31	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ca5dd0	95	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ca7bc0	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2ce6990	334	exchange	foundation/vendored-crates	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x2ce7b40	1442	abci	exchange	R1	probable	passes the type name PriorityRateDelayParams
+0x2d20c50	669	exchange	foundation	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x2d2c020	804	exchange	orderbook	R1	probable	holds the field names of TwapHeapKey: next_slice_time twap_id userstarPathSom
+0x2e03b20	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x2edfa70	306	exchange	assets	R1	probable	effects.tsv: equal body to 0x5a27050: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
+0x2f12730	326	exchange	action-wire	R1	probable	holds the field names of UnvalidatedTemplateInstance: deployerFeeScale id keywordToValue
+0x2f8f830	783	assets	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
+0x2f970d0	2427	exchange/vendored-crates	exchange	R1	strong	effects.tsv: derive text names ExchangeMisc (T4)
+0x2f99030	468	foundation	exchange	R1	probable	effects.tsv: derive text names ReserveLegState (T4)
+0x2fac290	1100	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve; T3
+0x2fafbd0	508	exchange	orderbook	R1	probable	derive text names TwapHeapKey
+0x2fbd640	124	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
+0x2fbdec0	720	exchange	orderbook	R1	probable	derive text names UserCloidTracker
+0x2fbf570	1171	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x2feb170	564	consensus	exchange	R1	probable	derive text names GossipPriorityGasAuction
+0x2fec090	488	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x2fed650	889	foundation	exchange	R1	probable	effects.tsv: derive text names DeployerState (T3)
+0x2ff4420	857	exchange	foundation	R1	probable	effects.tsv: derive text names MedianStreamTracker (T4)
+0x2ff4780	739	exchange	foundation	R1	probable	effects.tsv: derive text names MedianStreamTracker (T4)
+0x3083660	6727	assets	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
+0x3133250	8357	exchange	orderbook	R1	probable	derive text names UserCloidTracker
+0x3156020	5934	consensus	exchange	R1	probable	derive text names GossipPriorityGasAuction
+0x3210c30	5972	exchange	orderbook	R1	probable	derive text names CloidTracker
+0x3219cf0	8741	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x3231af0	15394	exchange	risk	R1	probable	derive text names FundingTracker
+0x3249260	7459	exchange	orderbook	R1	probable	derive text names TwapHeapKey
+0x326d210	6824	foundation/vendored-crates	exchange	R1	probable	derive text names Reserve
+0x32b1830	8889	foundation	exchange	R1	probable	effects.tsv: derive text names DeployerState (T3)
+0x32eb1d0	4932	assets	exchange	R1	probable	effects.tsv: derive text names ReserveLegState (T4)
+0x33210f0	6125	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x334d170	5069	exchange	foundation	R1	probable	effects.tsv: derive text names MedianStreamTracker (T4)
+0x3672b10	669	exchange	foundation	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x369ee70	17	assets	exchange	R1	probable	passes the type name ReserveIndex
+0x36d0b60	56	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x37bcd30	92	exchange	foundation/vendored-crates	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x37bd5f0	334	exchange	foundation/vendored-crates	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x389c1d0	456	foundation/vendored-crates	exchange	R1	probable	answers.tsv: list reader that passes the type name "GossipPriorityGasAuction" (24) and the 3 field names a, cw, pw to deserialize_struct 0x4008380. T3: only PriorityTracker (exchange) holds it; the table row says transport, only a split
+0x39c4e30	3924	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x39e82c0	3904	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x3a1b0b0	5574	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x3a40970	7117	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x3be1fd0	434	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
+0x3be2190	499	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
+0x3bf09c0	1208	exchange	foundation	R1	strong	effects.tsv: writes the fields of DeterministicEma
+0x3bf0e80	548	exchange	foundation	R1	strong	effects.tsv: writes the fields of DeterministicEma
+0x3c098e0	525	risk	exchange	R1	probable	owned-domain-message: domain-message: 0x7bb37a 'duplicate questiondeployment disabledinv'
+0x3c0a790	915	risk	exchange	R1	probable	owned-domain-message: domain-message: 0x7bb471 'duplicate standalone outcomeatvnmsdOutco'
+0x3c0af60	917	foundation	exchange	R1	strong	effects.tsv: writes the fields of OutcomeTracker or of its deployer row
+0x3c40d80	523	exchange	assets	R1	probable	effects.tsv: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
+0x3c40f90	306	exchange	assets	R1	probable	effects.tsv: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
+0x3c4d1d0	25	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x3c4d390	25	node-runtime	exchange	R1	probable	derive text names PriorityTracker
+0x3c4d470	25	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
+0x3c4d570	25	exchange	fees	R1	probable	derive text names UserTokenState
+0x3c4d7f0	25	node-runtime	exchange	R1	probable	derive text names ValidatorL1StreamTracker
+0x3d13490	95	exchange	foundation/rust-core	R2	strong	effects.tsv: equal body to 0x2ca5dd0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x3d35550	1437	abci	exchange	R1	probable	passes the type name PriorityRateDelayParams
+0x3d43d70	413	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x3d43f10	399	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x3d440a0	156	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x3d44140	178	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x3d52900	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of BoleOperation (Visitor::expecting); T3
+0x3f7ea60	485	foundation/vendored-crates	exchange	R1	strong	answers.tsv: compares an enum key with the whole variant set StandaloneOutcome, Question, QuestionOutcome (array 0x6432d68, count 3). That is the enum TemplateRole; Question is a variant name here, not the type Question. TemplateRole is exchange, T4 reviewed
+0x3fba720	397	foundation/vendored-crates	exchange	R1	strong	answers.tsv: compares an enum key with the whole variant set StandaloneOutcome, Question, QuestionOutcome (array 0x6432d68, count 3). That is the enum TemplateRole; Question is a variant name here, not the type Question. TemplateRole is exchange, T4 reviewed
+0x3feea40	6673	foundation/vendored-crates	exchange	R1	strong	derive text names QuestionSpec
+0x4008380	2669	foundation/vendored-crates	exchange	R1	probable	answers.tsv: reader: takes the keys a, cw, pw, visitor text "struct GossipPriorityGasAuction" (0x4229200); T3: only the PriorityTracker reader (0x19271c0 and copies, exchange) reads a list of it; the table row transport is only a split
+0x4020700	5469	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x4029300	2851	foundation	exchange	R1	probable	effects.tsv: derive text names ValidatorL1StreamTracker (T4)
+0x40fb430	3420	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x4102fb0	5888	foundation/vendored-crates	exchange	R1	probable	derive text names DeployerState
+0x4111ac0	3673	foundation	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
+0x411ac80	1505	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
+0x4200e90	446	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
+0x42013b0	649	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
+0x4229200	25	orderbook	exchange	R1	probable	derive text names GossipPriorityGasAuction
+0x44490a0	504	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
+0x44942a0	334	exchange	action-wire	R1	probable	answers-round-3.tsv: writer: writes all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x44be650	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToHint
+0x44be670	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToHint
+0x44bead0	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToValue
+0x44beaf0	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToValue
+0x44bef60	552	exchange	action-wire	R1	probable	holds the field names of UnvalidatedTemplateInstance: deployerFeeScale id keywordToValue
+0x44d98d0	1386	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
+0x44dc570	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of RawRateCurve (Visitor::expecting); T3
+0x44dcc50	25	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x4682fd0	480	exchange	action-wire	R1	probable	answers-round-3.tsv: name visitor of SetBole: compares its text with the 18 variant names and hands the array 0x6491878 to the unknown-name error; 0x4686df0 passes the same array with n=18 and the name "SetBole" (7) to deserialize_enum. T3: only VoteGlobalAction holds SetBole
+0x468e370	187	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x6491f88 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
+0x468e430	64	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x6491f88 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
+0x4693690	284	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x46938c0	98	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x4699090	197	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with the 9 field names of the variant SetBole::Reserve; called only by its two readers, which hold the text of SetBole::Reserve (0x3b1ace0 and 0x3f916f0). T3: only VoteGlobalAction holds SetBole
+0x46d4c00	362	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x46eea80	95	exchange	foundation/rust-core	R2	strong	effects.tsv: equal body to 0x2ca5dd0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x470ab70	903	exchange	foundation	R3	probable	effects.tsv: raises `duplicate key`, the text of the ordered-map visitors of base; reached from 0x3fc3510
+0x47e2390	965	assets	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
+0x47eb880	468	foundation	exchange	R1	probable	effects.tsv: derive text names ReserveLegState (T4)
+0x47ff9f0	1100	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve; T3
+0x48032e0	508	exchange	orderbook	R1	probable	derive text names TwapHeapKey
+0x480fac0	124	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
+0x4810090	720	exchange	orderbook	R1	probable	derive text names UserCloidTracker
+0x48117a0	1171	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x4837f70	564	consensus	exchange	R1	probable	derive text names GossipPriorityGasAuction
+0x4839020	488	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x483a5f0	889	foundation	exchange	R1	probable	effects.tsv: derive text names DeployerState (T3)
+0x487d520	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x489fc10	8357	exchange	orderbook	R1	probable	derive text names UserCloidTracker
+0x4966c90	4932	assets	exchange	R1	probable	effects.tsv: derive text names ReserveLegState (T4)
+0x49f2b50	8889	foundation	exchange	R1	probable	effects.tsv: derive text names DeployerState (T3)
+0x4a2a930	8741	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x4adf150	6125	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x4afd380	5934	consensus	exchange	R1	probable	derive text names GossipPriorityGasAuction
+0x4b02750	5226	foundation/vendored-crates	exchange	R1	probable	derive text names ValidatorL1StreamTracker
+0x4b43f00	7459	exchange	orderbook	R1	probable	derive text names TwapHeapKey
+0x4b7c150	6824	foundation/vendored-crates	exchange	R1	probable	derive text names Reserve
+0x4b9f0b0	15394	exchange	risk	R1	probable	derive text names FundingTracker
+0x4bda270	6727	assets	exchange	R1	probable	effects.tsv: derive text names GasAuction (T4)
+0x4be68a0	5972	exchange	orderbook	R1	probable	derive text names CloidTracker
+0x4d7aa00	17	foundation	exchange	R1	probable	effects.tsv: passes the type name Outcome: reviewed
+0x4d7b1a0	17	foundation	exchange	R1	probable	effects.tsv: passes the type name SettledOutcome: reviewed
+0x4d7bc00	913	assets	exchange	R1	strong	effects.tsv: writes the fields of OutcomeTracker or of its deployer row
+0x4d7bfa0	1193	assets	exchange	R1	strong	effects.tsv: writes the fields of OutcomeTracker or of its deployer row
+0x4d9c190	25	node-runtime	exchange	R1	probable	derive text names ValidatorL1StreamTracker
+0x50b7ef0	284	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x50b8010	98	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x50c8fa0	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToHint
+0x50c9390	17	action-wire	exchange	R1	probable	passes the type name UnvalidatedKeywordToValue
+0x50d4950	362	staking	exchange	R1	strong	effects.tsv: reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
+0x50d94a0	25	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x50f2240	95	exchange	foundation/rust-core	R2	strong	effects.tsv: equal body to 0x2ca5dd0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x51780f0	434	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
+0x51782b0	499	action-wire	exchange	R1	probable	passes the type name UnvalidatedAnnotation
+0x51c7a10	95	exchange	foundation/rust-core	R2	strong	effects.tsv: equal body to 0x2ca5dd0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5357750	187	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x64a7018 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
+0x5357810	64	exchange	action-wire	R1	probable	answers-round-3.tsv: compares the key with the whole set D E and passes the array 0x64a7018 to the unknown-name error. the reader of GasAuctionChange, which reads E as GasAuctionChangeParams, uses the same merged array; 0x2876bf0 0x468b8e0 0x5353f10 pass this array with the name "GossipPriorityGasAuctionChange" (30). T3: only VoteGlobalAction holds it; T3: only SetGossipPriority (action-wire) hold
+0x535ec80	649	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
+0x535ef10	446	exchange	dex-registry	R1	strong	holds the field names of PerpDex: books funding_tracker perp_to_annotation twap_tracker
+0x53638e0	218	exchange	foundation	R3	probable	effects.tsv: same instructions as a map generic of base, numbers left out
+0x537e6a0	334	exchange	action-wire	R1	probable	answers-round-3.tsv: writer: writes all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x537e7f0	335	exchange	action-wire	R1	probable	answers-round-3.tsv: writer: writes all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x53d2ff0	6268	exchange	action-wire	R1	strong	holds the field names of AgentSendAssetAction: amount destinationDex fromSubAccount nonce sourceDex token
+0x53d5950	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of RawRateCurve (Visitor::expecting); T3
+0x53d5b70	25	orderbook	exchange	R1	probable	derive text names GossipPriorityGasAuction
+0x55feb90	532	staking	exchange	R1	probable	effects.tsv: does a user occur in the state: the argument is the whole Exchange, and the body goes through its perp dexs (rows of 0x510 bytes) and touches nothing of CStaking. Only the admission check of a signer calls it
+0x55fedb0	532	staking	exchange	R1	probable	effects.tsv: does a user occur in the state: the argument is the whole Exchange, and the body goes through its perp dexs (rows of 0x510 bytes) and touches nothing of CStaking. Only the admission check of a signer calls it
+0x5616530	25	node-runtime	exchange	R1	probable	derive text names GossipPriorityParams
+0x56166d0	25	node-runtime	exchange	R1	probable	derive text names PriorityTracker
+0x5616850	25	node-runtime	exchange	R1	probable	derive text names PriorityRateDelayParams
+0x5616c70	25	exchange	fees	R1	probable	derive text names UserTokenState
+0x5623aa0	90	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5624550	33	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5624a20	113	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5627cb0	210	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5629870	210	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5629bb0	36	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5629de0	227	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x562a190	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x562af90	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x562cec0	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x562da50	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x563b7a0	117	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x563bb30	204	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x563d340	42	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x563d370	109	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x563d790	31	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5640730	95	exchange	foundation/rust-core	R2	strong	effects.tsv: equal body to 0x2ca5dd0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x56410d0	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5676590	1442	abci	exchange	R1	probable	passes the type name PriorityRateDelayParams
+0x56b6340	3924	exchange	action-wire	R1	probable	derive text names UnvalidatedNamedOutcomeTemplateInstance
+0x56e2ac0	7117	exchange	action-wire	R1	probable	answers-round-3.tsv: reader: holds the derive text of RawRateCurve and reads all fields min_rate, max_rate, kink_rate, kink_utilization; T3
+0x57c35c0	413	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x57c3760	156	exchange	action-wire	R1	probable	answers-round-3.tsv: field visitor: compares its text with all variants borrow, supply, repay, withdraw; T3
+0x57d1ab0	25	exchange	action-wire	R1	probable	answers-round-3.tsv: writes only the derive text of BoleOperation (Visitor::expecting); T3
+0x5a03950	669	exchange	foundation	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
+0x5a0aa40	17	assets	exchange	R1	probable	passes the type name ReserveIndex
+0x5a0fea0	804	exchange	orderbook	R1	probable	holds the field names of TwapHeapKey: next_slice_time twap_id userstarPathSom
+0x5a27050	306	exchange	assets	R1	probable	effects.tsv: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
+0x5a27190	523	exchange	assets	R1	probable	effects.tsv: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
+0x5a58ba0	1379	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5ab06f0	334	exchange	foundation/vendored-crates	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
+0x5ae6050	504	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
+0x5b00190	1386	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
+0x5b00700	987	exchange	risk	R1	probable	holds the field names of FundingTracker: asset_to_premiums default_clamp default_impact_usd hl_only_perps override_impact_usd perp_to_funding_clamp perp_to_funding_interest_rate perp_to_funding_multiplier use_binance_formula
+0x5b0d550	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5b0fc40	20	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5b11db0	210	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5b13740	210	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5b1b1f0	90	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5b240b0	117	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5b24130	204	exchange	foundation/rust-core	R2	strong	effects.tsv: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
+0x5b26680	95	exchange	foundation/rust-core	R2	strong	effects.tsv: equal body to 0x2ca5dd0: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type

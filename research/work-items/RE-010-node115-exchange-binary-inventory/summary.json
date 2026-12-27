@@ -1,0 +1,220 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "issue": 3919,
+ "component": "exchange",
+ "registry_commit": "d1706b722a033ac7daa5a22c59dbf65f70cd1ee1",
+ "functions_in_text": 135313,
+ "candidates": 1912,
+ "listed": {
+  "functions": 1176,
+  "bytes": 2783780
+ },
+ "listed_by_strength": {
+  "probable": {
+   "functions": 275,
+   "bytes": 765380
+  },
+  "strong": {
+   "functions": 398,
+   "bytes": 1446527
+  },
+  "weak": {
+   "functions": 503,
+   "bytes": 571873
+  }
+ },
+ "listed_by_rule": {
+  "R1": {
+   "functions": 591,
+   "bytes": 1765819
+  },
+  "R5a": {
+   "functions": 82,
+   "bytes": 446088
+  },
+  "R7": {
+   "functions": 503,
+   "bytes": 571873
+  }
+ },
+ "listed_by_state": {
+  "none": {
+   "functions": 55,
+   "bytes": 545977
+  },
+  "raw-equal": {
+   "functions": 1088,
+   "bytes": 2135371
+  },
+  "relocation-qualified": {
+   "functions": 30,
+   "bytes": 101269
+  },
+  "unmatched": {
+   "functions": 3,
+   "bytes": 1163
+  }
+ },
+ "listed_by_owner_on_main": {
+  "abci": {
+   "functions": 3,
+   "bytes": 4321
+  },
+  "action-wire": {
+   "functions": 16,
+   "bytes": 2969
+  },
+  "assets": {
+   "functions": 15,
+   "bytes": 40858
+  },
+  "consensus": {
+   "functions": 6,
+   "bytes": 19494
+  },
+  "dex-registry": {
+   "functions": 3,
+   "bytes": 5737
+  },
+  "exchange": {
+   "functions": 997,
+   "bytes": 2001022
+  },
+  "exchange/vendored-crates": {
+   "functions": 1,
+   "bytes": 2427
+  },
+  "foundation": {
+   "functions": 18,
+   "bytes": 42716
+  },
+  "foundation/vendored-crates": {
+   "functions": 19,
+   "bytes": 80717
+  },
+  "node-runtime": {
+   "functions": 25,
+   "bytes": 32287
+  },
+  "none": {
+   "functions": 55,
+   "bytes": 545977
+  },
+  "orderbook": {
+   "functions": 3,
+   "bytes": 75
+  },
+  "risk": {
+   "functions": 2,
+   "bytes": 1440
+  },
+  "staking": {
+   "functions": 13,
+   "bytes": 3740
+  }
+ },
+ "undecided": {
+  "published-lead": {
+   "functions": 163,
+   "bytes": 549054
+  },
+  "reached-only": {
+   "functions": 74,
+   "bytes": 208194
+  },
+  "user": {
+   "functions": 24,
+   "bytes": 104424
+  }
+ },
+ "undecided_with_lead_exchange": {
+  "functions": 237,
+  "bytes": 757248
+ },
+ "moves": {
+  "abci -> exchange": {
+   "functions": 3,
+   "bytes": 4321
+  },
+  "action-wire -> exchange": {
+   "functions": 16,
+   "bytes": 2969
+  },
+  "assets -> exchange": {
+   "functions": 15,
+   "bytes": 40858
+  },
+  "consensus -> exchange": {
+   "functions": 6,
+   "bytes": 19494
+  },
+  "dex-registry -> exchange": {
+   "functions": 3,
+   "bytes": 5737
+  },
+  "exchange -> action-wire": {
+   "functions": 61,
+   "bytes": 112441
+  },
+  "exchange -> assets": {
+   "functions": 7,
+   "bytes": 2793
+  },
+  "exchange -> dex-registry": {
+   "functions": 6,
+   "bytes": 3285
+  },
+  "exchange -> fees": {
+   "functions": 3,
+   "bytes": 75
+  },
+  "exchange -> foundation": {
+   "functions": 13,
+   "bytes": 14207
+  },
+  "exchange -> foundation/rust-core": {
+   "functions": 66,
+   "bytes": 17251
+  },
+  "exchange -> foundation/vendored-crates": {
+   "functions": 4,
+   "bytes": 1094
+  },
+  "exchange -> orderbook": {
+   "functions": 17,
+   "bytes": 70656
+  },
+  "exchange -> risk": {
+   "functions": 10,
+   "bytes": 52839
+  },
+  "exchange/vendored-crates -> exchange": {
+   "functions": 1,
+   "bytes": 2427
+  },
+  "foundation -> exchange": {
+   "functions": 18,
+   "bytes": 42716
+  },
+  "foundation/vendored-crates -> exchange": {
+   "functions": 19,
+   "bytes": 80717
+  },
+  "node-runtime -> exchange": {
+   "functions": 25,
+   "bytes": 32287
+  },
+  "orderbook -> exchange": {
+   "functions": 3,
+   "bytes": 75
+  },
+  "risk -> exchange": {
+   "functions": 2,
+   "bytes": 1440
+  },
+  "staking -> exchange": {
+   "functions": 13,
+   "bytes": 3740
+  }
+ }
+}

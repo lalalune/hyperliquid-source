@@ -1,0 +1,59 @@
+start	bytes	decision	rule	strength	compare_state	evidence
+0x1b1c130	16670	owned	R1	strong	none	effects.tsv: derive text names BolePool (T4)
+0x22e81c0	450	held	R7	weak	unmatched	registered under exchange; the body shows no owner by the rules
+0x2588530	1898	owned	R1	strong	none	holds the field names of Hint: dateTime date string shortString hlPerp uInt uDecimal
+0x2a890d0	538	held	R7	weak	unmatched	registered under exchange; the body shows no owner by the rules
+0x2a8be00	3507	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_bole.rs:547; the file also appears in code of other components
+0x2bdf8f0	46769	owned	R5a	probable	none	l1/src/exchange/begin_block.rs:266 l1/src/exchange/begin_block.rs:1396 l1/src/exchange/begin_block.rs:1408 l1/src/exchange/begin_block.rs:1413 l1/src/exchange/begin_block.rs:1423 beside inlined lines of dex-registry
+0x2bf00f0	7575	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_global.rs:974; the file also appears in code of other components
+0x2bf2ed0	23556	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_global.rs:662; the file also appears in code of other components
+0x2bf8d70	2283	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_global.rs:736; the file also appears in code of other components
+0x2c21ec0	2245	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components
+0x2c300a0	6254	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components
+0x2c31c70	2536	owned	R5a	probable	none	effects.tsv: own source lines l1/src/exchange/impl_trading.rs:747 l1/src/exchange/impl_trading.rs:748; the file also appears in code of other components
+0x2c343b0	8056	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_abstraction.rs:276; the file also appears in code of other components
+0x2c37ee0	3294	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_abstraction.rs:407; the file also appears in code of other components
+0x2c3adf0	1663	owned	R5a	probable	none	owned-generic-instance: generic frame exchange/impl_abstraction.rs:279, first call 0x2a8a770, after the line 0x2a88380, 14 instances, 23 callers
+0x2c3d6a0	4622	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_vault.rs:154; the file also appears in code of other components
+0x2c3f5e0	8487	owned	R5a	probable	none	effects.tsv: own source lines l1/src/exchange/impl_vault.rs:314 l1/src/exchange/impl_vault.rs:349; the file also appears in code of other components
+0x2c57090	2399	owned	R5a	probable	none	l1/src/exchange/impl_spot_deploy.rs:471 l1/src/exchange/impl_spot_deploy.rs:476 l1/src/exchange/impl_spot_deploy.rs:484 beside inlined lines of assets
+0x2c59960	8544	owned	R5a	strong	none	effects.tsv: own source lines l1/src/exchange/impl_outcome_deploy.rs:221 l1/src/exchange/impl_outcome_deploy.rs:303
+0x2c5bac0	974	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components
+0x2c5be90	3658	owned	R1	probable	none	owned-domain-message: domain-message: 0x60e819 'question settlement must include all rem'; 0x60e850 'question settlement must have a winnerqu'; 0x60e876 'question outcomes must be settled to exa'; 0x60e8a9 'invalid question settlement fractioninva'; 0x60e8cd 'invalid question settlement outcome'
+0x2c5d4b0	6134	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components
+0x2c5fa80	3419	owned	R1	probable	none	owned-shared-message: shared-message: 0x7bb275 'active question limit exceededquestion l' also in 0x3c08a60; 0x7bb293 'question limit exceededquestion outcomes' also in 0x3c08a60
+0x2c64870	4362	owned	R5a	probable	none	effects.tsv: own source lines l1/src/exchange/simulate_portfolio_margin.rs:66 l1/src/exchange/simulate_portfolio_margin.rs:110 l1/src/exchange/simulate_portfolio_margin.rs:113; the file also appears in code of other components
+0x3309630	16670	owned	R1	strong	none	effects.tsv: derive text names BolePool (T4)
+0x369a3d0	175	held	R7	weak	unmatched	registered under exchange; the body shows no owner by the rules; effects.tsv: label on main names an ordered map; the body shows no own evidence
+0x3efb050	77663	owned	R1	strong	none	owned-derived-visitor: derived-visitor: 56 Exchange field names from 0x7c4360; callers 0x40908e0 load struct Exchange with 59 elements
+0x448d7b0	1976	owned	R1	probable	none	owned-domain-message: domain-message: 0x7d25dc 'template is not a question templatetempl'
+0x448df70	1077	owned	R1	probable	none	owned-domain-message: domain-message: 0x7d25dc 'template is not a question templatetempl'; 0x7d25ff 'template fallbacktemplate already regist'
+0x448e3b0	664	owned	R1	probable	none	owned-domain-message: domain-message: 0x7d2610 'template already registeredlimit exceede'; 0x7d262b 'limit exceededtemplate is not a standalo'
+0x448e890	889	owned	R1	probable	none	owned-domain-message: domain-message: 0x7d2639 'template is not a standalone outcome tem'
+0x448ec10	875	owned	R1	probable	none	owned-domain-message: domain-message: 0x7d266f 'invalid template side nameparent templat'; 0x7d2689 'parent template is not a question templa'
+0x495bae0	16670	owned	R1	strong	none	effects.tsv: derive text names BolePool (T4)
+0x54a9c70	51762	owned	R5a	probable	none	l1/src/exchange/begin_block.rs:266 l1/src/exchange/impl_bole.rs:547 l1/src/exchange/begin_block.rs:1396 l1/src/exchange/begin_block.rs:1408 l1/src/exchange/begin_block.rs:1413 l1/src/exchange/begin_block.rs:1423 beside inlined lines of dex-registry
+0x54b66b0	50232	owned	R5a	probable	none	l1/src/exchange/begin_block.rs:266 l1/src/exchange/impl_bole.rs:547 l1/src/exchange/begin_block.rs:1396 l1/src/exchange/begin_block.rs:1408 l1/src/exchange/begin_block.rs:1413 l1/src/exchange/begin_block.rs:1423 beside inlined lines of dex-registry
+0x54cfa90	23828	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_global.rs:662; the file also appears in code of other components
+0x54d57b0	23748	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_global.rs:662; the file also appears in code of other components
+0x54db9a0	2152	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_global.rs:736; the file also appears in code of other components
+0x54dc210	2152	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_global.rs:736; the file also appears in code of other components
+0x5570660	6159	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components
+0x5571e70	6154	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components
+0x5594f60	8961	owned	R5a	probable	none	effects.tsv: own source lines l1/src/exchange/impl_vault.rs:314 l1/src/exchange/impl_vault.rs:349; the file also appears in code of other components
+0x55988f0	8985	owned	R5a	probable	none	effects.tsv: own source lines l1/src/exchange/impl_vault.rs:314 l1/src/exchange/impl_vault.rs:349; the file also appears in code of other components
+0x559ac10	5712	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_vault.rs:154; the file also appears in code of other components
+0x559e900	5747	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_vault.rs:154; the file also appears in code of other components
+0x55cbcc0	2383	owned	R5a	probable	none	l1/src/exchange/impl_spot_deploy.rs:471 l1/src/exchange/impl_spot_deploy.rs:476 l1/src/exchange/impl_spot_deploy.rs:484 beside inlined lines of assets
+0x55cc610	2383	owned	R5a	probable	none	l1/src/exchange/impl_spot_deploy.rs:471 l1/src/exchange/impl_spot_deploy.rs:476 l1/src/exchange/impl_spot_deploy.rs:484 beside inlined lines of assets
+0x55cfe90	8544	owned	R5a	strong	none	effects.tsv: own source lines l1/src/exchange/impl_outcome_deploy.rs:221 l1/src/exchange/impl_outcome_deploy.rs:303
+0x55d1ff0	8544	owned	R5a	strong	none	effects.tsv: own source lines l1/src/exchange/impl_outcome_deploy.rs:221 l1/src/exchange/impl_outcome_deploy.rs:303
+0x55d46f0	3658	owned	R1	probable	none	owned-domain-message: domain-message: 0x92a433 'question settlement must include all rem'; 0x92a46a 'question settlement must have a winnerqu'; 0x92a490 'question outcomes must be settled to exa'; 0x92a4c3 'invalid question settlement fractioninva'; 0x92a4e7 'invalid question settlement outcomedeplo'
+0x55d5540	3658	owned	R1	probable	none	owned-domain-message: domain-message: 0x92a433 'question settlement must include all rem'; 0x92a46a 'question settlement must have a winnerqu'; 0x92a490 'question outcomes must be settled to exa'; 0x92a4c3 'invalid question settlement fractioninva'; 0x92a4e7 'invalid question settlement outcomedeplo'
+0x55d7010	6134	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components
+0x55d8810	6134	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components
+0x55db650	3154	owned	R1	probable	none	owned-shared-message: shared-message: 0x7bb275 'active question limit exceededquestion l' also in 0x3c08a60; 0x7bb293 'question limit exceededquestion outcomes' also in 0x3c08a60
+0x55dc2b0	3154	owned	R1	probable	none	owned-shared-message: shared-message: 0x7bb275 'active question limit exceededquestion l' also in 0x3c08a60; 0x7bb293 'question limit exceededquestion outcomes' also in 0x3c08a60
+0x55e3770	4960	owned	R5a	probable	none	effects.tsv: own source lines l1/src/exchange/simulate_portfolio_margin.rs:66 l1/src/exchange/simulate_portfolio_margin.rs:110 l1/src/exchange/simulate_portfolio_margin.rs:113; the file also appears in code of other components
+0x5af2180	6145	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components
+0x5af3990	6145	owned	R5a	probable	none	effects.tsv: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components
