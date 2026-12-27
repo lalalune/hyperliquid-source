@@ -95,10 +95,16 @@ WRAPPER_DIFF_SLOTS = (0, 1, 5, 12, 14, 16, 17, 45, 46, 47, 48, 49, 50,
 MOCK_DIFF_SLOTS = (0, 1, 14)
 
 
+def _exact(value, name, mask):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 def selector_is_atomic(selector_byte):
     """The 0x64ed290 selector: byte 0 selects the lock forms,
     any other byte the plain forms."""
-    return selector_byte & 0xFF == 0
+    return _exact(selector_byte, "selector byte", 0xFF) == 0
 
 
 # --- shared_ptr ---------------------------------------------------------
@@ -120,7 +126,8 @@ class ControlBlock:
     @property
     def counts(self):
         """The packed 64-bit counts word: low 32 use, high 32 weak."""
-        return ((self.weak & MASK32) << 32) | (self.use & MASK32)
+        return ((_exact(self.weak, "weak_count", MASK32) << 32)
+                | _exact(self.use, "use_count", MASK32))
 
     def dispose(self):
         """Control-block slot 0x10: destroy the managed object."""
@@ -160,7 +167,7 @@ class SharedPtr:
         selector byte is 0, plain addl otherwise) and share the
         control block."""
         if not _is_null_qword(self.control):
-            self.control.use = (self.control.use + 1) & MASK32
+            self.control.use = (_exact(self.control.use, "use_count", MASK32) + 1) & MASK32
         return SharedPtr(self.obj, self.control)
 
     def release(self):
@@ -181,7 +188,7 @@ class SharedPtr:
             ctrl.destroy()
             events.append("destroy")
         else:
-            old_use = ctrl.use & MASK32
+            old_use = _exact(ctrl.use, "use_count", MASK32)
             ctrl.use = (old_use - 1) & MASK32
             if old_use == 1:
                 events.extend(dispose_tail(ctrl))
@@ -210,9 +217,9 @@ def dispose_tail(control):
     otherwise), and destroy the control block (slot 0x18) when the
     old weak count was 1. Returns the events, in order."""
     events = []
+    old_weak = _exact(control.weak, "weak_count", MASK32)
     control.dispose()
     events.append("dispose")
-    old_weak = control.weak & MASK32
     control.weak = (old_weak - 1) & MASK32
     events.append("weak--")
     if old_weak == 1:
@@ -239,7 +246,7 @@ def release_with_prior_decrement(control):
         control.destroy()
         events.append("destroy")
         return events
-    old_use = control.use & MASK32
+    old_use = _exact(control.use, "use_count", MASK32)
     control.use = (old_use - 1) & MASK32
     if old_use == 1:
         events.extend(dispose_tail(control))
