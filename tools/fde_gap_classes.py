@@ -18,6 +18,19 @@ from elf_index import sections
 from fde_extents import fde_extents
 from gnu_binutils import validated_banner
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
 SHF_WRITE, SHF_ALLOC = 1, 2
@@ -72,7 +85,7 @@ def objdump_version(objdump):
     proc = subprocess.run([objdump, '--version'], capture_output=True, text=True, errors='replace')
     banner = validated_banner('objdump', proc.stdout) if proc.returncode == 0 else None
     if banner is None:
-        lines = [line for line in (proc.stdout or '').splitlines() if line.strip()]
+        lines = [line for line in _evidence_lines(proc.stdout or '') if line.strip()]
         raise ValueError(f'objdump is not GNU binutils (got {lines[0] if lines else "(empty --version)"!r})')
     return banner
 
@@ -147,7 +160,7 @@ def parse_instructions(text):
     """Parse `objdump -d -z --insn-width=15` lines into address, raw bytes and decoded text."""
     reader = _ObjdumpReader()
     rows = []
-    for line in text.splitlines():
+    for line in _evidence_lines(text):
         kind, match = reader.feed(line)
         if kind != 'insn':
             continue
