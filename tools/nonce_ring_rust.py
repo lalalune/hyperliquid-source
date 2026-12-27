@@ -1,4 +1,6 @@
 """Compare only independently compiled Rust with the native nonce-ring relation."""
+import os
+import sys
 from pathlib import Path
 import hashlib,itertools,json,random,subprocess,time
 import evm_amount_scale as engine
@@ -229,10 +231,26 @@ def verify(rustc,output,*,live_195=False):
     return record
 
 if __name__=='__main__':
-    import argparse
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--rustc',type=Path,required=True)
-    parser.add_argument('--out-dir',type=Path,required=True)
-    parser.add_argument('--live-195',action='store_true',help='use direct Rust 1.95.0 for the separate live replay')
-    args=parser.parse_args();record=verify(args.rustc,args.out_dir,live_195=args.live_195)
-    print(json.dumps({k:record[k] for k in ('evaluation_counts','mismatches','own_object_reproducible')}))
+    try:
+        import argparse
+        parser=argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--rustc',type=Path,required=True)
+        parser.add_argument('--out-dir',type=Path,required=True)
+        parser.add_argument('--live-195',action='store_true',help='use direct Rust 1.95.0 for the separate live replay')
+        args=parser.parse_args();record=verify(args.rustc,args.out_dir,live_195=args.live_195)
+        print(json.dumps({k:record[k] for k in ('evaluation_counts','mismatches','own_object_reproducible')}))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
