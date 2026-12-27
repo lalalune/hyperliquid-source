@@ -2,10 +2,31 @@ import unittest
 import re11_transient_storage115 as m
 
 
+class _Img:
+    """Code blob mapped at `va`; fetches outside it fail loudly.
+
+    The previous double was a lambda ignoring the address argument and
+    always returning the blob prefix (NOP-padded), so a machine
+    fetching at the wrong pc still executed the intended bytes.
+    """
+
+    def __init__(self, code, va):
+        self._code = code
+        self._va = va
+
+    def code(self, a, n):
+        offset = a - self._va
+        if offset < 0 or n < 0 or offset > len(self._code):
+            raise AssertionError(
+                f"fetch outside image: a={a:#x} n={n} "
+                f"image=[{self._va:#x}, {self._va + len(self._code):#x}]")
+        return (self._code[offset:] + bytes([0x90]) * n)[:n]
+
+
 def _run_one(insn_bytes, rax, r8):
     va = 0x1000
     code = insn_bytes + bytes([0xc3])
-    img = type("_Img", (), {"code": staticmethod(lambda a, n: code.ljust(n, bytes([0x90]))[:n])})()
+    img = _Img(code, va)
     mach = m.Machine(img)
     mach.regs[0] = rax
     mach.regs[8] = r8
