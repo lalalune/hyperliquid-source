@@ -418,7 +418,9 @@ def source_association(data, secs, fdes):
            and lea[0]['operands'] == ['rdi', hex(LOCATION)], 'Location LEA mismatch')
     section = next((s for s in secs if s['name'] == '.rela.dyn'), None)
     demand(section is not None, 'missing.rela.dyn section')
-    demand(section['size'] % 24 == 0, 'truncated.rela.dyn section')
+    demand(section['size'] % 24 == 0 and section['offset'] >= 0
+           and section['offset'] + section['size'] <= len(data),
+           'truncated.rela.dyn section')
     matches = []
     for p in range(section['offset'], section['offset'] + section['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, p)
