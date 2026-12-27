@@ -15,6 +15,7 @@ RESULT = 'verified 12 unwind records {"equal": 12}; 65 data objects 3331 bytes 8
 
 class VaultsRebuilt(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'cases.json', 'components.json', 'objects.bin', 'offline.log', 'packet.py', 'records.json', 'records.jsonl', 'results.tsv'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
