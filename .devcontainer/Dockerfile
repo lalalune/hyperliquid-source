@@ -20,8 +20,17 @@ RUN cd /tmp \
     && rm "node-v${NODE_VERSION}-linux-x64.tar.xz" SHASUMS256.txt \
     && test "$(node --version)" = "v${NODE_VERSION}" \
     && test -x /usr/local/bin/npm
-ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo
-ENV PATH="/opt/cargo/bin:${PATH}"
+# Run as the image's non-root ubuntu user (uid 1000), not root. On a Linux
+# host the bind-mounted workspace keeps the host uid, so root's postCreate
+# ./scripts/setup.sh dies in git with "detected dubious ownership" and any
+# files it does create (.venv, node_modules, target/) land root-owned on the
+# host. devcontainer.json sets remoteUser to ubuntu, and the devcontainer
+# tooling remaps that user's uid/gid to the host user's on Linux
+# (updateRemoteUserUID, on by default) and re-owns the home directory, so
+# the Rust homes live under /home/ubuntu rather than root-owned /opt.
+ENV HOME=/home/ubuntu RUSTUP_HOME=/home/ubuntu/.rustup CARGO_HOME=/home/ubuntu/.cargo
+ENV PATH="/home/ubuntu/.cargo/bin:${PATH}"
+USER ubuntu
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup.sh \
     && sh /tmp/rustup.sh -y --profile minimal --default-toolchain 1.94.1 \
     && rustup toolchain install 1.95.0 --profile minimal \
