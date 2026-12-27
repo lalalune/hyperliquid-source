@@ -383,6 +383,15 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x10, 0x14, 0x15):
+            # PBLENDVB/BLENDVPS/BLENDVPD xmm1, xmm2/m128
+            # (66 0F 38 10/14/15 /r): lane select by the sign bits of
+            # the implicit mask in xmm0; REX.R/B extend the registers.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x10: "pblendvb", 0x14: "blendvps",
+                           0x15: "blendvpd"}[third], ("x", reg), rm, 16)
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two == 0xC6 and not opsize and not repne and not rep:
@@ -1213,6 +1222,18 @@ class Machine:
         self.xmm[register] = (self.xmm[register] & ~MASK[8]) | bits
 
     def step_vector(self, row, op):
+        if op in ("pblendvb", "blendvps", "blendvpd"):
+            lane = {"pblendvb": 1, "blendvps": 4, "blendvpd": 8}[op]
+            mask = self.xmm[0] & ((1 << 128) - 1)
+            left = self.xmm[row.a[1]] & ((1 << 128) - 1)
+            right = self.vector(row.b) & ((1 << 128) - 1)
+            result = 0
+            for shift in range(0, 128, 8 * lane):
+                field = (1 << (8 * lane)) - 1
+                chosen = right if mask >> (shift + 8 * lane - 1) & 1 else left
+                result |= (chosen >> shift & field) << shift
+            self.xmm[row.a[1]] = result
+            return
         if op == "movss":
             if row.a[0] == "x":
                 if row.b[0] == "x":
