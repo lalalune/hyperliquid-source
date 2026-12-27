@@ -33,6 +33,8 @@ class AgentNamedApprovePartial115Tests(unittest.TestCase):
         self.assertEqual((records["calls"], records["distinct_callee_pairs"]), (26, 18))
 
     def test_manifest_binds_packet(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-agent-named-approve-partial/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../RE-010-node115-agent-approve-partial/call-sites/approval_links.py', '../RE-010-node115-agent-approve-partial/call-sites/check_fresh.py', '../RE-010-node115-agent-approve-partial/call-sites/linked_calls.py', 'README.md', 'body.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/found/Cargo.toml', 'probe/found/src/lib.rs', 'probe/src/main.rs', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
