@@ -95,6 +95,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-005-node115-limit-writers'
@@ -433,8 +458,8 @@ def tag_conditions(data, role):
                                signed=True) & mask
         conditions.append({'case': case, 'operand_bits': bits,
                            'register': 'rcx' if bits == 64 else 'ecx',
-                           'mask': hex(mask), 'equal': equal,
-                           'site': hex(base + offset),
+                           'mask': _hex_strict(mask), 'equal': equal,
+                           'site': _hex_strict(base + offset),
                            'source_field': '+0'})
     return conditions
 
@@ -533,7 +558,7 @@ def census(data):
         if t in targets:
             c = containing(va)
             calls[targets[t]].append(
-             {'site': hex(va),
+             {'site': _hex_strict(va),
               'containing_fde': (f'{c[0]:#x}..{c[1]:#x}'
                                  if c else None)})
         i = body.find(b'\xe8', i + 1)
@@ -545,7 +570,7 @@ def census(data):
                 tgt = base + j + 7 + struct.unpack_from(
                     '<i', body, j + 3)[0]
                 if tgt in targets:
-                    lea_refs[targets[tgt]].append(hex(base + j))
+                    lea_refs[targets[tgt]].append(_hex_strict(base + j))
             j = body.find(pat, j + 1)
     lea_refs = {k: sorted(set(v)) for k, v in lea_refs.items()}
     return calls, lea_refs
@@ -614,12 +639,12 @@ def analyze(data):
         for kind in ('fde', 'cie'):
             va = fdes[(a, b)][kind]
             n = struct.unpack('<I', read(data, va, 4)[1])[0] + 4
-            records[kind] = {'va': hex(va),
+            records[kind] = {'va': _hex_strict(va),
                              'bytes_hex': read(data, va, n)[1].hex()}
         require(records == FRAMES[role],
                 f'{role} frame records changed')
-        owners.append({'role': role, 'start': hex(a),
-                       'end': hex(b), 'file_offset': hex(offset),
+        owners.append({'role': role, 'start': _hex_strict(a),
+                       'end': _hex_strict(b), 'file_offset': _hex_strict(offset),
                        'bytes': b - a, 'sha256': sha,
                        'frames': records})
     tail = []
@@ -628,8 +653,8 @@ def analyze(data):
         got = table + struct.unpack('<i', raw)[0]
         require(got == target,
                 f'tail slot {table:#x}[{index}] changed')
-        tail.append({'table': hex(table), 'index': index,
-                     'target': hex(target)})
+        tail.append({'table': _hex_strict(table), 'index': index,
+                     'target': _hex_strict(target)})
     census_records = {}
     for name in EXPECTED_CALLERS:
         census_records[name] = {
