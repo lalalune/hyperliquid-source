@@ -80,6 +80,7 @@ then it reads the same packet's result fat pointer at +0x20 /
 std/src/thread/lifecycle.rs (247:14 and 251:14, cells 0x6400550
 and 0x6400568, immediately after the vtable table).
 """
+import sys
 import argparse
 import hashlib
 import json
@@ -789,4 +790,20 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
