@@ -946,9 +946,9 @@ def spawn_access_census(data):
     return records
 
 
-_LINE = re.compile(r'^\s*([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
-_MEM = re.compile(r'\[(\w+)([+-]0x[0-9a-f]+)?\]')
-_MEM_INDEX = re.compile(r'\[(\w+)\+(\w+)\*1\]')
+_LINE = re.compile('^\\s*([0-9a-f]+):\\t[0-9a-f ]+\\t(.*)\\Z', flags=re.ASCII)
+_MEM = re.compile('\\[(\\w+)([+-]0x[0-9a-f]+)?\\]', flags=re.ASCII)
+_MEM_INDEX = re.compile('\\[(\\w+)\\+(\\w+)\\*1\\]', flags=re.ASCII)
 
 
 def classify_accesses(text, regs):
@@ -1248,7 +1248,7 @@ def _synced_instructions(data, fstart, fend):
         Path(name).unlink()
     out = {}
     for ln in text.splitlines():
-        m = re.match(r'^\s*([0-9a-f]+):\t(.*)$', ln)
+        m = re.match('^\\s*([0-9a-f]+):\\t(.*)\\Z', ln, flags=re.ASCII)
         if not m:
             continue
         va = int(m.group(1), 16)
