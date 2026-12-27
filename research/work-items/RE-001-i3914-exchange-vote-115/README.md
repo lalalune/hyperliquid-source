@@ -149,3 +149,34 @@ Omit --rebuild to replay saved data. The controls perturb all 66 field
 offsets separately, both memcpy loads, a repeated call destination, the
 source locations, the replacement tag checks, the register transfer and
 an exception-table landing pad.
+
+## Three typed helpers under alternate build settings
+
+The paired iterator and library builds in [typed.py](typed.py) use the
+ordered harness and the build choices from [round insertion](../RE-001-i3914-round-insert-115/).
+The inputs use VoteGlobalAction, Digest and Address throughout. The verifier
+checks the direct caller edges and compares the symbols with the ordered
+build, allowing different base and probe crate disambiguators for the library.
+
+| #115 start | Operation | FDE bytes | Equal outside fields |
+| --- | --- | ---: | ---: |
+| 0x238eed0 | Action to votes iterator | 554 | 538/538 |
+| 0x238f770 | Unit key to record iterator | 548 | 532/532 |
+| 0x2422a40 | Outer entry default | 294 | 270/270 |
+
+Four codegen units reproduce both iterators. Both panic edges in each
+iterator name navigate.rs at 534:47 and 161:36 and call unwrap_failed.
+For the default, [entry.rs](entry.rs) retains an extra consumer of vacant
+insertion in a single-unit library object built with PIE and LTO off.
+The tree and deque calls reach 0x26dd5f0 and 0x24bcc30. The bounds
+message, memcpy and expect_failed roles agree. The panic location
+**differs** at this site. Rust has base/src/lib.rs 211:63 and the node
+has entry.rs 64:17.
+
+[typed.json](typed.json) retains all three complete bodies, 14 four-byte
+fields, referenced data and normalized unwind records. Ranges, CIEs,
+personality, CFA, LSDA, types and call sites agree. These are separate
+builds. The main build remains at 19/23 direct helpers. Across the builds
+only digest insertion at 0x2dc4330 remains unmatched. No new window,
+caller equivalence or gate credit follows. Rebuild and mutation test
+commands are in [typed.log](typed.log).
