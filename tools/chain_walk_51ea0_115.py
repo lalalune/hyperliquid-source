@@ -111,6 +111,14 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
     Returns "returned" on every normal path; the event list and
     the destination bytes are what distinguish the paths.
     """
+    # Gate width/walk limit are pinned: rebound, a live
+    # gate masked to zero and the walk truncated foreign.
+    if globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("MAX_NODES") != 5 or \
+            globals().get("GATE_OFFSETS") != (0x418, 0x420) or \
+            globals().get("HEAD_OFFSET") != 0x318 or \
+            globals().get("SENTINEL_ADDRESS") != 0x64ED1B8:
+        raise ValueError("chain walk constants are not pinned")
     _require_fields('MASK64', 'MAX_NODES', 'TempString', '_exact')
     if source is None:
         raise ValueError("null source pointer")
