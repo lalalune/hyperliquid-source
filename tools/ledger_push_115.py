@@ -372,6 +372,12 @@ def decode_one(code, i, va):
             reg, rm = modrm(64, True)
             names = {0x58: 'addsd', 0x59: 'mulsd', 0x5c: 'subsd', 0x5d: 'minsd', 0x5e: 'divsd', 0x5f: 'maxsd'}
             return done(names[b2], (('x', reg | rr << 3), rm), 64)
+        if b2 == 0x50 and mand in (0, 0x66):
+            reg, rm = modrm(128, True)
+            if rm[0] != 'x':
+                raise EvidenceError(
+                    f'{va:#x}: movmsk memory source')
+            return done('movmskpd' if mand == 0x66 else 'movmskps', (gpr(reg | rr << 3, 32), rm), 32)
         if b2 == 0x5c and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
@@ -752,6 +758,14 @@ class Machine:
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[0] & 0xffffffff | (s[0] & 0xffffffff) << 32,
                                    d[0] >> 32 | (s[0] >> 32) << 32]
+        elif op in ('movmskps', 'movmskpd'):
+            v = self.xmm[ops[1][1]]
+            if op == 'movmskpd':  # the two double-precision sign bits
+                mask = int(bool(v[0] >> 63 & 1)) | int(bool(v[1] >> 63 & 1)) << 1
+            else:
+                mask = sum(1 << lane for lane in range(4)
+                           if (v[lane // 2] >> (32 * (lane % 2) + 31)) & 1)
+            self.regs[ops[0][1]] = mask
         elif op == 'subpd':
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
