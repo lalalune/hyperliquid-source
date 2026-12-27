@@ -111,6 +111,7 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         )
 
         # Verify MANIFEST.sha256
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (WORK / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'check_lock.py', 'lock-check-hl-node.log', 'offline.log', 'published.json', 'published.log', 'published.py', 'tab_probe.log', 'tab_probe.py', 'table.json', 'verify.py'})
         for line in (WORK / "MANIFEST.sha256").read_text().splitlines():
             if not line.strip():
                 continue
