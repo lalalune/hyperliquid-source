@@ -147,9 +147,9 @@ def advance_seed(seed, step, count):
         raise ValueError("seed, step and count must be exact integers")
     count &= 0xFFFF
     step &= 0xFFFFFFFF
+    seed &= 0xFFFFFFFF
     if count <= 1:
         return seed, 1
-    seed &= 0xFFFFFFFF
     r12 = 1
     while True:
         seed = mersenne_step(seed)
