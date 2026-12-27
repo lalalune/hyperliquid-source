@@ -29,6 +29,21 @@ out-of-range inputs must all be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -1129,11 +1144,11 @@ def gather_it_pool(rows, roles):
 
 def jump_table(image, rows):
     """(table va, [(tag, target va)] for tags 1..15, default target) from the body bytes."""
-    idx = next(i for i, r in enumerate(rows) if r.op == 'jmpind')
-    lea = next(q for q in reversed(rows[max(0, idx - 5):idx]) if q.op == 'lea' and q.rm[5])
+    idx = _next_required((i for i, r in enumerate(rows) if r.op == 'jmpind'), "i matching r.op == 'jmpind'")
+    lea = _next_required((q for q in reversed(rows[max(0, idx - 5):idx]) if q.op == 'lea' and q.rm[5]), "q matching q.op == 'lea' and q.rm[5]")
     table = lea.rm[4]
-    bound = next(q for q in rows[:idx] if q.op == 'cmp' and q.ext == 'imm' and q.imm == 0xe)
-    ja = next(q for q in rows[rows.index(bound):idx] if q.op == 'ja')
+    bound = _next_required((q for q in rows[:idx] if q.op == 'cmp' and q.ext == 'imm' and q.imm == 0xe), "q matching q.op == 'cmp' and q.ext == 'imm' and q.imm == 0xe")
+    ja = _next_required((q for q in rows[rows.index(bound):idx] if q.op == 'ja'), "q matching q.op == 'ja'")
     entries = []
     for k in range(15):
         off = sx(struct.unpack('<I', image.read(table + 4 * k, 4))[0], 32)
