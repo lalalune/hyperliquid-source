@@ -9,6 +9,25 @@ import struct
 
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -93,7 +112,7 @@ def scan_calls(data, text, target=START):
             if pos < 0:
                 break
             va = text['address'] + pos - first
-            dest = va + 5 + struct.unpack_from('<i', data, pos + 1)[0]
+            dest = va + 5 + _unpack_from_strict('<i', data, pos + 1)[0]
             if dest == target:
                 hits.append({'va': va, 'opcode': '%02x' % opcode, 'bytes': data[pos:pos + 5].hex()})
             pos += 1
@@ -132,7 +151,7 @@ def source_locations(data, secs, text):
 
     relocations = {}
     for i in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        place, info, addend = struct.unpack_from('<QQq', data, i)
+        place, info, addend = _unpack_from_strict('<QQq', data, i)
         if place in wanted:
             if place in relocations or info != 8:
                 raise ValueError('Location relocation changed')
@@ -142,7 +161,7 @@ def source_locations(data, secs, text):
     records = []
     for va, (path, line, col) in wanted.items():
         loc_off = offset(va, 24)
-        pointer, size, observed_line, observed_col = struct.unpack_from('<QQII', data, loc_off)
+        pointer, size, observed_line, observed_col = _unpack_from_strict('<QQII', data, loc_off)
         reloc_off, string_va = relocations[va]
         if pointer != 0 or (size, observed_line, observed_col) != (len(path), line, col):
             raise ValueError('Location metadata changed')
