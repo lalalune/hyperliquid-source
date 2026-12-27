@@ -16,6 +16,8 @@ use node115_assets::PerpAsset;
 use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
 
+mod quote_flags;
+
 const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
 const MAX_SECONDS: u64 = 172_800;
 
@@ -128,6 +130,8 @@ impl OutcomeConstants {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct GlobalSettings {
     pub outcome_constants: OutcomeConstants,
+    /// ww updates the extra set of quote tokens at owner +0x3b8.
+    pub ww: BTreeSet<u64>,
     /// xx merges token flags into the set at owner +0x3d0.
     pub xx: BTreeSet<u64>,
     /// Register token, perp deployment, spot pair, in begin-block address order.
@@ -524,6 +528,7 @@ impl Exchange {
                 }
                 settings.nnn = v;
             }
+            V::ww(ref rows) => self.apply_quote_flags(rows)?,
             V::xx(ref rows) => {
                 check_token_flags(
                     rows,

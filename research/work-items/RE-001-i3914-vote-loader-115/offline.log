@@ -1,0 +1,5 @@
+rebuild: all 1 distinct compiled bodies reproduced
+    1 functions   2273 bytes  BTreeMap bulk_push over DedupSortedIter, unit key and 272-byte global vote state
+check: 1 functions, 2273 bytes, 2089 raw-equal, 0 differences outside 49 relocation fields
+operands: {'equal': 36, 'registered': 13} ; controls: 2077 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields

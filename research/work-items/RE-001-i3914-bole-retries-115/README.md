@@ -176,3 +176,52 @@ python3 tools/run_tests.py tests --only tests/test_l1_shared_bole_retries_115.py
 cargo +1.95.0 test --manifest-path src/l1-shared/Cargo.toml --locked --offline
 (cd "$d" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Clock changes inside a retry
+
+At 0x2bb62de the caller reloads the pool collection from the input at
++0x20 and reads its fee rate at +0x20. It passes the changed reserve,
+the clock copied from input +0x38, and that fee rate through GOT
+0x64e7828 to 0x36a0200. It checks the difference in funds **after**
+this call. An unsuccessful interest calculation can still leave a valid
+transfer. For instance, an interval a millisecond over a Julian year
+keeps the old reserve clock and leaves pending fees unpaid.
+
+[accrual.py](accrual.py) runs the same two caller images as accounting.py.
+On the rebuilt side it also takes the [compiled interest object and
+bindings](../RE-010-node115-exchange-accrue/), checks the hash, resolves
+17 four-byte compiler fields at the same virtual addresses and requires
+all 1,709 linked bytes to match. The inputs are the same single-position
+layout, 100 shares held on each side and totals 200 on the active side
+and 100 on the other. The older clock is 2024-01-01 at second 100.
+The tests include a one-nanosecond change within the same millisecond,
+a backwards step and both sides of 31,557,600,000 ms. The fee rates
+above scale are arithmetic controls. No claim about accepted live settings.
+
+[All 966 trials](accrual.log) agree through 27,326 helper visits, including
+767 entries into accrual. The comparison adds the 176-byte input record,
+12 clock bytes and rate at every such entry. There are 722 successes,
+160 no-ops and 84 refusals. Of 632 successes with distinct input clocks,
+358 publish the new clock and 274 keep the old one. With cash u64::MAX
+minus 95, computed repayment, fee rate one quarter and the exact year,
+the first two trials are discarded. The third repays 90, leaving 110
+borrow shares in the reserve and indices 200000000000000 and
+182500000000000. Each accrual receives the original clock.
+
+Changing the compiled caller's fee offset from +0x20 to +0x28 changes 74
+returned results at the exact year. Changing the interest helper's year
+comparison from unsigned greater to greater or equal changes 62. These
+counts use only the outcomes and published bytes, excluding the traces.
+
+The [Rust caller](../../../src/l1-shared/src/bole_quote/uncapped.rs)
+accepts the accrual operation separately so the existing exchange
+implementation can supply it. The [integration test](../../../src/exchange/tests/bole_retry_accrual_115.rs)
+uses that implementation with a fresh trial record and compares the
+[fixture rows](accrual.txt), including the number of calls, both indices
+and published clock. The earlier caller mismatch and unresolved fields
+remain. This adds no comparison window or gate credit.
+
+```sh
+python3 -B research/work-items/RE-001-i3914-bole-retries-115/accrual.py
+cargo +1.95.0 test --manifest-path src/exchange/Cargo.toml --locked --offline --test bole_retry_accrual_115 --test backstop_withdrawal
+```
