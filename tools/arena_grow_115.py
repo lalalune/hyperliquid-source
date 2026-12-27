@@ -124,7 +124,10 @@ def _qword(value, name):
     not alias a region address, a dormancy qword or a counter
     the binary reads as a qword."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        # Static refusal: %r invoked the rejected value's
+        # __repr__, so a raising repr replaced this ValueError
+        # with its own exception on the refusal path.
+        raise ValueError("%s is not a qword" % name)
     return value & U64
 
 
