@@ -49,45 +49,58 @@ _SECTION_IDENTITY = {
 
 
 def _exact_int(value, what):
-    assert type(value) is int, what + ' is not an exact integer'
+    if not (type(value) is int):
+        raise AssertionError(what + ' is not an exact integer')
     return value
 
 
 def hx(value):
     _exact_int(value, 'hex value')
-    assert 0 <= value <= MASK64, 'hex value out of u64 range'
+    if not (0 <= value <= MASK64):
+        raise AssertionError('hex value out of u64 range')
     return '0x' + format(value, 'x')
 
 
 def _exact_bytes(data):
-    assert type(data) is bytes, 'target bytes are not exact bytes'
+    if not (type(data) is bytes):
+        raise AssertionError('target bytes are not exact bytes')
     return data
 
 
 def load_sections(data):
     _exact_bytes(data)
-    assert len(data) >= 64, 'truncated ELF header'
-    assert data[:16] == b'\x7fELF\x02\x01\x01\x00\x00' + b'\x00' * 7, \
-        'not an exact ELFCLASS64 little-endian System V identity'
+    if not (len(data) >= 64):
+        raise AssertionError('truncated ELF header')
+    if not (data[:16] == b'\x7fELF\x02\x01\x01\x00\x00' + b'\x00' * 7):
+        raise AssertionError('not an exact ELFCLASS64 little-endian System V identity')
     e_type, e_machine, e_version = struct.unpack_from('<HHI', data, 16)
-    assert e_type in (2, 3), 'not an ET_EXEC/ET_DYN executable'
-    assert e_machine == EM_X86_64, 'not EM_X86_64'
-    assert e_version == 1, 'not EV_CURRENT'
+    if not (e_type in (2, 3)):
+        raise AssertionError('not an ET_EXEC/ET_DYN executable')
+    if not (e_machine == EM_X86_64):
+        raise AssertionError('not EM_X86_64')
+    if not (e_version == 1):
+        raise AssertionError('not EV_CURRENT')
     e_flags, = struct.unpack_from('<I', data, 48)
-    assert e_flags == 0, 'unexpected e_flags'
+    if not (e_flags == 0):
+        raise AssertionError('unexpected e_flags')
     ehsize, phentsize, _phnum, shentsize, shnum, shstrndx = \
         struct.unpack_from('<HHHHHH', data, 52)
-    assert ehsize == 64, 'unexpected ELF header size'
-    assert phentsize in (0, 56), 'unexpected program header entry size'
-    assert shentsize == ELF64_SECTION, 'unexpected section entry size'
+    if not (ehsize == 64):
+        raise AssertionError('unexpected ELF header size')
+    if not (phentsize in (0, 56)):
+        raise AssertionError('unexpected program header entry size')
+    if not (shentsize == ELF64_SECTION):
+        raise AssertionError('unexpected section entry size')
     shoff, = struct.unpack_from('<Q', data, 0x28)
-    assert shoff > 0 and shoff % 8 == 0, 'unexpected section table offset'
-    assert shoff + ELF64_SECTION <= len(data), 'section table past end of file'
+    if not (shoff > 0 and shoff % 8 == 0):
+        raise AssertionError('unexpected section table offset')
+    if not (shoff + ELF64_SECTION <= len(data)):
+        raise AssertionError('section table past end of file')
 
     def raw_entry(index):
         offset = shoff + index * ELF64_SECTION
-        assert offset + ELF64_SECTION <= len(data), \
-            'section table past end of file'
+        if not (offset + ELF64_SECTION <= len(data)):
+            raise AssertionError('section table past end of file')
         return struct.unpack_from('<IIQQQQIIQQ', data, offset)
 
     first = raw_entry(0)
@@ -96,10 +109,12 @@ def load_sections(data):
         shnum = first[5]
     if shstrndx == 0xffff:
         shstrndx = first[6]
-    assert shnum > 0, 'no sections'
-    assert shoff + shnum * ELF64_SECTION <= len(data), \
-        'section table past end of file'
-    assert 0 < shstrndx < shnum, 'section name table index out of range'
+    if not (shnum > 0):
+        raise AssertionError('no sections')
+    if not (shoff + shnum * ELF64_SECTION <= len(data)):
+        raise AssertionError('section table past end of file')
+    if not (0 < shstrndx < shnum):
+        raise AssertionError('section name table index out of range')
     entries = []
     for index in range(shnum):
         fields = raw_entry(index)
@@ -117,53 +132,62 @@ def load_sections(data):
             'entsize': fields[9],
         })
     null = entries[0]
-    assert null['name_off'] == 0 and null['type'] == 0 and \
+    if not (null['name_off'] == 0 and null['type'] == 0 and \
         null['flags'] == 0 and null['addr'] == 0 and null['offset'] == 0 and \
         null['info'] == 0 and null['addralign'] == 0 and \
-        null['entsize'] == 0, 'section 0 is not the null section'
+        null['entsize'] == 0):
+        raise AssertionError('section 0 is not the null section')
     table = entries[shstrndx]
-    assert table['type'] == 3 and table['flags'] == 0 and \
+    if not (table['type'] == 3 and table['flags'] == 0 and \
         table['addr'] == 0 and table['link'] == 0 and table['info'] == 0 and \
-        table['addralign'] == 1 and table['entsize'] == 0, \
-        'section name table has an unexpected identity'
-    assert table['size'] > 0 and \
-        table['offset'] + table['size'] <= len(data), \
-        'section name table past end of file'
+        table['addralign'] == 1 and table['entsize'] == 0):
+        raise AssertionError('section name table has an unexpected identity')
+    if not (table['size'] > 0 and \
+        table['offset'] + table['size'] <= len(data)):
+        raise AssertionError('section name table past end of file')
     names = data[table['offset']:table['offset'] + table['size']]
-    assert names[:1] == b'\x00' and names[-1:] == b'\x00', \
-        'section name table is not NUL-framed'
+    if not (names[:1] == b'\x00' and names[-1:] == b'\x00'):
+        raise AssertionError('section name table is not NUL-framed')
     for entry in entries:
-        assert entry['name_off'] < len(names), 'section name past name table'
+        if not (entry['name_off'] < len(names)):
+            raise AssertionError('section name past name table')
         stop = names.find(b'\x00', entry['name_off'])
-        assert stop >= 0, 'unterminated section name'
+        if not (stop >= 0):
+            raise AssertionError('unterminated section name')
         raw = names[entry['name_off']:stop]
-        assert all(0x20 <= byte < 0x7f for byte in raw), \
-            'section name is not printable ASCII'
+        if not (all(0x20 <= byte < 0x7f for byte in raw)):
+            raise AssertionError('section name is not printable ASCII')
         entry['name'] = raw.decode('ascii')
         if entry['index'] > 0:
-            assert entry['name'], 'unnamed section past section 0'
+            if not (entry['name']):
+                raise AssertionError('unnamed section past section 0')
     return entries
 
 
 def section_table(entries):
-    assert type(entries) is list and entries, 'no section entries'
+    if not (type(entries) is list and entries):
+        raise AssertionError('no section entries')
     table = {}
     for entry in entries:
-        assert type(entry) is dict and type(entry.get('name')) is str, \
-            'malformed section entry'
+        if not (type(entry) is dict and type(entry.get('name')) is str):
+            raise AssertionError('malformed section entry')
         name = entry['name']
         if not name:
-            assert entry.get('index') == 0, 'unnamed section past section 0'
+            if not (entry.get('index') == 0):
+                raise AssertionError('unnamed section past section 0')
             continue
-        assert name not in table, 'duplicate section name ' + name
+        if not (name not in table):
+            raise AssertionError('duplicate section name ' + name)
         table[name] = entry
     return table
 
 
 def _validate_section(data, section, name):
     _exact_bytes(data)
-    assert type(section) is dict, name + ' section is not a record'
-    assert section.get('name') == name, 'section is not ' + name
+    if not (type(section) is dict):
+        raise AssertionError(name + ' section is not a record')
+    if not (section.get('name') == name):
+        raise AssertionError('section is not ' + name)
     # ELF64 section-header widths (load_sections '<IIQQQQIIQQ'): sh_type,
     # sh_link and sh_info are u32; the rest are u64.  Exact ints only, so
     # bool/float/int-subclass spellings and negative or over-width
@@ -174,37 +198,41 @@ def _validate_section(data, section, name):
                          ('size', MASK64), ('addralign', MASK64),
                          ('entsize', MASK64)):
         _exact_int(section.get(field), name + ' ' + field)
-        assert 0 <= section[field] <= limit, \
-            name + ' ' + field + ' out of native width'
+        if not (0 <= section[field] <= limit):
+            raise AssertionError(name + ' ' + field + ' out of native width')
     want_type, want_flags, want_entsizes, link_rule = _SECTION_IDENTITY[name]
-    assert section.get('type') == want_type, \
-        name + ' has an unexpected section type'
-    assert section.get('flags') in want_flags, \
-        name + ' has unexpected section flags'
-    assert section.get('entsize') in want_entsizes, \
-        name + ' has an unexpected entry size'
+    if not (section.get('type') == want_type):
+        raise AssertionError(name + ' has an unexpected section type')
+    if not (section.get('flags') in want_flags):
+        raise AssertionError(name + ' has unexpected section flags')
+    if not (section.get('entsize') in want_entsizes):
+        raise AssertionError(name + ' has an unexpected entry size')
     if link_rule == 'zero':
-        assert section.get('link') == 0 and section.get('info') == 0, \
-            name + ' carries a stray link/info'
+        if not (section.get('link') == 0 and section.get('info') == 0):
+            raise AssertionError(name + ' carries a stray link/info')
     else:
-        assert type(section.get('link')) is int and section['link'] > 0 and \
-            section.get('info') == 0, name + ' does not name its symbol table'
-    assert section.get('addralign') == 8, name + ' is not 8-byte aligned'
+        if not (type(section.get('link')) is int and section['link'] > 0 and \
+            section.get('info') == 0):
+            raise AssertionError(name + ' does not name its symbol table')
+    if not (section.get('addralign') == 8):
+        raise AssertionError(name + ' is not 8-byte aligned')
     for field in ('addr', 'offset', 'size'):
         _exact_int(section.get(field), name + ' ' + field)
-    assert section['size'] > 0, name + ' is empty'
-    assert section['addr'] % 8 == 0 and section['offset'] % 8 == 0, \
-        name + ' address/offset is not 8-byte aligned'
-    assert (section['addr'] - section['offset']) % 4096 == 0, \
-        name + ' address and offset are not page-congruent'
-    assert section['offset'] + section['size'] <= len(data), \
-        name + ' past end of file'
+    if not (section['size'] > 0):
+        raise AssertionError(name + ' is empty')
+    if not (section['addr'] % 8 == 0 and section['offset'] % 8 == 0):
+        raise AssertionError(name + ' address/offset is not 8-byte aligned')
+    if not ((section['addr'] - section['offset']) % 4096 == 0):
+        raise AssertionError(name + ' address and offset are not page-congruent')
+    if not (section['offset'] + section['size'] <= len(data)):
+        raise AssertionError(name + ' past end of file')
     return section
 
 
 def relative_relocations(data, section):
     _validate_section(data, section, '.rela.dyn')
-    assert section['size'] % ELF64_RELA == 0, '.rela.dyn is not whole records'
+    if not (section['size'] % ELF64_RELA == 0):
+        raise AssertionError('.rela.dyn is not whole records')
     found = {}
     count = section['size'] // ELF64_RELA
     for index in range(count):
@@ -212,13 +240,15 @@ def relative_relocations(data, section):
         r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, offset)
         if (r_info & 0xffffffff) != R_X86_64_RELATIVE:
             continue
-        assert r_info >> 32 == 0, 'RELATIVE relocation names a symbol'
-        assert r_offset != 0 and r_offset % 8 == 0, \
-            'RELATIVE relocation target is not an aligned slot'
-        assert r_offset not in found, \
-            'duplicate RELATIVE relocation for one slot'
+        if not (r_info >> 32 == 0):
+            raise AssertionError('RELATIVE relocation names a symbol')
+        if not (r_offset != 0 and r_offset % 8 == 0):
+            raise AssertionError('RELATIVE relocation target is not an aligned slot')
+        if not (r_offset not in found):
+            raise AssertionError('duplicate RELATIVE relocation for one slot')
         target = r_addend & MASK64
-        assert target != 0, 'RELATIVE relocation binds a null target'
+        if not (target != 0):
+            raise AssertionError('RELATIVE relocation binds a null target')
         found[r_offset] = [target]
     return found, count
 
@@ -226,40 +256,44 @@ def relative_relocations(data, section):
 def slot_records(data, section, expected_type, relocations):
     name = {SHT_INIT_ARRAY: '.init_array',
             SHT_FINI_ARRAY: '.fini_array'}.get(expected_type)
-    assert name is not None, 'unexpected array section type'
+    if not (name is not None):
+        raise AssertionError('unexpected array section type')
     _validate_section(data, section, name)
-    assert type(relocations) is dict, 'relocations are not a record'
-    assert section['size'] % 8 == 0, name + ' size is not whole 8-byte slots'
+    if not (type(relocations) is dict):
+        raise AssertionError('relocations are not a record')
+    if not (section['size'] % 8 == 0):
+        raise AssertionError(name + ' size is not whole 8-byte slots')
     count = section['size'] // 8
     words = struct.unpack_from('<%dQ' % count, data, section['offset'])
     records = []
     for index in range(count):
         va = section['addr'] + index * 8
         targets = relocations.get(va, [])
-        assert type(targets) is list and len(targets) == 1, \
-            '%s[%d] is not bound by exactly one RELATIVE relocation' % (
-                name, index)
-        assert type(targets[0]) is int and 0 < targets[0] <= MASK64, \
-            '%s[%d] RELATIVE target is not an exact address' % (name, index)
-        assert words[index] in (0, targets[0]), \
-            '%s[%d] stored word disagrees with its RELATIVE target' % (
-                name, index)
+        if not (type(targets) is list and len(targets) == 1):
+            raise AssertionError('%s[%d] is not bound by exactly one RELATIVE relocation' % (
+                name, index))
+        if not (type(targets[0]) is int and 0 < targets[0] <= MASK64):
+            raise AssertionError('%s[%d] RELATIVE target is not an exact address' % (name, index))
+        if not (words[index] in (0, targets[0])):
+            raise AssertionError('%s[%d] stored word disagrees with its RELATIVE target' % (
+                name, index))
         records.append({'index': index, 'va': va, 'word': words[index],
                         'relative': list(targets)})
     return records
 
 
 def slot_lines(section_name, records):
-    assert section_name in ('.init_array', '.fini_array'), \
-        'unexpected array name'
-    assert type(records) is list and records, 'no slot records'
+    if not (section_name in ('.init_array', '.fini_array')):
+        raise AssertionError('unexpected array name')
+    if not (type(records) is list and records):
+        raise AssertionError('no slot records')
     lines = []
     for position, record in enumerate(records):
-        assert type(record) is dict and record.get('index') == position, \
-            'slot records are not in index order'
+        if not (type(record) is dict and record.get('index') == position):
+            raise AssertionError('slot records are not in index order')
         targets = record['relative']
-        assert type(targets) is list and len(targets) == 1, \
-            'slot is not bound by exactly one RELATIVE relocation'
+        if not (type(targets) is list and len(targets) == 1):
+            raise AssertionError('slot is not bound by exactly one RELATIVE relocation')
         lines.append('slot %s[%d] va=%s word=%s relative=%s' % (
             section_name, record['index'], hx(record['va']),
             hx(record['word']), hx(targets[0])))
@@ -267,10 +301,12 @@ def slot_lines(section_name, records):
 
 
 def digest_lines(lines):
-    assert type(lines) is list and lines, 'no lines to digest'
+    if not (type(lines) is list and lines):
+        raise AssertionError('no lines to digest')
     for line in lines:
-        assert type(line) is str and line and '\n' not in line and \
-            '\r' not in line, 'digest line is not one exact line'
+        if not (type(line) is str and line and '\n' not in line and \
+            '\r' not in line):
+            raise AssertionError('digest line is not one exact line')
     return hashlib.sha256(('\n'.join(lines) + '\n').encode('utf-8')).hexdigest()
 
 
@@ -279,16 +315,18 @@ def _leb(data, offset, end, signed):
     shift = 0
     start = offset
     while True:
-        assert offset < end, 'truncated LEB128'
+        if not (offset < end):
+            raise AssertionError('truncated LEB128')
         byte = data[offset]
         offset += 1
-        assert shift < 64 or (shift == 63 and byte in (0x00, 0x01, 0x7f)), \
-            'LEB128 overflows 64 bits'
+        if not (shift < 64 or (shift == 63 and byte in (0x00, 0x01, 0x7f))):
+            raise AssertionError('LEB128 overflows 64 bits')
         value |= (byte & 0x7f) << shift
         shift += 7
         if not byte & 0x80:
             break
-        assert shift < 70, 'overlong LEB128'
+        if not (shift < 70):
+            raise AssertionError('overlong LEB128')
     # Canonical (minimal) spelling only: re-encoding must reproduce the bytes.
     probe = value
     if signed and byte & 0x40:
@@ -306,22 +344,26 @@ def _leb(data, offset, end, signed):
         encoded.append(piece if done else piece | 0x80)
         if done:
             break
-    assert bytes(encoded) == data[start:offset], 'non-canonical LEB128'
+    if not (bytes(encoded) == data[start:offset]):
+        raise AssertionError('non-canonical LEB128')
     return probe, offset
 
 
 def _read_encoded(data, offset, encoding, field_va, end):
-    assert type(encoding) is int and 0 <= encoding <= 0xff, \
-        'DW_EH_PE encoding is not a byte'
-    assert not encoding & 0x80, 'indirect DW_EH_PE encoding is not attested'
+    if not (type(encoding) is int and 0 <= encoding <= 0xff):
+        raise AssertionError('DW_EH_PE encoding is not a byte')
+    if not (not encoding & 0x80):
+        raise AssertionError('indirect DW_EH_PE encoding is not attested')
     fmt = encoding & 0x0f
     if fmt in (0x01, 0x09):
         value, offset = _leb(data, offset, end, fmt == 0x09)
     else:
         sizes = {0x00: 8, 0x02: 2, 0x03: 4, 0x04: 8, 0x0a: 2, 0x0b: 4, 0x0c: 8}
-        assert fmt in sizes, 'unsupported DW_EH_PE format 0x%x' % fmt
+        if not (fmt in sizes):
+            raise AssertionError('unsupported DW_EH_PE format 0x%x' % fmt)
         size = sizes[fmt]
-        assert offset + size <= end, 'truncated encoded pointer'
+        if not (offset + size <= end):
+            raise AssertionError('truncated encoded pointer')
         if fmt in (0x0a, 0x0b, 0x0c):
             code = ('h', 'i', 'q')[size // 4]
         else:
@@ -337,52 +379,61 @@ def _read_encoded(data, offset, encoding, field_va, end):
 
 
 def _parse_cie(data, offset, end, va):
-    assert offset < end, 'truncated CIE'
+    if not (offset < end):
+        raise AssertionError('truncated CIE')
     version = data[offset]
-    assert version in (1, 3, 4), 'unsupported CIE version %d' % version
+    if not (version in (1, 3, 4)):
+        raise AssertionError('unsupported CIE version %d' % version)
     stop = data.find(b'\x00', offset + 1, end)
-    assert stop >= 0, 'unterminated CIE augmentation string'
+    if not (stop >= 0):
+        raise AssertionError('unterminated CIE augmentation string')
     raw_augmentation = data[offset + 1:stop]
-    assert all(0x20 <= byte < 0x7f for byte in raw_augmentation), \
-        'CIE augmentation is not printable ASCII'
+    if not (all(0x20 <= byte < 0x7f for byte in raw_augmentation)):
+        raise AssertionError('CIE augmentation is not printable ASCII')
     augmentation = raw_augmentation.decode('ascii')
     offset = stop + 1
     if version == 4:
-        assert offset + 2 <= end, 'truncated CIE address/segment sizes'
-        assert data[offset] == 8 and data[offset + 1] == 0, \
-            'CIE is not the 64-bit flat address identity'
+        if not (offset + 2 <= end):
+            raise AssertionError('truncated CIE address/segment sizes')
+        if not (data[offset] == 8 and data[offset + 1] == 0):
+            raise AssertionError('CIE is not the 64-bit flat address identity')
         offset += 2
     code_alignment, offset = _leb(data, offset, end, False)
-    assert code_alignment > 0, 'CIE code alignment factor is zero'
+    if not (code_alignment > 0):
+        raise AssertionError('CIE code alignment factor is zero')
     _data_alignment, offset = _leb(data, offset, end, True)
     if version == 1:
-        assert offset < end, 'truncated CIE return register'
+        if not (offset < end):
+            raise AssertionError('truncated CIE return register')
         offset += 1
     else:
         _return_register, offset = _leb(data, offset, end, False)
     encoding = 0x00
     has_augmentation_data = False
     if augmentation:
-        assert augmentation.startswith('z'), \
-            'unsupported CIE augmentation %r' % augmentation
+        if not (augmentation.startswith('z')):
+            raise AssertionError('unsupported CIE augmentation %r' % augmentation)
         letters = augmentation[1:]
-        assert len(set(letters)) == len(letters), \
-            'duplicate CIE augmentation letter'
-        assert all(char in 'RPLSBG' for char in letters), \
-            'unsupported CIE augmentation %r' % augmentation
+        if not (len(set(letters)) == len(letters)):
+            raise AssertionError('duplicate CIE augmentation letter')
+        if not (all(char in 'RPLSBG' for char in letters)):
+            raise AssertionError('unsupported CIE augmentation %r' % augmentation)
         length, offset = _leb(data, offset, end, False)
         aug_end = offset + length
-        assert aug_end <= end, 'CIE augmentation data past record end'
+        if not (aug_end <= end):
+            raise AssertionError('CIE augmentation data past record end')
         position = offset
         for char in letters:
             if char == 'R':
-                assert position < aug_end, 'truncated CIE FDE encoding'
+                if not (position < aug_end):
+                    raise AssertionError('truncated CIE FDE encoding')
                 encoding = data[position]
-                assert not encoding & 0x80, \
-                    'indirect CIE FDE encoding is not attested'
+                if not (not encoding & 0x80):
+                    raise AssertionError('indirect CIE FDE encoding is not attested')
                 position += 1
             elif char == 'P':
-                assert position < aug_end, 'truncated CIE personality encoding'
+                if not (position < aug_end):
+                    raise AssertionError('truncated CIE personality encoding')
                 pointer_encoding = data[position]
                 # Node 115 uses 0x9b in both zPLR personality fields.
                 # Consume the signed displacement without following the slot.
@@ -392,12 +443,14 @@ def _parse_cie(data, offset, end, va):
                 _, position = _read_encoded(
                     data, position, pointer_encoding, 0, aug_end)
             elif char == 'L':
-                assert position < aug_end, 'truncated CIE LSDA encoding'
-                assert not data[position] & 0x80, \
-                    'indirect CIE LSDA encoding is not attested'
+                if not (position < aug_end):
+                    raise AssertionError('truncated CIE LSDA encoding')
+                if not (not data[position] & 0x80):
+                    raise AssertionError('indirect CIE LSDA encoding is not attested')
                 position += 1
             # 'S', 'B' and 'G' carry no augmentation data.
-        assert position == aug_end, 'CIE augmentation length does not match its fields'
+        if not (position == aug_end):
+            raise AssertionError('CIE augmentation length does not match its fields')
         offset = aug_end
         has_augmentation_data = True
     return {'va': va, 'encoding': encoding,
@@ -413,61 +466,70 @@ def parse_eh_frame(data, section):
     frames = []
     terminated = False
     while offset < stop:
-        assert stop - offset >= 4, 'trailing partial .eh_frame record'
+        if not (stop - offset >= 4):
+            raise AssertionError('trailing partial .eh_frame record')
         va = section['addr'] + (offset - base)
         length = struct.unpack_from('<I', data, offset)[0]
         offset += 4
         if length == 0:
             terminated = True
-            assert data[offset:stop] == b'\x00' * (stop - offset), \
-                'records follow the .eh_frame terminator'
+            if not (data[offset:stop] == b'\x00' * (stop - offset)):
+                raise AssertionError('records follow the .eh_frame terminator')
             break
         if length == 0xffffffff:
-            assert offset + 8 <= stop, 'truncated extended .eh_frame length'
+            if not (offset + 8 <= stop):
+                raise AssertionError('truncated extended .eh_frame length')
             length = struct.unpack_from('<Q', data, offset)[0]
             offset += 8
-            assert length >= 0xfffffff0, \
-                'extended .eh_frame length spells a short record'
+            if not (length >= 0xfffffff0):
+                raise AssertionError('extended .eh_frame length spells a short record')
         body = offset
         record_end = body + length
-        assert length >= 4 and length % 4 == 0 and record_end <= stop, \
-            '.eh_frame record does not tile the section'
+        if not (length >= 4 and length % 4 == 0 and record_end <= stop):
+            raise AssertionError('.eh_frame record does not tile the section')
         (first,) = struct.unpack_from('<I', data, body)
         if first == 0:
-            assert va not in cies, 'duplicate CIE record'
+            if not (va not in cies):
+                raise AssertionError('duplicate CIE record')
             cies[va] = _parse_cie(data, body + 4, record_end, va)
         else:
             cie_va = section['addr'] + (body - base) - first
             cie = cies.get(cie_va)
-            assert cie is not None, 'FDE references an unknown CIE'
+            if not (cie is not None):
+                raise AssertionError('FDE references an unknown CIE')
             field_va = section['addr'] + (body + 4 - base)
             start, position = _read_encoded(
                 data, body + 4, cie['encoding'], field_va, record_end)
             size, position = _read_encoded(
                 data, position, cie['encoding'] & 0x0f, 0, record_end)
-            assert start != 0, 'FDE starts at the null address'
-            assert size > 0 and start + size <= MASK64, \
-                'FDE reports an empty or wrapping address range'
+            if not (start != 0):
+                raise AssertionError('FDE starts at the null address')
+            if not (size > 0 and start + size <= MASK64):
+                raise AssertionError('FDE reports an empty or wrapping address range')
             if cie['augmentation_data']:
                 aug_length, position = _leb(data, position, record_end, False)
-                assert position + aug_length <= record_end, \
-                    'FDE augmentation data past record end'
+                if not (position + aug_length <= record_end):
+                    raise AssertionError('FDE augmentation data past record end')
                 position += aug_length
             frames.append({'start': start, 'end': start + size, 'cie': cie_va})
         offset = record_end
-    assert terminated or offset == stop, '.eh_frame does not tile exactly'
-    assert cies and frames, '.eh_frame holds no CIE/FDE stream'
+    if not (terminated or offset == stop):
+        raise AssertionError('.eh_frame does not tile exactly')
+    if not (cies and frames):
+        raise AssertionError('.eh_frame holds no CIE/FDE stream')
     frames.sort(key=lambda frame: (frame['start'], frame['end']))
     for index in range(1, len(frames)):
-        assert frames[index - 1]['start'] != frames[index]['start'], \
-            'duplicate FDE start address'
+        if not (frames[index - 1]['start'] != frames[index]['start']):
+            raise AssertionError('duplicate FDE start address')
     return cies, frames
 
 
 def fde_for(va, frames):
     _exact_int(va, 'slot address')
-    assert 0 <= va <= MASK64, 'slot address out of u64 range'
-    assert type(frames) is list, 'frames are not a record'
+    if not (0 <= va <= MASK64):
+        raise AssertionError('slot address out of u64 range')
+    if not (type(frames) is list):
+        raise AssertionError('frames are not a record')
     low = 0
     high = len(frames)
     while low < high:
@@ -488,14 +550,15 @@ def fde_for(va, frames):
 
 
 def frame_lines(section_name, records, frames):
-    assert section_name in ('.init_array', '.fini_array'), \
-        'unexpected array name'
-    assert type(records) is list and records, 'no slot records'
+    if not (section_name in ('.init_array', '.fini_array')):
+        raise AssertionError('unexpected array name')
+    if not (type(records) is list and records):
+        raise AssertionError('no slot records')
     lines = []
     covered = 0
     for position, record in enumerate(records):
-        assert type(record) is dict and record.get('index') == position, \
-            'slot records are not in index order'
+        if not (type(record) is dict and record.get('index') == position):
+            raise AssertionError('slot records are not in index order')
         frame = fde_for(record['va'], frames)
         if frame is None:
             lines.append('frame %s[%d] va=%s fde=none' % (
@@ -523,18 +586,22 @@ def _array_summary(section, records, slot_text, frame_text, covered):
 
 
 def derive(root):
-    assert isinstance(root, Path), 'root is not an exact path'
+    if not (isinstance(root, Path)):
+        raise AssertionError('root is not an exact path')
     binary = root / TARGET_PATH
-    assert binary.is_file() and not binary.is_symlink(), \
-        'missing pinned target ' + str(binary)
+    if not (binary.is_file() and not binary.is_symlink()):
+        raise AssertionError('missing pinned target ' + str(binary))
     data = binary.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
-    assert digest == TARGET_SHA256, 'target digest mismatch: ' + digest
-    assert len(data) == TARGET_SIZE, 'target size mismatch: %d' % len(data)
+    if not (digest == TARGET_SHA256):
+        raise AssertionError('target digest mismatch: ' + digest)
+    if not (len(data) == TARGET_SIZE):
+        raise AssertionError('target size mismatch: %d' % len(data))
     sections = section_table(load_sections(data))
     names = ('.init_array', '.fini_array', '.rela.dyn', '.eh_frame')
     for name in names:
-        assert name in sections, 'required section missing: ' + name
+        if not (name in sections):
+            raise AssertionError('required section missing: ' + name)
         _validate_section(data, sections[name], name)
     relocations, rela_records = relative_relocations(data, sections['.rela.dyn'])
     init = slot_records(data, sections['.init_array'], SHT_INIT_ARRAY, relocations)
@@ -592,20 +659,25 @@ def compare(path, recorded, derived, mismatches):
 def comparator_controls():
     probe = []
     compare('control', {'value': 1}, {'value': 2}, probe)
-    assert len(probe) == 1, 'comparator did not report a changed scalar'
+    if not (len(probe) == 1):
+        raise AssertionError('comparator did not report a changed scalar')
     probe = []
     compare('control', {'value': 1}, {'value': 1}, probe)
-    assert not probe, 'comparator reported an identical scalar'
+    if not (not probe):
+        raise AssertionError('comparator reported an identical scalar')
     probe = []
     compare('control', {}, {'value': 1}, probe)
-    assert len(probe) == 1, 'comparator did not report a missing record'
+    if not (len(probe) == 1):
+        raise AssertionError('comparator did not report a missing record')
     probe = []
     compare('control', {'value': 1, 'bogus': 2}, {'value': 1}, probe)
-    assert len(probe) == 1, 'comparator did not report an unrecorded field'
+    if not (len(probe) == 1):
+        raise AssertionError('comparator did not report an unrecorded field')
     for alias in (1.0, True):
         probe = []
         compare('control', {'value': alias}, {'value': 1}, probe)
-        assert len(probe) == 1, 'comparator aliased a non-integer spelling'
+        if not (len(probe) == 1):
+            raise AssertionError('comparator aliased a non-integer spelling')
 
 
 def digest_controls(lines):
@@ -613,25 +685,28 @@ def digest_controls(lines):
         body = lines[key]
         mutated = list(body)
         mutated[0] = mutated[0] + 'x'
-        assert digest_lines(mutated) != digest_lines(body), \
-            'record digest does not bind ' + key
+        if not (digest_lines(mutated) != digest_lines(body)):
+            raise AssertionError('record digest does not bind ' + key)
 
 
 def _line_slot(line):
-    assert type(line) is str, 'excerpt line is not exact text'
+    if not (type(line) is str):
+        raise AssertionError('excerpt line is not exact text')
     head = line.partition('] ')[0]
     section, _, index = head.rpartition('[')
-    assert section in ('slot .init_array', 'slot .fini_array',
-                       'frame .init_array', 'frame .fini_array'), \
-        'excerpt line names no array slot: ' + line
-    assert index.isdigit() and str(int(index)) == index, \
-        'excerpt line index is not canonical: ' + line
+    if not (section in ('slot .init_array', 'slot .fini_array',
+                       'frame .init_array', 'frame .fini_array')):
+        raise AssertionError('excerpt line names no array slot: ' + line)
+    if not (index.isdigit() and str(int(index)) == index):
+        raise AssertionError('excerpt line index is not canonical: ' + line)
     return section, int(index)
 
 
 def check_excerpts(packet, lines, recorded, mismatches):
-    assert isinstance(packet, Path), 'packet is not an exact path'
-    assert type(recorded) is dict, 'recorded evidence is not an object'
+    if not (isinstance(packet, Path)):
+        raise AssertionError('packet is not an exact path')
+    if not (type(recorded) is dict):
+        raise AssertionError('recorded evidence is not an object')
     allowed = {
         'init-array.txt': set(lines['init_lines']),
         'frames.txt': set(lines['init_frames'] + lines['fini_frames']),
@@ -643,29 +718,32 @@ def check_excerpts(packet, lines, recorded, mismatches):
                 mismatches.append(('excerpts.' + key, entry[key], '<unrecorded>'))
     for name in ('init-array.txt', 'frames.txt'):
         text = (packet / name).read_text(encoding='utf-8')
-        assert text.endswith('\n') and '\r' not in text, \
-            name + ' is not exact LF-terminated text'
+        if not (text.endswith('\n') and '\r' not in text):
+            raise AssertionError(name + ' is not exact LF-terminated text')
         body = text[:-1].split('\n')
-        assert body and all(body), name + ' records no observed line'
-        assert all(line == line.strip() for line in body), \
-            name + ' line carries stray whitespace'
-        assert len(body) <= 64, name + ' is longer than the bounded excerpt'
+        if not (body and all(body)):
+            raise AssertionError(name + ' records no observed line')
+        if not (all(line == line.strip() for line in body)):
+            raise AssertionError(name + ' line carries stray whitespace')
+        if not (len(body) <= 64):
+            raise AssertionError(name + ' is longer than the bounded excerpt')
         last = {}
         for line in body:
-            assert line in allowed[name], \
-                name + ' line is not derived from the target: ' + line
+            if not (line in allowed[name]):
+                raise AssertionError(name + ' line is not derived from the target: ' + line)
             section, index = _line_slot(line)
-            assert last.get(section, -1) < index, \
-                name + ' lines are not in increasing order: ' + line
+            if not (last.get(section, -1) < index):
+                raise AssertionError(name + ' lines are not in increasing order: ' + line)
             last[section] = index
-        assert type(entry) is dict and name in entry, \
-            'evidence.json lacks excerpts.' + name
+        if not (type(entry) is dict and name in entry):
+            raise AssertionError('evidence.json lacks excerpts.' + name)
         if type(entry[name]) is not int or entry[name] != len(body):
             mismatches.append(('excerpts.' + name, entry[name], len(body)))
 
 
 def check_observed(recorded, lines, mismatches):
-    assert type(recorded) is dict, 'recorded evidence is not an object'
+    if not (type(recorded) is dict):
+        raise AssertionError('recorded evidence is not an object')
     allowed = {
         'observed_slot_lines': set(lines['init_lines'] + lines['fini_lines']),
         'observed_frame_lines': set(lines['init_frames'] + lines['fini_frames']),
@@ -687,13 +765,15 @@ def check_observed(recorded, lines, mismatches):
 
 
 def load_evidence(path):
-    assert isinstance(path, Path), 'evidence path is not an exact path'
+    if not (isinstance(path, Path)):
+        raise AssertionError('evidence path is not an exact path')
     text = path.read_text(encoding='utf-8')
 
     def exact_object(pairs):
         record = {}
         for key, value in pairs:
-            assert key not in record, 'duplicate evidence key ' + key
+            if not (key not in record):
+                raise AssertionError('duplicate evidence key ' + key)
             record[key] = value
         return record
 
@@ -705,7 +785,8 @@ def load_evidence(path):
                               parse_constant=reject_constant)
     except ValueError as error:
         raise AssertionError('evidence.json is not valid JSON: ' + str(error))
-    assert type(recorded) is dict, 'evidence.json must hold an object'
+    if not (type(recorded) is dict):
+        raise AssertionError('evidence.json must hold an object')
     return recorded
 
 
@@ -745,7 +826,8 @@ def main():
     for name in PACKET_FILES:
         print('packet file ' + name + ' present=' + str((packet / name).is_file()))
     missing = [name for name in PACKET_FILES if not (packet / name).is_file()]
-    assert not missing, 'evidence packet is incomplete, missing: ' + ', '.join(missing)
+    if not (not missing):
+        raise AssertionError('evidence packet is incomplete, missing: ' + ', '.join(missing))
     recorded = load_evidence(packet / 'evidence.json')
     mismatches = []
     core = {key: value for key, value in recorded.items()
@@ -757,7 +839,8 @@ def main():
     digest_controls(lines)
     for path, was, now in mismatches:
         print('MISMATCH %s recorded=%r derived=%r' % (path, was, now))
-    assert not mismatches, '%d recorded value(s) disagree with the target bytes' % len(mismatches)
+    if not (not mismatches):
+        raise AssertionError('%d recorded value(s) disagree with the target bytes' % len(mismatches))
     print('packet verified')
     return 0
 
