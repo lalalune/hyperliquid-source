@@ -27,6 +27,8 @@ class TestExchangeRelocationsWave2115(unittest.TestCase):
         comp = json.loads(COMP_PATH.read_text(encoding="utf-8"))
         self.assertNotIn("python_version", comp)
         self.assertNotIn("capstone_version", comp)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3919-exchange-relocations-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'placed.bin', 'previous.json', 'rebuild.py'])
         lines = [ln.strip() for ln in MANIFEST_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertGreaterEqual(len(lines), 5)
         for ln in lines:
