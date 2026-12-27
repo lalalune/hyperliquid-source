@@ -17,6 +17,17 @@ preserved.
 The target binary is never executed, copied or emulated.
 '''
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -706,10 +717,9 @@ def analyse(path=TARGET):
     return {
         'target': {'path': TARGET, 'release': 115, 'sha256': digest,
                    'size': len(data)},
-        'sections': {name: {'va': '0x%x' % found[name]['va'],
+        'sections': strict_dict_comp(((name), ({'va': '0x%x' % found[name]['va'],
                             'file_offset': '0x%x' % found[name]['offset'],
-                            'size': found[name]['size']}
-                     for name in REQUIRED_SECTIONS},
+                            'size': found[name]['size']})) for name in (REQUIRED_SECTIONS)),
         'eh_frame_census': {'cie_count': len(cies), 'fde_count': len(fdes),
                             'fdes_with_lsda': sum(1 for f in fdes if f['lsda']),
                             'eligible_call_site_fdes': len(eligible)},
