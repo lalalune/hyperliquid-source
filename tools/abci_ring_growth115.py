@@ -100,7 +100,7 @@ def authenticate(data, expected):
 
 
 def unique_section(secs, name):
-    matches = [s for s in secs if s['name'] == name and s['type'] != 8]
+    matches = [s for s in secs if s['name'] == name and s['type'] not in (0, 8)]
     if len(matches) != 1:
         raise ValueError('missing, duplicate, or fileless section: ' + name)
     return matches[0]
@@ -126,7 +126,7 @@ def file_offset(data, secs, va, size):
         raise ValueError('invalid address or size')
     matches = []
     for s in secs:
-        if _exact_field(s, 'type') != 8 and _exact_field(s, 'flags') & 2 \
+        if _exact_field(s, 'type') not in (0, 8) and _exact_field(s, 'flags') & 2 \
                 and _exact_field(s, 'address') <= va \
                 and va + size <= _exact_field(s, 'address') + _exact_field(s, 'size'):
             matches.append(s)
@@ -500,6 +500,9 @@ def model_history(keys, minimum, threshold):
 
 
 def tsv(headers, rows):
+    for _v in list(headers) + [v for r in rows for v in r]:
+        if type(_v) is str and (any(_c in _v for _c in '\t\r\n"') or any(0xD800 <= ord(_c) <= 0xDFFF for _c in _v)):
+            raise ValueError('TSV cell would be quoted or is not UTF-8 text')
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(headers)
