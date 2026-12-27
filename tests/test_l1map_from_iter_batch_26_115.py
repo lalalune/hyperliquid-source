@@ -46,6 +46,7 @@ class L1MapFromIterBatch26(unittest.TestCase):
             self.assertEqual(cur["source"]["body_sha256"], r["source_body_sha256"])
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'callers.py', 'offline.log', 'probe.rs', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
