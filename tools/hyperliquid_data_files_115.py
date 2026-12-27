@@ -38,6 +38,31 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (RELATIVE, SHA256, TARGET, direct_calls, fixed, frame, read_va,
                                  relative_relocations, rip_target)
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-hyperliquid-data-files-115'
 
@@ -234,23 +259,23 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'path_builder': {
-            'fn': hex(PATH_FN),
-            'direct_callers': [hex(v) for v in path_callers],
-            'wrapper': '%s (rdi name -> rsi at 0x5942b4f, path at 0x5942b57, write 0x50de010 at 0x5942b6f)' % hex(WRAPPER),
-            'wrapper_callers': {hex(v): hex(frame(fdes, v)) for v in wrapper_callers},
+            'fn': _hex_strict(PATH_FN),
+            'direct_callers': [_hex_strict(v) for v in path_callers],
+            'wrapper': '%s (rdi name -> rsi at 0x5942b4f, path at 0x5942b57, write 0x50de010 at 0x5942b6f)' % _hex_strict(WRAPPER),
+            'wrapper_callers': {_hex_strict(v): _hex_strict(frame(fdes, v)) for v in wrapper_callers},
             'names_passed': 'visor_abci_state (records %s) at every wrapper call and at 0x5a396d3'
-                            % ', '.join(hex(v) for v in NAME_RECORDS),
-            'wrapper_locations': {hex(k): '%s:%d:%d' % v for k, v in LOCATIONS.items() if k != 0x649da28},
+                            % ', '.join(_hex_strict(v) for v in NAME_RECORDS),
+            'wrapper_locations': {_hex_strict(k): '%s:%d:%d' % v for k, v in LOCATIONS.items() if k != 0x649da28},
         },
         'value_writer': {
-            'fn': hex(WRITER),
+            'fn': _hex_strict(WRITER),
             'rmp': 'extension equals "rmp" (0x4659e5, 3 bytes, compare 0x159fca0) -> 0x51ae110 with config %s'
-                   % hex(CONFIG),
+                   % _hex_strict(CONFIG),
             'other': 'else -> 0x51adf60 with a 0x80-byte buffer and indent "  " (0x91b3c4, 2 bytes)',
-            'write': 'slot %s -> %s' % (hex(FILE_WRITER_SLOT), hex(FILE_WRITER)),
+            'write': 'slot %s -> %s' % (_hex_strict(FILE_WRITER_SLOT), _hex_strict(FILE_WRITER)),
         },
         'visor_loop': {
-            'fn': hex(VISOR_LOOP),
+            'fn': _hex_strict(VISOR_LOOP),
             'reached_through': 'R_X86_64_RELATIVE at 0x64b8b30; no direct calls',
             'line_writer': 'visor_abci_states (17 bytes) via daily slot 0x64e0f98 then hourly slot 0x64e0fa0',
             'step': '0x5648400 with get_visor_state (15 bytes), then hyperliquid_data/visor_abci_state path, '
@@ -263,14 +288,14 @@ def bind(data, fdes):
                          'the closure 0x4e4b3f0 at 0x4e3649d / 0x4e36569',
         },
         'closure': {
-            'fn': hex(CLOSURE),
+            'fn': _hex_strict(CLOSURE),
             'clock': 'CLOCK_MONOTONIC (edi 1) via 0x5c842e0 before and after; elapsed via 0x5c84210; '
                      'seconds + nanos / 1e9',
             'height': '[box+0x28] at 0x4e4b421',
             'serialise': '0x5481900 into an empty Vec with config %s (same dword as the rmp path of 0x50de010)'
-                         % hex(CONFIG),
-            'serialiser_direct_callers': [hex(v) for v in serializer_callers],
-            'write': 'slot %s with Location l1/src/abci/state.rs:195:17' % hex(FILE_WRITER_SLOT),
+                         % _hex_strict(CONFIG),
+            'serialiser_direct_callers': [_hex_strict(v) for v in serializer_callers],
+            'write': 'slot %s with Location l1/src/abci/state.rs:195:17' % _hex_strict(FILE_WRITER_SLOT),
             'log': 'template 0x43df63 (WARN, height, elapsed); time format %Y-%m-%dT%H:%M:%S%.3fZ; '
                    'message slice 0x91875b len 0x2b, first 21 bytes "serialized abci state"',
             'returns': 'Vec (cap, ptr, len) stored at [out], [out+8], [out+0x10]',
