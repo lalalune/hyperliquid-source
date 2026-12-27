@@ -330,6 +330,93 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x07 == 0x03 and window[pos + 1] == 0x2A) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x07 == 0x03 and window[pos + 2] == 0x2A)):
+        # AVX VEX.128 convert signed
+        # int32/int64 to double
+        # (VEX.128.F2.0F.W0/W1 2A /r
+        # vcvtsi2sd; canonical W0
+        # encoding is the 2-byte VEX
+        # C5 form, the 3-byte VEX C4
+        # form with m-mmmm=0F is also
+        # accepted and is required
+        # for W1 (int64 source) and
+        # for a high r/m register via
+        # VEX.B; L=1, opcode 2C
+        # vcvttsd2si, pp none/66
+        # (invalid) and F3
+        # (vcvtsi2ss), m-mmmm
+        # 0F38/0F3A, any legacy prefix
+        # or REX before the VEX prefix,
+        # and the EVEX form are all
+        # rejected here): dest xmm in
+        # ModRM reg field (VEX.R
+        # inverted), first source xmm
+        # in VEX.vvvv (inverted),
+        # second source signed integer
+        # in r/m (a general-purpose
+        # register or memory, VEX.B
+        # inverted in the C4 form,
+        # VEX.X for SIB index).
+        # VEX.W selects the source
+        # width (W0 int32, W1 int64;
+        # the C5 form implies W0) and
+        # is carried as the row width,
+        # L must be 0.  Memory
+        # disp8/disp32 are unscaled,
+        # RIP-relative disp32, and a
+        # memory source reads only
+        # 4 bytes (W0) or 8 (W1).
+        op = "vcvtsi2sd"
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = vex_b = 0
+            vex_w = 0
+            cc = (~(window[pos] >> 3)) & 15
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            vex_w = 1 if window[pos + 1] & 0x80 else 0
+            cc = (~(window[pos + 1] >> 3)) & 15
+            pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("r", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 8 if vex_w else 4, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1364,6 +1451,39 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtsi2sd":
+            # AVX VEX.128 convert signed
+            # integer to double
+            # (VEX.128.F2.0F.W0/W1 2A /r):
+            # dest bits 63:0 are the
+            # signed int32 (row width 4,
+            # W0) or int64 (width 8, W1)
+            # second source (row.b, a
+            # general-purpose register or
+            # memory read of exactly that
+            # width) converted to f64
+            # with round-to-nearest-even
+            # (Python int to float rounds
+            # correctly), and dest bits
+            # 127:64 are copied from the
+            # first source (xmm in cc),
+            # not preserved from the old
+            # dest as in legacy cvtsi2sd.
+            # Sources are read before
+            # dest is written, so dest
+            # may alias the first source.
+            # Native-verified incl.
+            # INT32/INT64 extremes,
+            # 2**53 rounding ties, upper
+            # bits from the first source,
+            # C4 W0/W1, aliasing and the
+            # 4/8-byte memory source.
+            source1 = self.xmm[row.cc & 15]
+            value = self.get(row.b, row.width)
+            if value & (1 << (8 * row.width - 1)):
+                value -= 1 << (8 * row.width)
+            lane = struct.unpack("<Q", struct.pack("<d", float(value)))[0]
+            self.xmm[row.a[1]] = (source1 >> 64 << 64) | lane
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
