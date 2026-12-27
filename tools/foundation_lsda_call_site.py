@@ -23,6 +23,25 @@ import os
 import re
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET = os.path.join('artifacts', 'node', '115', 'hl-node')
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -152,7 +171,7 @@ def _read_raw(blob, pos, fmt):
     width = 8 if fmt == 0x00 else FORMAT_SIZE[fmt]
     if type(blob) is not bytes or not 0 <= pos or pos + width > len(blob):
         raise ValueError('truncated encoded pointer at offset %d' % pos)
-    return struct.unpack_from(_RAW_CODES[fmt], blob, pos)[0], pos + width
+    return _unpack_from_strict(_RAW_CODES[fmt], blob, pos)[0], pos + width
 
 
 def read_encoded(blob, pos, encoding, field_va, datarel_va=0, func_va=0):
@@ -237,7 +256,7 @@ def parse_sections(data):
         base = shoff + index * 64
         if base + 64 > len(data):
             raise ValueError('section table past end of file')
-        return struct.unpack_from('<IIQQQQIIQQ', data, base)
+        return _unpack_from_strict('<IIQQQQIIQQ', data, base)
 
     first = raw_entry(0)
     if shnum == 0:
@@ -470,7 +489,7 @@ def walk_eh_frame(blob, base_va):
         if pos % 4 != 0:
             raise ValueError('.eh_frame record is not 4-byte aligned')
         start = pos
-        length = struct.unpack_from('<I', blob, pos)[0]
+        length = _unpack_from_strict('<I', blob, pos)[0]
         pos += 4
         if length == 0:
             if any(blob[pos:total]):
@@ -485,7 +504,7 @@ def walk_eh_frame(blob, base_va):
         record_end = pos + length
         if record_end > total:
             raise ValueError('record at offset %d overruns .eh_frame' % start)
-        cie_pointer = struct.unpack_from('<I', blob, pos)[0]
+        cie_pointer = _unpack_from_strict('<I', blob, pos)[0]
         if cie_pointer == 0:
             cie = parse_cie(blob, pos + 4, base_va, record_end)
             cie['record_offset'] = start
