@@ -59,6 +59,37 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -150,7 +181,7 @@ def readelf_frames(snapshot):
     native = native.replace(str(snapshot), "<authenticated-node115>")
     ranges = []
     lines = {}
-    for line in native.splitlines():
+    for line in _split_ascii_lines(native):
         m = re.match(
             r"^[0-9a-f]+ [0-9a-f]+ [0-9a-f]+ FDE cie=[0-9a-f]+ "
             r"pc=([0-9a-f]+)\.\.([0-9a-f]+)\s*$", line)
@@ -242,7 +273,7 @@ def disassemble(snapshot, lo, hi):
     native = native.replace(str(snapshot), "<authenticated-node115>")
     insns = []
     current = None
-    for line in native.splitlines():
+    for line in _split_ascii_lines(native):
         m = INSN_LINE.match(line)
         if not m:
             continue
@@ -883,7 +914,7 @@ def analyse(data):
                     vas = {i.va for i in region_insns}
                     lines = []
                     keep = False
-                    for line in ctext.splitlines():
+                    for line in _split_ascii_lines(ctext):
                         m = INSN_LINE.match(line)
                         if m:
                             keep = int(m.group(1), 16) in vas
