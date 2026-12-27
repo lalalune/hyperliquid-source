@@ -23,6 +23,17 @@ This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -256,7 +267,7 @@ def bind(data, fdes):
             'fn': hex(PARENT),
             'copy': '+0x10..+0x50 -> +0xc0..+0x100 (%s)' % hex(0x2ae4548),
             'switch': 'qword +0xc0 minus 2 indexes table %s, else case 12' % hex(JUMP_TABLE),
-            'cases': {str(k): hex(v) for k, v in cases.items()},
+            'cases': strict_dict_comp(((str(k)), (hex(v))) for k, v in (cases.items())),
             'poller_argument': 'both cases copy +0xc8..+0xf0 (0x28 bytes) to future +0x220..+0x248 '
                                'and call %s with rdi = +0x220' % hex(POLLER),
             'mode_byte_future_plus_0x28': {'tag 2': 2, 'tag 3': 1},
