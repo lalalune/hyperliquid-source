@@ -6,6 +6,14 @@ explicit opcodes and operands are decoded here.  The shared ELF and DWARF
 parsers supply sections and unwind ranges.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import csv
 import hashlib
@@ -303,7 +311,7 @@ class Image:
         return hits[0][0]
 
     def branch(self, role, site, opcode, expected_target):
-        prefix = bytes.fromhex(opcode)
+        prefix = strict_fromhex(opcode)
         if len(prefix) not in (1, 2) or (len(prefix) == 1 and not 0x70 <= prefix[0] <= 0x7f) or (len(prefix) == 2 and not (prefix[0] == 0x0f and 0x80 <= prefix[1] <= 0x8f)):
             raise ValueError('unsupported conditional branch')
         n = len(prefix) + (1 if len(prefix) == 1 else 4)
@@ -343,7 +351,7 @@ class Image:
         return [owner, role, hex(site), hex(off), raw.hex(), form, slot, relocation, hex(dest)]
 
     def witness(self, label, site, expected_hex):
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         actual = self.read(site, len(expected))
         if actual != expected:
             raise ValueError('selected instruction bytes mismatch')
@@ -352,7 +360,7 @@ class Image:
         return [owner, label, hex(site), hex(off), actual.hex()]
 
     def reference(self, label, site, prefix_hex, expected_target):
-        prefix = bytes.fromhex(prefix_hex)
+        prefix = strict_fromhex(prefix_hex)
         normal = len(prefix) == 3 and prefix[0] in range(0x48, 0x50) and prefix[1] in (0x8b, 0x8d) and prefix[2] & 0xc7 == 5
         xmm_load = prefix == bytes.fromhex('0f1005')
         if not (normal or xmm_load):
