@@ -6,6 +6,31 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_HASH = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -89,7 +114,7 @@ def decode(body):
             target = START + pos + 2 + struct.unpack('<b', raw[1:])[0]
             if target != START + 55:
                 raise ValueError('unexpected conditional target')
-        out.append({'va': hex(START + pos), 'bytes': raw.hex(), 'instruction': operation})
+        out.append({'va': _hex_strict(START + pos), 'bytes': raw.hex(), 'instruction': operation})
         pos += len(raw)
     if pos != len(body):
         raise ValueError('instruction coverage mismatch')
@@ -107,8 +132,8 @@ def unwind(data):
     size, delta, rel, extent = struct.unpack_from('<IIii', raw)
     if (size, FDE + 4 - delta, FDE + 8 + rel, extent, raw[16:]) != (16, CIE, START, END-START, b'\0\0\0\0'):
         raise ValueError('unexpected FDE or CIE reference')
-    return {'fde_file_offset': hex(FDE), 'fde_section_offset': hex(FDE-CIE),
-            'cie_file_offset': hex(CIE), 'cie_section_offset': '0x0',
+    return {'fde_file_offset': _hex_strict(FDE), 'fde_section_offset': _hex_strict(FDE-CIE),
+            'cie_file_offset': _hex_strict(CIE), 'cie_section_offset': '0x0',
             'fde_bytes': raw.hex(), 'cie_bytes': cie.hex(), 'lsda': None}
 
 
@@ -120,7 +145,7 @@ def relocations(data, sec):
     for pos in range(off, off + size, 24):
         slot, info, addend = struct.unpack_from('<QQq', data, pos)
         if addend == START and info == 8:
-            found.append({'record_file_offset': hex(pos), 'slot_va': hex(slot), 'type': 'R_X86_64_RELATIVE', 'addend': hex(addend)})
+            found.append({'record_file_offset': _hex_strict(pos), 'slot_va': _hex_strict(slot), 'type': 'R_X86_64_RELATIVE', 'addend': _hex_strict(addend)})
     if [x['slot_va'] for x in found] != ['0x6441618', '0x6442308']:
         raise ValueError('unexpected relocation references')
     return found
@@ -138,7 +163,7 @@ def direct_transfers(data, sec):
                 break
             destination = va + pos - off + 5 + struct.unpack_from('<i', data, pos + 1)[0]
             if destination == START:
-                found.append({'site': hex(va + pos - off), 'kind': name})
+                found.append({'site': _hex_strict(va + pos - off), 'kind': name})
             pos += 1
     return sorted(found, key=lambda x: int(x['site'], 16))
 
@@ -164,7 +189,7 @@ def analyze(data, authenticate=True):
     relocs = relocations(data, sec['.rela.dyn'])
     calls = direct_transfers(data, sec['.text'])
     return {'target_sha256': TARGET_HASH,
-            'window': {'start_va': hex(START), 'end_va': hex(END), 'file_offset': hex(offset),
+            'window': {'start_va': _hex_strict(START), 'end_va': _hex_strict(END), 'file_offset': _hex_strict(offset),
                        'size': len(body), 'body_sha256': hashlib.sha256(body).hexdigest(),
                        'padding_hex': padding.hex()},
             'unwind': frame, 'instructions': instructions,
