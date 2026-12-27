@@ -62,7 +62,14 @@ class Machine(cpu.Machine):
         if operand[0] == "r":
             return self.xmm[operand[1]]
         at = self.address(operand)
-        return struct.pack("<QQ", self.load(at, 8), self.load(at + 8, 8))
+        # Legacy SSE m128 sources (por/pcmpeqd/movdqa here) must
+        # be 16-byte aligned or #GP, as the pand/paddw arms in
+        # this override already enforce; unknown bytes keep the
+        # result unknown instead of crashing in struct.pack.
+        if at % 16:
+            raise cpu.ToolError("unaligned m128 source at %#x" % at)
+        lo, hi = self.load(at, 8), self.load(at + 8, 8)
+        return None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
 
     def two_byte(self, insn, key, bits, rexr, here):
         two = key[1] if len(key) == 2 else None
@@ -146,11 +153,19 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = struct.pack("<8H", *[(x + y) & 0xFFFF for x, y in zip(a, b)])
             return
         if two == 0xeb and insn.wide16:
-            a, b = struct.unpack("<QQ", dest), struct.unpack("<QQ", self.x128(self.operand(insn)))
+            src = self.x128(self.operand(insn))
+            if dest is None or src is None:
+                self.xmm[reg] = None
+                return
+            a, b = struct.unpack("<QQ", dest), struct.unpack("<QQ", src)
             self.xmm[reg] = struct.pack("<QQ", a[0] | b[0], a[1] | b[1])
             return
         if two == 0x76 and insn.wide16:
-            a, b = struct.unpack("<4I", dest), struct.unpack("<4I", self.x128(self.operand(insn)))
+            src = self.x128(self.operand(insn))
+            if dest is None or src is None:
+                self.xmm[reg] = None
+                return
+            a, b = struct.unpack("<4I", dest), struct.unpack("<4I", src)
             self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b)])
             return
         if two == 0x50 and not insn.rep:
