@@ -1,0 +1,163 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-witness1227-5a090d0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 94408912,
+   "end": 94409768,
+   "label": "BoLe: sum of the legs of each side in USDC, wei_to_usdc at the reserve price, overflow report at l1/src/qtys/mod.rs:833 [stand-in callees: map searches, wei_to_usdc, overflow report] (0x5a090d0)",
+   "target_body_sha256": "31f21a47108d6f188544974541c345ef1b4259a784e42910a0adb9ddbab56bd9",
+   "source": {
+    "path": "research/work-items/RE-001-node115-bole-legs-usdc-5a090d0-2d27720/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 856,
+    "body_sha256": "634cd7e262520fb11f7a69a568e4dd40e35effa30884380c9922b53628f13d51"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe, release profile, overflow checks, ThinLTO, unplaced object",
+   "boundary_basis": "Complete #115 FDE, equal CFA program, no exception table, every relocation bound to one #115 address",
+   "evidence": "research/work-items/RE-001-node115-bole-legs-usdc-5a090d0-2d27720/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-bole-legs-usdc-5a090d0-2d27720/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-witness1227-2d27720",
+   "component": "exchange",
+   "target": "node115",
+   "start": 47347488,
+   "end": 47348344,
+   "label": "BoLe: sum of the legs of each side in USDC, wei_to_usdc at the reserve price, overflow report at l1/src/qtys/mod.rs:833 [stand-in callees: map searches, wei_to_usdc, overflow report] (0x2d27720)",
+   "target_body_sha256": "2e3e51ea9925edc38ae111c2eed527b463dadf3d01e73342a90fdca9752a2a1c",
+   "source": {
+    "path": "research/work-items/RE-001-node115-bole-legs-usdc-5a090d0-2d27720/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 856,
+    "body_sha256": "634cd7e262520fb11f7a69a568e4dd40e35effa30884380c9922b53628f13d51"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe, release profile, overflow checks, ThinLTO, unplaced object",
+   "boundary_basis": "Complete #115 FDE, equal CFA program, no exception table, every relocation bound to one #115 address",
+   "evidence": "research/work-items/RE-001-node115-bole-legs-usdc-5a090d0-2d27720/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-bole-legs-usdc-5a090d0-2d27720/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-witness1227-4208d00",
+   "component": "risk",
+   "target": "node115",
+   "start": 69242112,
+   "end": 69243393,
+   "label": "ReferenceOracleConfigChange::serialize (keys m n r k c; k and c skipped when None), rmp_serde FallibleWriter (0x4208d00)",
+   "target_body_sha256": "ede882039cf289d95ae8d720419ab2344b709e933a269f308b38835a1219b617",
+   "source": {
+    "path": "research/work-items/RE-007-node115-reference-oracle-config-change-rmp-4208d00/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 1281,
+    "body_sha256": "7f793c0d16daa07afff6df7f77950a33abd03cde966d1fb3be71b5af0d5f7983"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe, release profile, overflow checks, ThinLTO, unplaced object",
+   "boundary_basis": "Complete #115 FDE, equal CFA program, no exception table, every relocation bound to one #115 address",
+   "evidence": "research/work-items/RE-007-node115-reference-oracle-config-change-rmp-4208d00/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-reference-oracle-config-change-rmp-4208d00/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-witness1227-448e3b0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 71885744,
+   "end": 71886408,
+   "label": "outcome deploy: new template ids neither registered nor repeated, at most 10,000 in all (0x448e3b0)",
+   "target_body_sha256": "9376ea05f5c6ac594d7f87e2bf0491a1d9c9b19627cc4896403c45adc24c2e45",
+   "source": {
+    "path": "research/work-items/RE-007-node115-outcome-check-new-ids-448e3b0/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 664,
+    "body_sha256": "6db16adf29268975633fdd453ce40a1a6645b8e03b0a0998306e04ee0151392f"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe, release profile, overflow checks, ThinLTO, unplaced object",
+   "boundary_basis": "Complete #115 FDE, equal CFA program, equal exception table, every relocation bound to one #115 address",
+   "evidence": "research/work-items/RE-007-node115-outcome-check-new-ids-448e3b0/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-outcome-check-new-ids-448e3b0/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-witness1227-4820030",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 75628592,
+   "end": 75629105,
+   "label": "serde_core (1.0.229) BTreeSet<T> SeqVisitor::visit_seq, T = enum AbstractionReturn, rmp-serde (0x4820030)",
+   "target_body_sha256": "9347ff19471c27276ca1191f112262b4f54db1e22ddbe32ced5f8c8787797c3f",
+   "source": {
+    "path": "research/work-items/RE-001-node115-btreeset-abstraction-return-visit-seq-4820030/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 513,
+    "body_sha256": "70e7d37c8fcdcb091c8b7a8c2334649b75aeba84084c3203648077fd51a97b94"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe, release profile, overflow checks, ThinLTO, unplaced object",
+   "boundary_basis": "Complete #115 FDE, equal CFA program, equal exception table, every relocation bound to one #115 address",
+   "evidence": "research/work-items/RE-001-node115-btreeset-abstraction-return-visit-seq-4820030/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-btreeset-abstraction-return-visit-seq-4820030/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-witness1227-4820920",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 75630880,
+   "end": 75631260,
+   "label": "serde_core (1.0.229) BTreeSet<T> SeqVisitor::visit_seq, T = AssetWire, rmp-serde (0x4820920)",
+   "target_body_sha256": "e3f8e06a4bd3a9e2935a83938e9f6be626fe33c2a5c4f2f62676d66446a0a5a3",
+   "source": {
+    "path": "research/work-items/RE-001-node115-btreeset-asset-wire-visit-seq-4820920/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 380,
+    "body_sha256": "e9214e17dd900a1a3cbb7f983d4f4cbb995a4ffe364192cec8e3dc028a6a6b14"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe, release profile, overflow checks, ThinLTO, unplaced object",
+   "boundary_basis": "Complete #115 FDE, equal CFA program, equal exception table, every relocation bound to one #115 address",
+   "evidence": "research/work-items/RE-001-node115-btreeset-asset-wire-visit-seq-4820920/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-btreeset-asset-wire-visit-seq-4820920/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

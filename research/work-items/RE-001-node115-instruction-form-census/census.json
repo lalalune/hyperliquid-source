@@ -30,6 +30,23 @@
   "ss": 2
  },
  "unusual_forms": {
+  "displacement of four bytes that fits in one": {
+   "count": 39,
+   "names": [
+    "add",
+    "lea",
+    "mov",
+    "vmovdqu32",
+    "vmovups"
+   ],
+   "first": [
+    "0x6078464",
+    "0x6078547",
+    "0x6078569",
+    "0x6078631",
+    "0x6078661"
+   ]
+  },
   "repeated prefix": {
    "count": 18,
    "names": [
@@ -44,6 +61,10 @@
    ]
   }
  },
+ "sections_ending_in_a_call_or_jump": [
+  ".text",
+  ".plt"
+ ],
  "double_shift_counts": {
   "shld 1": 78,
   "shld 2": 2,

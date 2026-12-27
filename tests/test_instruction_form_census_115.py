@@ -15,7 +15,8 @@ class InstructionFormCensus(unittest.TestCase):
     def test_the_census_holds(self):
         saved = json.loads((PACKET / "census.json").read_text())
         self.assertEqual(census.report(census.NODE.read_bytes()), saved)
-        self.assertEqual(list(saved["unusual_forms"]), ["repeated prefix"])
+        self.assertEqual({form: v["count"] for form, v in saved["unusual_forms"].items()},
+                         {"displacement of four bytes that fits in one": 39, "repeated prefix": 18})
         self.assertEqual(saved["longest_instruction"], 15)
         self.assertEqual(saved["extent_bytes"] + saved["gap_padding_bytes"] + saved["gap_code_bytes"] + saved["undecoded_bytes"],
                          saved["executable_bytes"])
@@ -29,6 +30,16 @@ class InstructionFormCensus(unittest.TestCase):
             raw = bytes.fromhex(code)
             name, text = ("nop", "") if form is None else ("mov", "eax, dword ptr [rax]")
             self.assertEqual(census.forms(raw, name, text)[1], [form] if form else [], code)
+        wide, base = "displacement of four bytes that fits in one", "rip-relative operand with rex.b"
+        operands = {"498d0500000000": base, "488d0500000000": None, "48898028000000": wide, "48898080000000": None, "48894028": None,
+                    "48898424f8ffffff": wide, "48898424f8feffff": None, "c4c17a6f0500000000": base, "c4e17a6f0500000000": None,
+                    "c5fa6f8010000000": wide, "62f17c48108010000000": wide, "0f1f8000000000": None, "a100000000": None}
+        for code, form in operands.items():
+            name = "nop" if code.startswith("0f1f") else "mov"
+            self.assertEqual(census.operand_forms(bytes.fromhex(code), name, "eax, dword ptr [rax]"), [form] if form else [], code)
+        counted = census.Census()
+        counted.add(0, bytes.fromhex("90" "4190" "4990" "664190" "4890" "4191"))
+        self.assertEqual([at for at, _ in counted.forms["90 with rex.b"]], [1, 3, 5])
         self.assertEqual(census.forms(bytes.fromhex("f001c8"), "lock add", "eax, ecx")[1], ["lock without a lockable memory destination"])
         self.assertEqual(census.forms(bytes.fromhex("f00108"), "lock add", "dword ptr [rax], ecx")[1], [])
 
