@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Extract selected node 115 EVM preflight bytes without executing target code."""
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import hashlib
 import json
@@ -353,7 +361,7 @@ def checked_windows(data, secs, pins=PINS):
         if name in names:
             raise ValueError('duplicate window name')
         names.add(name)
-        expected = bytes.fromhex(encoded)
+        expected = strict_fromhex(encoded)
         actual, off, section = mapped(data, secs, va, len(expected))
         if section != '.text' or actual != expected:
             raise ValueError('instruction window mismatch: ' + name)
@@ -395,7 +403,7 @@ def edge_rows(data, secs, edges=EDGES):
 def rip_target(data, secs, site, prefix, length, displacement):
     _require_fields('mapped', 'struct')
     raw, off, section = mapped(data, secs, site, length)
-    if section != '.text' or not raw.startswith(bytes.fromhex(prefix)) or displacement + 4 != length:
+    if section != '.text' or not raw.startswith(strict_fromhex(prefix)) or displacement + 4 != length:
         raise ValueError('RIP-relative instruction mismatch')
     return site + length + struct.unpack_from('<i', raw, displacement)[0], raw, off
 
@@ -416,7 +424,7 @@ def immediate_rows(data, secs, specs=IMMEDIATES):
     _require_fields('IMMEDIATES', 'mapped')
     rows = []
     for name, site, prefix, size, expected in specs:
-        pattern = bytes.fromhex(prefix)
+        pattern = strict_fromhex(prefix)
         raw, off, section = mapped(data, secs, site, len(pattern) + size)
         if section != '.text' or not raw.startswith(pattern):
             raise ValueError('immediate instruction mismatch: ' + name)
@@ -612,7 +620,7 @@ def gate_table(data, secs):
 def displacement(data, secs, va, prefix):
     """Extract an explicitly recognized x86 disp32 instruction operand."""
     _require_fields('struct', 'take')
-    pattern = bytes.fromhex(prefix)
+    pattern = strict_fromhex(prefix)
     raw = take(data, secs, va, len(pattern) + 4)
     if not raw.startswith(pattern):
         raise ValueError('unexpected operand shape')
