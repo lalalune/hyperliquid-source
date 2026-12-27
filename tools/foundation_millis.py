@@ -141,6 +141,12 @@ def decode_export(output, start, end, body):
                     'Disassembly instruction exceeds 15 bytes')
             rows[-1] = (rows[-1][0], rows[-1][1] + raw)
         else:
+            # A bare hex byte pair in the mnemonic field is a respaced
+            # second byte, not a mnemonic: "90 cc" attested a one-byte
+            # instruction whose row spells two bytes. No x86 mnemonic
+            # is two hex digits.
+            require(re.fullmatch(r'[0-9a-f]{2}', match[3]) is None,
+                    'Disassembly mnemonic is a byte pair, not a mnemonic')
             require(len(raw) <= 15,
                     'Disassembly instruction exceeds 15 bytes')
             rows.append((address, raw))
