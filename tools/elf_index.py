@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Index captured ELF64-LE unwind starts without executing or disassembling code."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import csv
@@ -145,7 +160,7 @@ def unwind_index(data):
     if any(b <= a for a, b in zip(starts, starts[1:])):
         raise ValueError('Unwind index has duplicate starts')
     for row in entries:
-        sec = next(s for s in executable if s['address'] <= row['start'] < s['address'] + s['size'])
+        sec = _next_required((s for s in executable if s['address'] <= row['start'] < s['address'] + s['size']), "s matching s['address'] <= row['start'] < s['address'] + s['size']")
         following = bisect.bisect_right(starts, row['start'])
         upper = sec['address'] + sec['size']
         if following < len(starts):
