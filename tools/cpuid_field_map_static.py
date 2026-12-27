@@ -29,6 +29,21 @@ export and asserted.  Three byte-level corrections to PR #2474 fall out
 of the pins and are recorded under corrections_to_pr_2474.  No captured
 code is executed.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import os
@@ -767,7 +782,7 @@ def native_censuses(ins):
 
 def call_census(data):
     import struct
-    text = next(s for s in sections(data) if s["name"] == ".text")
+    text = _next_required((s for s in sections(data) if s["name"] == ".text"), 's matching s["name"] == ".text"')
     body = data[text["offset"]:text["offset"] + text["size"]]
     base = text["address"]
     sites = []
@@ -776,7 +791,7 @@ def call_census(data):
         if base + index + 5 + struct.unpack_from("<i", body, index + 1)[0] == XCR0_LEAF[0]:
             sites.append(base + index)
         index = body.find(b"\xe8", index + 1)
-    sec = next(s for s in sections(data) if s["name"] == ".rela.dyn")
+    sec = _next_required((s for s in sections(data) if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
     rela_hits = 0
     for a, i, v in struct.iter_unpack("<QQq", data[sec["offset"]:sec["offset"] + sec["size"]]):
         if v == XCR0_LEAF[0]:
