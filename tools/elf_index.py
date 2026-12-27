@@ -57,6 +57,13 @@ def sections(data):
         name, typ, flags, addr, off, size, link, info, align, entry = struct.unpack_from('<IIQQQQIIQQ', data, shoff + index * entsize)
         if addr + size > (1 << 64):
             raise ValueError('Section span outside address space')
+        # sh_addralign is 0/1 or a power of two, and ELF requires
+        # sh_addr congruent to 0 modulo it; the field was unpacked
+        # and dropped, so a misaligned section attested by name.
+        if align & (align - 1):
+            raise ValueError('Section alignment is not a power of two')
+        if align > 1 and addr % align:
+            raise ValueError('Section address is not aligned to sh_addralign')
         if typ != 8 and off + size > len(data):
             raise ValueError('Section outside file')
         rows.append(dict(name_offset=name, type=typ, flags=flags, address=addr, offset=off, size=size))
