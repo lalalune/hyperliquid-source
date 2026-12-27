@@ -48,6 +48,8 @@ class _PacketTests:
         self.assertEqual(self.doc["target_sha256"], TARGET_SHA256)
         self.assertEqual(self.mod.WINDOW_PREFIX, self.PREFIX)
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-hyper-fork-sweep/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/axum-cgu1/Cargo.lock', 'harness/axum-cgu1/Cargo.toml', 'harness/axum-cgu1/src/lib.rs', 'harness/axum-cgu1/src/main.rs', 'harness/f16-vtbin-cgu1/Cargo.lock', 'harness/f16-vtbin-cgu1/Cargo.toml', 'harness/f16-vtbin-cgu1/bin_h/Cargo.toml', 'harness/f16-vtbin-cgu1/bin_h/src/main.rs', 'harness/f16-vtbin-cgu1/lib_h/Cargo.toml', 'harness/f16-vtbin-cgu1/lib_h/src/lib.rs', 'harness/f16-vtbin/Cargo.lock', 'harness/f16-vtbin/Cargo.toml', 'harness/f16-vtbin/bin_h/Cargo.toml', 'harness/f16-vtbin/bin_h/src/main.rs', 'harness/f16-vtbin/lib_h/Cargo.toml', 'harness/f16-vtbin/lib_h/src/lib.rs', 'licenses.json', 'offline.log', 'reproduce.py', 'typeid.json', 'typeid_check.py'])
         entries = verify_packets.parse_manifest(self.packet / "MANIFEST.sha256")
         rels = {rel for _, rel in entries}
         for need in ("census.py", "census.json", "bodies.bin", "offline.log", "README.md"):
