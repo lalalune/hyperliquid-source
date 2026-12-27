@@ -55,6 +55,7 @@ target binary is never executed. Status state_ buffers are
 deterministic heap ids, not real pointers.
 """
 
+import copy
 import hashlib
 import json
 import random
@@ -953,7 +954,11 @@ def _gen_group(rng, group, n):
             inputs = {"group": group, "case_id": case_id}
             if mode == "each":
                 _n, overrides = _CHECK_FAIL_OVERRIDES[i % 10]
-                inputs.update(overrides)
+                # Deep-copy: update() aliased the nested override
+                # dicts from _CHECK_FAIL_OVERRIDES into the case
+                # inputs, so mutating one generated case corrupted
+                # the module table for later cases.
+                inputs.update(copy.deepcopy(overrides))
             elif mode == "pair":
                 # Two failures: the earlier check must win.
                 a = rng.randrange(10)
@@ -1092,7 +1097,11 @@ def _gen_group(rng, group, n):
                 check = (i // 6) % 7 + 1  # inline checks 3,5,6,7,8,9,10
                 n = [3, 5, 6, 7, 8, 9, 10][check - 1]
                 _m, overrides = _CHECK_FAIL_OVERRIDES[n - 1]
-                inputs.update(overrides)
+                # Deep-copy: update() aliased the nested override
+                # dicts from _CHECK_FAIL_OVERRIDES into the case
+                # inputs, so mutating one generated case corrupted
+                # the module table for later cases.
+                inputs.update(copy.deepcopy(overrides))
                 site = {3: "status-ctor:unordered",
                         5: "status-ctor:ttl",
                         6: "status-ctor:periodic",
@@ -1118,7 +1127,11 @@ def _gen_group(rng, group, n):
                               "status-ctor:memtable": 10}.get(site)
                 if ctor_check is not None:
                     _m, overrides = _CHECK_FAIL_OVERRIDES[ctor_check - 1]
-                    inputs.update(overrides)
+                    # Deep-copy: update() aliased the nested override
+                # dicts from _CHECK_FAIL_OVERRIDES into the case
+                # inputs, so mutating one generated case corrupted
+                # the module table for later cases.
+                inputs.update(copy.deepcopy(overrides))
                 if site in ("isinstanceof-ttl",
                             "isinstanceof-ttl-virtual"):
                     inputs["cf_overrides"] = {
@@ -1135,7 +1148,11 @@ def _gen_group(rng, group, n):
             elif mode == 3:
                 # Canary failure on a normal error return.
                 _n, overrides = _CHECK_FAIL_OVERRIDES[rng.randrange(10)]
-                inputs.update(overrides)
+                # Deep-copy: update() aliased the nested override
+                # dicts from _CHECK_FAIL_OVERRIDES into the case
+                # inputs, so mutating one generated case corrupted
+                # the module table for later cases.
+                inputs.update(copy.deepcopy(overrides))
                 inputs["canary_ok"] = False
             elif mode == 4:
                 # BadAlloc AND a bad canary: the throw wins at
@@ -1143,7 +1160,11 @@ def _gen_group(rng, group, n):
                 # Only the inline checks have a Status-ctor site.
                 n = rng.choice([3, 5, 6, 7, 8, 9, 10])
                 _m, overrides = _CHECK_FAIL_OVERRIDES[n - 1]
-                inputs.update(overrides)
+                # Deep-copy: update() aliased the nested override
+                # dicts from _CHECK_FAIL_OVERRIDES into the case
+                # inputs, so mutating one generated case corrupted
+                # the module table for later cases.
+                inputs.update(copy.deepcopy(overrides))
                 inputs["fail_at"] = {
                     3: "status-ctor:unordered",
                     5: "status-ctor:ttl",
@@ -1159,7 +1180,11 @@ def _gen_group(rng, group, n):
                 # only when an error path runs it.
                 check = rng.randrange(1, 11)
                 _n, overrides = _CHECK_FAIL_OVERRIDES[check - 1]
-                inputs.update(overrides)
+                # Deep-copy: update() aliased the nested override
+                # dicts from _CHECK_FAIL_OVERRIDES into the case
+                # inputs, so mutating one generated case corrupted
+                # the module table for later cases.
+                inputs.update(copy.deepcopy(overrides))
                 inputs["alloc_ok"] = False
             expected = run_case(inputs)
             rows.append((group, case_id, inputs, expected))
@@ -1171,7 +1196,11 @@ def _gen_group(rng, group, n):
                           [s for s, _k, _f, _n in CALLERS])}
             if rng.random() < 0.3:
                 _n, overrides = _CHECK_FAIL_OVERRIDES[rng.randrange(10)]
-                inputs.update(overrides)
+                # Deep-copy: update() aliased the nested override
+                # dicts from _CHECK_FAIL_OVERRIDES into the case
+                # inputs, so mutating one generated case corrupted
+                # the module table for later cases.
+                inputs.update(copy.deepcopy(overrides))
             expected = run_case(inputs)
             rows.append((group, case_id, inputs, expected))
     return rows
