@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Verify pinned call and result-tag evidence for the 92 node #115 action handlers."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -114,7 +125,7 @@ def verify_records(data, rows):
     if text is None:
         raise EvidenceError('missing .text section')
     _, fdes, _ = fde_extents(data)
-    fde_by_start = {f['start']: f for f in fdes}
+    fde_by_start = strict_dict_comp(((f['start']), (f)) for f in (fdes))
     if len(rows) != len(HANDLERS):
         raise EvidenceError(f'expected {len(HANDLERS)} handlers, got {len(rows)}')
     if not set(MODELLED_CLONES).issubset(set(HANDLERS)):
