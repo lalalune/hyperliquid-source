@@ -12,6 +12,21 @@ three noreturn shims), and compares every result with an independently
 written rule list. It never executes the captured binary and uses only the
 standard library plus tools/elf_index.py and tools/fde_extents.py.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -84,7 +99,7 @@ def va_to_offset(secs, va):
 
 def relocations(data, secs):
     """Map slot VA -> (kind, target VA or symbol name) from .rela.dyn."""
-    rela = next(s for s in secs if s['name'] == '.rela.dyn')
+    rela = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
     if ds_idx is None:
         raise ValueError('missing .dynsym section')
