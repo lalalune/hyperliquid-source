@@ -27,7 +27,18 @@ def check_edges(code):
     assert code[42:49] == bytes.fromhex("488b9de8000000")
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['Linux x86-64 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', '0x5d5b3a0 0x5d5b4b7 279 92eafd533036492b186f9ad5b55a0f00ab1e22702d013b8fa2901c98789dc8b6', 'Branches and calls 488bbf600100004885ff7405e8029dfdff488dbd10010000e8a69d3700488b9de8000000', 'Accepted traces 68 rejected instruction mutations 36', 'excerpt lines verified byte-for-byte: 64', 'census for 0x5d5b3a0: 1 sites, as recorded', 'model tests passed: 10', 'ALL CHECKS PASSED']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     node = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     assert sha256(node).hexdigest() == TARGET
     text, = (s for s in sections(node) if s["name"] == ".text")
