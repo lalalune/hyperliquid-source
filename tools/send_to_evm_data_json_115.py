@@ -23,6 +23,17 @@ RawVec::reserve, memcpy, the recipient serializer and the bytes writer as record
 the ordered calls, every byte appended to the Vec, the final capacity and length, the serializer and compound
 bytes, the result and the callee-saved registers. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1340,7 +1351,7 @@ NAME = {BODY: "send_data_json", ENTRY["chainf"]: "entry_chain_u32", ENTRY["gasf"
         HELPERS["escape"]: "format_escaped_str_contents", HELPERS["end"]: "end_object"}
 NAME.update({va: v[0] for va, v in ITOAS.items()})
 ITOA_GROUPS = {"itoa32": 0x243bf10, "itoa64": 0x25fba40, "itoa64b": 0x2caca90}
-GROUP_OF = {"body": BODY, **{g: ENTRY[g] for g in ENTRY}, **ITOA_GROUPS}
+GROUP_OF = {"body": BODY, **strict_dict_comp(((g), (ENTRY[g])) for g in (ENTRY)), **ITOA_GROUPS}
 MEMCPY_GOT = 0x64df508
 ESCAPE_GOT = 0x64e13d8            # relocated pointer to serde_json's 256-byte ESCAPE table
 HEX_GOT = 0x64e13e0               # relocated pointer to the 16 lowercase hex digits used by \u00XX
@@ -1361,9 +1372,9 @@ STUBS = (
     ("recipient_json", "json_value", 0x298c400),
     ("bytes_writer", "bytes_void", 0x25ce7e0),
 )
-ROLE_KIND = {r: k for r, k, _ in STUBS}
+ROLE_KIND = strict_dict_comp(((r), (k)) for r, k, _ in (STUBS))
 ROLE_KIND["error_ctor"] = "error_ctor"
-ROLE_VA = {r: va for r, _, va in STUBS}
+ROLE_VA = strict_dict_comp(((r), (va)) for r, _, va in (STUBS))
 
 # The struct, in serialization order: (key, value kind, record offset, how the entry is written)
 FIELDS = (
@@ -1954,7 +1965,7 @@ def all_cases(scale=1.0):
 # ---------------------------------------------------------------- static rows
 def extents(image):
     rows = fde_rows(image, set(CODE))
-    return {va: rows[va][1] for va in CODE}
+    return strict_dict_comp(((va), (rows[va][1])) for va in (CODE))
 
 
 def direct_calls(image, va, end):
@@ -1999,8 +2010,8 @@ def rip_lea_targets(insns):
 def body_row(image, ext, va):
     insns = sweep(image, va, ext[va])
     calls = direct_calls(image, va, ext[va])
-    role_of = {v: r for r, v in ROLE_VA.items()}
-    role_of.update({v: NAME[v] for v in CODE})
+    role_of = strict_dict_comp(((v), (r)) for r, v in (ROLE_VA.items()))
+    role_of.update(strict_dict_comp(((v), (NAME[v])) for v in (CODE)))
     names = dict(PANICS)
     names.update({MEMCPY_GOT: "memcpy", ERROR_GOT: "error_ctor", ESCAPE_GOT: "escape_table",
                   HEX_GOT: "hex_digits"})
@@ -2014,7 +2025,7 @@ def tables(image, rows):
     table of each itoa body (its first rip-relative lea)."""
     esc = image.read(image.word(ESCAPE_GOT), 256)
     hexd = image.read(image.word(HEX_GOT), 16)
-    pairs = {va: (rows[va]["leas"][0], image.read(rows[va]["leas"][0], 200)) for va in ITOAS}
+    pairs = strict_dict_comp(((va), ((rows[va]["leas"][0], image.read(rows[va]["leas"][0], 200)))) for va in (ITOAS))
     return esc, hexd, pairs
 
 
@@ -2212,7 +2223,7 @@ def generate(out, scale=1.0, with_controls=True):
         fail("node #115 digest mismatch")
     image = Image(data)
     ext = extents(image)
-    rows = {va: body_row(image, ext, va) for va in CODE}
+    rows = strict_dict_comp(((va), (body_row(image, ext, va))) for va in (CODE))
     check_static(image, rows)
     cases = all_cases(scale)
     results, bad, m = evaluate(image, cases)
