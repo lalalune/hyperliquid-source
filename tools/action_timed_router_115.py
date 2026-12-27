@@ -666,6 +666,15 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two in (0x2A, 0x2C, 0x2D) and not rep and not repne and (two == 0x2A) == (not opsize):
+            # Bare forms convert between two packed singles and two
+            # signed dwords; 66 0F 2C/2D convert packed doubles.
+            # F3/F2 forms are the scalar cvtsi2ss/sd siblings.
+            reg, rm = modrm(True)
+            name = {0x2A: "cvtpi2ps",
+                    0x2C: "cvttpd2pi" if opsize else "cvttps2pi",
+                    0x2D: "cvtpd2pi" if opsize else "cvtps2pi"}[two]
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1236,6 +1245,37 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("cvtpi2ps", "cvtps2pi", "cvttps2pi",
+                    "cvtpd2pi", "cvttpd2pi"):
+            source = self.vector(row.b)
+            if op == "cvtpi2ps":
+                low = sum(
+                    struct.unpack("<I", struct.pack("<f", float(
+                        struct.unpack("<i", struct.pack(
+                            "<I", (source >> (32 * lane)) & MASK[4]))[0])))[0]
+                    << (32 * lane) for lane in range(2))
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]]
+                                      & (MASK[8] << 64)) | low
+            else:
+                def to_dword(value):
+                    if math.isnan(value):
+                        return 0x80000000
+                    rounded = math.trunc(value) if "tt" in op \
+                        else round(value)
+                    if not -2**31 <= rounded < 2**31:
+                        return 0x80000000
+                    return rounded & MASK[4]
+                if op.endswith("pd2pi"):
+                    values = [struct.unpack("<d", struct.pack(
+                        "<Q", (source >> (64 * lane)) & MASK[8]))[0]
+                        for lane in range(2)]
+                else:
+                    values = [struct.unpack("<f", struct.pack(
+                        "<I", (source >> (32 * lane)) & MASK[4]))[0]
+                        for lane in range(2)]
+                self.xmm[row.a[1]] = sum(
+                    to_dword(value) << (32 * lane)
+                    for lane, value in enumerate(values))
         else:
             self.step_vector(row, op)
         return row.next
