@@ -44,7 +44,19 @@ def run(args, **kw):
     return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, **kw)
 
 
+EXPECTED_CTOR_60F4A00_OBJDUMP_TXT_SHA256 = 'c79f53460f7e6d48b69d2792a9ac49ad63fc89f370d4c0e3c87cb2d04c41f605'
+
+def ctor_60f4a00_objdump_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_CTOR_60F4A00_OBJDUMP_TXT_SHA256 else 'ctor-60f4a00.objdump.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if ctor_60f4a00_objdump_txt_exact_mismatch(open(_exact_dir / 'ctor-60f4a00.objdump.txt', 'rb').read()):
+        raise AssertionError('ctor-60f4a00.objdump.txt exact mismatch')
     records = json.load(open(os.path.join(HERE, "records.json")))
     digest = records["artifact"]["sha256"]
 
