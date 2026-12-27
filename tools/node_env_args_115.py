@@ -17,6 +17,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -713,10 +738,10 @@ def constant_rows(image):
     relatives = image.relative()
     return [("unwrap message bytes equal the 43 byte text", str(message == UNWRAP_MESSAGE)),
             ("unwrap Location (path, line, column)", "%s:%d:%d" % (path, line, column)),
-            ("validator slot %#x relocates to" % SLOT_VALIDATOR, hex(relatives[SLOT_VALIDATOR])),
-            ("iterator constructor slot 0x64e1290 relocates to", hex(relatives[0x64E1290])),
-            ("iterator next slot 0x64e1298 relocates to", hex(relatives[0x64E1298])),
-            ("largest argument count whose product by 24 fits", hex(MAX_COUNT))]
+            ("validator slot %#x relocates to" % SLOT_VALIDATOR, _hex_strict(relatives[SLOT_VALIDATOR])),
+            ("iterator constructor slot 0x64e1290 relocates to", _hex_strict(relatives[0x64E1290])),
+            ("iterator next slot 0x64e1298 relocates to", _hex_strict(relatives[0x64E1298])),
+            ("largest argument count whose product by 24 fits", _hex_strict(MAX_COUNT))]
 
 
 def slot_rows(image):
@@ -754,9 +779,9 @@ def render(result):
         seen = result["seen_by"][name]
         executed = sum(1 for row in rows if row.va in seen)
         code = bytes(image.blob[image.offset(start):image.offset(start) + end - start])
-        lines.append("\t".join((name, hex(va), hex(start), hex(end), str(end - start), str(len(rows)), str(executed), hashlib.sha256(code).hexdigest())))
+        lines.append("\t".join((name, _hex_strict(va), _hex_strict(start), _hex_strict(end), str(end - start), str(len(rows)), str(executed), hashlib.sha256(code).hexdigest())))
         for row in rows:
-            cover.append("\t".join((name, hex(row.va), str(row.size), row.data.hex(), row.op, "yes" if row.va in seen else "no")))
+            cover.append("\t".join((name, _hex_strict(row.va), str(row.size), row.data.hex(), row.op, "yes" if row.va in seen else "no")))
     files["functions.tsv"] = "\n".join(lines) + "\n"
     files["coverage.tsv"] = "\n".join(cover) + "\n"
     files["slots.tsv"] = "slot\trelocation_type\tsymbol_index\trole\n" + "".join("%#x\t%d\t%d\t%s\n" % row for row in result["slots"])
@@ -780,7 +805,7 @@ def render(result):
         "binary_sha256": core.SHA256, "cases": cases, "cases_by_function": result["counts"],
         "outcomes": {"%s/%s" % key: value for key, value in sorted(result["outcomes"].items())},
         "mismatches": 0, "outcome_stream_sha256": result["stream"], "detection_cases": result["detect"],
-        "byte_edits_tried": len(result["bytes"]), "byte_edits_killed": killed, "byte_edits_survived": [[r[0], hex(r[1]), r[2]] for r in survived],
+        "byte_edits_tried": len(result["bytes"]), "byte_edits_killed": killed, "byte_edits_survived": [[r[0], _hex_strict(r[1]), r[2]] for r in survived],
         "rule_variants_killed": variant_killed, "rule_variants": len(result["variants"]),
         "structural_killed": structural_killed, "structural": len(result["structural"]),
     }
