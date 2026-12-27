@@ -105,8 +105,12 @@ def pick_shard(source_value, exponent):
     `mask = ((1 << (exponent & 31)) - 1) & 0xffffffff`, and the 32-bit `and`
     reads only the low 32 bits of `source_value` (never setting bit 31).
     """
-    if type(exponent) is not int or not 0 <= exponent <= 63:
-        raise ValueError("exponent must be an exact count 0..63")
+    if type(exponent) is not int:
+        raise ValueError("exponent must be an exact count")
+    # The 32-bit shift reads only the count's low 5 bits, so
+    # 64 wraps to a zero mask and 65 to mask 1; there is no
+    # 63 cap in the instruction.
+    exponent &= 31
     edx = (1 << (exponent & 31)) & 0xFFFFFFFF
     mask = (edx - 1) & 0xFFFFFFFF
     return _exact(source_value, "shard source", 0xFFFFFFFF) & mask
