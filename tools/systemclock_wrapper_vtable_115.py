@@ -46,11 +46,16 @@ def _is_null_qword(value):
 
 
 def _u64(value):
+    # A native qword: True aliases 1, an int subclass masks
+    # through its own __and__, and a str/float/None spelling
+    # crashed raw on the mask instead of refusing.
+    if type(value) is not int:
+        raise ValueError("value must be an exact integer")
     return value & MASK64
 
 
 def _i64(value):
-    v = value & MASK64
+    v = _u64(value)
     return v - (1 << 64) if v >= SIGN64 else v
 
 
@@ -527,7 +532,7 @@ class EmulatedSystemClock(SystemClockWrapper):
         if advances or frozen:
             # movslq %esi,%rax sign-extends 32-bit int micros to 64-bit;
             # lock add %rax,0x40(%rdi) wraps at 64 bits.
-            s32 = ((micros + 0x80000000) & 0xFFFFFFFF) - 0x80000000
+            s32 = ((_u64(micros) + 0x80000000) & 0xFFFFFFFF) - 0x80000000
             self.emulated_offset = _i64(self.emulated_offset + s32)
         if advances:
             return None
