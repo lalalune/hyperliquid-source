@@ -356,6 +356,93 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x7B == 0x7B and window[pos + 1] == 0x2D) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x7B == 0x7B and window[pos + 2] == 0x2D)):
+        # AVX rounding scalar double
+        # to signed integer conversion
+        # (VEX.128.F2.0F.W0/W1 2D /r
+        # vcvtsd2si; canonical W=0
+        # encoding is the 2-byte VEX C5
+        # form, the 3-byte VEX C4 form
+        # with m-mmmm=0F is required
+        # for W=1 and for a high dest
+        # GPR or high r/m xmm via
+        # VEX.R/VEX.B): dest GPR in
+        # ModRM reg field (VEX.R
+        # inverted), source scalar
+        # double in r/m xmm or m64
+        # (VEX.B inverted in the C4
+        # form, VEX.X for SIB index).
+        # VEX.vvvv must be 1111 (the
+        # native CPU raises #UD
+        # otherwise, verified locally),
+        # pp must be F2, and VEX.W
+        # selects the dest width: W=0
+        # r32 (zero-extended), W=1 r64
+        # (C4 form only).  VEX.L is
+        # ignored by the native CPU
+        # for this instruction (both
+        # L=0 and L=1 execute the same,
+        # verified locally), so it is
+        # not checked.  Opcode 2C
+        # vcvttsd2si (truncating), pp
+        # none/66/F3, m-mmmm 0F38/0F3A,
+        # any legacy prefix or REX
+        # before the VEX prefix, and
+        # the EVEX form are all
+        # rejected here.  Memory
+        # disp8/disp32 are unscaled,
+        # RIP-relative disp32, and a
+        # memory source reads only
+        # 8 bytes.
+        op = "vcvtsd2si"
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = vex_b = 0
+            wide = False
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            wide = bool(window[pos + 1] & 0x80)
+            pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("r", reg | vex_r), operand, 8 if wide else 4)
     if byte == 0xC3:
         if opsize and not wide:
             raise EvidenceError("66h ret at %#x" % va)
@@ -1443,6 +1530,62 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtsd2si":
+            # AVX rounding scalar
+            # double to signed integer
+            # (VEX.128.F2.0F.W0/W1 2D /r):
+            # the low f64 of the source
+            # (xmm low qword or m64, only
+            # 8 bytes read via self.low)
+            # is rounded per MXCSR.RC
+            # into the dest GPR; these
+            # modules model no MXCSR
+            # state (ldmxcsr stays
+            # undecodable), so the
+            # architectural default
+            # round-to-nearest-even
+            # applies, as with the other
+            # FP ops here.  Python
+            # round() on a float is
+            # exactly round-half-even on
+            # the exact binary value.
+            # row.width is 4 for W=0 (the
+            # 32-bit result zero-extends,
+            # clearing dest bits 63:32)
+            # and 8 for W=1.  A NaN (SNaN
+            # or QNaN), an infinity, or a
+            # value whose rounded result
+            # is out of the signed dest
+            # range gives the indefinite
+            # value 0x80000000 (W=0) or
+            # 0x8000000000000000 (W=1);
+            # -2^31 / -2^63 are in range
+            # (incl. -2147483648.5, which
+            # rounds to -2^31) and
+            # produce that same bit
+            # pattern, while 2147483647.5
+            # rounds to 2^31 and is
+            # indefinite at W=0.  Signed
+            # zeros and denormals round
+            # to 0.  Native-verified
+            # incl. all four MXCSR.RC
+            # modes (default RNE used
+            # here), ties both signs,
+            # boundaries, NaN/inf/
+            # overflow indefinite, -0,
+            # W=0 zero extension over a
+            # sentinel, high GPR/xmm and
+            # the 8-byte memory source.
+            value = to_float(self.low(row.b))
+            bound = 1 << (8 * row.width - 1)
+            if value != value or value in (float("inf"), float("-inf")):
+                self.put(row.a, row.width, bound)
+            else:
+                rounded = round(value)
+                if not -bound <= rounded < bound:
+                    self.put(row.a, row.width, bound)
+                else:
+                    self.put(row.a, row.width, rounded)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
