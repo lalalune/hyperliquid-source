@@ -23,6 +23,7 @@ def have_rustc_195() -> bool:
 
 class TestAgyOrderbookAddTwap115(unittest.TestCase):
     def test_manifest_hygiene_and_self_test(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/exchange/Cargo.toml', 'harness/exchange/src/lib.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/lib.rs', 'harness/src/main.rs', 'placed.bin', 'rebuilt.bin', 'records.json', 'verify.py'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             h, fn = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), h, fn)
