@@ -504,6 +504,8 @@ def frame_has_checksum(frame):
     """True iff the zstd frame descriptor carries the checksum flag
     (bit 0x04 of the descriptor byte, which follows the 4-byte
     little-endian magic 0xFD2FB528)."""
+    if type(frame) is memoryview:
+        frame = frame.tobytes()
     if len(frame) < 5 or frame[:4] != b"\x28\xb5\x2f\xfd":
         return False
     return bool(frame[4] & 0x04)
