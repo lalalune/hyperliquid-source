@@ -19,6 +19,18 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_LOG_EXACT = ['cow 89 []', 'tuple 89 [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 25, 56, 65]', "0x22d02d0 0x20b070 ['0x22d0c36', '0x22d0b77']", "0x22d3e70 0x20b4bc ['0x22d47d6', '0x22d4717']", "0x22d4840 0x20b56c ['0x22d51a6', '0x22d50e7']", "0x22d5210 0x20b61c ['0x22d5b76', '0x22d5ab7']", "0x22d6660 0x20b78c ['0x22d6fc6', '0x22d6f07']", 'registered 1 89 81 81']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-optional-pair-cleanup.json")
 index = Path("research/byte-windows.json")
