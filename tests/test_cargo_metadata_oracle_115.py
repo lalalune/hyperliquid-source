@@ -29,6 +29,7 @@ class CargoMetadataOracle(unittest.TestCase):
             self.assertNotEqual(cargo_metadata.metadata(**{**base, **change}), good, change)
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'cargo_metadata.py', 'fixture-Cargo.lock', 'fixture-Cargo.toml', 'fixture-cargo-v.tsv', 'fixture-units.tsv', 'node-units.tsv', 'offline.log', 'profile-sweep.log', 'profile_sweep.py', 'proven.json', 'target-ids.txt', 'target_ids.py', 'typeid_probe.py', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(maxsplit=1)
             self.assertEqual(hashlib.sha256((PACKET / name.strip()).read_bytes()).hexdigest(), digest, name)
