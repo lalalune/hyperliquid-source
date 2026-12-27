@@ -154,7 +154,18 @@ def fields(rel):
     return [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: aarch64-apple-darwin', 'release: 1.95.0', 'LLVM version: 22.1.2', 'tests test result: ok. 4 passed', 'made twice: 16 identical objects', '0x3691520 l1-vote: 2964 bytes, raw-equal 2805, outside fields 2788/2788, 44 operands, exception table 112 bytes equal, 2788 bit flips rejected', '  +0x079 -> 0x64dfb50 GOT slot, imported', '  +0x2d4 -> 0x37cb3c0 callee 522/554 bytes, different', '  +0x315 -> 0x3f0ed80 callee 39/1376 bytes, different', '  +0x366 -> 0x36dfda0 callee 864/82 bytes, different', '  +0x3a0 -> 0x79dcf8 constant, 104 bytes equal', '  +0x3af -> 0x4591c0 constant pool entry at 0x4591c0, 8 bytes equal', '  +0x3ce -> 0x64df508 GOT slot, imported', '  +0x3e1 -> 0x3cc87b0 callee 6/826 bytes, different', '  +0x42f -> 0x64df508 GOT slot, imported', '  +0x44f -> 0x64e8d08 GOT slot, RELATIVE 0x4224b30', '  +0x47f -> 0x64e4f48 GOT slot, RELATIVE 0x3c3f5a0', '  +0x504 -> 0x64dfb50 GOT slot, imported', '  +0x614 -> 0x392cc20 callee 845/845 bytes, different', '  +0x69e -> 0x35be880 callee 243/243 bytes, equal outside fields', '  +0x6bf -> 0x4553fd0 callee 459/459 bytes, equal outside fields', '  +0x6e5 -> 0x4553fd0 after our jump: callee 459/459 bytes, equal outside fields', '  +0x72a -> 0x64df508 GOT slot, imported', '  +0x74c -> 0x4592f0 constant pool entry at 0x4592f0, 8 bytes equal', '  +0x752 -> 0x64e0f70 GOT slot, RELATIVE 0x15ed960', '  +0x7b5 -> 0x64e0f78 GOT slot, RELATIVE 0x162a9a0', '  +0x82a -> 0x64e0aa0 GOT slot, RELATIVE 0x16290d0', '  +0x856 -> 0x4679d0 constant, 12 bytes equal', '  +0x880 -> 0x64e8d10 GOT slot, RELATIVE 0x4224130', '  +0x8df -> 0x79d37c constant, 15 bytes equal', '  +0x8f1 -> 0x3f0e380 callee 229/224 bytes, different', '  +0x9a9 -> 0x3f1a030 callee 266/285 bytes, different', '  +0x9b6 -> 0x3f1a7c0 callee 100/100 bytes, equal outside fields', '  +0x9c3 -> 0x36cf7f0 callee 39/39 bytes, equal outside fields', '  +0xa32 -> 0x3f0e460 callee 107/520 bytes, different', '  +0xa89 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30', '  +0xab1 -> 0x7c624d constant, 20 bytes equal', '  +0xab8 -> 0x647dc88 record with pointers, not compared', '  +0xac3 -> 0x64df770 GOT slot, RELATIVE 0x1680bd0', '  +0xaca -> 0x646eb90 record with pointers, not compared', '  +0xad0 -> 0x64df520 GOT slot, RELATIVE 0x1681da0', '  +0xad9 -> 0x6468e20 record with pointers, not compared', '  +0xadf -> 0x64df848 GOT slot, RELATIVE 0x1681e40', '  +0xaf1 -> 0x36de560 callee 39/155 bytes, different', '  +0xb28 -> 0x36dfda0 callee 864/82 bytes, different', '  +0xb3c -> 0x36cf7f0 callee 39/39 bytes, equal outside fields', '  +0xb71 -> 0x36dfda0 callee 864/82 bytes, different', '  +0xb82 -> 0x36dfda0 callee 864/82 bytes, different', '  +0xb8a -> 0x63f0a50 external callee, not compared', '  +0xb90 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab', 'packet reproduced']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     node = Node()
     image = uc.load_target()
     print('tests', tests())
