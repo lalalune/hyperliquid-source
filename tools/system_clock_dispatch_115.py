@@ -414,7 +414,21 @@ def dispatch(registry, name, out_slot, invokers,
         raise ValueError("no callable creator for the invoker")
     raw_slot = [None]
     message_slot = [None]
-    raw = creator(record, name, raw_slot, message_slot)
+    try:
+        raw = creator(record, name, raw_slot, message_slot)
+    except BaseException:
+        # Unwind: the unique_ptr raw_slot and the cloned
+        # std::function record are locals, so both destroys
+        # run (as on the normal error path below) before the
+        # exception resumes; skipping them leaked a raw
+        # object the creator had already stored.
+        if not _is_null_qword(raw_slot[0]):
+            leftover = raw_slot[0]
+            raw_slot[0] = None
+            if hasattr(leftover, "destroy") and callable(leftover.destroy):
+                leftover.destroy()
+        record.destroy()
+        raise
     # 0x5fd4153..0x5fd4168: manager op 3 destroys the cloned std::function
     # record on both the raw == NULL error path (via 0x5fd43f0/0x5fd4424
     # -> 0x5fd414b) and the non-null path.
