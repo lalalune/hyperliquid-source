@@ -10,6 +10,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -432,7 +451,7 @@ def read_relocations(data, sec_rows, expected):
         raise ValueError('invalid relocation section')
     found = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot not in expected:
             continue
         if slot in found:
@@ -457,7 +476,7 @@ def symbol_name(data, sec_rows, index):
         _entsize = struct.unpack_from('<H', data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(sec_rows) or sec_rows[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = sec_rows[_sh_link]
@@ -468,7 +487,7 @@ def symbol_name(data, sec_rows, index):
             or not 0 <= index < sym['size'] // 24:
         raise ValueError('invalid dynamic symbol')
     off = sym['offset'] + index * 24
-    name_off, info, other, shndx, value, size = struct.unpack_from('<IBBHQQ', data, off)
+    name_off, info, other, shndx, value, size = _unpack_from_strict('<IBBHQQ', data, off)
     if shndx != 0 or name_off >= strings['size']:
         raise ValueError('symbol is not a valid undefined import')
     begin, end = strings['offset'] + name_off, strings['offset'] + strings['size']
@@ -513,7 +532,7 @@ def decode_edge(data, sec_rows, va, form):
         raise ValueError('unexpected selected transfer opcode')
     raw = read_va(data, sec_rows, va, length, True)
     return _exact_target(va + length
-                         + struct.unpack_from('<i', raw, displacement_offset)[0]), raw
+                         + _unpack_from_strict('<i', raw, displacement_offset)[0]), raw
 
 
 def decode_lea(data, sec_rows, va):
