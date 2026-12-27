@@ -29,6 +29,17 @@ Negative controls (wrong reconstructions, corrupted code bytes, corrupted binary
 must all be detected.  `--out DIR` regenerates every evidence file; case listings are sampled (every
 10th row) and the full listings are pinned by SHA-256 in summary.json (`--full` writes them whole).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import concurrent.futures
 import hashlib
@@ -1246,7 +1257,7 @@ def sl_setup(m, c):
 def sl_run_case(m, c):
     m.reset()
     events = sl_setup(m, c)
-    keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo not in (SL_INTERP_AT, SL_STK_AT, STACK_TOP - 0x10000)}
+    keep = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo not in (SL_INTERP_AT, SL_STK_AT, STACK_TOP - 0x10000)))
     before = bytes(next(buf for lo, hi, buf in m.regions if lo == SL_INTERP_AT))
     stk_before = bytes(next(buf for lo, hi, buf in m.regions if lo == SL_STK_AT))
     for k, v in zip((3, 12, 13, 14, 15, 5), SL_SAVED):
@@ -1264,7 +1275,7 @@ def sl_run_case(m, c):
     got["regs_ok"] = [m.regs[k] for k in (3, 12, 13, 14, 15, 5)] == SL_SAVED and m.regs[4] == STACK_TOP - 0x100
     n = c["n"]
     got["state"] = {"gas": u(it, SL_I_GAS, 8), "top": u(stk, 0x20 * (n - 1), 32) if n else None}
-    now = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in keep}
+    now = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in keep))
     rest = bytearray(it)
     rest[SL_I_GAS:SL_I_GAS + 8] = before[SL_I_GAS:SL_I_GAS + 8]
     srest = bytearray(stk)
@@ -2325,15 +2336,15 @@ def ar_generate(out):
     (out / "ar-functions.tsv").write_text("\n".join(fn) + "\n")
     const = {
         "binary_sha256": SHA256,
-        "opcode_tables": {f"{t:#x}": {ar_name(op): f"{image.relative[t + 8 * op]:#x}" for op in AR_OPS} for t in AR_OP_TABLES},
-        "account_loaders": {str(k): f"{v:#x}" for k, v in AR_LOADERS.items()},
+        "opcode_tables": strict_dict_comp(((f"{t:#x}"), (strict_dict_comp(((ar_name(op)), (f"{image.relative[t + 8 * op]:#x}")) for op in (AR_OPS)))) for t in (AR_OP_TABLES)),
+        "account_loaders": strict_dict_comp(((str(k)), (f"{v:#x}")) for k, v in (AR_LOADERS.items())),
         "pinned_bytes": [{"va": f"{va:#x}", "bytes": b, "meaning": t} for va, b, t in AR_CHECKED],
         "got_slots": {"state_loader_copy0": f"{AR_STATE_GOT[0]:#x}->{image.word(AR_STATE_GOT[0]):#x}",
                       "state_loader_copy1": f"{AR_STATE_GOT[1]:#x}->{image.word(AR_STATE_GOT[1]):#x}",
                       "shared_pointer_drop": f"{AR_ARC_DROP_GOT:#x}->{image.word(AR_ARC_DROP_GOT):#x}",
                       "panic": f"{AR_PANIC_GOT:#x}->{image.word(AR_PANIC_GOT):#x}"},
         "direct_callees": {"state_loader_direct": f"{AR_STATE_DIRECT:#x}", "code_loader": f"{AR_CODE_LOAD:#x}"},
-        "panic_sites": {str(k): f"{v:#x}" for k, v in sorted(sites.items())},
+        "panic_sites": strict_dict_comp(((str(k)), (f"{v:#x}")) for k, v in (sorted(sites.items()))),
         "panic_location_record": f"{AR_PANIC_LOCATION:#x}",
         "empty_code_hash": {"rodata_lo": f"{AR_EMPTY_LO:#x}", "rodata_hi": f"{AR_EMPTY_HI:#x}",
                             "bytes": (image.read(AR_EMPTY_LO, 16) + image.read(AR_EMPTY_HI, 16)).hex(),
@@ -2352,7 +2363,7 @@ def ar_generate(out):
         "spec_gates": {"EXTCODEHASH": AR_HASH_GATE, "SELFBALANCE": AR_SELF_GATE, "empty_rule_legacy_max": AR_LEGACY_SPEC_MAX},
         "status_flags": {"touched": AR_F_TOUCHED, "loaded_as_not_existing": AR_F_NOT_EXISTING},
         "stack_limit": AR_STACK_LIMIT,
-        "loader_tags_written": {str(k): v for k, v in ar_loader_tags(insns).items()},
+        "loader_tags_written": strict_dict_comp(((str(k)), (v)) for k, v in (ar_loader_tags(insns).items())),
     }
     (out / "ar-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
@@ -2360,8 +2371,7 @@ def ar_generate(out):
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
-        "cases_per_body": {f"{ar_name(k[0])}/{k[1]}": sum(1 for r in rows if (r[0]["op"], r[0]["copy"]) == k)
-                           for k in sorted(insns)},
+        "cases_per_body": strict_dict_comp(((f"{ar_name(k[0])}/{k[1]}"), (sum(1 for r in rows if (r[0]["op"], r[0]["copy"]) == k))) for k in (sorted(insns))),
         "instructions": total, "instructions_executed": hit,
         "instruction_reach": dict(sorted(unreached.items())),
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
@@ -2484,7 +2494,7 @@ def tw_model(c, mut=frozenset()):
     edits, calls = [], []
     out = {"edits": edits, "calls": calls, "ret": ("ret",)}
     addr, key, value = c["addr"], c["key"], c["value"]
-    outer = TW_Table(c["buckets"], c["ctrl"], {i: (a,) for a, i in c["slot_of"].items()})
+    outer = TW_Table(c["buckets"], c["ctrl"], strict_dict_comp(((i), ((a,))) for a, i in (c["slot_of"].items())))
     if value == 0 or "remove_any" in mut:
         if c["outer_items"] == 0 and "ignore_outer_items" not in mut:
             return out
@@ -2599,7 +2609,7 @@ def tw_build(c):
         base = TW_INNER_AT + j * TW_INNER_STRIDE
         regions.append((base, mem))
         inner["base"], inner["ctrl"], inner["coff"] = base, ctrl, coff
-        inner["slots"] = {slots[k.to_bytes(32, "little")]: (k, v) for k, v in inner["order"]}
+        inner["slots"] = strict_dict_comp(((slots[k.to_bytes(32, "little")]), ((k, v))) for k, v in (inner["order"]))
         for i, _, kb in inner["decoys"]:
             inner["slots"][i] = (int.from_bytes(kb, "little"), None)
         head = bytearray(4) + struct.pack("<QQQQQ", base + coff, inner["buckets"] - 1, inner["growth"], inner["items"],
@@ -2615,7 +2625,7 @@ def tw_build(c):
 
 def tw_apply(c, regions, arg, journal, edits):
     """Expected final bytes: the fixture regions with the model's edits applied."""
-    mem = {base: bytearray(m) for base, m in regions}
+    mem = strict_dict_comp(((base), (bytearray(m))) for base, m in (regions))
     arg = bytearray(arg)
     journal = bytearray(journal)
     inner = c["maps"].get(c["addr"])
@@ -2714,7 +2724,7 @@ def tw_run_case(m, c):
         return got, regions, arg, journal
     got["ret"] = ("ret",)
     got["regs_ok"] = [m.regs[k] for k in (3, 12, 13, 14, 15, 5)] == TW_SAVED and m.regs[4] == STACK_TOP - 0x100
-    got["mem"] = {base: tw_snapshot(m, base) for base, _ in regions}
+    got["mem"] = strict_dict_comp(((base), (tw_snapshot(m, base))) for base, _ in (regions))
     got["arg"] = tw_snapshot(m, TW_ARG_AT)
     j = bytearray(tw_snapshot(m, TW_JOURNAL_AT))
     got["pad"] = []
@@ -2798,7 +2808,7 @@ def tw_inner_map(s, seed, key, mode, target):
                 break
             if i not in tombs and all(i != j for j, _, _ in decoys) and s.below(5):
                 decoys.append((i, s.below(0x80), s.take(32)))
-    values = {k: tw_rand_word(s) for k in keys}
+    values = strict_dict_comp(((k), (tw_rand_word(s))) for k in (keys))
     full = len(keys) + len(decoys) + len(tombs)
     if full + 1 >= nb:
         keep = max(0, nb - 2 - len(keys) - len(decoys))
@@ -2827,7 +2837,7 @@ def tw_make_case(s, mode):
     present = mode not in ("remove-addr-miss", "new-addr")
     if present:
         order.insert(s.below(len(order) + 1), target)
-    maps = {a: tw_inner_map(s, seed, key, mode, a == target) for a in order}
+    maps = strict_dict_comp(((a), (tw_inner_map(s, seed, key, mode, a == target))) for a in (order))
     if mode == "update-same":
         maps[target]["values"][key] = value
         maps[target]["order"] = [(kk, value if kk == key else vv) for kk, vv in maps[target]["order"]]
@@ -3900,8 +3910,8 @@ def ec_generate(out, per_copy=EC_PER_COPY):
     (out / "ec-functions.tsv").write_text("\n".join(fn) + "\n")
     const = {
         "binary_sha256": SHA256,
-        "opcode_tables": {f"{t:#x}": f"{image.relative[t + 8 * EC_EXTCODECOPY]:#x}" for t in EC_OP_TABLES},
-        "account_loaders": {str(k): f"{v:#x}" for k, v in EC_LOADERS.items()},
+        "opcode_tables": strict_dict_comp(((f"{t:#x}"), (f"{image.relative[t + 8 * EC_EXTCODECOPY]:#x}")) for t in (EC_OP_TABLES)),
+        "account_loaders": strict_dict_comp(((str(k)), (f"{v:#x}")) for k, v in (EC_LOADERS.items())),
         "pinned_bytes": [{"va": f"{va:#x}", "bytes": b, "meaning": t, "also_copy_1": both}
                          for va, b, t, both in EC_CHECKED],
         "got_slots": {"memory_growth": f"{EC_GROW_GOT:#x}->{image.word(EC_GROW_GOT):#x}",
@@ -3910,7 +3920,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
                       "shared_pointer_drop": f"{EC_ARC_DROP_GOT:#x}->{image.word(EC_ARC_DROP_GOT):#x}",
                       "panics": [f"{g:#x}->{image.word(g):#x}" for g in EC_PANIC_GOTS]},
         "static_bytes_vtable": {"va": f"{EC_STATIC_VTABLE:#x}", "drop": f"{image.word(EC_STATIC_VTABLE + 0x20):#x}"},
-        "panic_locations": {v: f"{k:#x}" for k, v in sorted(EC_PANIC_NAMES.items())},
+        "panic_locations": strict_dict_comp(((v), (f"{k:#x}")) for k, v in (sorted(EC_PANIC_NAMES.items()))),
         "fields": {"interp": {"memory": EC_I_MEMOBJ, "frame_memory_offset": EC_I_CTX, "stack_ptr": EC_I_STACK_PTR,
                               "stack_len": EC_I_STACK_LEN, "memory_words": EC_I_WORDS, "gas_remaining": EC_I_GAS},
                    "host": {"params": EC_H_PARAMS}, "params": {"copy_price_per_word": EC_P_COPY},
@@ -3921,7 +3931,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
                    "memory": {"borrow_flag": EC_M_FLAG, "buffer": EC_M_PTR, "len": EC_M_LEN}},
         "results": {"ok": EC_R_OK, "out_of_gas": EC_R_OOG, "invalid_operand": EC_R_INVALID_OPERAND,
                     "underflow": EC_R_UNDERFLOW, "fatal": EC_R_FATAL},
-        "rip_references": {str(k): sorted(f"{x:#x}" for x in v if isinstance(x, int)) for k, v in refs.items()},
+        "rip_references": strict_dict_comp(((str(k)), (sorted(f"{x:#x}" for x in v if isinstance(x, int)))) for k, v in (refs.items())),
     }
     (out / "ec-constants.json").write_text(json.dumps(const, indent=2, sort_keys=True) + "\n")
     ctl_lines = ["kind\tcontrol\tresult\tfirst_detecting_case"] + ["\t".join(r) for r in ctl]
@@ -3929,7 +3939,7 @@ def ec_generate(out, per_copy=EC_PER_COPY):
     summary = {
         "binary_sha256": SHA256,
         "cases": len(rows), "matches": sum(1 for r in rows if r[3]),
-        "cases_per_copy": {str(k): sum(1 for r in rows if r[0]["copy"] == k) for k in (0, 1)},
+        "cases_per_copy": strict_dict_comp(((str(k)), (sum(1 for r in rows if r[0]["copy"] == k))) for k in ((0, 1))),
         "instructions": total, "instructions_executed": hit,
         "instruction_reach": dict(sorted(unreached.items())),
         "negative_controls": len(ctl), "negative_controls_detected": sum(1 for r in ctl if r[2] == "detected"),
