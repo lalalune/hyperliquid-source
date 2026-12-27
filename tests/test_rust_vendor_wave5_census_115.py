@@ -78,6 +78,8 @@ class RustVendorWave5Census115Tests(unittest.TestCase):
 
     def test_packet_verifies_and_manifest_sha256(self):
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-rust-vendor-wave5-census/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'licenses.json', 'w5_alloc_collections/Cargo.lock', 'w5_alloc_collections/Cargo.toml', 'w5_alloc_collections/src/main.rs', 'w5_cli_chrono_rayon_rdb/Cargo.lock', 'w5_cli_chrono_rayon_rdb/Cargo.toml', 'w5_cli_chrono_rayon_rdb/src/main.rs', 'w5_evm_alloy_revm41/Cargo.lock', 'w5_evm_alloy_revm41/Cargo.toml', 'w5_evm_alloy_revm41/src/main.rs', 'w5_http_h2_tokio_rpc/Cargo.lock', 'w5_http_h2_tokio_rpc/Cargo.toml', 'w5_http_h2_tokio_rpc/src/main.rs', 'w5_nested_collections_2/Cargo.lock', 'w5_nested_collections_2/Cargo.toml', 'w5_nested_collections_2/src/main.rs', 'w5_rlib_exact/Cargo.lock', 'w5_rlib_exact/Cargo.toml', 'w5_rlib_exact/src/lib.rs'])
         entries = verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256')
         self.assertGreaterEqual(len(entries), 23)
         for digest, rel in entries:
