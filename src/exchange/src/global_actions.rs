@@ -64,13 +64,15 @@ pub struct GlobalSettings {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GlobalActionError {
     Vote(VoteError),
-    /// Live return word and optional qword at +8.
+    /// Return word and optional detail. Status 0x42 stores a byte at +2, 0x154 a qword at +8.
     Rejected {
         status: u16,
         detail: Option<u64>,
     },
     /// The native unsigned division would fault. No return tag was observed.
     DivisionByZero,
+    /// The main row lookup at 0x446b3f0 would fail its unwrap.
+    MissingMain,
     /// No reconstructed branch for this selector.
     Unsupported,
 }
@@ -80,7 +82,7 @@ impl GlobalActionError {
         match self {
             Self::Vote(error) => error.status(),
             Self::Rejected { status, .. } => Some(*status),
-            Self::DivisionByZero | Self::Unsupported => None,
+            Self::DivisionByZero | Self::MissingMain | Self::Unsupported => None,
         }
     }
 }
@@ -266,6 +268,15 @@ impl Exchange {
         Ok(true)
     }
 
+    fn main_for_vote(
+        &mut self,
+    ) -> Result<&mut crate::orchestrator::PerpDexClearinghouse, GlobalActionError> {
+        self.dex_registry
+            .get_mut(dex_registry::registry::Pdi(0))
+            .map(|slot| &mut slot.clearinghouse)
+            .map_err(|_| GlobalActionError::MissingMain)
+    }
+
     /// Apply an already selected action at 0x28cd7a0. The spot metadata
     /// projection stores decimals only. Supply the name from the same row
     /// (+0x38/+0x40) on demand. The cc action uses the current block clock.
@@ -289,6 +300,21 @@ impl Exchange {
             return applied;
         }
         match *action {
+            // #3912. The bounds checks precede the main DEX lookup in all three dispatchers.
+            V::k(enabled) => self.main_for_vote()?.risk.adl_enabled = enabled,
+            V::q(fee) => {
+                let fee = checked(fee)?;
+                self.main_for_vote()?.bridge2_withdraw_fee = fee;
+            }
+            V::jj(cap) => {
+                if cap >= 51 {
+                    return Err(GlobalActionError::Rejected {
+                        status: 0x42,
+                        detail: Some(u64::from(cap)),
+                    });
+                }
+                self.main_for_vote()?.margin.max_cross_leverage = cap;
+            }
             V::y(v) => settings.spot_disabled = v,
             V::E(v) => settings.upper_e = v,
             V::ee(v) => settings.evm_enabled = v,
