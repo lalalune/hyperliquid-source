@@ -51,13 +51,13 @@ fn view(engine: &RwLock<NodeEngine>) -> HomeNodeState {
 fn watch<F: Future<Output = ()> + Send + 'static>(
     engine: &Arc<RwLock<NodeEngine>>,
     signer: Option<Address>,
-    home_ip: Ipv4Addr,
+    home_ip: Option<Ipv4Addr>,
     mut sleep: impl FnMut(Duration) -> F + Send + 'static,
 ) -> Option<impl Future<Output = ()> + Send + 'static>
 {
     // The task lives as long as the process.
     let state: &'static _ = Box::leak(Box::new(ProfiledRwLock::new("home_node", view(engine))));
-    let check = HomeNodeCheck::prepare(state, signer, Some(home_ip))?;
+    let check = HomeNodeCheck::prepare(state, signer, home_ip)?;
     let engine = Arc::clone(engine);
     let task = check.run(move |pause| {
         let (engine, pause) = (Arc::clone(&engine), sleep(pause));
@@ -72,13 +72,16 @@ fn watch<F: Future<Output = ()> + Send + 'static>(
 
 /// The home IP of a node that serves on `bind` only. The disabled IPs are IPv4,
 /// so a node on an IPv6 address has none of its own. #115 always checks the
-/// validator too (`0x4faca70`), and never goes on without an IP (`node.rs:962`).
+/// validator too (`0x4faca70`), and never goes on without an IP (`node.rs:962`):
+/// an unspecified or non-mapped bind has no home IP, rather than the
+/// unspecified address, which a vote can put in the disabled set.
 #[must_use]
-pub fn ip_of(bind: IpAddr) -> Ipv4Addr {
-    match bind {
+pub fn ip_of(bind: IpAddr) -> Option<Ipv4Addr> {
+    let ip = match bind {
         IpAddr::V4(ip) => ip,
-        IpAddr::V6(ip) => ip.to_ipv4_mapped().unwrap_or(Ipv4Addr::UNSPECIFIED),
-    }
+        IpAddr::V6(ip) => ip.to_ipv4_mapped()?,
+    };
+    (!ip.is_unspecified()).then_some(ip)
 }
 
 /// Start the check, unless `signer` signs for one of the four validators of
@@ -87,7 +90,11 @@ pub fn ip_of(bind: IpAddr) -> Ipv4Addr {
 /// # Panics
 /// With a signer on `Local`, which has no such validators, as #115 does.
 /// Requires a Tokio runtime with timers.
-pub fn spawn_check(engine: &Arc<RwLock<NodeEngine>>, signer: Option<Address>, home_ip: Ipv4Addr) {
+pub fn spawn_check(
+    engine: &Arc<RwLock<NodeEngine>>,
+    signer: Option<Address>,
+    home_ip: Option<Ipv4Addr>,
+) {
     if let Some(task) = watch(engine, signer, home_ip, tokio::time::sleep) {
         spawn_forever("node_disabler", Box::pin(task));
     }
@@ -109,7 +116,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("hl-node-disabled-{}", std::process::id()));
         let engine = Arc::new(RwLock::new(NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap()));
         let other = Arc::clone(&engine);
-        let task = watch(&engine, None, ip, move |pause| {
+        let task = watch(&engine, None, Some(ip), move |pause| {
             assert_eq!(pause, Duration::from_secs(10));
             // Disabled during the third sleep.
             let third = SLEEPS.fetch_add(1, Ordering::Relaxed) == 2;
@@ -127,5 +134,16 @@ mod tests {
         assert_eq!(*text, "CONFIGURATION ERROR Home node is disabled: 192.0.2.7");
         assert_eq!(SLEEPS.load(Ordering::Relaxed), 3);
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn an_unspecified_or_ipv6_bind_has_no_home_ip() {
+        use std::net::Ipv6Addr;
+        let ip = Ipv4Addr::new(192, 0, 2, 7);
+        assert_eq!(ip_of(IpAddr::V4(ip)), Some(ip));
+        assert_eq!(ip_of("::ffff:192.0.2.7".parse().unwrap()), Some(ip));
+        assert_eq!(ip_of(IpAddr::V4(Ipv4Addr::UNSPECIFIED)), None);
+        assert_eq!(ip_of(IpAddr::V6(Ipv6Addr::UNSPECIFIED)), None);
+        assert_eq!(ip_of(IpAddr::V6(Ipv6Addr::LOCALHOST)), None);
     }
 }
