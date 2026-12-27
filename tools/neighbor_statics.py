@@ -740,7 +740,7 @@ def decode_export(asm, start, end, blob):
 def exports(data):
     out = {}
     fdes = body_map(data)
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         snapshot = Path(td) / 'hl-node'
         snapshot.write_bytes(data)
         for role in sorted(BODIES):
@@ -766,7 +766,7 @@ def generate(binary, output):
     payload = analyze(data)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         snapshot = Path(td) / 'hl-node'
         snapshot.write_bytes(data)
         native = subprocess.check_output(
