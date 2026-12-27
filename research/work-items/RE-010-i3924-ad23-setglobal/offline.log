@@ -1,0 +1,70 @@
+RE-010-i3924-ad23-setglobal node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Linux x86_64 Python 3.12.3 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 0.44s
+Synthetic Rust tests central
+
+running 11 tests
+test cases::bounds_count_bytes_and_check_key_before_lookup ... ok
+test cases::check_both_ten_thousand_limits_in_order ... ok
+test cases::decimal_and_row_failures_short_circuit ... ok
+test cases::layouts_and_result_tags ... ok
+test cases::missing_dex_panics_before_validation - should panic ... ok
+test cases::unknown_keys_skip_price_and_duplicates_replace ... ok
+test cases::validator_and_helper_errors_stop_later_calls ... ok
+test cases::wrapped_ring_and_tree_produce_the_same_prices ... ok
+test l1::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+Synthetic Rust tests timed
+
+running 11 tests
+test cases::bounds_count_bytes_and_check_key_before_lookup ... ok
+test cases::check_both_ten_thousand_limits_in_order ... ok
+test cases::decimal_and_row_failures_short_circuit ... ok
+test cases::layouts_and_result_tags ... ok
+test cases::missing_dex_panics_before_validation - should panic ... ok
+test cases::unknown_keys_skip_price_and_duplicates_replace ... ok
+test cases::validator_and_helper_errors_stop_later_calls ... ok
+test cases::wrapped_ring_and_tree_produce_the_same_prices ... ok
+test l1::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+Synthetic Rust tests recording
+
+running 11 tests
+test cases::bounds_count_bytes_and_check_key_before_lookup ... ok
+test cases::check_both_ten_thousand_limits_in_order ... ok
+test cases::decimal_and_row_failures_short_circuit ... ok
+test cases::layouts_and_result_tags ... ok
+test cases::missing_dex_panics_before_validation - should panic ... ok
+test cases::unknown_keys_skip_price_and_duplicates_replace ... ok
+test cases::validator_and_helper_errors_stop_later_calls ... ok
+test cases::wrapped_ring_and_tree_produce_the_same_prices ... ok
+test l1::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+Two independent rustc output directories agree on bodies, fields, data and unwind records.
+Negative trials rejected four-unit symbol aliasing and widened indices 1147 non-operand differences.
+central 0x2830710..0x2831201 540 instructions, 2672/2801 raw, 2669/2669 fixed, 33 operands, 2801/2801 placed, CIE/CFA/LSDA equal (12 sites).
+timed 0x5434da0..0x5435891 540 instructions, 2675/2801 raw, 2669/2669 fixed, 33 operands, 2801/2801 placed, CIE/CFA/LSDA equal (12 sites).
+recording 0x54358a0..0x5436391 540 instructions, 2675/2801 raw, 2669/2669 fixed, 33 operands, 2801/2801 placed, CIE/CFA/LSDA equal (12 sites).
+Six slot-25 routes, seven GOT slots, unwind PLT import, price zero, panic data, Error vtable and both guarded store offsets verified.
+Rejected 67224 individual bit changes, 495 malformed field edits, 99 shifted-field trials and three wrong-layout comparisons.
+records.json 42e5997b7dd6a90a4dcdead14af80aaa3e433ad944c772576876e9358fe74803
+rebuilt.hex bc13cfc7c858d4e59a1b5cca4f119defa9dbf43f3571098ec966c260510bb1eb
+action-dispatch-ad23-setglobal.json f89894892b0113827cd0a84d6a55f5c439126a293b6cf9a5eb97f239bc9c679a

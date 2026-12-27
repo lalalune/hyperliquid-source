@@ -1,0 +1,119 @@
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <root>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <root>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <root>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <root>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+3ec973d625a1aced38545d4d46000651ed099323
+5.0.7 0.32 3.12.3
+    main()
+  File "<root>/research/work-items/RE-010-i3924-ad23-hipkeys/verify.py", line 470, in main
+    doc, bodies, tables, vectors = replay(image) if args.static else rebuild(image, work)
+                                   ^^^^^^^^^^^^^
+  File "<root>/research/work-items/RE-010-i3924-ad23-hipkeys/verify.py", line 443, in replay
+    check(doc["target_sha256"] == SHA and doc["source_files"] == fingerprint() and
+  File "<root>/tools/unwind_compare_115.py", line 49, in require
+    raise ValueError(message)
+ValueError: stale evidence
+RE-010-i3924-ad23-hipkeys RE-010 #3924 | Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reference 7f21f18d2f99514a8d8d5c84635931ecb883bada | checks two builds plus early-inline and fixtures
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.32
+central 0x2947ff0 0x29486f9 1663 / 1801 raw, 1657 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1810 bytes
+  negative controls {'wrong_references': 94, 'code': 1803, 'table': 74, 'cfa': 54, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 356, 'pair_helper_instructions': 72}
+recording 0x52564e0 0x5256bcf 1638 / 1775 raw, 1631 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1784 bytes
+  negative controls {'wrong_references': 94, 'code': 1777, 'table': 74, 'cfa': 54, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 352, 'pair_helper_instructions': 72}
+timed 0x5256bd0 0x52572bf 1639 / 1775 raw, 1631 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1784 bytes
+  negative controls {'wrong_references': 94, 'code': 1777, 'table': 74, 'cfa': 58, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 352, 'pair_helper_instructions': 72}
+code totals {'bytes': 5351, 'raw_equal_bytes': 4940, 'relocation_bytes': 432, 'non_relocation_bytes': 4919, 'equal_non_relocation_bytes': 4919, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+bodies.bin 9abf600d14a5ecb7a73f8ff4ef6ae3ffcc2a09a09b9449e1a6111f7a8e7997a9 tables.bin 747640729c265e52870833b5785ad033fbd12905566d73e57b372d6e19a60037 vectors.tsv 97ed6de1b72d3e5470cc5d9740f5e618f6d860f69337961f2ff20fefdb441fac
+--- <root>/work/lead/hipbefore/records.json	2026-12-24 23:28:07.196909863 +0000
++++ research/work-items/RE-010-i3924-ad23-hipkeys/records.json	2026-12-24 23:29:27.637942206 +0000
+@@ -5,7 +5,7 @@
+   "rust": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+   "python": "3.12.3",
+   "capstone": "5.0.7",
+-  "pyelftools": "0.33",
++  "pyelftools": "0.32",
+   "cargo_build": [
+     "cargo",
+     "+1.95.0",
+@@ -30,7 +30,7 @@
+     "research/work-items/RE-010-node115-dispatch-low-vault-scope/Cargo.toml": "04f57e1f18ed0dcd01909e4c1d462be42ece9e7536c6ccb7cb49c32d9418235d",
+     "research/work-items/RE-010-node115-dispatch-low-vault-scope/main.rs": "7f977ac6dd6cba5cec33553b3bdcbf0dcf4f76fd1b47f569b8c467a4aaf6bd33",
+     "tools/unwind_compare_115.py": "3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba",
+-    "tools/byte_progress.py": "5fd412405de352a2564ece719eea60f9b542b9c4f53251aecc63a5519a2723a4",
++    "tools/byte_progress.py": "47d46555eb6ba96faa3517831b33989fe6317d57f08cae1dbf04432791f73d7f",
+     "tools/x86_115.py": "f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92",
+     "tools/elf_index.py": "41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777",
+     "tools/fde_extents.py": "26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73"
+vectors.tsv identical
+bodies.bin identical
+tables.bin identical
+data-shard.json identical
+0af8a2f168ccdcf3b82b9cbb37d4084ff2c906f8c9b68aa634b6ff81a52fac39  research/work-items/RE-010-i3924-ad23-hipkeys/records.json
+47d46555eb6ba96faa3517831b33989fe6317d57f08cae1dbf04432791f73d7f  tools/byte_progress.py
+RE-010-i3924-ad23-hipkeys RE-010 #3924 | Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reference 7f21f18d2f99514a8d8d5c84635931ecb883bada | checks two builds plus early-inline and fixtures
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.32
+central 0x2947ff0 0x29486f9 1663 / 1801 raw, 1657 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1810 bytes
+  negative controls {'wrong_references': 94, 'code': 1803, 'table': 74, 'cfa': 54, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 356, 'pair_helper_instructions': 72}
+recording 0x52564e0 0x5256bcf 1638 / 1775 raw, 1631 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1784 bytes
+  negative controls {'wrong_references': 94, 'code': 1777, 'table': 74, 'cfa': 54, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 352, 'pair_helper_instructions': 72}
+timed 0x5256bd0 0x52572bf 1639 / 1775 raw, 1631 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1784 bytes
+  negative controls {'wrong_references': 94, 'code': 1777, 'table': 74, 'cfa': 58, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 352, 'pair_helper_instructions': 72}
+code totals {'bytes': 5351, 'raw_equal_bytes': 4940, 'relocation_bytes': 432, 'non_relocation_bytes': 4919, 'equal_non_relocation_bytes': 4919, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+bodies.bin 9abf600d14a5ecb7a73f8ff4ef6ae3ffcc2a09a09b9449e1a6111f7a8e7997a9 tables.bin 747640729c265e52870833b5785ad033fbd12905566d73e57b372d6e19a60037 vectors.tsv 97ed6de1b72d3e5470cc5d9740f5e618f6d860f69337961f2ff20fefdb441fac

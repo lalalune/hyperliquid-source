@@ -1,0 +1,32 @@
+RE-011 #3918 check, Linux x86-64
+PACKET=research/work-items/RE-011-i3918-builder-sealed-clone
+OUT=target
+python3 -B "$PACKET/compare.py" --out "$OUT"
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+capstone 5.0.7 pyelftools 0.33
+RE-011 #3918 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 rustc --offline --locked --release --target-dir $OUT --manifest-path $PACKET/harness/Cargo.toml --features external-header -- -Csave-temps -Ccodegen-units=1
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 3.56s
+external header CGU=1 extent mismatch 500 vs 1816
+cargo +1.95.0 rustc --offline --locked --release --target-dir $OUT --manifest-path $PACKET/harness/Cargo.toml -- -Csave-temps -Ccodegen-units=1
+    Finished `release` profile [optimized] target(s) in 0.58s
+cargo +1.95.0 rustc --offline --locked --release --target-dir $OUT --manifest-path $PACKET/harness/Cargo.toml -- -Csave-temps -Ccodegen-units=1 -Copt-level=3
+    Finished `release` profile [optimized] target(s) in 0.36s
+0x2a1ec90..0x2a1f3a8 298 insns 1816 bytes raw=1764 reloc=52 remaining=1764 rejected=1816
+cargo +1.95.0 rustc --offline --locked --release --target-dir $OUT --manifest-path $PACKET/harness/Cargo.toml -- -Csave-temps -Ccodegen-units=2
+    Finished `release` profile [optimized] target(s) in 0.28s
+cargo +1.95.0 rustc --offline --locked --release --target-dir $OUT --manifest-path $PACKET/harness/Cargo.toml -- -Csave-temps -Ccodegen-units=2 -Copt-level=3
+    Finished `release` profile [optimized] target(s) in 0.20s
+0x567a810..0x567af4d 309 insns 1853 bytes raw=1812 reloc=52 remaining=1801 rejected=1853
+objects.bin 91feadf4510f196f015a9d0c178d3b91a2b9467ab3e130c049a8e9b248d7e61c
+records.json ee064235a852273046a01607c37c6de1cbd4acae7274c079f02ac26a480a4177
+PASS

@@ -1,0 +1,127 @@
+Offline Linux rebuild of RE-010 #3924 arm 75. Working directory is the checkout root.
+Absolute checkout prefixes removed, sysroot and temporary directories named $SYSROOT and $TRIAL.
+$ python3 -B research/work-items/RE-010-i3924-ad23-evmsend/verify.py --rebuild
+RE-010 #3924 SendToEvmWithData #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+host Linux x86_64 Python 3.12.3 Capstone 5.0.7
+$ cargo +1.95.0 build --lib --release --offline --locked -j1 --manifest-path research/work-items/RE-010-i3924-ad23-evmsend/Cargo.toml --target-dir work/evmsend/target
+    Finished `release` profile [optimized] target(s) in 0.33s
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --out-dir $TRIAL --emit=link,obj -Csave-temps -Clto=thin --cfg central research/work-items/RE-010-i3924-ad23-evmsend/send.rs
+central build 1 14088 bytes 156b06830481b6396b6667c7bc35b2982b698c8268f547f17471503459f2f9d4
+central formatter build 1 3304 bytes f0f15d37c4bc1fb50121aa90f15f2961408780f67cd4700a30873d53563f7915
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --test --cfg central research/work-items/RE-010-i3924-ad23-evmsend/send.rs -o $TRIAL/tests
+$ $TRIAL/tests --test-threads=1
+
+running 4 tests
+test cases::ordered_length_halt_and_token_checks ... ok
+test cases::propagation_and_cleanup ... ok
+test cases::recipient_before_numeric_before_data ... ok
+test cases::success_arguments_and_ownership ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --out-dir $TRIAL --emit=link,obj -Csave-temps -Clto=thin --cfg central research/work-items/RE-010-i3924-ad23-evmsend/send.rs
+central build 2 14088 bytes 156b06830481b6396b6667c7bc35b2982b698c8268f547f17471503459f2f9d4
+central formatter build 2 3304 bytes f0f15d37c4bc1fb50121aa90f15f2961408780f67cd4700a30873d53563f7915
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --out-dir $TRIAL --emit=link,obj -Csave-temps -Clto=thin --cfg timed research/work-items/RE-010-i3924-ad23-evmsend/send.rs
+timed build 1 15224 bytes b3dece7c659f3eca40e814f74bc79827860f371a49f600b218a60254d3486c65
+timed formatter build 1 3304 bytes f0f15d37c4bc1fb50121aa90f15f2961408780f67cd4700a30873d53563f7915
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --test --cfg timed research/work-items/RE-010-i3924-ad23-evmsend/send.rs -o $TRIAL/tests
+$ $TRIAL/tests --test-threads=1
+
+running 4 tests
+test cases::ordered_length_halt_and_token_checks ... ok
+test cases::propagation_and_cleanup ... ok
+test cases::recipient_before_numeric_before_data ... ok
+test cases::success_arguments_and_ownership ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --out-dir $TRIAL --emit=link,obj -Csave-temps -Clto=thin --cfg timed research/work-items/RE-010-i3924-ad23-evmsend/send.rs
+timed build 2 15224 bytes b3dece7c659f3eca40e814f74bc79827860f371a49f600b218a60254d3486c65
+timed formatter build 2 3304 bytes f0f15d37c4bc1fb50121aa90f15f2961408780f67cd4700a30873d53563f7915
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --out-dir $TRIAL --emit=link,obj -Csave-temps -Clto=thin --cfg recording research/work-items/RE-010-i3924-ad23-evmsend/send.rs
+recording build 1 15224 bytes 8bd33796970f9ff6a1cf2e0f3057d565ea4e0c23f24042d2b2cf059d9c623d6d
+recording formatter build 1 3304 bytes f0f15d37c4bc1fb50121aa90f15f2961408780f67cd4700a30873d53563f7915
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --test --cfg recording research/work-items/RE-010-i3924-ad23-evmsend/send.rs -o $TRIAL/tests
+$ $TRIAL/tests --test-threads=1
+
+running 4 tests
+test cases::ordered_length_halt_and_token_checks ... ok
+test cases::propagation_and_cleanup ... ok
+test cases::recipient_before_numeric_before_data ... ok
+test cases::success_arguments_and_ownership ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --out-dir $TRIAL --emit=link,obj -Csave-temps -Clto=thin --cfg recording research/work-items/RE-010-i3924-ad23-evmsend/send.rs
+recording build 2 15224 bytes 8bd33796970f9ff6a1cf2e0f3057d565ea4e0c23f24042d2b2cf059d9c623d6d
+recording formatter build 2 3304 bytes f0f15d37c4bc1fb50121aa90f15f2961408780f67cd4700a30873d53563f7915
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --out-dir $TRIAL --emit=link,obj -Csave-temps -Clto=thin --cfg timed $TRIAL/send.rs
+early_gas build 0 15224 bytes 66d3150e63cf9ce27421d025913864962f9325daa3f0e7f005cb4bcf13bea7cf
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --out-dir $TRIAL --emit=link,obj -Csave-temps -Clto=thin --cfg timed $TRIAL/send.rs
+single_scope build 0 15208 bytes 7a6e91f3f0a7a7e079fa8166e51c182c5da5e8cbdef89c163a1fbd02f4ada0df
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --out-dir $TRIAL --emit=link,obj -Csave-temps -Clto=thin --cfg recording $TRIAL/send.rs
+late_binding build 0 15224 bytes 160d5149802a935f1a8b18da9f139667df5ee63608637c210e47084570a961d0
+$ rustc +1.95.0 -Copt-level=3 -Ccodegen-units=8 -Coverflow-checks=yes --edition=2021 --crate-type=bin --crate-name send_to_evm -L dependency=work/evmsend/target/release/deps --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --extern bytes=work/evmsend/target/release/deps/libbytes-c9d65037c2940df1.rlib --extern tikv_jemallocator=work/evmsend/target/release/deps/libtikv_jemallocator-e59ea9c6a936e0ef.rlib --extern boundary=work/evmsend/target/release/deps/libboundary-1766e3b2c4b730d7.rlib --out-dir $TRIAL --emit=link,obj -Csave-temps -Clto=thin --cfg central $TRIAL/send.rs
+direct_recipient build 0 14088 bytes 0f5ffed3cafa228bed5fd5e51585472a74be3eef22f4eaef96740304f1b078f0
+central placed writer and debug callbacks 8
+central 2664 raw 2657 outside fields True placed equal unwind
+central 0x2c33880 target 2857 Rust 2857 events 32 cleanup sites 16 field paths 24 rejected mutations 104
+  asset_drop 0x2c9d860 135 raw 111 outside RELA 111 unwind differences []
+timed placed writer and debug callbacks 8
+timed 2456 raw 2420 outside fields True placed padding unwind
+timed 0x5577ed0 target 2568 Rust 2568 events 31 cleanup sites 12 field paths 24 rejected mutations 91
+  asset_drop 0x5638f70 135 raw 117 outside RELA 111 unwind differences []
+  copy 0x567a040 736 raw 686 outside RELA 668 unwind differences []
+recording placed writer and debug callbacks 8
+recording 2456 raw 2420 outside fields True placed padding unwind
+recording 0x55774c0 target 2568 Rust 2568 events 31 cleanup sites 12 field paths 24 rejected mutations 91
+  asset_drop 0x5638f70 135 raw 117 outside RELA 111 unwind differences []
+  copy 0x567a040 736 raw 686 outside RELA 668 unwind differences []
+early_gas rejected 2568 bytes 1 non-relocation differences
+single_scope rejected 2566 bytes extent mismatch
+late_binding rejected 2568 bytes 3 non-relocation differences
+direct_recipient rejected 2857 bytes 48 non-relocation differences
+52e5879c418ba2ce23e0c15c5b4dae76c1fdf6145b228dd5c07f2a9717c954ac rebuilt.hex
+8e6ab40136dd52415131daf0ff46c0d76cd33c32cb6053dc8ed12baa9edb57cd action-dispatch-ad23-evmsend.json
+11009318e2ef67fcfe25f35e269d3607026fd03fc357ee61fce96d6897d2d42b records.json
+b9cf0c380ac016179b97406cebe63bb4d6298332840349abf8cf47cea6b2bcb8 objects.json
+3 qualified handlers / 3
+$ python3 -B research/work-items/RE-010-i3924-ad23-evmsend/verify.py
+RE-010 #3924 SendToEvmWithData #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+central placed writer and debug callbacks 8
+central 2664 raw 2657 outside fields True placed equal unwind
+central 0x2c33880 target 2857 Rust 2857 events 32 cleanup sites 16 field paths 24 rejected mutations 104
+  asset_drop 0x2c9d860 135 raw 111 outside RELA 111 unwind differences []
+timed placed writer and debug callbacks 8
+timed 2456 raw 2420 outside fields True placed padding unwind
+timed 0x5577ed0 target 2568 Rust 2568 events 31 cleanup sites 12 field paths 24 rejected mutations 91
+  asset_drop 0x5638f70 135 raw 117 outside RELA 111 unwind differences []
+  copy 0x567a040 736 raw 686 outside RELA 668 unwind differences []
+recording placed writer and debug callbacks 8
+recording 2456 raw 2420 outside fields True placed padding unwind
+recording 0x55774c0 target 2568 Rust 2568 events 31 cleanup sites 12 field paths 24 rejected mutations 91
+  asset_drop 0x5638f70 135 raw 117 outside RELA 111 unwind differences []
+  copy 0x567a040 736 raw 686 outside RELA 668 unwind differences []
+early_gas rejected 2568 bytes 1 non-relocation differences
+single_scope rejected 2566 bytes extent mismatch
+late_binding rejected 2568 bytes 3 non-relocation differences
+direct_recipient rejected 2857 bytes 48 non-relocation differences
+52e5879c418ba2ce23e0c15c5b4dae76c1fdf6145b228dd5c07f2a9717c954ac rebuilt.hex
+8e6ab40136dd52415131daf0ff46c0d76cd33c32cb6053dc8ed12baa9edb57cd action-dispatch-ad23-evmsend.json
+11009318e2ef67fcfe25f35e269d3607026fd03fc357ee61fce96d6897d2d42b records.json
+b9cf0c380ac016179b97406cebe63bb4d6298332840349abf8cf47cea6b2bcb8 objects.json
+3 qualified handlers / 3
+Additional check of the shard in a temporary, isolated registry with tools/byte_progress.py
+isolated byte_progress.load_coverage {"bytes": 7993, "equal_non_relocation_bytes": 7497, "non_relocation_bytes": 7497, "raw_equal_bytes": 7576, "raw_equal_windows": 0, "relocation_bytes": 496, "relocation_qualified_windows": 3, "windows": 3}
+node115-i3924-action-dispatch-send-to-evm-2c33880 0x2c33880 True
+node115-i3924-action-dispatch-send-to-evm-5577ed0 0x5577ed0 True
+node115-i3924-action-dispatch-send-to-evm-55774c0 0x55774c0 True

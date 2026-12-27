@@ -1,0 +1,74 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "census_sha256": "58aef5112a4faeaed8dc7c3e9f1fb56815042a01b248daf2a27dc82ab45831ab",
+  "records": [
+    {
+      "section": ".eh_frame",
+      "key": "fde",
+      "address": 17818272,
+      "size": 84,
+      "dependency": "rust-alloc",
+      "function": 37173088,
+      "source_offset": 0,
+      "source_body_sha256": "cc44d7c56671da404cfb2a8b7709d7cf84de630e3d6332b56c936a18ad179a01",
+      "target_body_sha256": "cc44d7c56671da404cfb2a8b7709d7cf84de630e3d6332b56c936a18ad179a01",
+      "filled_fields": [
+        {
+          "offset": 4,
+          "width": 4,
+          "target": 17028612,
+          "original": 36,
+          "value": 789664
+        },
+        {
+          "offset": 8,
+          "width": 4,
+          "target": 37173088,
+          "original": 0,
+          "value": 19354808
+        },
+        {
+          "offset": 17,
+          "width": 4,
+          "target": 2177828,
+          "original": 0,
+          "value": -15640461
+        }
+      ],
+      "comparison": {
+        "bytes": 84,
+        "raw_equal_bytes": 84,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 84,
+        "equal_non_relocation_bytes": 84,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "section": ".gcc_except_table",
+      "key": "lsda",
+      "address": 2177828,
+      "size": 24,
+      "dependency": "rust-alloc",
+      "function": 37173088,
+      "source_offset": 84,
+      "source_body_sha256": "b341e2a3fa1c62d868e3a691f77757e1aa488dcf7e84184795ff9e62b7432b39",
+      "target_body_sha256": "b341e2a3fa1c62d868e3a691f77757e1aa488dcf7e84184795ff9e62b7432b39",
+      "filled_fields": [],
+      "comparison": {
+        "bytes": 24,
+        "raw_equal_bytes": 24,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

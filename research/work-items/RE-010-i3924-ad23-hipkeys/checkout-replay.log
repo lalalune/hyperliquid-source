@@ -1,0 +1,47 @@
+Traceback (most recent call last):
+  File "<root>/research/work-items/RE-010-i3924-ad23-hipkeys/verify.py", line 493, in <module>
+    main()
+  File "<root>/research/work-items/RE-010-i3924-ad23-hipkeys/verify.py", line 473, in main
+    check((HERE/name).read_bytes() == blob, name+" differs")
+  File "<root>/tools/unwind_compare_115.py", line 49, in require
+    raise ValueError(message)
+ValueError: records.json differs
+--- <root>/work/integrator/hip-original/records.json	2026-12-23 11:01:44.734137300 +0000
++++ research/work-items/RE-010-i3924-ad23-hipkeys/records.json	2026-12-24 23:02:55.586228025 +0000
+@@ -26 +26 @@
+-    "verify.py": "79f6b550cab393cab2539250c3f9d6636fae18c814a3a224165b0b76bfc188dc"
++    "verify.py": "926e99b78e2e21c4f6ddbe074bf571d622191ed0d825af39fff17c8659176dc8"
+@@ -33 +33 @@
+-    "tools/byte_progress.py": "a29e766ea5a54284e84f0ce173593f92564bb27319b6037d627f9d174b18570f",
++    "tools/byte_progress.py": "5fd412405de352a2564ece719eea60f9b542b9c4f53251aecc63a5519a2723a4",
+@@ -926 +926 @@
+-          "tikv_jemallocator=$DEPS/libtikv_jemallocator-8bf784e62496d16d.rlib",
++          "tikv_jemallocator=$ALLOC",
+@@ -1461 +1461 @@
+-        "tikv_jemallocator=$DEPS/libtikv_jemallocator-8bf784e62496d16d.rlib",
++        "tikv_jemallocator=$ALLOC",
+@@ -2327 +2327 @@
+-          "tikv_jemallocator=$DEPS/libtikv_jemallocator-8bf784e62496d16d.rlib",
++          "tikv_jemallocator=$ALLOC",
+@@ -2861 +2861 @@
+-        "tikv_jemallocator=$DEPS/libtikv_jemallocator-8bf784e62496d16d.rlib",
++        "tikv_jemallocator=$ALLOC",
+@@ -3726 +3726 @@
+-          "tikv_jemallocator=$DEPS/libtikv_jemallocator-8bf784e62496d16d.rlib",
++          "tikv_jemallocator=$ALLOC",
+@@ -4260 +4260 @@
+-        "tikv_jemallocator=$DEPS/libtikv_jemallocator-8bf784e62496d16d.rlib",
++        "tikv_jemallocator=$ALLOC",
+18fe3d8ff2c1cfb0dc6771958decccd2525dc8e938db61d2e0f934cb03c0775f  research/work-items/RE-010-i3924-ad23-hipkeys/records.json
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+central 0x2947ff0 0x29486f9 1663 / 1801 raw, 1657 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1810 bytes
+  negative controls {'wrong_references': 94, 'code': 1803, 'table': 74, 'cfa': 54, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 356, 'pair_helper_instructions': 72}
+recording 0x52564e0 0x5256bcf 1638 / 1775 raw, 1631 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1784 bytes
+  negative controls {'wrong_references': 94, 'code': 1777, 'table': 74, 'cfa': 54, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 352, 'pair_helper_instructions': 72}
+timed 0x5256bd0 0x52572bf 1639 / 1775 raw, 1631 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1784 bytes
+  negative controls {'wrong_references': 94, 'code': 1777, 'table': 74, 'cfa': 58, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 352, 'pair_helper_instructions': 72}
+code totals {'bytes': 5351, 'raw_equal_bytes': 4940, 'relocation_bytes': 432, 'non_relocation_bytes': 4919, 'equal_non_relocation_bytes': 4919, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+bodies.bin 9abf600d14a5ecb7a73f8ff4ef6ae3ffcc2a09a09b9449e1a6111f7a8e7997a9 tables.bin 747640729c265e52870833b5785ad033fbd12905566d73e57b372d6e19a60037 vectors.tsv 97ed6de1b72d3e5470cc5d9740f5e618f6d860f69337961f2ff20fefdb441fac

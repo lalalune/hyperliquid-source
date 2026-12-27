@@ -1,0 +1,63 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils for Ubuntu) 2.42
+ca7967432f4b63ac46fe86b45c01cbcc980b4b2f89b4839fb1425bbd3de37e3b  Cargo.toml
+6171f6e7370e3305ac565dceb4ddb9062ca1f3a05c22c074310e2f59b4a96df3  Cargo.lock
+9741a60f01cc9c4ce2deaff3c6ad601774ac13fd1fc01a64905d4b6711a3f6f5  sg.sh
+20cb3741dea01a805f40deb9e9bee81c4a6f31684060ade861cf7a9436a02b1c  src/lib.rs
+339c66c44d14312538afa280b08e94877d66a2c787ce46501715f24bdc80fc9e  src/main.rs
+a4e99e104b48905024ae434710d453ea609530938274f095142007f638865cce  src/tests.rs
+4ebdb7daa162025684c272cc913dcdaad51459b2b1cb899ec0226ee9eb4a93c6  src/bin/system_row.rs
+building first
+0000000000000000 0000000000000b23 t _RNvCsdw8l8pjyGn9_19system_transfer_11514encode_request
+dfd579d33ba10c75c27e66d01e7832cde6bf95d495d7abf07253a512ae618d2d  first.o
+building row-first
+0000000000000000 0000000000000387 t _ZN4core3ptr42drop_in_place$LT$system_row..SystemRow$GT$17h961e11c2c90a058cE
+1b27f42b57ef5b6075f253d3e2d6868a517e3f66266d39578caed75efaa38e07  row-first.o
+building second
+0000000000000000 0000000000000b23 t _RNvCsdw8l8pjyGn9_19system_transfer_11514encode_request
+dfd579d33ba10c75c27e66d01e7832cde6bf95d495d7abf07253a512ae618d2d  second.o
+building row-second
+0000000000000000 0000000000000387 t _ZN4core3ptr42drop_in_place$LT$system_row..SystemRow$GT$17h961e11c2c90a058cE
+1b27f42b57ef5b6075f253d3e2d6868a517e3f66266d39578caed75efaa38e07  row-second.o
+
+running 1 test
+.
+successes:
+
+successes:
+    tests::release_input_and_log_data_once
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+successes:
+
+successes:
+    tests::destination_data_lengths_and_limits
+    tests::erc20_without_destination
+    tests::native_full_width_value
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+building control
+0000000000000000 0000000000000b23 t _RNvCsdw8l8pjyGn9_19system_transfer_11514encode_request
+43f15942d39511f9472afb24c71838739f5917c5cc2167700fa8abd17850a31c  control.o
+building row-control
+0000000000000000 0000000000000387 t _ZN4core3ptr42drop_in_place$LT$system_row..SystemRow$GT$17h961e11c2c90a058cE
+7d9ff6f18cba9ff085419aebfe808160923865eca528c42191838c890bf39039  row-control.o
+0x38c0510 encode_request 2851 593 instructions 52 relocations 2647 raw 2643 comparable
+rejected byte mutations 2851 source control differences [493, 862]
+0x43566c0 SystemRow 903 227 instructions 16 relocations 839 raw 839 comparable
+rejected byte mutations 903 source control differences [590]
+0x38fa050 7Encoder 56 19 instructions 2 relocations 48 raw 48 comparable
+0x4354570 Receipt 220 76 instructions 6 relocations 196 raw 196 comparable
+0x3d8e8d0 log..Log 57 18 instructions 1 relocations 53 raw 53 comparable

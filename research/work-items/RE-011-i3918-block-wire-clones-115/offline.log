@@ -1,0 +1,87 @@
+RE-011 #3918 node115
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+x86_64
+capstone 5.0.7 pyelftools 0.33
+clean1
+
+running 1 test
+test checks::cached_and_uninitialized_headers_with_absent_empty_and_populated_withdrawals ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test tests::full_and_spare_capacity_and_helper_failure ... ok
+test tests::parity_and_tuple_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-011 #3918 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+prior 0x4212780 raw 879, outside fields 864, fields 26
+prior 0x4212b50 raw 210, outside fields 205, fields 12
+prior 0x4212c50 raw 242, outside fields 242, fields 6
+0x2384b20..0x2384cfa raw 426/474, equal outside fields 426, fields 12, rejected 19 target mutations and 17 body/field controls
+  0x232a940 1317/1317 equal outside own fields
+  0x2322710 4956/266 unequal length
+  0x2322f80 2226/262 unequal length
+  0x2311f50 208/208 equal outside own fields
+  0x2303080 194/194 equal outside own fields
+0x232a940..0x232ae65 raw 1309/1317, equal outside fields 1309, fields 2, rejected 7 target mutations and 7 body/field controls
+0x3d42f10..0x3d4318f raw 606/639, equal outside fields 599, fields 10, rejected 16 target mutations and 15 body/field controls
+  0x432c4f0 6/745 unequal length
+  0x41d2a20 6/387 unequal length
+  0x41cee40 6/384 unequal length
+  0x41d3f60 6/489 unequal length
+  0x43bd550 6/233 unequal length
+  0x43bd910 6/142 unequal length
+negative redundant length check 513 ff2782c97976ad7ea5291987935259398116ca98c8172f906a9835a18bd22adf
+negative Vec::try_reserve 639 [502, 505, 506] finish_grow and reserve match outside fields
+census.json 520afffe55ca49278264e4a7895a69d29eeeed136c5ca1e844e3efe2ce985d94
+bodies.bin 2b8c0bbf022aa4b360dd95122fc00704159ff8cd25275f2db2b08d35ed63df65
+clean2
+
+running 1 test
+test checks::cached_and_uninitialized_headers_with_absent_empty_and_populated_withdrawals ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+test tests::full_and_spare_capacity_and_helper_failure ... ok
+test tests::parity_and_tuple_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-011 #3918 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+prior 0x4212780 raw 879, outside fields 864, fields 26
+prior 0x4212b50 raw 210, outside fields 205, fields 12
+prior 0x4212c50 raw 242, outside fields 242, fields 6
+0x2384b20..0x2384cfa raw 426/474, equal outside fields 426, fields 12, rejected 19 target mutations and 17 body/field controls
+  0x232a940 1317/1317 equal outside own fields
+  0x2322710 4956/266 unequal length
+  0x2322f80 2226/262 unequal length
+  0x2311f50 208/208 equal outside own fields
+  0x2303080 194/194 equal outside own fields
+0x232a940..0x232ae65 raw 1309/1317, equal outside fields 1309, fields 2, rejected 7 target mutations and 7 body/field controls
+0x3d42f10..0x3d4318f raw 606/639, equal outside fields 599, fields 10, rejected 16 target mutations and 15 body/field controls
+  0x432c4f0 6/745 unequal length
+  0x41d2a20 6/387 unequal length
+  0x41cee40 6/384 unequal length
+  0x41d3f60 6/489 unequal length
+  0x43bd550 6/233 unequal length
+  0x43bd910 6/142 unequal length
+negative redundant length check 513 ff2782c97976ad7ea5291987935259398116ca98c8172f906a9835a18bd22adf
+negative Vec::try_reserve 639 [502, 505, 506] finish_grow and reserve match outside fields
+census.json 520afffe55ca49278264e4a7895a69d29eeeed136c5ca1e844e3efe2ce985d94
+bodies.bin 2b8c0bbf022aa4b360dd95122fc00704159ff8cd25275f2db2b08d35ed63df65
+Two builds done.

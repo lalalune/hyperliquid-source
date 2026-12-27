@@ -1,0 +1,22 @@
+2b0eb9a869b66014d3c69bdca3a3ce2620d01c1d67fed1170ed7dc45bda05ab8  src/hl-node/src/engine/read_precompiles.rs
+2c21635c1ad410cbc6119e93e6ec8cff7e31b35de4300c918b88dc5be7ea71e7  src/hl-node/src/engine/read_precompiles/delegations.rs
+5f3649abc938d8a66c47d8a4a96402c7c3fcef4d146ea25a8fe232c968612285  src/hl-node/src/engine/read_precompiles/position.rs
+ee7800e99fa2acf8d7421b7f0289d012093ff4eaf773ff01e4eaa3907506a144  src/hl-node/src/engine/read_precompiles/spot.rs
+   Compiling hl-node v0.1.0 (<build>/engine13/src/hl-node)
+    Finished `test` profile [unoptimized] target(s) in 1m 10s
+     Running unittests src/lib.rs (<build>/target/debug/deps/hl_node-8973d89146e869a0)
+running 13 tests
+test engine::read_precompiles::delegations::tests::invalid_clock_withholds_the_entire_reply ... ok
+test engine::read_precompiles::delegations::tests::restored_delegations_keep_wei_order_time_and_dynamic_gas ... ok
+test engine::read_precompiles::position::tests::absent_state_and_bad_market_are_distinct ... ok
+test engine::read_precompiles::position::tests::explicit_leverage_survives_a_flat_position_and_missing_default_table ... ok
+test engine::read_precompiles::position::tests::isolated_and_cross_positions_keep_raw_amounts ... ok
+test engine::read_precompiles::position::tests::missing_position_uses_the_first_tier_of_the_selected_market ... ok
+test engine::read_precompiles::spot::tests::index_errors_and_first_dex_prices_match_115 ... ok
+test engine::read_precompiles::spot::tests::missing_rows_and_registries_do_not_imply_empty_or_invalid ... ok
+test engine::read_precompiles::spot::tests::supply_does_not_depend_on_exclusions_without_holders ... ok
+test engine::read_precompiles::tests::a_read_without_state_is_reported ... ok
+test engine::read_precompiles::tests::mark_and_oracle_reads_answer_from_the_market_row ... ok
+test engine::read_precompiles::tests::reads_find_what_they_find_in_115 ... ok
+test engine::read_precompiles::tests::supply_charges_the_full_tuple_and_distinguishes_missing_state_from_a_bad_token ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 353 filtered out; finished in 0.85s

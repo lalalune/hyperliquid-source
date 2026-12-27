@@ -1,0 +1,58 @@
+python3 -B research/work-items/RE-010-i3924-ad23-hipdeploy/verify.py
+RE-010-i3924-ad23-hipdeploy RE-010 #3924 | Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+warning: unexpected `cfg` condition value: `mipsel`
+  --> vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+byte_progress.py a29e766ea5a54284e84f0ce173593f92564bb27319b6037d627f9d174b18570f
+reference 7f21f18d2f99514a8d8d5c84635931ecb883bada | checks two builds, counter and fixtures
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+0x29467e0 0x2947ff0 5746 / 6160 raw, 5744 outside 104 fields, 25 table cells, CIE CFA and 28 LSDA sites equal
+counter mismatches [1209, 1210, 1211, 1212, 1213, 1214, 1223, 1226, 1234, 1238, 1245, 1246, 1247]
+negative controls {'field_changes': 545, 'placed': 6162, 'tables': 102, 'cfa': 70, 'cie': 34, 'lsda': 183}
+unregistered direct callee comparisons with equal code outside fields and frame 11 / 21
+differential {'projections': 100, 'cases': 2000, 'accepted': 1600, 'rejected': 400, 'steps': 374944, 'entries': 21, 'table_cells': 25, 'unique_deploy_instructions': 1069, 'with_allocation_failures': 1109, 'allocations': 1936, 'allocation_errors': 121, 'behavior_mutations': 4}
+bodies.bin 845e5952624663838ff385aa00c421f2b5f96bcb4a37be48d62da53f84962247 tables.bin 6bd83540e6e6ab8252e4a9a4b5c6f7054ec2d7d75ba4d3c5288de51397d60541 vectors.tsv fb667626298fe787a1cf262f2880042759734c441ecbfd08de6283994f4c2678
+python3 -B research/work-items/RE-010-i3924-ad23-hipdeploy/registration.py --shard work/hipdeploy/code.json
+isolated code and table registry a29e766ea5a54284e84f0ce173593f92564bb27319b6037d627f9d174b18570f
+{'bytes': 6160, 'raw_equal_bytes': 5746, 'relocation_bytes': 416, 'non_relocation_bytes': 5744, 'equal_non_relocation_bytes': 5744, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1} {'bytes': 100, 'raw_equal_bytes': 100, 'relocation_bytes': 0, 'non_relocation_bytes': 100, 'equal_non_relocation_bytes': 100, 'windows': 2, 'raw_equal_windows': 2, 'relocation_qualified_windows': 2}
+PYTHONPATH=work/hipdeploy/upstream python3 -B research/work-items/RE-010-i3924-ad23-hipdeploy/registration.py --shard work/hipdeploy/code.json
+isolated code and table registry 5fd412405de352a2564ece719eea60f9b542b9c4f53251aecc63a5519a2723a4
+{'bytes': 6160, 'raw_equal_bytes': 5746, 'relocation_bytes': 416, 'non_relocation_bytes': 5744, 'equal_non_relocation_bytes': 5744, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1} {'bytes': 100, 'raw_equal_bytes': 100, 'relocation_bytes': 0, 'non_relocation_bytes': 100, 'equal_non_relocation_bytes': 100, 'windows': 2, 'raw_equal_windows': 2, 'relocation_qualified_windows': 2}
+python3 -B -m unittest tests.test_action_dispatch_class_gate_115 tests.test_action_dispatch_class_gated_wrappers_115 tests.test_action_dispatch_hip3_admission_115 tests.test_unwind_comparison_115
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 23.970s
+
+OK
+{"placed_equal": ["0x52562e0"], "raw_equal_unplaced": [221]}
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c0cb20..0x2c0d184 1566/1636 raw, 1564 equal outside 18 relocations
+Arm 82, all placed text, four GOT slots, CFI and 52 LSDA bytes checked
+IndexMap panic location differs at line 697 vs 762

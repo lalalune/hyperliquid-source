@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-i3924-ad23-hipdeploy-29467e0-outer",
+      "label": "HIP-3 deploy outer jump table",
+      "section": ".rodata",
+      "address": 6284616,
+      "size": 72,
+      "target_body_sha256": "82a8aa7ccfe5d7d9227244049f9df5ac3bcce7a5f9d9b1d13bf45757c66e6f90",
+      "source_kind": "rustc 1.95.0 PC32 cells at #115 VAs",
+      "boundary_basis": "Contiguous signed table, compiler fields and all instruction starts",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-ad23-hipdeploy/tables.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 72,
+        "body_sha256": "82a8aa7ccfe5d7d9227244049f9df5ac3bcce7a5f9d9b1d13bf45757c66e6f90"
+      },
+      "relocations": null,
+      "target": "node115",
+      "component": "action-dispatch",
+      "evidence": "research/work-items/RE-010-i3924-ad23-hipdeploy/records.json"
+    },
+    {
+      "id": "node115-i3924-ad23-hipdeploy-29467e0-proxy",
+      "label": "HIP-3 deploy proxy jump table",
+      "section": ".rodata",
+      "address": 6284688,
+      "size": 28,
+      "target_body_sha256": "702cf36bcfb68bee1bdc4071df8e4f404f7d056459eb0ee5094921f04cb2430f",
+      "source_kind": "rustc 1.95.0 PC32 cells at #115 VAs",
+      "boundary_basis": "Contiguous signed table, compiler fields and all instruction starts",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-ad23-hipdeploy/tables.bin",
+        "encoding": "binary",
+        "offset": 72,
+        "length": 28,
+        "body_sha256": "702cf36bcfb68bee1bdc4071df8e4f404f7d056459eb0ee5094921f04cb2430f"
+      },
+      "relocations": null,
+      "target": "node115",
+      "component": "action-dispatch",
+      "evidence": "research/work-items/RE-010-i3924-ad23-hipdeploy/records.json"
+    }
+  ]
+}
