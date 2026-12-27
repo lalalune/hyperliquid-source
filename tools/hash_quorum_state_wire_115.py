@@ -246,6 +246,13 @@ def decode(image, va):
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='setne', rm=rm, size=1)
+    elif two and op == 0x0fd4 and opsize16:
+        # PADDQ xmm, xmm/m128 (66 0F D4): packed wrapping qword
+        # addition, as in the hip3-limits tool.  The 66h prefix is
+        # mandatory; the unprefixed MMX form and F2/F3 forms stay
+        # refused.
+        reg, rm, _ = modrm()
+        kw.update(op='paddq', reg=reg, rm=rm, size=16)
     elif two and op == 0x0fd8 and opsize16:
         # PSUBUSB xmm, xmm/m128 (66 0F D8): packed unsigned-byte
         # saturating subtraction.  The 66h prefix is mandatory; the
@@ -481,6 +488,21 @@ class Machine:
                 self.put(ins.rm, 0 if self.zf else 1, 1)
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
+            elif op == 'paddq':
+                # Two wrapping 64-bit lane adds, EFLAGS untouched;
+                # a legacy-SSE m128 source must be 16-byte aligned
+                # or #GP, mirroring PSUBUSB below.
+                if ins.rm[0] == 'mem':
+                    addr = self.ea(ins.rm)
+                    if addr % 16:
+                        raise Reject('misaligned paddq at 0x%x' % pc)
+                    src = self.load(addr, 16)
+                else:
+                    src = self.xmm[ins.rm[1]]
+                dst = self.xmm[ins.reg]
+                self.xmm[ins.reg] = (
+                    ((dst & MASK) + (src & MASK)) & MASK
+                    | ((((dst >> 64) + (src >> 64)) & MASK) << 64))
             elif op == 'psubusb':
                 if ins.rm[0] == 'mem':
                     addr = self.ea(ins.rm)
