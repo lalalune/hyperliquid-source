@@ -168,7 +168,18 @@ def controls(row, target, layout):
     print("rejected all seven individual field displacement changes")
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['RE-001-i3914-agent-json-unwind node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'two builds match the 11895-byte unlinked reader, 196 fields and unwind record', 'l1-shared-agent-json-unwind.json 6394 84058c904f282164a5235539bf9257cfd9f84c25593f5280f5391f97686138ed', 'data.bin 621 f42cfc2f60f7c5d19e095661f2cb7fddc61947e5334d5b9c1ac587013998ae18', 'results.tsv 93 8093375e21d55830414be586a0d0129995b66a09c647e27cc8a802d26f1b952d', 'rejected fde+22: FDE differs after filling', 'rejected lsda+9: table differs after filling', 'rejected cie+12: CIE augmentation length mismatch', 'rejected all seven individual field displacement changes']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--builds", type=Path, nargs=2)
     parser.add_argument("--write", action="store_true")
