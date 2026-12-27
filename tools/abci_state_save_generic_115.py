@@ -263,6 +263,54 @@ class Machine(cpu.Machine):
         super().step()
 
     def sse(self, insn, two, data):
+        if two in (0xFC, 0xDA, 0x74, 0xDB, 0xEB, 0xD7):
+            # Packed byte forms of the >=16-byte arm of the ASCII
+            # case-insensitive comparison 0x159FCA0 both tools run:
+            # paddb (66 0F FC), pminub (66 0F DA), pcmpeqb (66 0F 74),
+            # pand (66 0F DB) and por (66 0F EB) work lane by lane on
+            # all 16 bytes (wrapping add, unsigned min, compare-equal
+            # to all-ones/all-zeroes, bitwise and/or), and pmovmskb
+            # (66 0F D7) gathers the byte sign bits into a general
+            # register.  The 66 prefix is mandatory and F2/F3 are #UD
+            # here, so refuse those instead of executing a wrong form;
+            # a memory source of the packed forms must be 16-byte
+            # aligned, and pmovmskb takes a register source only.
+            if not insn.wide16 or insn.rep:
+                return False
+            reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
+            operand = self.operand(insn)
+            self.pc = insn.va + insn.size
+            if two == 0xD7:                          # pmovmskb r32/r64, xmm
+                if operand[0] != "r":
+                    cpu.fail(f"pmovmskb memory operand at {insn.va:#x}")
+                src = self.xmm[operand[1]]
+                if src is None:
+                    cpu.fail(f"pmovmskb operand unknown at {insn.va:#x}")
+                mask = sum(((src[i] >> 7) & 1) << i for i in range(16))
+                self.put(reg, 64 if insn.rex & 8 else 32, mask)
+                return True
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    cpu.fail(f"unaligned 16-byte operand {at:#x}")
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            dst = self.xmm[reg]
+            if src is None or dst is None:
+                cpu.fail(f"packed byte operand unknown at {insn.va:#x}")
+            if two == 0xFC:                          # paddb
+                self.xmm[reg] = bytes((a + b) & 0xFF for a, b in zip(dst, src))
+            elif two == 0xDA:                        # pminub
+                self.xmm[reg] = bytes(min(a, b) for a, b in zip(dst, src))
+            elif two == 0x74:                        # pcmpeqb
+                self.xmm[reg] = bytes(0xFF if a == b else 0 for a, b in zip(dst, src))
+            elif two == 0xDB:                        # pand
+                self.xmm[reg] = bytes(a & b for a, b in zip(dst, src))
+            else:                                    # por
+                self.xmm[reg] = bytes(a | b for a, b in zip(dst, src))
+            return True
         if two != 0x59:
             return False
         scalar, packed66 = insn.rep == 0xF2, insn.wide16
@@ -511,7 +559,7 @@ def run_body(image, start, case, seen=None):
 
 
 def run_eq(image, a, b, seen=None):
-    """Run the real 0x159FCA0 on two byte strings (lengths below 16 or unequal lengths)."""
+    """Run the real 0x159FCA0 on two byte strings."""
     m = Machine(image, {}, SAVE_A)
     for reg in range(16):
         m.set_reg(reg, 0x0BAD_0000 + reg * 0x100)
