@@ -16,6 +16,17 @@ family of open PR #2300; the error field1 bytes (5 on both routes,
 against 2 fast / 3 slow there) and the slow-reader wiring are what
 separate the families in these bytes.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -313,8 +324,8 @@ def census(data):
             return fdes[i]
         return None
 
-    targets = {OWNERS[r][0]: r for r in ('copy_a', 'copy_b', 'slow_path')}
-    calls = {r: [] for r in targets.values()}
+    targets = strict_dict_comp(((OWNERS[r][0]), (r)) for r in (('copy_a', 'copy_b', 'slow_path')))
+    calls = strict_dict_comp(((r), ([])) for r in (targets.values()))
     i = body.find(b'\xe8')
     while i != -1:
         va = base + i
@@ -397,7 +408,7 @@ def analyze(data):
     require(slot_refs == ['0x2cd7c5a', '0x58213ea'],
             'slow-path slot reference set changed')
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
     owners = []
     for role, (a, b, sha) in OWNERS.items():
         require((a, b) in fdes, f'{role} FDE changed')
