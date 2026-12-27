@@ -47,6 +47,17 @@ checked exactly.  Importing this module mutates nothing and reads
 nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -2122,7 +2133,7 @@ def _e8_sites(data, secs, wanted):
     if off > len(data) or size > len(data) - off:
         raise ValueError(".text span is outside the image")
     body = data[off:off + size]
-    sites = {va: [] for va in wanted}
+    sites = strict_dict_comp(((va), ([])) for va in (wanted))
     i = 0
     while True:
         j = body.find(b'\xe8', i)
