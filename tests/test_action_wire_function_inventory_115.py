@@ -12,6 +12,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class ActionWireFunctionInventory115Test(unittest.TestCase):
     def test_manifest(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'inventory.py', 'verify.py', 'checks.py', 'inventory.tsv', 'summary.json', 'offline.log', 'drop_glue_moves.py', 'drop-glue-moves.tsv', 'quorum_moves.py', 'quorum-moves.log', 'user_abstraction_moves.py', 'user-abstraction-moves.log', '../../../tests/test_action_wire_function_inventory_115.py'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
