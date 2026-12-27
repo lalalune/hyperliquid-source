@@ -1,0 +1,233 @@
+# ruint 1.20.0 from the vendored source, with the optional dependency rand 0.9 that the vendored manifest leaves out.
+[package]
+edition = "2024"
+rust-version = "1.90"
+name = "ruint"
+version = "1.20.0"
+authors = ["Remco Bloemen <remco@wicked.ventures>"]
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "Unsigned integer type with const-generic bit length"
+homepage = "https://github.com/alloy-rs/ruint"
+keywords = ["uint"]
+categories = ["mathematics"]
+license = "MIT"
+repository = "https://github.com/alloy-rs/ruint"
+resolver = "2"
+
+[features]
+alloc = [
+    "serde_core?/alloc",
+]
+alloy-rlp = [
+    "dep:alloy-rlp",
+    "alloc",
+]
+arbitrary = [
+    "dep:arbitrary",
+    "std",
+]
+ark-ff = []
+ark-ff-04 = []
+ark-ff-05 = []
+ark-ff-06 = []
+bigdecimal = [
+    "dep:bigdecimal",
+    "num-bigint",
+]
+bincode-2 = ["dep:bincode-2"]
+bn-rs = [
+    "dep:bn-rs",
+    "std",
+]
+borsh = ["dep:borsh"]
+bytemuck = ["dep:bytemuck"]
+default = ["std"]
+der = [
+    "dep:der",
+    "alloc",
+]
+diesel = [
+    "dep:diesel",
+    "std",
+    "dep:thiserror",
+]
+fastrlp = [
+    "alloc",
+]
+fastrlp-04 = [
+    "alloc",
+]
+generic_const_exprs = ["nightly"]
+nightly = []
+num-bigint = [
+    "alloc",
+]
+num-integer = [
+    "num-traits",
+    "alloc",
+]
+num-traits = [
+    "dep:num-traits",
+    "alloc",
+]
+parity-scale-codec = [
+    "alloc",
+]
+postgres = [
+    "dep:postgres-types",
+    "dep:bytes",
+    "dep:thiserror",
+    "std",
+]
+primitive-types = []
+proptest = [
+    "alloc",
+]
+pyo3 = [
+    "std",
+]
+quickcheck = [
+    "dep:quickcheck",
+    "std",
+]
+rand = []
+rand-09 = ["dep:rand-09"]
+rkyv = [
+    "dep:rkyv",
+    "alloc",
+]
+rlp = [
+    "alloc",
+]
+serde = [
+    "dep:serde_core",
+    "alloc",
+]
+sqlx = [
+    "dep:sqlx-core",
+    "std",
+    "dep:thiserror",
+]
+ssz = [
+    "dep:ethereum_ssz",
+    "std",
+]
+std = [
+    "alloc",
+    "alloy-rlp?/std",
+    "bytes?/std",
+    "num-traits?/std",
+    "serde_core?/std",
+]
+subtle = ["dep:subtle"]
+valuable = []
+zeroize = []
+
+[lib]
+name = "ruint"
+path = "../../../../../src/hl-node/vendor/ruint-1.20.0/src/lib.rs"
+
+[dependencies.alloy-rlp]
+version = "0.3"
+optional = true
+default-features = false
+
+[dependencies.arbitrary]
+version = "1"
+optional = true
+default-features = false
+
+[dependencies.bigdecimal]
+version = "0.4"
+optional = true
+default-features = false
+
+[dependencies.bincode-2]
+version = "2"
+optional = true
+default-features = false
+package = "bincode"
+
+[dependencies.bn-rs]
+version = "0.2"
+optional = true
+default-features = true
+
+[dependencies.borsh]
+version = "1.5"
+optional = true
+default-features = false
+
+[dependencies.bytemuck]
+version = "1.13.1"
+optional = true
+default-features = false
+
+[dependencies.bytes]
+version = "1.4"
+optional = true
+
+[dependencies.der]
+version = "0.7"
+features = ["alloc"]
+optional = true
+default-features = false
+
+[dependencies.diesel]
+version = "2.2"
+optional = true
+
+[dependencies.ethereum_ssz]
+version = "0.5.3"
+optional = true
+default-features = false
+
+[dependencies.num-traits]
+version = "0.2.16"
+optional = true
+default-features = false
+
+[dependencies.postgres-types]
+version = "0.2"
+optional = true
+
+[dependencies.quickcheck]
+version = "1"
+optional = true
+default-features = false
+
+[dependencies.rkyv]
+version = "0.8"
+optional = true
+
+[dependencies.ruint-macro]
+version = "1.2.1"
+
+[dependencies.serde_core]
+version = "1.0.211"
+optional = true
+default-features = false
+
+[dependencies.sqlx-core]
+version = "0.8.2"
+optional = true
+
+[dependencies.subtle]
+version = "2.6.1"
+optional = true
+default-features = false
+
+[dependencies.thiserror]
+version = "2.0"
+optional = true
+
+[dependencies.rand-09]
+version = "0.9"
+optional = true
+default-features = false
+package = "rand"
+

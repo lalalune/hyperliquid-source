@@ -1,0 +1,15 @@
+{
+ "builds": [{"name": "fail", "package": "type_check_fail", "units": 4}],
+ "cases": [
+  {"address": "0x298a490", "build": "fail", "symbol": "_ZN15alloy_sol_types6errors5Error15type_check_fail17h"},
+  {"address": "0x298a630", "build": "fail", "symbol": "_ZN15alloy_sol_types6errors5Error21type_check_fail_token17h"}
+ ],
+ "externs": {
+  "_rjem_malloc": ["0x6355830", "jemalloc malloc"],
+  "_rjem_sdallocx": ["0x635de30", "jemalloc sdallocx"],
+  "_RNvNtCs.*_5alloc7raw_vec12handle_error": ["0x141e264", "alloc raw_vec::handle_error"],
+  "_RNvNtNtCs.*_10std_detect6detect5cache21detect_and_initialize": ["0x5cadd50", "std_detect detect_and_initialize"],
+  "_RNvNtNtCs.*_10std_detect6detect5cache5CACHE": ["0x6500098", "std_detect CACHE"],
+  "_Unwind_Resume": ["0x63f0a50", "_Unwind_Resume"]
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "s1226-evm-01-298a490",
+   "component": "evm",
+   "target": "node115",
+   "label": "alloy-sol-types Error::type_check_fail with the hex text of the token (0x298a490)",
+   "start": 43558032,
+   "end": 43558438,
+   "target_body_sha256": "d552c1518ba1374e8da28046e8be5029d18a4a3b05816c7032c0cde12987bdca",
+   "source": {
+    "path": "research/work-items/RE-011-i3918-type-check-fail-hex/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 406,
+    "body_sha256": "d552c1518ba1374e8da28046e8be5029d18a4a3b05816c7032c0cde12987bdca"
+   },
+   "source_kind": "published crate alloy-sol-types 1.6.1 rebuilt, relocation fields placed with audited destinations; rustc 1.95.0 thin LTO, 4 codegen units",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-011-i3918-type-check-fail-hex/records.json",
+   "relocations": null,
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "s1226-evm-01-2668a20",
+   "component": "evm",
+   "target": "node115",
+   "label": "revm-handler load_accounts with the HyperEVM precompile provider (0x2668a20)",
+   "start": 40274464,
+   "end": 40275578,
+   "target_body_sha256": "25071c00839d39208bdd6aa60f7f67aace2471af788c0db85db9d0cdd53c87ba",
+   "source": {
+    "path": "research/work-items/RE-011-i3918-load-accounts/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1114,
+    "body_sha256": "25071c00839d39208bdd6aa60f7f67aace2471af788c0db85db9d0cdd53c87ba"
+   },
+   "source_kind": "published crate revm-handler 41.0.0 rebuilt with a layout stand-in for the provider, relocation fields placed with audited destinations; rustc 1.95.0 thin LTO, 16 codegen units",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-011-i3918-load-accounts/records.json",
+   "relocations": null,
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "s1226-evm-01-5441fe0",
+   "component": "evm",
+   "target": "node115",
+   "label": "revm-database CacheDB::storage over the node account database (0x5441fe0)",
+   "start": 88350688,
+   "end": 88351674,
+   "target_body_sha256": "582a2a96eea58f84d3801de0719fa2490a3b9d3095b6d74c0816209d90c9b602",
+   "source": {
+    "path": "research/work-items/RE-011-i3918-cached-slot-read/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 986,
+    "body_sha256": "582a2a96eea58f84d3801de0719fa2490a3b9d3095b6d74c0816209d90c9b602"
+   },
+   "source_kind": "published crate revm-database 41.0.0 rebuilt over a layout stand-in for the database, relocation fields placed with audited destinations; rustc 1.95.0 thin LTO, 1 codegen unit",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-011-i3918-cached-slot-read/records.json",
+   "relocations": null,
+   "dependency": "vendored-crates"
+  }
+ ]
+}
