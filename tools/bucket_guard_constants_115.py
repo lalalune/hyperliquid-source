@@ -23,6 +23,21 @@ a closure with a name and two f64 pointers, a and b. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; FDE ends are exclusive.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import json
 import math
@@ -161,7 +176,7 @@ def direct_calls(data, targets):
         raise ValueError('direct calls requires exact bytes data')
     if type(data) is not bytes or type(targets) is not set or any(type(t) is not int for t in targets):
         raise ValueError('direct calls requires exact bytes data and set of int targets')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = {t: [] for t in targets}, 0
     while True:
