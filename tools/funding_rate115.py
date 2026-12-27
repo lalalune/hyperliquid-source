@@ -377,6 +377,11 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0xf4):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("pmuludq", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1180,6 +1185,16 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "pmuludq":
+            dst = self.xmm[row.a[1]]
+            src = self.vector(row.b)
+            result = 0
+            for index in range(2):
+                shift = 64 * index
+                left = (dst >> shift) & MASK[4]
+                right = (src >> shift) & MASK[4]
+                result |= (left * right) << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
