@@ -222,6 +222,18 @@ def shard(doc):
                       if x['address'] == a and x['target'] == 'node115']
             require(other['size'] == n and other['target_body_sha256'] == r['sha256'], 'shared literal')
             continue
+        if a == 0x4598a0:
+            # The Info API struct holds two u32s followed by this f64.
+            existing = ROOT / 'research/data-windows/agy-infoapi-closure-data.json'
+            other, = [x for x in json.loads(existing.read_bytes())['data_windows']
+                      if x['address'] == a-8 and x['target'] == 'node115']
+            src = other['source']
+            data = (ROOT / src['path']).read_bytes()[src['offset']:][:src['length']]
+            require(other['size'] == len(data) == 16 and n == 8 and
+                    digest(data) == src['body_sha256'] == other['target_body_sha256']
+                    and data[8:] == struct.pack('<d', 0.32) and digest(data[8:]) == r['sha256'],
+                    'shared literal slice')
+            continue
         table = r['kind'] == 'table'
         result.append(dict(id=f'node115-foundation-linked-rodata-{a:x}', component='foundation',
             target='node115', section='.rodata', address=a, size=n,
