@@ -22,6 +22,17 @@ with RawVec::reserve, the rmp header / str writers and the value serializers rep
 and compares the ordered calls, every byte appended to the Vec, the final capacity and length, the serializer
 bytes, the 24-byte result record and the callee-saved registers. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1116,12 +1127,12 @@ MEMCPY_GOT = 0x64df508            # memcpy import slot used by the indent loops 
 ESCAPE_GOT = 0x64e13d8            # relocated pointer to serde_json's 256-byte ESCAPE table
 JSON_PANICS = {0x64df520: "add_overflow_panic", 0x64df730: "unreachable_panic", 0x64df848: "sub_overflow_panic"}
 JSON_PANIC_LOC = 0x642dc18        # Location of the current_indent + 1 overflow check in the JSON body
-KIND_OF = {va: k for fam in FAMILY_BODIES.values() for k, va in fam.items()}
-FAMILY_OF = {va: f for f, fam in FAMILY_BODIES.items() for va in fam.values()}
+KIND_OF = strict_dict_comp(((va), (k)) for fam in (FAMILY_BODIES.values()) for k, va in (fam.items()))
+FAMILY_OF = strict_dict_comp(((va), (f)) for f, fam in (FAMILY_BODIES.items()) for va in (fam.values()))
 BODIES = tuple(FAMILY_BODIES["a"].values()) + tuple(FAMILY_BODIES["b"].values())
 CODE = BODIES + tuple(HELPERS.values())
 KIND_NAME = {"vec": "wei_user_vec", "ser": "wei_user_ser", "json": "wei_user_json"}
-BODY_NAME = {va: f"{KIND_NAME[KIND_OF[va]]}/{FAMILY_OF[va]}" for va in BODIES}
+BODY_NAME = strict_dict_comp(((va), (f"{KIND_NAME[KIND_OF[va]]}/{FAMILY_OF[va]}")) for va in (BODIES))
 
 # Callees that stay outside the reconstruction. Each becomes a recording contract stub.
 #   reserve     - RawVec::reserve(vec, len, additional, 1, 1): grows capacity, never returns an error
@@ -1142,8 +1153,8 @@ STUBS = (
     ("u256_json", "json_value", 0x29fed00, None),
     ("b160_json", "json_value", 0x298b150, None),
 )
-ROLE_KIND = {r: k for r, k, _, _ in STUBS}
-ROLE_VA = {"a": {r: va for r, _, va, _ in STUBS}, "b": {r: vb for r, _, _, vb in STUBS if vb is not None}}
+ROLE_KIND = strict_dict_comp(((r), (k)) for r, k, _, _ in (STUBS))
+ROLE_VA = {"a": strict_dict_comp(((r), (va)) for r, _, va, _ in (STUBS)), "b": strict_dict_comp(((r), (vb)) for r, _, _, vb in (STUBS) if (vb is not None))}
 
 # The record, in serialization order. (key, value kind, record offset)
 #   b160 - 20-byte address by pointer; u256 - 32-byte word by pointer
@@ -1726,7 +1737,7 @@ def all_cases(scale=1.0):
 # ---------------------------------------------------------------- static rows
 def extents(image):
     rows = fde_rows(image, set(CODE))
-    return {va: rows[va][1] for va in CODE}
+    return strict_dict_comp(((va), (rows[va][1])) for va in (CODE))
 
 
 def direct_calls(image, va, end):
@@ -1788,9 +1799,9 @@ def header_ops(insns):
 def body_row(image, ext, va):
     insns = sweep(image, va, ext[va])
     calls = direct_calls(image, va, ext[va])
-    role_of = {v: r for r, v in ROLE_VA[FAMILY_OF.get(va, "a")].items()}
-    role_of.update({v: "helper_" + n for n, v in HELPERS.items()})
-    role_of.update({image.word(g): n for g, n in JSON_PANICS.items()})
+    role_of = strict_dict_comp(((v), (r)) for r, v in (ROLE_VA[FAMILY_OF.get(va, "a")].items()))
+    role_of.update(strict_dict_comp(((v), ("helper_" + n)) for n, v in (HELPERS.items())))
+    role_of.update(strict_dict_comp(((image.word(g)), (n)) for g, n in (JSON_PANICS.items())))
     role_of[image.word(MEMCPY_GOT)] = "memcpy"
     names = rip_texts(image, insns)
     leas = [(v + f["len"] + f["rm"][4]) & M64 for v, f in insns
@@ -1983,7 +1994,7 @@ def generate(out, scale=1.0):
         fail("node #115 digest mismatch")
     image = Image(data)
     ext = extents(image)
-    rows = {va: body_row(image, ext, va) for va in CODE}
+    rows = strict_dict_comp(((va), (body_row(image, ext, va))) for va in (CODE))
     check_static(rows)
     cases = all_cases(scale)
     results, bad, m = evaluate(image, cases)
@@ -2081,7 +2092,7 @@ def generate(out, scale=1.0):
     return summary
 
 
-HELPER_NAME = {va: f"json_{n}_helper" for n, va in HELPERS.items()}
+HELPER_NAME = strict_dict_comp(((va), (f"json_{n}_helper")) for n, va in (HELPERS.items()))
 
 
 def unreached_why(va, v):
