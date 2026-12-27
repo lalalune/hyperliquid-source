@@ -297,6 +297,10 @@ def decode(img, va):
         ins.op, ins.a, ins.w = 'ror1', low8(rm), 8
     elif op == 0x8d:
         reg, rm = modrm()
+        if rm[0] == 'r':
+            # LEA r, r/m with mod=3 is #UD natively; the source must
+            # be a memory operand.
+            raise Fault(f'lea with a register operand at {va:#x}')
         ins.op, ins.a, ins.b = 'lea', ('r', reg), rm
     elif op == 0x63:
         reg, rm = modrm()
