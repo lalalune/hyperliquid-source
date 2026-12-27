@@ -13,6 +13,25 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -339,7 +358,7 @@ class Image:
         require(len(rela) == 1 and rela[0]['size'] % 24 == 0, 'invalid relocation section')
         self.relocs = {}
         for off in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
-            slot, info, addend = struct.unpack_from('<QQq', data, off)
+            slot, info, addend = _unpack_from_strict('<QQq', data, off)
             require(slot not in self.relocs, 'duplicate relocation slot')
             self.relocs[slot] = (info, addend, off)
 
@@ -377,7 +396,7 @@ class Image:
             _entsize = struct.unpack_from('<H', self.data, 58)[0]
             if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(self.data):
                 raise ValueError('invalid ELF section header table')
-            _sh_link = struct.unpack_from('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
+            _sh_link = _unpack_from_strict('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
             if _sh_link >= len(self.sections) or self.sections[_sh_link]['type'] != 3:
                 raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
             strings = self.sections[_sh_link]
@@ -387,7 +406,7 @@ class Image:
             strings = dynstr[0]
         require(type(index) is int and index >= 0 and index * 24 + 24 <= syms['size'], 'dynamic symbol index out of bounds')
         record_off = syms['offset'] + index * 24
-        name_off = struct.unpack_from('<I', self.data, record_off)[0]
+        name_off = _unpack_from_strict('<I', self.data, record_off)[0]
         require(name_off < strings['size'], 'dynamic string offset out of bounds')
         start = strings['offset'] + name_off
         end = self.data.find(b'\x00', start, strings['offset'] + strings['size'])
