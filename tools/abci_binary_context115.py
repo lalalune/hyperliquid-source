@@ -8,6 +8,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -818,7 +839,7 @@ def scalar_model(marker, payload):
     length = unsigned.get(marker, signed.get(marker))
     if len(payload) < length:
         return ('short_tag1', None, len(payload))
-    value = int.from_bytes(payload[:length], 'big', signed=marker in signed)
+    value = _int_from_bytes_strict(payload[:length], 'big', signed=marker in signed, _expected_width=(length))
     if value < 0:
         return ('negative_format_boundary', value, length)
     return ('tag9', value, length)
