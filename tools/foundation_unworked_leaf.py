@@ -22,6 +22,31 @@ import json
 import os
 import re
 import struct
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 TARGET_REL = os.path.join("artifacts", "node", "115", "hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -602,7 +627,7 @@ def verify_objdump(text, data, sections):
         raise ValueError("target bytes are not exact bytes")
     checked = 0
     previous_end = None
-    for line in text.splitlines():
+    for line in _split_ascii_lines(text):
         match = ADDR_LINE.match(line)
         if match is None:
             raise ValueError("window.txt line is not an objdump row: %r" % line)
@@ -688,7 +713,7 @@ def _verify_manifest(packet):
     with open(manifest_path, "rb") as handle:
         raw = handle.read()
     try:
-        lines = raw.decode("utf-8").splitlines()
+        lines = _split_ascii_lines(raw.decode("utf-8"))
     except UnicodeDecodeError as error:
         raise AssertionError("MANIFEST.sha256 is not UTF-8: %s" % error)
     listed = []
@@ -735,8 +760,8 @@ def verify_packet(root):
     with open(frames_path, "rb") as handle:
         saved_frames = handle.read()
     if saved_frames != expected_frames.encode("ascii"):
-        saved_lines = saved_frames.decode("utf-8", "replace").splitlines()
-        expected_lines = expected_frames.splitlines()
+        saved_lines = _split_ascii_lines(saved_frames.decode("utf-8", "replace"))
+        expected_lines = _split_ascii_lines(expected_frames)
         shown = False
         for index in range(min(len(saved_lines), len(expected_lines))):
             if saved_lines[index] != expected_lines[index]:
