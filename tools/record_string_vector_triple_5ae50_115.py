@@ -51,7 +51,7 @@ def _qword(name, value):
     masked to 64 bits, so wide/negative inputs wrap as the register does."""
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
-    return value & MASK64
+    return value & ((1 << 64) - 1)
 
 
 def _exact_dict(value, name):
@@ -84,7 +84,7 @@ def _begin(container, name):
 
 
 def _span(begin, cap):
-    return (_qword("cap", cap) - begin) & MASK64
+    return (_qword("cap", cap) - begin) & ((1 << 64) - 1)
 
 
 def _snapshot_string_vector(vec, name):
@@ -112,7 +112,7 @@ def _snapshot_string_vector(vec, name):
         if type(short_form) is not bool:
             raise ValueError("short_form must be an exact bool")
         if not short_form:
-            planned.append(("free", (_qword("capacity", capacity) + 1) & MASK64))
+            planned.append(("free", (_qword("capacity", capacity) + 1) & ((1 << 64) - 1)))
     planned.append(("free_span", _span(begin, _field(vec, "cap", name))))
     return tuple(planned)
 
