@@ -63,6 +63,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = "RE-001-node115-lu-merge-redistribute"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1825,7 +1850,7 @@ def _validate_records(rec):
             = FDES[name]
         h = rec[key]
         _require((h["start"], h["end"], h["body_end_ret"])
-                 == (hex(s), hex(e), hex(ret))
+                 == (_hex_strict(s), _hex_strict(e), _hex_strict(ret))
                  and h["bytes"] == e - s
                  and h["body_bytes"] == ret - s + 1
                  and h["tail_bytes"] == e - (ret + 1)
@@ -1838,7 +1863,7 @@ def _validate_records(rec):
                  and h["got_sites"] == 0,
                  "records %s is not exact" % key)
         _require([row["address"] for row in h["direct_e8_callers"]]
-                 == [hex(site) for site in sorted(E8_CALLERS[s])],
+                 == [_hex_strict(site) for site in sorted(E8_CALLERS[s])],
                  "records %s E8 callers are not exact" % key)
     _require(rec["binary"]["sha256"] == BINARY_SHA256
              and rec["binary"]["size"] == BINARY_SIZE
@@ -1946,14 +1971,14 @@ def _check_packet(packet):
         for fname, addr, needle in SPOT_CHECKS:
             if fname == name:
                 _require(addr in by_addr and needle in by_addr[addr],
-                         "spot check failed at %s" % hex(addr))
+                         "spot check failed at %s" % _hex_strict(addr))
         calls, jumps, rets = _parse_body(lines, claimed, lo, hi)
         _require(calls == list(CALL_SITES[name]),
                  "%s exhibited call sites are not exact" % name)
         _require(jumps == list(JUMPS[name]),
                  "%s exhibited jumps are not exact" % name)
         _require(rets == list(RETS[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         for addr_text, byte_text, _mn, operands in rows:
             match = re.search(r"# ([0-9a-f]+) <", operands)
             if match:
@@ -2179,8 +2204,8 @@ def _regen_rows(binary_path, start, stop):
     _range_pair(start, stop, "objdump range")
     path = _path(binary_path, "binary path")
     out = subprocess.run(
-        ["objdump", "-d", "-Mintel", "--start-address=%s" % hex(start),
-         "--stop-address=%s" % hex(stop), path],
+        ["objdump", "-d", "-Mintel", "--start-address=%s" % _hex_strict(start),
+         "--stop-address=%s" % _hex_strict(stop), path],
         capture_output=True, text=True, check=True).stdout
     lines = []
     for ln in out.splitlines():
@@ -2323,7 +2348,7 @@ def verify(root, packet_dir, binary_path):
     except ValueError as exc:
         fail("identity reader %s" % exc)
     print(json.dumps({
-        "fdes": {name: {"start": hex(s), "end": hex(e),
+        "fdes": {name: {"start": _hex_strict(s), "end": _hex_strict(e),
                         "bytes": e - s,
                         "body_bytes": ret - s + 1,
                         "tail_bytes": e - (ret + 1)}
