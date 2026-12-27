@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+  Optimized build.
+  Default target: x86_64-pc-linux-gnu
+3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] Capstone 5.0.7
+$ python3 -B research/work-items/RE-012-i3927-peer-work-drop/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x5a49fd0 654 bytes
+callers {'0x5a5c610': ['0x17e'], '0x5a82670': ['0x51f7', '0x6bc8']}
+baseline raw unequal 105 fixed unequal 31 unwind differences ['lsda']
+weighted raw unequal 73 fixed unequal 0 unwind differences []
+placed 23 fields, 0 differences, SHA-256 c3543892e92b9c1efc8db5029fcfb5794ec7455d4dc7ec5012b0901a2f95063f
+$ python3 -B tools/run_tests.py --only test_node_runtime_peer_work_drop_115.py
+
+[1/1] test_node_runtime_peer_work_drop_115.py
+test_all_placements (test_node_runtime_peer_work_drop_115.PeerWorkDrop.test_all_placements) ... ok
+test_corrupt_got_rejected (test_node_runtime_peer_work_drop_115.PeerWorkDrop.test_corrupt_got_rejected) ... ok
+test_corrupt_unwind_rejected (test_node_runtime_peer_work_drop_115.PeerWorkDrop.test_corrupt_unwind_rejected) ... ok
+test_full_frame_and_callers (test_node_runtime_peer_work_drop_115.PeerWorkDrop.test_full_frame_and_callers) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.374s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
