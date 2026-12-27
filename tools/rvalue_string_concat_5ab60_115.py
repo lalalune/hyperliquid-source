@@ -104,6 +104,12 @@ def make_string(data, capacity=None, sso=None):
         raise ValueError("sso must be an exact bool")
     if capacity is not None:
         capacity = _exact(capacity, "capacity")
+    if sso and len(data) > SSO_CAPACITY:
+        # The inline buffer holds 15 bytes: a longer SSO
+        # spelling reported capacity 15 for more bytes.
+        raise ValueError("SSO string exceeds the inline capacity")
+    if not sso and capacity is not None and (capacity & ((1 << 64) - 1)) < len(data):
+        raise ValueError("heap capacity is below the string size")
     return {"bytes": data,
             "capacity": (capacity or 0) & ((1 << 64) - 1), "sso": sso}
 
