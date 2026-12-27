@@ -10,6 +10,24 @@ import subprocess
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-node115-u128-binary64'
 SOURCE = ROOT / 'src/node115-u128-binary64'
@@ -59,7 +77,7 @@ def verify():
     data = TARGET.read_bytes()
     if digest(data) != SHA:
         raise ValueError('Node #115 digest mismatch')
-    record = json.loads((PACKET / 'records.json').read_text())
+    record = _strict_json_loads((PACKET / 'records.json').read_text())
     _validate_record(record)
     if (record['start'], record['end']) != (START, END):
         raise ValueError('Migration bounds changed')
