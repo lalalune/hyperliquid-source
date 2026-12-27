@@ -60,7 +60,9 @@ import capstone
 def oracle(binary=native.TARGET):
  blob=Path(binary).read_bytes()
  if len(blob)!=105896032 or hashlib.sha256(blob).hexdigest()!=native.SHA:raise ValueError('pinned node115 identity mismatch')
- record=native.analyze(blob);assert record==json.loads((native.PACKET/'records.json').read_text());image=generic.Image(blob);engine=Engine(image)
+ record=native.analyze(blob)
+ if not (record==json.loads((native.PACKET/'records.json').read_text())): raise AssertionError
+ image=generic.Image(blob);engine=Engine(image)
  swords=[-(1<<63),-(1<<63)+1,-(1<<53)-1,-121,-61,-60,-2,-1,0,1,2,59,60,61,119,120,(1<<53)-1,1<<53,(1<<53)+1,(1<<63)-2,(1<<63)-1]
  nwords=[-(1<<31),-1000000001,-1000000000,-1,0,1,999999999,1000000000,1000000001,(1<<31)-1]
  pairs={(s,n) for s in swords for n in nwords};state=0x1151a7
@@ -70,18 +72,22 @@ def oracle(binary=native.TARGET):
  inputs=[];expected=[];seen=set()
  for lane in [0,1]:
   for s,n in sorted(pairs):
-   answer,trace=engine.run(lane,s,n);assert answer==model(lane,s,n),(lane,s,n,answer,model(lane,s,n))
+   answer,trace=engine.run(lane,s,n)
+   if not (answer==model(lane,s,n)): raise AssertionError((lane,s,n,answer,model(lane,s,n)))
    inputs.append(f'{lane}\t{s}\t{n}\n');expected.append(answer+'\n');seen.update(trace)
  cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);cs.detail=True;selected=[];conversions=[]
  for va in sorted(seen):
-  row=generic.decode(engine.m.read_code,va);raw=bytes(engine.m.read_code(va,row.size));other=list(cs.disasm(raw,va));assert len(other)==1 and other[0].size==row.size
+  row=generic.decode(engine.m.read_code,va);raw=bytes(engine.m.read_code(va,row.size));other=list(cs.disasm(raw,va))
+  if not (len(other)==1 and other[0].size==row.size): raise AssertionError
   selected.append({'va':hex(va),'raw_hex':raw.hex(),'size':row.size})
   if row.op=='cvtsi2sd':conversions.append({'va':hex(va),'raw_hex':raw.hex(),'source_bytes':other[0].operands[1].size})
- assert sorted(c['source_bytes'] for c in conversions)==[4,4,8,8]
+ if not (sorted(c['source_bytes'] for c in conversions)==[4,4,8,8]):
+     raise AssertionError
  controls=[]
  for name,va,newraw,args in [('divisor',0x458d50,struct.pack('<d',1e6),(0,1,500000000)),('cap',0x459718,struct.pack('<d',120.0),(1,120,0)),('correction-sign',0x51c9b2a,b'\x99',(0,-1,1000000001))]:
   changed=bytearray(blob);off=image.offset(va);old=bytes(changed[off:off+len(newraw)]);changed[off:off+len(newraw)]=newraw
-  private=Engine(generic.Image(bytes(changed)));before,_=engine.run(*args);after,_=private.run(*args);assert before!=after,(name,before,after)
+  private=Engine(generic.Image(bytes(changed)));before,_=engine.run(*args);after,_=private.run(*args)
+  if not (before!=after): raise AssertionError((name,before,after))
   try:native.analyze(changed)
   except ValueError as error:rejected=str(error)
   else:raise ValueError('static binding accepted mutation')
