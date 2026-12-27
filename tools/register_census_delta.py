@@ -25,6 +25,51 @@ import bisect
 import hashlib
 import importlib.util
 import json
+
+def _strict_json_unique_object(pairs):
+    """Object hook refusing duplicate keys (plain json.loads
+    silently keeps the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(
+                f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse the non-standard NaN/Infinity constants that
+    plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite
+    numbers, so corrupted or hand-edited evidence cannot pass
+    a check its bytes should fail. Hook errors are re-raised
+    as json.JSONDecodeError so existing except clauses keep
+    working; normal documents parse identically."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
 import re
 import sys
 import unicodedata
@@ -121,7 +166,7 @@ def register(packet):
         _fail("census WINDOW_PREFIX must be a non-empty string")
     census_bytes = (packet / "census.json").read_bytes()
     try:
-        census = json.loads(census_bytes, object_pairs_hook=_unique_object)
+        census = json.loads(census_bytes, object_pairs_hook=_unique_object, parse_constant=_strict_json_reject_constant, parse_float=_strict_json_finite_float)
     except ValueError as error:
         _fail("census.json is not valid JSON: %s" % error)
     if type(census) is not dict \
