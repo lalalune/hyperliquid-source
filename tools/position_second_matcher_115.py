@@ -41,6 +41,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -184,8 +209,8 @@ def matchers(data):
         a = table_arms(data, JSON_MATCHER, off, count)
         if a != table_arms(data, SECOND_MATCHER, off, count):
             raise ValueError(f'jump table at matcher +{off:#x} sends a key to a different place')
-        tables[hex(off)] = count
-    return {'size': hex(MATCHER_SIZE), 'ok_tag_bytes': len(tags), 'same_jump_tables': tables,
+        tables[_hex_strict(off)] = count
+    return {'size': _hex_strict(MATCHER_SIZE), 'ok_tag_bytes': len(tags), 'same_jump_tables': tables,
             'json_ok_tag': 0, 'second_ok_tag': 9}
 
 
@@ -194,7 +219,7 @@ def field_table(data):
                  for i in range(len(FIELD_ARMS)))
     if arms != FIELD_ARMS:
         raise ValueError('field table 0x722690 changed')
-    return {str(i): {'field': FIELD_NAMES[i], 'arm': hex(a)} for i, a in enumerate(arms)}
+    return {str(i): {'field': FIELD_NAMES[i], 'arm': _hex_strict(a)} for i, a in enumerate(arms)}
 
 
 def jumps(data):
@@ -202,7 +227,7 @@ def jumps(data):
     for site, (op, length, target) in JUMPS.items():
         if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
             raise ValueError(f'branch at {site:#x} is not to {target:#x}')
-        out[hex(site)] = hex(target)
+        out[_hex_strict(site)] = _hex_strict(target)
     return out
 
 
@@ -213,11 +238,11 @@ def slots(data):
         raw = read_va(data, site, 6)
         if raw[:2] != b'\xff\x15' or site + 6 + struct.unpack('<i', raw[2:])[0] != slot:
             raise ValueError(f'call at {site:#x} is not through slot {slot:#x}')
-        out[hex(site)] = hex(slot)
+        out[_hex_strict(site)] = _hex_strict(slot)
     for slot, target in RELOCATED.items():
         if rel.get(slot) != target:
             raise ValueError(f'slot {slot:#x} is not relocated to {target:#x}')
-        out[hex(slot)] = hex(target)
+        out[_hex_strict(slot)] = _hex_strict(target)
     return out
 
 
@@ -228,7 +253,7 @@ def leas(data):
             raise ValueError(f'lea at {site:#x} is not to {addr:#x}')
         if text is not None and read_va(data, addr, length) != text.encode():
             raise ValueError(f'string at {addr:#x} is not {text!r}')
-        out[hex(site)] = {'address': hex(addr), 'text': text}
+        out[_hex_strict(site)] = {'address': _hex_strict(addr), 'text': text}
     return out
 
 
@@ -236,16 +261,16 @@ def bind(data):
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'decoder': hex(DECODER),
+        'decoder': _hex_strict(DECODER),
         'format': 'MessagePack markers 0x80 fixmap, 0x90 fixarray, 0xa0 fixstr, 0xc0..',
         'matchers': matchers(data),
-        'key_path': {'slot': hex(KEY_SLOT), 'tag_1': hex(BYTES_MATCHER),
-                     'otherwise': hex(SECOND_MATCHER)},
+        'key_path': {'slot': _hex_strict(KEY_SLOT), 'tag_1': _hex_strict(BYTES_MATCHER),
+                     'otherwise': _hex_strict(SECOND_MATCHER)},
         'field_table': field_table(data),
-        'm_arm': {'arm': hex(M_ARM), 'not_seen': 0, 'duplicate_name': 'M',
-                  'value_read': hex(M_READ), 'newtype': hex(M_NEWTYPE),
-                  'name': 'MarginTableId', 'integer_slot': hex(INT_SLOT),
-                  'integer_read': hex(INT_READ), 'default': M_DEFAULT},
+        'm_arm': {'arm': _hex_strict(M_ARM), 'not_seen': 0, 'duplicate_name': 'M',
+                  'value_read': _hex_strict(M_READ), 'newtype': _hex_strict(M_NEWTYPE),
+                  'name': 'MarginTableId', 'integer_slot': _hex_strict(INT_SLOT),
+                  'integer_read': _hex_strict(INT_READ), 'default': M_DEFAULT},
         'l_default': {'tag': 0, 'leverage': M_DEFAULT},
         'callers': {'0x318126c': 'call only', '0x372f3ae': 'after key read 0x2f48380 (Perp)'},
         'branches': jumps(data),
