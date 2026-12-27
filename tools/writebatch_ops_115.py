@@ -327,9 +327,10 @@ class CfResolve:
     code at +0x10, subcode bytes at +0x11..+0x15, message at
     +0x18."""
 
-    def __init__(self, ts_size=0, cf_id=0, code=OK, message=None):
+    def __init__(self, ts_size=0, cf_id=0, code=OK, message=None,
+                 subcode=0):
         if type(ts_size) is not int or type(cf_id) is not int \
-                or type(code) is not int:
+                or type(code) is not int or type(subcode) is not int:
             raise ValueError("resolve fields must be exact integers")
         if _is_null_qword(message):
             message = None
@@ -338,6 +339,7 @@ class CfResolve:
         self.ts_size = ts_size
         self.cf_id = cf_id
         self.code = code
+        self.subcode = subcode
         self.message = message
 
     @property
@@ -403,13 +405,15 @@ def run_operation(op, guard_status, resolve, key, value=None,
         # (e.g. mid_put 0x5fbf61a/0x5fbf753, mid_putentity 0x5fc4df9/0x5fc4eae).
         out.code = _exact(_field(resolve, "code"), 0xFFFF,
                           "resolve code")
+        out.subcode = _exact(_field(resolve, "subcode"),
+                             0xFFFFFFFF, "resolve subcode")
         msg = _field(resolve, "message")
         if _is_null_qword(msg):
             out.message = None
         elif type(msg) is not str:
             raise ValueError("resolve message must be an exact str or None")
         else:
-            out.message = msg
+            out.message = msg.split("\x00", 1)[0]
         return out, None, None, None
     # ts_size/cf_id are read by the append below; require them
     # before a batch exists. message stays unread on this arm.
@@ -440,6 +444,7 @@ def run_operation(op, guard_status, resolve, key, value=None,
         # All six impls pass their sret out as %rdi to virtual slot 0xe0
         # (%rbx in put 0x5e9447a, %rbp in putentity 0x5e94a03), so the
         # callee's Status is the returned one.
-        if type(record) is Status:
-            out = record
+        if type(record) is not Status:
+            raise ValueError("dispatch must return an exact Status")
+        out = record
     return out, batch, record, path
