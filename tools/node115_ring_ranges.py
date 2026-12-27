@@ -97,23 +97,36 @@ def decode(code, start):
 
     while pos < len(code):
         begin = pos
+        # Legacy prefixes may repeat and appear in any order, and a
+        # REX byte not immediately before the opcode (or before a
+        # branch/ret opcode) is ignored.
+        legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65, 0xf2, 0xf3)
+        prefixes = []
         rex = 0
-        op = take(1)[0]
-        if 0x40 <= op <= 0x4f:
-            rex = op
+        while True:
             op = take(1)[0]
-        width = 64 if rex & 8 else 32
-        regs = REG64 if width == 64 else REG32
+            if op in legacy:
+                prefixes.append(op)
+            elif 0x40 <= op <= 0x4f and pos < len(code) and code[pos] in legacy:
+                pass  # ignored REX
+            elif 0x40 <= op <= 0x4f:
+                rex = op
+                op = take(1)[0]
+                break
+            else:
+                break
+        width = 64 if rex & 8 else 16 if 0x66 in prefixes else 32
+        regs = REG64 if width == 64 else REG32 if width == 32 else \
+            ('ax', 'cx', 'dx', 'bx', 'sp', 'bp', 'si', 'di',
+             'r8w', 'r9w', 'r10w', 'r11w', 'r12w', 'r13w', 'r14w', 'r15w')
         extra = {}
         if op in (0x74, 0x77, 0xeb, 0xe8, 0xe9):
-            require(not rex, 'Unexpected branch prefix')
             delta = signed(4 if op in (0xe8, 0xe9) else 1)
             target = start + pos + delta
             mnemonic = {0x74: 'je', 0x77: 'ja', 0xeb: 'jmp', 0xe8: 'call', 0xe9: 'jmp'}[op]
             operands = [hex(target)]
             extra = {'target': target, 'displacement': delta}
         elif op == 0xc3:
-            require(not rex, 'Unexpected return prefix')
             mnemonic, operands = 'ret', []
         else:
             if op == 0x0f:
@@ -152,11 +165,19 @@ def decode(code, start):
             operands = ([regs[reg], operand] if op in (0x8b, 0x8d, 0x0f, 0x69)
                         else [operand, regs[reg]])
             if op == 0x69:
-                immediate = signed(4)
+                immediate = signed(2 if width == 16 else 4)
                 operands.append(str(immediate))
                 extra['immediate'] = immediate
                 if 'rip_target' in extra:  # RIP is the end of the instruction, after the imm32
                     extra['rip_target'] = start + pos + displacement
+        require(pos - begin <= 15, 'Instruction over the 15-byte length limit')
+        require(not (any(p in (0x67, 0x64, 0x65) for p in prefixes)
+                     and operands and isinstance(operands[0], str)
+                     and operands[0].startswith('[')
+                     or any(p in (0x67, 0x64, 0x65) for p in prefixes)
+                     and len(operands) > 1 and isinstance(operands[1], str)
+                     and operands[1].startswith('[')),
+                'Address-size/FS/GS prefix with a memory operand')
         rows.append({'address': start + begin, 'size': pos - begin,
                      'bytes': code[begin:pos].hex(), 'mnemonic': mnemonic,
                      'operands': operands, **extra})
