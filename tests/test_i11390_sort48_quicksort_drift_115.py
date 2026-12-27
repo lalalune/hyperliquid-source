@@ -30,6 +30,8 @@ class TestI11390Sort48QuicksortDrift115(unittest.TestCase):
         self.assertEqual(doc["total_bytes"], 4676)
         self.assertEqual(len(doc["records"]), 2)
         manifest = (PKT / "MANIFEST.sha256").read_text().strip().splitlines()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11390-sort48-quicksort-drift/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'records.json', 'src/lib.rs', 'src/main.rs', 'verify.py'])
         self.assertGreaterEqual(len(manifest), 6)
         for line in manifest:
             digest, rel = line.split("  ", 1)
