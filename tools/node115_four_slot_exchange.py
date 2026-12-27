@@ -8,6 +8,25 @@ from pathlib import Path
 import struct
 
 from elf_index import sections
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -114,7 +133,7 @@ def scan_rel32(image, text_section):
             if pos < 0:
                 break
             va = base + pos - offset
-            dest = va + 5 + struct.unpack_from('<i', image, pos + 1)[0]
+            dest = va + 5 + _unpack_from_strict('<i', image, pos + 1)[0]
             if dest == START:
                 hits.append({'site': va, 'opcode': '%02x' % opcode, 'target': dest})
             pos += 1
