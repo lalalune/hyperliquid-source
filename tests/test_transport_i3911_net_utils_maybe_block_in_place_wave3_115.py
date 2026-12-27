@@ -35,6 +35,8 @@ def _load_verify():
 
 class TestTransportNetUtilsMaybeBlockInPlaceWave3115(unittest.TestCase):
     def test_manifest_and_committed_comparison_are_consistent(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'comparison.json', 'driver.rs', 'lib.rs', 'placed.bin', 'unlinked.bin', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file(), "MANIFEST.sha256 missing")
         entries = [
