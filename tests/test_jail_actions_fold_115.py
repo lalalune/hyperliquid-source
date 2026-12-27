@@ -16,6 +16,8 @@ class JailActionsFoldTests(unittest.TestCase):
         self.assertIn("verified 1 functions 519 bytes", run.stdout)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-jail-actions-fold/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'cases.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/jem/Cargo.toml', 'harness/jem/src/lib.rs', 'harness/src/jail.rs', 'harness/src/main.rs', 'harness/up/Cargo.toml', 'harness/up/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(maxsplit=1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
