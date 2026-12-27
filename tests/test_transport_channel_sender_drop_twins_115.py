@@ -13,6 +13,8 @@ COPIES = ['0x1c54130', '0x22fa5f0', '0x2428dc0', '0x24aa600', '0x26a8640', '0x27
 
 class ChannelSenderDropTwins(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-channel-sender-drop-twins/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'check.py', 'offline.log', 'records.json'])
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
         self.assertEqual(len(lines), 4)
         for line in lines:
