@@ -68,6 +68,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 
 def _require_fields(*names):
@@ -693,7 +718,7 @@ def _sections(data):
     out = subprocess.check_output(
         ["readelf", "-lW", str(_bin_path())]).decode()
     secs = {}
-    for line in out.splitlines():
+    for line in _split_ascii_lines(out):
         p = line.split()
         if p and p[0] == "LOAD":
             secs[int(p[2], 16)] = (int(p[1], 16), int(p[4], 16))
@@ -773,8 +798,8 @@ def _engine_calls(data, secs):
         ("msg2 lea 0x4376fd x2 (one per error path)",
          dis.count("# 4376fd") == 2, dis.count("# 4376fd")),
         ("total call lines 3",
-         sum(1 for l in dis.splitlines() if "\tcall" in l) == 3,
-         sum(1 for l in dis.splitlines() if "\tcall" in l)),
+         sum(1 for l in _split_ascii_lines(dis) if "\tcall" in l) == 3,
+         sum(1 for l in _split_ascii_lines(dis) if "\tcall" in l)),
     ]
     legs.extend(counts)
     return legs
@@ -832,7 +857,7 @@ def _eh_frame_record(data, target):
     eh_va = None
     off = None
     size = None
-    for line in out.splitlines():
+    for line in _split_ascii_lines(out):
         if "]" not in line:
             continue
         p = line.split("]", 1)[1].split()
