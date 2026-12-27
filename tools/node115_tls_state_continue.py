@@ -126,6 +126,8 @@ def raw_call_scan(data, lo, hi, target):
     """Raw E8/E9 scan over the file window for VA range [lo, hi)."""
     base_off = va_to_off(lo)
     buf = data[base_off:va_to_off(hi)]
+    if lo < 0x1000 or hi <= lo or len(buf) != hi - lo:
+        raise ValueError('raw call scan window is truncated')
     e8 = e9 = 0
     for i in range(len(buf) - 4):
         op = buf[i]
