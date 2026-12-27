@@ -396,7 +396,7 @@ class Wrong(Spec):
             return self.err(INVALID)
         if "tz-unicode-digits" in m and got[0:8] == bytes(8) and got[8] == INVALID and len(case.data) >= 3:
             text = case.data.decode("utf-8", "ignore")
-            if len(text) >= 3 and text[0] in "+-" and text[1].isdigit() and text[2].isdigit():
+            if len(text) >= 3 and text[0] in "+-" and (text[1].isascii() and text[1].isdigit()) and (text[2].isascii() and text[2].isdigit()):
                 return self.err(TOO_SHORT)
         if "tz-zulu-uppercase-only" in m and case.zulu and case.data[:1] == b"z":
             return Spec.tz(self, Case(TZ, case.data, 0, case.missing, case.minus))
