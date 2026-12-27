@@ -57,6 +57,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -887,7 +912,7 @@ def main(argv=()):
     check("ret lines 2", len(rets) == 2, str(len(rets)))
     check("ret sites 0x63e96b1 and 0x63e97a6",
           sorted(addr_of(l) for l in rets) == [0x63E96B1, 0x63E97A6],
-          str([hex(addr_of(l)) for l in rets]))
+          str([_hex_strict(addr_of(l)) for l in rets]))
     tgt = {}
     for l in calls:
         m = re.search(r"\tcall\s+([0-9a-f]+)", l)
@@ -897,7 +922,7 @@ def main(argv=()):
     indirect = [l for l in calls
                 if re.search(r"\tcall\s+\*", l)]
     check("indirect calls 0", indirect == [],
-          str([hex(addr_of(l)) for l in indirect]))
+          str([_hex_strict(addr_of(l)) for l in indirect]))
     expect = {0x63D9700: 3}
     check("call target multiset exact", dict(tgt) == expect, str(tgt))
     check("distinct call targets 1", len(tgt) == 1, str(len(tgt)))
@@ -928,7 +953,7 @@ def main(argv=()):
               str(tgt.get(_a, 0)))
 
     bsr = [l for l in lines if re.search(r"\tbsr\s", l)]
-    check("bsr 0", bsr == [], str([hex(addr_of(l)) for l in bsr]))
+    check("bsr 0", bsr == [], str([_hex_strict(addr_of(l)) for l in bsr]))
     locks = [l for l in lines if mnemonic_of(l) == "lock"]
     check("lock lines 0", len(locks) == 0, str(locks))
     check("lock sub count 0",
@@ -1174,7 +1199,7 @@ def main(argv=()):
         (0x63E9BED, "jmp", "63e96f6"),
     ]
     for _a, _m, _op in EXPECT:
-        check(("expect %s %s %s" % (hex(_a), _m, _op)).rstrip(),
+        check(("expect %s %s %s" % (_hex_strict(_a), _m, _op)).rstrip(),
               _a in by_addr and mnemonic_of(by_addr[_a]) == _m
               and _op in operands_of(by_addr[_a]),
               by_addr.get(_a, "MISSING"))
@@ -1214,7 +1239,7 @@ def main(argv=()):
     }
     check("slot compares 24", len(slot_cmps) == 24, str(len(slot_cmps)))
     for a, op in slot_cmps.items():
-        check("slot compare %s" % hex(a),
+        check("slot compare %s" % _hex_strict(a),
               "cmp" in by_addr[a] and op in by_addr[a], by_addr[a])
     check("reversed-operand compares 21",
           sorted(a for a, op in slot_cmps.items()
