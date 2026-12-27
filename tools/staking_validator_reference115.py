@@ -605,6 +605,11 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0xC7 and not opsize and not rep and not repne:
+            reg, rm = modrm()
+            if (reg & 7) != 1 or rm[0] == "r":
+                raise EvidenceError("unsupported 0fc7 group at %#x" % va)
+            return finish("cmpxchg16b" if wide else "cmpxchg8b", rm, None, 16 if wide else 8)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1222,6 +1227,19 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("cmpxchg8b", "cmpxchg16b"):
+            size = 16 if op == "cmpxchg16b" else 8
+            half = size // 2
+            current = int.from_bytes(self.memory.bytes_at(self.address(row.a), size), "little")
+            wanted = (self.regs[RAX] & MASK[half]) | (self.regs[RDX] & MASK[half]) << (8 * half)
+            if current == wanted:
+                value = (self.regs[RBX] & MASK[half]) | (self.regs[RCX] & MASK[half]) << (8 * half)
+                self.memory.write(self.address(row.a), size, value)
+                self.zf = True
+            else:
+                self.regs[RAX] = current & MASK[half]
+                self.regs[RDX] = (current >> (8 * half)) & MASK[half]
+                self.zf = False
         else:
             self.step_vector(row, op)
         return row.next
