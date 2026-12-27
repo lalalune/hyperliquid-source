@@ -132,7 +132,7 @@ def _flag_byte(value):
     spellings wrap (0x100 reads as 0) and bool/non-int spellings
     refuse instead of aliasing a byte value."""
     if type(value) is not int:
-        raise ValueError("flag must be an exact integer: %r" % (value,))
+        raise ValueError("flag must be an exact integer")
     return value & 0xFF
 
 
@@ -142,7 +142,7 @@ def _mode_dword(value):
     bool/float/str/int-subclass spellings refuse instead of
     aliasing a mode through int() truncation/parsing."""
     if type(value) is not int:
-        raise ValueError("mode must be an exact integer: %r" % (value,))
+        raise ValueError("mode must be an exact integer")
     return value & 0xFFFFFFFF
 
 
