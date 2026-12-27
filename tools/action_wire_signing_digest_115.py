@@ -383,6 +383,17 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC5 and not opsize and not rep and not repne:
+        vex = window[pos]
+        if not vex & 4 and (vex & 3) in (0, 1) and window[pos + 1] in (0xC6, 0xC2):
+            src1 = (~(vex >> 3)) & 15
+            two = window[pos + 1]; pos += 2
+            reg, rm = modrm(True)
+            if not vex & 0x80:
+                reg += 8
+            value = immediate(1) & 0xFF
+            _name = {(0xC6, 0): "vshufps", (0xC6, 1): "vshufpd", (0xC2, 0): "vcmpps", (0xC2, 1): "vcmppd"}[(two, vex & 3)]
+            return finish(_name, ("x", reg), rm, 16, cc=src1, target=value)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1084,6 +1095,39 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vshufps", "vshufpd", "vcmpps", "vcmppd"):
+            import struct as _st
+
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            _a = self.xmm[row.cc]
+            if op == "vshufps":
+                _lanes = [(_a >> (32 * _i)) & 0xFFFFFFFF for _i in range(4)] + [(source >> (32 * _i)) & 0xFFFFFFFF for _i in range(4)]
+                _sel = [row.target & 3, (row.target >> 2) & 3, 4 + ((row.target >> 4) & 3), 4 + ((row.target >> 6) & 3)]
+                self.xmm[row.a[1]] = sum(_lanes[_s] << (32 * _i) for _i, _s in enumerate(_sel))
+            elif op == "vshufpd":
+                _lo = (_a >> (64 * (row.target & 1))) & 0xFFFFFFFFFFFFFFFF
+                _hi = (source >> (64 * ((row.target >> 1) & 1))) & 0xFFFFFFFFFFFFFFFF
+                self.xmm[row.a[1]] = _lo | (_hi << 64)
+            elif op == "vcmpps":
+                _out = 0
+                for _i in range(4):
+                    _x = _st.unpack("<f", _st.pack("<I", (_a >> (32 * _i)) & 0xFFFFFFFF))[0]
+                    _y = _st.unpack("<f", _st.pack("<I", (source >> (32 * _i)) & 0xFFFFFFFF))[0]
+                    _pred = row.target & 7
+                    _ok = (_x == _y, _x < _y, _x <= _y, _x != _x or _y != _y, _x != _y, _x >= _y, _x > _y, _x == _x and _y == _y)[_pred]
+                    if _ok:
+                        _out |= 0xFFFFFFFF << (32 * _i)
+                self.xmm[row.a[1]] = _out
+            else:
+                _out = 0
+                for _i in range(2):
+                    _x = _st.unpack("<d", _st.pack("<Q", (_a >> (64 * _i)) & 0xFFFFFFFFFFFFFFFF))[0]
+                    _y = _st.unpack("<d", _st.pack("<Q", (source >> (64 * _i)) & 0xFFFFFFFFFFFFFFFF))[0]
+                    _pred = row.target & 7
+                    _ok = (_x == _y, _x < _y, _x <= _y, _x != _x or _y != _y, _x != _y, _x >= _y, _x > _y, _x == _x and _y == _y)[_pred]
+                    if _ok:
+                        _out |= 0xFFFFFFFFFFFFFFFF << (64 * _i)
+                self.xmm[row.a[1]] = _out
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
