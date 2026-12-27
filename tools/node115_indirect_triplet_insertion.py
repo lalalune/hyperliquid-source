@@ -91,10 +91,13 @@ def decode(code, base):
         begin = p
         target = rip_disp = None
         rex = 0
+        prefixes = []
         if code[p:p + 10] == bytes.fromhex('662e0f1f840000000000'):
             p += 10
             mnemonic, operands = 'nop', []
         else:
+            while p < len(code) and code[p] in (0x66, 0xf2, 0xf3, 0x2e, 0x3e):
+                prefixes.append(read(1))
             if 0x40 <= code[p] <= 0x4f:
                 rex = read(1)
             op = read(1)
@@ -190,15 +193,36 @@ def decode(code, base):
                     _, rm, group = modrm(8)
                     require(group == 0, 'Unsupported SETcc extension')
                     mnemonic, operands = 'set' + CONDITIONS[second & 15], [rm]
-                elif second in (0x10, 0x11):
-                    require(not rex & 8, 'Unexpected MOVUPS width prefix')
+                elif second in (0x10, 0x11, 0x28, 0x29, 0x57):
+                    # Mandatory SSE prefix: last F2/F3 wins over 66.
+                    # 0F 10/11: movups/movupd/movss/movsd; 0F 28/29:
+                    # movaps/movapd; 0F 57: xorps/xorpd.  F2/F3 on
+                    # 28/29/57 is #UD; REX.W is ignored on these forms.
+                    mandatory = 0
+                    for pre in prefixes:
+                        if pre in (0xf2, 0xf3):
+                            mandatory = pre
+                    if not mandatory and 0x66 in prefixes:
+                        mandatory = 0x66
+                    require(second in (0x10, 0x11) or mandatory not in (0xf2, 0xf3),
+                            'F2/F3 prefix on movaps/xorps form')
                     register, rm, _ = modrm(128)
-                    mnemonic = 'movups'
-                    operands = [register, rm] if second == 0x10 else [rm, register]
+                    mnemonic = {(0x10, 0): 'movups', (0x11, 0): 'movups',
+                                (0x10, 0x66): 'movupd', (0x11, 0x66): 'movupd',
+                                (0x10, 0xf3): 'movss', (0x11, 0xf3): 'movss',
+                                (0x10, 0xf2): 'movsd', (0x11, 0xf2): 'movsd',
+                                (0x28, 0): 'movaps', (0x29, 0): 'movaps',
+                                (0x28, 0x66): 'movapd', (0x29, 0x66): 'movapd',
+                                (0x57, 0): 'xorps', (0x57, 0x66): 'xorpd'}[(second, mandatory)]
+                    operands = [register, rm] if second in (0x10, 0x28, 0x57) else [rm, register]
                 else:
                     raise ValueError(f'Unsupported 0F opcode at {base + begin:#x}')
             else:
                 raise ValueError(f'Unsupported opcode at {base + begin:#x}')
+        require(not prefixes or mnemonic in ('movups', 'movupd', 'movss', 'movsd',
+                                             'movaps', 'movapd', 'xorps', 'xorpd'),
+                'Unsupported instruction prefixes')
+        require(p - begin <= 15, 'Instruction exceeds x86 length limit')
         row = {'va': base + begin, 'bytes': code[begin:p].hex(),
                'mnemonic': mnemonic, 'operands': operands}
         if target is not None:
