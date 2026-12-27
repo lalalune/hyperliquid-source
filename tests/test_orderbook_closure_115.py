@@ -29,6 +29,7 @@ class OrderbookClosure115Test(unittest.TestCase):
         self.assertIn("4/4 negative controls rejected", proc.stdout)
 
     def test_records_summary_and_manifest(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'records.json', 'verify.py'})
         records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
         self.assertEqual(
             records["observed_source_files"],
