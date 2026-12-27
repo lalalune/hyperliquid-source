@@ -12,6 +12,7 @@ PKT = ROOT / "research/work-items/RE-005-node115-seqmap-cautious-readers"
 
 class TestSeqmapCautiousReaders115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'both.patch', 'build.sh', 'builds.tsv', 'census.json', 'census.py', 'offline.log', 'rmp.patch', 'windows.tsv'})
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), want, rel)
