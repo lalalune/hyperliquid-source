@@ -234,7 +234,16 @@ def verify(image, objects, roots):
     return dict(target_sha256=SHA256, caller=caller, records=records, rechecked=rechecked), code
 
 
+EXPECTED_VALIDATION_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'Build c', 'Rejected three alternative key orders/layouts, threshold 32 and a redirected search.', '22 production functions, 16668 bytes', "Direct alloc bodies: {'binary_search_by': 17, 'from_iter': 20, 'wrap_copy': 17, 'remove_kv': 10, 'remove': 10}", "Further tree bodies: {'remove_leaf_kv': 17, 'bulk_steal_right': 15, 'remove_kv_tracking': 17, 'merge_tracking_child_edge': 11, 'bulk_steal_left': 15}", '64 new, 107 rechecked, 143042 bytes total.', 'Build d', 'Rejected three alternative key orders/layouts, threshold 32 and a redirected search.', '22 production functions, 16668 bytes', "Direct alloc bodies: {'binary_search_by': 17, 'from_iter': 20, 'wrap_copy': 17, 'remove_kv': 10, 'remove': 10}", "Further tree bodies: {'remove_leaf_kv': 17, 'bulk_steal_right': 15, 'remove_kv_tracking': 17, 'merge_tracking_child_edge': 11, 'bulk_steal_left': 15}", '64 new, 107 rechecked, 143042 bytes total.', '     Running tests/map_search.rs (offline)', '', 'running 3 tests', 'test direct_removal_demotes_before_the_next_entry_lookup ... ok', 'test tree_miss_also_rechecks_the_length_but_occupied_removal_does_not ... ok', 'test hit_and_insertion_point_across_every_split ... ok', '', 'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s']
+
+
+def validation_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_EXACT else 'validation.txt'
+
+
 if __name__ == "__main__":
+    if validation_exact_mismatch(open(HERE / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--save", action="store_true")
