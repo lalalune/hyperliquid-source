@@ -893,6 +893,12 @@ def run_writer(image, entry, roles, tag, cap, prefix):
 def recon_writer(tag, cap, prefix, names=NAMES, quote=b'"', grow_when_free=0, close=True):
     """Observable effect of one unit-variant writer: (bytes, events, final cap).
     Keyword arguments only exist for the negative controls."""
+    # The prefix is already stored in the Vec, so its length cannot
+    # exceed the capacity; a reserve on the quote byte would mask a
+    # prefix that was never inside the allocation.
+    if type(prefix) is not bytes or type(cap) is not int \
+            or not len(prefix) <= cap <= MASK:
+        raise ValueError('recon_writer requires exact bytes prefix within cap')
     buf = bytearray(prefix)
     events = []
 
