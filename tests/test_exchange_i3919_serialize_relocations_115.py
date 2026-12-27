@@ -37,6 +37,8 @@ class TestExchangeSerializeRelocations115(unittest.TestCase):
         cls.comp_bytes = (json.dumps(cls.comp, indent=2) + "\n").encode("utf-8")
 
     def test_manifest_disjointness_and_no_runtime_version_drift(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3919-exchange-serialize-relocations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         manifest = (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
         self.assertGreaterEqual(len(manifest), 5)
         for line in manifest:
