@@ -153,6 +153,7 @@ def table_arm(data, mode):
     # (movzx eax, dil): only modes 0..7 name a jump-table entry.
     # A mode outside that range read the dword before/after the
     # table and returned it as an arm the switch cannot take.
+    mode &= 0xFF
     if not 0 <= mode < 8:
         raise ValueError('table_arm mode outside the eight-arm switch: %r' % (mode,))
     return MODE_TABLE + struct.unpack_from('<i', read_va(data, MODE_TABLE + 4 * mode, 4))[0]
