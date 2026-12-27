@@ -201,7 +201,7 @@ class Machine(cpu.Machine):
         super().step()
 
     def two_byte(self, insn, key, bits, rexr, here):
-        if len(key) == 2 and key[1] == 0xF8 and insn.wide16 and not insn.rep and not any(
+        if len(key) == 2 and key[1] == 0xF8 and insn.wide16 and not insn.rep and insn.size <= 15 and not any(
                 b in (0xF0, 0x67) for b in self.image.data[insn.off:insn.modrm - 2]):
             # 66 0F F8 psubb: per-byte wrapping dest -= src128; a
             # legacy SSE m128 operand must be aligned (#GP), and an
