@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Authenticate and bind a #115 32-byte reverse-and-append leaf; never execute it."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -109,7 +124,7 @@ def direct_scan(data, text, target=START):
 
 def relocations(data, secs):
     """Read ELF64 Rela records naming this entry as a relative addend."""
-    rela = next(s for s in secs if s['name'] == '.rela.dyn')
+    rela = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     if rela['size'] % 24:
         raise ValueError('invalid Rela size')
     rows = []
@@ -122,7 +137,7 @@ def relocations(data, secs):
                          'addend': addend})
     if [r['slot_va'] for r in rows] != [0x64862f0, 0x6487058]:
         raise ValueError('relocation targets mismatch')
-    ro = next(s for s in secs if s['name'] == '.data.rel.ro')
+    ro = _next_required((s for s in secs if s['name'] == '.data.rel.ro'), "s matching s['name'] == '.data.rel.ro'")
     if not all(ro['address'] <= r['slot_va'] and r['slot_va'] + 8 <= ro['address'] + ro['size'] for r in rows):
         raise ValueError('relocation slot outside data.rel.ro')
     return rows
@@ -131,7 +146,7 @@ def relocations(data, secs):
 def evidence(data):
     digest(data)
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     if (text['address'], text['size']) != (0x1419300, 0x63f0a00 - 0x1419300):
         raise ValueError('text extent mismatch')
     offset = text['offset'] + START - text['address']
@@ -147,7 +162,7 @@ def evidence(data):
     cie = cies[CIE]
     if cie['augmentation'] != 'zR':
         raise ValueError('CIE mismatch')
-    frame = next(s for s in secs if s['name'] == '.eh_frame')
+    frame = _next_required((s for s in secs if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
     def raw_record(va):
         off = frame['offset'] + va - frame['address']
         length = struct.unpack_from('<I', data, off)[0] + 4
