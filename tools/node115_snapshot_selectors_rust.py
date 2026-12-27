@@ -9,6 +9,35 @@ import decimal_scaled_u64 as cpu
 import snapshot_selection_static as native
 from elf_index import sections
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'artifacts/node/115/hl-node'
 COMPONENT=ROOT/'src/node115-snapshot-selectors'
@@ -100,7 +129,7 @@ def inspect(binary):
  data=Path(binary).read_bytes()
  if len(data)!=105896032 or sha(data)!=native.SHA:raise ValueError('pinned node115 identity mismatch')
  record=native.analyze(data)
- if record!=json.loads((native.PACKET/'records.json').read_text()):raise ValueError('accepted static records changed')
+ if record!=_strict_json_loads((native.PACKET/'records.json').read_text()):raise ValueError('accepted static records changed')
  shared=cpu.Image(data)
  blocker={'shared_image':'target-independent sections and FDEs','file_backed_sections':len(shared.sections)}
  image=Image(data)
@@ -184,7 +213,7 @@ def build(binary,rustc,output):
     output=Path(output)
     need(not output.exists(),'output must be new')
     result=oracle(binary)
-    freeze=json.loads((PACKET/'FREEZE.json').read_text())
+    freeze=_strict_json_loads((PACKET/'FREEZE.json').read_text())
     need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],
          'frozen expectations differ before compiler')
     version=subprocess.check_output([str(rustc),'-Vv'],text=True)
@@ -237,7 +266,7 @@ def build(binary,rustc,output):
         _,exe=library(changed,folder/'build',3)
         p=run([exe],input=result['inputs'].decode())
         need(p.returncode==0,'mutant must emit comparison rows')
-        actual=p.stdout.splitlines();expected=result['expected'].decode().splitlines()
+        actual=_evidence_lines(p.stdout);expected=_evidence_lines(result['expected'].decode())
         mismatch=sum(a!=b for a,b in zip(actual,expected))
         need(len(actual)==len(expected) and mismatch>0,'compiled mutation escaped')
         smoke=test(changed,folder)
