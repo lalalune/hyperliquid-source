@@ -395,6 +395,34 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex:
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        vex_pp = window[pos] & 3
+        vex_op = window[pos + 1]
+        if not vex_l and vex_op == 0x2A and vex_pp in (2, 3):
+            rex = 4 if not window[pos] & 0x80 else 0
+            pos += 2
+            reg, rm = modrm(False)
+            name = "vcvtsi2sd" if vex_pp == 3 else "vcvtsi2ss"
+            return finish(name, ("x", reg), rm, 4, cc=vex_v)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (vex_map == 1 and not vex_l and vex_op == 0x2A
+                and vex_pp in (2, 3)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(False)
+            name = "vcvtsi2sd" if vex_pp == 3 else "vcvtsi2ss"
+            return finish(name, ("x", reg), rm, 8 if vex_w else 4,
+                          cc=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1198,6 +1226,20 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vcvtsi2ss", "vcvtsi2sd"):
+            double = op == "vcvtsi2sd"
+            raw = self.get(row.b, width)
+            signed = raw - (1 << (8 * width)) if raw >> (8 * width - 1) else raw
+            if double:
+                bits = struct.unpack("<Q", struct.pack(
+                    "<d", float(signed)))[0]
+                self.xmm[row.a[1]] = ((self.xmm[row.cc] & ~MASK[8])
+                                      | bits)
+            else:
+                bits = struct.unpack("<I", struct.pack(
+                    "<f", float(signed)))[0]
+                self.xmm[row.a[1]] = ((self.xmm[row.cc] & ~MASK[4])
+                                      | bits)
         else:
             self.step_vector(row, op)
         return row.next
