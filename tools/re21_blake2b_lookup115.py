@@ -394,6 +394,8 @@ def relocations(data, secs):
     if len(found) != 1 or found[0]['size'] % 24:
         raise ValueError('invalid dynamic RELA section')
     sec = found[0]
+    if sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     result = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
         target, info, addend = struct.unpack_from('<QQq', data, off)
