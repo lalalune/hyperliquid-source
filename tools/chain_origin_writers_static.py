@@ -59,6 +59,19 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT
 from elf_index import sections
@@ -1055,8 +1068,8 @@ def generate(binary, output):
                            f'--start-address={start:#x}',
                            f'--stop-address={end:#x}', str(binary)])
         decode_export(text, start, end, body)
-    readelf = executable('readelf',
-                         ['--debug-dump=frames', str(binary)]).splitlines()
+    readelf = _evidence_lines(executable('readelf',
+                         ['--debug-dump=frames', str(binary)]))
     cie_lines = {}
     for line in readelf:
         parts = line.split()
