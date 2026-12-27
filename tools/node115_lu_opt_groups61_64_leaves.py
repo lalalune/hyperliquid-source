@@ -205,7 +205,7 @@ def main():
             check(calls == ["63f0d70"], "%s single call is __stack_chk_fail PLT" % name)
         bad = []
         for l in txt.splitlines():
-            m = re.match(r"\s*([0-9a-f]+):\t[0-9a-f ]+\t(j\w+|call)\s+([0-9a-f]+)", l)
+            m = re.match('\\s*([0-9a-f]+):\\t[0-9a-f ]+\\t(j\\w+|call)\\s+([0-9a-f]+)', l, flags=re.ASCII)
             if m:
                 tgt = int(m.group(3), 16)
                 if m.group(2) == "call":
