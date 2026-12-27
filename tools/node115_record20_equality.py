@@ -176,8 +176,12 @@ def model(left, right, count):
     # unread on that arm. Otherwise the buffers are exact
     # bytes/bytearray records: a str/list spelling compares
     # characters/elements that were never record bytes.
-    if type(count) is not int or count < 0:
+    if type(count) is not int:
         raise ValueError('invalid record buffers')
+    # rdx is a qword: only its low 64 bits are the count, so
+    # 2**64 is the zero arm (buffers unread) and negative
+    # spellings wrap, exactly as the register reads them.
+    count &= (1 << 64) - 1
     if count == 0:
         return True
     if type(left) not in (bytes, bytearray) \
