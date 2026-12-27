@@ -71,7 +71,7 @@ def _rcx_plus58_load(win):
         raise ValueError('_rcx_plus58_load requires exact bytes win')
     """Last `mov rcx, [base(+index)+0x58]` (REX.W, opcode 8b, reg=rcx, disp8 0x58)."""
     best = -1
-    for i in range(len(win) - 4):
+    for i in range(len(win) - 3):
         rex, op, modrm = win[i], win[i + 1], win[i + 2]
         if not (0x48 <= rex <= 0x4f) or rex & 4 or op != 0x8b or modrm >> 6 != 1 or (modrm >> 3) & 7 != 1:
             continue
@@ -108,7 +108,7 @@ def _index_reg(data, site):
     lo = site - 0xc0
     win = read_va(data, lo, site - lo)
     found = None
-    for i in range(len(win) - 6):
+    for i in range(len(win) - 5):
         if win[i:i + 2] == b'\xff\x15':
             target = lo + i + 6 + struct.unpack_from('<i', win, i + 2)[0]
             if target == CLS_SLOT:
@@ -116,10 +116,10 @@ def _index_reg(data, site):
                 if hit:
                     found = ('slot 0x64e7b20 rsi', hit[1], lo + hit[0])
         rex = win[i]
-        if 0x48 <= rex <= 0x4f and win[i + 1] == 0x69 and win[i + 2] >> 6 == 3 and win[i + 3:i + 7] == b'\x10\x05\x00\x00':
+        if i + 7 <= len(win) and 0x48 <= rex <= 0x4f and win[i + 1] == 0x69 and win[i + 2] >> 6 == 3 and win[i + 3:i + 7] == b'\x10\x05\x00\x00':
             found = ('imul *0x510', REGS[(win[i + 2] & 7) | ((rex & 1) << 3)], lo + i)
         # bounds check against Locus cls length: cmp REG, [X+0x7d0]
-        if 0x48 <= rex <= 0x4f and win[i + 1] == 0x3b and win[i + 2] >> 6 == 2 and win[i + 2] & 7 != 4 \
+        if i + 7 <= len(win) and 0x48 <= rex <= 0x4f and win[i + 1] == 0x3b and win[i + 2] >> 6 == 2 and win[i + 2] & 7 != 4 \
                 and win[i + 3:i + 7] == b'\xd0\x07\x00\x00':
             found = ('cmp len +0x7d0', REGS[((win[i + 2] >> 3) & 7) | ((rex & 4) << 1)], lo + i)
     return found
