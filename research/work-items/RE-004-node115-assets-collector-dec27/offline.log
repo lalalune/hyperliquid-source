@@ -1,0 +1,21 @@
+RE-004-node115-assets-collector-dec27 #3908 | python 3.12.14 capstone 5.0.7 pyelftools 0.33
+python3 -B research/work-items/RE-004-node115-assets-collector-dec27/verify.py --root "$R"
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+prediction reads blocked at both file boundaries
+add      0x64df520 from 5 peer fields, pool 5
+error    0x64df498 from 9 peer fields, pool 5
+free     0x64df4a0 from 5 peer fields, pool 5
+PDI peer 0x64443f0 from 10 peer fields, pool 10
+malloc   0x64df480 from 5 peer fields, pool 5
+mul      0x64df870 from 5 peer fields, pool 5
+reserve  0x231e050 from 2 peer fields, pool 34
+resume   0x63f0a50 from 5 peer fields, pool 278
+rejected 8 peer conflicts
+PDI copies 10, disjoint references 104, unique residual and nearest to both caller anchors 0x642d970
+prediction 0x23446c0..0x2344d70 14 fields sha256 045c9c8545c5b1c098d97294a085c8251d89253a8713f9014a0de7b9f2b53325
+rejected direct Location transfer 1700/1712 equal, differences [1605, 1606, 1607, 1620, 1621, 1622, 1635, 1636, 1637, 1648, 1649, 1650]
+raw 1656/1712 equal, 56 differences
+placed 1712/1712 equal, differences []
+rejected 386 wrong destinations, 14 omitted addends, 13696 single-bit flips
+records.json b34b72c796ed1b406f42f2a8b06401b5992e8e59d016b3dfa7acbda8ff4de81f
+placed.bin 045c9c8545c5b1c098d97294a085c8251d89253a8713f9014a0de7b9f2b53325
