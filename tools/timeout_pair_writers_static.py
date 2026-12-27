@@ -732,7 +732,7 @@ def main(argv):
         print(json.dumps({'generated': True}))
         return 0
     expected = json.loads((OUT / 'records.json').read_text())
-    print(json.dumps({'matches': records == expected}))
+    print(json.dumps({'matches': records == expected}, sort_keys=True))
     return 0 if records == expected else 1
 
 
