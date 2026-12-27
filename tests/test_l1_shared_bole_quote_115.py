@@ -35,3 +35,8 @@ class BoleQuote(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         script = root / "research/work-items/RE-001-i3914-bole-quote-115/sequence.py"
         subprocess.run([sys.executable, "-B", str(script)], check=True, cwd=root)
+
+    def test_compiled_caller_and_closure(self):
+        root = Path(__file__).resolve().parents[1]
+        script = root / "research/work-items/RE-001-i3914-bole-quote-115/composed.py"
+        subprocess.run([sys.executable, "-B", str(script)], check=True, cwd=root)

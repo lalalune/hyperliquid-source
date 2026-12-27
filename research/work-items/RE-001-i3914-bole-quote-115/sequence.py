@@ -34,7 +34,7 @@ class Pair(Inline):
 
     def step(self, row):
         if row.va == Inline.entry:
-            self.calls.append((self.regs[cpu.RDI], self.regs[cpu.RSI]))
+            self.operations.append((self.regs[cpu.RDI], self.regs[cpu.RSI]))
         if row.va in (0x55DEDCF, 0x55DEDDE):
             self.amounts.append(self.regs[cpu.RAX])
         return super().step(row)
@@ -44,7 +44,7 @@ class Pair(Inline):
         self.visits, self.updates = [], []
         self.fixture(*case, prepare=prepare)
         self.live = {}
-        self.allocations, self.calls, self.amounts = [], [], []
+        self.allocations, self.operations, self.amounts = [], [], []
         m = self.memory
         m.put_bytes(ENV, bytes(32))
         m.write(STATE + 0x7BC, 2, flags)
@@ -54,8 +54,8 @@ class Pair(Inline):
                                 cpu.RCX: self.mode, cpu.R8: USER, cpu.R9: POOLS})
         require(m.bytes_at(STATE, len(before)) == before, "input modified")
         require(not self.live, "unreleased storage")
-        require([op for _, op in self.calls] == [3, 0], "operation order")
-        require(self.calls[0][0] == self.calls[1][0], "different capture")
+        require([op for _, op in self.operations] == [3, 0], "operation order")
+        require(self.operations[0][0] == self.operations[1][0], "different capture")
         withdrawn, borrowed = self.amounts
         total = self.regs[cpu.RDX]
         require(first == withdrawn, "first return")

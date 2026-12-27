@@ -274,3 +274,66 @@ Run `python3 -B "$q/sequence.py"` and the same crate test for
 [sequence.log](sequence.log). The Rust projection takes the resolved
 reserve by value. The two modes, one-position and equal-time limits
 of the in-place trial still apply.
+
+## Compiled caller and in-place closure
+
+[composed.patch](composed.patch) extends the second diagnostic build.
+The question is whether the closure with the two override levels, the
+mode-dependent policy, the operation guard and the actual trial loop
+can be compiled in the caller's context and reproduce both calls.
+The build uses a borrowed account, a temporary reserve map and two
+calls to one closure. The earlier assets probe used a stand-in for this
+body. The names, padding and opaque helper signatures are hypotheses.
+
+From the repository root use an empty directory at this depth so the
+harness's relative paths resolve.
+
+```sh
+q=research/work-items/RE-001-i3914-bole-quote-115
+base=research/work-items/RE-004-i3908-bole-quote-2c62820
+d=work/quote-rebuild/clean
+mkdir -p "$d"
+cp -a "$base/harness" "$d/"
+for delta in repayment policy composed; do
+  patch -d "$d/harness" -p1 < "$q/$delta.patch"
+done
+CARGO_TARGET_DIR="$PWD/work/composed-build" CARGO_INCREMENTAL=0 RUSTFLAGS='-C save-temps' \
+  cargo +1.95.0 build -j 4 --manifest-path "$d/harness/Cargo.toml" \
+  --release --target x86_64-unknown-linux-gnu --offline --locked
+python3 -B "$q/composed.py" --deps work/composed-build/x86_64-unknown-linux-gnu/release/deps
+```
+
+[composed.py](composed.py) checks both compiler bodies, relocations,
+literal bytes and operation-table destinations against [the saved
+records](composed.json). Omit --deps to replay those records alone.
+With --deps it also compares the caller's frame and exception sites.
+[The clean build](composed.log) agrees with the first extraction.
+The caller matches all bytes outside twelve compiler-specified
+four-byte fields, and both call relocations name the rebuilt closure.
+The caller retains the existing assets registration.
+
+The interpreter places the caller and closure at 0x18000000 and
+0x18010000. It resolves the two direct calls to that closure, computes
+the signed operation offsets from the object's four table relocations
+and uses the compiler's floating point constants. DIRECT and GOT bind
+the exercised external roles to the same #115 helpers and hooks as the
+target replay. This tests the reconstructed bodies with target callees.
+It gives no independent identity proof for those callees. The 34
+unresolved fields, including source locations and cleanup paths, point
+to unmapped addresses. No comparison of opaque pointer identity is
+intended. Neither the captured ELF nor the probe is executed natively.
+
+Across 504 pairs both runs agree on the two return registers, 1008
+intermediate account and reserve snapshots, 410 reserve updates, 786
+allocations, alert counts and the order of 75646 tracked helper visits
+including closure entry. The blocked, disabled and absent cases agree.
+Routing withdrawal through the supply arm breaks the blocked case.
+An unresolved first closure call stops interpretation.
+
+The closure measures 9903 bytes against 9978. Its stack allocation is
+0x648 against 0xb88 and it has 40 exception sites against 33. The
+compiler dispatches to relative offsets 0x9c and 0xaa where the target
+uses 0x9b and 0x91. The arm grouping agrees but the table at 0x927af8
+remains unmatched. No closure or data registration follows. Multi-token
+and tree paths, elapsed time, inflow checks and cleanup on unwind remain
+outside the replay.
