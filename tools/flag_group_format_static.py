@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-015: digest-bound node115 format consumer 0x141e3a0 of the flag-group pointer."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -479,7 +490,7 @@ def template_records(data):
 
 
 def analyze(data):
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     by_offset,target_hits=relocations(data)
     if target_hits!=[SLOT_SELF]:
         raise ValueError('consumer relocation reference changed')
