@@ -60,6 +60,21 @@ addends; panic Location statics are read as raw qwords
 plus their RELATIVE addend.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import bisect
 import hashlib
 import json
@@ -405,7 +420,7 @@ def rela_entries(data):
 
 def direct_refs(data, target):
     """Direct relative call/jump sites to `target` in .text."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base_va, base_off = text['address'], text['offset']
     blob = data[base_off:base_off + text['size']]
     hits = []
@@ -422,7 +437,7 @@ def direct_refs(data, target):
 
 def rip_relative_refs(data, target):
     """Rip-relative slot/lea references to `target` in .text."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     va0, fo0, size = text['address'], text['offset'], text['size']
     blob = data[fo0:fo0 + size]
     starts = set()
