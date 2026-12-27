@@ -385,6 +385,16 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC5 and not opsize and not rep and not repne:
+        vex = window[pos]
+        if not vex & 4 and window[pos + 1] == 0x51:
+            src1 = (~(vex >> 3)) & 15
+            pos += 2
+            reg, rm = modrm(True)
+            if not vex & 0x80:
+                reg += 8
+            _name = {0: "vsqrtps", 1: "vsqrtpd", 2: "vsqrtss", 3: "vsqrtsd"}[vex & 3]
+            return finish(_name, ("x", reg), rm, 16, cc=src1)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1115,6 +1125,24 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vsqrtps", "vsqrtpd", "vsqrtss", "vsqrtsd"):
+            import struct as _st, math as _math
+
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            if op == "vsqrtps":
+                _vals = _st.unpack("<4f", source.to_bytes(16, "little"))
+                self.xmm[row.a[1]] = int.from_bytes(_st.pack("<4f", *(_math.sqrt(_v) for _v in _vals)), "little")
+            elif op == "vsqrtpd":
+                _vals = _st.unpack("<2d", source.to_bytes(16, "little"))
+                self.xmm[row.a[1]] = int.from_bytes(_st.pack("<2d", *(_math.sqrt(_v) for _v in _vals)), "little")
+            elif op == "vsqrtss":
+                _v = _st.unpack("<f", _st.pack("<I", source & 0xFFFFFFFF))[0]
+                _r = _st.unpack("<I", _st.pack("<f", _math.sqrt(_v)))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.cc] & ~0xFFFFFFFF) | _r
+            else:
+                _v = _st.unpack("<d", _st.pack("<Q", source & 0xFFFFFFFFFFFFFFFF))[0]
+                _r = _st.unpack("<Q", _st.pack("<d", _math.sqrt(_v)))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.cc] & ~0xFFFFFFFFFFFFFFFF) | _r
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
