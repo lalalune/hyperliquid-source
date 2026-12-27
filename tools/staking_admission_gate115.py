@@ -391,6 +391,31 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x0F and rep and not opsize and not repne:
+        field = (window[pos + 1] >> 3) & 7
+        mod = window[pos + 1] >> 6
+        if window[pos] == 0x01 and window[pos + 1] in (0xE8, 0xEA) and not rex:
+            name = "setssbsy" if window[pos + 1] == 0xE8 else "saveprevssp"
+            pos += 2
+            return finish(name)
+        if window[pos] == 0x01 and field == 5 and mod != 3:
+            pos += 1
+            reg, rm = modrm()
+            return finish("rstorssp", rm, w=8)
+        if window[pos] == 0xAE and field == 6 and mod != 3:
+            pos += 1
+            reg, rm = modrm()
+            return finish("clrssbsy", rm, w=8)
+        if window[pos] == 0xAE and field == 5 and mod == 3:
+            pos += 1
+            reg, rm = modrm()
+            return finish("incsspq" if rex & 8 else "incsspd", rm,
+                          w=8 if rex & 8 else 4)
+        if window[pos] == 0x1E and field == 1 and mod == 3:
+            pos += 1
+            reg, rm = modrm()
+            return finish("rdsspq" if rex & 8 else "rdsspd", rm,
+                          w=8 if rex & 8 else 4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1162,6 +1187,27 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("setssbsy", "saveprevssp", "clrssbsy", "rstorssp",
+                    "incsspq", "incsspd", "rdsspq", "rdsspd"):
+            if op == "setssbsy":
+                self.ssbsy = True
+            elif op == "saveprevssp":
+                self.prev_ssp = getattr(self, "ssp", 0)
+                self.ssbsy = False
+            elif op == "clrssbsy":
+                addr = self.address(row.a)
+                self.memory.write(addr, 8, self.memory.read(addr, 8) & ~1)
+                self.ssbsy = False
+            elif op == "rstorssp":
+                token = self.memory.read(self.address(row.a), 8)
+                self.ssp = token & ~7
+                self.ssbsy = True
+            elif op in ("incsspq", "incsspd"):
+                shift = 3 if op == "incsspq" else 2
+                self.ssp = (getattr(self, "ssp", 0)
+                            + (self.get(row.a, width) << shift)) & MASK[8]
+            else:
+                self.put(row.a, width, getattr(self, "ssp", 0))
         else:
             self.step_vector(row, op)
         return row.next
