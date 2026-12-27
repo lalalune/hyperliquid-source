@@ -4,6 +4,17 @@
 Python 3.10+ stdlib and the repository's stdlib ELF/FDE parsers only. No native
 disassembler, subprocess, target execution, network, or third-party packages.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -124,11 +135,11 @@ def validate_walk(body):
     rows = decode(body)
     if len(body) != END - START:
         raise ValueError('body extent changed')
-    by_address = {row['address']: row for row in rows}
-    edges = {r['address']: (r['branch'], r['target']) for r in rows if 'branch' in r}
+    by_address = strict_dict_comp(((row['address']), (row)) for row in (rows))
+    edges = strict_dict_comp(((r['address']), ((r['branch'], r['target']))) for r in (rows) if ('branch' in r))
     if edges != EXPECTED_EDGES or any(t not in by_address for _, t in edges.values()):
         raise ValueError('branch target or condition changed')
-    facts = {r['fact']: r['value'] for r in rows if 'fact' in r}
+    facts = strict_dict_comp(((r['fact']), (r['value'])) for r in (rows) if ('fact' in r))
     if facts != EXPECTED_FACTS or sum('fact' in r for r in rows) != len(facts):
         raise ValueError('semantic immediate changed')
     # Enumerate all reachable edges; no call, external transfer, undecoded byte,
