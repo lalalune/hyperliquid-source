@@ -185,6 +185,8 @@ def decode(image, va):
             kw['size'] = 1
             if not rex and ((reg & 7) >= 4 or (rm[0] == 'reg' and rm[1] >= 4)):
                 raise Reject('legacy high-byte register at 0x%x' % va)
+        if op == 0x8d and rm[0] == 'reg':
+            raise Reject('lea with a register operand at 0x%x' % va)
         if op == 0x63:
             if not w:
                 raise Reject('movsxd without REX.W at 0x%x' % va)
