@@ -629,7 +629,18 @@ def section(image, name, start, end, header, rows_fn, controls, table_path):
     }
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['is_sub_account: 200 rows, 13 controls (0x366b040..0x366b0c6)', 'master_lookup: 216 rows, 16 controls (0x366af60..0x366b035)', 'new_sub_account_user: 51 rows, 14 controls (0x366aca0..0x366af57)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     write = parser.parse_args().write
