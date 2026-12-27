@@ -368,27 +368,23 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x7D, 0x7E, 0x7F):
-        # AVX512/VL two-source permute, 128-bit unmasked
-        # (EVEX.128.66.0F38: 7D vpermt2b W=0 / vpermt2w
-        # W=1, 7E vpermt2d W=0 / vpermt2q W=1, 7F
-        # vpermt2ps W=0 / vpermt2pd W=1): dest in ModRM
-        # reg is also the index vector input, first table
-        # in EVEX.vvvv/V' (cc), second table in r/m.
-        # Only aaa=0, z=0, b=0, L'L=00 (P2 exactly 0x08)
-        # accepted; registers above xmm15 raise
-        # EvidenceError (no k registers).  Disp8 scaled
-        # by 16 (m128).
-        op = {(0x7D, 0): "vpermt2b", (0x7D, 1): "vpermt2w",
-              (0x7E, 0): "vpermt2d", (0x7E, 1): "vpermt2q",
-              (0x7F, 0): "vpermt2ps", (0x7F, 1): "vpermt2pd"}[
-                  (window[pos + 3], window[pos + 1] >> 7)]
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x03 == 1 and window[pos + 2] == 0x08 and window[pos + 3] == 0x7F:
+        # AVX512F/VL two-table permute, 128-bit unmasked
+        # (EVEX.128.66.0F38 7F: W=0 vpermt2ps, W=1
+        # vpermt2pd): dest/first table in ModRM reg
+        # (EVEX.R/R'), index source in EVEX.vvvv/V'
+        # (carried in cc), second table in r/m.  Only
+        # aaa=0, z=0, b=0, L'L=00, V' as index bit
+        # (P2 exactly 0x08, so index above xmm15 is
+        # rejected) accepted; registers above xmm15
+        # raise EvidenceError (no k registers).
+        # Disp8 scaled by 16 (m128 second table).
+        op = "vpermt2pd" if window[pos + 1] & 0x80 else "vpermt2ps"
         evex_r = 0 if window[pos] & 0x80 else 8
         evex_x = 0 if window[pos] & 0x40 else 8
         evex_b = 0 if window[pos] & 0x20 else 8
         evex_rr = 0 if window[pos] & 0x10 else 16
         src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
-        disp_scale = 16
         pos += 4
         mod_rm = window[pos]
         pos += 1
@@ -423,7 +419,7 @@ def decode(read, va):
             if operand is None:
                 disp = 0
                 if mod == 1:
-                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
                     pos += 1
                 elif mod == 2 or rip:
                     if rip:
@@ -1504,38 +1500,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
-        elif op in ("vpermt2b", "vpermt2w", "vpermt2d", "vpermt2q", "vpermt2ps", "vpermt2pd"):
-            # AVX512/VL two-source permute, 128-bit
-            # unmasked (EVEX.128.66.0F38 7D/7E/7F): the
-            # dest register is also the index vector;
-            # per element the low index bits select from
-            # the concatenated tables (vvvv first table
-            # in row.cc, r/m second table): byte &31,
-            # word &15, dword/ps &7, qword/pd &3, with
-            # selections in the upper half taken from
-            # the second table.  All inputs are read
-            # before dest is written, so dest may alias
-            # either table.  Native-verified: b index
-            # [0,1,15,16,17,31,32,255,...] over tables
-            # 0..15 / 100..115 -> [0,1,15,100,101,115,
-            # 0,115,...], d [0,5,7,9] -> [10,21,23,11]
-            # over [10..13]/[20..23], q [3,2] ->
-            # [2001,2000] over [1000,1001]/[2000,2001].
-            bits = {"vpermt2b": 8, "vpermt2w": 16,
-                     "vpermt2d": 32, "vpermt2ps": 32,
-                     "vpermt2q": 64, "vpermt2pd": 64}[op]
-            count = 128 // bits
-            index_vec = self.xmm[row.a[1]]
-            table1 = self.xmm[row.cc]
+        elif op in ("vpermt2ps", "vpermt2pd"):
+            # AVX512F/VL two-table permute, 128-bit
+            # unmasked (EVEX.128.66.0F38 7F, W=0
+            # vpermt2ps / W=1 vpermt2pd): the dest
+            # register is also the first table, the
+            # EVEX.vvvv source (row.cc) holds the
+            # indices, and r/m is the second table.
+            # Each result element is selected by the
+            # low 3 bits (ps, 8 dwords across both
+            # tables) or low 2 bits (pd, 4 qwords) of
+            # the index element; upper index bits are
+            # ignored and element bits are copied
+            # verbatim (NaN payloads preserved).
+            # Native-verified: ps table1 [10,11,12,13],
+            # index [0,5,0xFFFFFFF7,3], table2
+            # [20,21,22,23] -> [10,21,23,13]; pd
+            # table1 [100,101], index
+            # [3,0xFFFFFFFFFFFFFFFE], table2 [200,201]
+            # -> [201,200].  All three sources are
+            # read before dest is written, so dest may
+            # alias the index or either table.
+            bits = 64 if op == "vpermt2pd" else 32
+            lanes = 128 // bits
+            table1 = self.xmm[row.a[1]]
+            indices = self.xmm[row.cc]
             table2 = self.vector(row.b)
-            elem_mask = (1 << bits) - 1
             result = 0
-            for lane in range(count):
-                sel = ((index_vec >> (bits * lane))
-                       & elem_mask) & (2 * count - 1)
-                table = table1 if sel < count else table2
-                elem = ((table >> (bits * (sel % count)))
-                        & elem_mask)
+            for lane in range(lanes):
+                sel = (indices >> (bits * lane)) & (2 * lanes - 1)
+                table = table1 if sel < lanes else table2
+                elem = (table >> (bits * (sel % lanes))) & ((1 << bits) - 1)
                 result |= elem << (bits * lane)
             self.xmm[row.a[1]] = result
         elif op == "andpd":
