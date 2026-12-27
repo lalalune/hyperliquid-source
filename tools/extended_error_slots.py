@@ -69,6 +69,21 @@ research/work-items/RE-005-node115-extended-error-slots/.
 
 from __future__ import annotations
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import re
@@ -267,7 +282,7 @@ def census(data: bytes, rel: dict, fdes: dict) -> dict:
     for addr, addend in rel.items():
         if addend in shims:
             slot_of.setdefault(addend, []).append(addr)
-    text = next(s for s in sections(data) if s["name"] == ".text")
+    text = _next_required((s for s in sections(data) if s["name"] == ".text"), 's matching s["name"] == ".text"')
     sane: list[int] = []
     for shim, slots in slot_of.items():
         for slot in slots:
