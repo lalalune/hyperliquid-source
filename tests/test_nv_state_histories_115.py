@@ -12,7 +12,7 @@ class TestNvStateHistories115(unittest.TestCase):
     def test_manifest_sha256(self):
         manifest = PACKET / "MANIFEST.sha256"
         lines = [line.strip() for line in manifest.read_text().splitlines() if line.strip()]
-        self.assertGreaterEqual(len(lines), 5)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'README.md', 'controls.json', 'fdes.tsv', 'vectors.tsv', 'verify.py'})
         for line in lines:
             expected, rel = line.split(None, 1)
             actual = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
