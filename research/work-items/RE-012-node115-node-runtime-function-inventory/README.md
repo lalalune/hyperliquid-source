@@ -34,21 +34,26 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 852 | 669,853 | 849 (849 raw-equal), 662,156 B |
-| B own-location | 15 | 140,287 | 0 |
+| A registered | 853 | 672,206 | 850 (850 raw-equal), 664,509 B |
+| B own-location | 14 | 137,934 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 1 | 1,710 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **886** | **1,061,462** | **849** |
+| **Counted** | **886** | **1,061,462** | **850** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 2 | 41,567 | not counted |
+
+The [step sampler](../RE-012-i3927-step-sampler/README.md) at 0x5b2a130
+moves from B to A. Its 2,353 bytes agree after scheduling one IR address
+calculation and placing 30 relocation fields. Its five incoming calls are
+outside the counted functions. [Verification](refresh.log) keeps the same
+886 functions and the same denominator in bytes.
 
 The [peer work destructor](../RE-012-i3927-peer-work-drop/README.md)
 at 0x5a49fd0 adds 654 bytes to both the counted and compared totals.
 The own-location stream calls it twice. Its additional peer-task caller
-had kept it out of the private-callee set. The 37 outstanding functions
-are unchanged. See [the refreshed checks](refresh.log).
+had kept it out of the private-callee set.
 
 The #3927 refresh on `8b933abf8a7` with the three new node-runtime windows
 adds two cancellation paths, [0x2ac07c0](../RE-012-i3927-two-await-drop/README.md)
@@ -57,9 +62,9 @@ listener](../RE-012-i3927-consensus-port-accept/README.md) at 0x2cc02d0 moves
 from B to A. These add 4,391 bytes of placed comparisons. No helper or
 independent link equivalence follows from those placements.
 
-Three registered functions have different rebuilt extents. The 33 B rows
-and the one private callee have no window. Together these 37 functions span
-399,306 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
+Three registered functions have different rebuilt extents. The 32 B rows
+and the one private callee have no window. Together these 36 functions span
+396,953 bytes. The restore and loader startup pair 0x2ae41e0 and 0x2cde430
 remain in B. See [the replay](refresh.log) for binary and ownership checks.
 
 ## Earlier inventories

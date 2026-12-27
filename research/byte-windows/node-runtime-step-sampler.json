@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-step-time-sampler-5b2a130",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 95592752,
+      "end": 95595105,
+      "label": "node/src/group_and_seq_sampler.rs step-key latency sample, daily minimum and cadence gate (0x5b2a130)",
+      "source_kind": "Rust 1.95.0 ThinLTO, one IR address calculation rescheduled, LLVM 23.1.5, 30 observed placements",
+      "boundary_basis": "Complete node #115 FDE, five direct calls, matching CIE, CFA, personality, LSDA and observer Location",
+      "target_body_sha256": "c85bc4cf1a11d7d4c7ee633b4b30772377032238b08c9c51569ba7b411a4efb6",
+      "evidence": "research/work-items/RE-012-i3927-step-sampler/records.json",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-step-sampler/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2353,
+        "body_sha256": "c85bc4cf1a11d7d4c7ee633b4b30772377032238b08c9c51569ba7b411a4efb6"
+      }
+    }
+  ]
+}
