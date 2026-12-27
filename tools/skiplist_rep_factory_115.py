@@ -374,7 +374,10 @@ def arena_init(mem, arena, rsi, rdx, rcx, hardware_concurrency):
 def round_up_to(value, unit):
     """The +0x938 rounding in 0x605dd90: ((value - 1) // unit + 1)
     * unit, applied only when 0 < unit < value."""
-    return ((value - 1) // unit + 1) * unit
+    # value/unit are qwords: the rounding wraps at 64 bits.
+    value &= 0xFFFFFFFFFFFFFFFF
+    unit &= 0xFFFFFFFFFFFFFFFF
+    return (((value - 1) // unit + 1) * unit) & 0xFFFFFFFFFFFFFFFF
 
 
 def counter_add(mem, header, size):
@@ -559,6 +562,10 @@ def owner_dispatch(factory_slot20, factory):
     slot 20 (0x5f04d90) -> call slot 19 directly; anything else
     -> call slot 20 itself with the extra r9 argument. Returns
     "slot19" or "slot20"."""
+    # The slot-20 entry is a qword: a wide spelling of the
+    # canonical address is still the canonical forwarder.
+    if type(factory_slot20) is int:
+        factory_slot20 &= 0xFFFFFFFFFFFFFFFF
     if factory_slot20 == CANONICAL_SLOT20:
         return "slot19"
     return "slot20"
