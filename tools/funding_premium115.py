@@ -567,6 +567,11 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x01, 0x02, 0x03, 0x05, 0x06, 0x07):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x01: "phaddw", 0x02: "phaddd", 0x03: "phaddsw", 0x05: "phsubw", 0x06: "phsubd", 0x07: "phsubsw"}[three], ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1200,6 +1205,23 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("phaddw", "phaddd", "phaddsw", "phsubw", "phsubd", "phsubsw"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            size = 4 if op.endswith("d") else 2
+            bits = 8 * size
+            def signed(value, lane):
+                raw = (value >> (bits * lane)) & MASK[size]
+                return raw - (1 << bits) if raw >> (bits - 1) else raw
+            out = []
+            for value in (left, right):
+                for lane in range(0, 16 // size, 2):
+                    first, second = signed(value, lane), signed(value, lane + 1)
+                    result = first + second if "add" in op else first - second
+                    if op.endswith("sw"):
+                        result = min(0x7FFF, max(-0x8000, result))
+                    out.append(result & MASK[size])
+            self.xmm[row.a[1]] = sum(
+                lane << (bits * index) for index, lane in enumerate(out))
         else:
             self.step_vector(row, op)
         return row.next
