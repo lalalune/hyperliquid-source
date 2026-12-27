@@ -11,6 +11,17 @@ field offset is flipped to show the run can tell. No objdump or readelf output i
 Standard library only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import hashlib
@@ -123,7 +134,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -860,7 +871,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1887,7 +1898,7 @@ class Harness:
         self.image = image
         self.machine = Machine(image)
         machine = self.machine
-        self.relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        self.relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
         relative = self.relative
         machine.memory.statics.update(relative)
         self.show = {relative[SLOT_SHOW_U32]: "u32", relative[SLOT_SHOW_KIND]: "kind", relative[SLOT_SHOW_F64]: "f64", relative[SLOT_SHOW_SOURCE]: "source"}
@@ -2197,7 +2208,7 @@ def world(**changes):
 
 def spread(count, start=2, step=3, value=11):
     """A sized map with a key every `step`, values unique per key."""
-    return {start + index * step: value + index * 13 for index in range(count)}
+    return strict_dict_comp(((start + index * step), (value + index * 13)) for index in (range(count)))
 
 
 def check_cases():
@@ -2298,7 +2309,7 @@ def retain_cases():
         for which, pattern in enumerate(patterns):
             built.append([(index % 4 + 10000 * which, (fail if bit == "x" else good) + index + which * 100) for index, bit in enumerate(pattern)])
         return tuple(built)
-    sizes = {index + 10000 * which: 1 for index in range(4) for which in range(3)}
+    sizes = strict_dict_comp(((index + 10000 * which), (1)) for index in (range(4)) for which in (range(3)))
     for pattern in ("", ".", "x", "..", "x.", ".x", "xx", "...", "x..", ".x.", "..x", "xx.", "x.x", ".xx", "xxx", "..x.x.", "x.x.x."):
         rows.append(("first list " + (pattern or "empty"), lists(pattern, "", "")))
         rows.append(("second list " + (pattern or "empty"), lists("", pattern, "")))
@@ -2373,7 +2384,7 @@ def random_world(rng, kind):
     form = rng.choice(("tree", "tree", "ring", "ring", "null"))
     count = rng.choice((0, 1, 2, 5, 11, 12, 25))
     keys = sorted(rng.sample(range(0, 60), count)) if count else []
-    sizes = {key: MASK[8] & rng.choice((0, 1, rng.randrange(1 << 20), LIMIT_HIGH // max(price, 1) - 1, LIMIT_HIGH // max(price, 1), LIMIT_HIGH // max(price, 1) + 1, (1 << 63) - 1, MASK[8] - 7)) for key in keys}
+    sizes = strict_dict_comp(((key), (MASK[8] & rng.choice((0, 1, rng.randrange(1 << 20), LIMIT_HIGH // max(price, 1) - 1, LIMIT_HIGH // max(price, 1), LIMIT_HIGH // max(price, 1) + 1, (1 << 63) - 1, MASK[8] - 7)))) for key in (keys))
     books = rng.choice((None, [0] * 8, [rng.choice((0, 1, 2, LIMIT_HIGH // 3, 1 << 62)) for _ in range(8)]))
     return dict(sizes=sizes, form=form, ring_extra=rng.randrange(5), ring_head=rng.randrange(12), books=books, mode_min=rng.random() < 0.3,
                 mode_word=rng.choice((0, 3, 1 << 62)), source=rng.randrange(2), cap=rng.choice((0, 1, 100, 1 << 40, 1 << 62, (1 << 63) - 1, 1 << 63, MASK[8])),
@@ -2442,7 +2453,7 @@ def case_stream():
 def direct_sites(image, targets):
     """Every E8/E9 rel32 byte pattern in .text that lands on a target."""
     base, text = image.text_bytes()
-    found = {target: [] for target in targets}
+    found = strict_dict_comp(((target), ([])) for target in (targets))
     for opcode in (b"\xe8", b"\xe9"):
         at = text.find(opcode)
         while 0 <= at <= len(text) - 5:
@@ -2798,7 +2809,7 @@ def analyse(image, full=True, verbose=False):
     for slot, value in tables.items():
         if relative.get(slot) != value:
             raise EvidenceError("slot %#x" % slot)
-    shows = {"%#x" % slot: "%#x" % relative[slot] for slot in (SLOT_SHOW_U32, SLOT_SHOW_KIND, SLOT_SHOW_SOURCE, SLOT_SHOW_F64, SLOT_RECORD, SLOT_BOUNDS)}
+    shows = strict_dict_comp((("%#x" % slot), ("%#x" % relative[slot])) for slot in ((SLOT_SHOW_U32, SLOT_SHOW_KIND, SLOT_SHOW_SOURCE, SLOT_SHOW_F64, SLOT_RECORD, SLOT_BOUNDS)))
     site_rows = []
     for va in slot_sites(image, SLOT_HOST):
         site_rows.append((HOST, va, "slot", image.fde(va)[0], image.fde(va)[1]))
@@ -2816,7 +2827,7 @@ def analyse(image, full=True, verbose=False):
                        (LOC_CHECK_UNWRAP, "negative book total"), (LOC_HOST_UNWRAP, "negative total cap")):
         path, line, column = image.location(slot, relative)
         locations.append({"slot": "%#x" % slot, "name": name, "path": path, "line": line, "column": column})
-    texts = {"%#x" % va: {"use": use, "text": template(image, va), "lea_sites": template_uses["%#x" % va]} for va, use in TEXTS}
+    texts = strict_dict_comp((("%#x" % va), ({"use": use, "text": template(image, va), "lea_sites": template_uses["%#x" % va]})) for va, use in (TEXTS))
     fields = read_fields(image)
     floats = read_floats(image)
     results_rows = []
@@ -2828,7 +2839,7 @@ def analyse(image, full=True, verbose=False):
     return {
         "target": {"file": "artifacts/node/115/hl-node", "sha256": SHA256},
         "functions": functions,
-        "data_words": {"%#x" % slot: "%#x" % value for slot, value in sorted(tables.items())},
+        "data_words": strict_dict_comp((("%#x" % slot), ("%#x" % value)) for slot, value in (sorted(tables.items()))),
         "display_and_helper_slots": shows,
         "limits": {"row_limit": "%#x" % LIMIT_HIGH, "second_record_limit": "%#x" % LIMIT_LOW, "row_limit_times_10": str(LIMIT_HIGH * 10), "two_to_64": str(1 << 64)},
         "field_reads": fields,
