@@ -22,6 +22,7 @@ class Packet(unittest.TestCase):
         cls.bodies = (HERE / 'bodies.bin').read_bytes()
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (HERE / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/ext/Cargo.toml', 'crate/ext/src/l1_map.rs', 'crate/ext/src/lib.rs', 'crate/src/main.rs', 'offline.log', 'records.json', 'spec.json', 'verify.py'])
         for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
             digest, path = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((HERE / path).read_bytes()).hexdigest(), digest, path)
