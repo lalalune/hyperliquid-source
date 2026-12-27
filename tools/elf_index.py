@@ -225,7 +225,7 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
     summary = {'binary_sha256': hashlib.sha256(data).hexdigest(), 'unwind_entries': len(entries),
                'unique_starts': len({e['start'] for e in entries}), 'executable_sections': [s for s in secs if s['flags'] & _SHF_EXECINSTR],
                'limitations': 'Unwind index entries are not a complete function census. The next-index upper bound is not a decoded FDE function extent. No component ownership or equivalence is established.'}
-    summary_path.write_bytes((json.dumps(summary, indent=2) + '\n').encode())
+    summary_path.write_bytes((json.dumps(summary, indent=2, sort_keys=True) + '\n').encode())
     return summary
 
 
@@ -273,7 +273,7 @@ def main():
     expected = expected_unwind_count(ROOT / inventory)
     summary = generate(ROOT / rel, args.output_dir / prefix,
                        expected_count=expected, expected_artifact=item)
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2, sort_keys=True))
     return 0
 
 
