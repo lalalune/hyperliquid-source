@@ -76,6 +76,21 @@ class ExchangeVote(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "quorum rules"):
             v.report(self.target, bad, self.control)
 
+    def test_inner_drop(self):
+        bad = copy.deepcopy(self.ordered)
+        inner = bad["nested"]["validator_drop"]
+        inner[0] = "%02x" % (int(inner[0][:2], 16) ^ 1) + inner[0][2:]
+        with self.assertRaisesRegex(ValueError, "inner drop"):
+            v.report(self.target, bad, self.control)
+
+    def test_outer_drop_edge(self):
+        bad = copy.deepcopy(self.ordered)
+        jump, = [r for _, refs in bad["helpers"].values() for r in refs
+                 if r[0] == 562 and "21ValidatorL1VoteAction" in r[3]]
+        jump[3] = "wrong"
+        with self.assertRaisesRegex(ValueError, "validator drop relocation"):
+            v.report(self.target, bad, self.control)
+
     def test_extent_only(self):
         row, = json.loads((PKT / "candidate.json").read_bytes())["windows"]
         self.assertEqual(row["comparison_mode"], "extent-mismatch")

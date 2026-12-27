@@ -9,7 +9,7 @@ The node and object have 30 and 29 LSDA site records respectively.
 From the repository root with the pinned node materialized and the test
 dependencies installed, run this file's sibling `python3 verify.py` by path.
 Add `--rebuild` on x86_64 Linux with Rust 1.95.0 to repeat two clean
-ordered builds and one control. Cargo is offline. The verifier reads
+ordered builds, one action control and one inlining control. Cargo is offline. The verifier reads
 the capture and object files as data and never runs the resulting programs.
 
 The Rust inputs are the sibling global-vote-add-5378220 harness and
@@ -25,7 +25,7 @@ action definitions. Both produce identical **unrelocated caller bytes**.
 | PartialEq 0x2937a80 | 2691 | 2685 |
 | Ord 0x1d68ec0 | 3504 | 3512 |
 
-Of 23 non-PLT direct helpers, 17 including these three agree over the entire
+Of 23 non-PLT direct helpers, 18 including these three agree over the entire
 extent outside the object's four-byte PC32, PLT32 and GOTPCREL fields.
 The verifier checks zero placeholders and reports differences over the
 common prefix separately from length. This does not establish relocation
@@ -40,8 +40,7 @@ linear order only. This is a structural comparison, not a control-flow
 proof. The four caller PC32 data references remain unplaced.
 
 The roster and quorum implementation is a stand-in. Among the mismatches
-are the digest insert at 0x2dc4330 (1,002 vs 996) and the action drop
-at 0x29329b0. No gate changes or dependency promotions are proposed.
+are the digest insert at 0x2dc4330 (1,002 vs 996) and two iterator jumps. No gate changes or dependency promotions are proposed.
 
 The map combines the row access helper from RE-001-node115-alt-l1map-insert
 with the vacant insertion from RE-001-node115-foundation-l1map-insert-inlined.
@@ -73,3 +72,18 @@ and kept externally visible to preserve the argument list. Projecting
 each side through a generic key_set follows the round insertion probe.
 The predicates are build stand-ins only. In particular the assertion
 and count threshold in sets_has_quorum are not recovered voting rules.
+
+## Optional validator action cleanup
+
+The unmodified inlining policy gives 759 bytes for the outer drop at
+0x29329b0. Keeping the validator drop out of line with the Rust 1.95.0
+LLVM force-attribute option produces the missing tag test at +0x212.
+The node compares the word at +8 to 0x8000000000000014 and skips the
+drop on equality. The tail jump at +0x231 reaches 0x2933720.
+
+The outer 779 bytes and inner 82 bytes agree outside 32 and three
+relocation fields respectively. The verifier checks that the caller,
+unwind sites and other 22 direct helpers are unchanged. The control
+first obtains the crate identifier from the compiled outer drop symbol.
+This is a controlled compiler experiment. It does not establish the
+original build flags, jump table contents or a new coverage window.

@@ -104,13 +104,13 @@ def extract(obj, sec, pos, size):
     return [raw.hex(), fields]
 
 
-def compile_case(root, order=True):
+def compile_case(root, order=True, outline=None):
     with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
         cwd, out = Path(tmp)/"harness", Path(tmp)/"out"
         specialize(root, cwd, order)
         env = dict(os.environ, CARGO_TARGET_DIR=str(out), CARGO_INCREMENTAL="0",
                    CARGO_HOME=str(Path(tmp)/"home"), CARGO_BUILD_JOBS="2",
-                   RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0")
+                   RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" + (" -Cllvm-args=-force-attribute=" + outline + ":noinline" if outline else ""))
         env.pop("CARGO_ENCODED_RUSTFLAGS", None)
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "-q"],
                        cwd=cwd, env=env, check=True)
@@ -146,5 +146,10 @@ def compile_case(root, order=True):
         lookup, = {n for _, k, _, n in helpers[index][1] if k == 4 and "16binary_search_by" in n}
         entry_search, = functions[lookup.removeprefix(".text.")]
         nested = dict(comparator=extract(*compare), entry_search=extract(*entry_search))
+        if outline:
+            inner, *others = functions[outline]
+            if any(extract(*o) != extract(*inner) for o in others):
+                raise ValueError("inconsistent validator drop definitions")
+            nested["validator_drop"] = extract(*inner)
         return dict(nested=nested, symbol=symbol, body=body, fields=fields, helpers=helpers,
                     sites=json.loads(json.dumps(frame["sites"])))

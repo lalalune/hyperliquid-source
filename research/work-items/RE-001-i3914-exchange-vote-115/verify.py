@@ -118,6 +118,26 @@ def check_search(image, obj, dests):
     return dict(source=len(raw), target=len(target), fields=len(refs), differing_overlap=diff)
 
 
+def check_drop(image, obj, dests):
+    addr, child = 0x29329b0, 0x2933720
+    name = dests[addr]
+    raw, refs = obj["helpers"][name]
+    check(len(bytes.fromhex(raw)) == 779 and len(refs) == 32, "outer drop")
+    callee = name.removeprefix(".text.").replace("16VoteGlobalAction", "21ValidatorL1VoteAction")
+    check(any(p == 562 and k == 4 and n.removeprefix(".text.") == callee for p, k, _, n in refs),
+          "validator drop relocation")
+    branch = image.body(addr+561, 5)
+    check(branch[0] == 0xe9 and addr+566+int.from_bytes(branch[1:], "little", signed=True) == child,
+          "validator tail jump")
+    inner, refs = obj["nested"]["validator_drop"]
+    body = bytes.fromhex(inner)
+    target = image.body(child, image.fdes[child]["end"] - child)
+    mask = fields(body, refs)
+    check(len(body) == len(target) == 82 and len(refs) == 3 and
+          all(i in mask or x == y for i, (x, y) in enumerate(zip(body, target))), "inner drop")
+    return dict(address=hex(child), bytes=len(body), fields=len(refs))
+
+
 def compare(image, node_calls, obj):
     calls = scan(bytes.fromhex(obj["body"]), obj["fields"])
     rows, names, dests = [], {}, {}
@@ -155,7 +175,8 @@ def compare(image, node_calls, obj):
         check(call[:-4] == opcode and at+len(call)+int.from_bytes(call[-4:], "little", signed=True)
               == destination, "rule destination")
     check(image.slots[0x64e0160] == "0x14cf1d0", "second rule slot")
-    return dict(calls=rows, helpers=helpers, search_comparator=check_search(image, obj, dests))
+    return dict(calls=rows, helpers=helpers, validator_drop=check_drop(image, obj, dests),
+                search_comparator=check_search(image, obj, dests))
 
 
 def report(image, candidate, control):
@@ -166,7 +187,7 @@ def report(image, candidate, control):
     check(len(bytes.fromhex(candidate["body"])) == 6201 and candidate["body"] == control["body"], "caller")
     positive = compare(image, calls, candidate)
     negative = compare(image, calls, control)
-    check(sum(v["matches"] for v in positive["helpers"].values()) == 17, "helper count")
+    check(sum(v["matches"] for v in positive["helpers"].values()) == 18, "helper count")
     check(positive["search_comparator"] == dict(source=3696, target=3696, fields=40, differing_overlap=0)
           and negative["search_comparator"]["source"] == 3722, "ordering control")
     for dst in ACTION:
@@ -185,12 +206,19 @@ def main():
     if args.rebuild:
         sys.path.insert(0, str(HERE))
         from build import compile_case
+        baseline = compile_case(ROOT)
+        outer, = [s for s in baseline["helpers"] if "13drop_in_place" in s and s.endswith("16VoteGlobalActionEBK_")]
+        inner = outer.removeprefix(".text.").replace("16VoteGlobalAction", "21ValidatorL1VoteAction")
+        check(len(bytes.fromhex(baseline["helpers"][outer][0])) == 759, "inline control")
+        baseline["helpers"][outer] = cases[0]["helpers"][outer]
+        baseline["nested"]["validator_drop"] = cases[0]["nested"]["validator_drop"]
+        check(baseline == cases[0], "unexpected effect of outlining")
         for order in (True, True, False):
-            check(compile_case(ROOT, order) == cases[0 if order else 1], "rebuild")
+            check(compile_case(ROOT, order, inner) == cases[0 if order else 1], "rebuild")
     check(bytes.fromhex(cases[0]["body"]) == (HERE/"add.bin").read_bytes(), "body")
     result = report(uc.load_target(), *cases)
     check(result == json.loads((HERE/"records.json").read_bytes()), "report")
-    print("exchange vote: 6201 vs 6137, 65 calls, 17/23 helpers outside relocation fields")
+    print("exchange vote: 6201 vs 6137, 65 calls, 18/23 helpers outside relocation fields")
 
 
 if __name__ == "__main__":
