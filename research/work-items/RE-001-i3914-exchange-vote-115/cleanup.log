@@ -1,0 +1,41 @@
+$ python3 -B research/work-items/RE-001-i3914-exchange-vote-115/cleanup.py --rebuild
+two clean ordered builds verified
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 artifacts/node/115/hl-node
+0x28b02b0..0x28b1aa9 partial, 6137 target bytes vs 6201 probe bytes
+65 calls, 8 register calls in target and 5 in probe, 4 Location operands
+64/65 cleanup paths agree structurally, call 48 agrees after the replacement tag test
+$ python3 tools/run_tests.py tests --only tests/test_l1_shared_global_vote_28b02b0_115.py tests/test_l1_shared_exchange_vote_115.py
+
+[1/2] test_l1_shared_exchange_vote_115.py
+test_action_byte (test_l1_shared_exchange_vote_115.ExchangeVote.test_action_byte) ... ok
+test_comparator_mutation (test_l1_shared_exchange_vote_115.ExchangeVote.test_comparator_mutation) ... ok
+test_control (test_l1_shared_exchange_vote_115.ExchangeVote.test_control) ... ok
+test_disagreeing_search (test_l1_shared_exchange_vote_115.ExchangeVote.test_disagreeing_search) ... ok
+test_extent_only (test_l1_shared_exchange_vote_115.ExchangeVote.test_extent_only) ... ok
+test_inner_drop (test_l1_shared_exchange_vote_115.ExchangeVote.test_inner_drop) ... ok
+test_map_helpers (test_l1_shared_exchange_vote_115.ExchangeVote.test_map_helpers) ... ok
+test_outer_drop_edge (test_l1_shared_exchange_vote_115.ExchangeVote.test_outer_drop_edge) ... ok
+test_overlap (test_l1_shared_exchange_vote_115.ExchangeVote.test_overlap) ... ok
+test_replay (test_l1_shared_exchange_vote_115.ExchangeVote.test_replay) ... ok
+test_support_calls (test_l1_shared_exchange_vote_115.ExchangeVote.test_support_calls) ... ok
+test_wrong_import (test_l1_shared_exchange_vote_115.ExchangeVote.test_wrong_import) ... ok
+test_wrong_quorum_role (test_l1_shared_exchange_vote_115.ExchangeVote.test_wrong_quorum_role) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 4.045s
+
+OK
+
+[2/2] test_l1_shared_global_vote_28b02b0_115.py
+test_all_field_positions (test_l1_shared_global_vote_28b02b0_115.GlobalVote.test_all_field_positions) ... ok
+test_calls_and_cleanup (test_l1_shared_global_vote_28b02b0_115.GlobalVote.test_calls_and_cleanup) ... ok
+test_location_line_and_slot (test_l1_shared_global_vote_28b02b0_115.GlobalVote.test_location_line_and_slot) ... ok
+test_register_load_and_helper_alias (test_l1_shared_global_vote_28b02b0_115.GlobalVote.test_register_load_and_helper_alias) ... ok
+test_replacement_exception (test_l1_shared_global_vote_28b02b0_115.GlobalVote.test_replacement_exception) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.368s
+
+OK
+
+Isolated unittest discovery: 2 files attempted; 0 failed.
