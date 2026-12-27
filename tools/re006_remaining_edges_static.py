@@ -33,6 +33,25 @@ import struct
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -539,7 +558,7 @@ def analyze(data):
         n = 0
         for match in re.finditer(rb'\xe8', blob):
             i = match.start()
-            if va0 + i + 5 + struct.unpack_from('<i', blob, i + 1)[0] \
+            if va0 + i + 5 + _unpack_from_strict('<i', blob, i + 1)[0] \
                     == target:
                 n += 1
         e8_counts[_hx(target)] = n
