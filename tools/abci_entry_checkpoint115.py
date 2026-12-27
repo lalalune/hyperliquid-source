@@ -651,7 +651,7 @@ def _refuse_surrogate_text(value, active=()):
 
 def as_json(value):
     _refuse_surrogate_text(value)
-    return json.dumps(value, indent=2, sort_keys=True) + '\n'
+    return json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n'
 
 
 def generate(data):
