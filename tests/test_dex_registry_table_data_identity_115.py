@@ -26,6 +26,7 @@ class DexRegistryTableDataIdentity115Tests(unittest.TestCase):
         self.relro_bin = (PACKET / "ours-relro-raw.bin").read_bytes()
 
     def test_manifest_and_zero_registry_deps(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'offline.log', 'ours-relro-raw.bin', 'ours-rodata.bin', 'records.json', 'verify.py'])
         lines = [
             l.strip()
             for l in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
