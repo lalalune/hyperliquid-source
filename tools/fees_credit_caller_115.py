@@ -642,6 +642,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x5B and not repne:
+            reg, rm = modrm(True)
+            name = "cvttps2dq" if rep else "cvtps2dq" if opsize else "cvtdq2ps"
+            return finish(name, ("x", reg), rm, 16)
+        if two == 0xE6 and (opsize or rep or repne):
+            reg, rm = modrm(True)
+            name = "cvttpd2dq" if opsize else "cvtpd2dq" if repne else "cvtdq2pd"
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1254,6 +1262,39 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("cvttps2dq", "cvtps2dq", "cvtdq2ps", "cvttpd2dq", "cvtpd2dq", "cvtdq2pd"):
+            right = self.vector(row.b)
+            def to_int(value, truncate):
+                if value != value or not -2147483648.0 <= value < 2147483648.0:
+                    return 0x80000000
+                return int(value) & MASK[4] if truncate else round(value) & MASK[4]
+            if op in ("cvttps2dq", "cvtps2dq"):
+                out = 0
+                for lane in range(4):
+                    raw = (right >> (32 * lane)) & MASK[4]
+                    value = struct.unpack("<f", struct.pack("<I", raw))[0]
+                    out |= to_int(value, op == "cvttps2dq") << (32 * lane)
+                self.xmm[row.a[1]] = out
+            elif op == "cvtdq2ps":
+                out = 0
+                for lane in range(4):
+                    raw = (right >> (32 * lane)) & MASK[4]
+                    value = raw - (1 << 32) if raw >> 31 else raw
+                    out |= struct.unpack("<I", struct.pack("<f", float(value)))[0] << (32 * lane)
+                self.xmm[row.a[1]] = out
+            elif op in ("cvttpd2dq", "cvtpd2dq"):
+                out = 0
+                for lane in range(2):
+                    value = to_float((right >> (64 * lane)) & MASK[8])
+                    out |= to_int(value, op == "cvttpd2dq") << (32 * lane)
+                self.xmm[row.a[1]] = out
+            else:
+                out = 0
+                for lane in range(2):
+                    raw = (right >> (32 * lane)) & MASK[4]
+                    value = raw - (1 << 32) if raw >> 31 else raw
+                    out |= to_bits(float(value)) << (64 * lane)
+                self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
