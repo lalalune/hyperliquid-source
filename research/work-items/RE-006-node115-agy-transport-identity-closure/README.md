@@ -1,5 +1,10 @@
 # RE-006 node #115: `transport` 4/4 identity-gate closure
 
+> **2026-12-26: the identity gate is open again.** The checks below hold for the pinned list, but the list is not the whole component: 32 functions that the ownership rules give to transport are not on it, 28 of them not raw-equal
+> (31 of the 32 depend on the type `NodeIp`, whose owner is not proved), and 33 functions on it belong to foundation.
+> See [RE-001-node115-identity-gate-scopes](../RE-001-node115-identity-gate-scopes/README.md). Where the text below says 4/4, closed or complete scope, it describes the state before. `verify.py` and `records.json` now expect
+> the open gate; their measurements are unchanged.
+
 - **Component:** `transport` (issue `#3911`).
 - **Target:** Linux x86-64 node `#115` (`artifacts/node/115/hl-node`), SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static parsing only; never executed.

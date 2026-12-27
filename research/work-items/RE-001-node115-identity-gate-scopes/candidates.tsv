@@ -1,0 +1,65 @@
+component	address	rule	why
+transport	0x26a7330	R1	writes a NodeIp as pretty JSON: one key, Ip, then the IPv4 text; the body does not hold the type name
+transport	0x422fb10	R1	writes a NodeIp as pretty JSON: one key, Ip, then the IPv4 text; the body does not hold the type name
+transport	0x5a2fb10	R1	writes a NodeIp as pretty JSON: one key, Ip, then the IPv4 text; the body does not hold the type name
+transport	0x5278fd0	R2b	sequence writer with the row writer of NodeIp inlined
+transport	0x2223fa0	R2b	sequence writer with the row writer of NodeIp inlined
+transport	0x4186170	R2b	sequence writer with the row writer of NodeIp inlined
+transport	0x25c9e80	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x25c2150	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x4673060	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x4678390	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x50a68d0	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x50af3c0	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x25ca390	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x25c25e0	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x4673d10	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x46779a0	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x50a6e80	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x50adcf0	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x4674e90	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x25c3680	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x50a9010	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x4675ba0	R1	passes the type name NodeIp and the variant Ip to a newtype-variant writer
+transport	0x22ac770	R1	reader that passes the type name NodeIp and its variant array
+transport	0x4d45730	R1	reader that passes the type name NodeIp and its variant array
+transport	0x4517ff0	R1	reader that passes the type name NodeIp and its variant array
+transport	0x58c7c90	R1	reader that passes the type name NodeIp and its variant array
+transport	0x263d300	R1	compares with the whole variant set of NodeIp and passes the same variant array; the body does not hold the type name
+transport	0x41dd740	R1	compares with the whole variant set of NodeIp and passes the same variant array; the body does not hold the type name
+transport	0x263d470	R1	compares with the whole variant set of NodeIp and passes the same variant array; the body does not hold the type name
+transport	0x41dd630	R1	compares with the whole variant set of NodeIp and passes the same variant array; the body does not hold the type name
+transport	0x59f0c60	R1	compares with the whole variant set of NodeIp and passes the same variant array; the body does not hold the type name
+transport	0x47613c0	R1	holds the derive text of AlertConfig
+transport	0x25c3140	R1?	loads the type name NodeIp or its variant array
+transport	0x50aa260	R1?	loads the type name NodeIp or its variant array
+transport	0x1ded430	R1?	loads the type name NodeIp or its variant array
+transport	0x1e1f6e0	R1?	loads the type name NodeIp or its variant array
+transport	0x1fa8b10	R1?	loads the type name NodeIp or its variant array
+transport	0x1faac00	R1?	loads the type name NodeIp or its variant array
+transport	0x3947dc0	R1?	loads the type name NodeIp or its variant array
+transport	0x3949290	R1?	loads the type name NodeIp or its variant array
+transport	0x3f803f0	R1?	loads the type name NodeIp or its variant array
+transport	0x3fb7720	R1?	loads the type name NodeIp or its variant array
+transport	0x525d5b0	R1?	loads the type name NodeIp or its variant array
+transport	0x525da90	R1?	loads the type name NodeIp or its variant array
+transport	0x56816c0	R1?	loads the type name NodeIp or its variant array
+transport	0x26e5710	R1?	loads the type name NodeIp or its variant array
+transport	0x5aaa460	R1?	loads the type name NodeIp or its variant array
+fees	0x1c29280	R1	reader of UserTokenState (T3: only the fee state holds it)
+fees	0x33c52f0	R1	reader of UserTokenState (T3: only the fee state holds it)
+fees	0x4ab6930	R1	reader of UserTokenState (T3: only the fee state holds it)
+fees	0x1eb4cf0	R1	reader of UserTokenState (T3: only the fee state holds it)
+fees	0x405b0e0	R1	reader of UserTokenState (T3: only the fee state holds it)
+fees	0x27629f0	R1	passes the type name Boms (T3)
+fees	0x46a6350	R1	passes the type name Boms (T3)
+fees	0x5495170	R1	passes the type name Boms (T3)
+fees	0x2773c30	R1	writes the expecting text of Boms (T3)
+fees	0x46de1f0	R1	writes the expecting text of Boms (T3)
+fees	0x5616cf0	R1	writes the expecting text of Boms (T3)
+fees	0x292d890	R1?	writes the expecting text of UserTokenState
+fees	0x3c4d570	R1?	writes the expecting text of UserTokenState
+fees	0x5616c70	R1?	writes the expecting text of UserTokenState
+bridge	0x5afcc70	R1	writes the whole field set of UserAndUsd (user, usd)
+bridge	0x5afd6b0	R1?	writes the whole field set of UserAndNonce (u, n)
+bridge	0x44d46b0	R1?	writes the whole field set of UserAndNonce (u, n)
