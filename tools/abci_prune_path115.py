@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Extract a bounded #115 loader-linked result-to-path selection trace."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import csv
 import hashlib
@@ -514,7 +529,7 @@ def dynamic_symbol(data, secs, index):
 
 
 def location_record(data, secs, reloc_rows):
-    row = next(r for r in reloc_rows if r['label'] == 'state_location_path')
+    row = _next_required((r for r in reloc_rows if r['label'] == 'state_location_path'), "r matching r['label'] == 'state_location_path'")
     pointer = int(row['addend'], 16)
     raw = read_va(data, secs, 0x64767a8, 24)
     length, line, column = struct.unpack_from('<QII', raw, 8)
