@@ -141,6 +141,8 @@ def eh_frame_records(data, secs=None):
     if frame is None or frame['type'] != 1 or not frame['flags'] & 2:
         raise ValueError('No .eh_frame contents')
     base, limit, va = frame['offset'], frame['offset'] + frame['size'], frame['address']
+    if base < 0 or frame['size'] < 0 or limit > len(data):
+        raise ValueError('Truncated .eh_frame section')
     cies, fdes, pos, terminated = {}, [], base, False
     while pos < limit:
         if pos + 4 > limit:
@@ -195,6 +197,10 @@ def eh_frame_records(data, secs=None):
 
 def is_int3_fill(data, section, start, end):
     offset = section['offset'] + start - section['address']
+    if (start < section['address'] or end < start
+            or end > section['address'] + section['size']
+            or offset < 0 or offset + end - start > len(data)):
+        raise ValueError('Truncated section fill range')
     return data[offset:offset + end - start].count(INT3) == end - start
 
 
