@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""RE-011 #3918: what the read precompiles of node #115 give for a state.
+
+Runs the callbacks (reads.py) in the interpreter, compares their replies with vectors.txt and changes one byte of the
+target at a time. The pinned ELF is read as data and never executed. Prints observations.txt. `--write` replaces
+vectors.txt.
+"""
+import collections
+import importlib.util
+import struct
+import sys
+
+import reads as R
+
+HERE, X, require = R.HERE, R.X, R.require
+READS = (
+    0x0804, 0x0810,
+)
+# Address of one operand byte, its value, another value, the state and the precompile whose replies must change.
+CONTROLS = (
+    ("0x0804: stakes at context +0x20 -> +0x40", 0x38E17D7, 0x20, 0x40, "stakes", 0x0804),
+    ("0x0804: offset of the array 0x20 -> 0x40", 0x38E1DE0, 0x20, 0x40, "stakes", 0x0804),
+    ("0x0804: wei word -> time word", 0x38E1CDD, 0xF0, 0xF8, "stakes", 0x0804),
+    ("0x0804: 1000 -> 1001 milliseconds in a second", 0x3D7032F, 0xE8, 0xE9, "twelve-stakes", 0x0804),
+    ("0x0804: no floor at 1970: cmovle -> cmovg", 0x3D7033B, 0x4E, 0x4F, "twelve-stakes", 0x0804),
+    ("0x0810: users at context +0x40 -> +0x20", 0x38E3D5B, 0x40, 0x20, "one-user", 0x0810),
+    ("0x0810: address of a row at +0x48 -> +0x40", 0x38E3EB8, 0x48, 0x40, "one-user", 0x0810),
+    ("0x0810: found -> not found: sete -> setne", 0x38E3F6B, 0x94, 0x95, "one-user", 0x0810),
+)
+# createSubAccount 0x285c7e0 from the copy of the new address to the end of its row in the table of users.
+NEW_ROW, NEW_ROW_END = 0x285D01D, 0x285D0C2
+
+
+def sub_account_rows(img):
+    """The users of the exchange (+0x968) before and after the creation of a sub-account has passed its checks."""
+    spec = importlib.util.spec_from_file_location("user_table", HERE.parent / "RE-012-i11361-user-table-role" / "verify.py")
+    T = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(T)
+    out = []
+    for known, child in ((), b"\x5a" * 20), (T.USERS[:3], b"\x5a" * 20), (T.USERS[:3], T.USERS[1]):
+        world = T.World(img, [None])
+        world.table(0x968, known)
+        m, mem = world.m, world.mem
+        m.regs = [X.POISON] * 16
+        m.regs[X.RSP], m.regs[13] = X.STACK_TOP - 0x1000, world.state
+        mem.put_bytes(m.regs[X.RSP] + 0x20, child)
+        pc = NEW_ROW
+        while pc != NEW_ROW_END:
+            pc = m.step(X.decode(m.read_code, pc))
+        _, rows, count = struct.unpack("<3Q", mem.bytes_at(world.state + 0x968, 24))
+        users = [mem.bytes_at(rows + T.STRIDE * i + T.KEY, 20) for i in range(count)]
+        require(users == list(dict.fromkeys([*known, child])), "one row for each user")
+        out.append("%d users, sub-account 0x%s..: %d rows" % (len(known), child.hex()[:8], count))
+    return out
+
+
+def compare(name, lines):
+    path, text = HERE / name, "\n".join(lines) + "\n"
+    if "--write" in sys.argv:
+        path.write_text(text)
+    require(path.read_text() == text, name)
+
+
+def main():
+    img = X.load_image()
+    print("Linux x86-64 node #115", X.SHA256)
+    print("# callbacks")
+    for suffix in READS:
+        print("%#06x: %#x" % (suffix, R.W.callback(img, suffix)))
+    found = R.vectors(img)
+    compare("vectors.txt", found)
+    kinds = collections.Counter((line.split()[1], line.split()[4]) for line in found if line.startswith("call "))
+    for suffix in READS:
+        print("%#06x: %s" % (suffix, ", ".join("%d %s" % (n, kind) for (of, kind), n in sorted(kinds.items()) if of == "%04x" % suffix)))
+    texts = {line.split()[5] for line in found if line.startswith("call ") and line.split()[4] == "error"}
+    print("errors:", ", ".join(sorted({"Asset_N_is_out_of_range." if t.startswith("Asset") else t for t in texts})))
+    print("# a new sub-account in the table of users")
+    print("\n".join(sub_account_rows(img)))
+    print("# controls: one byte of the target changed")
+    for name, va, old, new, state, suffix in CONTROLS:
+        require(img.blob[img.offset(va)] == old, "%#x holds %#x" % (va, img.blob[img.offset(va)]))
+        mine = lambda lines: [line for line in lines if line.startswith("call %04x" % suffix)]  # noqa: B023, E731
+        same = mine(R.vectors(img, only={state}))
+        try:
+            changed = mine(R.vectors(img, {va: new}, {state})) != same
+        except (X.Halt, X.EvidenceError, SystemExit, struct.error, UnicodeDecodeError) as stop:
+            changed = "stopped: %s" % str(stop)[:50]
+        require(changed, "control " + name)
+        print("%#x %s: %s" % (va, name, "replies differ" if changed is True else changed))
+
+
+if __name__ == "__main__":
+    main()

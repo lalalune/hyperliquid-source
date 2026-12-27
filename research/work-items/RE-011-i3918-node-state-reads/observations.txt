@@ -1,0 +1,20 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# callbacks
+0x0804: 0x38e1760
+0x0810: 0x38e3cf0
+0x0804: 12 error, 9 gas, 19 ok
+0x0810: 9 error, 3 gas, 22 ok
+errors: Invalid_input
+# a new sub-account in the table of users
+0 users, sub-account 0x5a5a5a5a..: 1 rows
+3 users, sub-account 0x5a5a5a5a..: 4 rows
+3 users, sub-account 0x01010101..: 3 rows
+# controls: one byte of the target changed
+0x38e17d7 0x0804: stakes at context +0x20 -> +0x40: replies differ
+0x38e1de0 0x0804: offset of the array 0x20 -> 0x40: replies differ
+0x38e1cdd 0x0804: wei word -> time word: replies differ
+0x3d7032f 0x0804: 1000 -> 1001 milliseconds in a second: replies differ
+0x3d7033b 0x0804: no floor at 1970: cmovle -> cmovg: replies differ
+0x38e3d5b 0x0810: users at context +0x40 -> +0x20: replies differ
+0x38e3eb8 0x0810: address of a row at +0x48 -> +0x40: replies differ
+0x38e3f6b 0x0810: found -> not found: sete -> setne: replies differ

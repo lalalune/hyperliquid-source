@@ -1,7 +1,8 @@
 //! What the HyperEVM read precompiles find during `eth_call` and `eth_estimateGas`: the state of the
 //! node, as in #115 (`0x433dc40`, `RE-012-i11361-simulation-reads`). `0x0801` (`0x38e4880`), `0x0803`
-//! (`0x38df640`), `0x0805` (`0x38e7c90`), `0x0806` (`0x38e76f0`), `0x0807` (`0x38e8e40`) and
-//! `0x0809` (`0x38e3b40`) are answered here.
+//! (`0x38df640`), `0x0804` (`0x38e1760`), `0x0805` (`0x38e7c90`), `0x0806` (`0x38e76f0`), `0x0807`
+//! (`0x38e8e40`), `0x0809` (`0x38e3b40`) and `0x0810` (`0x38e3cf0`) are answered here
+//! (`RE-011-i3918-node-state-reads`).
 
 use std::cell::Cell;
 
@@ -9,6 +10,7 @@ use evm::ReadPrecompileProvider;
 use evm::system::IntegerReadInput;
 
 use super::NodeEngine;
+use crate::delegation;
 
 /// The first asset number of outcomes in `0x0801`.
 const OUTCOMES: u64 = 100_000_000;
@@ -41,11 +43,24 @@ impl<'a> ReadPrecompiles<'a> {
         Ok(Some(row.map_or([0; 3], |row| [row.total, row.hold, row.entry_ntl])))
     }
 
+    /// `0x0804`: an array of (validator, wei, lock time in milliseconds), in the order of the validators.
+    /// Without a stake it is empty. Unlike the reply to `delegations` it needs no native token.
+    fn delegations(&self, user: &[u8; 20]) -> Vec<u8> {
+        let rows: Vec<_> = delegation::stakes(&self.engine.ledgers.delegations, user).collect();
+        let mut out = words([0x20, rows.len() as u64]);
+        for (validator, wei, until) in rows {
+            out.extend([0; 12]);
+            out.extend(validator);
+            out.extend(words([wei, until]));
+        }
+        out
+    }
+
     /// Mark (`0x0806`) or oracle (`0x0807`) price of one perp asset of the first
     /// DEX, in the price units stored on its market row. An asset naming another
     /// DEX, or past the last market, is out of range, as in the snapshot reader.
     /// Without any market the perp state is not loaded and there is no answer.
-    fn perp_price(&self, suffix: u16, asset: u32) -> Result<Option<Vec<u64>>, String> {
+    fn perp_price(&self, suffix: u16, asset: u32) -> Result<Option<u64>, String> {
         let markets = &self.engine.ledgers.perps.markets;
         if markets.is_empty() {
             return Ok(None);
@@ -54,8 +69,35 @@ impl<'a> ReadPrecompiles<'a> {
             .then(|| markets.get(asset as usize))
             .flatten()
             .ok_or_else(|| format!("Asset {asset} is out of range."))?;
-        Ok(Some(vec![if suffix == 0x0806 { market.mark_px } else { market.oracle_px }]))
+        Ok(Some(if suffix == 0x0806 { market.mark_px } else { market.oracle_px }))
     }
+
+    /// The reply, or `None` if this node lacks the state for it.
+    fn answer(&self, suffix: u16, input: &[u8], integer: Option<IntegerReadInput>) -> Result<Option<Vec<u8>>, String> {
+        let engine = self.engine;
+        let user = || input[12..32].try_into().expect("an address that was decoded before");
+        // A state file gives only the height and some users. The balances, stakes and prices are not taken from it.
+        if engine.started().is_some() && !matches!(suffix, 0x0809 | 0x0810) {
+            return Ok(None);
+        }
+        Ok(match (suffix, integer) {
+            (0x0801, Some(IntegerReadInput::AddressAndValue(user, asset))) => self.spot_balance(&user, asset)?.map(words),
+            (0x0803, _) => {
+                crate::clearinghouse_state::withdrawable_of(&engine.ledgers.perps, &user()).ok().map(|wei| words([wei]))
+            }
+            (0x0804, _) => Some(self.delegations(&user())),
+            (0x0805, _) => Some(words(engine.delegator_wei(&user()))),
+            (0x0806 | 0x0807, Some(IntegerReadInput::Index(asset))) => self.perp_price(suffix, asset)?.map(|px| words([px])),
+            (0x0809, _) => Some(words([engine.latest_height()])),
+            (0x0810, _) => engine.has_user_row(&user()).map(|exists| words([exists.into()])),
+            _ => None,
+        })
+    }
+}
+
+/// Unsigned ABI words.
+fn words<const N: usize>(values: [u64; N]) -> Vec<u8> {
+    values.into_iter().flat_map(|value| [[0; 24].as_slice(), &value.to_be_bytes()].concat()).collect()
 }
 
 impl ReadPrecompileProvider for ReadPrecompiles<'_> {
@@ -65,26 +107,10 @@ impl ReadPrecompileProvider for ReadPrecompiles<'_> {
         input: &[u8],
         integer: Option<IntegerReadInput>,
     ) -> Result<Vec<u8>, String> {
-        let user = || input[12..32].try_into().expect("an address that was decoded before");
-        let words = match (suffix, integer) {
-            (0x0801, Some(IntegerReadInput::AddressAndValue(user, asset))) => {
-                self.spot_balance(&user, asset)?.map(Vec::from)
-            }
-            (0x0803, _) => {
-                crate::clearinghouse_state::withdrawable_of(&self.engine.ledgers.perps, &user()).ok().map(|wei| vec![wei])
-            }
-            (0x0805, _) => Some(self.engine.delegator_wei(&user()).into()),
-            (0x0806 | 0x0807, Some(IntegerReadInput::Index(asset))) => {
-                self.perp_price(suffix, asset)?
-            }
-            (0x0809, _) => Some(vec![self.engine.latest_height()]),
-            _ => None,
-        };
-        let Some(words) = words else {
+        self.answer(suffix, input, integer)?.ok_or_else(|| {
             self.missing.set(true);
-            return Err(format!("read precompile 0x{suffix:04x} is not available"));
-        };
-        Ok(words.into_iter().flat_map(|word| [[0; 24].as_slice(), &word.to_be_bytes()].concat()).collect())
+            format!("read precompile 0x{suffix:04x} is not available")
+        })
     }
 }
 
@@ -221,9 +247,10 @@ mod tests {
         let engine = engine("full", &dir);
         let mut input = [0; 64];
         input[60..].copy_from_slice(&100_000_001u32.to_be_bytes());
-        for suffix in [0x0801, 0x0810] {
+        // An outcome asset, the vaults, and a token record.
+        for (suffix, input) in [(0x0801, &input[..]), (0x0802, &[0; 64]), (0x080c, &[0; 32])] {
             let reads = ReadPrecompiles::new(&engine);
-            let got = dispatch_read_precompile(suffix, &input, 1_000_000, &reads);
+            let got = dispatch_read_precompile(suffix, input, 1_000_000, &reads);
             assert!(matches!(got, ReadPrecompileOutput::Error(_)) && reads.missing(), "{suffix:#x} {got:?}");
         }
         let _ = std::fs::remove_dir_all(&dir);

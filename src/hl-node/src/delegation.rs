@@ -94,12 +94,18 @@ pub(crate) fn to_time((major, (seconds, nanos)): Time) -> JailingTime {
 /// The rows of `delegations` for `user`, by validator. `unit` is one native token.
 /// Evidence: `research/work-items/RE-012-i3929-delegations-reply`.
 pub(crate) fn rows(state: &DelegationState, user: &Address, unit: f64) -> Vec<DelegationEntry> {
-    let row = |(validator, stake): (&Address, &UserDelegation)| DelegationEntry {
-        validator: *validator,
-        amount: decimal(stake.amount as f64 / unit),
-        locked_until_timestamp: unix_millis(&stake.locked_until),
+    let row = |(validator, wei, locked_until_timestamp)| DelegationEntry {
+        validator,
+        amount: decimal(wei as f64 / unit),
+        locked_until_timestamp,
     };
-    state.user_delegations.get(user).into_iter().flatten().map(row).collect()
+    stakes(state, user).map(row).collect()
+}
+
+/// Validator, wei and lock time in milliseconds of each stake of `user`, by validator (`0x3d6ff90`).
+pub(crate) fn stakes(state: &DelegationState, user: &Address) -> impl Iterator<Item = (Address, u64, u64)> {
+    let rows = state.user_delegations.get(user).into_iter().flatten();
+    rows.map(|(validator, stake)| (*validator, stake.amount, unix_millis(&stake.locked_until)))
 }
 
 /// All stake that `user` has with validators. `0x4221a90` returns zero on

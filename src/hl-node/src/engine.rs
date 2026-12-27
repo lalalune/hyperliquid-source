@@ -1257,18 +1257,28 @@ impl NodeEngine {
         if let Some(master) = self.ledgers.sub_accounts.owner(address) {
             return Some(UserRole::SubAccount { master });
         }
+        Some(if self.has_user_row(address)? { UserRole::User } else { UserRole::Missing })
+    }
+
+    /// Whether the table of users at +0x14d8 has a row for `address`, which is all that `0x0810` asks
+    /// (`0x38e3cf0`). None if this engine cannot tell. See RE-012-i11361-user-table-role for the calls that add one.
+    pub(crate) fn has_user_row(&self, address: &[u8; 20]) -> Option<bool> {
         // The mark of an unpaid account is a byte of its row.
         if self.ledgers.l1_validators.unpaid.contains(address) {
-            return Some(UserRole::User);
+            return Some(true);
+        }
+        // `0x285d0bd` adds one for a new sub-account. Those of a state file were made elsewhere.
+        if self.ledgers.started.is_none() && self.ledgers.sub_accounts.owner(address).is_some() {
+            return Some(true);
         }
         match self.ledgers.coverage.has_row(&self.ledgers.claims, &self.ledgers.replay, address)? {
-            true => Some(UserRole::User),
-            false => (!self.ledgers.perps.markets.is_empty() && !self.is_mentioned(address)).then_some(UserRole::Missing),
+            true => Some(true),
+            false => (!self.ledgers.perps.markets.is_empty() && !self.is_mentioned(address)).then_some(false),
         }
     }
 
     /// Whether this node knows `address` from something that it can have got without a recorded row: a
-    /// genesis payout, a fee share, stake, the work of a validator, or a credit from the EVM.
+    /// genesis payout, a fee share, stake, the work of a validator, a vault, an agent, or a credit from the EVM.
     fn is_mentioned(&self, address: &[u8; 20]) -> bool {
         let Ledgers { perps, spot, validators, .. } = &self.ledgers;
         let signs = |(owner, row): (&[u8; 20], &RegisteredValidator)| owner == address || row.profile.signer == *address;
@@ -1281,6 +1291,8 @@ impl NodeEngine {
             || validators.validators.iter().any(signs)
             || self.ledgers.collected_builder_fees.contains_key(address)
             || self.ledgers.evm.account(address).is_some()
+            || self.ledgers.vaults.get(address).is_some()
+            || self.agent_owner(address).is_some()
             || *address == [0x22; 20]
             || *address == [0xff; 20]
             || crate::usd::is_token_system(address)
@@ -3754,6 +3766,9 @@ mod vault_summaries_cache_tests;
 
 #[cfg(test)]
 mod refused_evm_block_tests;
+
+#[cfg(test)]
+mod node_state_reads_tests;
 
 #[cfg(test)]
 mod evm_kv_atomicity_tests {

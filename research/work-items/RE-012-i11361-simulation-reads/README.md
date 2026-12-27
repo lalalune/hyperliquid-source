@@ -66,8 +66,9 @@ bash $p/controls.sh
 
 - `0x446bdd0` is a hook in `verify.py`; [an earlier packet](../RE-010-node115-vault-capacity-e2e/README.md)
   ran it whole. The states have one user each, in B-tree leaves; other table shapes were not run.
-- `hl-node` answers -32000 for `0x0810` (it does not keep the users table at state +0x14d8), for the 16
-  other precompiles and for outcome assets of `0x0801`.
+- `hl-node` answers -32000 for outcome assets of `0x0801`. Since this packet it answers more of the other
+  precompiles. [RE-011-i3918-node-state-reads](../RE-011-i3918-node-state-reads/README.md) has them, and
+  what is still not answered.
 - `hl-node` does not keep the set of disabled precompiles, so it never refuses one for that reason.
 - Inference: the names of the tables, from
   [the state encoder](../RE-009-state-encoder-layout-115/README.md) shifted by 0xb70.
