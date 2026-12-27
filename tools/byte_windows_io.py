@@ -120,6 +120,10 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     # data (e.g. an entry whose get("id") answers the filed id
     # while its stored id renames the row), and a str subclass
     # can lie through __eq__/__hash__. Plain shapes only.
+    # REGISTRY is the pinned registry path: rebound, the
+    # writer ran under a foreign registry identity.
+    if globals().get("REGISTRY") != "research/byte-windows.json":
+        raise ValueError("REGISTRY constant is not pinned")
     if type(by_id) is not dict:
         raise ValueError("replacements must be a mapping by window id")
     for window_id, entry in by_id.items():
