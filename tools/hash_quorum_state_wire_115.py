@@ -252,12 +252,12 @@ def decode(image, va):
         # unprefixed MMX form and F2/F3 forms stay refused.
         reg, rm, _ = modrm()
         kw.update(op='psubusb', reg=reg, rm=rm, size=16)
-    elif two and op == 0x0f57 and not opsize16:
+    elif two and op == 0x0f57 and not opsize16 and not rep_f2:
         reg, rm, _ = modrm()
         if rm[0] != 'reg' or rm[1] != reg:
             raise Reject('unsupported xorps form at 0x%x' % va)
         kw.update(op='xorps', reg=reg, size=16)
-    elif two and op in (0x0f28, 0x0f29) and not opsize16:
+    elif two and op in (0x0f28, 0x0f29) and not opsize16 and not rep_f2:
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f28 else 'movups_store', reg=reg, rm=rm, size=16, ext='aligned')
     elif two and op in (0x0f10, 0x0f11) and rep_f2:
