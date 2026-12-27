@@ -362,6 +362,63 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x52 and window[pos + 1] == 0xFD and window[pos + 2] == 0x08 and window[pos + 3] == 0x8B:
+        # AVX512F/VL VPCOMPRESSQ
+        # (EVEX.128.66.0F38.W1 8B /r),
+        # the unmasked register-
+        # destination form only
+        # (pp=66, m-mmmm=0F38,
+        # EVEX.W=1, EVEX.vvvv=1111
+        # reserved, EVEX.U=1): source
+        # xmm is ModRM reg (EVEX.R
+        # inverted; EVEX.R' must be 1
+        # so it stays in xmm0-15, the
+        # registers modelled here) and
+        # dest xmm is ModRM r/m with
+        # mod=3 (EVEX.B inverted;
+        # EVEX.X must be 1 so dest
+        # stays in xmm0-15).  With no
+        # writemask both qword lanes
+        # are selected, so the dest
+        # receives the source's 2
+        # qwords unchanged.  Only this
+        # form is accepted: a memory
+        # dest (incl. disp8 and SIB
+        # forms; native-valid but
+        # unmodelled here, rejected
+        # explicitly below), a
+        # writemask (aaa != 0, with or
+        # without z; no mask registers
+        # modelled), L'L != 00 (ymm or
+        # zmm), EVEX.R' = 0 (source
+        # xmm16-31), EVEX.X = 0 (dest
+        # xmm16-31), z with aaa=0,
+        # EVEX.b, EVEX.W = 0 (that is
+        # VPCOMPRESSD, a different
+        # instruction), EVEX.vvvv !=
+        # 1111, EVEX.U = 0, EVEX.V' =
+        # 0, pp other than 66, m-mmmm
+        # other than 0F38, another
+        # opcode (89 is VPEXPANDQ, a
+        # different instruction), a
+        # VEX form, and a legacy
+        # prefix or REX before the
+        # EVEX prefix are all rejected
+        # (native #UD for vvvv !=
+        # 1111, U=0, V'=0, pp=F3/F2/
+        # none, m-mmmm 0F/0F3A,
+        # EVEX.b, z with aaa=0,
+        # L'L=11, the VEX form and a
+        # legacy prefix or REX).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpcompressq memory dest at %#x" % va)
+        return finish("vpcompressq", ("x", rm | vex_b), ("x", reg | vex_r), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1470,6 +1527,40 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpcompressq":
+            # AVX512F/VL VPCOMPRESSQ
+            # (0F38 8B), EVEX.128.66.W1
+            # /r, unmasked, register
+            # dest: with no writemask
+            # both qword lanes of
+            # source xmm row.b are
+            # selected and packed in
+            # order, so dest xmm row.a
+            # receives the source's 2
+            # qwords unchanged (full
+            # 128-bit write, no merge
+            # with the old dest).  The
+            # source is read before
+            # dest is written, so dest
+            # may alias the source.
+            # The memory-dest form
+            # (incl. disp8/SIB) and the
+            # masked form execute
+            # natively but are
+            # unmodelled and rejected
+            # at decode, as are
+            # L'L=01/10 and the
+            # xmm16-31 forms; vvvv !=
+            # 1111, U=0, V'=0, EVEX.b, z
+            # with aaa=0, L'L=11,
+            # pp=F3/F2/none, m-mmmm
+            # 0F/0F3A, the VEX form and
+            # a legacy prefix or REX
+            # are native #UD, W=0 is
+            # VPCOMPRESSD and opcode 89
+            # is VPEXPANDQ, different
+            # instructions.
+            self.xmm[row.a[1]] = self.xmm[row.b[1]]
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
