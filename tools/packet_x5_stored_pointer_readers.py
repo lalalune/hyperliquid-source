@@ -51,6 +51,17 @@ attributable to one slot by static evidence and are outside this
 packet's question, exactly as the callers' callers were outside
 the previous packet's.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -175,7 +186,7 @@ def disp_candidates(data, sec, target):
 
 def verify_rip_refs(data, exec_secs, target, md):
     """Capstone-verified rip-relative references to target."""
-    by_name = {s['name']: s for s in exec_secs.values()}
+    by_name = strict_dict_comp(((s['name']), (s)) for s in (exec_secs.values()))
     hits = []
     cands = []
     for sec in exec_secs.values():
@@ -361,7 +372,7 @@ def raw_direct_counts(data, secs, wanted):
     on a wanted start (counts only, unverified)."""
     text = next(s for s in secs if s['name'] == '.text')
     base, off, size = text['address'], text['offset'], text['size']
-    counts = {w: 0 for w in wanted}
+    counts = strict_dict_comp(((w), (0)) for w in (wanted))
     for op in (0xE8, 0xE9):
         idx, limit = off, off + size - 5
         while idx < limit:
@@ -426,9 +437,8 @@ def analyze(data):
     secs = sections(data)
     segs = load_segments(data)
     extents, _ = fde_index(data, secs)
-    exec_secs = {s['name']: s for s in secs
-                 if s['type'] != 8 and s.get('flags', 0) & 0x4
-                 and s['size']}
+    exec_secs = strict_dict_comp(((s['name']), (s)) for s in (secs) if (s['type'] != 8 and s.get('flags', 0) & 0x4
+                 and s['size']))
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = True
     rels_dyn, rela_dyn_sec = relocations(data, secs, '.rela.dyn')
@@ -525,7 +535,7 @@ def analyze(data):
             assert rb is not None, \
                 'reference site %#x outside any FDE body' % h['site']
             stream = linear_stream(data, segs, rb, md)
-            index = {insn.address: i for i, insn in enumerate(stream)}
+            index = strict_dict_comp(((insn.address), (i)) for i, insn in (enumerate(stream)))
             assert h['site'] in index, \
                 'linear sweep of reader body misses site %#x' % h['site']
             li = index[h['site']]
@@ -608,8 +618,7 @@ def analyze(data):
     reader_starts = sorted({int(r['body']['start'], 16)
                             for e in entries for r in e['readers']})
     up_counts = raw_direct_counts(data, secs, set(reader_starts))
-    up_addends = {s: sum(1 for r in rels_dyn if r['addend'] == s)
-                  for s in reader_starts}
+    up_addends = strict_dict_comp(((s), (sum(1 for r in rels_dyn if r['addend'] == s))) for s in (reader_starts))
     for e in entries:
         for r in e['readers']:
             s = int(r['body']['start'], 16)
