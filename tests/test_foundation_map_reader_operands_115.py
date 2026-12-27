@@ -1,4 +1,5 @@
 """RE-001 #3906. Break the chain from the reader PC32 field to the leaf data."""
+import hashlib
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -8,6 +9,24 @@ import unittest
 
 HERE = Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3906-foundation-map-reader-operands'
 probe = runpy.run_path(str(HERE / 'replay.py'))
+
+
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
 
 
 class MapReaderOperands(unittest.TestCase):
@@ -23,10 +42,13 @@ class MapReaderOperands(unittest.TestCase):
         del cls.image
 
     def test_manifest(self):
-        files = {f.name: sha256(f.read_bytes()).hexdigest() for f in HERE.iterdir()
-                 if f.is_file() and f.name != 'MANIFEST.sha256'}
-        listed = (HERE / 'MANIFEST.sha256').read_text().splitlines()
-        self.assertEqual(listed, sorted(f'{h}  {name}' for name, h in files.items()))
+        entries = manifest_entries((HERE / "MANIFEST.sha256").read_text(encoding="utf-8"))
+        files = {p.relative_to(HERE).as_posix() for p in HERE.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), digest, name)
 
     def test_complete_ledger(self):
         ledger = probe['compare'](self.doc, *self.inputs, self.image)
