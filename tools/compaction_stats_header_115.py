@@ -166,12 +166,15 @@ def format_header(name, label, second=None):
     # The caller's stack buffer is 2024 bytes; the formatter never
     # writes past offset 2000 (the three snprintf budgets sum to 2000).
     buf = bytearray(2024)
-    n1 = _snprintf(buf, 0, MAXLEN, header)
-    pos1 = min(n1, MAXLEN)
+    # Pinned 2000-byte snprintf budget: reading the rebindable
+    # MAXLEN global let a rebound constant truncate the block
+    # at a foreign budget.
+    n1 = _snprintf(buf, 0, 2000, header)
+    pos1 = min(n1, 2000)
     row = header_row(label, names)
-    n2 = _snprintf(buf, pos1, MAXLEN - pos1, row)
-    pos2 = min(pos1 + n2, MAXLEN)
+    n2 = _snprintf(buf, pos1, 2000 - pos1, row)
+    pos2 = min(pos1 + n2, 2000)
     dashes = "-" * n2
-    _snprintf(buf, pos2, MAXLEN - pos2, DASH_FMT % dashes)
+    _snprintf(buf, pos2, 2000 - pos2, DASH_FMT % dashes)
     end = buf.index(0)
     return bytes(buf[:end])
