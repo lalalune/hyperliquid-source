@@ -1,0 +1,114 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "s1226-dex-registry-03-2375e90",
+   "label": "alloc (rustc 1.95.0) Vec::from_iter of (coin, category) rows over the annotations of all perp DEXs (0x2375e90)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 37183120,
+   "end": 37184231,
+   "target_body_sha256": "5ed3b5de6cf4a5b131f87e4d78af0d2e969dbf276db33b50de596b3359ef91ac",
+   "source": {
+    "path": "research/work-items/RE-007-node115-category-row-collector/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1111,
+    "body_sha256": "0ece14256615dff406da4958432897cfdb7b55b1aea17c033bc28abde1b03d43"
+   },
+   "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 4 codegen units in the harness crate",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-007-node115-category-row-collector/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-category-row-collector/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "s1226-dex-registry-03-276e270",
+   "label": "Perp sale order of a DEX account after a backstop: size share, notional cap, least value, counted order (0x276e270)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 41345648,
+   "end": 41347250,
+   "target_body_sha256": "69239b6bc75fcb171d05ee9e754882e1629ca8b88e8ab1e87a18b3cab583b876",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-own-position-sales/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1602,
+    "body_sha256": "a00c303571b5731a1ba45c317fa8895f890a22e6ec1e3c9e4478678d6a140c88"
+   },
+   "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-007-node115-dex-own-position-sales/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-own-position-sales/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "s1226-dex-registry-03-5938fc0",
+   "label": "Perp sale order of a DEX account after a backstop: size share, notional cap, least value, counted order (0x5938fc0)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 93556672,
+   "end": 93558274,
+   "target_body_sha256": "bf07c483d6c0e35c9d06a393f4a4a61404c6713c7e52b3c59c772e877bfa2deb",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-own-position-sales/bodies.bin",
+    "encoding": "binary",
+    "offset": 1602,
+    "length": 1602,
+    "body_sha256": "a00c303571b5731a1ba45c317fa8895f890a22e6ec1e3c9e4478678d6a140c88"
+   },
+   "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-007-node115-dex-own-position-sales/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-own-position-sales/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "s1226-dex-registry-03-593a150",
+   "label": "Perp sale order of a DEX account after a backstop: size share, notional cap, least value, counted order (0x593a150)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 93561168,
+   "end": 93562770,
+   "target_body_sha256": "4c5a3842012e8acd4fad3ce2e2da9d9f3ea4a74c9bd941290286a90be65f10d5",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-own-position-sales/bodies.bin",
+    "encoding": "binary",
+    "offset": 3204,
+    "length": 1602,
+    "body_sha256": "6c0da77d9989af6f203ed730e37733ea185b577e714bf82d8447a69726080f67"
+   },
+   "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-007-node115-dex-own-position-sales/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-own-position-sales/records.json",
+    "pointer": [
+     "models",
+     2,
+     "fields"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "title": "Collector of (coin, category) rows over all perp DEXs",
+ "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 4 codegen units in the harness crate",
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  }
+ },
+ "bindings": {
+  "^memcpy$": "memcpy",
+  "^_rjem_malloc$": "0x6355830",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "5alloc7raw_vec12handle_error$": "0x141e264",
+  "21do_reserve_and_handle": "0x231e050",
+  "^_RNvX.*7flatten.*4next": "0x22b45c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeT.*6StringB.*E": "0x22f9b50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINt.*3VecT.*E": "0x22fab20"
+ },
+ "cases": [
+  {
+   "address": "0x2375e90",
+   "build": "main",
+   "symbol": "^_RNvX.*(spec_from_iter|SpecFromIter).*10categories.*9from_iter",
+   "component": "dex-registry",
+   "dependency": "rust-alloc",
+   "label": "alloc (rustc 1.95.0) Vec::from_iter of (coin, category) rows over the annotations of all perp DEXs"
+  }
+ ]
+}
