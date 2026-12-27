@@ -23,6 +23,7 @@ class P05ReplyNicheDrops(unittest.TestCase):
         self.assertEqual(wins, {(r["start"], r["end"]) for r in proof["records"]})
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['./README.md', './bindings.json', './offline.log', './probe/Cargo.lock', './probe/Cargo.toml', './probe/base/Cargo.toml', './probe/base/src/lib.rs', './probe/exch/Cargo.toml', './probe/exch/src/lib.rs', './rebuilt.hex', './verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
