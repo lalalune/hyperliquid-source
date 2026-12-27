@@ -407,7 +407,7 @@ def native_cfg(asm, start, end):
     """Basic CFG of the caller from native GNU decoding (direct edges only)."""
     rows = []
     for line in asm.splitlines():
-        m = re.match(r'^\s*([0-9a-f]+):\t(?:[0-9a-f]{2} )+\s*\t(.*)$', line)
+        m = re.match('^\\s*([0-9a-f]+):\\t(?:[0-9a-f]{2} )+\\s*\\t(.*)\\Z', line, flags=re.ASCII)
         if m:
             rows.append((int(m[1], 16), m[2].strip()))
     addrs = [a for a, _ in rows]
@@ -545,7 +545,7 @@ def generate(binary, output):
         rbx_w = {a for a, t in text.items() if writes(t, {'rbx', 'ebx', 'bx', 'bl'})}
         rbp_w = {a for a, t in text.items() if writes(t, {'rbp', 'ebp', 'bp', 'bpl'})}
         slot_w = {a for a, t in text.items() if re.match(r'^mov\s+QWORD PTR \[rsp\+0x138\],', t)}
-        x100_w = {a for a, t in text.items() if re.match(r'^\w+\s+\w+ PTR \[rsp\+0x10[0-9a-f]\],', t)}
+        x100_w = {a for a, t in text.items() if re.match('^\\w+\\s+\\w+ PTR \\[rsp\\+0x10[0-9a-f]\\],', t, flags=re.ASCII)}
         dataflow = {
             'native_instructions_in_caller': len(text),
             'indirect_jumps_in_caller': [hex(a) for a in indirect],
