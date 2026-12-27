@@ -179,6 +179,19 @@ def finish_long_whole(data, cursor, coefficient, positive, env):
 
 
 def finish_long_fraction(data, cursor, coefficient, scale, positive, env):
-    """Consume overflowing fractional digits without changing coefficient or scale."""
+    """Consume overflowing fractional digits, rounding the coefficient.
+
+    The dropped tail is a fraction of the last retained decimal
+    place: a first dropped digit of '5' or above is at least half
+    that place, so the retained coefficient rounds up instead of
+    the tail being discarded and biasing the value low.
+    """
     _exact_state(data, cursor, coefficient, scale, positive)
-    return after_digits(data, digit_end(data, cursor), coefficient, scale, positive, env)
+    end = digit_end(data, cursor)
+    if end > cursor and data[cursor] >= 53:  # first dropped digit >= '5'
+        if coefficient < U64_MAX:
+            coefficient += 1
+        else:
+            coefficient = (U64_MAX + 1) // 10 + 1
+            scale += 1
+    return after_digits(data, end, coefficient, scale, positive, env)
