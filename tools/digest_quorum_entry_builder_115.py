@@ -36,6 +36,31 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import (RELATIVE, SHA256, TARGET, direct_calls, fixed, frame,
                                  read_va, relative_relocations)
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-digest-quorum-entry-builder-115'
 
@@ -139,8 +164,8 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'builder': {
-            'fn': hex(BUILDER),
-            'calls': [hex(v) for v in builder_calls],
+            'fn': _hex_strict(BUILDER),
+            'calls': [_hex_strict(v) for v in builder_calls],
             'args': 'rdi out (0x60 bytes), rsi store, rdx height',
             'outer_map': 'store +0x18: B-tree (u64 keys at node +0x10, length u16 +0x37a, children +0x380) '
                          'or ring (+0x20 buffer, +0x28 head, +0x30 length, 0x50-byte elements, value at +0x8)',
@@ -157,11 +182,11 @@ def bind(data, fdes):
             'field': 'store +0x88 (box +0x3e20 layout A, +0x4990 layout B)',
             'writers': [hex(0x539025b), hex(0x539b07b), hex(0x28d0cde)],
             'source': 'f64 at result +0x8 of slot %s -> %s when the result tag is 0x1a2'
-                      % (hex(DELAY_SLOT), hex(DELAY_FN)),
+                      % (_hex_strict(DELAY_SLOT), _hex_strict(DELAY_FN)),
         },
         'prune': {
-            'fn': hex(PRUNE),
-            'calls': [hex(v) for v in prune_calls],
+            'fn': _hex_strict(PRUNE),
+            'calls': [_hex_strict(v) for v in prune_calls],
             'insert_args': 'rsi store, rdx max(0, height - 50000) (sub r13, 0xc350 at 0x5afa701)',
         },
         'store_cap': 'max(0, store +0x78 - 1000) (sub rax, 0x3e8 at 0x5afa20e)',
