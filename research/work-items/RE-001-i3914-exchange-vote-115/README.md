@@ -25,7 +25,7 @@ action definitions. Both produce identical **unrelocated caller bytes**.
 | PartialEq 0x2937a80 | 2691 | 2685 |
 | Ord 0x1d68ec0 | 3504 | 3512 |
 
-Of 23 non-PLT direct helpers, 15 including these three agree over the entire
+Of 23 non-PLT direct helpers, 17 including these three agree over the entire
 extent outside the object's four-byte PC32, PLT32 and GOTPCREL fields.
 The verifier checks zero placeholders and reports differences over the
 common prefix separately from length. This does not establish relocation
@@ -40,8 +40,8 @@ linear order only. This is a structural comparison, not a control-flow
 proof. The four caller PC32 data references remain unplaced.
 
 The roster and quorum implementation is a stand-in. Among the mismatches
-are the digest insert at 0x2dc4330 (1,002 vs 996) and the quorum helper
-at 0x28a9b70. No gate changes or dependency promotions are proposed.
+are the digest insert at 0x2dc4330 (1,002 vs 996) and the action drop
+at 0x29329b0. No gate changes or dependency promotions are proposed.
 
 The map combines the row access helper from RE-001-node115-alt-l1map-insert
 with the vacant insertion from RE-001-node115-foundation-l1map-insert-inlined.
@@ -49,3 +49,27 @@ Removing the inline hint on iterator next follows the round-insert probe.
 Together these changes reproduce the address insert (0x2dc6e60, 998 bytes)
 and set collector (0x23495e0, 834 bytes) in the tracker build. Both have
 prior evidence. Neither counts as a new window.
+
+## Search comparator
+
+Following RE-010-i3919-exchange-vote-search, pass the query first but
+compare the stored key against it. The wrapper is kept out of line for
+proposal lookups. This keeps the tree ordering and the two other signer
+maps unchanged. The caller uses 0x24c7fa0 twice. Entry at 0x2dbb700
+calls the same search at +0x2d. Both Rust searches produce identical
+objects for the function body and its five comparator relocations.
+All five node calls lead to 0x24a8b30. The ordered comparator matches
+3,696 bytes outside 40 fields. The original types produce 3,722 bytes,
+despite matching the surrounding search. This nested comparator is
+separate from the 23 direct helpers. No relocation placement is claimed.
+
+## Quorum boundary
+
+The 561-byte body at 0x28a9b70 agrees outside ten fields. Its two
+rules use different call forms. The first calls 0x36c7f70 directly.
+The second calls through slot 0x64e0160, which points to 0x14cf1d0.
+The local predicate is adapted from RE-008-node115-vote-quorum-variants
+and kept externally visible to preserve the argument list. Projecting
+each side through a generic key_set follows the round insertion probe.
+The predicates are build stand-ins only. In particular the assertion
+and count threshold in sets_has_quorum are not recovered voting rules.

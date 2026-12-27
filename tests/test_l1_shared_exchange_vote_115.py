@@ -26,8 +26,10 @@ class ExchangeVote(unittest.TestCase):
         self.assertEqual(self.doc["source"] - self.doc["target"], 64)
 
     def test_control(self):
+        bad = copy.deepcopy(self.ordered)
+        bad["nested"]["comparator"] = self.control["nested"]["comparator"]
         with self.assertRaisesRegex(ValueError, "action control"):
-            v.report(self.target, self.ordered, self.ordered)
+            v.report(self.target, self.ordered, bad)
 
     def test_wrong_import(self):
         bad = copy.deepcopy(self.ordered)
@@ -53,6 +55,26 @@ class ExchangeVote(unittest.TestCase):
             self.assertTrue(rows[addr]["matches"])
             self.assertEqual(rows[addr]["source"], size)
         self.assertFalse(rows["0x2dc4330"]["matches"])
+
+    def test_comparator_mutation(self):
+        bad = copy.deepcopy(self.ordered)
+        helper = bad["nested"]["comparator"]
+        helper[0] = "%02x" % (int(helper[0][:2], 16) ^ 1) + helper[0][2:]
+        with self.assertRaisesRegex(ValueError, "ordering control"):
+            v.report(self.target, bad, self.control)
+
+    def test_disagreeing_search(self):
+        bad = copy.deepcopy(self.ordered)
+        bad["nested"]["entry_search"][1][0][0] += 1
+        with self.assertRaisesRegex(ValueError, "distinct search"):
+            v.report(self.target, bad, self.control)
+
+    def test_wrong_quorum_role(self):
+        bad = copy.deepcopy(self.ordered)
+        rule, = [ref for _, refs in bad["helpers"].values() for ref in refs if ref[3] == "sets_has_quorum"]
+        rule[3] = "another_rule"
+        with self.assertRaisesRegex(ValueError, "quorum rules"):
+            v.report(self.target, bad, self.control)
 
     def test_extent_only(self):
         row, = json.loads((PKT / "candidate.json").read_bytes())["windows"]
