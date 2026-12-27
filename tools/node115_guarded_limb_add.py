@@ -164,6 +164,11 @@ def model(count, lower, upper):
 
 
 def _exact_evidence(value, seen=()):
+    # Depth is bounded: acyclic evidence nested thousands
+    # deep recursed into a raw RecursionError instead of
+    # this refusal. Real packets nest a few levels.
+    if len(seen) > 100:
+        raise ValueError('render requires evidence nested at most 100 deep')
     # collect() returns plain JSON evidence: exact dicts with exact
     # UTF-8 text keys, exact lists, and exact str/int/bool/None
     # leaves. json.dumps alone silently rewrites tuples, int/bool/
