@@ -310,6 +310,8 @@ class RR03PublicDepsAndSyslibsAuditTest(unittest.TestCase):
 
     def test_manifest_and_honest_open_status(self):
         self.assertEqual(self.doc["rr03_status"], "open")
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i3929-rr03-public-deps-and-syslibs-audit/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'audit.json', 'audit.py', 'offline.log'])
         manifest_lines = [
             line.strip() for line in (WORK / "MANIFEST.sha256").read_text().splitlines() if line.strip()
         ]
