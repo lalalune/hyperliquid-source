@@ -104,9 +104,9 @@ def teardown_record(record):
     if flag != 0:
         events.append(("condition_variable", "destroy"))
     if not _is_null_qword(buffer_80):
-        events.append(("delete_array", FIRST_BUFFER_OFFSET,
+        events.append(("delete_array", 0x80,  # pinned +0x80 slot
                        buffer_80))
     if not _is_null_qword(buffer_70):
-        events.append(("delete_array", SECOND_BUFFER_OFFSET,
+        events.append(("delete_array", 0x70,  # pinned +0x70 slot
                        buffer_70))
     return events
