@@ -1,0 +1,45 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "s1226-orderbook-06-58e74c0",
+   "component": "orderbook",
+   "target": "node115",
+   "label": "Self-check of a book: crossed prices, linked order numbers, sizes, levels (0x58e74c0); operand doubts: 0x50eb430, 0x5b5bde0, 0x50eae70, 0x59404e0, 0x5100b30, 0x4ef4010, 0x518f240 and 0x4524e40 are stand-ins, tree steps 0x5135280, 0x513dd30, 0x5138500 and drop 0x59474d0 have other code in the rebuild, three panic locations are in harness files",
+   "start": 93222080,
+   "end": 93227368,
+   "target_body_sha256": "a159a3ffd0fe0e2a61c68df633c8cc8bfb1ff25b1a1fa5daf4bcacffdbb015ff",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-book-self-check/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 5288,
+    "body_sha256": "a159a3ffd0fe0e2a61c68df633c8cc8bfb1ff25b1a1fa5daf4bcacffdbb015ff"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 16 codegen units",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-i3915-book-self-check/records.json",
+   "relocations": null
+  },
+  {
+   "id": "s1226-orderbook-06-58e8970",
+   "component": "orderbook",
+   "target": "node115",
+   "label": "Self-check of a book: crossed prices, linked order numbers, sizes, levels (0x58e8970); operand doubts: 0x50eb690, 0x5b5bc90, 0x50eadd0, 0x5941250, 0x5100ae0, 0x4ef4010, 0x518f240 and 0x4524e40 are stand-ins, tree steps 0x5135280, 0x513dd30, 0x5138500 and drop 0x59474d0 have other code in the rebuild, three panic locations are in harness files",
+   "start": 93227376,
+   "end": 93232664,
+   "target_body_sha256": "6d2f9c14e4486d65052687cb8484bb59aafffc72bd6b94559fa8d2b2c25875a0",
+   "source": {
+    "path": "research/work-items/RE-006-i3915-book-self-check/placed.bin",
+    "encoding": "binary",
+    "offset": 5288,
+    "length": 5288,
+    "body_sha256": "6d2f9c14e4486d65052687cb8484bb59aafffc72bd6b94559fa8d2b2c25875a0"
+   },
+   "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands); rustc 1.95.0 thin LTO, 16 codegen units",
+   "boundary_basis": "Complete 115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-i3915-book-self-check/records.json",
+   "relocations": null
+  }
+ ]
+}
