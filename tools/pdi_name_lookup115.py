@@ -13,6 +13,27 @@ written rule list. It never executes the captured binary and uses only the
 standard library plus tools/elf_index.py and tools/fde_extents.py.
 """
 import argparse
+
+
+def _positive_int(value):
+    """argparse type for count options: a positive integer.
+
+    Bare int() accepted 0 and negative counts, which then
+    silently truncated the generated evidence (range()/slice
+    semantics) while still exiting successfully, or crashed
+    raw on modulo/division by zero. Reject them at parse
+    time with a proper argument error instead.
+    """
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "invalid positive integer: %r" % (value,))
+    if number <= 0:
+        raise argparse.ArgumentTypeError(
+            "must be a positive integer: %r" % (value,))
+    return number
+
 import hashlib
 import json
 import random
@@ -1140,7 +1161,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path)
     parser.add_argument('--check', action='store_true')
-    parser.add_argument('--sweep-count', type=int, default=3000)
+    parser.add_argument('--sweep-count', type=_positive_int, default=3000)
     args = parser.parse_args()
 
     data = TARGET.read_bytes()
