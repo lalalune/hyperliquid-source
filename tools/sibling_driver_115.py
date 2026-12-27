@@ -70,8 +70,7 @@ def _is_null_qword(value):
     # like the sibling lazy-init models.
     if isinstance(value, (int, float, complex, Decimal, Fraction)) \
             and type(value) is not int:
-        raise ValueError("pointer qword is not an exact integer: %r"
-                         % (value,))
+        raise ValueError("pointer qword is not an exact integer")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
