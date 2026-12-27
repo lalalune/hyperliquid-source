@@ -15,6 +15,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SLUG = "RE-001-node115-lu-opt-groups16-20-leaves"
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
@@ -114,10 +133,10 @@ def parse_eh_frame(secs):
     data = open(BINARY, "rb").read()
 
     def u32(p):
-        return struct.unpack_from("<I", data, p)[0]
+        return _unpack_from_strict("<I", data, p)[0]
 
     def sdata4(p):
-        return struct.unpack_from("<i", data, p)[0]
+        return _unpack_from_strict("<i", data, p)[0]
 
     pos = off
     fdes = {}
@@ -253,7 +272,7 @@ def main():
     e8targets = {}
     for i in range(len(raw) - 5):
         if raw[i] == 0xE8:
-            tgt = taddr + i + 5 + struct.unpack_from("<i", raw, i + 1)[0]
+            tgt = taddr + i + 5 + _unpack_from_strict("<i", raw, i + 1)[0]
             e8targets[tgt] = e8targets.get(tgt, 0) + 1
 
     total_bytes = 0
@@ -390,12 +409,12 @@ def main():
             else:
                 ok("retain file byte 1")
         if name == "dss":
-            if struct.unpack_from("<Q", data, 0x64FFC20 - 0x3000)[0] != 0x0:
+            if _unpack_from_strict("<Q", data, 0x64FFC20 - 0x3000)[0] != 0x0:
                 fail("dss file qword != 0")
             else:
                 ok("dss file qword 0")
         if name == "percpu_arena":
-            if struct.unpack_from("<I", data, 0x64FFB80 - 0x3000)[0] != 0x2:
+            if _unpack_from_strict("<I", data, 0x64FFB80 - 0x3000)[0] != 0x2:
                 fail("percpu_arena index file dword != 2")
             else:
                 ok("percpu_arena index file dword 2")
