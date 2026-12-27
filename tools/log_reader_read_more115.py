@@ -149,6 +149,14 @@ verify/test/catalogue-check in a tooled environment is still owed
 upstream.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import random
@@ -338,9 +346,9 @@ def make_file_read(script):
             return True, b"", None
         entry = script[pos[0]]
         pos[0] += 1
-        result = bytes.fromhex(entry.get("bytes", ""))
+        result = strict_fromhex(entry.get("bytes", ""))
         state = (None if entry.get("state") is None
-                 else bytes.fromhex(entry["state"]))
+                 else strict_fromhex(entry["state"]))
         return bool(entry.get("ok", True)), result, state
 
     return read_fn
@@ -381,7 +389,7 @@ def _run_scenario(p):
     "calls_out"; the remaining fields describe the final state.
     """
     reader = Reader(
-        buffer=bytes.fromhex(p.get("buffer", "")),
+        buffer=strict_fromhex(p.get("buffer", "")),
         eof=p.get("eof", False),
         read_error=p.get("read_error", False),
         eof_offset=p.get("eof_offset", 0),
