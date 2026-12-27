@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Bind node #115 EVM JSON byte serialization to its exact hex/JSON helpers."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -142,7 +153,7 @@ def extract(data, *, expected_digest=TARGET_SHA256):
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text' and s['type'] != 8)
     rodata = next(s for s in secs if s['name'] == '.rodata' and s['type'] != 8)
-    fdes = {row['start']: row['end'] for _, rows in [eh_frame_records(data, secs)] for row in rows}
+    fdes = strict_dict_comp(((row['start']), (row['end'])) for _, rows in ([eh_frame_records(data, secs)]) for row in (rows))
     for start, end in EXPECTED_FDES.items():
         require(fdes.get(start) == end,
                 f'FDE mismatch at {start:#x}: observed {fdes.get(start)!r}, expected {end:#x}')
