@@ -377,6 +377,68 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x65:
+        # AVX512F/VL masked blend, 128-bit, aaa=0
+        # subset only (EVEX.128.66.0F38 65, W=0
+        # vblendmps / W=1 vblendmpd): dest in ModRM
+        # reg (EVEX.R/R'), first source in
+        # EVEX.vvvv/V' (cc), second source in r/m.
+        # aaa=0 selects k0 (all ones), so this is
+        # the well-defined unmasked form; only
+        # aaa=0, z=0, b=0, L'L=00, V'=1 (P2 exactly
+        # 0x08) accepted, masked forms raise
+        # EvidenceError (no k registers in this
+        # model).  Disp8 scaled by 16 (m128).
+        op = "vblendmpd" if window[pos + 1] & 0x80 else "vblendmps"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        index = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
+        disp_scale = 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15 or index > 15:
+            raise EvidenceError("vblendmp register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vblendmp register at %#x" % va)
+        else:
+            base, index_reg, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index_reg = ((sib >> 3) & 7) | evex_x
+                if index_reg == 4:
+                    index_reg = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index_reg, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index_reg, scale, disp, rip)
+        return finish(op, ("x", dest), operand, 16, cc=index)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1514,25 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vblendmps", "vblendmpd"):
+            # AVX512F/VL blend, 128-bit aaa=0 subset
+            # (EVEX.128.66.0F38 65, W=0 vblendmps /
+            # W=1 vblendmpd): aaa=0 is k0, the
+            # all-ones writemask, so every element
+            # is selected from the second source
+            # (r/m) and the first source (row.cc)
+            # contributes nothing in this subset;
+            # masked forms are rejected at decode
+            # (no k registers modelled).  Element
+            # bits are copied verbatim, so ps and
+            # pd share the 128-bit copy.  The source
+            # is read before dest is written, so
+            # dest may alias either source.
+            # Native-verified: ps src1 [1,2,3,4],
+            # src2 [10,20,30,40] -> [10,20,30,40];
+            # pd src1 [1,2], src2 [10,20] ->
+            # [10,20].
+            self.xmm[row.a[1]] = self.vector(row.b)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
