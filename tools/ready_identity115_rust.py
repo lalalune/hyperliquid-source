@@ -81,7 +81,8 @@ def project(code,rows,key,counter,enabled):
  p=native.probe_layout(code)
  if enabled!=p['enabled_value']:return dict(selected_path=True,value=False,counter=counter)
  if counter>=p['borrow_limit']:return dict(selected_path=False,reason='borrow-failure route unqualified')
- assert p['stride_multiply']==p['stride_increment']==56
+ if not (p['stride_multiply']==p['stride_increment']==56):
+     raise AssertionError
  input_offsets=[code[0xa1],code[0xa5],code[0xb1]]
  kp=raw_record(*key,0xa5)
  for row in rows:
