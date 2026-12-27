@@ -10,3 +10,13 @@ class BoleQuote(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         script = root / "research/work-items/RE-001-i3914-bole-quote-115/verify.py"
         subprocess.run([sys.executable, "-B", str(script)], check=True, cwd=root)
+
+    def test_paired_deposit_paths(self):
+        root = Path(__file__).resolve().parents[1]
+        script = root / "research/work-items/RE-001-i3914-bole-quote-115/paired.py"
+        subprocess.run([sys.executable, "-B", str(script)], check=True, cwd=root)
+
+    def test_settlement_amount_and_bound(self):
+        root = Path(__file__).resolve().parents[1]
+        script = root / "research/work-items/RE-001-i3914-bole-quote-115/settlement.py"
+        subprocess.run([sys.executable, "-B", str(script)], check=True, cwd=root)

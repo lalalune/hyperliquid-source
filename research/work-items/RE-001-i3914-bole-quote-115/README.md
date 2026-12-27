@@ -88,3 +88,85 @@ and transfers for diagnostics. It leaves 72 rebuilt call relocations versus
 byte identity. Borrow, withdrawal, elapsed-time accrual, other container
 layouts, diagnostic side effects, helper identity, unwind and whole-ELF
 closure remain outside this result. No window, ownership or gate change.
+
+## Second quote at 0x55e16d0
+
+The second FDE is [0x55e16d0, 0x55e3762) in the same image. Run
+`python3 -B "$q/paired.py"` to compare the two frames. For all 384
+deposit requests under both mode bytes, the traces, outputs and visit
+order agree after pairing seven helper roles. On success this includes
+all 248 result bytes and the cloned 40-byte position row in the same
+synthetic address space. Unused bytes start with the interpreter's
+fill pattern. Byte equality on these fixtures cannot identify padding.
+The helper pairs and counts in paired.log are specific to this path.
+In particular 0x2517c30 and 0x4fd5510 occur inside the two one-row
+clones. Other clone branches are outside this comparison.
+
+At 0x2c64039 R8 is zero. At 0x55e2f2e it points to the record built
+at 0x55e2aa1. The record holds the metadata pointer and three bytes,
+(3, 2, 0) or (2, 0, 0) in input mode order. The last byte reaches
+the user-cap check via 0x5a0b48a. The paired interpreter checks this
+argument, the amount, shares and operation flags on all 782 updates
+per side. Two mutations change the policy record and two change the
+returned projection via retry scaling.
+
+For the second diagnostic build, start from the first patched copy
+above. The extra patch supplies the policy record to the opaque callee.
+Point the existing comparator at the second FDE in a scratch copy.
+
+```sh
+patch -d "$d/try1/harness" -p1 < "$q/policy.patch"
+CARGO_TARGET_DIR="$PWD/$d/build" CARGO_INCREMENTAL=0 RUSTFLAGS='-C save-temps' \
+  cargo +1.95.0 build -j 4 --manifest-path "$d/try1/harness/Cargo.toml" \
+  --release --target x86_64-unknown-linux-gnu --offline --locked
+sed 's/0x2c62820/0x55e16d0/g;s/0x2c64862/0x55e3762/g;s/^ROOT = .*/ROOT = Path.cwd()/' \
+  "$base/compare.py" > "$d/second.py"
+python3 -B "$d/second.py" --deps "$d/build/x86_64-unknown-linux-gnu/release/deps"
+```
+
+The second probe in second.log spans 8570 bytes against 8338, frame
+0x608 against 0x9d8. Both probe builds use the earlier harness's opaque
+helpers. The paired replay compares the two target functions directly.
+It does not establish either full Rust probe's identity.
+
+## Nested settlement at 0x2bb7270
+
+The FDE [0x2bb7270, 0x2bb9893) has an independent optional quantity
+at request +0/+8 and a separate operation and request bound at +0x10/+0x18.
+The wrapper at 0x2762570 copies both pairs at 0x276258b, 0x276258e,
+0x276267b and 0x276268f before calling at 0x27626a6. The simulation
+reserve map adds one level of indirection here. The outermost two
+overrides are empty in the fixtures.
+
+* Without the optional quantity, the registered cases match the first
+  quote's limits, retries, initial equity counts, alerts and projections
+  in both modes. With no reserve, the inner function returns tag 3,
+  code 12. The portfolio entry checks the registry first and returns 2.
+* A supplied quantity branches from 0x2bb7489 to 0x2bb8040 on the
+  first pass. There is no initial price conversion or cap computation.
+  At 0x2bb7df8 the quantity tag ends the loop even on refusal. Reserve
+  updates and minimum checks still run for nonzero deposits. Setting
+  the supplied quantity to the request bound changed 53 of 384 projected
+  results relative to the portfolio quote.
+* The check at 0x2bb8ddb uses the amount **after** the reserve update.
+  An increase beyond the bound gives code 8. On success the extra bytes
+  include the input address at +0xf0, movement at +0x108 and inflow
+  at +0x110. These differ from the shorter portfolio return layout.
+
+Run `python3 -B "$q/settlement.py"` and the Rust test above.
+[settlement.txt](settlement.txt) indexes the first file's cases from zero.
+Each uses the calculated path and distinct supplied quantities from zero,
+the bound and its saturating successor. Both modes give the same 1514
+records. The Rust test compares every tag, refusal byte and seven-value
+success projection. The three controls in [settlement.log](settlement.log)
+change retry termination, the bound comparison and the refusal byte.
+The log includes hashes for the extended Rust implementation and test,
+superseding only the earlier source hashes in offline.log.
+
+The two selector pairs come from the [caller study](../RE-001-i3914-bole-levels-115/).
+Deposit tags and optional amounts here are direct synthetic inputs.
+The observed two-leg caller passes withdraw and borrow. No claim is
+made that the caller supplies every tested combination. Access checks
+and the balance check after return to the wrapper are outside this
+replay. The Rust projection omits address and direction fields, inactive
+bytes and alert side effects. No byte window is claimed.

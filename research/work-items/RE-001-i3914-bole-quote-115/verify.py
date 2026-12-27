@@ -24,6 +24,14 @@ CLONE = cpu.HEAP_BASE + 4096
 
 
 class Quote(cpu.Machine):
+    entry = ENTRY
+    conversion, equity, cap_site, scale_site = 0x2C62DD1, 0x2C63D85, 0x2C632E2, 0x2C639C5
+    mode = 0
+    moved_offset = 0xF0
+    quantity_reg = cpu.R10
+    capped_reg = cpu.RBX
+    copies = (255, 223, 167, 40, 176)
+
     def __init__(self, image, patches=None):
         super().__init__(image, patches)
         self.real = {0x4556410, 0x24CB0A0, 0x24CCAC0, 0x63EFEC0}
@@ -59,19 +67,19 @@ class Quote(cpu.Machine):
 
     def copy(self):
         r = self.regs
-        require(r[cpu.RDX] in (255, 223, 167, 40, 176), f"payload size {r[cpu.RDX]}")
+        require(r[cpu.RDX] in self.copies, f"payload size {r[cpu.RDX]}")
         self.memory.copy(r[cpu.RDI], r[cpu.RSI], r[cpu.RDX])
         r[cpu.RAX] = r[cpu.RDI]
 
     def step(self, row):
-        if row.va == 0x2C62DD1:
+        if row.va == self.conversion:
             self.lookups += 1
-        if row.va == 0x2C63D85:
+        if row.va == self.equity:
             self.equities += 1
-        if row.va == 0x2C632E2:
-            self.capped.append(self.regs[cpu.RBX])
-        if row.va == 0x2C639C5:
-            self.quantities.append(self.regs[cpu.R10])
+        if row.va == self.cap_site:
+            self.capped.append(self.regs[self.capped_reg])
+        if row.va == self.scale_site:
+            self.quantities.append(self.regs[self.quantity_reg])
         return super().step(row)
 
     def evaluate(self, op, requested, shares, carried, total, cap, user_cap, index,
@@ -83,6 +91,7 @@ class Quote(cpu.Machine):
         mem.reset(12288)
         mem.put_bytes(STATE, bytes(4096 - 512))
         mem.put_bytes(REQUEST, struct.pack("<5Q", op, requested, USER, POOLS, TOKEN))
+        mem.write(REQUEST + 0x3C, 1, self.mode)
         mem.put_bytes(POOLS, struct.pack("<5Q", 1, ROW, 0, 0, REGISTRY))
         mem.put_bytes(REGISTRY, struct.pack("<4Q", 1, ROW, 0, present))
         mem.put_bytes(USER, struct.pack("<4Q", 1, POS, 0, 1))
@@ -98,7 +107,7 @@ class Quote(cpu.Machine):
         mem.put_bytes(ROW + 8 + (side ^ 32), struct.pack("<4Q", other, MAX, MAX, SCALE))
         mem.put_bytes(ROW + 8 + side, struct.pack("<4Q", total, cap, user_cap, index))
         before = mem.bytes_at(STATE, 4096 - 512)
-        self.run(ENTRY, {cpu.RDI: OUT, cpu.RSI: STATE, cpu.RDX: REQUEST})
+        self.run(self.entry, {cpu.RDI: OUT, cpu.RSI: STATE, cpu.RDX: REQUEST})
         require(before == mem.bytes_at(STATE, len(before)), "modified input")
         tag = mem.read(OUT, 8)
         require(tag in (0, 2, 3) and self.live == (tag == 0), "clone ownership")
@@ -106,7 +115,7 @@ class Quote(cpu.Machine):
             require(mem.read(OUT + 0xE8, 8) == TOKEN and mem.read(OUT + 0xB8, 8) == CLONE, "result")
             require(mem.read(CLONE, 8) == TOKEN, "cloned key")
             result = [mem.read(at, 8) for at in (
-                OUT + 0xF0, CLONE + leg + 8, CLONE + leg, OUT + side,
+                OUT + self.moved_offset, CLONE + leg + 8, CLONE + leg, OUT + side,
                 OUT + 24, OUT + 32, OUT + 40)]
         else:
             result = []

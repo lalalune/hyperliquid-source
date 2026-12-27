@@ -47,6 +47,22 @@ pub struct Change {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Refused;
 
+/// Refusal byte at result +8 of the nested settlement path (0x2bb7270).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum SettlementError {
+    Cap = 3,
+    BelowMinimum = 7,
+    ExceedsRequest = 8,
+    Rejected = 12,
+}
+
+impl From<Refused> for SettlementError {
+    fn from(_: Refused) -> Self {
+        Self::Rejected
+    }
+}
+
 fn convert(value: u64, multiplier: u64, divisor: u64, up: bool) -> Result<u64, Refused> {
     let product = u128::from(value) * u128::from(multiplier);
     let divisor = u128::from(divisor);
@@ -137,11 +153,29 @@ impl Deposit {
         let Some(reserve) = reserve else {
             return Ok(None);
         };
-        // Unlike a direct uncapped request, both explicit operations take
-        // the three-factor path, reapplying the limits before each scale.
+        self.settle_same_time(Some(reserve), leg, minimum, None)
+            .map_err(|_| Refused)
+    }
+
+    /// Deposit calculation at 0x2bb7270 with a resolved reserve.
+    /// The operation carries the request bound, independent of the optional
+    /// amount at input +0. A supplied amount bypasses the initial limits
+    /// and gets one attempt. The update still checks caps and the final
+    /// balance change. A missing reserve fails even for a supplied zero.
+    pub fn settle_same_time(
+        self,
+        reserve: Option<&Reserve>,
+        leg: Leg,
+        minimum: u64,
+        supplied: Option<u64>,
+    ) -> Result<Option<Change>, SettlementError> {
+        let reserve = reserve.ok_or(SettlementError::Rejected)?;
         try_bole_amount(
-            None,
-            || self.capped_amount(reserve, leg, minimum),
+            supplied,
+            || {
+                self.capped_amount(reserve, leg, minimum)
+                    .map_err(Into::into)
+            },
             |amount| self.attempt(*reserve, leg, minimum, amount),
             |_| true,
         )
@@ -153,7 +187,7 @@ impl Deposit {
         mut leg: Leg,
         minimum: u64,
         mut amount: u64,
-    ) -> Result<Option<Change>, Refused> {
+    ) -> Result<Option<Change>, SettlementError> {
         if amount == 0 {
             return Ok(None);
         }
@@ -172,7 +206,7 @@ impl Deposit {
                 if side.wei(side.total_shares, true)? > side.cap
                     || side.wei(leg.shares, true)? > side.user_cap
                 {
-                    return Err(Refused);
+                    return Err(SettlementError::Cap);
                 }
                 leg.carried = leg.carried.saturating_add(amount);
                 (*side, request, false)
@@ -196,7 +230,7 @@ impl Deposit {
         // Minimum and direction checks (0x36939f0 and 0x36945b0).
         let remaining = side.wei(leg.shares, repay)?;
         if remaining != 0 && remaining < minimum {
-            return Err(Refused);
+            return Err(SettlementError::BelowMinimum);
         }
         let prior = side.wei(old, repay)?;
         let wrong_direction = if repay {
@@ -205,7 +239,7 @@ impl Deposit {
             remaining < prior
         };
         if wrong_direction || reserve.equity()? < equity {
-            return Err(Refused);
+            return Err(SettlementError::Rejected);
         }
 
         // 0x36a0237 still settles pending fees at equal timestamps.
@@ -213,8 +247,11 @@ impl Deposit {
         reserve.pending_fees -= settled;
         reserve.cash -= settled;
         reserve.realized_fees = reserve.realized_fees.saturating_add(settled);
-        if reserve.balance().abs_diff(before) != amount || amount > requested {
-            return Err(Refused);
+        if reserve.balance().abs_diff(before) != amount {
+            return Err(SettlementError::Rejected);
+        }
+        if amount > requested {
+            return Err(SettlementError::ExceedsRequest);
         }
         Ok(Some(Change {
             moved: amount,

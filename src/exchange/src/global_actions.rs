@@ -2,9 +2,14 @@
 //! RE-010-node115-exchange-global-actions ties the short names to both
 //! jump tables. Fields with unknown business meaning retain their wire names.
 
-use crate::{begin_block::Bucket, global_vote::VoteError, orchestrator::Exchange, Address};
+use crate::{
+    begin_block::{Bucket, GasAuction},
+    global_vote::VoteError,
+    orchestrator::Exchange,
+    Address,
+};
 use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
-use action_wire::user::nested::global::{GlobalVote, UpperBb, VoteFff};
+use action_wire::user::nested::global::{FKey, FValue, GlobalVote, UpperBb, VoteF, VoteFff};
 use node115_assets::PerpAsset;
 use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
@@ -18,10 +23,63 @@ pub struct AnnualPeriod {
     pub periods_per_year: u64,
 }
 
+/// Vote F also initializes the token at +0x30, unused by the restart step.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DeployAuction {
+    pub auction: GasAuction,
+    pub token: u64,
+}
+
+impl DeployAuction {
+    // #3912. Only commit the selected row after all enabling checks succeed.
+    fn from_change(
+        change: &FValue,
+        special_token: Option<u64>,
+        now_ms: u64,
+    ) -> Result<Option<Self>, GlobalActionError> {
+        let FValue::E(params) = change else {
+            return Ok(None);
+        };
+        if params.s.is_some_and(|s| s >= LIMIT) {
+            // The native detail is the presence tag, even for u64::MAX.
+            return Err(GlobalActionError::Rejected {
+                status: 0x154,
+                detail: Some(1),
+            });
+        }
+        let seconds = checked(params.d.map_or(0, NonZeroU64::get))?;
+        let token = special_token.ok_or_else(|| reject(0x10a))?;
+        let multiplier = checked(params.i.map_or(2, NonZeroU64::get))?;
+        let fallback = checked(params.m)?;
+        let value = params.s.unwrap_or(fallback);
+        if value < fallback {
+            return Err(reject(0x155));
+        }
+        let interval_ms = NonZeroU64::new(seconds.min(MAX_SECONDS) * 1_000)
+            .unwrap_or_else(|| NonZeroU64::new(111_600_000).unwrap());
+        let bucket = Bucket {
+            interval_ms,
+            last_bucket: now_ms.max(31_536_000_000) / interval_ms.get(),
+        };
+        Ok(Some(Self {
+            token,
+            auction: GasAuction {
+                amount: None,
+                bucket,
+                multiplier,
+                value,
+                fallback,
+            },
+        }))
+    }
+}
+
 /// Owner fields written by the dispatcher. Default is a blank Rust state.
 /// The outcome and end-block fields already belong to their respective stores.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct GlobalSettings {
+    /// Register token, perp deployment, spot pair, in begin-block address order.
+    pub deploy_auctions: [Option<DeployAuction>; 3],
     pub spot_disabled: bool,                    // +0x42ac
     pub upper_e: bool,                          // +0x3e8
     pub evm_enabled: bool,                      // +0x42ad
@@ -300,6 +358,18 @@ impl Exchange {
             return applied;
         }
         match *action {
+            V::F(VoteF(ref key, ref change)) => {
+                let slot = match key {
+                    FKey::H => 1,
+                    FKey::R => 0,
+                    FKey::S => 2,
+                };
+                settings.deploy_auctions[slot] = DeployAuction::from_change(
+                    change,
+                    self.end_state.special_token,
+                    self.block_time_ms,
+                )?;
+            }
             // #3912. q and jj validate before lookup. m requires Main even on rejection.
             V::k(enabled) => self.main_for_vote()?.risk.adl_enabled = enabled,
             V::m(value) => {
