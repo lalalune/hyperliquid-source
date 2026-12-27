@@ -33,6 +33,21 @@ used (the interpreter and decoder come from the merged margin identifier and
 bridge event name packets).  The capture is never executed; no external program
 is invoked.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -249,8 +264,8 @@ def tables_of(image, rows):
     for idx, r in enumerate(rows):
         if r.op != 'jmpind':
             continue
-        lea = next(q for q in reversed(rows[max(0, idx - 5):idx]) if q.op == 'lea' and q.rm[5])
-        cmp_ = next(q for q in reversed(rows[:idx]) if q.op == 'cmp' and q.ext == 'imm' and q.rm[0] == 'reg')
+        lea = _next_required((q for q in reversed(rows[max(0, idx - 5):idx]) if q.op == 'lea' and q.rm[5]), "q matching q.op == 'lea' and q.rm[5]")
+        cmp_ = _next_required((q for q in reversed(rows[:idx]) if q.op == 'cmp' and q.ext == 'imm' and q.rm[0] == 'reg'), "q matching q.op == 'cmp' and q.ext == 'imm' and q.rm[0] == 'reg'")
         n = cmp_.imm + 1
         table = lea.rm[4]
         targets = [table + mi.sx(struct.unpack('<I', image.read(table + 4 * k, 4))[0], 32) for k in range(n)]
