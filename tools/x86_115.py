@@ -616,6 +616,11 @@ def decode(read, va):
                   (0x68, True): "punpckhbw", (0x69, True): "punpckhwd", (0x6A, True): "punpckhdq",
                   (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd",
                   (0xFC, True): "paddb", (0xFD, True): "paddw", (0xFE, True): "paddd", (0xD4, True): "paddq"}
+        if two in (0xF8, 0xF9, 0xFA, 0xFB) and opsize and not rep and not repne:
+            # SSE2 packed integer subtract (66 0F F8-FB): lane wrap-around
+            reg, rm = modrm(True)
+            return finish({0xF8: "psubb", 0xF9: "psubw", 0xFA: "psubd", 0xFB: "psubq"}[two],
+                          ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1647,6 +1652,11 @@ class Machine:
             size = {"paddb": 1, "paddw": 2, "paddd": 4, "paddq": 8}[op]
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) + ((right >> shift) & MASK[size])) & MASK[size]) << shift
+                                     for shift in range(0, 128, 8 * size))
+        elif op in ("psubb", "psubw", "psubd", "psubq"):
+            size = {"psubb": 1, "psubw": 2, "psubd": 4, "psubq": 8}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) - ((right >> shift) & MASK[size])) & MASK[size]) << shift
                                      for shift in range(0, 128, 8 * size))
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
