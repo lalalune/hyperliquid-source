@@ -8,6 +8,17 @@ fields, two 8-slot scans (reversed-operand compares tracked per scan),
 canary, jump closure, rel32 targets, rela counts, raw-e8 tiers,
 disjointness over every exhibit range, slug uniqueness, MANIFEST.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import bisect
 import glob
 import hashlib
@@ -759,7 +770,7 @@ def main(argv=()):
              if mnemonic_of(l) == "lock"]
     check("lock lines 0", len(locks) == 0, str(locks))
 
-    by_addr = {addr_of(l): l for l in lines}
+    by_addr = strict_dict_comp(((addr_of(l)), (l)) for l in (lines))
     check("site mov rsp to r12",
           "mov" in by_addr[0x63AEA90] and "%rsp,%r12" in by_addr[0x63AEA90])
     check("site mov r12 to rdi",
