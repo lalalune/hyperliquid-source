@@ -9,9 +9,20 @@
   has the same weakness.
 - No function was matched and no registry row was changed.
 
+## Buffered JSON order IDs for #3912
+
+The [JSON OidOrCloid comparison](../RE-010-i3912-oid-or-cloid-json-115/README.md)
+resolves the shared reader at 0x421ad40. The current list counts **5,909
+functions** covering **9,170,153 bytes**. There are 5,903 equal bodies
+after placement, including this one with 16 displacements supplied by #115.
+The [six missing bodies](to-match.tsv) still cover 137,895 bytes. The two map visitors at
+0x5970900 and 0x5973d20 are now registered to foundation at c3254860c4a.
+Of 318 undecided functions, 67 lack a window. No owner moves or gate changes.
+The sections below retain the previous counts.
+
 ## Token flag validators at 1975fae88d4 for #3912
 
-The [current list](action-wire.tsv) counts **5,908 functions** covering
+The [previous list](action-wire.tsv) counted **5,908 functions** covering
 9,169,626 bytes. Of these, 5,902 have equal bytes after the placements
 described below. The [six unmatched functions](to-match.tsv) cover
 137,895 bytes. The identity gate remains open.
