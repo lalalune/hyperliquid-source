@@ -14,6 +14,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -240,7 +259,7 @@ def read_relative_relocations(data, relasec, required):
         raise ValueError('invalid RELA section')
     hits = {}
     for pos in range(off, off + size, 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, pos)
+        slot, info, addend = _unpack_from_strict('<QQq', data, pos)
         if slot not in required:
             continue
         if slot in hits:
@@ -299,7 +318,7 @@ def relative_target(data, secs, site, kind):
     raw = get(data, secs, site, n, True)
     if not raw.startswith(op):
         raise ValueError('unexpected transfer opcode')
-    return site + n + struct.unpack_from('<i', raw, n - 4)[0], raw
+    return site + n + _unpack_from_strict('<i', raw, n - 4)[0], raw
 
 
 def branch_target(data, secs, site, opcode):
