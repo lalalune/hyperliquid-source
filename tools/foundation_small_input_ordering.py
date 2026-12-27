@@ -33,6 +33,18 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _regular_packet_file(path):
+    """True only for a regular packet file, never a symlink.
+
+    Path.is_file() follows symlinks, so a symlinked packet entry
+    would be hashed/read as packet content while the bytes live
+    outside the packet. Reject links outright; missing paths and
+    directories still return False like is_file().
+    """
+    if path.is_symlink():
+        raise ValueError("symlinked packet file rejected: %s" % path)
+    return path.is_file()
+
 
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -525,7 +537,7 @@ def _reject_float(text):
 
 def load_evidence(evidence_path):
     """Read the packet evidence as strict JSON (no dup keys, floats or NaN)."""
-    require(evidence_path.is_file(), "packet evidence file is missing: %s" % evidence_path)
+    require(_regular_packet_file(evidence_path), "packet evidence file is missing: %s" % evidence_path)
     raw = evidence_path.read_bytes()
     try:
         text = raw.decode("utf-8")
@@ -546,7 +558,7 @@ def load_evidence(evidence_path):
 def verify_manifest(evidence_path, evidence_raw):
     """Verify MANIFEST.sha256 digests over the packet README and evidence."""
     manifest_path = evidence_path.parent / "MANIFEST.sha256"
-    require(manifest_path.is_file(), "packet manifest is missing: %s" % manifest_path)
+    require(_regular_packet_file(manifest_path), "packet manifest is missing: %s" % manifest_path)
     try:
         text = manifest_path.read_bytes().decode("utf-8")
     except UnicodeDecodeError as exc:
@@ -565,7 +577,7 @@ def verify_manifest(evidence_path, evidence_raw):
     require(entries["evidence.json"] == digest(evidence_raw),
             "packet manifest evidence.json digest is stale")
     readme_path = evidence_path.parent / "README.md"
-    require(readme_path.is_file(), "packet README is missing: %s" % readme_path)
+    require(_regular_packet_file(readme_path), "packet README is missing: %s" % readme_path)
     require(entries["README.md"] == digest(readme_path.read_bytes()),
             "packet manifest README.md digest is stale")
 
@@ -759,7 +771,7 @@ def validate_evidence(evidence, window, callsite):
 
 def check(root, evidence_path, out=print):
     target_path = root / TARGET_REL
-    require(target_path.is_file(), "pinned target is missing: %s" % target_path)
+    require(_regular_packet_file(target_path), "pinned target is missing: %s" % target_path)
     data = target_path.read_bytes()
     require(len(data) == TARGET_SIZE, "target size %d is not %d" % (len(data), TARGET_SIZE))
     require(digest(data) == TARGET_SHA256, "target SHA-256 is not the pinned node #115 digest")
