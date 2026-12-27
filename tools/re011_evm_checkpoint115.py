@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Extract selected node 115 EVM checkpoint/hash evidence without executing it."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import csv
@@ -559,7 +570,7 @@ class Image:
         for name in ('.text', '.rodata', '.rela.dyn', '.eh_frame', '.eh_frame_hdr'):
             if names.count(name) != 1:
                 raise ValueError('missing or duplicate required section')
-        self.named = {s['name']: s for s in self.secs}
+        self.named = strict_dict_comp(((s['name']), (s)) for s in (self.secs))
         self.file_backed = [s for s in self.secs
                             if s['type'] != 8 and s.get('flags', 2) & 2 and s['size']]
         for s in self.file_backed:
@@ -572,7 +583,7 @@ class Image:
             if fde['start'] in self.fde_by_start:
                 raise ValueError('duplicate FDE start')
             self.fde_by_start[fde['start']] = fde
-        self.index_by_start = {row['start']: row for row in self.index}
+        self.index_by_start = strict_dict_comp(((row['start']), (row)) for row in (self.index))
         if len(self.index_by_start) != len(self.index):
             raise ValueError('duplicate index start')
         self.relocations = self._relative_relocations()
@@ -953,7 +964,7 @@ def build(image):
         'trailing_byte_max': tail_max,
         'trailing_accepted_bytes': [v for v, accepted in tail_rows if accepted],
         'selected_key_suffix_bytes': key_tail_size,
-        'all_key_suffix_bytes': {row[6]: row[10] for row in prefixes},
+        'all_key_suffix_bytes': strict_dict_comp(((row[6]), (row[10])) for row in (prefixes)),
         'es_composite_vector': {'key_hex': es_input.hex(),
                                 'first_field_hex': es_first.hex(),
                                 'second_field_reversed_hex': es_second.hex()},
