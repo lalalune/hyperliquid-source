@@ -171,8 +171,9 @@ def bind(data, fdes):
             if _respelled(f, ('end',)) or 'end' not in f \
                     or type(f['end']) is not int:
                 raise ValueError('reached fde end must be an exact int')
+            if node_end is not None:
+                raise ValueError('node writer FDE changed')
             node_end = f['end']
-            break
     if node_end is None:
         raise ValueError('node writer FDE changed')
     node_calls = direct_calls(data, NODE)
