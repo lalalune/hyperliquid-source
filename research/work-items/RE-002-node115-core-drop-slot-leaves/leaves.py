@@ -16,6 +16,7 @@ sys.path.insert(0, str(HERE.parent / 'RE-002-node115-core-drop-forward-thunks'))
 sys.path.insert(0, str(ROOT / 'tools'))
 import thunks as base
 import fde_extents
+from packet_files import packet_row
 
 TARGET = base.TARGET
 SHARD = 'research/byte-windows/dep-rust-core-drop-slot-leaves.json'
@@ -159,7 +160,7 @@ def verify():
         o, size = layout[r['kind']]
         t = n.code(r['start'], size)
         assert sha(t) == r['target_body_sha256']
-        w = shard[r['start']]
+        w = packet_row(shard[r['start']], HERE.name)  # as this packet registered it
         assert w['end'] == r['end'] and w['source']['offset'] == o and w['source']['body_sha256'] == sha(bodies[o:o + size])
         assert w['relocations']['pointer'] == ['records', i, 'relocations']
         v = r['vtables'][0]

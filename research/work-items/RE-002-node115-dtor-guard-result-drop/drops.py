@@ -9,6 +9,8 @@ from elftools.elf.elffile import ELFFile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.append(str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SHARD = "research/byte-windows/dep-rust-core-dtor-guard-result-drop.json"
 SYMBOL = "drop_in_place$LT$core..result..Result$LT$$LP$$RP$$C$std..io..error..Error$GT$$GT$"
@@ -92,7 +94,7 @@ def verify():
         callers = calls.get(a, [])
         owners = [w for w in ws if w["start"] <= callers[0] < w["end"]] if len(callers) == 1 else []
         assert len(owners) == 1 and GUARD in owners[0]["label"], (hex(a), [hex(c) for c in callers])
-        w = shard[a]
+        w = packet_row(shard[a], HERE.name)  # as this packet registered it
         assert w["end"] == a + 10 and w["source"]["body_sha256"] == sha(body) and w["target_body_sha256"] == sha(target)
         assert w["relocations"]["pointer"] == ["records", i, "relocations"]
         print(f"{hex(a)} 10 B raw-equal {10 - len(diff)}/10, non-relocation 6/6, one-bit controls rejected 6;"

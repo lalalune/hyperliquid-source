@@ -7,6 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research/work-items/RE-001-i11390-p03-l1map-debug-map-entries"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 
 
 class L1mapDebugMapEntries(unittest.TestCase):
@@ -21,7 +23,7 @@ class L1mapDebugMapEntries(unittest.TestCase):
     def test_registered_windows_are_the_packet_windows(self):
         shard = json.loads((ROOT / "research/byte-windows/dep-rust-core-p03.json").read_text())
         doc = json.loads((PACKET / "census.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
+        mine = [w for w in as_registered(shard["windows"], PACKET.name) if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
         self.assertEqual(sorted((w["start"], w["end"], w["component"]) for w in mine),
                          sorted((w["start"], w["end"], w["component"]) for w in doc["windows"]))
 

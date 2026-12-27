@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 from verify_packets import parse_manifest  # noqa: E402
 
 
@@ -160,6 +161,7 @@ class Wave20SysrootPeerRelocations115Tests(unittest.TestCase):
         registry = load_registry(ROOT)
         # Rows whose fields a later packet filled go back to the row that packet replaced, over the same window.
         for i, w in enumerate(registry["windows"]):
+            w = registry["windows"][i] = unfilled(w, DEPENDENCY_WAVES)
             if w.get("evidence", "").endswith(("-relocations-final/comparison.json", "/RE-001-node115-five-json-field-keys/comparison.json")):
                 prior = registry["windows"][i] = w["prior_candidate"]
                 for key in ("id", "target", "start", "end", "target_body_sha256"):
