@@ -391,6 +391,12 @@ def flatten(node, prefix, out):
         _fail("flatten out sink must be an exact list")
     for key in node:
         _text(key, "flatten key")
+    if not node:
+        # An empty mapping is itself a recorded value: without a leaf
+        # for it, {"a": {}} and {"a": {"b": {}}} flatten identically
+        # and compare_evidence cannot tell the two shapes apart.
+        out.append((prefix, {}))
+        return
     for key in sorted(node):
         value = node[key]
         path = prefix + (key,)
