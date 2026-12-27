@@ -37,6 +37,12 @@ def chunked_array_teardown(holder):
     """holder: None (inner null), or {"inner_count": int, "slots": [...]}.
     slots lists the chunk pointers in the order the loop visits them.
     Returns the ordered op list."""
+    # CHUNK_SIZE/MASK64 are the chunk sized-delete width and
+    # the inner-count qword wrap: rebound, chunks freed at a
+    # foreign size and the span wrapped at a foreign width.
+    if globals().get("CHUNK_SIZE") != 0x200 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("teardown constants are not pinned")
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
