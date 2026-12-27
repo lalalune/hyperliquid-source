@@ -99,7 +99,7 @@ def need(ok,message):
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def build(binary,rustc,output):
  import subprocess
- output=Path(output);need(not output.exists(),'output must be new')
+ output=Path(output);need(not (output.exists() or output.is_symlink()),'output must be new')
  result=oracle(binary);freeze=json.loads((PACKET/'FREEZE.json').read_text())
  need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],'frozen expectations differ before compiler')
  need(result['record']==json.loads((PACKET/'native-records.json').read_text()),'owner record differs')
