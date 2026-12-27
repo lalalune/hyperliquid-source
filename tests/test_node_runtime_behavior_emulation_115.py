@@ -21,6 +21,7 @@ def _load_emulate():
 
 class NodeRuntimeBehaviorEmulation115Test(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'emulate.py', 'vectors.tsv'})
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
