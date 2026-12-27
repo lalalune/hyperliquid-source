@@ -105,7 +105,11 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            git diff --name-only --diff-filter=d HEAD^1 HEAD -- 'tests/test*.py' > changed.txt
+            # run_tests.py inventory admits any-case test stems (Test_upper.py,
+            # TEST_caps.py) and refuses non-canonical extensions (test_a.PY);
+            # the lowercase pattern selected neither, so such a pull request
+            # ran none of them and the breakage surfaced only on main.
+            git diff --name-only --diff-filter=d HEAD^1 HEAD -- 'tests/[Tt][Ee][Ss][Tt]*.[Pp][Yy]' > changed.txt
             # A change to this workflow or the Makefile selects no test file by
             # itself, so run the selection and runner tests that cover them.
             # scripts/setup.sh and docs/REVERSE-ENGINEERING.md select none
@@ -126,12 +130,12 @@ jobs:
               echo tests/test_devcontainer_node_runtime.py >> changed.txt
             fi
             # A tool change that breaks its callers used to pass here and fail on main.
-            # Test helpers (tests/*.py that are not test files) are loaded the same
+            # Test helpers (tests/*.[Pp][Yy] that are not test files) are loaded the same
             # way, so a helper-only change must select its importers too. A test
             # that loads the changed module through another tool or helper is a
             # caller too (test_foundation_millis loads elf_index through
             # foundation_millis), so follow importers until no new module appears.
-            queue=$(git diff --name-only --no-renames HEAD^1 HEAD -- 'tools/*.py' 'tests/*.py' | grep -v '^tests/test' || true)
+            queue=$(git diff --name-only --no-renames HEAD^1 HEAD -- 'tools/*.py' 'tests/*.[Pp][Yy]' | grep -vE '^tests/[Tt][Ee][Ss][Tt]' || true)
             # A data file a tool loads selects no test by itself either:
             # config/rea.json is read when tools/rea.py is imported,
             # research/components.json and research/progress.json when the
@@ -165,8 +169,8 @@ jobs:
             # changed crate under src/, and seed the queue with helpers
             # that name it the same way so their importers run too.
             for crate in $(git diff --name-only --no-renames HEAD^1 HEAD -- 'src/*/*' | cut -d/ -f2 | sort -u); do
-              grep -lE "src/$crate/|[\"']src[\"'] */ *[\"']$crate[\"']" tests/test*.py >> changed.txt || true
-              helpers=$(grep -lE "src/$crate/|[\"']src[\"'] */ *[\"']$crate[\"']" tests/*.py | grep -v '^tests/test' || true)
+              grep -lE "src/$crate/|[\"']src[\"'] */ *[\"']$crate[\"']" tests/[Tt][Ee][Ss][Tt]*.[Pp][Yy] >> changed.txt || true
+              helpers=$(grep -lE "src/$crate/|[\"']src[\"'] */ *[\"']$crate[\"']" tests/*.[Pp][Yy] | grep -vE '^tests/[Tt][Ee][Ss][Tt]' || true)
               if [ -n "$helpers" ]; then
                 queue="$queue
             $helpers"
@@ -175,9 +179,9 @@ jobs:
             seen=""
             while [ -n "$queue" ]; do
               names=$(for tool in $queue; do basename "$tool" .py; done | sort -u | paste -sd'|' -)
-              grep -lE "\b(import|from)\b.*\b($names)\b|\b($names)\.py\b" tests/test*.py >> changed.txt || true
+              grep -lE "\b(import|from)\b.*\b($names)\b|\b($names)\.py\b" tests/[Tt][Ee][Ss][Tt]*.[Pp][Yy] >> changed.txt || true
               seen="$seen $(echo $queue)"
-              queue=$(grep -lE "\b(import|from)\b.*\b($names)\b|\b($names)\.py\b" tools/*.py tests/*.py | grep -v '^tests/test' | while read -r importer; do
+              queue=$(grep -lE "\b(import|from)\b.*\b($names)\b|\b($names)\.py\b" tools/*.py tests/*.[Pp][Yy] | grep -vE '^tests/[Tt][Ee][Ss][Tt]' | while read -r importer; do
                 case " $seen " in *" $importer "*) ;; *) echo "$importer" ;; esac
               done || true)
             done
