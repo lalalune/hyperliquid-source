@@ -150,10 +150,17 @@ class Elf:
         for name in ('.rela.dyn', '.rela.plt'):
             if name not in self.sections:
                 continue
+            if self._section_headers[name][1] != 4:
+                raise ValueError(f'invalid relocation section {name}')
             _va, off, sz = self.sections[name]
+            if sz % 24:
+                raise ValueError(f'invalid relocation section {name}')
             for j in range(sz // 24):
                 r_off, r_info, r_add = struct.unpack_from(
                     '<QQq', data, off + j * 24)
+                if r_off in self.rela:
+                    raise ValueError(
+                        f'duplicate relocation offset {r_off:#x}')
                 self.rela[r_off] = (r_info & 0xffffffff, r_add, r_info >> 32)
         self.fdes = self._load_fdes()
 
