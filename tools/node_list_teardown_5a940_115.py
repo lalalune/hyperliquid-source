@@ -78,7 +78,7 @@ def destroy_holder(nodes, begin, count):
     if begin is None and count != 0:
         raise ValueError("null begin with nonzero count is not modelled")
     if type(nodes) is not list:
-        raise ValueError("nodes is not a list: %r" % (nodes,))
+        raise ValueError("nodes is not a list")
     ops = []
     for _node in nodes:
         ops.extend(destroy_node())
