@@ -1,2 +1,4 @@
 here	starts	reason
 other:l1-shared	0x3676a30	effects.tsv keeps it as on main because only callers speak for an owner. Here its receiver is shown: the raw signature tracker at CStaking+0x98 that its caller also passes to 0x368fa30 (l1/src/raw_signature_tracker.rs:231)
+undecided	0x183d900 0x2fc4660 0x48159e0 0x1833a90 0x2fb9d30 0x480bcc0	effects.tsv gives them to staking as strong. The body shows nothing: only the MessagePack readers of StakingLinkTracker and of the UserState of CStaking call them, and callers are a lead (R6). They are registered under foundation and stay there until something in them decides
+staking	0x5b06790	effects.tsv leaves it under foundation. It writes the three keys c, m and e of EpochDelegation, as its siblings 0x5b068d0, 0x2c78c60 and 0x4222950 do, and equal evidence gets equal answers; short-keys.tsv finds this set in no other type

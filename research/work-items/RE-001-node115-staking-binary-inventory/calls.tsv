@@ -18,7 +18,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x1680e60	56	0x241c8e0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
 0x16815e0	93	0x182ac30	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts13from_utf8_mut
 0x16817e0	1	0x3be6f50	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail
-0x1681da0	348	0x1801a30	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3add
+0x1681da0	343	0x1801a30	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3add
 0x1681e40	214	0x182ac30	call	foundation/rust-core	raw-equal	_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
 0x168d120	1	0x36c8a10	address	foundation/vendored-crates	raw-equal	curve25519-dalek-ng 4.1.1 (overflow-checks): _ZN19curve25519_dalek_ng7backend6serial3u645field14FieldElement516negate17hae6a1b69023ba467E
 0x1690c60	1	0x36c8a10	call	foundation/vendored-crates	raw-equal	curve25519-dalek-ng 4.1.1 (overflow-checks): _ZN19curve25519_dalek_ng7edwards18CompressedEdwardsY10decompress17h6dbdf8e38287ac1bE
@@ -570,12 +570,11 @@ target	functions	first_user	how	owner	compare_state	label
 0x26495c0	1	0x1801a30	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x2649840	2	0x1830030	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x264a960	2	0x18344d0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
-0x264b510	1	0x1833a90	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x264cb00	1	0x183a8b0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x264e9e0	1	0x1830030	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x264f070	1	0x184f210	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x2699260	1	0x1841ea0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h17657667d09eb63bE
-0x269eae0	6	0x1833a90	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
+0x269eae0	5	0x1838190	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x269ee20	3	0x1a270c0	call	foundation	raw-equal	MessagePack reader of Time (0x269ee20)
 0x269f010	5	0x1802e30	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x26a7330	1	0x2770f80	call	staking	raw-equal	NodeIp pretty JSON item in CStaking disabled_node_ips (0x26a7330)
@@ -635,7 +634,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x2727970	1	0x1830030	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x2727df0	1	0x1838b20	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x2727e70	1	0x1838b20	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
-0x2727ff0	1	0x183d900	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x2728270	1	0x184e280	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x2728570	1	0x184f210	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x27289f0	1	0x1801a30	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
@@ -1117,7 +1115,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x3602ae0	1	0x2fba770	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x3602f00	1	0x2fd4c40	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x3603ef0	1	0x2fbd950	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
-0x36049a0	1	0x2fc4660	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x362e1a0	1	0x3245da0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_map17h00473ba522969a47E
 0x362e360	1	0x32379c0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_map17h00473ba522969a47E
 0x362e3d0	1	0x32c69f0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_map17h00473ba522969a47E
@@ -1209,7 +1206,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x37ce890	5	0x2fb5e50	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x3803ea0	1	0x2f85ea0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x38040a0	1	0x2fc03c0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
-0x3804e30	1	0x2fb9d30	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x3805570	2	0x2fb5e50	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x3809440	2	0x2fba770	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x380b0a0	1	0x2fd5ee0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
@@ -1815,7 +1811,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x4309320	1	0x4226b30	call	foundation/vendored-crates	relocation-qualified	Direct serializer generic (vendored-crates, 0$serde_core..ser..SerializeStruct$GT$15serialize_field)
 0x4309430	1	0x4227790	call	foundation/vendored-crates	relocation-qualified	Direct serializer generic (vendored-crates, 0$serde_core..ser..SerializeStruct$GT$15serialize_field)
 0x434eb30	8	0x3ef45b0	call	foundation	raw-equal	alt_trading_json_w2::exch::_::<impl serde_core::de::Deserialize for alt_trading_json_w2::exch::Share>::deserialize, type name not confirmed (0x434eb30
-0x434f090	6	0x2fb9d30	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
+0x434f090	5	0x2fbe3d0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x434f110	1	0x3c38360	call	staking	raw-equal	staking checked_sum_stakes complete function (0x434f110)
 0x434f290	1	0x422abf0	call	staking	raw-equal	staking checked_sum_epoch_stakes complete function (0x434f290)
 0x434f410	1	0x4221a90	call	staking	raw-equal	staking checked_sum complete function (0x434f410)
@@ -2191,7 +2187,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x4e0ed50	1	0x4d98410	call	foundation/vendored-crates	relocation-qualified	de..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field (0x4e0ed50)
 0x4e16b80	1	0x480c840	call	foundation/vendored-crates	relocation-qualified	serde/rmp-serde/serde_json generic instance, caller not established (_ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_co
 0x4e1c140	4	0x51a88f0	call	foundation/vendored-crates	relocation-qualified	Consensus JSON serialize_raw (0x4e1c140)
-0x4e36710	6	0x480bcc0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
+0x4e36710	5	0x48105a0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x4e36a50	5	0x47da140	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x4e36ad0	3	0x48acec0	call	foundation	raw-equal	MessagePack reader of Time (0x4e36ad0)
 0x4e380c0	1	0x593de40	call	foundation/vendored-crates	raw-equal	rmp (0.8.15) _ZN3rmp6encode3dec9write_f6417he1e0e43a3ca55da4E
@@ -2203,7 +2199,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x4fef890	1	0x51a9760	call	action-wire/vendored-crates	relocation-qualified	Serializer generic instantiated for an Action payload (_ZN107_$LT$serde..private..ser..content..SerializeStruct$LT$E$GT$$u20$as$u20$serde_core..ser..S
 0x4ff1a40	1	0x51a8cd0	call	action-wire/vendored-crates	relocation-qualified	Serializer generic instantiated for an Action payload (_ZN107_$LT$serde..private..ser..content..SerializeStruct$LT$E$GT$$u20$as$u20$serde_core..ser..S
 0x4ff2810	1	0x4963c70	call	foundation/vendored-crates	relocation-qualified	rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$14deserialize_u817h1c
-0x5068480	6	0x4d746a0	call	foundation/vendored-crates	relocation-qualified	Consensus JSON pretty_number (0x5068480)
+0x5068480	7	0x4d746a0	call	foundation/vendored-crates	relocation-qualified	Consensus JSON pretty_number (0x5068480)
 0x5069810	1	0x5612230	call	dex-registry/vendored-crates	relocation-qualified	serde library helper called by dex-registry encoders (0x5069810)
 0x506b0f0	2	0x4d97a80	call	foundation/vendored-crates	relocation-qualified	serde_core (1.0.229) SerializeMap::serialize_entry::<str, derived u64 newtype> on serde_json Compound<&mut Vec<u8>, PrettyFormatter> (callers include 
 0x506d420	1	0x4d981b0	call	foundation/vendored-crates	relocation-qualified	serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser12SerializeMap15serialize_entry)
@@ -2214,7 +2210,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5079bc0	2	0x4d746a0	call	foundation/vendored-crates	relocation-qualified	serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser12SerializeMap15serialize_entry)
 0x507bbe0	1	0x51a75a0	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) Compound<&mut Vec<u8>, PrettyFormatter>::serialize_entry, entry stride 0x38, align 8 [layout-equivalent representative (u64, Fiel
 0x507cf90	1	0x593ff30	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) Compound<&mut Vec<u8>, PrettyFormatter>::serialize_entry, entry stride 0x28, align 8 [layout-equivalent representative (u64, Fiel
-0x507d0f0	7	0x5611d80	call	foundation/vendored-crates	relocation-qualified	serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser12SerializeMap15serialize_entry)
+0x507d0f0	8	0x5611d80	call	foundation/vendored-crates	relocation-qualified	serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser12SerializeMap15serialize_entry)
 0x507d670	4	0x4d746a0	call	foundation/vendored-crates	raw-equal	serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry
 0x5082a00	1	0x593e040	call	foundation/vendored-crates	relocation-qualified	serde_json (1.0.154) Compound<&mut Vec<u8>, PrettyFormatter>::serialize_entry, entry stride 0x20, align 8 [layout-equivalent representative (u64, Fiel
 0x50830b0	1	0x5363c20	call	foundation/vendored-crates	relocation-qualified	indented JSON map entry holding an L1Map of 41-byte pairs, serialize_entry (0x50830b0)
@@ -2517,9 +2513,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5891f90	2	0x480c840	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x5892fc0	1	0x4811000	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x5893040	1	0x4837b60	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
-0x58948a0	1	0x480bcc0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
 0x5894da0	1	0x47df5c0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
-0x58952c0	1	0x48159e0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x5896160	1	0x48258c0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x58961e0	1	0x4826b60	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
 0x5897f10	1	0x47da140	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h03375c852b75d6d6E
@@ -2559,7 +2553,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x593eb70	1	0x4d74d40	call	staking	raw-equal	CValidatorStakes serializer (0x593eb70)
 0x593f240	1	0x4812c80	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817hbd60ab98a64f857aE
 0x5963650	5	0x518bd50	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
-0x5963a10	55	0x4d746a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x5963a10	56	0x4d746a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
 0x59d1370	1	0x56d4d90	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 8 identical bodi
 0x59d56b0	1	0x56d4d90	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 4 identical bodi
 0x5a01f00	1	0x48258c0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
@@ -2607,11 +2601,11 @@ target	functions	first_user	how	owner	compare_state	label
 0x5aeb4a0	1	0x48126d0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817ha1637711a95a5abcE
 0x5b20290	2	0x51a8cd0	call	foundation/vendored-crates	relocation-qualified	serde 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17hdd143b3fa47170daE
 0x5b2c010	3	0x51a88f0	call	evm/vendored-crates	raw-equal	alloc () _ZN73_$LT$alloc..vec..Vec$LT$u8$GT$$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hebebd53a241264ebE
-0x5b56530	5	0x5aeafe0	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_object
+0x5b56530	6	0x5aeafe0	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: <serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_object
 0x5bb5650	2	0x422abf0	call	foundation/vendored-crates	raw-equal	parking_lot (0.12.3,0.12.5) _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h85d992166f0209eeE
 0x5bb59d0	2	0x422abf0	call	transport/vendored-crates	relocation-qualified	IP registry parking_lot contended lock (0x5bb59d0)
 0x5c4f380	9	0x1801a30	address	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17hfc874f713465a090E (one of 3 identical bodies)
-0x5c54800	60	0x241d1b0	call	foundation/vendored-crates	raw-equal	serde_json (1.0.120,1.0.140) _ZN10serde_json5error5Error6syntax17h6c2b17b422dd79f9E
+0x5c54800	61	0x241d1b0	call	foundation/vendored-crates	raw-equal	serde_json (1.0.120,1.0.140) _ZN10serde_json5error5Error6syntax17h6c2b17b422dd79f9E
 0x5c54bd0	2	0x25d9d70	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17hdf1d289740ec75c1E
 0x5c54c30	2	0x1fa4a20	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17hdf1d289740ec75c1E
 0x5c56b60	64	0x1d6d580	call	foundation/vendored-crates	raw-equal	serde_json 1.0.140/1.0.154 (overflow-checks): one of 3 identical bodies, e.g. _ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT

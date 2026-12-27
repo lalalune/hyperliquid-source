@@ -177,6 +177,43 @@ class StakingBinaryInventory115Test(unittest.TestCase):
                 sys.modules.pop(n, None)
             sys.modules.update(old_modules)
 
+    def test_every_cited_packet_exists(self) -> None:
+        """Seven rows once cited an inventory under a number that no packet has. label_on_main is a shortened copy of the registry label and is left out."""
+        import re
+
+        items, cite = ROOT / "research/work-items", re.compile(r"\bRE-\d{3}-[\w-]*\w")
+        texts = [r["evidence"] for r in self.rows] + [(PKT / n).read_text() for n in ("README.md", "decisions.tsv", "anchors.tsv", "keys.tsv", "differences.tsv", "conflicts.tsv", "weak-state.tsv")]
+        found = {x for t in texts for x in cite.findall(t)}
+        self.assertGreater(len(found), 30)
+        self.assertEqual([x for x in sorted(found) if not (items / x).is_dir()], [])
+        self.assertFalse((items / "RE-001-node115-action-dispatch-binary-inventory").is_dir())
+        by = {r["start"]: r["evidence"] for r in self.rows}
+        for a in ("0x2830710", "0x5434da0", "0x54358a0", "0x2a1dd50", "0x4fb7b60", "0x4fb8990", "0x5866cb0"):
+            self.assertIn("RE-010-node115-action-dispatch-binary-inventory", by[a])
+
+    def test_names_that_stand_only_in_callees_are_not_strong(self) -> None:
+        by = {r["start"]: r for r in self.rows}
+        for a in "0x241ddb0 0x3c33150 0x23c1930 0x23c1bc0 0x3bd70a0 0x3bd7330 0x4d69e90 0x23c1d60 0x3bd74d0 0x4d69c50 0x241c5b0 0x3c31740 0x1e9aec0 0x2c7cd20".split():
+            self.assertEqual((by[a]["decision"], by[a]["strength"]), ("staking", "probable"), a)
+        for a in "0x183d900 0x2fc4660 0x48159e0 0x1833a90 0x2fb9d30 0x480bcc0".split():
+            self.assertEqual((by[a]["decision"], by[a]["strength"], counted(by[a])), ("undecided", "weak", False), a)
+
+    def test_disagreements_and_weak_rows_are_listed(self) -> None:
+        mine, table = {r["start"]: r for r in self.owned}, rows("conflicts.tsv")
+        self.assertTrue(table)
+        for r in table:
+            self.assertEqual((r["decision_here"], r["strength_here"], r["bytes"]), tuple(mine[r["start"]][k] for k in ("decision", "strength", "bytes")), r["start"])
+            self.assertNotIn(r["decision_there"], ("staking", "other:staking"))
+        state = {r["start"]: r["compare_state"] for r in rows("weak-state.tsv")}
+        self.assertEqual(state, {r["start"]: r["compare_state"] for r in self.owned if r["strength"] == "weak"})
+
+    def test_short_key_sets_are_searched_in_the_whole_binary(self) -> None:
+        table = rows("short-keys.tsv")
+        listed = {a for r in rows("keys.tsv") if r["type"] in {x["type"] for x in table} and r["how"] in ("written", "packed") for a in r["starts"].split()}
+        self.assertEqual({r["start"] for r in table if r["listed_in_keys.tsv"] == "yes"}, listed)
+        by = {r["start"]: r for r in self.rows}
+        self.assertEqual({by[a]["strength"] for a in listed}, {"probable"})
+
     def test_hand_decision_needs_its_call_graph(self) -> None:
         """A decision made by reading is refused when the call graph no longer shows what decisions.tsv states."""
         sys.path.insert(0, str(PKT))
