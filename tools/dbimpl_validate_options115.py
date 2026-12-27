@@ -143,6 +143,14 @@ What the binary does (whole-FDE disassembly, verbatim in the packet):
   the loop entirely by jumping to the DB-options call.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import hashlib
 import json
 import random
@@ -647,7 +655,7 @@ def _jsonable(value):
 def _unjsonable(value):
     _require_fields('_unjsonable')
     if isinstance(value, dict) and set(value) == {"bytes_hex"}:
-        return bytes.fromhex(value["bytes_hex"])
+        return strict_fromhex(value["bytes_hex"])
     if isinstance(value, dict):
         return {k: _unjsonable(v) for k, v in value.items()}
     if isinstance(value, list):
