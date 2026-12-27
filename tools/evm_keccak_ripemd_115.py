@@ -1008,7 +1008,10 @@ class Machine:
                 result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
             else:
                 result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
-            self.put(row.a, width, result)
+            # A masked count of zero leaves the destination untouched,
+            # including bits 63:32 of a 32-bit register (no zero-extend).
+            if count:
+                self.put(row.a, width, result)
             if count:
                 # CF is the last bit rotated; OF is defined for count 1.
                 # SF/ZF/PF are not affected by rotates.
