@@ -2333,8 +2333,8 @@ def verify_cases(path=None):
                 bad += 1
                 if bad <= 3:
                     print("MISMATCH %s %s" % (group, case_id))
-                    print("  expected:", json.dumps(expected)[:400])
-                    print("  got:     ", json.dumps(got)[:400])
+                    print("  expected:", json.dumps(expected, sort_keys=True)[:400])
+                    print("  got:     ", json.dumps(got, sort_keys=True)[:400])
     print("verify: %d cases, %d mismatches" % (total, bad))
     return bad == 0 and total == 2400
 
@@ -2591,7 +2591,7 @@ def live_engine_check():
     except Exception as exc:  # noqa: BLE001 - report, do not raise
         report["ok"] = False
         report["error"] = repr(exc)
-    print("live engine check:", json.dumps(report))
+    print("live engine check:", json.dumps(report, sort_keys=True))
     return report["ok"], report
 
 
