@@ -107,16 +107,14 @@ SECTION_TYPES = frozenset({
 })
 SECTION_FLAGS = "WAXMSILOGTCxoEp"
 _SECTION_ROW = re.compile(
-    r"^  \[ *(\d+)\] (\S*) +(\S+) +([0-9a-f]+) ([0-9a-f]+) ([0-9a-f]+) "
-    r"([0-9a-f]{2})(?: +([A-Za-z]+))? +(\d+) +(\d+) +(\d+)$"
-)
+    '^  \\[ *(\\d+)\\] (\\S*) +(\\S+) +([0-9a-f]+) ([0-9a-f]+) ([0-9a-f]+) ([0-9a-f]{2})(?: +([A-Za-z]+))? +(\\d+) +(\\d+) +(\\d+)\\Z'
+, flags=re.ASCII)
 _SECTION_COUNT = re.compile(
-    r"^There are (\d+) section headers, starting at offset 0x([0-9a-f]+):$"
-)
+    '^There are (\\d+) section headers, starting at offset 0x([0-9a-f]+):\\Z'
+, flags=re.ASCII)
 _FDE_ROW = re.compile(
-    r"^([0-9a-f]{8}) ([0-9a-f]{16}) ([0-9a-f]{8}) FDE cie=([0-9a-f]{8}) "
-    r"pc=([0-9a-f]{16})\.\.([0-9a-f]{16})$"
-)
+    '^([0-9a-f]{8}) ([0-9a-f]{16}) ([0-9a-f]{8}) FDE cie=([0-9a-f]{8}) pc=([0-9a-f]{16})\\.\\.([0-9a-f]{16})\\Z'
+, flags=re.ASCII)
 
 
 def _canonical_hex(text, min_width, exact_width=None):
