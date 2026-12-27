@@ -1,0 +1,57 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x28cd7a0 F 0x28cfaf4 H R S 0x3a40 0x3a00 0x3a80 constructor 0x28d31c8 145 instructions 8 paths
+0x538cd30 F 0x538f095 H R S 0x3a40 0x3a00 0x3a80 constructor 0x5392296 144 instructions 8 paths
+0x5397b50 F 0x5399eb5 H R S 0x45b0 0x4570 0x45f0 constructor 0x539d0b6 144 instructions 8 paths
+24 paths, 12 corruptions rejected, 96 data bytes including 3 RELATIVE slots
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.97s
+     Running tests/cap_markets_vote_115.rs (work/vote3912/target/debug/deps/cap_markets_vote_115-f4795b4d5dee7589)
+
+running 2 tests
+test votes_for_the_same_set_count_together ... ok
+test a_vote_replaces_the_set_as_115_does ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/global_actions.rs (work/vote3912/target/debug/deps/global_actions-e6fd1c962486afa9)
+
+running 5 tests
+test dependent_settings_require_their_prior_writes ... ok
+test periods_clamp_or_reject_and_zero_divisors_have_no_status ... ok
+test special_token_and_wrap_flag_change_the_end_block_send ... ok
+test chain_rejection_precedes_limits_and_failed_selection_does_not_restore_votes ... ok
+test selected_action_reuses_both_outcome_fields_independently ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_auction_115.rs (work/vote3912/target/debug/deps/global_auction_115-a811209d7a43f6da)
+
+running 3 tests
+test keys_permute_slots_and_disable_ignores_token ... ok
+test first_error_and_no_partial_writes ... ok
+test duration_cap_bucket_floor_and_restart ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_main_dex_115.rs (work/vote3912/target/debug/deps/global_main_dex_115-355300db72bb7765)
+
+running 4 tests
+test leverage_guard_exhausts_the_input_byte ... ok
+test selector_and_independent_writes ... ok
+test rejection_precedes_lookup_and_preserves_state ... ok
+test shortfall_lookup_then_numeric_bound_then_chain_cap ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
+532 votes, statuses {'418': 528, '149': 4} zero differences
+6 arms in 3 dispatchers
+13 functions use an offset
+5 byte patches each change the result
