@@ -15,6 +15,27 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -480,7 +501,7 @@ def decode_edge(data, secs, site, kind):
     raw = read_va(data, secs, site, length, True)
     if kind == 'lea':
         require(raw[2] & 0xc7 == 0x05, 'LEA is not RIP-relative')
-    disp = int.from_bytes(raw[disp_offset:disp_offset + width], 'little', signed=True)
+    disp = _int_from_bytes_strict(raw[disp_offset:disp_offset + width], 'little', signed=True, _expected_width=(width))
     dest = site + length + disp
     require(0 <= dest < 1 << 64, 'relative target overflow')
     return raw, dest
@@ -504,7 +525,7 @@ def select_fields(data, secs):
         raw = read_va(data, secs, site, len(expected), True)
         require(raw == expected, 'selected operand instruction changed: ' + label)
         require(0 <= offset and width > 0 and offset + width <= len(raw), 'bad field range')
-        val = int.from_bytes(raw[offset:offset + width], 'little')
+        val = _int_from_bytes_strict(raw[offset:offset + width], 'little', _expected_width=(width))
         require(label not in values, 'duplicate field label')
         values[label] = val
         out.append({'label': label, 'site_va': hex(site),
