@@ -18,9 +18,9 @@ describes how a query consumes those values.
 The independently built unplaced object agrees byte for byte with the
 846-byte candidate at offset zero of [the timed EMA submission](https://github.com/lalalune/hyperliquid-source/pull/48961).
 Its SHA-256 is `02a9b9de3f5e684627e8df158970028e600ddf22d17fe4fa03214e32b99b86dc`.
-That submission owns the registry proposal. This packet preserves a
-separate reconstruction and placement check without adding another
-window or counting any of its bytes twice. The frame
+The [timed EMA registry row](../RE-008-i3926-timed-ema/windows.json)
+uses this packet’s placed bytes and keeps its original object and field
+list under `prior_candidate`. Both builds cover one function. The frame
 range, CIE, CFA program and exception metadata reported by the unwind reader
 agree. No helper implementation, whole-module identity or gate is claimed.
 
@@ -38,6 +38,17 @@ The two time fields at offsets 24 and 40 are distinct. Only the inner time
 contributes to the elapsed value. The assertion at line 41, column 13 and
 the relative source path are deliberate choices to check the recorded Rust
 panic location. The artifact does not establish the original source spelling.
+
+## Assertion data
+
+The PC32 operand at +824 resolves to 0x466da7. The instruction at +835
+passes a byte length of 29 to the panic call. The registered interval
+0x466da7..0x466dc4 excludes any adjacent string or terminator.
+[assertion.bin](assertion.bin) is the decoded content of the +824 field in
+the [timed build](../RE-008-i3926-timed-ema/records.json). Its bytes also
+agree with the constant checked by this packet's Rust rebuild.
+The filename and source location are separate objects already registered
+under foundation. No change is made to those records.
 
 ## Reproduction
 
