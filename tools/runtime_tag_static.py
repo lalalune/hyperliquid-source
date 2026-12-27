@@ -38,7 +38,9 @@ def read(data,va,n):
         raise ValueError('read requires exact bytes/bytearray data and int va/n')
     matches=[s for s in sections(data) if s['type']!=8 and (s.get('flags', 2) & 2) and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:raise ValueError('expected unique file-backed mapping')
-    s=matches[0];off=s['offset']+va-s['address'];return off,bytes(data[off:off+n])
+    s=matches[0];off=s['offset']+va-s['address']
+    if off<0 or off+n>len(data):raise ValueError('truncated section: read window escapes image')
+    return off,bytes(data[off:off+n])
 
 
 def parameters(data):
@@ -113,6 +115,7 @@ def analyze(data):
             site=int(site);prefix=bytes.fromhex(row['prefix']);code=read(data,site,len(prefix)+4)[1]
             if code[:len(prefix)]!=prefix or site+len(code)+struct.unpack_from('<i',code,len(prefix))[0]!=row['target']:raise ValueError('runtime RIP binding changed')
     s=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    if s['offset']<0 or s['size']%24 or s['offset']+s['size']>len(data):raise ValueError('truncated .rela.dyn section')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])}
     if any(rels.get(int(a))!=tuple(row) for a,row in spec['relocations'].items()):raise ValueError('runtime relocation changed')
     path=b'l1/src/utils.rs'
