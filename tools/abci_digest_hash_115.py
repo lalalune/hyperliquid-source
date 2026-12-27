@@ -125,9 +125,9 @@ def lea_refs(data, start, end, targets):
         raise ValueError('lea census bounds are outside .text')
     seg = code[start - base:end - base]
     n = 0
-    for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', seg):
-        i = m.start()
-        if i + 7 <= len(seg) and start + i + 7 + struct.unpack_from('<i', seg, i + 3)[0] in targets:
+    for m in re.finditer(rb'(?:[\x40-\x4f])?\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', seg):
+        i, size = m.start(), m.end() - m.start() + 4
+        if i + size <= len(seg) and start + i + size + struct.unpack_from('<i', seg, m.end())[0] in targets:
             n += 1
     return n
 
