@@ -5,6 +5,17 @@ The fixed VAs select instruction-aligned windows examined during the research;
 all bytes, targets, extents, immediates, relocations and output rows are read
 from the input. This is a profile for one digest, not a general disassembler.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import io
@@ -582,7 +593,7 @@ def build(data):
     by_start = {}
     for item in all_fdes:
         by_start.setdefault(item['start'], []).append(item)
-    by_header = {row['start']: row for row in headers}
+    by_header = strict_dict_comp(((row['start']), (row)) for row in (headers))
     funcs = [['name', 'start_va', 'end_va_exclusive', 'file_offset', 'fde_va', 'cie_va', 'lsda_va', 'byte_length', 'sha256']]
     bodies = [['name', 'start_va', 'end_va_exclusive', 'raw_hex']]
     for name, start, end, expected_hash in FUNCTIONS:
