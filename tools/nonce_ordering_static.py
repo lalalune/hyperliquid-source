@@ -11,6 +11,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-nonce-ordering'
@@ -101,7 +126,7 @@ def analyze(data):
     for a,(first,second) in BRANCHES.items():
         p=parameters(data,a)
         if p!=[0x72,0x72]:raise ValueError('nonce strict unsigned relation changed')
-        params[hex(a)]=p
+        params[_hex_strict(a)]=p
         for site,target in [(first,first-16),(second,second-18)]:
             code=read(data,site,2)[1]
             if site+2+struct.unpack('<b',code[1:])[0]!=target:raise ValueError('nonce comparison backedge changed')
@@ -136,10 +161,10 @@ def analyze(data):
         raw={}
         for kind in ['fde','cie']:
             va=frames[a,b][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            raw[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'start':hex(a),'end':hex(b),'bytes':b-a,'instructions':o['instructions'],'file_offset':hex(off),'sha256':o['sha256'],'frames':raw})
+            raw[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'start':_hex_strict(a),'end':_hex_strict(b),'bytes':b-a,'instructions':o['instructions'],'file_offset':_hex_strict(off),'sha256':o['sha256'],'frames':raw})
     return {'target_sha256':SHA,'spec_sha256':SPEC_SHA,'owners':owners,'parameters':params,
-            'branch_sites':{hex(a):[hex(x) for x in sites] for a,sites in BRANCHES.items()},
+            'branch_sites':{_hex_strict(a):[_hex_strict(x) for x in sites] for a,sites in BRANCHES.items()},
             'theorem':'Conditional on normal input-provider success and valid ring metadata/buffer, both observed spans plus their boundary require every logical neighboring u64 pair to be strictly increasing. Empty/singleton contents require no pair comparisons.',
             'assumptions':'0<=count<=capacity, 0<=head<capacity (or head=0 if capacity=0), 8*capacity<=ISIZE_MAX, valid nonwrapping buffer memory; concrete decoder/collection ABI not fully recovered',
             'captured_code_executed':False,
