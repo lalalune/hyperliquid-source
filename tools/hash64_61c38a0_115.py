@@ -188,7 +188,9 @@ def hash64(data):
         raise ValueError(
             "lengths >= 129 leave by tail jump; see delegation_target")
     if n == 0:
-        return LEN0_RESULT
+        # Pinned empty-input constant: a rebound global
+        # changed the len==0 hash.
+        return 0x5342C3010FE1DD04
     if n <= 3:
         combined = (data[0] | (data[n >> 1] << 8)
                     | (data[n - 1] << 16) | (n << 24)) & MASK32
