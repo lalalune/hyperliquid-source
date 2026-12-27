@@ -144,6 +144,11 @@ def unwind_index(data):
         raise ValueError('Unwind index is not ordered')
     if any(b <= a for a, b in zip(starts, starts[1:])):
         raise ValueError('Unwind index has duplicate starts')
+    # One FDE records one initial_location, so two rows naming the
+    # same FDE cannot both describe the function that FDE unwinds;
+    # the second start was indexed on the first function's evidence.
+    if len({row['fde'] for row in entries}) != len(entries):
+        raise ValueError('Unwind index has duplicate FDE pointers')
     for row in entries:
         sec = next(s for s in executable if s['address'] <= row['start'] < s['address'] + s['size'])
         following = bisect.bisect_right(starts, row['start'])
