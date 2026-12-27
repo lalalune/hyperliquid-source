@@ -377,6 +377,78 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and window[pos] & 0x1F == 0x02 and window[pos + 1] & 0x07 == 0x01 and window[pos + 2] == 0x04:
+        # AVX VEX.128 unsigned-by-signed
+        # byte multiply-add saturating
+        # to words (VEX.NDS.128.66.0F38
+        # .04 /r vpmaddubsw, pp=66,
+        # m-mmmm=0F38): dest xmm is
+        # ModRM reg (VEX.R inverted),
+        # first source xmm (unsigned
+        # bytes) is VEX.vvvv (inverted,
+        # packed in cc), second source
+        # (signed bytes) is r/m (xmm or
+        # mem128, VEX.B inverted).
+        # VEX.W is ignored by the CPU
+        # for this instruction (W=1
+        # executes identically, verified
+        # natively), so it is not
+        # checked.  Only the VEX.128
+        # form is accepted here: L=1
+        # (the 256-bit AVX2 form), pp
+        # other than 66, m-mmmm other
+        # than 0F38, other opcodes, the
+        # 2-byte VEX form (which cannot
+        # encode 0F38), any legacy
+        # prefix or REX before the VEX
+        # prefix, and the EVEX form are
+        # all rejected.  Memory
+        # disp8/disp32 are unscaled,
+        # RIP-relative disp32; the
+        # memory source is 16 bytes.
+        op = "vpmaddubsw"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1524,45 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpmaddubsw":
+            # AVX VEX.128 unsigned-by-
+            # signed byte multiply-add
+            # saturating to words
+            # (VEX.NDS.128.66.0F38.04 /r):
+            # dest is row.a, first source
+            # xmm index (unsigned bytes)
+            # is row.cc (VEX.vvvv), second
+            # source (signed bytes) is
+            # row.b (xmm or mem128).  Each
+            # word lane is the sum of the
+            # two adjacent byte products
+            # (unsigned first-source byte
+            # times signed second-source
+            # byte), saturated to the
+            # signed 16-bit range.  All
+            # sources are read before dest
+            # is written, so dest may alias
+            # either source.  Native-
+            # verified incl. saturation at
+            # both ends, high registers,
+            # mem128 source, W=1 ignored,
+            # and wrong pp / wrong m-mmmm
+            # raising #UD.
+            left = self.xmm[row.cc & 15]
+            right = self.vector(row.b)
+            result = 0
+            for lane in range(8):
+                total = 0
+                for half in range(2):
+                    index = 2 * lane + half
+                    unsigned = (left >> (8 * index)) & 0xFF
+                    signed = (right >> (8 * index)) & 0xFF
+                    if signed >= 0x80:
+                        signed -= 0x100
+                    total += unsigned * signed
+                total = max(-0x8000, min(0x7FFF, total))
+                result |= (total & 0xFFFF) << (16 * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
