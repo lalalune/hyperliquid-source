@@ -51,6 +51,25 @@ class TestActionLogicByteMatches115(unittest.TestCase):
         for bad in ([], owners * 2, [wrong_source]):
             with self.assertRaisesRegex(AssertionError, "unverified nonce decoder"):
                 claims(doc, windows, bad)
+        # Mutate each generation, including both linked copies and the original object.
+        generation = 0
+        candidate = owners[0]
+        while True:
+            for field in ("source", "component"):
+                wrong = copy.deepcopy(owners[0])
+                current = wrong
+                for _ in range(generation):
+                    current = current["prior_candidate"]
+                if field == "source":
+                    current["source"]["offset"] += 1
+                else:
+                    current["component"] = "action-wire"
+                with self.subTest(generation=generation, field=field), self.assertRaisesRegex(AssertionError, "unverified nonce decoder"):
+                    claims(doc, windows, [wrong])
+            if "prior_candidate" not in candidate:
+                break
+            candidate = candidate["prior_candidate"]
+            generation += 1
         for key in ("id", "start", "target_body_sha256", "source_body_sha256", "relocations"):
             damaged = copy.deepcopy(doc)
             damaged["sibling"][key] = [] if key == "relocations" else 0

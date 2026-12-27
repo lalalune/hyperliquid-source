@@ -584,6 +584,33 @@ def _nonce_claims(packet: dict, windows: list[dict], registry: list[dict]) -> di
     def relocations(row):
         return [tuple(rel[k] for k in fields) for rel in row["relocations"]]
 
+    def verified_source(owner):
+        # Every placement must descend from this decoder and change only its
+        # original relocation fields. Check the intermediate slices as well.
+        with BINARY_PATH.open("rb") as f:
+            f.seek(TEXT_OFF + start - TEXT_VA)
+            target = f.read(end - start)
+        if hashlib.sha256(target).hexdigest() != src["target_sha256"]:
+            return False
+        while True:
+            if any(owner[k] != owners[0][k] for k in ("id", "start", "end", "target", "component", "target_body_sha256")):
+                return False
+            source = owner["source"]
+            path = (REPO_ROOT / source["path"]).resolve()
+            if not path.is_relative_to(REPO_ROOT) or not path.is_file() or source["encoding"] != "binary":
+                return False
+            if source.get("length", end - start) != end - start:
+                return False
+            with path.open("rb") as f:
+                f.seek(source.get("offset", 0))
+                code = f.read(end - start)
+            if (len(code) != len(target) or hashlib.sha256(code).hexdigest() != source["body_sha256"]
+                    or not bp.compare(code, target, src["relocations"])["relocation_qualified"]):
+                return False
+            if "prior_candidate" not in owner:
+                return source["body_sha256"] == src["compiled_sha256"]
+            owner = owner["prior_candidate"]
+
     if not (
         packet["target_sha256"] == EXPECTED_BINARY_SHA256
         and packet["component"] == src["component"] == "l1-shared"
@@ -597,7 +624,7 @@ def _nonce_claims(packet: dict, windows: list[dict], registry: list[dict]) -> di
         and owners[0]["id"] == "node115-fp-w8-l1-shared-4227d30"
         and owners[0]["target"] == "node115"
         and (owners[0]["start"], owners[0]["end"]) == (start, end)
-        and owners[0].get("prior_candidate", owners[0])["source"]["body_sha256"] == src["compiled_sha256"]
+        and verified_source(owners[0])
         and owners[0]["target_body_sha256"] == src["target_sha256"]
         and owners[0]["component"] == src["component"]
     ):

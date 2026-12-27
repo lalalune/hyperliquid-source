@@ -71,6 +71,13 @@ with SHA-256 `dd7f9ea1537e18e49a8d7fb90359a4247787e86f0f3c1803dd55df9a8c7416eb`.
 All three agree on 309 raw bytes and all 309 bytes outside the seven
 four-byte fields at offsets 15, 30, 279, 286, 297, 325 and 333.
 The subsequent placed source at offset 5236 agrees on 329 raw bytes.
+At caafbe0c21e another placement at offset 621606 in
+[the L1 relocation packet](../RE-001-node115-agy-l1-shared-relocation-fields/placed.bin)
+agrees on 337. This blocked #3912 replay because the immediate predecessor
+was now a partially placed copy. The cross-check follows every predecessor,
+verifies each slice and owner against #115 using the seven original fields,
+and requires the final predecessor to be the original compiler output.
+Changing the slice offset or component at any of the three levels is rejected.
 
 The check now loads the registry shards and validates that single citation
 against the original candidate. A copy under a counted record or a nested
