@@ -36,6 +36,31 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, direct_calls
 import output_flags_path_115
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -178,9 +203,9 @@ def bind(data, fdes):
     buckets = [hour_bucket(h) for h in range(24)]
     if buckets != [h // 3 for h in range(24)]:
         raise ValueError('hour bucket arithmetic changed')
-    census = {hex(t): [hex(v) for v in direct_calls(data, t)]
+    census = {_hex_strict(t): [_hex_strict(v) for v in direct_calls(data, t)]
               for t in (SPAWN_A, SPAWN_B, STEP_A, STEP_B, WRAP_A)}
-    if census[hex(SPAWN_A)] != ['0x5a08485'] or census[hex(SPAWN_B)] != ['0x5a08ce5']:
+    if census[_hex_strict(SPAWN_A)] != ['0x5a08485'] or census[_hex_strict(SPAWN_B)] != ['0x5a08ce5']:
         raise ValueError('spawn call census changed')
     setter = output_flags_path_115.bind(data)
     if type(setter) is not dict or type(setter.get('setter_bytes')) is not dict:
@@ -194,8 +219,8 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'flag_in_steps': {
-            'A': 'step %s reads engine value +0x46d at 0x5a0836d; spawn %s at 0x5a08485' % (hex(STEP_A), hex(SPAWN_A)),
-            'B': 'step %s reads engine value +0x46d at 0x5a08bcd; spawn %s at 0x5a08ce5' % (hex(STEP_B), hex(SPAWN_B)),
+            'A': 'step %s reads engine value +0x46d at 0x5a0836d; spawn %s at 0x5a08485' % (_hex_strict(STEP_A), _hex_strict(SPAWN_A)),
+            'B': 'step %s reads engine value +0x46d at 0x5a08bcd; spawn %s at 0x5a08ce5' % (_hex_strict(STEP_B), _hex_strict(SPAWN_B)),
             'gate': 'spawn only when the current date differs from engine value +0x460 '
                     'or hour/3 differs (imul 0xab, shr 9 on both hours)',
             'hour_buckets': buckets,
@@ -203,10 +228,10 @@ def bind(data, fdes):
         },
         'thread': {
             'closure_vtables': {'A': '0x64aa788 (call_once 0x561f970)', 'B': '0x64aa7c8 (call_once 0x5620120)'},
-            'body': '%s via slots 0x64e86a0 (A) and 0x64eb2a8 (B), esi = closure +0x30 & 1' % hex(BODY),
-            'flag_set': 'date one day back (esi = -1), then slot %s; error text %r' % (hex(TAR_SLOT), TAR_TEXT[1].decode()),
-            'always': 'slot %s; error text %r' % (hex(PRUNE_SLOT), PRUNE_TEXT[1].decode()),
-            'not_disassembled': [hex(TAR_SLOT), hex(PRUNE_SLOT)],
+            'body': '%s via slots 0x64e86a0 (A) and 0x64eb2a8 (B), esi = closure +0x30 & 1' % _hex_strict(BODY),
+            'flag_set': 'date one day back (esi = -1), then slot %s; error text %r' % (_hex_strict(TAR_SLOT), TAR_TEXT[1].decode()),
+            'always': 'slot %s; error text %r' % (_hex_strict(PRUNE_SLOT), PRUNE_TEXT[1].decode()),
+            'not_disassembled': [_hex_strict(TAR_SLOT), _hex_strict(PRUNE_SLOT)],
         },
         'flag_source': {
             'pollers': ['0x2aeaef0', '0x2cb6500'],
