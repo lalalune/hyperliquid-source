@@ -20,6 +20,8 @@ import verify_packets  # noqa: E402
 
 class ClaimRewardsCentralW1115Test(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3924-claim-rewards-central-w1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/claim.rs', 'harness/l1/src/dex_registry/clearinghouses.rs', 'harness/l1/src/dex_registry/mod.rs', 'harness/l1/src/err.rs', 'harness/l1/src/lib.rs', 'harness/l1/src/moves.rs', 'harness/l1/src/qtys/impl_ntl.rs', 'harness/l1/src/qtys/mod.rs', 'harness/l1/src/rows.rs', 'harness/l1/src/small_map.rs', 'harness/l1/src/spot_meta.rs', 'harness/l1/src/state.rs', 'harness/names/Cargo.toml', 'harness/names/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 15)
         for digest, rel in entries:
