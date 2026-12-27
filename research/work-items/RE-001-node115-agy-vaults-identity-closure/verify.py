@@ -179,10 +179,7 @@ def load_all_data_spans(root: Path) -> tuple:
 
 def span_covers(spans: list, starts: list, va: int) -> bool:
     idx = bisect.bisect_right(starts, va)
-    for j in range(max(0, idx - 16), min(len(spans), idx + 1)):
-        if spans[j][0] <= va < spans[j][1]:
-            return True
-    return False
+    return any(start <= va < end for start, end in spans[:idx])
 
 
 def load_equal_unwind_vas(root: Path) -> set:
@@ -273,9 +270,11 @@ def check_code_overlaps(all_ws: list) -> int:
         if w.get("target") in (None, "node115")
     )
     overlaps = 0
-    for i in range(1, len(intervals)):
-        if intervals[i][0] < intervals[i - 1][1]:
+    max_end = -1
+    for start, end, _id in intervals:
+        if start < max_end:
             overlaps += 1
+        max_end = max(max_end, end)
     return overlaps
 
 
