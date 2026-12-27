@@ -368,26 +368,26 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] in (0x50, 0x51):
-        # AVX512DQ/VL range restriction, 128-bit unmasked
-        # (EVEX.128.66.0F3A: 50 vrangeps/pd, 51
-        # vrangess/sd, W=0 single / W=1 double, imm8):
-        # dest in ModRM reg (EVEX.R/R'), first source
-        # in EVEX.vvvv/V' (cc), second source in r/m,
-        # imm8 in target.  Only aaa=0, z=0, b=0, L'L=00
-        # (P2 exactly 0x08) accepted; registers above
-        # xmm15 raise EvidenceError (no k registers).
-        # Disp8 scaled by operand size: 16 packed, 4
-        # scalar single, 8 scalar double.
-        op = {(0x50, 0): "vrangeps", (0x50, 1): "vrangepd",
-              (0x51, 0): "vrangess", (0x51, 1): "vrangesd"}[
-                  (window[pos + 3], window[pos + 1] >> 7)]
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] & 0x03 == 1 and window[pos + 2] == 0x08 and window[pos + 3] == 0x50:
+        # AVX512DQ/VL range restriction, 128-bit
+        # unmasked (EVEX.128.66.0F3A 50 /r ib: W=0
+        # vrangeps, W=1 vrangepd): dest in ModRM
+        # reg (EVEX.R/R'), first source in
+        # EVEX.vvvv/V' (carried in cc low bits),
+        # second source in r/m, imm8 after the
+        # operand (carried in cc high bits).  Only
+        # aaa=0, z=0, b=0, L'L=00, V' as source bit
+        # (P2 exactly 0x08, so a first source above
+        # xmm15 is rejected) accepted; registers
+        # above xmm15 raise EvidenceError (no k
+        # registers in this model).  Disp8 scaled
+        # by 16 (m128 second source).
+        op = "vrangepd" if window[pos + 1] & 0x80 else "vrangeps"
         evex_r = 0 if window[pos] & 0x80 else 8
         evex_x = 0 if window[pos] & 0x40 else 8
         evex_b = 0 if window[pos] & 0x20 else 8
         evex_rr = 0 if window[pos] & 0x10 else 16
         src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
-        disp_scale = 16 if window[pos + 3] == 0x50 else (8 if window[pos + 1] & 0x80 else 4)
         pos += 4
         mod_rm = window[pos]
         pos += 1
@@ -422,7 +422,7 @@ def decode(read, va):
             if operand is None:
                 disp = 0
                 if mod == 1:
-                    disp = struct.unpack_from("<b", window, pos)[0] * disp_scale
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
                     pos += 1
                 elif mod == 2 or rip:
                     if rip:
@@ -430,10 +430,9 @@ def decode(read, va):
                     disp = struct.unpack_from("<i", window, pos)[0]
                     pos += 4
                 operand = ("m", base, index, scale, disp, rip)
-        value = window[pos]
+        imm8 = window[pos]
         pos += 1
-        return finish(op, ("x", dest), operand, 16,
-                      cc=src, target=value)
+        return finish(op, ("x", dest), operand, 16, cc=src | (imm8 << 8))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1518,91 +1517,80 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
-        elif op in ("vrangeps", "vrangepd", "vrangess", "vrangesd"):
+        elif op in ("vrangeps", "vrangepd"):
             # AVX512DQ/VL range restriction, 128-bit
-            # unmasked (EVEX.128.66.0F3A 50/51 imm8):
-            # imm8[1:0] selects the operand whose
-            # magnitude is taken (0 signed min, 1 signed
-            # max, 2 min magnitude, 3 max magnitude;
-            # magnitude ties prefer the negative operand
-            # for min/abs-min and the positive for
-            # max/abs-max) and imm8[3:2] the result sign
-            # (0 first-source sign, 1 selected-operand
-            # sign, 2 positive, 3 negative); imm8[7:4]
-            # ignored.  A lone QNaN yields the other
-            # operand, two QNaNs the first (sign select
-            # still applied); an SNaN yields that SNaN
-            # quieted with its sign preserved (first
-            # source checked first).  Scalar forms take
-            # the low element of both sources and
-            # preserve upper bits of the vvvv source
-            # (row.cc).  Native-verified on AVX512DQ/VL
-            # hardware for all imm8[3:0], NaN, zero and
-            # equal-magnitude cases.
-            double = op in ("vrangepd", "vrangesd")
-            scalar = op in ("vrangess", "vrangesd")
-            bits = 64 if double else 32
-            count = 1 if scalar else 128 // bits
-            first = self.xmm[row.cc]
+            # unmasked (EVEX.128.66.0F3A 50 /r ib,
+            # W=0 vrangeps / W=1 vrangepd): per lane
+            # imm8[1:0] selects signed-min (0),
+            # signed-max (1), magnitude-min (2, a
+            # magnitude tie picks the negative
+            # element) or magnitude-max (3, a tie
+            # picks the positive element) of the
+            # EVEX.vvvv source (row.cc low bits) and
+            # the r/m source, then imm8[3:2] sets
+            # the result sign from the first source
+            # (0), the selected element (1), zero
+            # (2) or one (3); imm8[7:4] is ignored.
+            # An sNaN in either source is returned
+            # quieted (first source first, and a
+            # qNaN paired with an sNaN yields the
+            # sNaN); a lone qNaN yields the other
+            # operand, and two qNaNs yield the first
+            # source unchanged.  Native-verified
+            # against AVX512DQ/VL execution.  Both
+            # sources are read before dest is
+            # written, so dest may alias either.
+            first = self.xmm[row.cc & 31]
             second = self.vector(row.b)
-            imm = row.target & 15
-            sign_mask = 1 << (bits - 1)
-            mag_mask = sign_mask - 1
-            exp_mask = ((1 << 11) - 1) << 52 if double else ((1 << 8) - 1) << 23
-            quiet = 1 << (51 if double else 22)
-            result = (first & ~((1 << bits) - 1)
-                      if scalar else 0)
-            for lane in range(count):
+            imm8 = row.cc >> 8
+            bits = 64 if op == "vrangepd" else 32
+            sign_bit = 1 << (bits - 1)
+            exp_mask = 0x7FF if bits == 64 else 0xFF
+            exp_shift = 52 if bits == 64 else 23
+            quiet_bit = 1 << (exp_shift - 1)
+            result = 0
+            for lane in range(128 // bits):
                 a = (first >> (bits * lane)) & ((1 << bits) - 1)
                 b = (second >> (bits * lane)) & ((1 << bits) - 1)
-                a_nan = a & exp_mask == exp_mask and a & (quiet - 1) or a & exp_mask == exp_mask and a & quiet
-                b_nan = b & exp_mask == exp_mask and b & (quiet - 1) or b & exp_mask == exp_mask and b & quiet
-                a_snan = a_nan and not a & quiet
-                b_snan = b_nan and not b & quiet
-                if a_snan or b_snan:
-                    elem = (a if a_snan else b) | quiet
-                    result |= elem << (bits * lane)
+                def is_nan(v):
+                    return ((v >> exp_shift) & exp_mask) == exp_mask and (v & ((1 << exp_shift) - 1)) != 0
+                def is_snan(v):
+                    return is_nan(v) and not (v & quiet_bit)
+                if is_snan(a):
+                    chosen = a | quiet_bit
+                    result |= chosen << (bits * lane)
                     continue
-                if a_nan and b_nan:
-                    chosen = a
-                elif a_nan:
+                if is_snan(b):
+                    chosen = b | quiet_bit
+                    result |= chosen << (bits * lane)
+                    continue
+                if is_nan(a) and is_nan(b):
+                    result |= a << (bits * lane)
+                    continue
+                if is_nan(a):
                     chosen = b
-                elif b_nan:
+                elif is_nan(b):
                     chosen = a
-                elif imm & 3 == 0:
-                    if bool(a & sign_mask) != bool(b & sign_mask):
-                        chosen = a if a & sign_mask else b
-                    elif a & sign_mask:
-                        chosen = a if (a & mag_mask) >= (b & mag_mask) else b
-                    else:
-                        chosen = a if (a & mag_mask) <= (b & mag_mask) else b
-                elif imm & 3 == 1:
-                    if bool(a & sign_mask) != bool(b & sign_mask):
-                        chosen = b if a & sign_mask else a
-                    elif a & sign_mask:
-                        chosen = a if (a & mag_mask) <= (b & mag_mask) else b
-                    else:
-                        chosen = a if (a & mag_mask) >= (b & mag_mask) else b
-                elif imm & 3 == 2:
-                    if (a & mag_mask) != (b & mag_mask):
-                        chosen = a if (a & mag_mask) < (b & mag_mask) else b
-                    else:
-                        chosen = a if a & sign_mask else b
+                elif imm8 & 3 == 0:
+                    key = lambda v: v ^ (sign_bit if not v & sign_bit else (1 << bits) - 1)
+                    chosen = b if key(b) < key(a) else a
+                elif imm8 & 3 == 1:
+                    key = lambda v: v ^ (sign_bit if not v & sign_bit else (1 << bits) - 1)
+                    chosen = b if key(b) > key(a) else a
+                elif imm8 & 3 == 2:
+                    chosen = b if (b & ~sign_bit) < (a & ~sign_bit) or ((b & ~sign_bit) == (a & ~sign_bit) and b & sign_bit and not a & sign_bit) else a
                 else:
-                    if (a & mag_mask) != (b & mag_mask):
-                        chosen = a if (a & mag_mask) > (b & mag_mask) else b
-                    else:
-                        chosen = b if a & sign_mask else a
-                sign_sel = imm >> 2
-                if sign_sel == 0:
-                    sign = a & sign_mask
-                elif sign_sel == 1:
-                    sign = chosen & sign_mask
-                elif sign_sel == 2:
+                    chosen = b if (b & ~sign_bit) > (a & ~sign_bit) or ((b & ~sign_bit) == (a & ~sign_bit) and not b & sign_bit and a & sign_bit) else a
+                sign_mode = (imm8 >> 2) & 3
+                if sign_mode == 0:
+                    sign = a & sign_bit
+                elif sign_mode == 1:
+                    sign = chosen & sign_bit
+                elif sign_mode == 2:
                     sign = 0
                 else:
-                    sign = sign_mask
-                result |= ((chosen & mag_mask) | sign) << (bits * lane)
+                    sign = sign_bit
+                result |= ((chosen & ~sign_bit) | sign) << (bits * lane)
             self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
