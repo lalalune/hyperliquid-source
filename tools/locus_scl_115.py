@@ -167,8 +167,9 @@ def relocation(data, slot):
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('relocation requires exact bytes data and int slot')
     rela = [s for s in sections(data) if s['name'] == '.rela.dyn']
-    if len(rela) != 1 or rela[0]['size'] % 24:
-        raise ValueError('invalid relocation table')
+    if len(rela) != 1 or rela[0]['size'] % 24 or rela[0]['offset'] < 0 or \
+            rela[0]['offset'] + rela[0]['size'] > len(data):
+        raise ValueError('.rela.dyn section is truncated')
     hits = []
     for off in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
         where, info, addend = struct.unpack_from('<QQq', data, off)
