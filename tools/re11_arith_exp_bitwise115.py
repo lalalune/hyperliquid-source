@@ -28,6 +28,31 @@ import json
 import pathlib
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -1422,7 +1447,7 @@ def ar_static_evidence(image):
                  (fm["op"] == 0xe8 or fm["op"] == 0xff and fm["reg"] & 7 in (2, 3, 4, 5)
                   or fm["op"] == 0xe9 and not lo <= fm["target"] < hi)]
         if calls != ([AR_PANIC_STOP + 7] if op == 0x0b else []):
-            fail(f"handler {f:#x} has unexpected calls at {[hex(x) for x in calls]}")
+            fail(f"handler {f:#x} has unexpected calls at {[_hex_strict(x) for x in calls]}")
         funcs[f"{f:#x}"] = {"opcode": f"{op:#x}", "name_inferred": name, "arity": arity,
                             "min_spec_byte": gate, "fde_end": f"{hi:#x}", "fde_bytes": hi - lo,
                             "sha256": hashlib.sha256(image.code(lo, hi - lo)).hexdigest(),
@@ -2674,7 +2699,7 @@ def ex_static_evidence(image):
         decoded[f] = sweep_padded(image, lo, hi)
         calls = ex_call_sites(decoded[f], lo, hi)
         if calls != EX_EXPECTED_CALLS.get(f, []):
-            fail(f"body {f:#x} has unexpected calls {[(hex(a), k) for a, k, _ in calls]}")
+            fail(f"body {f:#x} has unexpected calls {[(_hex_strict(a), k) for a, k, _ in calls]}")
         op, what = ex_role(f)
         gate = next((EX_HANDLERS[o][3] for o in EX_OPS if EX_HANDLERS[o][0] == f), None)
         arity = next((EX_HANDLERS[o][2] for o in EX_OPS if EX_HANDLERS[o][0] == f), None)
