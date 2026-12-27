@@ -82,6 +82,25 @@ from bisect import bisect_right
 from pathlib import Path
 
 from artifacts import ROOT
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105896032
@@ -240,20 +259,20 @@ class Elf:
         self.loads = []
         for i in range(phnum):
             p_type, _f, p_off, p_va, _pa, p_filesz, _ms, _al = \
-                struct.unpack_from('<IIQQQQQQ', d,
+                _unpack_from_strict('<IIQQQQQQ', d,
                                    phoff + i * phentsize)
             if p_type == 1:
                 self.loads.append((p_va, p_off, p_filesz))
         self.sections = {}
         sh = shoff + shstrndx * shentsize
-        str_off, str_size = struct.unpack_from('<QQ', d, sh + 0x18)
+        str_off, str_size = _unpack_from_strict('<QQ', d, sh + 0x18)
         if str_off + str_size > len(d):
             raise ValueError('.shstrtab escapes ELF image')
         str_end = str_off + str_size
         for i in range(shnum):
             sh = shoff + i * shentsize
-            name_off, _t = struct.unpack_from('<II', d, sh)
-            addr, off, size = struct.unpack_from('<QQQ', d,
+            name_off, _t = _unpack_from_strict('<II', d, sh)
+            addr, off, size = _unpack_from_strict('<QQQ', d,
                                                  sh + 0x10)
             if name_off >= str_size:
                 raise ValueError(f'section name offset {name_off} outside .shstrtab')
@@ -291,21 +310,21 @@ class Elf:
         d = self.data
         pos, end_all = off, off + size
         while pos < end_all:
-            length = struct.unpack_from('<I', d, pos)[0]
+            length = _unpack_from_strict('<I', d, pos)[0]
             if length == 0:
                 break
             if length == 0xffffffff:
-                length = struct.unpack_from('<Q', d, pos + 4)[0]
+                length = _unpack_from_strict('<Q', d, pos + 4)[0]
                 hdr = 16
             else:
                 hdr = 4
-            cie_ptr = struct.unpack_from('<i', d, pos + hdr)[0]
+            cie_ptr = _unpack_from_strict('<i', d, pos + hdr)[0]
             entry_end = pos + hdr + length
             if cie_ptr != 0:
                 field_va = addr + (pos + hdr + 4 - off)
-                iloc_rel = struct.unpack_from(
+                iloc_rel = _unpack_from_strict(
                     '<i', d, pos + hdr + 4)[0]
-                irange = struct.unpack_from(
+                irange = _unpack_from_strict(
                     '<I', d, pos + hdr + 8)[0]
                 iloc = field_va + iloc_rel
                 if iloc and irange:
@@ -317,7 +336,7 @@ class Elf:
         _addr, off, size = self.sections['.rela.dyn']
         out = {}
         for i in range(size // 24):
-            r_off, r_info, r_add = struct.unpack_from(
+            r_off, r_info, r_add = _unpack_from_strict(
                 '<QQq', self.data, off + i * 24)
             out[r_off] = (r_info & 0xffffffff, r_add)
         return out
@@ -423,7 +442,7 @@ def direct_xrefs(elf, target):
     for op in (b'\xe8', b'\xe9'):
         for o in find_all(text, op):
             if o + 5 <= len(text):
-                rel = struct.unpack_from('<i', text, o + 1)[0]
+                rel = _unpack_from_strict('<i', text, o + 1)[0]
                 if tva + o + 5 + rel == target:
                     sites.append(tva + o)
     return sorted(sites)
@@ -462,7 +481,7 @@ def rip_xrefs(elf, target):
         for o in find_all(text, rex):
             if o + 7 <= len(text) and text[o + 1] in (0x8d, 0x8b) \
                     and text[o + 2] & 0xc7 == 0x05:
-                disp = struct.unpack_from('<i', text, o + 3)[0]
+                disp = _unpack_from_strict('<i', text, o + 3)[0]
                 if tva + o + 7 + disp == target:
                     sites.append(tva + o)
     return sorted(sites)
