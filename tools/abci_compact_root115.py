@@ -11,6 +11,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -380,8 +399,8 @@ def parse_captures(raw, start=0x4e34d06):
     while pos < len(raw):
         if pos + 15 > len(raw) or raw[pos:pos + 3] != b'\x49\x8d\x87' or raw[pos + 7:pos + 11] != b'\x48\x89\x84\x24':
             raise ValueError('unsupported capture instruction')
-        state = struct.unpack_from('<I', raw, pos + 3)[0]
-        stack = struct.unpack_from('<I', raw, pos + 11)[0]
+        state = _unpack_from_strict('<I', raw, pos + 3)[0]
+        stack = _unpack_from_strict('<I', raw, pos + 11)[0]
         if stack != base + len(rows) * 8:
             raise ValueError('capture stack slots not contiguous')
         rows.append((len(rows), start + pos, stack, state))
@@ -401,9 +420,9 @@ def parse_descriptor_stores(raw, start=0x4e35173):
         if raw[pos:pos + 3] == b'\x4c\x89\x20':
             offset, size = 0, 3
         elif raw[pos:pos + 3] == b'\x4c\x89\x60' and pos + 4 <= len(raw):
-            offset, size = struct.unpack_from('<b', raw, pos + 3)[0], 4
+            offset, size = _unpack_from_strict('<b', raw, pos + 3)[0], 4
         elif raw[pos:pos + 3] == b'\x4c\x89\xa0' and pos + 7 <= len(raw):
-            offset, size = struct.unpack_from('<i', raw, pos + 3)[0], 7
+            offset, size = _unpack_from_strict('<i', raw, pos + 3)[0], 7
         else:
             raise ValueError('unsupported descriptor store')
         if offset != len(rows) * 24:
@@ -551,7 +570,7 @@ def rip_target(read, site, opcode):
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected RIP-relative encoding')
     return _exact_target(site + len(raw)
-                         + struct.unpack_from('<i', raw, len(opcode))[0]), raw
+                         + _unpack_from_strict('<i', raw, len(opcode))[0]), raw
 
 
 def immediate(read, site, opcode, fmt):
@@ -564,7 +583,7 @@ def immediate(read, site, opcode, fmt):
     raw = _exact_read(read, site, len(opcode) + count)
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected immediate encoding')
-    values = struct.unpack_from(fmt, raw, len(opcode))
+    values = _unpack_from_strict(fmt, raw, len(opcode))
     if len(values) != 1:
         raise ValueError('immediate fmt must yield exactly one value')
     return values[0], raw
