@@ -10,6 +10,8 @@ PACKET = ROOT / "research/work-items/RE-005-node115-serialization-relocation-aud
 
 class SerializationRelocationAudit115Tests(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-serialization-relocation-audit/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'offline.log', 'records.json', 'verify.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertEqual(len(lines), 4)
         for line in lines:
