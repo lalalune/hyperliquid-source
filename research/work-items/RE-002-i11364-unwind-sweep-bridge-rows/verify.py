@@ -26,6 +26,8 @@ def sections():
     for va in STARTS:
         r, = [row for row in doc["records"] if row["start"] == va]
         offset = r["source_offset"]
+        require(0 <= offset and va < r["end"] and offset + r["end"] - va <= len(blob),
+                "object extent")
         body = blob[offset:offset + r["end"] - va]
         require(hashlib.sha256(body).hexdigest() == r["source_body_sha256"], "object bytes")
         yield va, r["symbol"].split("17h")[0], body, [(f["offset"], 4) for f in r["relocations"]]
@@ -37,8 +39,7 @@ def extract(folder):
     rows = {}
     for file in sorted(folder.glob("trading_state_encoders_bin-*.rcgu.o")):
         data = file.read_bytes()
-        if not data.startswith(b"\x7fELF"):
-            continue
+        require(data.startswith(b"\x7fELF"), f"not an ELF object: {file.name}")
         obj = uc.Object(data)
         for names, section, offset, size in obj.functions():
             for va, name, body, fields in wanted:
@@ -55,6 +56,7 @@ def extract(folder):
                            fde=obj.section(index)[pos:end].hex(), lsda=None, lsda_relocations=[])
                 require(not uc.differences(compiled_frame(row), frame), "record extraction")
                 rows[va] = row
+    require(set(rows) == set(STARTS), "missing function")
     return [rows[va] for va in STARTS]
 
 
