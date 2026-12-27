@@ -1,0 +1,2 @@
+#!/bin/bash
+for a in "$@"; do case "$a" in *.a) printf '!<arch>\n' > "$a";; esac; done; exit 0
