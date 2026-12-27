@@ -326,11 +326,28 @@ class Emu:
         self.visited.add(p)
         r = self.r
         rex = 0
+        prefixes = []
         b = self.u8(p)
+        while b in (0x66, 0xf2, 0xf3, 0x2e, 0x3e, 0x26, 0x36, 0x64, 0x65):
+            prefixes.append(b)
+            p += 1
+            b = self.u8(p)
         if 0x40 <= b <= 0x4f:
             rex = b
             p += 1
             b = self.u8(p)
+        # Mandatory SSE prefix: the last F2/F3 wins over 66 in either
+        # order; segment/hint prefixes are inert here.  Prefixes are
+        # only modelled on the SSE move arms below -- anywhere else
+        # they would change operand/address size, so refuse them.
+        mandatory = 0
+        for pre in prefixes:
+            if pre in (0xf2, 0xf3):
+                mandatory = pre
+        if not mandatory and 0x66 in prefixes:
+            mandatory = 0x66
+        if prefixes and not (b == 0x0f and self.u8(p + 1) in (0x10, 0x11, 0x28, 0x29)):
+            raise EmuError('prefix %02x at %#x' % (prefixes[0], self.rip))
         W = 8 if rex & 8 else 4
         B = (rex & 1) << 3
         p += 1
@@ -462,19 +479,36 @@ class Emu:
                     self.cf = bool((self.rn(op[1] + off // 8, 1) >> (off % 8)) & 1)
                 else:
                     self.cf = bool((self.get(op, W) >> (off % (8 * W))) & 1)
-            elif b2 in (0x28, 0x29):
+            elif b2 in (0x10, 0x11, 0x28, 0x29):
+                # 0F 10/11: movups / 66 movupd / F3 movss / F2 movsd.
+                # 0F 28/29: movaps / 66 movapd; F2/F3 there is #UD.
+                # Only the aligned forms fault on an unaligned m128;
+                # register operands are valid for every form.
+                if b2 in (0x28, 0x29) and mandatory in (0xf2, 0xf3):
+                    raise EmuError('movaps with an F2/F3 prefix')
                 p, reg, op = self.modrm(p, rex)
-                if op[0] != 'm':
-                    raise EmuError('movaps reg-reg')
-                if op[1] % 16:
-                    raise EmuError('movaps unaligned')
-                xmm = self.xmm.setdefault(reg, 0) if hasattr(self, 'xmm') else None
                 if not hasattr(self, 'xmm'):
                     self.xmm = {}
-                if b2 == 0x28:
-                    self.xmm[reg] = self.rn(op[1], 16)
+                if b2 in (0x28, 0x29) and op[0] == 'm' and op[1] % 16:
+                    raise EmuError('movaps unaligned')
+                size = 4 if mandatory == 0xf3 else 8 if mandatory == 0xf2 else 16
+                mask = (1 << (8 * size)) - 1
+                if b2 in (0x10, 0x28):
+                    if op[0] == 'r':
+                        src = self.xmm.get(op[1], 0)
+                        # movss/movsd reg-reg merges into the low
+                        # lane and keeps the destination upper bits.
+                        self.xmm[reg] = (self.xmm.get(reg, 0) & ~mask) | (src & mask)
+                    else:
+                        # movss/movsd from memory zeroes the upper
+                        # bits; the 128-bit forms load the full m128.
+                        self.xmm[reg] = self.rn(op[1], size)
                 else:
-                    self.wn(op[1], self.xmm.get(reg, 0), 16)
+                    src = self.xmm.get(reg, 0)
+                    if op[0] == 'r':
+                        self.xmm[op[1]] = (self.xmm.get(op[1], 0) & ~mask) | (src & mask)
+                    else:
+                        self.wn(op[1], src, size)
             else:
                 raise EmuError('0f %02x' % b2)
         elif b in (0x73, 0x74, 0x75, 0x77, 0x7a, 0x7b, 0xeb):
@@ -521,6 +555,8 @@ class Emu:
                 r[2] = 0xffffffff if (r[0] >> 31) & 1 else 0
         else:
             raise EmuError('opcode %02x at %#x' % (b, self.rip))
+        if p - self.rip > 15:
+            raise EmuError('instruction over the 15-byte length limit at %#x' % self.rip)
         self.rip = p
 
     def run(self):
