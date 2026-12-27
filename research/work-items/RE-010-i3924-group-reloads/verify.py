@@ -47,6 +47,8 @@ def extract(directory):
             need(pos == 0 and size == SIZE, "object extent")
             fields = []
             for off, (kind, idx, add) in sorted(obj.relocations(sec).items()):
+                need(off in SITES, "compiler field offset")
+                need(0 <= idx < len(obj.syms), "compiler symbol index")
                 label, _, section, _, _ = obj.syms[idx]
                 symbol = obj.text(label) or obj.section_name(section)
                 k, role = SITES[off]
