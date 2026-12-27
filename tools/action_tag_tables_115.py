@@ -20,6 +20,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -871,7 +896,7 @@ def arm_rows(image):
     for name, tab, arms, dflt in (('selector', sel, SELECTOR_ARMS, None), ('classifier', cls, CLASSIFIER_ARMS, None)):
         for i, target in enumerate(tab):
             kind, par = arms.get(i, ('empty' if name == 'selector' else 'false', None))
-            yield '%s\t%d\t%#x\t%#x\t%s\t%s' % (name, i, TAG_BASE + i, target, kind, '' if par is None else hex(par))
+            yield '%s\t%d\t%#x\t%#x\t%s\t%s' % (name, i, TAG_BASE + i, target, kind, '' if par is None else _hex_strict(par))
 
 
 def generate(out, cases_per_function=6000, sample_every=12):
@@ -906,8 +931,8 @@ def generate(out, cases_per_function=6000, sample_every=12):
     detected = sum(1 for r in rows if r[2])
     summary = {
         'binary_sha256': DIGEST,
-        'selector': {'start': hex(SELECTOR[0]), 'end': hex(SELECTOR[1]), 'table': hex(SELECTOR[2])},
-        'classifier': {'start': hex(CLASSIFIER[0]), 'end': hex(CLASSIFIER[1]), 'table': hex(CLASSIFIER[2])},
+        'selector': {'start': _hex_strict(SELECTOR[0]), 'end': _hex_strict(SELECTOR[1]), 'table': _hex_strict(SELECTOR[2])},
+        'classifier': {'start': _hex_strict(CLASSIFIER[0]), 'end': _hex_strict(CLASSIFIER[1]), 'table': _hex_strict(CLASSIFIER[2])},
         'table_entries': TAG_COUNT,
         'selector_distinct_arm_targets': len(set(image.table(SELECTOR))),
         'classifier_distinct_arm_targets': len(set(image.table(CLASSIFIER))),
