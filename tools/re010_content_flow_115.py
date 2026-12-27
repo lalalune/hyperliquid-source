@@ -36,6 +36,17 @@ This tool:
 4. proves that wrong reconstructions, corrupted images and out-of-range inputs are
    rejected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -124,7 +135,7 @@ class Image:
         self.data = data
         # NOBITS sections carry no file bytes and are excluded from VA reads.
         self.secs = [s for s in sections(data) if s['type'] != 8 and s['address'] and s['size']]
-        self.by_name = {s['name']: s for s in self.secs}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.secs))
         self.relative = {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
@@ -533,7 +544,7 @@ class Fn:
             raise Fault(f'{start:#x}: FDE extent is {self.end - start} bytes')
         self.sites = img.call_sites(self.lsda, start) if self.lsda else []
         self.insns = sweep(img, start, self.end)
-        self.cache = {i.va: i for i in self.insns}
+        self.cache = strict_dict_comp(((i.va), (i)) for i in (self.insns))
         subs = [i for i in self.insns if i.op == 'sub' and i.a == ('r', 4) and i.b[0] == 'i']
         if not subs or subs[0].b[1] != k['frame']:
             raise Fault(f'{start:#x}: frame size is not {k["frame"]:#x}')
@@ -578,7 +589,7 @@ class Fn:
             same = [a.raw == b.raw for a, b in zip(anchor.insns, self.insns) if a.op not in ('call', 'lea', 'callr')]
             if len(anchor.insns) != len(self.insns) or not all(same):
                 raise Fault(f'{start:#x}: not a layout copy of {anchor.start:#x}')
-            if {self.start + va - anchor.start: r for va, r in anchor.role.items()} != self.role:
+            if strict_dict_comp(((self.start + va - anchor.start), (r)) for va, r in (anchor.role.items())) != self.role:
                 raise Fault(f'{start:#x}: call roles differ from the anchor copy')
             if self.sites != [(s - anchor.start + start, e - anchor.start + start,
                                lp - anchor.start + start if lp else 0, a) for s, e, lp, a in anchor.sites]:
@@ -607,7 +618,7 @@ class Prim:
         if self.end - PRIM != PRIM_SIZE or lsda:
             raise Fault('primitive leaf extent or LSDA differs')
         self.insns = sweep(img, PRIM, self.end)
-        self.cache = {i.va: i for i in self.insns}
+        self.cache = strict_dict_comp(((i.va), (i)) for i in (self.insns))
         if any(i.op in ('call', 'callr') for i in self.insns):
             raise Fault('primitive leaf is not a leaf')
 
@@ -617,9 +628,9 @@ class Prim:
 
 def load_sets(img):
     sets = []
-    anchors = {k: Fn(img, k, SETS[0][k]) for k in KINDS}
+    anchors = strict_dict_comp(((k), (Fn(img, k, SETS[0][k]))) for k in (KINDS))
     for i, s in enumerate(SETS):
-        sets.append({k: anchors[k] if i == 0 else Fn(img, k, s[k], anchors[k]) for k in KINDS})
+        sets.append(strict_dict_comp(((k), (anchors[k] if i == 0 else Fn(img, k, s[k], anchors[k]))) for k in (KINDS)))
     return sets
 
 
@@ -1047,7 +1058,7 @@ def err_fields(tag, **extra):
     if type(tag) is not int:
         raise ValueError('err_fields requires exact int tag')
     f = {0: (8, 1), 8: (1, tag)}
-    f.update({int(k[1:], 16): v for k, v in extra.items()})
+    f.update(strict_dict_comp(((int(k[1:], 16)), (v)) for k, v in (extra.items())))
     return f
 
 
@@ -1492,7 +1503,7 @@ def patched_fns(m_img, fns, kind):
     fm = Fn.__new__(Fn)
     fm.__dict__.update(f.__dict__)
     fm.insns = sweep(m_img, f.start, f.end)
-    fm.cache = {x.va: x for x in fm.insns}
+    fm.cache = strict_dict_comp(((x.va), (x)) for x in (fm.insns))
     out = dict(fns)
     out[kind] = fm
     return out
@@ -1658,8 +1669,7 @@ def generate(out_dir, data=None, rows_every=None):
         tsv['mutants'].append('%s\t%s\t%d' % (kind, name, int(ok)))
     for name, rows in tsv.items():
         (out / f'{name}.tsv').write_text('\n'.join(rows) + '\n')
-    cov = {kind: (sum(1 for i in fn.insns if i.va in hit), len(fn.insns))
-           for kind, fn in list(anchor.items()) + [('prim', prim)]}
+    cov = strict_dict_comp(((kind), ((sum(1 for i in fn.insns if i.va in hit), len(fn.insns)))) for kind, fn in (list(anchor.items()) + [('prim', prim)]))
     summary = {'sha256': SHA256, 'cases': total, 'mismatches': mismatches, 'negative_controls': len(controls),
                'negative_detected': sum(1 for c in controls if c[2]),
                'outcomes': dict(sorted(outcomes.items())),
