@@ -110,8 +110,7 @@ def uleb128_encode(value):
     # esi is an exact u32: bool/subclass spellings must not alias 1.
     if type(value) is not int:
         raise ValueError("uleb128 input is a u32 (esi)")
-    if not 0 <= value <= 0xFFFFFFFF:
-        raise ValueError("uleb128 input is a u32 (esi)")
+    value &= 0xFFFFFFFF
     out = bytearray()
     while True:
         byte = value & 0x7F
