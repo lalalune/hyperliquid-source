@@ -416,6 +416,13 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and window[pos] == 0x38 and window[pos + 1] == 0xF8
+            and sum((bool(opsize), bool(rep), bool(repne))) == 1
+            and window[pos + 2] >> 6 != 3):
+        name = "enqcmd" if repne else "enqcmds" if rep else "movdir64b"
+        pos += 2
+        reg, rm = modrm()
+        return finish(name, ("r", reg), rm, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1248,6 +1255,15 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("enqcmd", "enqcmds", "movdir64b"):
+            source = self.address(row.b)
+            dest = self.regs[row.a[1]] & MASK[8]
+            block = [self.memory.read(source + offset, 8)
+                     for offset in range(0, 64, 8)]
+            for offset, value in enumerate(block):
+                self.memory.write(dest + offset * 8, 8, value)
+            if op != "movdir64b":
+                self.zf = False
         else:
             self.step_vector(row, op)
         return row.next
