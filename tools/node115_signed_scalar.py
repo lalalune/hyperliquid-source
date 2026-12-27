@@ -1,4 +1,6 @@
 """Bind one Node115 signed-scalar family to native bytes; never execute the capture."""
+import os
+import sys
 import argparse
 import hashlib
 import json
@@ -161,15 +163,31 @@ def collect(binary, packet, objdump):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binary", type=Path, default=ROOT / "artifacts/node/115/hl-node")
-    parser.add_argument("--packet", type=Path, default=PACKET)
-    parser.add_argument("--collect", action="store_true")
-    parser.add_argument("--objdump", type=Path)
-    args = parser.parse_args()
-    if args.collect:
-        need(args.objdump is not None, "--collect requires explicit --objdump")
-        result = collect(args.binary, args.packet, args.objdump)
-    else:
-        result = verify(args.binary, args.packet)
-    print(json.dumps(result, sort_keys=True))
+    try:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--binary", type=Path, default=ROOT / "artifacts/node/115/hl-node")
+        parser.add_argument("--packet", type=Path, default=PACKET)
+        parser.add_argument("--collect", action="store_true")
+        parser.add_argument("--objdump", type=Path)
+        args = parser.parse_args()
+        if args.collect:
+            need(args.objdump is not None, "--collect requires explicit --objdump")
+            result = collect(args.binary, args.packet, args.objdump)
+        else:
+            result = verify(args.binary, args.packet)
+        print(json.dumps(result, sort_keys=True))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
