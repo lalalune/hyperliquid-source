@@ -69,6 +69,17 @@ node/src/utils.rs), and opposite ends of the call graph (a
 callback reached through a registration table vs the callee of
 the process main).
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -696,8 +707,8 @@ def text_census(data):
         return None
 
     targets = set(CENSUS_TARGETS.values())
-    rel32 = {t: [] for t in targets}
-    disp32 = {t: [] for t in targets}
+    rel32 = strict_dict_comp(((t), ([])) for t in (targets))
+    disp32 = strict_dict_comp(((t), ([])) for t in (targets))
     unpack = struct.unpack_from
     slot_hits = []
     n = len(tb)
@@ -749,7 +760,7 @@ def analyze(data):
     by_offset = relocations(data)
     owners = []
     _, rows, _ = fde_extents(data)
-    by_start = {r['start']: r for r in rows}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (rows))
     for role, (a, b, want) in sorted(OWNERS.items()):
         row = by_start.get(a)
         require(row is not None and row['end'] == b,
