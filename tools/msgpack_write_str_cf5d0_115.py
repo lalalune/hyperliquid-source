@@ -244,6 +244,7 @@ def write_str(buf, payload, grow):
             if not callable(grow):
                 raise ValueError("grow is not callable")
             buf.grow_requests.append((buf.length, n))
+            length_before = buf.length
             grow(buf.length, n)
             # The routine reloads the descriptor after growth;
             # those fields are qwords again on re-read. The
@@ -254,6 +255,12 @@ def write_str(buf, payload, grow):
             # routine would never see after a real growth.
             buf.capacity = _qword(buf.capacity, "capacity")
             buf.length = _qword(buf.length, "length")
+            # Growth may move the allocation, never the length:
+            # a step that resets length made the next store
+            # overwrite the header byte already written, so the
+            # buffer no longer held the str the routine appended.
+            if buf.length != length_before:
+                raise ValueError("growth changed the buffer length")
             if type(buf.data) is not bytearray \
                     or (buf.capacity - buf.length) & MASK64 < n \
                     or buf.length + n > len(buf.data):
