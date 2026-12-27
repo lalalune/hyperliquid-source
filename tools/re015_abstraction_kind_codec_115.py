@@ -843,6 +843,8 @@ def build(data):
 def tsv(header, rows):
     if type(header) not in (list, tuple) or type(rows) not in (list, tuple):
         raise ValueError('tsv requires exact list/tuple header/rows')
+    if any(type(h) is not str for h in header) or any(type(r) not in (list, tuple) or len(r) != len(header) for r in rows):
+        raise ValueError('tsv requires exact str header cells and one row cell per header')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
