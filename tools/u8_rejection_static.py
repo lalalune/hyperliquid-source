@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """RE-001: selected node115 byte-fed first-value rejection; no target execution."""
+import os
+import sys
 import argparse
 import hashlib
 import json
@@ -237,9 +239,22 @@ def generate(binary, output):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, default=TARGET)
-    parser.add_argument('--output', type=Path, default=ROOT / 'work/u8-rejection-115')
-    args = parser.parse_args()
-    report = generate(args.binary, args.output)
-    print(json.dumps({'functions': len(report['ranges']), 'bytes': sum(x['bytes'] for x in report['ranges'].values()), 'executed': False}))
+    try:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--binary', type=Path, default=TARGET)
+        parser.add_argument('--output', type=Path, default=ROOT / 'work/u8-rejection-115')
+        args = parser.parse_args()
+        report = generate(args.binary, args.output)
+        print(json.dumps({'functions': len(report['ranges']), 'bytes': sum(x['bytes'] for x in report['ranges'].values()), 'executed': False}))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
