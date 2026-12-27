@@ -446,6 +446,10 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte in (0xE0, 0xE1, 0xE2, 0xE3) and not opsize and not rep and not repne:
+        rel = immediate(1)
+        return finish({0xE0: "loopne", 0xE1: "loope", 0xE2: "loop", 0xE3: "jrcxz"}[byte],
+                      target=va + pos + rel)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1302,6 +1306,12 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("loop", "loope", "loopne", "jrcxz"):
+            if op == "jrcxz":
+                return row.target if self.regs[RCX] == 0 else row.next
+            self.regs[RCX] = (self.regs[RCX] - 1) & MASK[8]
+            taken = self.regs[RCX] != 0 and (op == "loop" or (op == "loope") == bool(self.zf))
+            return row.target if taken else row.next
         else:
             self.step_vector(row, op)
         return row.next
