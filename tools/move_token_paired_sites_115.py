@@ -34,6 +34,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import SHA256, RELATIVE, TARGET, read_va, fixed, direct_calls, frame, relative_relocations
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-move-token-paired-sites-115'
 MOVE_TOKEN = 0x5580d10
@@ -148,7 +173,7 @@ def classify(data, site):
     # S: three pushes right before the call, r8 zeroed
     if win[-5:] == b'\x6a\x00\x41\x56\x53' and _last(win, b'\x45\x31\xc0') >= 0:
         return {'shape': 'S', 'r8': 0, 'arg0': 'rbx', 'arg1': 'r14', 'arg2': 0,
-                'pins': {'xor_r8d': hex(lo + _last(win, b'\x45\x31\xc0')), 'pushes': hex(site - 5)},
+                'pins': {'xor_r8d': _hex_strict(lo + _last(win, b'\x45\x31\xc0')), 'pushes': _hex_strict(site - 5)},
                 'no_op_when': 'rbx == 0 (destination kind 0)'}
     zero_store = _last(win, b'\x48\xc7\x04\x24\x00\x00\x00\x00')
     if zero_store >= 0 and _last(win, b'\x41\xb8') < zero_store:
@@ -159,7 +184,7 @@ def classify(data, site):
         if hit is None or hit[0] < _last(win, b'\x45\x31\xc0'):
             raise ValueError(f'{site:#x}: r8 setter not found')
         return {'shape': 'Z', 'r8': hit[1], 'arg0': 0,
-                'pins': {'arg0_zero': hex(lo + zero_store), 'r8': hex(lo + hit[0])},
+                'pins': {'arg0_zero': _hex_strict(lo + zero_store), 'r8': _hex_strict(lo + hit[0])},
                 'no_op_when': 'r8 == 0 (source kind 0)'}
     sete = _last(win, b'\x0f\x94\xc0')
     test = _last(win, b'\x48\x85\xc9', sete)
@@ -177,10 +202,10 @@ def classify(data, site):
     copy = _copies(data, site, r9[1], idx[1]) if idx and idx[1] != r9[1] else None
     return {'shape': 'P', 'r8': 1, 'arg0': '([cls_elem+0x58] == 0) as u64', 'arg1': 0,
             'r9': r9[1], 'index': idx[1] if idx else None, 'index_via': idx[0] if idx else None,
-            'index_copy': hex(copy) if copy else None,
+            'index_copy': _hex_strict(copy) if copy else None,
             'r9_is_index': bool(idx and (idx[1] == r9[1] or copy)),
-            'pins': {'load_plus58': hex(lo + load), 'sete': hex(lo + sete), 'arg0_store': hex(lo + store0),
-                     'arg1_zero_xmm': hex(lo + xmm), 'r8': hex(lo + r8one), 'r9': hex(lo + r9[0])},
+            'pins': {'load_plus58': _hex_strict(lo + load), 'sete': _hex_strict(lo + sete), 'arg0_store': _hex_strict(lo + store0),
+                     'arg1_zero_xmm': _hex_strict(lo + xmm), 'r8': _hex_strict(lo + r8one), 'r9': _hex_strict(lo + r9[0])},
             'no_op_when': '[cls_elem+0x58] == 0 and r9 == 0'}
 
 
@@ -202,7 +227,7 @@ def bind(data, fdes):
             row = classify(data, va)
             if row['shape'] != shape:
                 raise ValueError(f'{va:#x}: shape {row["shape"]}, expected {shape}')
-            row = {'site': hex(va), 'function': hex(frame(fdes, va)), **row}
+            row = {'site': _hex_strict(va), 'function': _hex_strict(frame(fdes, va)), **row}
             sites.append(row)
             got[shape] = got.get(shape, 0) + 1
     by_fn = {}
@@ -211,7 +236,7 @@ def bind(data, fdes):
     p_rows = [r for r in sites if r['shape'] == 'P']
     return {
         'target': RELATIVE, 'sha256': SHA256, 'task': 'RE-008', 'component': 'exchange',
-        'move_token': hex(MOVE_TOKEN),
+        'move_token': _hex_strict(MOVE_TOKEN),
         'early_exit': 'r8 == arg0 and (r8 == 0 or r9 == arg1) -> 0x1a2 before either leg (0x5580d7e..0x5580d99)',
         'shapes': got,
         'p_r9_is_cls_index': sum(r['r9_is_index'] for r in p_rows),
