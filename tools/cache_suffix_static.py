@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-cache-suffix'
@@ -102,7 +127,7 @@ def analyze(data):
         code=read(data,call,5)[1]
         if code[0]!=0xe8 or call+5+struct.unpack_from('<i',code,1)[0]!=0x59429e0:
             raise ValueError('cache selector call changed')
-        consumers.append({'key':key.decode(),'slot':hex(slot),'string_va':hex(pointer),'lea':hex(site),'call':hex(call),'suffix':'json'})
+        consumers.append({'key':key.decode(),'slot':_hex_strict(slot),'string_va':_hex_strict(pointer),'lea':_hex_strict(site),'call':_hex_strict(call),'suffix':'json'})
     # Same actual source Location is passed by both contextual callers.
     slot=0x64b6778;info,pointer=rels.get(slot,(None,None));path=b'base/src/data_cache.rs'
     if info!=8 or read(data,pointer,len(path))[1]!=path or read(data,slot+8,16)[1]!=struct.pack('<QII',len(path),97,9):
@@ -117,14 +142,14 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'role':role,'start':hex(a),'end':hex(b),'file_offset':hex(offset),'bytes':b-a,'sha256':sha,'frames':records})
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),'bytes':b-a,'sha256':sha,'frames':records})
     return {'target_sha256':SHA,'owners':owners,'special_key':'abci_state','special_length':constants['length'],
-            'selector_first_eight_bytes_hex':constants['prefix'].hex(),'selector_last_two_xor':hex(constants['tail_xor']),
+            'selector_first_eight_bytes_hex':constants['prefix'].hex(),'selector_last_two_xor':_hex_strict(constants['tail_xor']),
             'suffixes':{'exact_special_key':{'va':'0x9382b9','length':3,'bytes':'rmp'},'all_other_keys':{'va':'0x459f60','length':4,'bytes':'json'}},
-            'concrete_consumers':consumers,'source_location':{'slot':hex(slot),'path_va':hex(pointer),'path':path.decode(),'line':97,'column':9},
-            'relative_bindings':{hex(a):hex(v) for a,v in BINDINGS.items()},
-            'descriptors':{hex(a):v.hex() for a,v in literals.items() if a in [0x43d024,0x44f615]},
+            'concrete_consumers':consumers,'source_location':{'slot':_hex_strict(slot),'path_va':_hex_strict(pointer),'path':path.decode(),'line':97,'column':9},
+            'relative_bindings':{_hex_strict(a):_hex_strict(v) for a,v in BINDINGS.items()},
+            'descriptors':{_hex_strict(a):v.hex() for a,v in literals.items() if a in [0x43d024,0x44f615]},
             'argument_bindings':'inner: key then selected suffix via callback5616320; outer: global+0x18 then temporary inner output via callback58621b0',
             'callbacks':'5616320 reads pointer/length at +0/+8; 58621b0 reads +8/+0x10; both tail-call slot64df720',
             'captured_code_executed':False,
