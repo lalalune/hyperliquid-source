@@ -420,6 +420,25 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xC4 and not opsize and not rep and not repne and not rex:
+        vex_map = window[pos] & 31
+        vex_w = window[pos + 1] >> 7
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        vex_l = (window[pos + 1] >> 2) & 1
+        vex_pp = window[pos + 1] & 3
+        vex_op = window[pos + 2]
+        if (not vex_w and not vex_l and vex_pp == 1
+                and ((vex_map == 2 and vex_op == 0x13)
+                     or (vex_map == 3 and vex_op == 0x1D))):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 3
+            reg, rm = modrm(True)
+            if vex_map == 2:
+                return finish("vcvtph2ps", ("x", reg), rm, 16)
+            value = immediate(1) & 0xFF
+            return finish("vcvtps2ph", rm, ("x", reg), 16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1291,6 +1310,46 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vcvtph2ps", "vcvtps2ph"):
+            if op == "vcvtph2ps":
+                raw = (self.xmm[row.b[1]] & MASK[8] if row.b[0] == "x"
+                       else self.memory.read(self.address(row.b), 8))
+                result = 0
+                for lane in range(4):
+                    half = (raw >> (16 * lane)) & 0xFFFF
+                    value = struct.unpack("<e", struct.pack("<H", half))[0]
+                    result |= struct.unpack(
+                        "<I", struct.pack("<f", value))[0] << (32 * lane)
+                self.xmm[row.a[1]] = result
+            else:
+                mode = 0 if row.target & 4 else row.target & 3
+                packed = 0
+                for lane in range(4):
+                    bits = (self.xmm[row.b[1]] >> (32 * lane)) & MASK[4]
+                    value = struct.unpack("<f", struct.pack("<I", bits))[0]
+                    if value != value:
+                        half = 0x7E00 | ((bits >> 13) & 0x1FF) | (bits >> 16 & 0x8000)
+                    else:
+                        try:
+                            half = struct.unpack(
+                                "<H", struct.pack("<e", value))[0]
+                        except OverflowError:
+                            half = 0x7C00 | (bits >> 16 & 0x8000)
+                        back = struct.unpack(
+                            "<e", struct.pack("<H", half))[0]
+                        # Directed modes step one half-ulp in magnitude
+                        # when round-to-nearest overshoots the direction.
+                        if mode == 3 and abs(back) > abs(value):
+                            half -= 1
+                        elif mode == 1 and back > value:
+                            half = half - 1 if value >= 0 else half + 1
+                        elif mode == 2 and back < value:
+                            half = half + 1 if value >= 0 else half - 1
+                    packed |= (half & 0xFFFF) << (16 * lane)
+                if row.a[0] == "x":
+                    self.xmm[row.a[1]] = packed
+                else:
+                    self.memory.write(self.address(row.a), 8, packed)
         else:
             self.step_vector(row, op)
         return row.next
