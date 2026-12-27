@@ -418,6 +418,14 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x37 and not opsize and not rep and not repne:
+            return finish("getsec")
+        if two == 0x01 and not opsize and not rep and not repne and window[pos] in (0xC0, 0xC1, 0xC2, 0xC3, 0xC4, 0xCF, 0xD4, 0xD7, 0xFC):
+            name = {0xC0: "enclv", 0xC1: "vmcall", 0xC2: "vmlaunch", 0xC3: "vmresume",
+                    0xC4: "vmxoff", 0xCF: "encls", 0xD4: "vmfunc", 0xD7: "enclu",
+                    0xFC: "clzero"}[window[pos]]
+            pos += 1
+            return finish(name)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1245,6 +1253,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("encls", "enclu", "enclv", "vmcall", "vmlaunch", "vmresume",
+                    "vmxoff", "vmfunc", "getsec", "clzero"):
+            if op == "clzero":
+                base = self.regs[RAX] & ~63
+                for offset in range(64):
+                    self.memory.write(base + offset, 1, 0)
+            elif op in ("vmlaunch", "vmresume", "vmfunc"):
+                self.cf = self.zf = True
         else:
             self.step_vector(row, op)
         return row.next
