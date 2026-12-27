@@ -424,6 +424,8 @@ class Image:
         require(len(matches) == 1, 'expected one file-backed .rela.dyn')
         sec = matches[0]
         require(sec['size'] % 24 == 0, 'truncated RELA section')
+        require(0 <= sec['offset'] and sec['offset'] + sec['size'] <= len(self.data),
+                'truncated RELA section')
         rows = []
         for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
             slot, info, addend = struct.unpack_from('<QQq', self.data, off)
@@ -474,6 +476,10 @@ class Image:
             dynstr = [s for s in self.secs if s['name'] == '.dynstr' and s['type'] == 3]
             require(len(dynstr) == 1, 'missing or duplicate dynamic table')
             _dstr = dynstr[0]
+        require(0 <= _ds['offset'] and _ds['offset'] + _ds['size'] <= len(self.data)
+                and 0 <= _dstr['offset']
+                and _dstr['offset'] + _dstr['size'] <= len(self.data),
+                'truncated dynamic symbol or string section')
         syms = self.data[_ds['offset']:_ds['offset'] + _ds['size']]
         names = self.data[_dstr['offset']:_dstr['offset'] + _dstr['size']]
         index, name = imported_symbol(row, syms, names)
