@@ -125,16 +125,22 @@ def resolve_target_binary() -> Path:
 
 def find_rela_dyn_map(data: bytes, secs: dict) -> dict:
     rela = secs[".rela.dyn"]
+    if rela["size"] % 24 or not (0 <= rela["offset"] and 0 <= rela["size"] and rela["offset"] + rela["size"] <= len(data)):
+        raise ValueError(".rela.dyn is not a whole number of entries inside the binary")
     out = {}
     for o in range(rela["offset"], rela["offset"] + rela["size"], 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, o)
         if (r_info & 0xFFFFFFFF) == 8:
+            if r_offset in out:
+                raise ValueError(f"duplicate .rela.dyn entry for 0x{r_offset:x}")
             out[r_offset] = r_addend
     return out
 
 
 def find_got_call_sites(data: bytes, secs: dict, slot_va: int) -> list:
     text = secs[".text"]
+    if not (0 <= text["offset"] and 0 <= text["size"] and text["offset"] + text["size"] <= len(data)):
+        raise ValueError(".text section outside the binary")
     tva = text["address"]
     tbytes = data[text["offset"]:text["offset"] + text["size"]]
     sites = []
