@@ -94,6 +94,21 @@ never references it); the two are connected by the shared
 encoding and the shared drop body, and the method's tag-0
 arm dereferences statics of exactly the 0x6400488 layout.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -559,7 +574,7 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
 
 def reference_census(data, rel, fdes):
     import re
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     tb, tl = text['address'], text['size']
     raw = data[text['offset']:text['offset'] + tl]
     starts = sorted(fdes)
@@ -651,8 +666,8 @@ def analyze(data):
     vt = vtable_record(data, rel, fdes)
     census = reference_census(data, rel, fdes)
     shared = shared_method_census(data, rel, fdes)
-    thunk = next(b for b in bodies(data, fdes)
-                 if b['role'] == 'panic_msg_thunk')
+    thunk = _next_required((b for b in bodies(data, fdes)
+                 if b['role'] == 'panic_msg_thunk'), "b matching b['role'] == 'panic_msg_thunk'")
     require(thunk['sha256'] == '2d00fd36dc6102ab0738e08907482'
             'bb818bca6e76e32a5b941eabf431f20767a',
             'panic_msg_thunk hash differs from PR #3000/#3012')
