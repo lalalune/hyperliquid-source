@@ -136,7 +136,18 @@ def structural(data, record):
     return elf
 
 
+EXPECTED_ARITHMETIC_JSON_EXACT = {'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'accepted_count_upper_inclusive': '576460752303423487', 'proof': 'For count>=2^60 the high-bits gate rejects. Below it, 16*count does not wrap and <=2^63-8 iff count<=2^59-1.', 'witnesses': [{'count': '0', 'shifted_size': '0', 'high_bits_nonzero': False, 'gate_accepted': True}, {'count': '1', 'shifted_size': '16', 'high_bits_nonzero': False, 'gate_accepted': True}, {'count': '2', 'shifted_size': '32', 'high_bits_nonzero': False, 'gate_accepted': True}, {'count': '3', 'shifted_size': '48', 'high_bits_nonzero': False, 'gate_accepted': True}, {'count': '4', 'shifted_size': '64', 'high_bits_nonzero': False, 'gate_accepted': True}, {'count': '15', 'shifted_size': '240', 'high_bits_nonzero': False, 'gate_accepted': True}, {'count': '16', 'shifted_size': '256', 'high_bits_nonzero': False, 'gate_accepted': True}, {'count': '17', 'shifted_size': '272', 'high_bits_nonzero': False, 'gate_accepted': True}, {'count': '576460752303423486', 'shifted_size': '9223372036854775776', 'high_bits_nonzero': False, 'gate_accepted': True}, {'count': '576460752303423487', 'shifted_size': '9223372036854775792', 'high_bits_nonzero': False, 'gate_accepted': True}, {'count': '576460752303423488', 'shifted_size': '9223372036854775808', 'high_bits_nonzero': False, 'gate_accepted': False}, {'count': '1152921504606846975', 'shifted_size': '18446744073709551600', 'high_bits_nonzero': False, 'gate_accepted': False}, {'count': '1152921504606846976', 'shifted_size': '0', 'high_bits_nonzero': True, 'gate_accepted': False}, {'count': '9223372036854775807', 'shifted_size': '18446744073709551600', 'high_bits_nonzero': True, 'gate_accepted': False}, {'count': '9223372036854775808', 'shifted_size': '0', 'high_bits_nonzero': True, 'gate_accepted': False}, {'count': '18446744073709551614', 'shifted_size': '18446744073709551584', 'high_bits_nonzero': True, 'gate_accepted': False}, {'count': '18446744073709551615', 'shifted_size': '18446744073709551600', 'high_bits_nonzero': True, 'gate_accepted': False}], 'counterfactual': {'immediate_va': '0x5c8b903', 'original_shift': 4, 'changed_shift': 5, 'count': 1, 'original_size': 16, 'changed_size': 32}, 'captured_binary_executed': False, 'allocators_executed': False, 'limits': 'Sizing algebra only; null/non-null allocator behavior and source error types are not simulated'}
+
+def arithmetic_json_exact_mismatch(value):
+    return None if value == EXPECTED_ARITHMETIC_JSON_EXACT else 'arithmetic.json'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if arithmetic_json_exact_mismatch(_exact_json.load(open(_exact_dir / 'arithmetic.json'))):
+        raise AssertionError('arithmetic.json exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     parser.add_argument('--negative-controls', action='store_true')
