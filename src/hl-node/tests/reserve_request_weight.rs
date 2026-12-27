@@ -22,6 +22,7 @@ use hl_node::trades::{TradeTerms, Trading};
 use hl_node::wallet::secret_key_to_address;
 use node115_abci::state::state_ust::Ust;
 use node115_base::bucket_guard::BucketGuard;
+use node115_fees::tiers::{BaseFeeRates, FeeSchedule, VipFeeTier};
 
 const NOW: u64 = 1_735_689_600_000;
 /// Gets an eighth of each fee, and [`REST`] what is left.
@@ -119,24 +120,30 @@ fn buy(weight: u64, destination: Option<Address>) -> Vec<u8> {
     L1Action::ReserveRequestWeight { weight, destination }.encode(ContainerMode::Map).unwrap()
 }
 
-/// `nRequestsUsed` and `nRequestsSurplus` of each user, over HTTP.
+/// `nRequestsUsed` and `nRequestsSurplus` of each user, over HTTP. None of them has traded.
 fn limits(engine: NodeEngine, users: &[Address]) -> Vec<(u64, u64)> {
+    let word = |reply: &str, name: &str| serde_json::from_str::<serde_json::Value>(reply).unwrap()[name].as_u64().unwrap();
+    let split = |reply: String| {
+        let (used, surplus) = (word(&reply, "nRequestsUsed"), word(&reply, "nRequestsSurplus"));
+        let expected = format!(r#"{{"cumVlm":"0.0","nRequestsUsed":{used},"nRequestsCap":10000,"nRequestsSurplus":{surplus}}}"#);
+        assert_eq!(reply, expected);
+        (used, surplus)
+    };
+    replies(engine, users).into_iter().map(split).collect()
+}
+
+fn replies(engine: NodeEngine, users: &[Address]) -> Vec<String> {
     let config = HttpServerConfig { bind_addr: ([127, 0, 0, 1], 0).into(), serve_info: true, serve_evm_rpc: false };
     let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
     let ask = |user: &Address| {
         let body = format!(r#"{{"type":"userRateLimit","user":"{}"}}"#, format_hex_20(user));
         let reply = http_post(server.local_addr(), "/info", &body).unwrap();
         assert_eq!(reply.status_code, 200, "{}", reply.body);
-        let value: serde_json::Value = serde_json::from_str(&reply.body).unwrap();
-        let word = |name: &str| value[name].as_u64().unwrap();
-        let (used, surplus) = (word("nRequestsUsed"), word("nRequestsSurplus"));
-        let expected = format!(r#"{{"cumVlm":"0.0","nRequestsUsed":{used},"nRequestsCap":10000,"nRequestsSurplus":{surplus}}}"#);
-        assert_eq!(reply.body, expected);
-        (used, surplus)
+        reply.body
     };
-    let limits = users.iter().map(ask).collect();
+    let replies = users.iter().map(ask).collect();
     server.stop();
-    limits
+    replies
 }
 
 /// The same blocks in a node that stops after each one and in a node that does not.
@@ -251,6 +258,47 @@ fn the_weight_of_a_state_file_row_is_kept() {
     engine.persist_checkpoint().unwrap();
     drop(engine);
     assert_eq!(limits(dir.open(), &[payer.address(), other]), [(0, 97), (9, 0)]);
+}
+
+/// The charge reads the two routes of a fee schedule and no rate, tier or volume (`verify.py` lists all that it
+/// reads). `0x2b91990` counts the volume of spot trades for the cap only.
+#[test]
+fn a_fee_schedule_and_spot_volume_do_not_change_the_price() {
+    let payer = Key([8; 32]);
+    let dir = Dir::new("schedule");
+    let mut engine = dir.open();
+    list_market(&mut engine, &[(payer.address(), 1_000_000)]);
+    load_rows(&mut engine, &[payer.address()]);
+    let schedule = FeeSchedule {
+        rates: BaseFeeRates { perp_cross: 0.0005, perp_add: 0.0002, spot_cross: 0.0007, spot_add: 0.0003 },
+        vip_tiers: vec![VipFeeTier {
+            cross: 0.0004,
+            add: 0.0001,
+            spot_cross: 0.0006,
+            spot_add: 0.0002,
+            ntl_cutoff: 100,
+            tail: 0.5,
+        }],
+        mm_tiers: vec![],
+        referral_discount: 0.04,
+        referrer_keep: 0.1,
+        destination: [0xd; 20],
+        extra_destination_fractions: vec![([0xe; 20], 0.25)],
+        stake_discount_tiers: vec![],
+        weigh_spot_volume_double: true,
+    };
+    engine.provision_fee_schedule(&schedule).unwrap();
+    // 1,234.56 USD with the factor of the quote token, and 600 without it.
+    engine.spot_trades_mut().volumes.insert(payer.address(), (123_456, 60_000));
+    let hundred = buy(100, None);
+    assert_eq!(run(&mut engine, NOW, &[payer.sign(&hundred, NOW, None)]).unwrap(), [APPLIED]);
+    let balances = &engine.perps().balances;
+    assert_eq!([payer.address(), [0xe; 20], [0xd; 20]].map(|user| balances[&user]), [950_000, 12_500, 37_500]);
+    assert!([SHARE, REST].iter().all(|user| !balances.contains_key(user)));
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let expected = r#"{"cumVlm":"1234.56","nRequestsUsed":0,"nRequestsCap":11234,"nRequestsSurplus":99}"#;
+    assert_eq!(replies(dir.open(), &[payer.address()]), [expected]);
 }
 
 #[test]

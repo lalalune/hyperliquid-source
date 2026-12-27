@@ -70,6 +70,15 @@ Also checked: the class byte at `0x79dd60 + 66` is 2. Only class 3 maps the key 
 from both). The weight dispatcher `0x36c5a80` gives 1 for the tag, which the admission
 charges to row `+0x08` ([RE-012-i11361-action-usage-charge](../RE-012-i11361-action-usage-charge/README.md)).
 
+**What it reads.** `verify.py` records every read of the first 0x6000 bytes of the exchange and of the user rows. In all
+cases the charge reads only the DEXes (`+0x7c0`), the map of the user rows (`+0x968`) and three parts of the fee tracker at
+`+0x7d8`: the shares (`+0x48`), who gets the rest (`+0x98`) and the fee value (`+0x178`). The check of restrictions also
+reads the leaders of vaults (`+0xa18`), the restricted users (`+0xb78`) and the owners of sub-accounts (`+0x3ca0`). Only the
+fee value is written. Of a user row it reads the address and `+0x28`, and not the class at `+0x3c`. The other words of a fee
+schedule, the state of spot from `+0x3f0` ([RE-004-i3913-node-fees](../RE-004-i3913-node-fees/README.md)) and what a builder
+got (tracker `+0x138`) are not read. So they change neither the price nor who pays. A schedule decides who gets the fee,
+with the shares and the user of the rest.
+
 `results.tsv` has the inputs and what #115 left: the tag (0 if accepted), each balance, the fee value and the rows as
 `user:charged:reserved`. A position is `user:size:leverage:isolated`. `verify.py` also checks that no other word of a row
 changes, and that exactly the signer and the users of the fee routes are marked at DEX `+0x128`.
@@ -90,7 +99,9 @@ changes, and that exactly the signer and the users of the fee routes are marked 
   has a row too, and so has an account with the mark of a deposit (`0x2c01127`). The other calls are for users with a
   perpetual or a spot account, whose row may be missing here.
 - `userRateLimit` reports the reserve. Of the ten calls of the row lookup `0x2a8a600`, only the one in the budget
-  `0x2b91990` of this reply reads `+0x28`. The other nine take the byte at `+0x3c` (read).
+  `0x2b91990` of this reply reads `+0x28`. The other nine take the byte at `+0x3c` (read). The volume, now with that of spot
+  trades, counts for `cumVlm` and `nRequestsCap` only
+  ([fields](../RE-012-i11361-user-rate-limit-fields/README.md)).
 - Both loaders of `ust` rows now take field `r` ([row +0x28](../RE-012-i11358-state-file-locus-ust/README.md)). A state file
   that is written later keeps the `r` it had.
 
@@ -116,7 +127,7 @@ changes, and that exactly the signer and the users of the fee routes are marked 
 
 ## Controls
 
-`verify.py` changes 18 bytes of the interpreted target, one at a time. `mutants.py` changes 23 places of the Rust sources,
+`verify.py` changes 18 bytes of the interpreted target, one at a time. `mutants.py` changes 25 places of the Rust sources,
 one at a time, and runs the tests of the packet. Each change is detected (`offline.log`). `mutants.py` builds hl-node again
 for each change, so it takes longer than the rest.
 
@@ -124,7 +135,7 @@ The limit `cost < 0x0ccccccccccccccc` could be `<=` without a visible difference
 
 ## Reproduce
 
-From the repository root, Python 3 and Rust 1.95.0. `verify.py` needs about half a minute on one core.
+From the repository root, Python 3 and Rust 1.95.0. `verify.py` needs about ten seconds on one core.
 
 ```sh
 p=research/work-items/RE-010-i3924-reserve-request-weight-blocks
@@ -138,11 +149,11 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --t
 ## Evidence
 
 - Change types: non-ui
-- Test results: 6 unit tests and 4 tests of signed blocks for this action, and the other suites of hl-node named in
-  [offline.log](offline.log), pass. Two full runs of the library suite on a loaded machine had one unrelated failure each,
-  which the log explains. The suites that are for Linux only did not run, as the machine was arm64 macOS. The log says how
-  hl-node was built there.
-- Proof of change: at `33e378f808` a block with this action is refused with "reserveRequestWeight is not implemented", and
+- Test results: 6 unit tests and 5 tests of signed blocks for this action, and the other suites of hl-node named in
+  [offline.log](offline.log), pass on the merged sources. The first full run of the library suite after the merge failed in
+  one test of main that took the section of the classes for the last one. That test now takes the reserve out first. The
+  suites that are for Linux only did not run, as the machine was arm64 macOS. The log says how hl-node was built there.
+- Proof of change: at `7b14c9361d` a block with this action is refused with "reserveRequestWeight is not implemented", and
   `userRateLimit` has no reserve. Now the same signed blocks run, also with a restart after each block, and the reply over
   HTTP has the reserve.
 - Runtime logs: [offline.log](offline.log) has the commands, the results before and after, the controls and the environment.

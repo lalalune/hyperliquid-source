@@ -32,6 +32,15 @@ ENTRIES = [(0x2C0B5A0, 0x2C0BA3D, 0, False), (0x550F600, 0x550FD78, 0, False), (
            (0x58C2300, 0x58C2399, 0, True), (0x58C23A0, 0x58C2439, 0xB70, True)]
 # Exchange fields: the DEXes, the fee tracker, the user rows and the restricted users.
 DEXES, TRACKER, UST, RESTRICTED = 0x7C0, 0x7D8, 0x968, 0xB78
+# All that the charge reads of the 0x6000 bytes at the exchange: the DEXes, in the tracker the shares, who gets the rest and
+# the fee value, and the user rows. The check of restrictions reads the leaders of vaults, the restricted users and the owners
+# of sub-accounts too. Volumes, rates, trials, builder fees and spot balances are in other words.
+SPAN = 0x6000
+READ = [(0x7C8, 0x7D8), (0x820, 0x840), (0x870, 0x884), (0x950, 0x958), (0x970, 0x990), (0x9A0, 0x9B0)]
+CHECKED = [(0xA18, 0xA28), (0xA30, 0xA38), (0xB78, 0xB88), (0x3CB0, 0x3CB8)]
+WRITTEN = [(0x950, 0x958)]
+# And of the 0x60 bytes of a user row: the reserve at +0x28 and the address, which are 8 bytes further from the entry.
+ROW_READ = [(0x30, 0x38), (0x48, 0x5C)]
 # Word offsets in a user row, from the address that the lookup returns.
 CHARGED, RESERVED, ENTRY = 0x08, 0x28, 0x60
 SLOTS = {0x64E5078: 0x446BDD0, 0x64E7170: 0x447DB40, 0x64E7918: 0x4479590, 0x64E4F20: 0x36C5A80}
@@ -157,8 +166,33 @@ FIELDS = ("name", "payer", "weight", "to", "cash", "hold", "held", "ust", "share
 HEADER = "# " + "\t".join(FIELDS + ("tag", "cash after", "fee value", "ust after"))
 
 
+def spans(offsets):
+    out = []
+    for at in sorted(offsets):
+        if out and out[-1][1] == at:
+            out[-1] = (out[-1][0], at + 1)
+        else:
+            out.append((at, at + 1))
+    return out
+
+
 class Reserve(Takeover):
     """One exchange with the main DEX."""
+
+    def __init__(self, image, patches=None):
+        self.exchange = self.rows = None
+        self.read, self.row_read = set(), set()
+        super().__init__(image, patches)
+        inner = self.memory.bytes_at
+
+        def bytes_at(addr, count):
+            if self.exchange and self.exchange <= addr < self.exchange + SPAN:
+                self.read.update(range(addr - self.exchange, addr - self.exchange + count))
+            if self.rows and self.rows <= addr < self.rows + self.rows_size:
+                self.row_read.update(at % ENTRY for at in range(addr - self.rows, addr - self.rows + count))
+            return inner(addr, count)
+
+        self.memory.bytes_at, self.peek = bytes_at, inner
 
     def place(self, c):
         accounts = {user(u): dict(cash=int(v), positions={}, other=[11, 12, 13]) for u, v in pairs(c["cash"])}
@@ -184,7 +218,8 @@ class Reserve(Takeover):
         self.words(tracker + 0x48, max(1, len(shares)), rows, 0, len(shares))
         m.put_bytes(tracker + 0x98, user(c["rest"]))
         ust = pairs(c["ust"])
-        self.rows = self.take(ENTRY * max(1, len(ust)))
+        self.rows_size = ENTRY * len(ust)
+        self.rows = self.take(max(ENTRY, self.rows_size))
         hashes = []
         for i, (who, charged, reserved) in enumerate(ust):
             at = self.rows + ENTRY * i
@@ -211,8 +246,11 @@ class Reserve(Takeover):
         m.put_bytes(payload + 8, bytes([c["to"] is not None]) + (user(c["to"]) if c["to"] else b"\xee" * 20))
         exchange = self.exchange - shift
         args = (payload, payer, exchange) if short else (exchange, payer, payload)
-        self.seen = set()
+        self.seen, self.read, self.row_read = set(), set(), set()
+        before = self.peek(self.exchange, SPAN)
         self.run(start, dict(zip((x.RDI, x.RSI, x.RDX, x.RCX), (OUT, *args))))
+        self.reads, self.row_reads = set(self.read), set(self.row_read)
+        self.written = {at for at, pair in enumerate(zip(before, self.peek(self.exchange, SPAN))) if pair[0] != pair[1]}
         kind = m.read(OUT, 1)
         assert kind in (14, 15), "the kind of the result"
         tag = m.read(OUT + 16, 2) if kind == 15 else 0
@@ -299,11 +337,17 @@ def main():
     assert weigh(machine) == 1, "the weight"
     print("0x36c5a80 weighs the action as 1")
     inputs, rows, seen = list(cases()), [], []
+    reads, writes, row_reads = {entry[0]: set() for entry in ENTRIES}, set(), set()
     assert len({c["name"] for c in inputs}) == len(inputs)
     for c in inputs:
         # The short handlers check no restriction.
         entries = ENTRIES if c["restricted"] == "-" else ENTRIES[:3]
-        results = {machine.observe(c, entry): entry for entry in entries}
+        results = {}
+        for entry in entries:
+            results[machine.observe(c, entry)] = entry
+            reads[entry[0]] |= machine.reads
+            writes |= machine.written
+            row_reads |= machine.row_reads
         assert len(results) == 1, (c, results)
         (result,) = results
         paid = result[0] == "0x0"
@@ -312,6 +356,14 @@ def main():
         seen.append(result)
         rows.append(text(c, result))
     print(len(inputs), "cases in", len(ENTRIES), "copies:", dict(sorted(Counter(r[0] for r in seen).items())))
+    for start, _, _, short in ENTRIES:
+        assert spans(reads[start]) == sorted(READ + ([] if short else CHECKED)), ("reads", hex(start), spans(reads[start]))
+    assert writes and all(any(low <= at < high for low, high in WRITTEN) for at in writes), ("writes", spans(writes))
+    assert spans(row_reads) == ROW_READ, ("row reads", spans(row_reads))
+    show = lambda rows: " ".join(f"+{low:#x}..{high:#x}" for low, high in rows)  # noqa: E731
+    print("the charge reads of the exchange", show(READ))
+    print("the check of restrictions reads", show(CHECKED), "too, and only", show(WRITTEN), "is written")
+    print("of the entry of a user row", show(ROW_READ), "is read: the reserve and the address")
     table = "\n".join([f"# H is {user('H').hex()}, and the others are 20 times their letter. The mark price is {MARK}, and the cap "
                        f"of the leverage {CAP}", HEADER, *rows]) + "\n"
     path = HERE / "results.tsv"

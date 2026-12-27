@@ -137,10 +137,12 @@ fn a_directory_without_the_classes_is_read_and_not_continued() {
 /// The section of the classes is whole or not there.
 #[test]
 fn only_the_canonical_classes_decode() {
-    let bytes = Node::new(decode_named_checkpoint(START).unwrap()).ledgers.encode();
-    let mut before = Node::new(decode_named_checkpoint(START).unwrap()).ledgers;
-    before.started.as_mut().unwrap().classes = None;
-    let before = before.encode();
+    let mut ledgers = Node::new(decode_named_checkpoint(START).unwrap()).ledgers;
+    // The weight that users bought, field `r` of `ust`, has a later section.
+    assert!(!std::mem::take(&mut ledgers.replay.reserved).is_empty());
+    let bytes = ledgers.encode();
+    ledgers.started.as_mut().unwrap().classes = None;
+    let before = ledgers.encode();
     assert!(bytes.starts_with(&before));
     let decode = |bytes: &[u8]| Ledgers::decode(ChainName::Testnet, bytes);
     assert_eq!(decode(&bytes).unwrap().encode(), bytes);
