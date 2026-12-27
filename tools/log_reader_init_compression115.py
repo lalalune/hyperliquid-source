@@ -126,6 +126,17 @@ the same). make verify/test/catalogue-check in a tooled environment
 is still owed upstream.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import ctypes
 import ctypes.util
 import hashlib
@@ -476,7 +487,7 @@ def _bindings_rows():
     0..71) = 600.
     """
     data = _read_binary()
-    by_start = {r["start"]: r for r in _read_census()}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (_read_census()))
     rows = []
 
     def add(cid, scenario, param, expected):
@@ -605,7 +616,7 @@ def replay_case(case):
 def _replay_binding(case, param, expected):
     scenario = case["scenario"]
     data = _read_binary()
-    by_start = {r["start"]: r for r in _read_census()}
+    by_start = strict_dict_comp(((r["start"]), (r)) for r in (_read_census()))
     if scenario == "body_hash":
         start, end = int(param["start"], 16), int(param["end"], 16)
         body = data[_va_to_off(start):_va_to_off(end)]
@@ -627,7 +638,7 @@ def _replay_binding(case, param, expected):
         got = hex(site + w + disp)
         return got == expected["target"], got
     if scenario == "reader_layout":
-        layout = {n: (o, s) for n, o, s in READER_LAYOUT}
+        layout = strict_dict_comp(((n), ((o, s))) for n, o, s in (READER_LAYOUT))
         off, size = layout[param["field"]]
         got = {"offset": hex(off), "size": size}
         return got == expected, got
