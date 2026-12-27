@@ -596,7 +596,7 @@ class Image:
     def _relative_relocations(self):
         _require_fields(self, "named", "data")
         s = self.named['.rela.dyn']
-        if s['type'] == 8 or s['size'] % 24:
+        if s['type'] != 4 or s['size'] % 24:
             raise ValueError('invalid relocation section')
         rows = {}
         for p in range(s['offset'], s['offset'] + s['size'], 24):
