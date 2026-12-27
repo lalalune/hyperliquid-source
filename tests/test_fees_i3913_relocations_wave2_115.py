@@ -37,6 +37,8 @@ class FeesI3913RelocationsWave2Test(unittest.TestCase):
 
     def test_manifest_sha256_integrity(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3913-fees-relocations-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'inputs.json', 'offline.log', 'placed.bin', 'rebuild.py', 'rejected.bin'])
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 7)
         for line in lines:
