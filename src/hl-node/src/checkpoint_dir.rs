@@ -32,8 +32,20 @@ struct StagingCleanup<'a> {
 impl Drop for StagingCleanup<'_> {
     fn drop(&mut self) {
         if self.armed {
-            let _ = fs::remove_dir_all(self.path);
+            let _ = remove_staging(self.path);
         }
+    }
+}
+
+/// Staging is incomplete by definition, so clear whatever sits at its path.
+/// A regular file or symlink there is not a directory: `remove_dir_all`
+/// fails on it, which would block every later `recover` and `publish`.
+fn remove_staging(path: &Path) -> io::Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) if meta.file_type().is_dir() => fs::remove_dir_all(path),
+        Ok(_) => fs::remove_file(path),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error),
     }
 }
 
@@ -104,7 +116,7 @@ pub(crate) fn recover(parent: &Path) -> io::Result<()> {
             continue;
         };
         if name.starts_with(STAGING) {
-            fs::remove_dir_all(&path)?;
+            remove_staging(&path)?;
             changed = true;
         } else if let Some(height) = name.strip_prefix(REPLACED) {
             let live = parent.join(height);
@@ -191,6 +203,29 @@ mod tests {
             fs::read(parent.join("9/checkpoint.bin")).unwrap(),
             b"complete-old"
         );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn recover_clears_a_staging_path_that_is_not_a_directory() {
+        let dir = std::env::temp_dir().join(format!(
+            "hl-cpdir-staging-file-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        let parent = dir.join("checkpoint");
+        let cp = parent.join("7");
+        publish(&cp, &[("checkpoint.bin", b"valid-v1"), ("CHECKPOINT_COMPLETE", b"")]).unwrap();
+
+        // A regular file at the staging path is not a directory, so
+        // remove_dir_all would fail and block recovery and publishing.
+        fs::write(parent.join(".staging-7"), b"not a directory").unwrap();
+        recover(&parent).unwrap();
+        assert!(!parent.join(".staging-7").exists());
+        assert_eq!(fs::read(cp.join("checkpoint.bin")).unwrap(), b"valid-v1");
+
+        publish(&cp, &[("checkpoint.bin", b"valid-v2"), ("CHECKPOINT_COMPLETE", b"")]).unwrap();
+        assert_eq!(fs::read(cp.join("checkpoint.bin")).unwrap(), b"valid-v2");
         let _ = fs::remove_dir_all(&dir);
     }
 
