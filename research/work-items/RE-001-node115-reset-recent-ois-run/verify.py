@@ -234,7 +234,18 @@ def register(image, stored):
     INDEX.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False) + '\n')
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 research/work-items/RE-001-node115-reset-recent-ois-run/verify.py --build $TMPDIR/rb2 --write   (fresh empty directory; compiler warnings and Compiling lines removed)', '    Finished `release` profile [optimized] target(s) in 1m 28s', '    Finished `release` profile [optimized] target(s) in 1m 29s', '{"functions": 1, "bytes": 1608, "raw_equal": 1445, "relocations": 41, "constants": 6}', 'direct calls 0x2be608b, 0x54b09bb, 0x54bcffb ; each caller loads reset_recent_ois from 0x453d80', "LazyLock Location ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs', 219, 20)", "record Location ('base/src/bucket_guard.rs', 118, 21)", 'registered 1', '', '$ python3 research/work-items/RE-001-node115-reset-recent-ois-run/verify.py', '{"functions": 1, "bytes": 1608, "raw_equal": 1445, "relocations": 41, "constants": 6}', 'direct calls 0x2be608b, 0x54b09bb, 0x54bcffb ; each caller loads reset_recent_ois from 0x453d80', "LazyLock Location ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs', 219, 20)", "record Location ('base/src/bucket_guard.rs', 118, 21)", '', '$ python3 tools/run_tests.py --only tests/test_reset_recent_ois_run_115.py', 'OK', '', 'Isolated unittest discovery: 1 files attempted; 0 failed.', '', 'Negative results, written down by hand from scratch builds of the same probe (not replayed by verify.py); size of the reset_recent_ois runner, node 1608 B:', '  if Sample(*now) <= Sample(*last) + 60.0 { reset }                  -> 1526 B (reads now first, drop of the tree is a call)', '  if Sample(*last) + 60.0 >= Sample(*now) { reset }                  -> 1475 B (drop of the tree is a call)', '  if Sample(*last) + 60.0 < Sample(*now) { return } + collect_ois     -> 1608 B, last compare spelled mov ecx,[rdx+8]; cmp [rax],ecx', '  if *now > (Sample(*last) + 60.0).0 / Sample(*now) > Sample(*last) + 60.0 -> 1641 B', '  if (Sample(*last) + 60.0).0 < *now { return } + collect_ois        -> 1608 B, equal outside relocations (stored)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', type=Path, metavar='DIR')
     parser.add_argument('--write', action='store_true')
