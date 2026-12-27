@@ -30,6 +30,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -183,7 +208,7 @@ def calls(data):
     for site, target in CALLS.items():
         if read_va(data, site, 1) != b'\xe8' or rel32(data, site, 5) != target:
             raise ValueError(f'call at {site:#x} is not to {target:#x}')
-    return {hex(k): hex(v) for k, v in CALLS.items()}
+    return {_hex_strict(k): _hex_strict(v) for k, v in CALLS.items()}
 
 
 def strings(data):
@@ -193,7 +218,7 @@ def strings(data):
             raise ValueError(f'lea at {site:#x} is not to {addr:#x}')
         if read_va(data, addr, length) != text.encode():
             raise ValueError(f'string at {addr:#x} is not {text!r}')
-        out[hex(site)] = {'address': hex(addr), 'length': length, 'text': text}
+        out[_hex_strict(site)] = {'address': _hex_strict(addr), 'length': length, 'text': text}
     return out
 
 
@@ -267,7 +292,7 @@ def matcher(data, name, m):
         raise ValueError(f'{name} matcher other-key index changed')
     if keys != KEY_INDEX:
         raise ValueError(f'{name} matcher key indexes changed: {keys}')
-    return {'function': hex(m['function']), 'max_key_length': MAX_KEY_LENGTH,
+    return {'function': _hex_strict(m['function']), 'max_key_length': MAX_KEY_LENGTH,
             'keys': keys, 'other_index': 5}
 
 
@@ -277,7 +302,7 @@ def fields(data):
         got = table(data, FIELD_TABLE, idx)
         if got != arm:
             raise ValueError(f'field index {idx} goes to {got:#x}, not {arm:#x}')
-        out[str(idx)] = {'arm': hex(arm), 'field': FIELD_NAMES.get(idx, 'skip')}
+        out[str(idx)] = {'arm': _hex_strict(arm), 'field': FIELD_NAMES.get(idx, 'skip')}
     return out
 
 
@@ -294,9 +319,9 @@ def bind(data):
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'decoder': hex(DECODER),
+        'decoder': _hex_strict(DECODER),
         'matchers': {name: matcher(data, name, m) for name, m in MATCHERS.items()},
-        'field_table': {'address': hex(FIELD_TABLE), 'entries': fields(data)},
+        'field_table': {'address': _hex_strict(FIELD_TABLE), 'entries': fields(data)},
         'calls': calls(data),
         'strings': strings(data),
         'defaults': defaults(data),
