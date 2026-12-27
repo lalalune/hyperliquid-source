@@ -100,6 +100,7 @@ def div100(v):
     hi = ((v >> 2) * MAGIC100) >> 64; q = hi >> 2;
     rem = v - 20 * ((hi & ~3) + (hi >> 2)).  Returns (q, rem).
     """
+    v = _exact_int(v, "value") & MASK64
     hi = (((v >> 2) * MAGIC100) & ((1 << 128) - 1)) >> 64
     q = hi >> 2
     rem = v - 20 * ((hi & ~3) + (hi >> 2))
@@ -122,9 +123,7 @@ def digit_count(v):
     (magic 0x346dc5d63886594b, >> 75) adding 4 per step, with the
     999999/9999999/99999999 cut-offs adding 5/6/7 to the running count.
     """
-    v = _exact_int(v, "value")
-    if not 0 <= v <= MASK64:
-        raise ValueError("value must be an unsigned 64-bit integer")
+    v = _exact_int(v, "value") & MASK64
     if v <= 9:
         return 1
     if v <= 99:
