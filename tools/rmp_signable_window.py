@@ -228,6 +228,12 @@ def section_table(blob):
         # (type 8) occupies no file bytes.
         if row[1] != 8 and row[5] and row[4] + row[5] > len(blob):
             raise AssertionError("section " + label + " extends past end of file")
+        # The sections whose bytes are read by name must be the
+        # PROGBITS sections their names claim: a NOBITS .rodata
+        # occupies no file bytes, so section_bytes would return
+        # whatever file bytes sit at its offset as the section.
+        if label in (".rodata", ".data.rel.ro") and row[1] != 1:
+            raise AssertionError("section " + label + " is not PROGBITS")
         table[label] = {"addr": row[3], "offset": row[4], "size": row[5]}
     print("SECTIONS count=" + str(shnum) + " shstrndx=" + str(shstrndx))
     return table
