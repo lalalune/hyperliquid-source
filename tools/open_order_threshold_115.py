@@ -256,6 +256,12 @@ def decode_one(code, i, va):
         if b2 in (0x58, 0x5c) and rep == 'f2':
             reg, rm = modrm(64, True)
             return done('addsd' if b2 == 0x58 else 'subsd', (('x', reg | rr << 3), rm), 64)
+        if b2 == 0x50 and not rep:
+            reg, rm = modrm(128, True)
+            if rm[0] != 'x':
+                raise EvidenceError(
+                    f'{va:#x}: movmsk memory source')
+            return done('movmskpd' if p66 else 'movmskps', (gpr(reg | rr << 3, 32), rm), 32)
         if b2 == 0x5c and p66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
@@ -689,6 +695,14 @@ class Machine:
             if ops[0] != ops[1]:
                 raise Unmodelled(f'{ins.va:#x}: xor of two registers')
             self.xmm[ops[0][1]] = [0, 0]
+        elif op in ('movmskps', 'movmskpd'):
+            v = self.xmm[ops[1][1]]
+            if op == 'movmskpd':  # the two double-precision sign bits
+                mask = int(bool(v[0] >> 63 & 1)) | int(bool(v[1] >> 63 & 1)) << 1
+            else:
+                mask = sum(1 << lane for lane in range(4)
+                           if (v[lane // 2] >> (32 * (lane % 2) + 31)) & 1)
+            self.regs[ops[0][1]] = mask
         elif op in ('addsd', 'subsd'):
             a, b = b2f(self.xmm[ops[0][1]][0]), b2f(self.xrd64(ops[1]))
             self.xmm[ops[0][1]][0] = f2b(a + b if op == 'addsd' else a - b)
