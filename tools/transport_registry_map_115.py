@@ -365,6 +365,65 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 3 and window[pos + 1] == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] == 0x1D:
+        # AVX512F/VL+F16C float32->float16 convert,
+        # 128-bit unmasked (EVEX.128.66.0F3A.W0 1D):
+        # source in ModRM reg (EVEX.R/R'), dest is
+        # r/m (xmm or m64), imm8 rounding follows.
+        # Only P1 exactly 0x7D (W=0, reserved
+        # EVEX.vvvv=1111, pp=66) and P2 exactly 0x08
+        # (z=0, L'L=00, b=0, aaa=0) accepted;
+        # registers above xmm15 raise EvidenceError
+        # (no k registers).  Disp8 scaled by 8 (m64).
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        src = reg | evex_r | evex_rr
+        if src > 15:
+            raise EvidenceError("vcvtps2ph register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vcvtps2ph register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 8
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish("vcvtps2ph", operand, ("x", src), 8, cc=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1426,6 +1485,76 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcvtps2ph"):
+            # AVX512F/VL+F16C float32->float16 convert,
+            # 128-bit unmasked (EVEX.128.66.0F3A.W0
+            # 1D): four float32 in the source xmm
+            # (row.b) become four float16 in the low
+            # 64 bits of dest r/m (row.a); a register
+            # dest zeroes bits 127:64, a memory dest
+            # writes exactly 8 bytes.  imm8 (row.cc)
+            # rounding: bit 2 set selects MXCSR (not
+            # modelled here, taken as the default
+            # round-to-nearest-even), else bits 1:0
+            # are 0 nearest-even, 1 down, 2 up, 3
+            # truncate; bits 7:3 are ignored.  Exact
+            # integer rounding, including subnormal
+            # halves and overflow (nearest/directed
+            # away from zero give infinity, truncate
+            # and directed toward zero give the max
+            # finite half).  NaN keeps its sign and
+            # top payload bits with the quiet bit
+            # forced.  Native-verified vectors are
+            # in the accompanying test.  The source
+            # is read before dest is written, so
+            # dest may alias the source.
+            mode = 0 if row.cc & 4 else row.cc & 3
+            source = self.xmm[row.b[1]]
+            result = 0
+            for lane in range(4):
+                bits = (source >> (32 * lane)) & 0xFFFFFFFF
+                sign = bits >> 31
+                exp = (bits >> 23) & 0xFF
+                frac = bits & 0x7FFFFF
+                if exp == 0xFF:
+                    half = (sign << 15) | (0x7E00 | (frac >> 13) if frac else 0x7C00)
+                elif exp == 0 and frac == 0:
+                    half = sign << 15
+                else:
+                    if exp:
+                        mant, e = 0x800000 | frac, exp - 150
+                    else:
+                        mant, e = frac, -149
+                    top = e + mant.bit_length() - 1
+                    ulp = top - 10 if top >= -14 else -24
+                    shift = ulp - e
+                    if shift <= 0:
+                        q, rem, half_rem = mant << (-shift), 0, 1
+                    else:
+                        q = mant >> shift
+                        rem = mant & ((1 << shift) - 1)
+                        half_rem = 1 << (shift - 1)
+                    if rem and (mode == 0 and (rem > half_rem or (rem == half_rem and q & 1))
+                                or mode == 1 and sign or mode == 2 and not sign):
+                        q += 1
+                    if q == 0:
+                        half = sign << 15
+                    elif ulp == -24 and q < 1024:
+                        half = (sign << 15) | q
+                    else:
+                        rtop = ulp + q.bit_length() - 1
+                        if rtop > 15:
+                            away = mode == 0 or (mode == 1 and sign) or (mode == 2 and not sign)
+                            half = (sign << 15) | (0x7C00 if away else 0x7BFF)
+                        else:
+                            width = q.bit_length()
+                            significand = q >> (width - 11) if width >= 11 else q << (11 - width)
+                            half = (sign << 15) | ((rtop + 15) << 10) | (significand - 1024)
+                result |= half << (16 * lane)
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = result
+            else:
+                self.memory.write(self.address(row.a), 8, result)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
