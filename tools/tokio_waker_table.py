@@ -64,6 +64,21 @@ Usage:
 
 from __future__ import annotations
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import re
@@ -258,7 +273,7 @@ def got_calls(blob: bytes, start: int) -> list[int]:
 
 
 def lea_refs(data: bytes, target: int) -> list[int]:
-    text = next(s for s in sections(data) if s["name"] == ".text")
+    text = _next_required((s for s in sections(data) if s["name"] == ".text"), 's matching s["name"] == ".text"')
     tb = text["address"]
     raw = data[text["offset"]:text["offset"] + text["size"]]
     pat = re.compile(rb"[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]"
