@@ -800,6 +800,8 @@
     "research/data-windows/agy-infoapi-closure-data.json": "8450c9f4d1070df2a48ce33909797277c6b27f500b63e22b573b65d67736b04e",
     "research/work-items/RE-015-node115-agy-infoapi-data-closure/data.bin": "e8f89fe56e123cf0bfd696210bf2a7aedc7cd0d42bfad5c391a4ea3c9831e799",
     "research/work-items/RE-015-node115-agy-infoapi-data-closure/records.json": "4b80b1f5ec21b4a49ad67c0bfcdbab95372ac7ef96c62c459546353cff7eef33",
+    "research/work-items/RE-002-i3929-error-kind-debug-115/records.json": "91f5f3c662390022b4c24f989644eef7e4ec80566c8c2c53950999c13914a354",
+    "research/work-items/RE-002-i3929-error-kind-debug-115/relative.bin": "bd8a9b3fe46254bd11bfda3ba740d91787d9d3eff68b2854b75192f68311a632",
     "research/work-items/RE-008-i3926-output-filter/compiler.json": "a9d182a57d6e3fed16e7ef71e31d67b61c06567f7492c12abc08379e6d347dc4",
     "research/work-items/RE-008-i3926-output-filter/data.json": "7f70af0ac4802447a7682b5436870dd89f33b612e2913f95af7e5dad5f5930f8",
     "research/work-items/RE-008-i3926-output-filter/tables.bin": "5299ce7f19247d72cc9ac7af8aa7c1da0c4a071c711d958a999db7fde4d1199d"
@@ -1780,6 +1782,28 @@
       "source_kind": "Rust 1.95.0 ThinLTO assertion text from the timed EMA object",
       "target": "node115",
       "target_body_sha256": "7367584a1f47baf26f4eb3927361b74d19e431956134a12b7e114142b55b63ea"
+    },
+    {
+      "address": 4822056,
+      "boundary_basis": "42 four-byte PC-relative entries between the length vector and the User, Library, Remote switch",
+      "component": "foundation",
+      "dependency": "rust-std",
+      "evidence": "research/work-items/RE-002-i3929-error-kind-debug-115/records.json",
+      "id": "node115-error-kind-debug-499428",
+      "label": "Signed string offsets for the 42 std::io::ErrorKind Debug names",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 168,
+      "source": {
+        "path": "research/work-items/RE-002-i3929-error-kind-debug-115/relative.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 168,
+        "body_sha256": "bd8a9b3fe46254bd11bfda3ba740d91787d9d3eff68b2854b75192f68311a632"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO table relocated from pooled-name peers and packed local strings",
+      "target": "node115",
+      "target_body_sha256": "bd8a9b3fe46254bd11bfda3ba740d91787d9d3eff68b2854b75192f68311a632"
     }
   ],
   "shards": [

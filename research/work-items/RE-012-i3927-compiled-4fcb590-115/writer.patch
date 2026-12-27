@@ -1,0 +1,121 @@
+--- freezes.rs
++++ freezes.rs
+@@ -8,7 +8,7 @@
+ #[repr(C)]
+ pub struct Context {
+     pub head: [u64; 3],
+-    pub x18: u64,
++    pub hardfork_version: u64,
+     pub x20: u64,
+     pub height: u64,
+     pub gap: [u64; 6],
+@@ -31,9 +31,9 @@
+     pub opaque: [u8; 0x1c58 - 0x70],
+     pub scheduled_freeze_height: Option<u64>,
+     pub opaque2: [u8; 0x39d8 - 0x1c68],
+-    pub x39d8: u64,
++    pub evm_block_num: u64,
+ }
+-const _: () = assert!(std::mem::offset_of!(Exchange, x39d8) == 0x39d8);
++const _: () = assert!(std::mem::offset_of!(Exchange, evm_block_num) == 0x39d8);
+ impl Exchange {
+     pub fn at_freeze(&self) -> bool {
+         if let Some(freeze_height) = self.scheduled_freeze_height {
+@@ -56,7 +56,6 @@
+ pub struct Act(pub [u64; 30]);
+ pub struct Fin(pub [u64; 15]);
+ pub struct Hist(pub [u64; 9]);
+-pub struct Ev(pub [u64; 3]);
+ impl Drop for Act {
+     #[inline(never)]
+     fn drop(&mut self) {
+@@ -75,13 +74,6 @@
+         black_box(&mut self.0);
+     }
+ }
+-impl Drop for Ev {
+-    #[inline(never)]
+-    fn drop(&mut self) {
+-        black_box(&mut self.0);
+-    }
+-}
+-
+ /// Request moved into the operation.
+ #[repr(C)]
+ pub struct Req {
+@@ -93,25 +85,27 @@
+     pub a: Act,
+     pub b: Fin,
+ }
+-/// 0xa8-byte result of the operation.
++/// 0x100-byte result of the operation.
+ #[repr(C)]
+ pub struct Applied {
+     pub items: Vec<Item>,
+-    pub events: Vec<Ev>,
++    pub events: Vec<crate::layout::Bundle>,
+     pub hist: Hist,
+-    pub extra: Option<(Vec<u8>, Vec<u8>)>,
++    pub extra: Option<crate::layout::Saved>,
++    pub freeze_changed: bool,
+ }
+ /// Freeze status read from the exchange record.
++#[repr(C)]
+ pub struct Status {
+-    pub x18: u64,
++    pub hardfork_version: u64,
+     pub height: u64,
++    pub evm_block_num: u64,
+     pub time: DateTime<Utc>,
+-    pub x39d8: u64,
+     pub frozen: bool,
+ }
+ /// 0x50-byte value the writer returns.
+ pub struct Outcome {
+-    pub events: Vec<Ev>,
++    pub events: Vec<crate::layout::Bundle>,
+     pub at: (bool, u64),
+     pub status: Status,
+ }
+@@ -121,5 +115,5 @@
+ pub fn apply(args: (Req, &mut Engine)) -> Applied {
+     let (r, g) = black_box(args);
+     black_box(g);
+-    Applied { items: Vec::new(), events: Vec::new(), hist: Hist([r.t; 9]), extra: None }
++    Applied { items: Vec::new(), events: Vec::new(), hist: Hist([r.t; 9]), extra: None, freeze_changed: false }
+ }
+@@ -141,10 +135,10 @@
+     Outcome {
+         at: (freezing, height),
+         status: Status {
+-            x18: g.record.locus.context.x18,
++            hardfork_version: g.record.locus.context.hardfork_version,
+             height: g.record.locus.context.height(),
+             time: g.record.locus.context.time,
+-            x39d8: g.record.x39d8,
++            evm_block_num: g.record.evm_block_num,
+             frozen: g.record.at_freeze(),
+         },
+         events,
+@@ -157,3 +151,21 @@
+ pub fn keep() {
+     black_box(w_4fcb590 as *const ());
+ }
++
++const _: () = {
++    use std::mem::{offset_of, size_of};
++    assert!(size_of::<Applied>() == 256);
++    assert!(offset_of!(Applied, events) == 24);
++    assert!(offset_of!(Applied, hist) == 48);
++    assert!(offset_of!(Applied, extra) == 120);
++    assert!(offset_of!(Applied, freeze_changed) == 248);
++    assert!(size_of::<Outcome>() == 80);
++    assert!(offset_of!(Outcome, events) == 0);
++    assert!(offset_of!(Outcome, at) == 24);
++    assert!(offset_of!(Outcome, status) == 40);
++    assert!(offset_of!(Status, hardfork_version) == 0);
++    assert!(offset_of!(Status, height) == 8);
++    assert!(offset_of!(Status, evm_block_num) == 16);
++    assert!(offset_of!(Status, time) == 24);
++    assert!(offset_of!(Status, frozen) == 36);
++};

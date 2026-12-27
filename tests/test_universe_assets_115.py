@@ -10,7 +10,9 @@ PACKET = ROOT / 'research/work-items/RE-004-node115-universe-assets'
 SHARD = ROOT / 'research/byte-windows/api7-collectors-match-1226.json'
 ELF = ROOT / 'artifacts/node/115/hl-node'
 sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tests'))
 from byte_progress import compare  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 def sha(data):
@@ -32,8 +34,15 @@ class UniverseAssets(unittest.TestCase):
         self.assertEqual(names, files - {'MANIFEST.sha256'})
 
     def test_windows_name_the_records(self):
-        windows = {w['start']: w for w in json.loads(SHARD.read_text())['windows'] if str(PACKET.relative_to(ROOT)) in w['evidence']}
-        self.assertEqual(set(windows), {r['start'] for r in self.records})
+        history = ReplacedRows(ROOT, json.loads((ROOT / 'research/byte-windows.json').read_bytes()))
+        evidence = (PACKET / 'census.json').relative_to(ROOT).as_posix()
+        starts = {r['start'] for r in self.records}
+        windows = {}
+        for row in json.loads(SHARD.read_text())['windows']:
+            if row['start'] in starts or row['evidence'] == evidence:
+                self.assertNotIn(row['start'], windows)
+                windows[row['start']] = history.pinned(row, lambda w: w['evidence'] == evidence)
+        self.assertEqual(set(windows), starts)
         for i, r in enumerate(self.records):
             w = windows[r['start']]
             size = r['end'] - r['start']
