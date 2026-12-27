@@ -54,7 +54,18 @@ def build(folder):
         return code.data(), reloc, lens, strings
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['comparison.json 10ef6b8447b5b7e69b064fb073673cf91ba10f60a4a1eb82f9c7d3131413c10c', 'wrapper.bin 7c776fa850a07942ffee26ffe498db84f4132df361a67f40b5817b5fdba13108', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x51ad190 39 raw, 39 unmasked, 20 false siblings excluded']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as x, tempfile.TemporaryDirectory(dir=ROOT/'work') as y:
         first = build(Path(x))
         check(first == build(Path(y)), 'two builds')
