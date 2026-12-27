@@ -37,6 +37,17 @@ The model below is a transliteration of the disassembly
 structured re-implementation (``bijective_hash2x64_structured``)
 on 2,400 deterministic cases; both agree on every case.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -518,8 +529,7 @@ def generate(data, dest):
             'out1': 'XXH3_avalanche(Y), stored through rcx (first out-pointer)',
             'out2': 'XXH3_avalanche(X), stored through r8 (second out-pointer)',
         },
-        'immediates': {f'{label}@{site:#x}': {'value': f'{value:#018x}'}
-                       for label, site, _off, value in IMMEDIATES},
+        'immediates': strict_dict_comp(((f'{label}@{site:#x}'), ({'value': f'{value:#018x}'})) for label, site, _off, value in (IMMEDIATES)),
         'callers': [
             {'function': name, 'site': f'{site:#x}',
              'caller_fde': f'{caller:#x}', 'target': f'{target:#x}',
