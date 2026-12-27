@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Bind node #115 EVM JSON byte serialization to its exact hex/JSON helpers."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -140,8 +155,8 @@ def extract(data, *, expected_digest=TARGET_SHA256):
         require(len(data) == TARGET_SIZE and digest == expected_digest,
                 f'target size/SHA-256 mismatch: size={len(data)}, sha256={digest}')
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text' and s['type'] != 8)
-    rodata = next(s for s in secs if s['name'] == '.rodata' and s['type'] != 8)
+    text = _next_required((s for s in secs if s['name'] == '.text' and s['type'] != 8), "s matching s['name'] == '.text' and s['type'] != 8")
+    rodata = _next_required((s for s in secs if s['name'] == '.rodata' and s['type'] != 8), "s matching s['name'] == '.rodata' and s['type'] != 8")
     fdes = {row['start']: row['end'] for _, rows in [eh_frame_records(data, secs)] for row in rows}
     for start, end in EXPECTED_FDES.items():
         require(fdes.get(start) == end,
