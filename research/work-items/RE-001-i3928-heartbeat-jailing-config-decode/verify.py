@@ -92,7 +92,18 @@ def recheck(proof):
     return copies
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 -V', 'rustc 1.95.0 (59807616e 2026-04-14)', '$ sha256sum artifacts/node/115/hl-node', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node', '$ bash research/work-items/RE-001-i3928-heartbeat-jailing-config-decode/build.sh $T/hb2   (codegen units 16 as build.sh sets)', 'objects 105', '$ python3 -B research/work-items/RE-001-i3928-heartbeat-jailing-config-decode/verify.py $T/hb2   (the build must reproduce the committed records.json)', '0x4838e90: 103 #115 FDEs of this length, matching: 0x4838e90', '0x4aeedc0: 1 #115 FDEs of this length, matching: 0x4aeedc0', '0x4838e90..0x483901a 394 bytes, raw equal 368, outside 7 relocation fields 366 all equal, callees 3 (compiled and equal 3, not built here 0): <<HeartbeatJailingConfig as Deserialize>::__Visitor as Visitor>::visit_seq::<SeqDeserializ', '0x4aeedc0..0x4aefff4 4660 bytes, raw equal 4393, outside 70 relocation fields 4380 all equal, callees 23 (compiled and equal 22, not built here 1): <Deserializer<ReadRefReader<[u8]>>>::any_inner::<<HeartbeatJailingConfig as Deserialize>::', 'windows 2 bytes 5054 raw equal 4761', '$ python3 -B research/work-items/RE-001-i3928-heartbeat-jailing-config-decode/verify.py   (no build)', '0x4838e90: 103 #115 FDEs of this length, matching: 0x4838e90', '0x4aeedc0: 1 #115 FDEs of this length, matching: 0x4aeedc0', '0x4838e90..0x483901a 394 bytes, raw equal 368, outside 7 relocation fields 366 all equal, callees 3 (compiled and equal 3, not built here 0): <<HeartbeatJailingConfig as Deserialize>::__Visitor as Visitor>::visit_seq::<SeqDeserializ', '0x4aeedc0..0x4aefff4 4660 bytes, raw equal 4393, outside 70 relocation fields 4380 all equal, callees 23 (compiled and equal 22, not built here 1): <Deserializer<ReadRefReader<[u8]>>>::any_inner::<<HeartbeatJailingConfig as Deserialize>::', 'windows 2 bytes 5054 raw equal 4761', '$ python3 -B research/work-items/RE-001-i3928-heartbeat-jailing-config-decode/register.py', 'registered 2 in research/byte-windows/consensus-heartbeat-jailing-decode.json', '$ python3 -B tools/run_tests.py --only tests/test_heartbeat_jailing_config_decode_115.py', '', 'Isolated unittest discovery: 1 files attempted; 0 failed.', '$ overlaps.py', '149360 windows 0 overlaps']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("build", nargs="?", type=Path)
     parser.add_argument("--write", action="store_true")
