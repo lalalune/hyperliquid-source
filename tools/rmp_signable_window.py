@@ -63,7 +63,7 @@ SHDR = struct.Struct("<IIQQQQIIQQ")
 
 import re as _re
 
-_DIGEST_RE = _re.compile(r"^[0-9a-f]{64}$")
+_DIGEST_RE = _re.compile('^[0-9a-f]{64}\\Z', flags=_re.ASCII)
 _U64 = 1 << 64
 
 
