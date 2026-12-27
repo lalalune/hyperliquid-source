@@ -360,6 +360,95 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x78 == 0x78 and not window[pos] & 0x04 and ((window[pos] & 3 == 2 and window[pos + 1] == 0x7E) or (window[pos] & 3 == 1 and window[pos + 1] == 0xD6))) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and (window[pos + 1] >> 3) & 15 == 15 and not window[pos + 1] & 0x04 and ((window[pos + 1] & 3 == 1 and window[pos + 1] & 0x80 and window[pos + 2] in (0x6E, 0x7E)) or (window[pos + 1] & 3 == 2 and window[pos + 2] == 0x7E) or (window[pos + 1] & 3 == 1 and window[pos + 2] == 0xD6)))):
+        # AVX VEX.128 qword move vmovq,
+        # all four encoding forms (cc
+        # carries the form): cc=0
+        # VEX.128.66.0F.W1 6E /r (xmm
+        # dest, r/m64 GPR/memory
+        # source), cc=1 VEX.128.66.0F.W1
+        # 7E /r (r/m64 dest, xmm
+        # source), cc=2 VEX.128.F3.0F.WIG
+        # 7E /r (xmm dest, xmm/m64
+        # source), cc=3 VEX.128.66.0F.WIG
+        # D6 /r (xmm/m64 dest, xmm
+        # source).  The 66 6E/7E forms
+        # need W=1, so they exist only
+        # in the 3-byte VEX C4 form; the
+        # W=0 encodings are vmovd, a
+        # separate variant rejected
+        # here.  F3 7E and 66 D6 accept
+        # the 2-byte VEX C5 form and the
+        # C4 form with either W (WIG).
+        # L must be 0 and VEX.vvvv must
+        # be 1111 (native #UD otherwise,
+        # verified for every form);
+        # pp none/F2, F3 6E/D6, m-mmmm
+        # 0F38/0F3A, any legacy prefix
+        # or REX before the VEX prefix,
+        # and the EVEX form are all
+        # rejected here.  The ModRM reg
+        # field is the xmm operand
+        # (VEX.R inverted); the r/m
+        # operand is a GPR/memory for
+        # cc 0/1 and an xmm/memory for
+        # cc 2/3 (VEX.B inverted in the
+        # C4 form, VEX.X for SIB index).
+        # Memory disp8/disp32 are
+        # unscaled, RIP-relative disp32.
+        op = "vmovq"
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = vex_b = 0
+            pp, opcode = window[pos] & 3, window[pos + 1]
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            pp, opcode = window[pos + 1] & 3, window[pos + 2]
+            pos += 3
+        cc = {(1, 0x6E): 0, (1, 0x7E): 1,
+              (2, 0x7E): 2, (1, 0xD6): 3}[(pp, opcode)]
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("r" if cc in (0, 1) else "x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        if cc in (0, 2):
+            return finish(op, ("x", reg | vex_r), operand, 8, cc=cc)
+        return finish(op, operand, ("x", reg | vex_r), 8, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1478,6 +1567,40 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmovq":
+            # AVX VEX.128 qword move
+            # (cc: 0 = 66.0F.W1 6E, 1 =
+            # 66.0F.W1 7E, 2 = F3.0F.WIG
+            # 7E, 3 = 66.0F.WIG D6; L=0 and
+            # VEX.vvvv=1111 enforced in
+            # decode).  A move, not
+            # arithmetic: the qword is
+            # copied bit-exact.  When the
+            # dest (row.a) is an xmm
+            # register its bits 63:0 are
+            # the source qword (GPR,
+            # memory, or source xmm low
+            # qword) and bits 127:64 are
+            # zeroed, never preserved from
+            # the old dest (native-verified
+            # with an all-ones dirty
+            # preset for every load form,
+            # incl. the D6 register form).
+            # When the dest is a GPR or
+            # memory, exactly the source
+            # xmm low qword is written
+            # (8 bytes to memory, neighbour
+            # qword untouched natively).
+            # The source is read before
+            # the dest is written, so an
+            # F3/D6 dest may alias the
+            # source xmm.
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = (self.xmm[row.b[1]] & MASK[8]
+                                      if row.b[0] == "x"
+                                      else self.get(row.b, 8))
+            else:
+                self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
