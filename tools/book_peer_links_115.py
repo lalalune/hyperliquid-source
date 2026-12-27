@@ -278,6 +278,24 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62 and not (opsize or rep or repne or rex):
+        evex_p0, evex_p1, evex_p2 = window[pos], window[pos + 1], window[pos + 2]
+        if ((evex_p0 & 3) == 2 and not evex_p0 & 0x0C and evex_p0 & 0x10
+                and evex_p1 & 4 and (evex_p1 & 3) == 1 and not evex_p2 & 0x60
+                and not evex_p2 & 0x10 and evex_p2 & 8
+                and window[pos + 3] in (88, 89, 121, 122)):
+            evex_names = {122: ('vpbroadcastb', 0, 1), 121: ('vpbroadcastw', 0, 2), 88: ('vpbroadcastd', 0, 4), 89: ('vpbroadcastq', 1, 8)}
+            evex_name, evex_w, evex_es = evex_names[window[pos + 3]]
+            # EVEX.vvvv is reserved (stored 1111b) and EVEX.b must be 0.
+            if (evex_p1 >> 7) == evex_w and (evex_p1 >> 3) & 15 == 15 and (window[pos + 3] != 122 or window[pos + 4] >> 6 == 3):
+                pos += 4
+                rex = ((0 if evex_p0 & 0x80 else 4) | (0 if evex_p0 & 0x40 else 2)
+                       | (0 if evex_p0 & 0x20 else 1))
+                reg, rm = modrm(window[pos - 1] != 0x7a)
+                if rm[0] == "x" and rm[1] > 15:
+                    raise EvidenceError("vector register beyond xmm15 at %#x" % va)
+                cc = (evex_p2 & 7) | ((evex_p2 >> 7) << 3)
+                return finish(evex_name, ("x", reg), rm, 16, cc=cc, target=evex_es)
     if 0x50 <= byte <= 0x57:
         # 66h without REX.W is push r16: a 2-byte slot, not 8.
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if width == 2 else 8)
@@ -1214,6 +1232,32 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ('vpbroadcastb', 'vpbroadcastw', 'vpbroadcastd', 'vpbroadcastq'):
+            if not hasattr(self, "kregs"):
+                self.kregs = [0] * 8
+            es = row.target
+            if op == 'vpbroadcastb':
+                element = self.regs[row.b[1]] & MASK[es]
+            elif row.b[0] == "x":
+                element = self.xmm[row.b[1]] & MASK[es]
+            else:
+                element = self.memory.read(self.address(row.b), es)
+            result = sum(element << (8 * es * j) for j in range(16 // es))
+            aaa = row.cc & 7
+            if aaa:
+                mask = self.kregs[aaa]
+                old = self.xmm[row.a[1]]
+                merged = 0
+                for j in range(16 // es):
+                    if (mask >> j) & 1:
+                        lane = (result >> (8 * es * j)) & MASK[es]
+                    elif (row.cc >> 3) & 1:
+                        lane = 0
+                    else:
+                        lane = (old >> (8 * es * j)) & MASK[es]
+                    merged |= lane << (8 * es * j)
+                result = merged
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         else:
             self.step_vector(row, op)
         return row.next
