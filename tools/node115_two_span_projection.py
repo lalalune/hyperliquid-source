@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Recover an FDE-backed two-span projection from authenticated node #115."""
+import os
+import sys
 import argparse
 import hashlib
 import json
@@ -233,9 +235,25 @@ def produce(out, target=TARGET):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--out', required=True, type=Path)
-    args = parser.parse_args()
-    result = produce(args.out)
-    print('Bound %#x: %d bytes, %d instructions, %d rel32 candidates' %
-          (START, result['window']['size'], len(result['instructions']), len(result['direct_rel32_candidates'])))
+    try:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--out', required=True, type=Path)
+        args = parser.parse_args()
+        result = produce(args.out)
+        print('Bound %#x: %d bytes, %d instructions, %d rel32 candidates' %
+              (START, result['window']['size'], len(result['instructions']), len(result['direct_rel32_candidates'])))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
