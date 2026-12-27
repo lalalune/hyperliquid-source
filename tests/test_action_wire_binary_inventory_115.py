@@ -86,6 +86,7 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertEqual((order['counted'], order['window'], order['registered_id']),
                          ('yes', 'raw-equal', 'node115-i3912-order-pretty-2893980'))
         for start, name in [('0x20f00b0', 'node115-i3912-multisig-payload-20f00b0'),
+                            ('0x421ad40', 'node115-action-wire-oid-or-cloid-json-421ad40'),
                             ('0x421af50', 'node115-action-wire-oid-or-cloid-rmp-421af50'),
                             ('0x3bee640', 'node115-i3912-delayed-action-3bee640')]:
             row, = [r for r in self.table if r['start'] == start]

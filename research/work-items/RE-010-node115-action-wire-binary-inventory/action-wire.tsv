@@ -11798,7 +11798,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x421ab20	0x421ab31	17	other:assets	no	registered	nearest type-naming callers PerpAssetInfo; no evidence for action-wire beyond a lead		assets		node115-dcopy-421ab20	raw-equal
 0x421ab40	0x421ac50	272	action-wire	yes	kept: binary	type: PerpCoin		action-wire		node115-alt-action-deserialize-421ab40	raw-equal
 0x421acf0	0x421ad36	70	library	no	dependency	names no first-party type; registered as foundation/vendored-crates		foundation	vendored-crates	node115-zforks-w2-vendored-crates-421acf0	equal-outside-fields
-0x421ad40	0x421af4f	527	undecided	no	no owner	names no type and holds no first-party Location; 1 of 2 callers are counted (0x399ec30 0x3a0f430); reached-only: from 0x399ec30 0x3a0f430	a compiled source that equals the body, or the owner of its callers				none
+0x421ad40	0x421af4f	527	action-wire	yes	kept: binary	reached-only: from 0x399ec30 0x3a0f430		action-wire		node115-action-wire-oid-or-cloid-json-421ad40	raw-equal
 0x421af50	0x421b142	498	action-wire	yes	kept: binary	reached-only: from 0x39bee00 0x3a63240		action-wire		node115-action-wire-oid-or-cloid-rmp-421af50	raw-equal
 0x421b4a0	0x421b749	681	action-wire	yes	type-name	passes only the type name BatchModifyAction		action-wire		node115-dcopy-421b4a0	raw-equal
 0x421b750	0x421b973	547	action-wire	yes	kept: binary	type-name: BatchModifyAction		action-wire		node115-i3912-ser-rmp0814-421b750	raw-equal
@@ -21346,7 +21346,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x596fd00	0x59700f1	1009	other:foundation	no	generic	container generic; nearest type-naming callers Book		foundation		node115-foundation-l1-map-serde-596fd00	raw-equal
 0x5970100	0x59706bf	1471	other:foundation	no	generic	container generic; nearest type-naming callers Book		foundation		node115-node115-l1map-hinted-user-rows-5970100	raw-equal
 0x59706c0	0x59708fe	574	other:foundation	no	generic	container generic; nearest type-naming callers DelayedAction MultiSigPayload		foundation		node115-foundation-smallmap-content-w5-59706c0	raw-equal
-0x5970900	0x5970df4	1268	undecided	no	no owner	names no type and holds no first-party Location; 0 of 1 callers are counted (0x4b250d0); unit: between 0x596f010 and 0x5977b70	a compiled source that equals the body, or the owner of its callers				none
+0x5970900	0x5970df4	1268	other:foundation	no	registered	nearest type-naming callers ExchangeMisc; no evidence for action-wire beyond a lead		foundation		node115-foundation-map-visitor-5970900	raw-equal
 0x5970e00	0x5971273	1139	other:foundation	no	generic	container generic; nearest type-naming callers ActionDelayer Locus		foundation		node115-l1map-rmp-5970e00	raw-equal
 0x5971280	0x59714ba	570	other:foundation	no	generic	container generic; nearest type-naming callers Oracle		foundation		node115-l1map-rmp2-5971280	raw-equal
 0x59714c0	0x59716fa	570	other:foundation	no	generic	container generic; nearest type-naming callers MainOrHip3		foundation		node115-l1map-rmp2-59714c0	raw-equal
@@ -21361,7 +21361,7 @@ start	end	bytes	decision	counted	basis	evidence	would_decide	registered_owner	re
 0x59734b0	0x59737fb	843	other:foundation	no	generic	container generic; nearest type-naming callers CValidatorStakes		foundation		node115-l1map-rmp-59734b0	raw-equal
 0x5973800	0x5973b1f	799	other:foundation	no	generic	container generic; nearest type-naming callers VoteGlobalAction		foundation		node115-i3912-direct-action-de-5973800	raw-equal
 0x5973b20	0x5973d1a	506	other:foundation	no	generic	container generic; nearest type-naming callers DelayedAction MultiSigPayload		foundation		node115-i3912-direct-action-de-5973b20	raw-equal
-0x5973d20	0x5974265	1349	undecided	no	no owner	names no type and holds no first-party Location; 0 of 1 callers are counted (0x4ab9ef0); unit: between 0x596f010 and 0x5977b70	a compiled source that equals the body, or the owner of its callers				none
+0x5973d20	0x5974265	1349	other:foundation	no	registered	nearest type-naming callers Exchange; no evidence for action-wire beyond a lead		foundation		node115-foundation-map-visitor-5973d20	raw-equal
 0x5974270	0x597466f	1023	other:foundation	no	generic	container generic; nearest type-naming callers RawSignatureTracker		foundation		node115-foundation-l1-map-serde-5974270	raw-equal
 0x5974670	0x5974a40	976	other:foundation	no	generic	container generic; nearest type-naming callers FeeTracker SpotClearinghouse		foundation		node115-nested-user-map-reader-5974670	raw-equal
 0x5974a40	0x5974deb	939	other:foundation	no	generic	container generic; nearest type-naming callers TwapTracker		foundation		node115-l1map-rmp-5974a40	raw-equal
