@@ -8,6 +8,8 @@ PKT = ROOT / "research/work-items/RE-001-node115-location-attribution-conflicts"
 
 class LocationAttributionConflicts(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-location-attribution-conflicts/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bincode.py', 'conflicts.json', 'conflicts.py', 'locfiles.py', 'offline.log', 'run.sh'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             h, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / name.strip()).read_bytes()).hexdigest(), h, name)
