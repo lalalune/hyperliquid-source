@@ -208,6 +208,13 @@ class FileSystemWrapper:
     """The FileSystemWrapper subobject built by 0x5fe7210."""
 
     def __init__(self, wrapped):
+        # Vtables/size/target map are pinned: rebound, a
+        # foreign wrapper object was built.
+        if globals().get("OBJECT_SIZE") != 0x40 or \
+            globals().get("VTABLE_WRAPPER") != 0x64CF200 or \
+            globals().get("VTABLE_FS") != 0x64CF008 or \
+            globals().get("TARGET_MAP") != 0x65051E0:
+            raise ValueError("encrypted fs wrapper constants are not pinned")
         self.vtable = VTABLE_WRAPPER
         self.size = OBJECT_SIZE
         # FileSystem ctor 0x5fe7080: vtable 0x64cf008, group vector zeroed.
@@ -227,6 +234,12 @@ class EncryptedFileSystemImpl(FileSystemWrapper):
     """The 0x40-byte object built by the factory 0x5ff6690."""
 
     def __init__(self, wrapped, cipher):
+        # Group registration/impl vtable are pinned:
+        # rebound, a foreign group was registered.
+        if globals().get("GROUP_NAME") != "EncryptionProvider" or \
+            globals().get("GROUP_MAP") != 0x6505300 or \
+            globals().get("VTABLE_IMPL") != 0x64CFCA0:
+            raise ValueError("encrypted fs impl constants are not pinned")
         super().__init__(wrapped)
         self.vtable = VTABLE_IMPL
         # The factory zeroes +0x38, then copies the cipher shared_ptr
