@@ -110,6 +110,16 @@ class SectionIdentityTests(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 m.parse_sections(blob)
 
+    def test_unnamed_section_after_the_null_section_is_rejected(self):
+        # An allocated section with an empty name overlapping .text used
+        # to be dropped behind the null section's '' entry, so the
+        # ambiguous mapping never reached section_offset.
+        blob = elf(REQUIRED + [('', 1, 0x2, 0x1000, 900, 16)])
+        with self.assertRaises(AssertionError):
+            m.parse_sections(blob)
+        # The canonical table (only the null section unnamed) still parses.
+        self.assertEqual(m.parse_sections(elf(REQUIRED))['.text']['addr'], 0x1000)
+
     def test_allocated_and_mapping_identity(self):
         sections = m.parse_sections(elf(
             [('.text', 1, 0x0, 0x1000, 512, 16)] + REQUIRED[1:]))

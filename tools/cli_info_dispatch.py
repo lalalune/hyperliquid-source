@@ -126,7 +126,7 @@ def parse_sections(data):
     string_size = raw[shstrndx][5]
     strings = data[string_off:string_off + string_size]
     sections = {}
-    for name_off, sh_type, flags, addr, offset, size in raw:
+    for index, (name_off, sh_type, flags, addr, offset, size) in enumerate(raw):
         if name_off >= len(strings):
             raise AssertionError('section name offset outside the string table')
         nul = strings.find(b'\x00', name_off)
@@ -136,10 +136,17 @@ def parse_sections(data):
             name = strings[name_off:nul].decode('ascii')
         except UnicodeDecodeError:
             raise AssertionError('section name is not ASCII')
-        if name and name in sections:
+        if not name and index != 0:
+            # Only the null section may be unnamed. A later empty name
+            # (offset 0, or any NUL inside the string table) used to be
+            # dropped by setdefault behind the null section's entry, so
+            # an allocated section overlapping a named one never reached
+            # section_offset's ambiguity check.
+            raise AssertionError('section %d has an empty name' % index)
+        if name in sections:
             raise AssertionError('duplicate section name %s' % name)
         section = {'type': sh_type, 'flags': flags, 'addr': addr, 'offset': offset, 'size': size}
-        sections.setdefault(name, section)
+        sections[name] = section
     for name in REQUIRED_SECTIONS:
         if name not in sections:
             raise AssertionError('target has no %s section' % name)
