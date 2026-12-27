@@ -21,6 +21,25 @@ import sys
 from pathlib import Path
 
 import numpy as np
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 GLOBAL = 0x64fee20
 GLOBAL_END = 0x64fee38          # base + 0x18 (Once word included)
@@ -85,7 +104,7 @@ class Elf:
         phes, phnum = struct.unpack_from('<HH', data, 0x36)
         self.segs = []
         for i in range(phnum):
-            t, fl, off, va, pa, fsz, msz, al = struct.unpack_from(
+            t, fl, off, va, pa, fsz, msz, al = _unpack_from_strict(
                 '<IIQQQQQQ', data, phoff + i * phes)
             if t == 1:
                 self.segs.append((va, off, fsz))
@@ -93,7 +112,7 @@ class Elf:
         shes, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3a)
         raw = []
         for i in range(shnum):
-            raw.append(struct.unpack_from('<IIQQQQIIQQ', data,
+            raw.append(_unpack_from_strict('<IIQQQQIIQQ', data,
                                           shoff + i * shes))
         stroff, strsz = raw[shstrndx][4], raw[shstrndx][5]
         if stroff + strsz > len(data):
@@ -137,11 +156,11 @@ class Elf:
         out = []
         i = 12
         for _ in range(count):
-            init = hva + struct.unpack_from('<i', hdr, i)[0]
-            frel = struct.unpack_from('<i', hdr, i + 4)[0]
+            init = hva + _unpack_from_strict('<i', hdr, i)[0]
+            frel = _unpack_from_strict('<i', hdr, i + 4)[0]
             i += 8
             fo = self.va2off(hva + frel)
-            rng = struct.unpack_from('<I', self.data, fo + 12)[0]
+            rng = _unpack_from_strict('<I', self.data, fo + 12)[0]
             out.append((init, init + rng))
         out.sort()
         self._fdes = out
@@ -171,7 +190,7 @@ class Elf:
         send = soff + ssz
         out = []
         for i in range(dsz // 24):
-            nm, *_rest, _val, _sz = struct.unpack_from(
+            nm, *_rest, _val, _sz = _unpack_from_strict(
                 '<IBBHQQ', self.data, doff + i * 24)
             if nm >= ssz:
                 raise ValueError(f'dynsym name offset {nm} outside string table')
@@ -189,7 +208,7 @@ class Elf:
                 continue
             rva, roff, rsz = self.sections[sec]
             for i in range(rsz // 24):
-                off, info, add = struct.unpack_from(
+                off, info, add = _unpack_from_strict(
                     '<QQq', self.data, roff + i * 24)
                 out[off] = (info & 0xffffffff, info >> 32, add)
         self._syms = syms
