@@ -35,6 +35,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -465,56 +490,56 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'interval_global': {
-            'cell': hex(GLOBAL),
-            'value_word': '+0x0: R_X86_64_RELATIVE -> initializer %s until init, then the f64' % hex(INIT[0]),
+            'cell': _hex_strict(GLOBAL),
+            'value_word': '+0x0: R_X86_64_RELATIVE -> initializer %s until init, then the f64' % _hex_strict(INIT[0]),
             'state_dword_at_rest': '+0x8 = %d (open takes the Once path when not 0)' % state,
-            'relocations_into_cell': [hex(v) for v in cell_relocs],
+            'relocations_into_cell': [_hex_strict(v) for v in cell_relocs],
             'rip_relative_refs_to_cell': len(cell_text_refs),
-            'slot_loads': [hex(v) for v in slot_text_refs],
+            'slot_loads': [_hex_strict(v) for v in slot_text_refs],
             'reader': hex(0x14c3b7c) + ' movsd xmm0, [r13] in the liner open; stored at liner +0x38',
-            'writer': hex(0x14c3f9b) + ' movsd [rbx], xmm0 in Once closure ' + hex(ONCE_CLOSURE[0])
-                      + ' (vtable %s +0x18, built only at %s)' % (hex(ONCE_VTABLE), hex(0x14c3c03)),
+            'writer': hex(0x14c3f9b) + ' movsd [rbx], xmm0 in Once closure ' + _hex_strict(ONCE_CLOSURE[0])
+                      + ' (vtable %s +0x18, built only at %s)' % (_hex_strict(ONCE_VTABLE), hex(0x14c3c03)),
             'open_slot_calls': len(open_calls),
         },
         'initializer': {
-            'fde': [hex(v) for v in INIT],
+            'fde': [_hex_strict(v) for v in INIT],
             'env_name': ENV_NAME[1].decode(),
-            'lookup': 'slot %s -> %s; Err (tag byte != 0) -> %s' % (hex(ENV_SLOT), hex(ENV_LOOKUP[0]), default),
+            'lookup': 'slot %s -> %s; Err (tag byte != 0) -> %s' % (_hex_strict(ENV_SLOT), _hex_strict(ENV_LOOKUP[0]), default),
             'parse': 'slot %s -> %s; Err -> Result::unwrap panic at %s:%d:%d'
-                     % ((hex(PARSE_SLOT), hex(PARSE_F64[0])) + tuple(
+                     % ((_hex_strict(PARSE_SLOT), _hex_strict(PARSE_F64[0])) + tuple(
                          [location(data, LOC_PARSE)[0].decode()] + list(location(data, LOC_PARSE)[1:]))),
             'check': 'accept +-0, positive subnormal, positive normal; else Option::unwrap panic at %s:%d:%d'
                      % ((location(data, LOC_CHECK)[0].decode(),) + location(data, LOC_CHECK)[1:]),
             'check_samples': {k: accepted(v) for k, v in samples.items()},
         },
         'gate': {
-            'fde': [hex(v) for v in GATE],
+            'fde': [_hex_strict(v) for v in GATE],
             'calls': len(gate_calls),
             'state': 'liner +0x38: f64 interval; +0x40 stored date (0 = empty), +0x44 seconds, +0x48 fraction',
             'empty': 'stored date 0 -> flush',
             'interval': 'slot %s -> %s (secs, nanos); nanos = secs*1e9 + nanos saturated to i64::MAX; '
-                        'split again by 1e9' % (hex(SECONDS_SLOT), hex(SECONDS[0])),
+                        'split again by 1e9' % (_hex_strict(SECONDS_SLOT), _hex_strict(SECONDS[0])),
             'deadline': 'slot %s -> %s (stored time of day + interval, overflow seconds); two range checks; '
                         'days = overflow / 86400; slot %s -> %s (stored date + days, 0 = failed)'
-                        % (hex(TIME_ADD_SLOT), hex(TIME_ADD[0]), hex(DATE_ADD_SLOT), hex(DATE_ADD[0])),
+                        % (_hex_strict(TIME_ADD_SLOT), _hex_strict(TIME_ADD[0]), _hex_strict(DATE_ADD_SLOT), _hex_strict(DATE_ADD[0])),
             'fallback': '%s = (%s, %d, %d) when a range check or the date addition fails'
-                        % (hex(FALLBACK), hex(date), secs, frac),
+                        % (_hex_strict(FALLBACK), _hex_strict(date), secs, frac),
             'flush_when': 'deadline < record time, comparing date (signed), then seconds, then fraction',
             'on_flush': 'store the record time at +0x40..+0x4c, return 1',
         },
         'seconds_conversion': {
-            'fde': [hex(v) for v in SECONDS],
+            'fde': [_hex_strict(v) for v in SECONDS],
             'paths': 'x >= 0 or NaN: bit decode (exponent < 0x3e0 -> 0; < 0x3ff fraction only; < 0x433 '
                      'seconds and fraction; < 0x43f seconds only; else the saturating microsecond path); '
                      'x < 0: saturating microsecond path',
         },
         'observer_writer_states': {
-            'constructor': hex(CONSTRUCTOR[0]),
+            'constructor': _hex_strict(CONSTRUCTOR[0]),
             'constructor_slot_calls': len(constructor_calls),
             'initial': 'rsp+0x28 and rsp+0xd8 first qword %s (None), copied 0xb0 bytes to +0x98 and +0x148'
-                       % hex(NONE),
+                       % _hex_strict(NONE),
             'skip': {'+0x98': hex(0x1548884) + ' jo 0x1548657', '+0x148': hex(0x1547c15) + ' jo 0x1547f47'},
-            'object_0xb0_copies_into_plus_0x98': [hex(v) for v in copies],
+            'object_0xb0_copies_into_plus_0x98': [_hex_strict(v) for v in copies],
         },
         'gates_changed': False,
     }
