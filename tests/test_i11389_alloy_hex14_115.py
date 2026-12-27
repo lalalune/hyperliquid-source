@@ -23,6 +23,8 @@ class AlloyHex14Tests(unittest.TestCase):
         cls.node = cls.census.Node()
 
     def test_records_and_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-p18-alloy-hex14/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/jem/Cargo.toml', 'harness/src/both.rs', 'harness/src/cases.rs', 'harness/src/decode.rs', 'harness/src/encode.rs', 'harness/src/lib.rs', 'harness/src/main.rs', 'harness/src/tail.rs', 'offline.log'])
         self.census.verify()
         for digest, rel in verify_packets.parse_manifest(PACKET / "MANIFEST.sha256"):
             self.assertEqual(self.census.sha((PACKET / rel).read_bytes()), digest, rel)
