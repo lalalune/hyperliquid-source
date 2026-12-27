@@ -381,5 +381,42 @@ class DeletedFieldControls(_ut.TestCase):
         self.assertEqual(machine.load(addr, 8), 0x1122334455667788)
 
 
+
+
+class RotateOfTests(unittest.TestCase):
+    def run_code(self, code, rcx, cf=False):
+        import types
+        img = types.SimpleNamespace(
+            code=lambda va, n: (code + b"\x90" * 32)[:n],
+            read=lambda va, n: bytes(n),
+            section_of=lambda at: (None, None), relative={}, cache={})
+        mach = t.Machine(img)
+        mach.regs = [0, rcx, 0, 0x2000, 0x8000, 0x7f00, 0x3000, 0x4000] + [0] * 8
+        mach.xmm = [0] * 16
+        mach.cf, mach.zf, mach.sf, mach.of, mach.pf = cf, False, False, False, False
+        mach.step(0)
+        return mach
+
+    def test_ror_count1_of(self):
+        # ror cl, 1 with cl=1 -> 0x80; OF = MSB xor second MSB = 1.
+        mach = self.run_code(bytes.fromhex("c0c901"), 1)
+        self.assertEqual(mach.regs[1] & 0xFF, 0x80)
+        self.assertTrue(mach.cf)
+        self.assertTrue(mach.of)
+
+    def test_rcr_count1_of(self):
+        # rcr cl, 1 with cl=0, CF=1 -> 0x80; OF = MSB xor second MSB = 1.
+        mach = self.run_code(bytes.fromhex("c0d901"), 0, cf=True)
+        self.assertEqual(mach.regs[1] & 0xFF, 0x80)
+        self.assertFalse(mach.cf)
+        self.assertTrue(mach.of)
+
+    def test_ror_count1_of_clear(self):
+        # ror ecx, 1 with ecx=0x80000001 -> 0xC0000000; OF = 0.
+        mach = self.run_code(bytes.fromhex("c1c901"), 0x80000001)
+        self.assertEqual(mach.regs[1], 0xC0000000)
+        self.assertFalse(mach.of)
+
+
 if __name__ == "__main__":
     unittest.main()
