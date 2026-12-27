@@ -189,6 +189,15 @@ def build_chrootfs() -> GroupVector:
     empty (zeroed by base ctor 0x5fe7080), so the first call grows it
     0 -> 1 and the second grows it 1 -> 2.
     """
+    # Registered maps are pinned: rebound, a foreign map
+    # was registered for the chroot group.
+    if globals().get("SSO_LIMIT") != 15 or \
+            globals().get("ELEMENT_SIZE") != 0x30 or \
+            globals().get("MAX_SIZE") != (2**63 - 1) // 48 or \
+            globals().get("BASE_MAP") != 0x65051E0 or \
+            globals().get("CHROOT_MAP") != 0x6505240 or \
+            globals().get("CHROOT_ENTRIES") != 1:
+        raise ValueError("chrootfs constants are not pinned")
     vec = GroupVector()
     vec.register("", 0x20, BASE_MAP, None)
     vec.register("chroot_dir", 0x30, CHROOT_MAP, CHROOT_ENTRIES)
@@ -201,4 +210,8 @@ def chroot_dir_entry() -> MapEntry:
     Pack 0x9 at record+0xa8: type 9 (string), verification 0.
     Flags 0x0 at record+0xb0. Offset 0, no callbacks.
     """
+    # CHROOT_TYPE is the entry pack type: rebound, the
+    # entry spelled a foreign option type.
+    if globals().get("CHROOT_TYPE") != 9:
+        raise ValueError("CHROOT_TYPE constant is not pinned")
     return MapEntry("chroot_dir", 0x9, 0x0, 0, False)
