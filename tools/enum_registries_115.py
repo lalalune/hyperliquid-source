@@ -26,6 +26,8 @@ Parse and serialize mirror the binary's helpers:
 
 Usage: python3 -m tools.enum_registries_115
 """
+import os
+import sys
 
 # option type -> (enum name, registry address, field width in bytes)
 TYPES = {
@@ -161,14 +163,27 @@ def usable_compressions():
 
 
 if __name__ == "__main__":
-    for option_type in sorted(TYPES):
-        name, address, width = TYPES[option_type]
-        registry = UNORDERED[address]
-        print(f"type {option_type} {name} ({address}, "
-              f"{len(registry)} entries, field {width} byte(s))")
-        for entry_name, value in registry.items():
-            assert serialize(option_type, value) == entry_name
-            assert parse(option_type, entry_name) == value
-        print("  round-trip OK; unknown ->", parse(option_type, "kNope"),
-              "/", serialize(option_type, 0xFE))
-    print("usable compressions:", usable_compressions())
+    try:
+        for option_type in sorted(TYPES):
+            name, address, width = TYPES[option_type]
+            registry = UNORDERED[address]
+            print(f"type {option_type} {name} ({address}, "
+                  f"{len(registry)} entries, field {width} byte(s))")
+            for entry_name, value in registry.items():
+                assert serialize(option_type, value) == entry_name
+                assert parse(option_type, entry_name) == value
+            print("  round-trip OK; unknown ->", parse(option_type, "kNope"),
+                  "/", serialize(option_type, 0xFE))
+        print("usable compressions:", usable_compressions())
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
