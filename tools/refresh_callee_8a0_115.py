@@ -172,13 +172,13 @@ def fill_snapshot(seq, start_micros, name, ptr, pid, produce70,
     is zeroed, the sequence increments by one, the start time is
     stored, the name string is built, and the four header values
     come from the slot chains (produce88 defaults to 0 and
-    produce80 to -1, the constant identities)."""
+    produce80 to the all-ones qword, the constant identities)."""
     snapshot = {
         "produce70": _exact(produce70, "produce +0x70"),
         "produce78": _exact(produce78, "produce +0x78"),
         "produce88": 0 if produce88 is None else _exact(
             produce88, "produce +0x88"),
-        "produce80": -1 if produce80 is None else _exact(
+        "produce80": MASK64 if produce80 is None else _exact(
             produce80, "produce +0x80"),
         "name": format_name(name, ptr, pid),
         "body_zero": True,
