@@ -2,13 +2,28 @@ Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c38
 # callbacks
 0x0804: 0x38e1760
 0x0810: 0x38e3cf0
+0x0800: 0x38e1060
+0x0806: 0x38e76f0
+0x0807: 0x38e8e40
+0x080a: 0x38e5070
+0x080f: 0x38e2e10
+0x0813: 0x38e41f0
 0x0804: 12 error, 9 gas, 19 ok
 0x0810: 9 error, 3 gas, 22 ok
-errors: Invalid_input
+0x0800: 97 error, 3 gas, 108 ok
+0x0806: 31 error, 3 gas, 30 ok
+0x0807: 22 error, 26 ok
+0x080a: 31 error, 6 gas, 31 ok
+0x080f: 53 error, 3 gas, 56 ok
+0x0813: 88 error, 3 gas, 201 ok
+errors: Asset_N_is_out_of_range., Invalid_input, Invalid_perp_DEX
 # a new sub-account in the table of users
 0 users, sub-account 0x5a5a5a5a..: 1 rows
 3 users, sub-account 0x5a5a5a5a..: 4 rows
 3 users, sub-account 0x01010101..: 3 rows
+# a margin table that the DEX does not have
+0x080a: stopped: panic
+0x0813: stopped: panic
 # controls: one byte of the target changed
 0x38e17d7 0x0804: stakes at context +0x20 -> +0x40: replies differ
 0x38e1de0 0x0804: offset of the array 0x20 -> 0x40: replies differ
@@ -18,3 +33,9 @@ errors: Invalid_input
 0x38e3d5b 0x0810: users at context +0x40 -> +0x20: replies differ
 0x38e3eb8 0x0810: address of a row at +0x48 -> +0x40: replies differ
 0x38e3f6b 0x0810: found -> not found: sete -> setne: replies differ
+0x38e79c3 0x0806: mark at +0x20 -> +0x0 of the prices: replies differ
+0x38e5449 0x080a: margin table -> asset flags: stopped: panic
+0x38e5365 0x080a: size decimals -> margin mode: replies differ
+0x38e3178 0x080f: isolated positions left out: replies differ
+0x38e317d 0x080f: maintenance instead of initial margin: stopped: panic
+0x420aee7 0x0813: largest default leverage 20 -> 19: replies differ

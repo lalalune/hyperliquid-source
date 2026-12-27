@@ -15,6 +15,7 @@ use hl_node::evm::{
     EvmAccountRecord, ExecutorConfig, HyperEvmPrecompiles, HyperEvmSpecId, L1Effect, Precompiles, keccak256,
 };
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
+use hl_node::perp_ledger::PerpMarket;
 use node115_staking::JailingTime;
 use node115_staking::delegation::UserDelegation;
 use serde_json::Value;
@@ -365,6 +366,8 @@ fn simulations_read_the_core_state() {
     {
         let mut engine = node.engine.write().unwrap();
         engine.perps_mut().balances.insert(USER, 77);
+        let market = PerpMarket { name: "BTC".into(), sz_decimals: 5, margin_table: 30, oracle_px: 9, mark_px: 10 };
+        engine.perps_mut().markets.push(market);
         engine.register_spot_token(SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 });
         engine.credit_spot_user_balance(USER, 0, 55).unwrap();
         engine.credit_staking_balance(USER, 33);
@@ -379,11 +382,17 @@ fn simulations_read_the_core_state() {
     let call = |to: &str, data: &str| node.rpc("eth_call", &format!(r#"[{{"to":"{to}","data":"0x{data}"}}]"#));
     let read = |suffix: &str| format!("0x{}{suffix}", "0".repeat(36));
     for (suffix, data, want) in [
+        // A user without a position has the leverage of the margin table, but at most 20.
+        ("0800", format!("{of_user}{}", word(0)), vec![0, 0, 0, 20, 0]),
         ("0801", format!("{of_user}{}", word(0)), vec![55, 0, 0]),
         ("0803", of_user.clone(), vec![77]),
         ("0804", of_user.clone(), vec![32, 1, 7, 20, 1_000]),
         ("0805", of_user.clone(), vec![20, 33, 0, 0]),
+        ("0806", word(0), vec![10]),
+        ("0807", word(0), vec![9]),
         ("0809", String::new(), vec![3]),
+        ("080f", format!("{}{of_user}", word(0)), vec![77, 0, 0, 77]),
+        ("0813", format!("{of_user}{}", word(0)), vec![0, 0, 0, 20, 0]),
     ] {
         let want = want.into_iter().map(word).collect::<String>();
         assert_eq!(call(&read(suffix), &data)["result"], format!("0x{want}"), "{suffix}");

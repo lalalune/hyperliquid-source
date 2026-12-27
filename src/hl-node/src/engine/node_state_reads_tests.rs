@@ -3,13 +3,21 @@
 
 use std::collections::BTreeMap;
 
+use clearinghouse::margin_table_registration::{RawMarginTable, RawMarginTier};
+use clearinghouse::margin_user_state::MarginTier;
+use dex_registry::registry::asset::AssetRecord;
+use dex_registry::registry::oracle::OracleLane;
+use exchange::perp_trade_limits::TradeTier;
 use evm::{ReadPrecompileOutput, dispatch_read_precompile};
 use node115_staking::JailingTime;
 use node115_staking::delegation::UserDelegation;
 
 use super::read_precompiles::ReadPrecompiles;
 use super::*;
+use crate::leverage::Choice;
+use crate::perp_deploy::{Deployment, margin_tables};
 use crate::perp_ledger::PerpMarket;
+use crate::trades::{Held, TradeTerms, Trading};
 
 const VECTORS: &str = include_str!("../../../../research/work-items/RE-011-i3918-node-state-reads/vectors.txt");
 
@@ -38,9 +46,17 @@ pub(super) fn engine(label: &str) -> NodeEngine {
     engine
 }
 
-/// One line of a state.
-fn change(engine: &mut NodeEngine, f: &[&str]) {
+fn tiers(text: &str) -> impl Iterator<Item = (u64, u8, u64)> {
+    text.split(',').filter(|tier| *tier != "-").map(|tier| {
+        let [lower, leverage, deduction] = tier.split(':').collect::<Vec<_>>().try_into().unwrap();
+        (number(lower), number(leverage), number(deduction))
+    })
+}
+
+/// One line of a state. The DEX lines before it are `dexes`.
+fn change(engine: &mut NodeEngine, dexes: usize, f: &[&str]) {
     let ledgers = &mut engine.ledgers;
+    let created = |ledgers: &mut Ledgers| dexes > 1 && ledgers.deployment.is_some();
     match f[0] {
         "stake" => {
             let row = UserDelegation {
@@ -53,8 +69,79 @@ fn change(engine: &mut NodeEngine, f: &[&str]) {
         "user" => {
             ledgers.claims.values.insert(address(f[1]), 0);
         }
+        "dex" if dexes > 1 => {
+            let deployment = ledgers.deployment.get_or_insert_with(|| Deployment::new(deployment_tests::inputs(), None));
+            deployment.add_for_test(&format!("dex{dexes}"));
+        }
+        "dex" => {}
+        "asset" => {
+            let (name, margin_table, decimals) = (bytes(f[1]), number(f[2]), number(f[4]));
+            let (oracle_px, mark_px) = (number(f[5]), number(f[6]));
+            if !created(ledgers) {
+                assert_eq!(f[3], "0", "a market of the first DEX has no margin mode here");
+                let name = String::from_utf8(name).unwrap();
+                ledgers.perps.markets.push(PerpMarket { name, sz_decimals: decimals, margin_table, oracle_px, mark_px });
+                return;
+            }
+            let house = &mut ledgers.deployment.as_mut().unwrap().row_for_test(&format!("dex{dexes}")).clearinghouse.house;
+            let record = AssetRecord { name, decimals, key: margin_table, flag: number(f[3]) };
+            house.metadata.assets.records.push(record);
+            let lane = |price| OracleLane { values: [price, 11], stamp: [0; 12] };
+            house.oracle.push([lane(oracle_px), lane(mark_px), lane(31)]);
+        }
+        "table" => {
+            let id = number(f[1]);
+            if !created(ledgers) {
+                let tier = |(lower_bound, max_leverage, maintenance_deduction)| TradeTier {
+                    margin: MarginTier { lower_bound, max_leverage, maintenance_deduction },
+                    cap: None,
+                };
+                ledgers.perps.margin_tables.insert(id, tiers(f[2]).map(tier).collect());
+                return;
+            }
+            let house = &mut ledgers.deployment.as_mut().unwrap().row_for_test(&format!("dex{dexes}")).clearinghouse.house;
+            // A DEX starts with table 50, and each new one gets the next number.
+            if id != 50 {
+                let tier = |(lower_bound, leverage, _): (u64, u8, u64)| RawMarginTier {
+                    lower_bound,
+                    max_leverage: leverage.try_into().unwrap(),
+                };
+                let table = RawMarginTable { description: String::new(), margin_tiers: tiers(f[2]).map(tier).collect() };
+                margin_tables::insert(&mut house.metadata.tables, table, 0).unwrap();
+            }
+            assert_eq!(margin_tables::rows(&house.metadata.tables).last().unwrap().0, id);
+        }
+        "account" => {
+            ledgers.perps.balances.insert(address(f[1]), number(f[2]));
+        }
+        "position" => {
+            let (user, asset): (_, u32) = (address(f[1]), number(f[2]));
+            let choice = Choice { is_cross: f[3] == "0", leverage: number(f[4]), margin_table: number(f[11]) };
+            ledgers.perps.leverages.insert((user, asset.into()), choice);
+            let held = Held {
+                size: number(f[6]),
+                isolated_balance: number(f[5]),
+                funding: [number(f[7]), number(f[8]), number(f[9])],
+                entry_value: number(f[10]),
+            };
+            // A leverage that was only chosen has no row in the state of trades.
+            if held.size != 0 || held.entry_value != 0 {
+                ledgers.perps.trading.get_or_insert_with(trading).hold(user, asset, held);
+            }
+        }
         other => panic!("{other}"),
     }
+}
+
+fn trading() -> Trading {
+    let terms = TradeTerms {
+        fee_rates: [0.0; 2],
+        quote_price: 1.0,
+        fee_shares: vec![],
+        fee_remainder: [9; 20],
+        max_withdraw_leverage: 5,
+    };
+    Trading::new(terms, BucketGuard::new(0), BucketGuard::new(0))
 }
 
 /// The reply in the form of the vectors.
@@ -71,13 +158,13 @@ fn reply(output: ReadPrecompileOutput) -> String {
 
 #[test]
 fn reads_give_what_115_gives_on_the_same_states() {
-    let (mut node, mut name) = (None, "");
+    let (mut node, mut name, mut dexes) = (None, "", 0);
     let mut compared = BTreeMap::new();
     for line in VECTORS.lines() {
         let f: Vec<_> = line.split(' ').collect();
         match f[0] {
             "state" => {
-                name = f[1];
+                (name, dexes) = (f[1], 0);
                 node = Some(engine(name));
             }
             "call" => {
@@ -93,14 +180,26 @@ fn reads_give_what_115_gives_on_the_same_states() {
                 assert!(!reads.missing(), "{name}: {line}");
                 *compared.entry(suffix).or_insert(0) += 1;
             }
-            _ => change(node.as_mut().unwrap(), &f),
+            _ => {
+                dexes += usize::from(f[0] == "dex");
+                change(node.as_mut().unwrap(), dexes, &f);
+            }
         }
     }
     assert_eq!(compared, COMPARED.into());
 }
 
 /// Calls by precompile.
-const COMPARED: [(u16, usize); 2] = [(0x0804, 40), (0x0810, 34)];
+const COMPARED: [(u16, usize); 8] = [
+    (0x0800, 208),
+    (0x0804, 40),
+    (0x0806, 64),
+    (0x0807, 48),
+    (0x080a, 68),
+    (0x080f, 112),
+    (0x0810, 34),
+    (0x0813, 292),
+];
 
 /// Which addresses have a row in the table of users, and which this node cannot tell.
 #[test]
@@ -142,6 +241,26 @@ fn an_address_without_a_known_row_is_not_answered() {
     // Some moves of an older ledger file were not recorded.
     node.ledgers.coverage.rows = false;
     assert_eq!([user, child, vault].map(|who| ask(&node, who)), [None, Some(1), Some(1)]);
+}
+
+/// #115 panics for a margin table that a DEX does not have. A position without a leverage is no state of it.
+#[test]
+fn an_impossible_perp_state_is_not_answered() {
+    let mut node = engine("impossible");
+    node.ledgers.perps.markets = [("A", 60), ("B", 5)].map(|(name, margin_table)| PerpMarket { margin_table, ..market(name) }).into();
+    node.ledgers.perps.trading.get_or_insert_with(trading).hold([0; 20], 1, Held { size: 1, ..Held::default() });
+    let ask = |suffix, last: u8| {
+        let mut input = [0; 64];
+        input[if suffix == 0x080a { 31 } else { 63 }] = last;
+        let reads = ReadPrecompiles::new(&node);
+        let got = dispatch_read_precompile(suffix, &input, 1_000_000, &reads);
+        (matches!(got, ReadPrecompileOutput::Ok { .. }), reads.missing())
+    };
+    assert_eq!([ask(0x080a, 0), ask(0x0800, 0), ask(0x0813, 1)], [(false, true); 3]);
+    // The last word of the input is no DEX, but the user 1, who has no position.
+    assert_eq!([ask(0x080a, 1), ask(0x080f, 1)], [(true, false); 2]);
+    // The user 0 has one without a leverage.
+    assert_eq!(ask(0x080f, 0), (false, true));
 }
 
 /// The balances, stakes and prices of a state file are not in the ledgers. Its users are.

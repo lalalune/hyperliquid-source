@@ -16,6 +16,7 @@ import reads as R
 HERE, X, require = R.HERE, R.X, R.require
 READS = (
     0x0804, 0x0810,
+    0x0800, 0x0806, 0x0807, 0x080A, 0x080F, 0x0813,
 )
 # Address of one operand byte, its value, another value, the state and the precompile whose replies must change.
 CONTROLS = (
@@ -27,6 +28,12 @@ CONTROLS = (
     ("0x0810: users at context +0x40 -> +0x20", 0x38E3D5B, 0x40, 0x20, "one-user", 0x0810),
     ("0x0810: address of a row at +0x48 -> +0x40", 0x38E3EB8, 0x48, 0x40, "one-user", 0x0810),
     ("0x0810: found -> not found: sete -> setne", 0x38E3F6B, 0x94, 0x95, "one-user", 0x0810),
+    ("0x0806: mark at +0x20 -> +0x0 of the prices", 0x38E79C3, 0x20, 0x00, "three-dexes", 0x0806),
+    ("0x080a: margin table -> asset flags", 0x38E5449, 0x18, 0x1C, "three-dexes", 0x080A),
+    ("0x080a: size decimals -> margin mode", 0x38E5365, 0x1D, 0x1C, "three-dexes", 0x080A),
+    ("0x080f: isolated positions left out", 0x38E3178, 0x01, 0x00, "three-dexes", 0x080F),
+    ("0x080f: maintenance instead of initial margin", 0x38E317D, 0x01, 0x02, "three-dexes", 0x080F),
+    ("0x0813: largest default leverage 20 -> 19", 0x420AEE7, 0x14, 0x13, "three-dexes", 0x0813),
 )
 # createSubAccount 0x285c7e0 from the copy of the new address to the end of its row in the table of users.
 NEW_ROW, NEW_ROW_END = 0x285D01D, 0x285D0C2
@@ -77,6 +84,12 @@ def main():
     print("errors:", ", ".join(sorted({"Asset_N_is_out_of_range." if t.startswith("Asset") else t for t in texts})))
     print("# a new sub-account in the table of users")
     print("\n".join(sub_account_rows(img)))
+    print("# a margin table that the DEX does not have")
+    for suffix, data in ((0x080A, R.word(0)), (0x0813, R.word(R.USER) + R.word(0))):
+        try:
+            print("%#06x: %s" % (suffix, R.World(img, R.State("no-table", ["dex", R.asset(b"A", 60)])).read(suffix, data, R.GAS)))
+        except X.Halt as stop:
+            print("%#06x: stopped: %s" % (suffix, stop))
     print("# controls: one byte of the target changed")
     for name, va, old, new, state, suffix in CONTROLS:
         require(img.blob[img.offset(va)] == old, "%#x holds %#x" % (va, img.blob[img.offset(va)]))

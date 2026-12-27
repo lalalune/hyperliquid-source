@@ -1,19 +1,90 @@
 //! What the HyperEVM read precompiles find during `eth_call` and `eth_estimateGas`: the state of the
-//! node, as in #115 (`0x433dc40`, `RE-012-i11361-simulation-reads`). `0x0801` (`0x38e4880`), `0x0803`
-//! (`0x38df640`), `0x0804` (`0x38e1760`), `0x0805` (`0x38e7c90`), `0x0806` (`0x38e76f0`), `0x0807`
-//! (`0x38e8e40`), `0x0809` (`0x38e3b40`) and `0x0810` (`0x38e3cf0`) are answered here
+//! node, as in #115 (`0x433dc40`, `RE-012-i11361-simulation-reads`). `0x0800` (`0x38e1060`), `0x0801`
+//! (`0x38e4880`), `0x0803` (`0x38df640`), `0x0804` (`0x38e1760`), `0x0805` (`0x38e7c90`), `0x0806`
+//! (`0x38e76f0`), `0x0807` (`0x38e8e40`), `0x0809` (`0x38e3b40`), `0x080a` (`0x38e5070`), `0x080f`
+//! (`0x38e2e10`), `0x0810` (`0x38e3cf0`) and `0x0813` (`0x38e41f0`) are answered here
 //! (`RE-011-i3918-node-state-reads`).
 
 use std::cell::Cell;
 
+use clearinghouse::margin_user_state::BUILTIN_MARGIN_TABLE_ID_LIMIT;
+use dex_registry::registry::PerpDexSlot;
 use evm::ReadPrecompileProvider;
 use evm::system::IntegerReadInput;
 
 use super::NodeEngine;
-use crate::delegation;
+use crate::leverage::MAX_WITHOUT_TIERS;
+use crate::perp_deploy::{Market, margin_tables};
+use crate::perp_ledger::PerpLedger;
+use crate::trades::Held;
+use crate::{clearinghouse_state, delegation};
 
 /// The first asset number of outcomes in `0x0801`.
 const OUTCOMES: u64 = 100_000_000;
+const ASSETS_PER_DEX: u64 = 10_000;
+/// Of a position that a user has not chosen a leverage for (`0x420aee4`).
+const MAX_DEFAULT_LEVERAGE: u8 = 20;
+
+/// A row of the DEX list.
+#[derive(Clone, Copy)]
+enum Dex<'a> {
+    Main(&'a PerpLedger),
+    /// Made by a `perpDeploy`. No user has an account there in this engine.
+    Created(&'a PerpDexSlot<Market>),
+}
+
+/// What a DEX holds of one asset.
+struct Asset<'a> {
+    name: &'a [u8],
+    sz_decimals: u8,
+    margin_table: u32,
+    /// The margin mode is not the normal one. The markets of the first DEX have no such mark here.
+    isolated: bool,
+    oracle_px: u64,
+    mark_px: u64,
+}
+
+impl<'a> Dex<'a> {
+    fn asset(self, index: usize) -> Option<Asset<'a>> {
+        match self {
+            Self::Main(perps) => perps.markets.get(index).map(|market| Asset {
+                name: market.name.as_bytes(),
+                sz_decimals: market.sz_decimals,
+                margin_table: market.margin_table,
+                isolated: false,
+                oracle_px: market.oracle_px,
+                mark_px: market.mark_px,
+            }),
+            Self::Created(slot) => {
+                let house = &slot.clearinghouse.house;
+                let (record, prices) = (house.metadata.assets.records.get(index)?, house.oracle.get(index)?);
+                Some(Asset {
+                    name: &record.name,
+                    sz_decimals: record.decimals,
+                    margin_table: record.key,
+                    isolated: record.flag != 0,
+                    oracle_px: prices[0].values[0],
+                    mark_px: prices[1].values[0],
+                })
+            }
+        }
+    }
+
+    /// The leverage of the first tier of a margin table (`0x3c43150`). `None` if the table is not stored,
+    /// where #115 panics.
+    fn max_leverage(self, table: u32) -> Option<u8> {
+        let first = match self {
+            _ if table < BUILTIN_MARGIN_TABLE_ID_LIMIT => (table != 0).then_some(table as u8),
+            Self::Main(perps) => perps.margin_tables.get(&table)?.first().map(|tier| tier.margin.max_leverage),
+            Self::Created(slot) => {
+                let rows = margin_tables::rows(&slot.clearinghouse.house.metadata.tables);
+                let (_, stored) = rows.into_iter().find(|(id, _)| *id == table)?;
+                stored.tiers().first().map(|tier| tier.max_leverage.get())
+            }
+        };
+        Some(first.unwrap_or(MAX_WITHOUT_TIERS))
+    }
+}
 
 pub(crate) struct ReadPrecompiles<'a> {
     engine: &'a NodeEngine,
@@ -56,39 +127,103 @@ impl<'a> ReadPrecompiles<'a> {
         out
     }
 
-    /// Mark (`0x0806`) or oracle (`0x0807`) price of one perp asset of the first
-    /// DEX, in the price units stored on its market row. An asset naming another
-    /// DEX, or past the last market, is out of range, as in the snapshot reader.
-    /// Without any market the perp state is not loaded and there is no answer.
-    fn perp_price(&self, suffix: u16, asset: u32) -> Result<Option<u64>, String> {
-        let markets = &self.engine.ledgers.perps.markets;
-        if markets.is_empty() {
-            return Ok(None);
+    fn dex(&self, number: u64) -> Option<Dex<'a>> {
+        let ledgers = &self.engine.ledgers;
+        match usize::try_from(number).ok()?.checked_sub(1) {
+            None => (!ledgers.perps.markets.is_empty()).then_some(Dex::Main(&ledgers.perps)),
+            Some(created) => ledgers.deployment.as_ref()?.hip3_dexes().nth(created).map(Dex::Created),
         }
-        let market = (asset < 10_000)
-            .then(|| markets.get(asset as usize))
-            .flatten()
-            .ok_or_else(|| format!("Asset {asset} is out of range."))?;
-        Ok(Some(if suffix == 0x0806 { market.mark_px } else { market.oracle_px }))
+    }
+
+    /// The error for something that no DEX has. Without any market the perp state is not loaded, and
+    /// there is no answer.
+    fn no_such<T>(&self, error: String) -> Result<Option<T>, String> {
+        if self.engine.ledgers.perps.markets.is_empty() { Ok(None) } else { Err(error) }
+    }
+
+    /// A perp asset by its number, 10,000 for each DEX.
+    fn asset(&self, number: u64) -> Result<Option<(Dex<'a>, Asset<'a>)>, String> {
+        let dex = self.dex(number / ASSETS_PER_DEX);
+        match dex.and_then(|dex| Some((dex, dex.asset((number % ASSETS_PER_DEX) as usize)?))) {
+            None => self.no_such(format!("Asset {number} is out of range.")),
+            found => Ok(found),
+        }
+    }
+
+    /// `0x080a`: name, margin table, size decimals, largest leverage and whether margin is only isolated.
+    fn asset_info(&self, number: u64) -> Result<Option<Vec<u8>>, String> {
+        let Some((dex, asset)) = self.asset(number)? else { return Ok(None) };
+        let table = asset.margin_table;
+        Ok(dex.max_leverage(table).map(|leverage| {
+            let (length, isolated) = (asset.name.len() as u64, asset.isolated.into());
+            let head = [0x20, 0xa0, table.into(), asset.sz_decimals.into(), leverage.into(), isolated, length];
+            let mut out = [words(head), asset.name.to_vec()].concat();
+            out.resize(out.len().next_multiple_of(32), 0);
+            out
+        }))
+    }
+
+    /// `0x0800` and `0x0813`: size, entry value, raw USD, leverage and whether the margin is isolated. A user
+    /// that has chosen no leverage has that of the margin table.
+    fn position(&self, user: &[u8; 20], number: u64) -> Result<Option<Vec<u8>>, String> {
+        let Some((dex, asset)) = self.asset(number)? else { return Ok(None) };
+        let (choice, held) = match dex {
+            Dex::Main(perps) => (perps.leverage(user, number as u32), perps.held(user, number)),
+            Dex::Created(_) => (None, None),
+        };
+        let (leverage, isolated) = match choice {
+            Some(choice) => (choice.leverage, !choice.is_cross),
+            // A position without a leverage is no state of #115.
+            None if held.is_some() => return Ok(None),
+            None => match dex.max_leverage(asset.margin_table) {
+                Some(leverage) => (leverage.min(MAX_DEFAULT_LEVERAGE).into(), asset.isolated),
+                None => return Ok(None),
+            },
+        };
+        let Held { size, entry_value, isolated_balance, .. } = held.unwrap_or_default();
+        let raw_usd = if isolated { isolated_balance } else { 0 };
+        Ok(Some([signed(size), words([entry_value]), signed(raw_usd), words([leverage.into(), isolated.into()])].concat()))
+    }
+
+    /// `0x080f`: value, margin, notional and raw USD of the account of `user` on a DEX (`0x3beb980`).
+    fn margin_summary(&self, dex: u64, user: &[u8; 20]) -> Result<Option<Vec<u8>>, String> {
+        let (value, margin, notional, raw_usd) = match self.dex(dex) {
+            Some(Dex::Main(perps)) => match clearinghouse_state::initial_totals(perps, user) {
+                Ok(totals) => totals,
+                Err(_) => return Ok(None),
+            },
+            Some(Dex::Created(_)) => (0, 0, 0, 0),
+            None => return self.no_such("Invalid perp DEX".into()),
+        };
+        Ok(Some([signed(value), words([margin, notional]), signed(raw_usd)].concat()))
     }
 
     /// The reply, or `None` if this node lacks the state for it.
     fn answer(&self, suffix: u16, input: &[u8], integer: Option<IntegerReadInput>) -> Result<Option<Vec<u8>>, String> {
         let engine = self.engine;
-        let user = || input[12..32].try_into().expect("an address that was decoded before");
+        // The address in one of the words, which were decoded before.
+        let user_in = |word: usize| -> [u8; 20] { input[32 * word + 12..][..20].try_into().expect("20 bytes") };
+        let user = || user_in(0);
         // A state file gives only the height and some users. The balances, stakes and prices are not taken from it.
         if engine.started().is_some() && !matches!(suffix, 0x0809 | 0x0810) {
             return Ok(None);
         }
         Ok(match (suffix, integer) {
+            (0x0800 | 0x0813, Some(IntegerReadInput::AddressAndValue(user, asset))) => self.position(&user, asset)?,
             (0x0801, Some(IntegerReadInput::AddressAndValue(user, asset))) => self.spot_balance(&user, asset)?.map(words),
             (0x0803, _) => {
-                crate::clearinghouse_state::withdrawable_of(&engine.ledgers.perps, &user()).ok().map(|wei| words([wei]))
+                clearinghouse_state::withdrawable_of(&engine.ledgers.perps, &user()).ok().map(|wei| words([wei]))
             }
             (0x0804, _) => Some(self.delegations(&user())),
             (0x0805, _) => Some(words(engine.delegator_wei(&user()))),
-            (0x0806 | 0x0807, Some(IntegerReadInput::Index(asset))) => self.perp_price(suffix, asset)?.map(|px| words([px])),
+            (0x0806, Some(IntegerReadInput::Index(asset))) => self.asset(asset.into())?.map(|(_, a)| words([a.mark_px])),
+            (0x0807, Some(IntegerReadInput::Index(asset))) => self.asset(asset.into())?.map(|(_, a)| words([a.oracle_px])),
             (0x0809, _) => Some(words([engine.latest_height()])),
+            (0x080a, Some(IntegerReadInput::Index(asset))) => self.asset_info(asset.into())?,
+            (0x080f, _) => {
+                let dex = u32::from_be_bytes(input[28..32].try_into().expect("a word"));
+                self.margin_summary(dex.into(), &user_in(1))?
+            }
             (0x0810, _) => engine.has_user_row(&user()).map(|exists| words([exists.into()])),
             _ => None,
         })
@@ -98,6 +233,11 @@ impl<'a> ReadPrecompiles<'a> {
 /// Unsigned ABI words.
 fn words<const N: usize>(values: [u64; N]) -> Vec<u8> {
     values.into_iter().flat_map(|value| [[0; 24].as_slice(), &value.to_be_bytes()].concat()).collect()
+}
+
+/// A signed ABI word.
+fn signed(value: i64) -> Vec<u8> {
+    [[if value < 0 { 0xff } else { 0 }; 24].as_slice(), &value.to_be_bytes()].concat()
 }
 
 impl ReadPrecompileProvider for ReadPrecompiles<'_> {

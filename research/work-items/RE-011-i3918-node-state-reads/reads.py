@@ -1,4 +1,5 @@
 """Callbacks of the read precompiles of node #115 on small states:
+0x0800, 0x0806, 0x0807, 0x080a, 0x080f and 0x0813 on DEXes,
 0x0804 on stakes and 0x0810 on the table of users.
 
 A state is written as text (vectors.txt) and laid out in the memory of the interpreter from that text, so that the
@@ -9,6 +10,7 @@ import datetime
 import functools
 import importlib.util
 import pathlib
+import random
 import struct
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -20,11 +22,15 @@ O, X, require, word, words = W.O, W.X, W.require, W.word, W.words
 
 NICHE = 1 << 63
 HASH, SEEDS = 0x4717440, (123, 987)
+# The account of a user without one: a lazy static, here already made, and the word of its Once.
+NO_ACCOUNT, NO_ACCOUNT_ONCE = 0x64FDA80, 0x64FDAF8
 ROOM, ROOM_SIZE = W.ROOM + 0x20000, 0x40000
 USER_ROW, STAKE = 0x60, 0x30                           # bytes of a row
+DEX, ACCOUNT, POSITION, TABLE, TIER = 0x510, 0x98, 0x48, 0x48, 0x28
 EPOCH = 719_163                                        # days from the year 1 to 1970
 
 USER, OTHER, THIRD = W.USER, W.OTHER, b"\xa3" * 20
+USD = 1_000_000
 
 
 def hx(data):
@@ -32,7 +38,7 @@ def hx(data):
 
 
 class State:
-    """Lines of text: `stake` and `user`."""
+    """Lines of text: `dex`, then its `asset`, `table`, `account` and `position` lines; `stake` and `user` lines."""
 
     def __init__(self, name, lines, ring=True):
         self.name, self.lines, self.ring = name, lines, ring
@@ -73,6 +79,60 @@ class Layout:
 
     def users(self, at, state):
         self.index(at, [bytes(0x48) + bytes.fromhex(who) for who, in state.rows("user")], USER_ROW, 0x48)
+
+    def dexes(self, at, state):
+        rows, dex = [], None
+        for line in state.lines:
+            kind, *f = line.split()
+            if kind == "dex":
+                rows.append(dex := dict(asset=[], table=[], account=[], position=[]))
+            elif dex is not None and kind in dex:
+                dex[kind].append(f)
+        base = self.block(bytes(DEX * len(rows)), 16)
+        self.words(at, len(rows), base, len(rows))
+        for n, dex in enumerate(rows):
+            self.dex(base + DEX * n, n, dex, state.ring)
+
+    def dex(self, at, n, dex, ring):
+        assets, prices = b"", b""
+        for name, table, flag, decimals, oracle, mark in dex["asset"]:
+            name = bytes.fromhex(name.strip("-"))
+            text = self.block(name) if name else 1
+            assets += struct.pack("<3QIBB2x", len(name), text, len(name), int(table), int(flag), int(decimals))
+            prices += struct.pack("<12Q", int(oracle), 11, 12, 13, int(mark), 21, 22, 23, 31, 32, 33, 34)
+        count = len(dex["asset"])
+        self.words(at, count, self.block(assets, 8), count)
+        self.words(at + 0x148, count, self.block(prices, 8), count)
+        self.words(at + 0x50, n)
+        self.tables(at + 0x30, sorted((int(t), tiers) for t, tiers in dex["table"]), ring)
+        accounts = []
+        for who, cash in dex["account"]:
+            held = sorted((int(p[1]), list(map(int, p[2:]))) for p in dex["position"] if p[0] == who)
+            data = b"".join(struct.pack("<QIIqqqqqQQ", asset, *p) for asset, p in held)
+            row = struct.pack("<4Q", max(len(held), 1), self.block(data, POSITION), 0, len(held)).ljust(0x48, b"\0")
+            accounts.append((row + struct.pack("<q", int(cash))).ljust(0x80, b"\0") + bytes.fromhex(who))
+        self.index(at + 0x60, accounts, ACCOUNT, 0x80)
+
+    def tables(self, at, tables, ring):
+        values = []
+        for _, tiers in tables:
+            rows = [tuple(map(int, t.split(":"))) for t in tiers.split(",") if t != "-"]
+            data = b"".join(struct.pack("<5Q", lower, 0, 0, deduction, leverage) for lower, leverage, deduction in rows)
+            values.append(struct.pack("<7Q", 0, 1, 0, max(len(rows), 1), self.block(data, TIER), 0, len(rows)).ljust(0x40, b"\0"))
+        keys = [number for number, _ in tables]
+        if ring:                                       # a ring whose rows begin in its middle
+            size = len(keys) + 1
+            data = bytearray(TABLE * size)
+            for i, (key, value) in enumerate(zip(keys, values)):
+                slot = (len(keys) // 2 + 1 + i) % size * TABLE
+                data[slot:slot + TABLE] = struct.pack("<Q", key) + value
+            self.words(at, size, self.block(bytes(data)), len(keys) // 2 + 1, len(keys))
+            return
+        leaf = self.block(b"".join(values), 0x300)
+        for i, key in enumerate(keys):
+            self.mem.write(leaf + 0x2C8 + 4 * i, 4, key)
+        self.mem.write(leaf + 0x2F6, 2, len(keys))
+        self.words(at, NICHE, leaf if keys else 0, 0, len(keys))
 
     def stakes(self, at, state):
         users = {}
@@ -130,6 +190,10 @@ class World:
         layout, users = Layout(img, self.mem, self.block), W.SPOT           # no read here looks at the spot state
         for at, value in ((0x08, W.DEXES), (0x20, W.STAKING), (0x40, users)):
             self.mem.write(W.CTX + at, 8, value)
+        for i, value in enumerate((0, 8, 0, 0) + (0,) * 11):
+            self.mem.statics[NO_ACCOUNT + 8 * i] = value
+        self.mem.statics[NO_ACCOUNT_ONCE] = 0
+        layout.dexes(W.DEXES, state)
         layout.stakes(W.STAKING + 0xF0, state)
         layout.users(users, state)
 
@@ -159,15 +223,55 @@ def date(day):
     return at.year << 13 | at.timetuple().tm_yday << 4
 
 
+def asset(name, table=20, flag=0, decimals=5, oracle=1_000, mark=1_004):
+    return "asset %s %d %d %d %d %d" % (hx(name), table, flag, decimals, oracle, mark)
+
+
+def account(who, cash):
+    return "account %s %d" % (who.hex(), cash)
+
+
+def position(who, number, size, leverage, isolated=0, raw=0, entry=0, table=20, funding=(5, -6, 7)):
+    return "position %s %d %d %d %d %d %d %d %d %d %d" % (who.hex(), number, isolated, leverage, raw, size, *funding, entry, table)
+
+
 def stake(who, n, wei, day=EPOCH + 20_000, second=3_600, nano=5_999_999):
     return "stake %s %s %d %d %d %d" % (who.hex(), (bytes([n]) * 20).hex(), wei, day, second, nano)
 
 
 M64 = 2**64 - 1
+MAIN = ["dex", asset(b"BTC", 40), asset(b"ETH", 0, mark=7_000_000, oracle=2**63 - 1, decimals=4), asset(b"A" * 32, 50, decimals=0),
+        asset(b"", 51), asset(b"B" * 33, 1, mark=1, oracle=0), asset(b"kX", 49),
+        "table 50 0:25:0,1000000:10:5", "table 51 -"]
+CREATED = ["dex", asset(b"abc:FOO", 3, 1, 2, 10_500_000, 10_400_000), asset(b"abc:B", 51, 2, 0, 5, 0), asset(b"abc:C", 10, 0, 6, M64, M64 - 1),
+           "table 50 0:50:0", "table 51 0:7:0,500000:3:9",
+           "dex", asset(b"q:Z", 21, 1), "table 50 0:50:0"]
+HELD = [account(USER, -1_234_567), position(USER, 0, 3, 7, entry=2_900), position(USER, 1, -2, 3, isolated=1, raw=20 * USD, entry=13 * USD, table=0),
+        position(USER, 2, 0, 9, isolated=1, table=50), position(USER, 5, 0, 12, table=49),
+        account(OTHER, 50 * USD), position(OTHER, 0, -40, 40, isolated=1, raw=-5, entry=M64, table=40), account(THIRD, 0)]
 STAKES = [stake(USER, 9, 40), stake(USER, 3, 2, EPOCH - 1, 86_399, 999_000_000), stake(OTHER, 1, M64, EPOCH, 0, 999_999)]
 
 
+def drawn(count=24, seed=0x3BEB980):
+    """An account with up to four positions, long and short, cross and isolated, in units that do not divide evenly."""
+    r = random.Random(seed)
+    for _ in range(count):
+        marks = [r.choice([1, 999, 1_004, 7_000_001, 10**10]) for _ in range(4)]
+        lines = ["dex", *(asset(b"M%d" % n, r.choice([3, 20, 40]), mark=mark) for n, mark in enumerate(marks))]
+        lines.append(account(USER, r.choice([0, -1, 1, r.randrange(-10**9, 10**9), r.randrange(10**13)])))
+        for number, mark in enumerate(marks):
+            if r.random() < .7:
+                size, isolated = r.choice([-1, 1]) * r.choice([1, 3, r.randrange(10**5)]), int(r.random() < .5)
+                raw = r.choice([0, -size * mark, r.randrange(-10**9, 10**9)]) if isolated else 0
+                lines.append(position(USER, number, size, r.choice([1, 3, 7, 40]), isolated, raw, r.randrange(10**12)))
+        yield lines
+
+
 def states():
+    yield State("one-dex", MAIN + HELD[:5])
+    yield State("three-dexes", MAIN + HELD + CREATED)
+    yield State("three-dexes-as-trees", MAIN + HELD + CREATED, ring=False)
+    yield from (State("drawn-%d" % n, lines) for n, lines in enumerate(drawn()))
     yield State("stakes", STAKES)
     yield State("stakes-as-trees", STAKES, ring=False)
     many = [stake(USER, 200 - n, 10**n, EPOCH + 365 * n, n, n * 1_000_000) for n in range(12)]
@@ -178,7 +282,22 @@ def states():
     yield State("five-users", ["user " + who.hex() for who in (USER, THIRD, bytes(20), b"\xff" * 20, b"\x22" * 20)])
 
 
+POSITIONS, OF_ASSET = (0x0800, 0x0813), (0x0806, 0x0807, 0x080A)
+
+
 def calls(state):
+    if state.name.startswith("drawn"):
+        yield 0x080F, word(0) + word(USER)
+        yield from ((0x0813, word(USER) + word(number)) for number in range(4))
+    elif "dex" in state.lines:
+        for number in (0, 1, 2, 3, 4, 5, 6, 9_999, 10_000, 10_001, 10_002, 10_003, 20_000, 20_001, 30_000, 2**32 - 1):
+            yield from ((suffix, word(number)) for suffix in OF_ASSET)
+        for who in (USER, OTHER, THIRD, b"\x05" * 20):
+            for number in (0, 1, 2, 3, 4, 5, 6, 10_000, 10_001, 10_002, 10_003, 20_000, 65_535, 65_536, 2**32 - 1, 2**32):
+                yield from ((suffix, word(who) + word(number)) for suffix in POSITIONS)
+            yield from ((0x080F, word(dex) + word(who)) for dex in (0, 1, 2, 3, 2**32 - 1, 2**32))
+        for suffix, data in ((0x0806, word(0)), (0x080A, word(2)), (0x0800, word(USER) + word(0)), (0x080F, word(0) + word(USER))):
+            yield from ((suffix, bad) for bad in (b"", data[:-1], b"\1" + data[1:], data + b"\7"))
     if state.rows("stake"):
         for who in (USER, OTHER, THIRD):
             yield 0x0804, word(who)
@@ -192,7 +311,9 @@ def calls(state):
 
 GAS = 1_000_000
 # A state and a call whose reply is tried with less gas as well.
-PRICED = (("stakes", 0x0804, word(USER)), ("stakes", 0x0804, word(THIRD)),
+PRICED = (("three-dexes", 0x0800, word(USER) + word(0)), ("three-dexes", 0x0813, word(USER) + word(10_000)),
+          ("three-dexes", 0x080F, word(0) + word(USER)), ("three-dexes", 0x080A, word(4)), ("three-dexes", 0x080A, word(3)),
+          ("three-dexes", 0x0806, word(10_000)), ("stakes", 0x0804, word(USER)), ("stakes", 0x0804, word(THIRD)),
           ("twelve-stakes", 0x0804, word(USER)), ("one-user", 0x0810, word(USER)))
 
 

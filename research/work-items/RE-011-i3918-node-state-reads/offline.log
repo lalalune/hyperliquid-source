@@ -6,27 +6,34 @@ the repository gave it the vendored libc 0.2.186. No file of the repository was 
 $ python3 -B research/work-items/RE-011-i3918-node-state-reads/verify.py | diff -u research/work-items/RE-011-i3918-node-state-reads/observations.txt - && echo same
 same
 
-$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib
+$ cargo test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml --lib --test evm_simulation_context --test activation_fee --test evm_call_and_estimate_gas --test info_state --test class_transfer
+Running unittests src/lib.rs
+test clearinghouse_state::tests::a_position_on_a_table_without_tiers_is_an_error ... ok
+test clearinghouse_state::tests::a_position_on_a_builtin_margin_table_is_answered ... ok
+test clearinghouse_state::tests::what_the_target_stops_at_is_an_error ... ok
+test clearinghouse_state::tests::positions_are_answered_in_the_json_of_node_115 ... ok
+test clearinghouse_state::tests::an_account_without_positions_has_its_cash ... ok
+test engine::deployment_tests::oracle::new_prices_and_the_daily_roll_survive_a_restart ... ok
 test engine::node_state_reads_tests::a_start_from_a_state_file_answers_the_height_and_its_users ... ok
+test engine::node_state_reads_tests::an_impossible_perp_state_is_not_answered ... ok
 test engine::node_state_reads_tests::an_address_without_a_known_row_is_not_answered ... ok
-test engine::read_precompiles::tests::a_read_without_state_is_reported ... ok
 test engine::read_precompiles::tests::mark_and_oracle_reads_answer_from_the_market_row ... ok
-test engine::user_role_tests::an_address_without_a_known_row_is_missing_only_if_nothing_names_it ... ok
-test engine::user_role_tests::restored_user_roles_resolve_agents_then_vaults_then_sub_accounts ... ok
-test engine::node_state_reads_tests::reads_give_what_115_gives_on_the_same_states ... ok
+test engine::read_precompiles::tests::a_read_without_state_is_reported ... ok
 test engine::read_precompiles::tests::reads_find_what_they_find_in_115 ... ok
-test result: ok. 560 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 64.46s
-
-$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test evm_simulation_context --test activation_fee --test evm_call_and_estimate_gas --test agents --test delegations
-     Running tests/activation_fee.rs
+test engine::node_state_reads_tests::reads_give_what_115_gives_on_the_same_states ... ok
+test result: ok. 561 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 155.28s
+Running tests/activation_fee.rs
 test a_send_makes_users_of_both_accounts ... ok
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
-     Running tests/agents.rs
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
-     Running tests/delegations.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
-     Running tests/evm_call_and_estimate_gas.rs
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
-     Running tests/evm_simulation_context.rs
+Running tests/class_transfer.rs
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+Running tests/evm_call_and_estimate_gas.rs
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+Running tests/evm_simulation_context.rs
 test simulations_read_the_core_state ... ok
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.64s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.20s
+Running tests/info_state.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+An earlier run of the library at a load of 45 had one failure: files_equal_the_bytes_of_node115 (referrer states) got no reply from its
+loopback server in time (os error 35). It passed alone and in the run above.

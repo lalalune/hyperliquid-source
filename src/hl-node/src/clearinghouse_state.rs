@@ -277,6 +277,15 @@ pub(crate) fn withdrawable_of(ledger: &PerpLedger, user: &Address) -> Result<u64
     withdrawable(ledger, user, cash, &rows)
 }
 
+/// Value, margin, notional and raw USD over all positions of an account of the first DEX, as `0x3beb980` returns
+/// them to `0x2b92000` and to the precompile `0x080f` (`0x38e3184`).
+pub(crate) fn initial_totals(ledger: &PerpLedger, user: &Address) -> Result<(i64, u64, u64, i64), String> {
+    let (cash, rows) = holdings(ledger, user)?;
+    // The margin of the leverage needs no margin table.
+    let totals = Totals::new(cash, rows.iter(), MarginRequirement::Initial, &MarginTableStore::new())?;
+    Ok((totals.value, totals.margin, totals.notional, totals.raw))
+}
+
 /// An account that does not exist is answered like an empty one (`0x2b91fba`).
 /// Values that #115 would stop at, and state that is not stored, are an error.
 pub fn json(ledger: &PerpLedger, user: &Address, dex: &str, time_ms: u64) -> Result<String, String> {
