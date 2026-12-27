@@ -273,6 +273,16 @@ RELOCS = [
 ]
 
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    return text.split("\n")
+
+
 def require(condition, message):
     # A non-bool condition (1, 'false') passed unchecked, and a
     # non-str message was accepted as the failure text.
@@ -1629,7 +1639,7 @@ def read_packet(directory):
         require(lines.endswith('\n'),
                 'MANIFEST.sha256 is not canonical text')
         listed = {}
-        for line in lines.splitlines():
+        for line in _evidence_lines(lines):
             digest, sep, name = line.partition('  ')
             require(sep and name and name not in listed
                     and '/' not in name,
