@@ -54,6 +54,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -270,7 +289,7 @@ def parse_eh_frame(data):
     secs = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        nm, typ, flags, addr, offset, size = struct.unpack_from("<IIQQQQ", data, off)
+        nm, typ, flags, addr, offset, size = _unpack_from_strict("<IIQQQQ", data, off)
         secs.append((nm, typ, flags, addr, offset, size))
     strtab_off, strtab_size = secs[e_shstrndx][4], secs[e_shstrndx][5]
     if strtab_off + strtab_size > len(data):
@@ -295,13 +314,13 @@ def parse_eh_frame(data):
     end = base_off + size
     while p + 4 <= end:
         rec = p
-        length = struct.unpack_from("<I", data, p)[0]
+        length = _unpack_from_strict("<I", data, p)[0]
         if length == 0:
             break
         rec_end = rec + 4 + length
         if length < 4 or rec_end > end:
             raise ValueError("truncated .eh_frame record")
-        cie_id = struct.unpack_from("<I", data, p + 4)[0]
+        cie_id = _unpack_from_strict("<I", data, p + 4)[0]
         if cie_id == 0:
             q = p + 8
             if q >= rec_end:
@@ -351,8 +370,8 @@ def parse_eh_frame(data):
             assert (enc & 0x70) == 0x10 and (enc & 0x0F) == 0x0B
             field_off = p + 8
             field_va = base_va + (field_off - base_off)
-            init = struct.unpack_from("<i", data, field_off)[0] + field_va
-            rng = struct.unpack_from("<I", data, field_off + 4)[0]
+            init = _unpack_from_strict("<i", data, field_off)[0] + field_va
+            rng = _unpack_from_strict("<I", data, field_off + 4)[0]
             fdes.append((init, init + rng))
         p = rec + 4 + length
     fdes.sort()
@@ -371,7 +390,7 @@ def sections(node):
     secs = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        nm, typ, flags, addr, offset, size = struct.unpack_from("<IIQQQQ", node, off)
+        nm, typ, flags, addr, offset, size = _unpack_from_strict("<IIQQQQ", node, off)
         secs.append((nm, typ, flags, addr, offset, size))
     strtab_off, strtab_size = secs[e_shstrndx][4], secs[e_shstrndx][5]
     if strtab_off + strtab_size > len(node):
@@ -1316,7 +1335,7 @@ def main():
         if nm == ".rela.dyn":
             dyn_total = s[5] // 24
             for j in range(dyn_total):
-                rtype = struct.unpack_from("<Q", node, s[4] + j * 24 + 8)[0] & 0xFFFFFFFF
+                rtype = _unpack_from_strict("<Q", node, s[4] + j * 24 + 8)[0] & 0xFFFFFFFF
                 if rtype == 8:
                     rel_count += 1
         if nm == ".rela.plt":
@@ -1337,7 +1356,7 @@ def main():
     pos = tbytes.find(b"\xe8")
     while pos != -1:
         if pos + 5 <= len(tbytes):
-            rel = struct.unpack_from("<i", tbytes, pos + 1)[0]
+            rel = _unpack_from_strict("<i", tbytes, pos + 1)[0]
             tgtv = tva + pos + 5 + rel
             va = tva + pos
             k = bisect.bisect_right(starts, va) - 1
