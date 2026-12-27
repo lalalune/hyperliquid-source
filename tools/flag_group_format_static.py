@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """RE-015: digest-bound node115 format consumer 0x141e3a0 of the flag-group pointer."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -63,7 +78,7 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_next_required((s for s in sections(data) if s['name']=='.rela.dyn'), "s matching s['name']=='.rela.dyn'")
     by_offset={}
     target_hits=[]
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
@@ -173,7 +188,7 @@ def rdx_path(rdx):
 
 
 def address_as_data_count(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_next_required((s for s in sections(data) if s['name']=='.rela.dyn'), "s matching s['name']=='.rela.dyn'")
     needle=struct.pack('<Q',CONSUMER);count=0;index=data.find(needle)
     while index!=-1:
         if not (sec['offset']<=index<sec['offset']+sec['size']):
@@ -183,7 +198,7 @@ def address_as_data_count(data):
 
 
 def slot_call_census(data,fdes):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_next_required((s for s in sections(data) if s['name']=='.text'), "s matching s['name']=='.text'")
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     ff15=[];index=body.find(b'\xff\x15')
     while index!=-1:
