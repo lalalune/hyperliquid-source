@@ -1,0 +1,62 @@
+$ python3 -B research/work-items/RE-010-node115-exchange-binary-inventory/exchange_inventory.py --check
+ok    inventory.tsv is reproduced: 1912 functions, with the owners of 12821 more that stand beside listed ones (registered-near.tsv)
+ok    the 135313 function extents equal an independent .eh_frame reader
+ok    every row is one whole .eh_frame function
+ok    owned rows have strong or probable evidence, held rows are weak
+ok    open.tsv, moves.tsv and undecided.tsv follow from inventory.tsv
+ok    summary.json counts the tables: 1176 functions, 2783780 bytes
+ok    control: without its derive text the decision on 0x18062c0 changes
+ok    control: without its Location the decision on 0x235a050 changes
+ok    control: without the field sets the decision on 0x2588530 changes
+ok    control: without the answer of the shared rules the decision on 0x180ac80 changes
+ok    control: a held function rests on the registry alone: without its window 0x17fbf60 changes
+ok    control: leaving one listed function out changes the summary
+ok    six controls ran
+exit 0
+$ python3 -B research/work-items/RE-010-node115-exchange-binary-inventory/bar.py --check
+ok    two decodes of the 1176 listed functions agree on every branch and rip-relative operand
+ok    3190 data addresses are reproduced
+ok    4995 called or referenced functions are reproduced
+ok    every recorded data window is registered in this checkout and holds its address
+ok    every listed function has an unwind row, and no verdict of this checkout is worse than the recorded one
+ok    callees.tsv adds up to the totals
+ok    bar.json follows from the tables and the binary
+ok    control: one missing function changes the call table
+ok    control: one missing data window changes the totals
+ok    control: one changed unwind verdict changes the totals
+ok    control: one dropped open field changes the totals
+ok    four controls ran
+exit 0
+$ python3 -B research/work-items/RE-010-node115-exchange-binary-inventory/audit.py --check
+audit: 1118 windows, 11967 data operands, {"nothing stored": 5456, "stored content without a verdict": 234, "judged again": 6277}
+{
+ "exchange": {
+  "equal": {
+   "fields": 5836,
+   "windows": 333
+  },
+  "never compiled": {
+   "fields": 131,
+   "windows": 131
+  },
+  "not recorded in the evidence": {
+   "fields": 5690,
+   "windows": 683
+  },
+  "only a path or line difference": {
+   "fields": 310,
+   "windows": 89
+  }
+ }
+}
+controls refused: {"Location line changed": 392, "address moved by one": 756, "flipped byte": 3006, "jump table entry moved": 563, "run of one letter": 788, "text behind a pointer changed": 566, "word of an object changed (lengths, lines, sizes)": 704}
+reuse: 134 rows that carry the body of another window
+  exchange     a specific callee agrees                             27
+  exchange     a specific callee agrees, another differs            14
+  exchange     a text or constant agrees                            60
+  exchange     callees differ, no text or specific callee agrees    14
+  exchange     no witness: only shape                               5
+  exchange     some texts agree, some differ                        2
+  exchange     texts or data differ, none agrees                    12
+controls: the 4 known wrong transport copies are refused
+exit 0
