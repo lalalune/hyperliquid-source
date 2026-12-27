@@ -252,6 +252,8 @@ class IdentityTest(unittest.TestCase):
             walk.parse_eh_frame("x" * 100)
 
     def test_packet_records_manifest_controls(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lockwait-caller-1site-resolver-fixed-340/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['EVIDENCE.md', 'README.md', 'lockwait_caller_1site_resolver_fixed_340.hex', 'lockwait_caller_1site_resolver_fixed_340.objdump.txt', 'records.json'])
         raw = (PACKET / "records.json").read_bytes()
         rec = walk._read_records(raw)
         self.assertEqual(rec["window"], {"bytes": 704,
