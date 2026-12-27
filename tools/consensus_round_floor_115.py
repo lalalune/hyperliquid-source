@@ -626,6 +626,12 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0xF0 and repne and not opsize and not rep:
+            # SSE3 unaligned 128-bit load; the register form is #UD.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("lddqu register form at %#x" % va)
+            return finish("lddqu", ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1210,6 +1216,9 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "lddqu":
+            # Load the full unaligned 128 bits from memory.
+            self.xmm[row.a[1]] = self.vector(row.b)
         else:
             self.step_vector(row, op)
         return row.next
