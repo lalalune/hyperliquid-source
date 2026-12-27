@@ -276,7 +276,19 @@ def context(im,index,roots):
                 data={hex(k):v.hex() for k,v in DATA.items()},slots={hex(k):v for k,v in SLOTS.items()})
 
 
+EXPECTED_EARLIER_JSON_SHA256 = '57990e3cfae9b5a3aeacee0d99861b299645ff5a8da65916b7f2805e29b17b14'
+
+def earlier_json_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_EARLIER_JSON_SHA256 else 'earlier.json'
+
+
 def verify(im,index,exports):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if earlier_json_exact_mismatch(open(_exact_dir / 'earlier.json', 'rb').read()):
+        raise AssertionError('earlier.json exact mismatch')
     roots,builds = select(im,index)
     records,repeated,raw = [],[],bytearray()
     for a,(_,method,dep) in METHODS.items():
