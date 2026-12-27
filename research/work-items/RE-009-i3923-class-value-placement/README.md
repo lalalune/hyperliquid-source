@@ -89,3 +89,29 @@ python3 -B research/work-items/RE-009-node115-apply-block/verify.py --controls
 python3 -B research/work-items/RE-009-i3923-class-value-placement/block_link.py
 python3 -B tools/run_tests.py tests --only tests/test_abci_block_placement_115.py
 ```
+
+## Rebuild the block objects before placement
+
+With the original lockfile dependencies in the local Cargo cache, run
+`python3 -B research/work-items/RE-009-i3923-class-value-placement/rebuild_blocks.py`
+from the repository root. The verifier uses the original offline build
+routine in RE-009-node115-apply-block. It selects exactly one function
+per size by symbol and length, before looking at the node.
+
+For a Linux cache missing chrono 0.4.38 and the Android time-zone
+index entry, add `--vendored-chrono`. This path uses a fresh temporary
+workspace and the repository source in src/node115-base/vendor/chrono-0.4.38.
+Only in that copy it removes the Android-only dependency and feature
+reference and points Cargo at the local chrono package. It checks the
+resolved package versions, sources and checksums against the original
+lockfile, allowing only the local chrono source and absence of
+android-tzdata 0.1.1. The other Linux dependencies and registry metadata
+must already be cached. The repository manifests and lockfile stay intact.
+
+Two clean Linux x86-64 runs of the vendored build reproduced the 6,072
+and 6,326 unlinked bytes, call-frame instructions, augmentation and
+208- and 232-byte exception tables. Build-specific symbol hashes varied.
+The check requires consistent one-to-one renaming across both objects,
+identical field positions, kinds and addends, and matching referenced
+constants. It then uses the fresh symbol names in the peer comparison.
+The resulting 12,398 bytes match after target-assisted placement.

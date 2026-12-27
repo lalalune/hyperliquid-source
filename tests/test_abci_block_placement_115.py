@@ -61,5 +61,37 @@ class BlockPlacement(unittest.TestCase):
             self.assertEqual(row["prior_candidate"]["prior_candidate"]["comparison_mode"], "extent-mismatch")
 
 
+
+class RebuildControls(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import sys
+        spec = importlib.util.spec_from_file_location("abci_rebuild", PACKET / "rebuild_blocks.py")
+        cls.module = importlib.util.module_from_spec(spec)
+        from unittest.mock import patch
+        with patch.dict(sys.modules, {"block_link": v}):
+            spec.loader.exec_module(cls.module)
+
+    def test_compiler_renaming(self):
+        before = dict(symbol="func17haaaaaaaaaaaaaaaaE", offset=12, addend=-4, kind=4)
+        after = dict(before, symbol="func17hbbbbbbbbbbbbbbbbE")
+        self.module.compare_fields([after], [before], {}, {})
+        for change in [dict(symbol="other"), dict(offset=13), dict(kind=2), dict(addend=0)]:
+            with self.assertRaises(ValueError):
+                self.module.compare_fields([dict(after, **change)], [before], {}, {})
+
+    def test_collapsed_and_split_symbols(self):
+        first = dict(symbol="func17haaaaaaaaaaaaaaaaE")
+        second = dict(symbol="func17hbbbbbbbbbbbbbbbbE")
+        for a, b in (([first, first], [first, second]), ([first, second], [first, first])):
+            with self.assertRaisesRegex(ValueError, "symbol correspondence"):
+                self.module.compare_fields(a, b, {}, {})
+
+    def test_field_constant(self):
+        field = dict(symbol="item", data="0000")
+        with self.assertRaisesRegex(ValueError, "compiler field data"):
+            self.module.compare_fields([field], [dict(field, data="0100")], {}, {})
+
+
 if __name__ == "__main__":
     unittest.main()
