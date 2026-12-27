@@ -13,6 +13,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -308,29 +333,29 @@ def bind_recorder(data, fdes):
         raise ValueError('conversion constants changed')
     _, window = read_va(data, RECORDER, WINDOW_END - RECORDER)
     return {
-        'fde': {'start_va': hex(RECORDER), 'end_va': hex(RECORDER_END)},
-        'window': {'start_va': hex(RECORDER), 'end_va': hex(WINDOW_END),
+        'fde': {'start_va': _hex_strict(RECORDER), 'end_va': _hex_strict(RECORDER_END)},
+        'window': {'start_va': _hex_strict(RECORDER), 'end_va': _hex_strict(WINDOW_END),
                    'bytes': len(window), 'sha256': hashlib.sha256(window).hexdigest()},
         'entry': {'rdi': 'state (saved in rbx)', 'esi': 'tag (saved in ebp)',
                   'rdx': 'checkpoint pointer (saved in r14): qword +0, dword +8'},
-        'clock': {'helper_va': hex(NOW), 'edi': 1, 'slot_va': hex(CLOCK_SLOT), 'import': clock_name,
+        'clock': {'helper_va': _hex_strict(NOW), 'edi': 1, 'slot_va': _hex_strict(CLOCK_SLOT), 'import': clock_name,
                   'calls': ['0x5b2a155', '0x5b2a1f1']},
-        'difference': {'helper_va': hex(SUB), 'call_va': '0x5b2a18e',
+        'difference': {'helper_va': _hex_strict(SUB), 'call_va': '0x5b2a18e',
                        'nonzero_result_byte': 'keeps 0.0',
                        'value': 'qword [rsp+0x10] as unsigned f64 + dword [rsp+0x18] / 1e9',
-                       'u64_conversion_constants_va': [hex(U64_HI), hex(U64_BIAS)],
+                       'u64_conversion_constants_va': [_hex_strict(U64_HI), _hex_strict(U64_BIAS)],
                        'nanos_divisor': f64(data, NANOS),
                        'equal_to_or_unordered_with_inf': 'keeps 0.0',
                        'stored_at': 'rsp+0x70'},
         'checkpoint_reset': {'call_va': '0x5b2a1f1', 'stores': ['0x5b2a1f6 qword +0', '0x5b2a1f9 dword +8']},
-        'keyed_call': {'va': '0x5b2a21a', 'target_va': hex(KEYED),
+        'keyed_call': {'va': '0x5b2a21a', 'target_va': _hex_strict(KEYED),
                        'args': 'rdi=rsp+8, rsi=state, edx=tag'},
-        'host_call': {'va': '0x5b2a232', 'target_va': hex(HOST),
+        'host_call': {'va': '0x5b2a232', 'target_va': _hex_strict(HOST),
                       'args': 'rdi=rsp+8, rsi=&tag byte at rsp+0xe0, rdx=rsp+0x98',
-                      'host_tag_load': {'va': hex(HOST_TAG_LOAD[0]), 'bytes': HOST_TAG_LOAD[1]}},
-        'sink_call': {'va': '0x5b2a24c', 'slot_va': hex(SINK_SLOT), 'target_va': hex(SINK),
+                      'host_tag_load': {'va': _hex_strict(HOST_TAG_LOAD[0]), 'bytes': HOST_TAG_LOAD[1]}},
+        'sink_call': {'va': '0x5b2a24c', 'slot_va': _hex_strict(SINK_SLOT), 'target_va': _hex_strict(SINK),
                       'args': 'rdi=host result, esi=1, rdx=Location, xmm0=value at rsp+0x70'},
-        'location': {'va': hex(LOCATION), 'path_va': hex(LOCATION_PATH),
+        'location': {'va': _hex_strict(LOCATION), 'path_va': _hex_strict(LOCATION_PATH),
                      'path': path.decode('ascii'), 'line': line, 'column': column},
     }
 
@@ -360,9 +385,9 @@ def bind_sites(data, fdes):
         fixed(data, cmp_va, cmp_hex)
         if const_va is not None:
             fixed(data, const_va, const_hex)
-        rows.append({'site_va': hex(row['site']), 'fde': [hex(v) for v in row['fde']], 'tag': tag,
-                     'tag_insn_va': hex(tag_va), 'checkpoint_lea_va': hex(lea_va),
-                     'state_offset': '0x12a0', 'guard_cmp_va': hex(cmp_va)})
+        rows.append({'site_va': _hex_strict(row['site']), 'fde': [_hex_strict(v) for v in row['fde']], 'tag': tag,
+                     'tag_insn_va': _hex_strict(tag_va), 'checkpoint_lea_va': _hex_strict(lea_va),
+                     'state_offset': '0x12a0', 'guard_cmp_va': _hex_strict(cmp_va)})
     # The tag-0 guard compares with an inline imm64; the block FDE builds 0x8000000000000000 + 1 once
     # (mov rax, imm64; inc rax at 0x5a067bf) and reuses it from [rsp+0x118].
     fixed(data, 0x5a067bf, '48ffc0')
@@ -378,8 +403,8 @@ def bind_sites(data, fdes):
         a, ah, b, bh = row['stores']
         fixed(data, a, ah)
         fixed(data, b, bh)
-        checkpoints.append({'fde_start_va': hex(row['fde']), 'clock_call_va': hex(call),
-                            'store_vas': [hex(a), hex(b)]})
+        checkpoints.append({'fde_start_va': _hex_strict(row['fde']), 'clock_call_va': _hex_strict(call),
+                            'store_vas': [_hex_strict(a), _hex_strict(b)]})
     return rows, checkpoints
 
 
