@@ -626,6 +626,15 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and 0x38 <= window[pos] <= 0x3F:
+            # SSE4.1 packed min/max family.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            name = {0x38: "pminsb", 0x39: "pminsd", 0x3A: "pminuw",
+                    0x3B: "pminud", 0x3C: "pmaxsb", 0x3D: "pmaxsd",
+                    0x3E: "pmaxuw", 0x3F: "pmaxud"}[third]
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1210,6 +1219,25 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pminsb", "pminsd", "pminuw", "pminud",
+                    "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            size = {"b": 1, "w": 2, "d": 4}[op[-1]]
+            bits = 8 * size
+            mask = (1 << bits) - 1
+            signed = op[4] == "s"
+            lanes_out = []
+            for lane in range(16 // size):
+                pair = []
+                for value in (left, right):
+                    raw = (value >> (bits * lane)) & mask
+                    if signed and raw >> (bits - 1):
+                        raw -= 1 << bits
+                    pair.append(raw)
+                pick = min(pair) if op.startswith("pmin") else max(pair)
+                lanes_out.append(pick & mask)
+            self.xmm[row.a[1]] = sum(
+                lane << (bits * index) for index, lane in enumerate(lanes_out))
         else:
             self.step_vector(row, op)
         return row.next
