@@ -11,16 +11,33 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-011-i3922-rpc-limits-reload-115'
 
 
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
+
 class LimitsReload(unittest.TestCase):
     def test_complete_packet(self):
-        files = {'README.md', 'build.py', 'probe.rs', 'verify.py', 'records.json', 'offline.log',
-                 'reload.bin', 'placed.bin', 'non-strict.bin'}
-        lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
-        self.assertEqual(len(lines), len(files))
-        self.assertEqual({line.split('  ', 1)[1] for line in lines}, files)
-        for line in lines:
-            want, name = line.split('  ', 1)
-            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
+        entries = manifest_entries((PACKET / "MANIFEST.sha256").read_text(encoding="utf-8"))
+        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_field_writes(self):
         doc = json.loads((PACKET / 'records.json').read_text())
