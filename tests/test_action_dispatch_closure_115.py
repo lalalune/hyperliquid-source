@@ -17,6 +17,7 @@ PACKET = REPO / "research" / "work-items" / "RE-010-node115-action-dispatch-clos
 
 class TestActionDispatchClosure115(unittest.TestCase):
     def test_manifest_sha256_and_no_pycache(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'records.json', 'verify.py'])
         self.assertFalse((PACKET / "__pycache__").exists())
         manifest = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
         self.assertGreaterEqual(len(manifest), 3)
