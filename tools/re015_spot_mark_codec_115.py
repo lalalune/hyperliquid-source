@@ -260,10 +260,17 @@ def decode(image, va):
         kw.update(op={0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0xeb: 'jmp'}[op])
         kw['target'] = va + i + rel
     elif two and op in (0x0f84, 0x0f85, 0x0f82, 0x0f83, 0x0f86, 0x0f87):
+        # 66h without REX.W makes this Jcc rel16, not the rel32 form
+        # modelled here (66 0f 84 01 00 is a 5-byte je natively).
+        if opsize16 and not w:
+            raise Reject('opsize16 near branch at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op={0x0f84: 'je', 0x0f85: 'jne', 0x0f82: 'jb', 0x0f83: 'jae', 0x0f86: 'jbe', 0x0f87: 'ja'}[op])
         kw['target'] = va + i + rel
     elif not two and op in (0xe8, 0xe9):
+        # 66h without REX.W makes this callw/jmpw rel16, not rel32.
+        if opsize16 and not w:
+            raise Reject('opsize16 near branch at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op='call' if op == 0xe8 else 'jmp')
         kw['target'] = va + i + rel
