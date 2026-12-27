@@ -27,6 +27,21 @@ the engine value with the 21-byte name `node_slow_abci_engine` to slot
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import json
 import math
@@ -159,8 +174,8 @@ def glob_dat_symbol(data, slot):
         for va, info, _ in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
             if va == slot and info & 0xffffffff == 6:
                 index = info >> 32
-                dynsym = next(s for s in secs if s['name'] == '.dynsym')
-                dynstr = next(s for s in secs if s['name'] == '.dynstr')
+                dynsym = _next_required((s for s in secs if s['name'] == '.dynsym'), "s matching s['name'] == '.dynsym'")
+                dynstr = _next_required((s for s in secs if s['name'] == '.dynstr'), "s matching s['name'] == '.dynstr'")
                 name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
                 start = dynstr['offset'] + name_off
                 return data[start:data.index(b'\0', start)].decode()
