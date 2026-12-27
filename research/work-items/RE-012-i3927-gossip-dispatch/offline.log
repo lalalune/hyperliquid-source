@@ -129,3 +129,30 @@ Ran 6 tests in 1.196s
 OK
 
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+Live source pin for research/work-items/RE-012-i3927-firewall-gossip-quorum-emulation-115 on 633e1e8ddbb
+make verify initially failed on src/node-runtime/src/connections.rs
+prior sha256 29cc9693336010a0fc35815df59f16f2f4c00384e41f54f4a1c825006781888d
+updated sha256 f86fc8a578d24dbe84a926f6d5ff3a32705ba80ef7d5ca294bd93e1469d84cc5
++ cargo +1.95.0 test --manifest-path src/node-runtime/Cargo.toml --offline --locked --test firewall_gossip_quorum_emulation_115
+    Finished `test` profile [unoptimized] target(s) in 42.47s
+     Running tests/firewall_gossip_quorum_emulation_115.rs (work/polls/runtime/debug/deps/firewall_gossip_quorum_emulation_115-57ceb42a1ca29e48)
+
+running 3 tests
+test aws_name_skip_mask_and_constants_match_115 ... ok
+test differential_all_emulated_firewall_gossip_quorum_115_vectors ... ok
+test gossip_rpc_retain_client_evicts_oldest_above_150000_limit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
++ (cd research/work-items/RE-012-i3927-firewall-gossip-quorum-emulation-115 && sha256sum -c MANIFEST.sha256)
+README.md: OK
+offline.log: OK
+vectors.jsonl: OK
+verify.py: OK
+../../../src/node-runtime/src/firewall.rs: OK
+../../../src/node-runtime/src/gossip_rpc.rs: OK
+../../../src/node-runtime/src/connections/quorum.rs: OK
+../../../src/node-runtime/src/connections.rs: OK
+../../../src/node-runtime/src/lib.rs: OK
+../../../src/node-runtime/tests/firewall_gossip_quorum_emulation_115.rs: OK
