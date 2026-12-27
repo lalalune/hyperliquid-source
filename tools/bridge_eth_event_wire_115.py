@@ -586,6 +586,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSSE3 sign apply; other 66 0F38 forms stay undecodable.
+            three = window[pos]
+            if three in (0x08, 0x09, 0x0A):
+                pos += 1
+                reg, rm = modrm(True)
+                return finish({8: "psignb", 9: "psignw",
+                               10: "psignd"}[three], ("x", reg), rm, 16)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1198,6 +1206,21 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("psignb", "psignw", "psignd"):
+            # Per lane, the source sign decides: negative negates the
+            # destination lane, zero zeroes it, positive keeps it.
+            size = {"psignb": 1, "psignw": 2, "psignd": 4}[op]
+            source, result = self.vector(row.b), 0
+            for index in range(16 // size):
+                shift = 8 * size * index
+                dest = (self.xmm[row.a[1]] >> shift) & MASK[size]
+                sign = (source >> shift) & MASK[size]
+                if sign & SIGN[size]:
+                    dest = -dest
+                elif sign == 0:
+                    dest = 0
+                result |= (dest & MASK[size]) << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
