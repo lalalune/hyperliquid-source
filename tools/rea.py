@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 from doctor import locate_ghidra
-from artifacts import check, load_manifest, manifest_path_key
+from artifacts import _contained_path, check, load_manifest, manifest_path_key
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -260,8 +260,12 @@ def target(name):
     missing = [field for field in ('size', 'sha256') if field not in item]
     if missing:
         raise ValueError(f'config/rea.json target {name!r} manifest entry for {relative!r} is missing {", ".join(missing)}')
-    check(ROOT / relative, item)
-    return {'path': str(ROOT / relative), 'sha256': item['sha256'], 'provider_id': CONFIG['provider']}
+    # The same contained join fetch/verify use: a symlinked artifact
+    # (or symlinked parent) must not authenticate bytes outside the
+    # repository just because size and digest match the manifest.
+    path = _contained_path(ROOT, relative)
+    check(path, item)
+    return {'path': str(path), 'sha256': item['sha256'], 'provider_id': CONFIG['provider']}
 
 
 def npm_shim(node, platform=None):
