@@ -1,0 +1,176 @@
+{
+  "work_item": "RE-001-node115-btreeset-abstraction-return-visit-seq-4820030",
+  "component": "foundation",
+  "dependency": "vendored-crates",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x4820030",
+    "va_end": "0x4820231",
+    "file_offset": "0x481f030",
+    "bytes": 513,
+    "body_sha256": "9347ff19471c27276ca1191f112262b4f54db1e22ddbe32ced5f8c8787797c3f",
+    "fde_index": 90114,
+    "fde_va": "0x12cd1fc",
+    "cie_va": "0x103d604",
+    "lsda": "0x352fcc",
+    "lsda_bytes": 36,
+    "lsda_hex": "ff9b21011dc40133e60300f701de010000d5030de40300e9030afb0301f3030e00007f00",
+    "cfa_hex": "410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f03860203b9010e38410e30420e28420e20420e18420e10410e08410ef001",
+    "direct_call_sites": [
+      "0x4c04db0"
+    ],
+    "neighbors_matched": [
+      "0x481ff10..0x4820029",
+      "0x4820240..0x482045a"
+    ]
+  },
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": {
+      "opt_level": 3,
+      "overflow_checks": true,
+      "lto": "thin",
+      "codegen_units": 2
+    },
+    "forbid_unsafe_code": true,
+    "in_tree_vendored_crates": [
+      "serde 1.0.229",
+      "serde_core 1.0.229",
+      "serde_derive 1.0.229",
+      "rmp-serde 1.3.0",
+      "rmp 0.8.14"
+    ],
+    "symbol": "_ZN207_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..collections..btree..set..BTreeSet$LT$T$GT$$GT$..deserialize..SeqVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h3e7fa65a47435000E",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "bytes": 513,
+    "body_sha256": "70e7d37c8fcdcb091c8b7a8c2334649b75aeba84084c3203648077fd51a97b94",
+    "cfa_hex": "410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f03860203b9010e38410e30420e28420e20420e18420e10410e08410ef001",
+    "lsda_hex": "ff9b21011dc40133e60300f701de010000d5030de40300e9030afb0301f3030e00007f00",
+    "relocations": [
+      {
+        "offset": 134,
+        "offset_hex": "0x086",
+        "type": 2,
+        "type_name": "R_X86_64_PC32",
+        "addend": -4,
+        "target_va": "0x649b7d8",
+        "symbol": "Expected vtable for enum AbstractionReturn"
+      },
+      {
+        "offset": 162,
+        "offset_hex": "0x0a2",
+        "type": 9,
+        "type_name": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "target_va": "0x64dfed0",
+        "symbol": "<serde_core::de::Unexpected as Display>::fmt"
+      },
+      {
+        "offset": 187,
+        "offset_hex": "0x0bb",
+        "type": 2,
+        "type_name": "R_X86_64_PC32",
+        "addend": -4,
+        "target_va": "0x57a6f70",
+        "symbol": "<&T as Display>::fmt"
+      },
+      {
+        "offset": 202,
+        "offset_hex": "0x0ca",
+        "type": 2,
+        "type_name": "R_X86_64_PC32",
+        "addend": -4,
+        "target_va": "0x44f07a",
+        "symbol": "invalid type format pieces in .rodata"
+      },
+      {
+        "offset": 210,
+        "offset_hex": "0x0d2",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "addend": -4,
+        "target_va": "0x4892290",
+        "symbol": "<rmp_serde::decode::Error as serde_core::de::Error>::custom"
+      },
+      {
+        "offset": 243,
+        "offset_hex": "0x0f3",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "addend": -4,
+        "target_va": "0x51d4750",
+        "symbol": "BTreeMap<AbstractionReturn, ()>::insert"
+      },
+      {
+        "offset": 439,
+        "offset_hex": "0x1b7",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "addend": -4,
+        "target_va": "0x51e4c80",
+        "symbol": "BTreeMap<AbstractionReturn, ()> IntoIter::dying_next"
+      },
+      {
+        "offset": 472,
+        "offset_hex": "0x1d8",
+        "type": 2,
+        "type_name": "R_X86_64_PC32",
+        "addend": -4,
+        "target_va": "0x649cef8",
+        "symbol": "panic Location serde_core/src/de/value.rs:1096:17"
+      },
+      {
+        "offset": 478,
+        "offset_hex": "0x1de",
+        "type": 9,
+        "type_name": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "target_va": "0x64df520",
+        "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+      },
+      {
+        "offset": 495,
+        "offset_hex": "0x1ef",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "addend": -4,
+        "target_va": "0x524d480",
+        "symbol": "BTreeMap<AbstractionReturn, ()>::drop"
+      },
+      {
+        "offset": 503,
+        "offset_hex": "0x1f7",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "addend": -4,
+        "target_va": "0x63f0a50",
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 509,
+        "offset_hex": "0x1fd",
+        "type": 9,
+        "type_name": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "target_va": "0x64df4c0",
+        "symbol": "core::panicking::panic_in_cleanup"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 513,
+    "raw_equal_bytes": 470,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 465,
+    "equal_non_relocation_bytes": 465,
+    "non_reloc_pct": 100.0,
+    "relocation_qualified": true,
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "cfa_equal": true,
+  "lsda_equal": true,
+  "registered_in_byte_windows": false
+}
