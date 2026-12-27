@@ -11,6 +11,21 @@ immediate and field offset of the three bodies is edited. No objdump or readelf 
 """
 
 
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
+
 import argparse
 import bisect
 import collections
@@ -2121,7 +2136,7 @@ def edits_for(image, rows, seen):
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.op in ("cmov", "set"):
-            at = next(i for i in range(row.size) if data[i] == 0x0F) + 1
+            at = _next_required((i for i in range(row.size) if data[i] == 0x0F), 'i matching data[i] == 0x0F') + 1
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.imm_at is not None and row.op not in ("call", "jmp"):
@@ -2201,7 +2216,7 @@ def structural_controls(image, harness, cases, locs, floor):
     wrong = Locations(image)
     wrong.index = wrong.size
     rows.append(("row index panic mapped to the size site", "detected" if first_failure(harness, cases, wrong, floor) is not None else "MISSED"))
-    probe = next(case for case in cases if case.name == "deque long route")
+    probe = _next_required((case for case in cases if case.name == "deque long route"), 'case matching case.name == "deque long route"')
     before, got = harness.run(probe)
     mangled = Case(probe.name, probe.mode, probe.entries, probe.key, probe.flag, probe.rows, r8=probe.r8 ^ 1, helper=probe.helper, cap=probe.cap, head=probe.head, blk=probe.blk)
     rows.append(("an altered opaque argument changes the logged helper request", "detected" if spec_run(mangled, locs, floor) != got else "MISSED"))
