@@ -34,7 +34,7 @@ FORMAT_SIZE = {0x00: 8, 0x02: 2, 0x03: 4, 0x04: 8, 0x0A: 2, 0x0B: 4, 0x0C: 8}
 # GNU objdump continues an instruction longer than seven bytes on a row that holds
 # only its remaining bytes, each followed by one space.
 ADDR_LINE = re.compile(
-    r"^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )*[0-9a-f]{2})(?: *\t(\S.*)| )$")
+    '^\\s*([0-9a-f]+):\\t((?:[0-9a-f]{2} )*[0-9a-f]{2})(?: *\\t(\\S.*)| )\\Z', flags=re.ASCII)
 
 _MASK64 = (1 << 64) - 1
 _EM_X86_64 = 62
@@ -50,8 +50,8 @@ _SECTION_IDENTITY = {
 }
 _RAW_CODES = {0x02: "<H", 0x0A: "<h", 0x03: "<I", 0x0B: "<i",
               0x00: "<Q", 0x04: "<Q", 0x0C: "<q"}
-_AUGMENTATION = re.compile(r"^(?:|z[PLRS]+)$")
-_MANIFEST_LINE = re.compile(r"^([0-9a-f]{64})  ([A-Za-z0-9._-]+)$")
+_AUGMENTATION = re.compile('^(?:|z[PLRS]+)\\Z', flags=re.ASCII)
+_MANIFEST_LINE = re.compile('^([0-9a-f]{64})  ([A-Za-z0-9._-]+)\\Z', flags=re.ASCII)
 _PACKET_FILES = ("README.md", "evidence.json", "frames.txt", "window.txt")
 _EVIDENCE_KEYS = {"task", "component", "question", "coordinates", "target",
                   "target_sha256", "target_bytes", "derived_note", "limits",
