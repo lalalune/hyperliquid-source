@@ -19,6 +19,21 @@ or sentinel site fails verification rather than
 silently rewriting the packet.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import re
@@ -266,8 +281,8 @@ def body_start_of(extents, va):
 
 
 def rel32_census(data, targets, extents):
-    text_sec = next(s for s in sections(data)
-                    if s['name'] == '.text')
+    text_sec = _next_required((s for s in sections(data)
+                    if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base = text_sec['address']
     raw = data[text_sec['offset']:text_sec['offset']
                + text_sec['size']]
