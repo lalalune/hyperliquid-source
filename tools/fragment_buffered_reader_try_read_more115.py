@@ -187,6 +187,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 
 def _require_fields(*names):
@@ -939,7 +958,7 @@ def _bindings_rows():
         for n, rel in enumerate(rec["relocations"]):
             o, w = rel["offset"], rel["width"]
             site = start + o
-            disp = struct.unpack_from("<i", data, _va_to_off(site))[0]
+            disp = _unpack_from_strict("<i", data, _va_to_off(site))[0]
             target = site + w + disp
             add(f"bind-reloc-{slug}-{n:02d}", "reloc_target",
                 {"start": hex(start), "offset": o, "kind": rel["kind"]},
@@ -1092,7 +1111,7 @@ def _replay_binding(case, param, expected):
         start = int(param["start"], 16)
         o, w = param["offset"], 4
         site = start + o
-        disp = struct.unpack_from("<i", data, _va_to_off(site))[0]
+        disp = _unpack_from_strict("<i", data, _va_to_off(site))[0]
         got = hex(site + w + disp)
         return got == expected["target"], got
     if scenario == "reader_layout":
