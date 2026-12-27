@@ -19,6 +19,19 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from elf_index import sections
 from fde_extents import eh_frame_records, uleb
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-002-cpu-quota-115'
@@ -225,7 +238,7 @@ def no_writers(image, start, size):
 def native_bytes(text, start, end):
     """Only collect actual disassembler instruction byte columns; no text emulation."""
     rows = []
-    for line in text.splitlines():
+    for line in _evidence_lines(text):
         m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
         if m and start <= int(m[1], 16) < end:
             raw = bytes.fromhex(m[2])
