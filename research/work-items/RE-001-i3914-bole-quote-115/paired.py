@@ -28,10 +28,10 @@ class Trace(Quote):
                                  mem.read(mem.read(r[cpu.RSP] + 8, 8), 8)))
         return super().step(row)
 
-    def trial(self, case, mode):
+    def trial(self, case, mode, prepare=None):
         self.mode = mode
         self.visits, self.updates = [], []
-        fields = self.evaluate(*case)
+        fields = self.evaluate(*case, prepare=prepare)
         state = None
         if self.live:
             state = (self.memory.bytes_at(OUT, 248), self.memory.bytes_at(CLONE, 40))

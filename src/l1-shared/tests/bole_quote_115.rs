@@ -95,3 +95,88 @@ fn compare_deposit_quotes() {
     }
     assert!(trials.next().is_none());
 }
+
+#[test]
+fn single_token_outflows_match_three_node_paths() {
+    use l1_shared::bole_quote::{Outflow, SingleTokenAccount};
+    use l1_shared::state_guards::BoleSimulationMode;
+    let data = include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/outflow.txt");
+    assert_eq!(data.lines().skip(1).count(), 504);
+    for row in data.lines().skip(1) {
+        let f: Vec<_> = row.split_ascii_whitespace().collect();
+        let n = |i: usize| f[i].parse::<u64>().unwrap();
+        let op = match n(0) {
+            0 => Outflow::Borrow,
+            3 => Outflow::Withdraw,
+            _ => panic!("{row}"),
+        };
+        let mode = match n(1) {
+            0 => BoleSimulationMode::Standard,
+            1 => BoleSimulationMode::Relaxed,
+            _ => panic!("{row}"),
+        };
+        let active = Side {
+            total_shares: if op == Outflow::Borrow { n(6) } else { n(7) },
+            index: n(9),
+            cap: 3000,
+            user_cap: 1000,
+        };
+        let other = Side {
+            total_shares: if op == Outflow::Borrow { n(7) } else { n(6) },
+            index: 100_000_000_000_000,
+            cap: u64::MAX,
+            user_cap: u64::MAX,
+        };
+        let (borrow, supply) = if op == Outflow::Borrow {
+            (active, other)
+        } else {
+            (other, active)
+        };
+        let r = Reserve {
+            cash: n(8),
+            realized_fees: 3,
+            pending_fees: 4,
+            borrow,
+            supply,
+        };
+        let a = SingleTokenAccount {
+            check_utilization: n(2) != 0,
+            ltv: (f[3] != "None").then(|| n(3)),
+            price: n(10),
+            borrow: Leg {
+                shares: n(4),
+                carried: if op == Outflow::Borrow { 109 } else { 0 },
+            },
+            supply: Leg {
+                shares: n(5),
+                carried: if op == Outflow::Withdraw { 109 } else { 0 },
+            },
+        };
+        let (tag, state) = match a.quote_same_time(&r, op, mode) {
+            Err(_) => (3, "-".to_owned()),
+            Ok(None) => (2, "-".to_owned()),
+            Ok(Some(c)) => {
+                let next = c.reserve;
+                let side = if op == Outflow::Borrow {
+                    next.borrow
+                } else {
+                    next.supply
+                };
+                let values = [
+                    c.moved,
+                    c.leg.shares,
+                    c.leg.carried,
+                    side.total_shares,
+                    next.cash,
+                    next.realized_fees,
+                    next.pending_fees,
+                ];
+                (
+                    u64::from(a.ltv.is_some()),
+                    values.map(|w| w.to_string()).join(","),
+                )
+            }
+        };
+        assert_eq!((tag, state), (n(16), f[17].to_owned()), "{row}");
+    }
+}

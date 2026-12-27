@@ -31,9 +31,9 @@ class Settlement(Quote):
         self.iterations = 0
         result = super().run(entry, {cpu.RDI: OUT, cpu.RSI: USER, cpu.RDX: INPUT})
         require(result == OUT and m.bytes_at(INPUT, 1024) == before, "settlement inputs")
-        if m.read(OUT, 8) == 0:
+        if m.read(OUT, 8) < 2:
             require(m.bytes_at(OUT + 0xF0, 20) == bytes(range(20)), "address")
-            require(m.read(OUT + 0x110, 1) == 1, "inflow")
+            require(m.read(OUT + 0x110, 1) == int(op in (1, 2)), "flow direction")
         return result
 
     def step(self, row):
