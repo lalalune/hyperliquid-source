@@ -234,7 +234,7 @@ def erase(holder, slot):
     prev.next = nxt
     nxt.prev = prev
     node.freed = True
-    frees = [("node", NODE_SIZE)]
+    frees = [("node", 0x18)]  # pinned node size
     slot.cell = None
     cell.freed = True
     frees.append(("cell", CELL_SIZE))
