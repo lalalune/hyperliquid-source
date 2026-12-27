@@ -523,6 +523,9 @@ def window_fdes(fdes, lo, hi):
 def smallest_fde(fdes):
     if not fdes:
         raise ValueError("no FDE in the selected window")
+    for item in fdes:
+        if item["end"] <= item["start"]:
+            raise ValueError("FDE extent is empty or inverted")
     return min(fdes, key=lambda item: (item["end"] - item["start"], item["start"]))
 
 
