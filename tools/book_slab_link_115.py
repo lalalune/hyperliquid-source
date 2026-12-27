@@ -664,6 +664,12 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xE6 and (opsize, rep, repne) in ((True, False, False), (False, True, False), (False, False, True)):
+            # 66 cvttpd2dq truncates, F2 cvtpd2dq rounds to nearest
+            # even, F3 cvtdq2pd widens two signed dwords to doubles;
+            # the bare 0F E6 form is invalid.
+            reg, rm = modrm(True)
+            return finish("cvttpd2dq" if opsize else "cvtdq2pd" if rep else "cvtpd2dq", ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1291,6 +1297,28 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("cvttpd2dq", "cvtpd2dq", "cvtdq2pd"):
+            source = self.vector(row.b)
+            if op == "cvtdq2pd":
+                self.xmm[row.a[1]] = sum(
+                    struct.unpack("<Q", struct.pack("<d", float(
+                        struct.unpack("<i", struct.pack(
+                            "<I", (source >> (32 * lane)) & MASK[4]))[0])))[0]
+                    << (64 * lane) for lane in range(2))
+            else:
+                def to_dword(bits):
+                    value = struct.unpack("<d", struct.pack(
+                        "<Q", bits & MASK[8]))[0]
+                    if math.isnan(value):
+                        return 0x80000000
+                    rounded = math.trunc(value) if op == "cvttpd2dq" \
+                        else round(value)
+                    if not -2**31 <= rounded < 2**31:
+                        return 0x80000000
+                    return rounded & MASK[4]
+                self.xmm[row.a[1]] = sum(
+                    to_dword(source >> (64 * lane)) << (32 * lane)
+                    for lane in range(2))
         else:
             self.step_vector(row, op)
         return row.next
