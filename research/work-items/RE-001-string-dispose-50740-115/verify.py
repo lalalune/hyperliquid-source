@@ -280,7 +280,18 @@ def check_model_tests():
         fail("model tests did not pass: %s" % out)
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['00349368 000000000000001c 0034936c FDE cie=00000000 pc=0000000005d50740..0000000005d507c2', '00734b0c 000000000000004c 000048e0 FDE cie=00730230 pc=0000000005d77260..0000000005d7761c', '0074926c 000000000000004c 00019040 FDE cie=00730230 pc=0000000005f72340..0000000005f72735', '00749b94 000000000000004c 00019968 FDE cie=00730230 pc=0000000005f81330..0000000005f81608', '00749c8c 0000000000000020 00019a60 FDE cie=00730230 pc=0000000005f83372..0000000005f83422', '0074a338 0000000000000050 0001a10c FDE cie=00730230 pc=0000000005f8cc00..0000000005f8d5d4', '0074a418 0000000000000020 0001a1ec FDE cie=00730230 pc=0000000005f8d9ee..0000000005f8dc9c', '0076e2dc 0000000000000020 0003e0b0 FDE cie=00730230 pc=00000000061e282a..00000000061e2ac9']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
     check_digest()
     check_manifest()
     check_excerpts()
