@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """Regenerate selected static node 115 balance-read evidence without executing it."""
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -1035,8 +1046,8 @@ def collect(data):
     image = Image(data)
     secs, index = unwind_index(data)
     _, fdes = eh_frame_records(data, secs)
-    by_fde = {f['fde']: f for f in fdes}
-    starts = {entry['start']: entry for entry in index}
+    by_fde = strict_dict_comp(((f['fde']), (f)) for f in (fdes))
+    starts = strict_dict_comp(((entry['start']), (entry)) for entry in (index))
     require(len(by_fde) == len(fdes), 'duplicate FDE address')
     header = image.section('.eh_frame_hdr')
     rows = []
