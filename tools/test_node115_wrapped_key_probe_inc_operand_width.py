@@ -9,7 +9,8 @@ import node115_wrapped_key_probe as mod  # noqa: E402
 
 def one(code_hex):
     rows = mod.decode(bytes.fromhex(code_hex), 0x1000)
-    assert len(rows) == 1
+    if len(rows) != 1:
+        raise AssertionError(f'expected {1!r}, got {len(rows)!r}')
     return rows[0]['op'], rows[0]['args']
 
 
