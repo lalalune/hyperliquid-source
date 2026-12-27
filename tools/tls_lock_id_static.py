@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """RE-001: node115 TLS identity probe and two lazy-mutex-associated callers."""
+import os
+import sys
 import argparse
 import hashlib
 import json
@@ -172,8 +174,21 @@ def generate(binary,output):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--binary',type=Path,default=TARGET)
-    p.add_argument('--output',type=Path,default=ROOT/'work/tls-lock-id115')
-    args=p.parse_args();r=generate(args.binary,args.output)
-    print(json.dumps({'functions':len(r['owners']),'bytes':sum(x['bytes'] for x in r['owners']),'executed':False}))
+    try:
+        p=argparse.ArgumentParser(description=__doc__)
+        p.add_argument('--binary',type=Path,default=TARGET)
+        p.add_argument('--output',type=Path,default=ROOT/'work/tls-lock-id115')
+        args=p.parse_args();r=generate(args.binary,args.output)
+        print(json.dumps({'functions':len(r['owners']),'bytes':sum(x['bytes'] for x in r['owners']),'executed':False}))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
