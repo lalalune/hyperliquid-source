@@ -1,0 +1,165 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 95883184,
+   "end": 95884004,
+   "role": "Vec from the short-circuiting row iterator",
+   "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h439e84aa1bc2bba2E",
+   "source_offset": 0,
+   "source_body_sha256": "124f99aa734b6c61a870bcffff7b04ff1a4a95fde8a89e2a9c00dc80a2e8759c",
+   "target_body_sha256": "d7fa58e0e9c06686516f964b9bfd2326111cb62e74555bf29719194a7ea9053d",
+   "relocations": [
+    {
+     "offset": 84,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 249,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 509,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 677,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 751,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 766,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 781,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 789,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 802,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 810,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 816,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x54",
+     "node": "0x4fdd470",
+     "build": "_ZN104_$LT$core..iter..adapters..cloned..Cloned$LT$I$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17hd89d621846696906E",
+     "check": "other body: node 904 bytes, build 1336",
+     "note": "the clone-and-check loop over the rows: Cloned::try_fold with its map clones inlined"
+    },
+    {
+     "offset": "0xf9",
+     "node": "0x6355830",
+     "build": "_rjem_malloc",
+     "slot": "0x64df480",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x1fd",
+     "node": "0x4fdd470",
+     "build": "_ZN104_$LT$core..iter..adapters..cloned..Cloned$LT$I$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17hd89d621846696906E",
+     "check": "other body: node 904 bytes, build 1336",
+     "note": "the clone-and-check loop over the rows: Cloned::try_fold with its map clones inlined"
+    },
+    {
+     "offset": "0x2a5",
+     "node": "0x5963a10",
+     "build": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hc5a73e00220d12d2E",
+     "check": "body equal outside its fields (142 bytes)"
+    },
+    {
+     "offset": "0x2ef",
+     "node": "0x141e264",
+     "build": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "slot": "0x64df498",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x2fe",
+     "node": "0x5b281e0",
+     "build": "_ZN4core3ptr117drop_in_place$LT$$LP$alloc..string..String$C$rows..L1Map$LT$alloc..string..String$C$alloc..string..String$GT$$RP$$GT$17hc2e861f92e20eb7eE.llvm.15408230414604998283",
+     "check": "body equal outside its fields (138 bytes)"
+    },
+    {
+     "offset": "0x30d",
+     "node": "0x5b281e0",
+     "build": "_ZN4core3ptr117drop_in_place$LT$$LP$alloc..string..String$C$rows..L1Map$LT$alloc..string..String$C$alloc..string..String$GT$$RP$$GT$17hc2e861f92e20eb7eE.llvm.15408230414604998283",
+     "check": "body equal outside its fields (138 bytes)"
+    },
+    {
+     "offset": "0x315",
+     "node": "0x1680cab",
+     "build": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x322",
+     "node": "0x5b0d020",
+     "build": ".text._ZN4core3ptr140drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..string..String$C$rows..L1Map$LT$alloc..string..String$C$alloc..string..String$GT$$RP$$GT$$GT$17hb35abff2a156f8bbE",
+     "check": "body equal outside its fields (172 bytes)"
+    },
+    {
+     "offset": "0x32a",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x330",
+     "node": "0x1680cab",
+     "build": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 820,
+    "raw_equal_bytes": 781,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 776,
+    "equal_non_relocation_bytes": 776,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}
