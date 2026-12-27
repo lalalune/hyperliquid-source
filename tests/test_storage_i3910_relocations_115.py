@@ -44,6 +44,8 @@ class StorageRelocationsWave1Test(unittest.TestCase):
         self.assertEqual(nc["bitflip_mismatches"], 29)
         self.assertEqual(nc["reversal_mismatches"], 29)
 
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-relocations-raw-equal/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'placed.bin', 'rebuild.py'])
         manifest_lines = [
             line.strip()
             for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()
