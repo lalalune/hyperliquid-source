@@ -12,6 +12,17 @@ Conditions and immediates are then mutated on the bytes to show that the compari
 disassembler or ELF dump text is parsed and the binary is never executed. Standard library only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import hashlib
@@ -71,7 +82,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -801,7 +812,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1824,7 +1835,7 @@ _RELATIVE = {}
 
 def relative_slots(image):
     if id(image) not in _RELATIVE:
-        _RELATIVE[id(image)] = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        _RELATIVE[id(image)] = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
     return _RELATIVE[id(image)]
 
 
@@ -2219,7 +2230,7 @@ def reference_rows(image):
     containing unwind record is shown when there is one.
     """
     address, text = image.text_bytes()
-    wanted = {entry: [] for entry in ENTRIES}
+    wanted = strict_dict_comp(((entry), ([])) for entry in (ENTRIES))
     for opcode, kind in ((0xE8, "call"), (0xE9, "jump")):
         at = text.find(bytes((opcode,)))
         while at != -1:
