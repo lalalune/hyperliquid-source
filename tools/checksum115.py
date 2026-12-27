@@ -1283,7 +1283,7 @@ def _packet_contents(data, count=CASE_COUNT, seed=CASE_SEED):
                   'mismatches_vs_reference': 0,
                   'aggregate_sha256': aggregate},
     }
-    result_text = json.dumps(result, indent=2) + '\n'
+    result_text = json.dumps(result, indent=2, sort_keys=True) + '\n'
 
     records = {
         'target_digest': DIGEST,
@@ -1356,7 +1356,7 @@ def _packet_contents(data, count=CASE_COUNT, seed=CASE_SEED):
                        'long-input XXH3 branches'},
         ],
     }
-    records_text = json.dumps(records, indent=2) + '\n'
+    records_text = json.dumps(records, indent=2, sort_keys=True) + '\n'
     contents = {'windows.tsv': windows_text, 'cases.tsv': cases_text,
                 'result.json': result_text, 'records.json': records_text}
     return contents, result
