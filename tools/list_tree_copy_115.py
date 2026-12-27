@@ -137,6 +137,9 @@ def _check_source(nodes, address):
     return word, tail, nxt, child
 
 
+_PINNED_CHECK_SOURCE = _check_source
+
+
 def copy_list(head, nodes, link, alloc):
     """Copy the +0x10 list headed by ``head``.
 
@@ -149,6 +152,12 @@ def copy_list(head, nodes, link, alloc):
     ``copies`` maps a copy address to
     ``{"w0", "tail", "prev", "next", "child"}``.
     """
+    # MASK64/_check_source are pinned: rebound, the copy
+    # ran at a foreign width from unvalidated nodes.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("list tree constants are not pinned")
+    if globals().get('_check_source') is not _PINNED_CHECK_SOURCE:
+        raise ValueError('_check_source helper is not pinned')
     head = _exact(head, "head address") & MASK64
     link = _exact(link, "link qword") & MASK64
     if head == 0:
