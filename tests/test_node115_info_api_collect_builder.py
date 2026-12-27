@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/'research/work-items/RE-015-node115-info-api-collect-builder'
 sys.path.insert(0, str(ROOT/'tools'))
@@ -59,7 +61,7 @@ class InfoApiCollectBuilder(unittest.TestCase):
     def test_registry_row_uses_the_packet(self):
         rows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
         record = self.report['records'][0]
-        row = rows[record['start']]
+        row, = packet_rows(ROOT, [rows[record['start']]], PACKET.name)
         self.assertEqual(row['end'], record['end'])
         self.assertEqual(row['component'], 'info-api')
         self.assertEqual(row['source']['path'], str((PACKET/'bodies.bin').relative_to(ROOT)))

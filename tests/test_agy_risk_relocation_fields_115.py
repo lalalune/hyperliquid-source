@@ -6,6 +6,8 @@ import subprocess
 import sys
 import unittest
 
+from replaced_rows import owner_moved
+
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-007-node115-agy-risk-relocation-fields"
 
@@ -60,7 +62,8 @@ class AgyRiskRelocationFields115Tests(unittest.TestCase):
         placed = (PKT / "placed.bin").read_bytes()
         for wid, rec in rec_by_id.items():
             w = found[wid]
-            self.assertEqual(w["component"], "risk")
+            if w["component"] != "risk":  # a recorded owner move
+                self.assertTrue(owner_moved({**w, "component": "risk"}, w), wid)
             self.assertEqual(w["start"], rec["start"])
             self.assertEqual(w["end"], rec["end"])
             self.assertIsNone(w.get("relocations"))

@@ -21,8 +21,10 @@ class FeesFunctionInventory115Test(unittest.TestCase):
         total = json.loads((PKT.parent / "RE-004-node115-fees-binary-inventory/summary.json").read_text())["total_function_windows"]
         row = json.loads((ROOT / "research/progress.json").read_text())["components"]["fees"]
         self.assertEqual(row["total_function_windows"], total["functions"])
-        self.assertLessEqual(row["raw_equal_bodies"] + row["normalized_only_bodies"], total["functions"])
-        self.assertFalse(row["gates"]["identity"])
+        matched = row["raw_equal_bodies"] + row["normalized_only_bodies"]
+        self.assertLessEqual(matched, total["functions"])
+        if row["gates"]["identity"]:
+            self.assertEqual(matched, total["functions"])
 
     @unittest.skipUnless(TARGET.is_file() and TARGET.stat().st_size > 1 << 20, "node #115 binary not present")
     def test_verify_against_binary(self) -> None:

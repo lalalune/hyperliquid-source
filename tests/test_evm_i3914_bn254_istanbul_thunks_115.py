@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-011-i3914-evm-bn254-istanbul-thunks"
 
@@ -34,7 +36,7 @@ class EvmBn254IstanbulThunksTests(unittest.TestCase):
     def test_registered_rows_point_at_this_packet(self):
         rows = {w["id"]: w for w in self.mod.registry_windows().values() if w["id"].startswith("node115-evm-bn254-istanbul-")}
         self.assertEqual(len(rows), 3)
-        for w in rows.values():
+        for w in packet_rows(ROOT, rows.values(), "RE-011-i3914-evm-bn254-istanbul-thunks"):
             self.assertEqual(w["component"], "evm")
             self.assertEqual(w["evidence"], "research/work-items/RE-011-i3914-evm-bn254-istanbul-thunks/records.json")
 

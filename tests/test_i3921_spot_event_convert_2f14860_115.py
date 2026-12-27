@@ -4,6 +4,8 @@ import subprocess
 import sys
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import load_registry  # noqa: E402
@@ -27,7 +29,8 @@ class SpotEventConvertTest(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["start"], rows[0]["end"], rows[0]["component"]), (0x2F14860, 0x2F14CC8, "assets"))
         self.assertNotIn("unmatched", rows[0]["label"])
-        self.assertEqual(rows[0]["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
+        own, = packet_rows(ROOT, rows, PACKET.name)
+        self.assertEqual(own["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
 
 
 if __name__ == "__main__":

@@ -5,6 +5,8 @@ import subprocess
 import sys
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import load_registry  # noqa: E402
@@ -35,7 +37,8 @@ class InfoApiValidatorL1VotesRowDropTest(unittest.TestCase):
             row = rows[record['start']]
             self.assertEqual((row['id'], row['end'], row['component']), (record['id'], record['end'], 'info-api'))
             self.assertEqual(row['target_body_sha256'], record['target_sha256'])
-            self.assertEqual(row['evidence'], own)
+            first, = packet_rows(ROOT, [row], PACKET.name)
+            self.assertEqual(first['evidence'], own)
 
 
 if __name__ == '__main__':

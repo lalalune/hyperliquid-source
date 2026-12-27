@@ -5,6 +5,8 @@ import json
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-006-node115-orderbook-perp-order-quote"
 
@@ -38,7 +40,7 @@ class OrderbookPerpOrderQuote(unittest.TestCase):
             with self.subTest(start=hex(w["start"])):
                 hits = [r for r in rows if r["start"] < w["end"] and w["start"] < r["end"]]
                 self.assertEqual([r["id"] for r in hits], [w["id"]])
-                self.assertEqual(hits[0], w)
+                self.assertEqual(packet_rows(ROOT, hits, PACKET.name), [w])
 
     def test_flipped_byte_fails(self):
         bad = bytearray(self.bodies)

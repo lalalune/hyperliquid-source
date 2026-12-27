@@ -6,6 +6,8 @@ import subprocess
 import sys
 import unittest
 
+from replaced_rows import owner_moved
+
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-006-node115-agy-orderbook-relocation-fields"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -34,7 +36,8 @@ class TestAgyOrderbookRelocationFields115(unittest.TestCase):
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
             w = by_id[wid]
-            self.assertEqual(w.get("component"), "orderbook")
+            if w["component"] != "orderbook":  # a recorded owner move
+                self.assertTrue(owner_moved({**w, "component": "orderbook"}, w), wid)
             self.assertNotIn("dependency", w)
             while w["evidence"].endswith("/RE-004-i3913-fees-more-names-relocations-final/comparison.json"):
                 self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])  # filled again with a body compiled for the right type

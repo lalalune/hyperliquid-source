@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-p15-reference-oracle-writers"
 spec = importlib.util.spec_from_file_location("p15_reference_oracle", PACKET / "check.py")
@@ -44,7 +46,7 @@ class ReferenceOracleWriters(unittest.TestCase):
         self.assertFalse(result["relocation_qualified"])
 
     def test_registered_windows_are_the_records(self):
-        self.assertEqual(self.windows, check.windows(self.records))
+        self.assertEqual(packet_rows(ROOT, self.windows, PACKET.name), check.windows(self.records))
 
     def test_evidence_digests_are_pinned(self):
         pinned = json.loads(check.INDEX.read_text())["evidence_sha256"]

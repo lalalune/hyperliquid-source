@@ -6,6 +6,8 @@ from pathlib import Path
 import sys
 import unittest
 
+from replaced_rows import packet_rows, placed_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry, relaxation_bytes
@@ -52,7 +54,8 @@ class LockScopeReferences(unittest.TestCase):
         a = self.report["anchor"]
         self.assertEqual(a, 0x29b30c0)
         row = self.originals[a]
-        self.assertEqual(self.live[a]["source"]["path"], str(INITIAL / "rebuilt.hex"))
+        first, = packet_rows(ROOT, [self.live[a]], INITIAL.name)
+        self.assertEqual(first["source"]["path"], str(INITIAL / "rebuilt.hex"))
         body = self.target(a, self.report["anchor_fde"], self.report["anchor_sha256"])
         labels = self.labels[row["source_body_sha256"]]
         known = {}
@@ -85,10 +88,11 @@ class LockScopeReferences(unittest.TestCase):
         exact, calls = [], set()
         anchor = self.report["anchor"]
         self.assertEqual({r["start"] for r in self.report["records"]}, self.originals.keys() - {anchor})
-        for i, (r, old) in enumerate(zip(self.report["records"], previous, strict=True)):
+        registered = placed_rows(ROOT, [self.live[r["start"]] for r in self.report["records"]], PACKET.name)
+        for i, (r, old, w) in enumerate(zip(self.report["records"], previous, registered, strict=True)):
             a, end = r["start"], r["end"]
             self.assertTrue(end <= anchor or self.frames[anchor]["end"] <= a)
-            w, parent = self.live[a], self.originals[a]
+            parent = self.originals[a]
             for k in ("id", "start", "end", "target_body_sha256"):
                 self.assertEqual(old[k], w[k])
                 self.assertEqual(w[k], r[k])

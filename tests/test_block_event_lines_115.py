@@ -5,6 +5,8 @@ import struct
 import sys
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-012-i3927-block-event-lines"
 sys.path.insert(0, str(PACKET))
@@ -147,7 +149,7 @@ class BlockEventLines(unittest.TestCase):
         rows = [x for x in tree["windows"] if x["target"] == "node115" and x["start"] in wanted]
         self.assertEqual(len(rows),55)
         self.assertEqual({x["start"] for x in rows},wanted)
-        for w in rows:
+        for w in packet_rows(ROOT, rows, PACKET.name):
             a = w["start"]
             group,i,leaf = w["relocations"]["pointer"]
             row = self.doc[group][i]

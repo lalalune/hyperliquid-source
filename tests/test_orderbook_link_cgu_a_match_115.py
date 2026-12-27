@@ -5,6 +5,8 @@ import json
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-006-node115-orderbook-link-cgu-a-match"
 spec = importlib.util.spec_from_file_location("linka_census", PKT / "census.py")
@@ -58,7 +60,7 @@ class LinkCguAMatch(unittest.TestCase):
     def test_registered(self):
         rows = {w["id"]: w for w in census.ws.registry_rows()}
         for w in self.doc["windows"]:
-            self.assertEqual(rows.get(w["id"]), w)
+            self.assertEqual(packet_rows(ROOT, [rows[w["id"]]], "RE-006-node115-orderbook-link-cgu-a-match"), [w])
 
 
 if __name__ == "__main__":

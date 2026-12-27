@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3917-foundation-lazy-lock-map-init"
 
@@ -28,7 +30,7 @@ class LazyLockMapInit(unittest.TestCase):
         listed = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]}
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["start"], 0x154D2A0)
-        self.assertEqual(listed[rows[0]["id"]], rows[0])
+        self.assertEqual(packet_rows(ROOT, [listed[rows[0]["id"]]], PACKET.name), rows)
 
 
 if __name__ == "__main__":

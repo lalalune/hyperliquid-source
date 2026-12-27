@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
+from replaced_rows import ReplacedRows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-l1shared-high-rates"
 SPEC = importlib.util.spec_from_file_location("rate_formatters", PACKET / "verify.py")
@@ -21,11 +23,12 @@ class RateFormatters(unittest.TestCase):
     def test_registered_source_and_dispatch(self):
         shard = json.loads((ROOT / "research/byte-windows/fp-l1-shared.json").read_bytes())
         windows = {w["start"]: w for w in shard["windows"]}
+        chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_bytes()))
         self.assertEqual(list(v.SITES), [x["start"] for x in self.data["records"]])
         for i, r in enumerate(self.data["records"]):
             pc = r["start"]
             size, name = v.SITES[pc]
-            w = windows[pc]
+            w = chain.pinned(windows[pc], lambda old: ROOT / old["source"]["path"] == PACKET / "bodies.bin")
             self.assertEqual(w["end"], pc+size)
             self.assertEqual(ROOT / w["source"]["path"], PACKET / "bodies.bin")
             self.assertEqual(w["source"]["offset"], r["source_offset"])

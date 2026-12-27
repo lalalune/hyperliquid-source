@@ -7,6 +7,8 @@ import struct
 import sys
 import unittest
 
+from replaced_rows import placed_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
@@ -75,6 +77,7 @@ class EntryReferences(unittest.TestCase):
         blob = (ROOT / HERE / "placed.bin").read_bytes()
         registry = load_registry(ROOT)
         windows = {w["id"]: w for w in registry["windows"] if w["id"] in expected}
+        windows = {w["id"]: w for w in placed_rows(ROOT, windows.values(), HERE.name)}
         successes, misses, first = Counter(), [], Counter()
         offset = before = after = pending = 0
         for i, (r, prior) in enumerate(zip(self.doc["records"], previous, strict=True)):

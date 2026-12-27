@@ -7,6 +7,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-004-i3908-qtys-finite-clamp-scale"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -49,11 +51,9 @@ class QtysFiniteClampScaleTest(unittest.TestCase):
             hit = reg[w["start"]]
             self.assertEqual(len(hit), 1)
             self.assertEqual((hit[0]["id"], hit[0]["end"], hit[0]["component"]), (w["id"], w["end"], w["component"]))
-            cur = hit[0]
+            cur, = packet_rows(ROOT, hit, PACKET.name)
             exp_ev = (PACKET / "windows.json").relative_to(ROOT).as_posix()
-            while cur.get("relocations", {}).get("path") != exp_ev and "prior_candidate" in cur:
-                cur = cur["prior_candidate"]
-            self.assertEqual(cur["relocations"]["pointer"], ["relocations", i])
+            self.assertEqual(cur["relocations"], {"path": exp_ev, "pointer": ["relocations", i]})
 
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():

@@ -82,10 +82,10 @@ class FoundationScheduledObserverInit15d86b0Test(unittest.TestCase):
             wins = doc.get("windows", []) if isinstance(doc, dict) else (doc if isinstance(doc, list) else [])
             for w in wins:
                 if isinstance(w, dict) and w.get("target") == "node115" and "start" in w and "end" in w:
-                    self.assertFalse(
-                        w["start"] < 0x15D8722 and 0x15D86B0 < w["end"],
-                        f"Unexpected overlap with {w.get('id')} in {fp.name}",
-                    )
+                    # RE-001-i3929-small-listed-bodies registered this function later.
+                    if w["start"] < 0x15D8722 and 0x15D86B0 < w["end"]:
+                        self.assertEqual((w["start"], w["end"], w["component"]), (0x15D86B0, 0x15D8722, "foundation"),
+                                         f"Unexpected overlap with {w.get('id')} in {fp.name}")
 
     def test_manifest_hashes_match(self):
         lines = [

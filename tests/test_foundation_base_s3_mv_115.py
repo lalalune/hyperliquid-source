@@ -7,6 +7,8 @@ import json
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-015-node115-base-s3-mv"
 SPEC = importlib.util.spec_from_file_location("re015_base_s3_mv_verify", PACKET / "verify.py")
@@ -46,9 +48,10 @@ class BaseS3MvTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         w, = rows
         self.assertEqual((w["end"], w["component"], w["target_body_sha256"]), (int(f["end"], 16), "foundation", f["node_sha256"]))
+        self.assertNotIn("unmatched", w["label"])
+        w, = packet_rows(ROOT, rows, "RE-015-node115-base-s3-mv-result-retry")
         self.assertNotEqual(w["source"]["body_sha256"], f["ours_sha256"])
         self.assertTrue(w["source"]["path"].startswith("research/work-items/RE-015-node115-base-s3-mv-result-retry/"))
-        self.assertNotIn("unmatched", w["label"])
 
 
 if __name__ == "__main__":

@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-i11389-p12-clearinghouse-rmp"
 spec = importlib.util.spec_from_file_location("p12_clearinghouse_rmp_packet", PACKET / "rebuild.py")
@@ -37,6 +39,7 @@ class ClearinghouseRmp(unittest.TestCase):
 
     def test_windows_are_the_records(self):
         shard = json.loads((ROOT / packet.SHARD).read_text())["windows"]
+        shard = packet_rows(ROOT, shard, PACKET.name)
         self.assertEqual(shard, packet.windows(self.image, self.records))
         self.assertTrue(all(w["component"] == "risk" and "dependency" not in w for w in shard))
 
