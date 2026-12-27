@@ -14,7 +14,7 @@ class AgyRiskPositionB1Test(unittest.TestCase):
     def test_manifest_sha256(self):
         manifest = PACKET / "MANIFEST.sha256"
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 10)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'README.md', 'bodies.bin', 'crate/Cargo.lock', 'crate/Cargo.toml', 'crate/ext/Cargo.toml', 'crate/ext/src/lib.rs', 'crate/src/bin/pos_merge.rs', 'crate/src/bin/pos_rmp.rs', 'crate/src/lib.rs', 'offline.log', 'records.json', 'verify.py'})
         for line in lines:
             expected, rel = line.split(None, 1)
             actual = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
