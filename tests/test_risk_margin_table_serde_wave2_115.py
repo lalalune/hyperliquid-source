@@ -11,6 +11,8 @@ WORK_ITEM = ROOT / "research/work-items/RE-007-i3916-risk-margin-table-serde-wav
 class RiskMarginTableSerdeWave2Test(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         manifest = WORK_ITEM / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'records.json', 'register.py', 'verify.py'])
         self.assertTrue(manifest.is_file(), "MANIFEST.sha256 missing")
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
