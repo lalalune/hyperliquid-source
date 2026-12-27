@@ -1,6 +1,8 @@
 """Follow the two #115 ethabi tuple cleanup edges from independently built Rust objects."""
 import argparse
+import hashlib
 import json
+import re
 from pathlib import Path
 import runpy
 import struct
@@ -170,6 +172,7 @@ def inputs():
 
 
 def main():
+    check_manifest()
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", type=Path, help="16-unit ParamType build directory")
     parser.add_argument("--write", action="store_true")
@@ -192,6 +195,33 @@ def main():
         print(f"{addr:#x} {name} {size} bytes, {size-4*count} fixed, {count} fields")
     print("0x169c3dd -> 0x169c740 partial, 0x169d468 -> 0x169cb60 complete")
     print("Tuple cases", trace)
+
+
+def check_manifest():
+    """Every file the manifest names must exist with its exact committed digest, and every
+    packet evidence file must be named by the manifest, so tampering or truncating evidence fails."""
+    manifest_path = Path(__file__).resolve().parent / 'MANIFEST.sha256'
+    here = manifest_path.parent
+    manifest = {}
+    for line in manifest_path.read_text().splitlines():
+        if not line.strip():
+            continue
+        digest, name = line.split(None, 1)
+        name = name.lstrip('*').strip()
+        if name in manifest:
+            raise SystemExit('manifest lists %s twice' % name)
+        if len(digest) != 64 or not re.fullmatch(r'[0-9a-f]{64}', digest):
+            raise SystemExit('malformed manifest digest for %s' % name)
+        path = here / name
+        if not path.is_file():
+            raise SystemExit('manifest names a missing file: %s' % name)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise SystemExit('manifest digest mismatch for %s' % name)
+        manifest[name] = digest
+    for entry in sorted(here.iterdir()):
+        if entry.is_file() and entry.name != 'MANIFEST.sha256' and entry.name not in manifest:
+            raise SystemExit('packet file not named by MANIFEST.sha256: %s' % entry.name)
+    return manifest
 
 
 if __name__ == "__main__":
