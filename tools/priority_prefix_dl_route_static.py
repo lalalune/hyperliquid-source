@@ -27,6 +27,8 @@ This checker establishes, against the pinned capture only:
    decoder (offset +0x1066), behind a shared .got gate function, pinned
    here with its argument setup.
 """
+import os
+import sys
 import argparse
 import bisect
 import hashlib
@@ -504,8 +506,21 @@ def generate(binary,output):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--binary',type=Path,default=TARGET)
-    p.add_argument('--output',type=Path,default=ROOT/'work/priority-prefix-dl-route115')
-    args=p.parse_args();report=generate(args.binary,args.output)
-    print(json.dumps({'owners':len(report['owners']),'bytes':sum(x['bytes'] for x in report['owners']),'executed':False}))
+    try:
+        p=argparse.ArgumentParser(description=__doc__)
+        p.add_argument('--binary',type=Path,default=TARGET)
+        p.add_argument('--output',type=Path,default=ROOT/'work/priority-prefix-dl-route115')
+        args=p.parse_args();report=generate(args.binary,args.output)
+        print(json.dumps({'owners':len(report['owners']),'bytes':sum(x['bytes'] for x in report['owners']),'executed':False}))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
