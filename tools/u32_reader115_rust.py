@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 '''Compare the independently compiled u32 probe with static Node #115 evidence.'''
+import os
+import sys
 from pathlib import Path
 import argparse
 import hashlib
@@ -207,8 +209,21 @@ def verify(capture, rustc):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--rustc', default='rustc')
-    parser.add_argument('--capture', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
-    options = parser.parse_args()
-    print(json.dumps(verify(options.capture, options.rustc), indent=2))
+    try:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--rustc', default='rustc')
+        parser.add_argument('--capture', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
+        options = parser.parse_args()
+        print(json.dumps(verify(options.capture, options.rustc), indent=2))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
