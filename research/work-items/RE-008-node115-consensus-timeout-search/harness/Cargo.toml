@@ -1,0 +1,15 @@
+[package]
+name = "tmo"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[dependencies]
+base = { path = "base" }
+jem = { path = "jem" }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 5
+[workspace]

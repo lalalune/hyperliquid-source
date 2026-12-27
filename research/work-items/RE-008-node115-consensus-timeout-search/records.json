@@ -1,0 +1,111 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x294bd80",
+   "end": "0x294c08e",
+   "label": "Consensus: next timeout of an owned ordered map whose signer is in a B-tree set; released timeouts are dropped on the way",
+   "symbol": "of_members0.*4find5check",
+   "component": "consensus",
+   "bytes": 782,
+   "raw_equal": 750,
+   "fields": [
+    {
+     "offset": 52,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "slot": "0x64df508"
+    },
+    {
+     "offset": 188,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtCsi96vJzp2MNY_3tmo8timeouts7TimeoutE10dying_nextB1h_.llvm.17787360784691690959",
+     "target": "0x244f590"
+    },
+    {
+     "offset": 376,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp",
+     "target": "memcmp",
+     "slot": "0x64dfb50"
+    },
+    {
+     "offset": 490,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "slot": "0x64df508"
+    },
+    {
+     "offset": 587,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "slot": "0x64df508"
+    },
+    {
+     "offset": 613,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 695,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_Ayj9_E10dying_nextCsi96vJzp2MNY_3tmo.llvm.17787360784691690959",
+     "target": "0x2448aa0"
+    },
+    {
+     "offset": 744,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "slot": "0x64df508"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470e800583078c068d058e048f03860203ed020e38410e30420e28420e20420e18420e10410e08410e8005",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "d532b896cca74a049bfa3de76a01ecdcdd66a5514e475a7d4663a4689fcc0cf6",
+   "body_sha256": "cd281a5e74f305a1565ee8430e8654a4b4cf1e58d3017baac7cade28f8a4202b",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_Ayj9_E10dying_nextCsi96vJzp2MNY_3tmo.llvm.17787360784691690959",
+   "target": "0x2448aa0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtCsi96vJzp2MNY_3tmo8timeouts7TimeoutE10dying_nextB1h_.llvm.17787360784691690959",
+   "target": "0x244f590",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  },
+  {
+   "symbol": "memcmp",
+   "target": "memcmp",
+   "basis": "import"
+  },
+  {
+   "symbol": "memcpy",
+   "target": "memcpy",
+   "basis": "import"
+  }
+ ]
+}

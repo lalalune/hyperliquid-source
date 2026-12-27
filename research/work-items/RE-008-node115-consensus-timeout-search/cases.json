@@ -1,0 +1,24 @@
+{
+ "builds": {
+  "u5": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5
+  }
+ },
+ "bindings": {
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtCs[0-9A-Za-z]+_3tmo8timeouts7TimeoutE10dying_nextB1h_(\\.llvm\\.\\d+)?$": "0x244f590",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_Ayj9_E10dying_nextCs[0-9A-Za-z]+_3tmo(\\.llvm\\.\\d+)?$": "0x2448aa0"
+ },
+ "cases": [
+  {
+   "address": "0x294bd80",
+   "symbol": "of_members0.*4find5check",
+   "component": "consensus",
+   "label": "Consensus: next timeout of an owned ordered map whose signer is in a B-tree set; released timeouts are dropped on the way",
+   "build": "u5"
+  }
+ ]
+}
