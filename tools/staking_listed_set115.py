@@ -389,6 +389,15 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and window[pos] == 0xCF and opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("gf2p8mulb", ("x", reg), rm, 16)
+        if two == 0x3A and window[pos] == 0xCE and opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("gf2p8affineqb", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1184,6 +1193,28 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("gf2p8mulb", "gf2p8affineqb"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            out = 0
+            for lane in range(16):
+                a = (left >> (8 * lane)) & 0xFF
+                if op == "gf2p8mulb":
+                    b = (right >> (8 * lane)) & 0xFF
+                    value = 0
+                    while b:
+                        if b & 1:
+                            value ^= a
+                        a = ((a << 1) ^ 0x11B) & 0xFF if a & 0x80 else a << 1
+                        b >>= 1
+                else:
+                    matrix = (right >> (64 * (lane // 8))) & MASK[8]
+                    value = row.target
+                    for bit in range(8):
+                        row_bits = (matrix >> (8 * bit)) & 0xFF
+                        if bin(row_bits & a).count("1") & 1:
+                            value ^= 1 << bit
+                out |= value << (8 * lane)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
