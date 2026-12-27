@@ -376,6 +376,15 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte in (0xD9, 0xDF) and not rex and not opsize and not rep and not repne:
+        nxt = window[pos]
+        x87_ops = {0xF1: "fyl2x", 0xF2: "fptan", 0xF3: "fpatan", 0xF9: "fyl2xp1"}
+        if byte == 0xD9 and nxt in x87_ops:
+            pos += 1
+            return finish(x87_ops[nxt], w=8)
+        if byte == 0xDF and nxt >> 6 != 3 and ((nxt >> 3) & 7) in (4, 6):
+            reg, rm = modrm()
+            return finish("fbld" if reg & 7 == 4 else "fbstp", rm, w=8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1176,6 +1185,49 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("fptan", "fpatan", "fyl2x", "fyl2xp1", "fbld", "fbstp"):
+            if not hasattr(self, "x87"):
+                self.x87 = []
+            if op == "fptan":
+                self.x87[0] = math.tan(self.x87[0])
+                self.x87.insert(0, 1.0)
+            elif op == "fpatan":
+                self.x87[1] = math.atan2(self.x87[1], self.x87[0])
+                self.x87.pop(0)
+            elif op in ("fyl2x", "fyl2xp1"):
+                arg = self.x87[0] + (1.0 if op == "fyl2xp1" else 0.0)
+                if arg > 0:
+                    logged = math.log2(arg)
+                elif arg == 0:
+                    logged = -math.inf
+                else:
+                    logged = math.nan
+                self.x87[1] = self.x87[1] * logged
+                self.x87.pop(0)
+            elif op == "fbld":
+                raw = self.memory.bytes_at(self.address(row.a), 10)
+                digits = [nibble for byte in raw[:9]
+                          for nibble in (byte & 15, byte >> 4)]
+                if any(digit > 9 for digit in digits):
+                    value = math.nan
+                else:
+                    value = float(sum(digit * 10 ** index
+                                      for index, digit in enumerate(digits)))
+                    if raw[9] & 0x80:
+                        value = -value
+                self.x87.insert(0, value)
+            else:
+                value = self.x87.pop(0)
+                if math.isfinite(value) and abs(round(value)) < 10 ** 18:
+                    packed, rest = 0, abs(round(value))
+                    for index in range(9):
+                        packed |= (rest % 100 // 10 * 16 + rest % 10) << (8 * index)
+                        rest //= 100
+                    if value < 0:
+                        packed |= 0x80 << 72
+                else:
+                    packed = (1 << 80) - 1
+                self.memory.write(self.address(row.a), 10, packed)
         else:
             self.step_vector(row, op)
         return row.next
