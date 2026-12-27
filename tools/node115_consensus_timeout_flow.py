@@ -640,6 +640,22 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] == 0x17:
+            pos += 1
+            reg, rm = modrm(True)
+            return finish("ptest", ("x", reg), rm, 16)
+        if two == 0x3A and opsize and not rep and not repne and window[pos] in (0x17, 0x21, 0x20, 0x14, 0x22, 0x16):
+            three = window[pos]
+            pos += 1
+            if three in (0x17, 0x14, 0x16):
+                reg, rm = modrm(False)
+                value = immediate(1) & 0xFF
+                name = {0x17: "extractps", 0x14: "pextrb", 0x16: "pextrd"}[three]
+                return finish(name, rm, ("x", reg), 4, target=value)
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = {0x21: "insertps", 0x20: "pinsrb", 0x22: "pinsrd"}[three]
+            return finish(name, ("x", reg), rm, 16, target=value)
         if two == 0x38:
             three = window[pos]
             pos += 1
@@ -1248,6 +1264,34 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("ptest", "extractps", "insertps", "pinsrb", "pextrb", "pinsrd", "pextrd"):
+            if op == "ptest":
+                left, right = self.xmm[row.a[1]], self.vector(row.b)
+                self.zf = left & right == 0
+                self.cf = (~left & ((1 << 128) - 1)) & right == 0
+                self.of = self.sf = self.pf = self.af = False
+            elif op in ("extractps", "pextrb", "pextrd"):
+                size = 1 if op == "pextrb" else 4
+                count = 16 // size
+                value = (self.xmm[row.b[1]] >> (8 * size * (row.target % count))) & MASK[size]
+                self.put(row.a, 4 if row.a[0] == "r" else size, value)
+            elif op == "insertps":
+                source = self.vector(row.b) if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                picked = (source >> (32 * ((row.target >> 6) & 3))) & MASK[4] if row.b[0] == "x" else source & MASK[4]
+                out = self.xmm[row.a[1]]
+                out = (out & ~(MASK[4] << (32 * ((row.target >> 4) & 3)))) | picked << (32 * ((row.target >> 4) & 3))
+                for lane in range(4):
+                    if row.target >> lane & 1:
+                        out &= ~(MASK[4] << (32 * lane))
+                self.xmm[row.a[1]] = out
+            else:
+                size = 1 if op == "pinsrb" else 4
+                if row.b[0] == "x":
+                    value = self.regs[row.b[1]] & MASK[size]
+                else:
+                    value = self.memory.read(self.address(row.b), size)
+                shift = 8 * size * (row.target % (16 // size))
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~(MASK[size] << shift)) | value << shift
         else:
             self.step_vector(row, op)
         return row.next
