@@ -14,6 +14,17 @@ import re
 import struct
 import subprocess
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if "--root" in sys.argv:
@@ -265,7 +276,7 @@ def main():
         check(f"MANIFEST {rel}", got == want)
     listed = set(man) | {"MANIFEST.sha256"}
     actual = set()
-    for fn in os.listdir(PACKET):
+    for fn in _sorted_paths(os.listdir(PACKET)):
         actual.add(fn)
     actual.add("../../../tools/node115_leaf_write_next.py")
     actual.add("../../../tests/test_node115_leaf_write_next.py")
