@@ -45,7 +45,7 @@
     "body_sha256": "0cc652564cb9fd198121504426eb2d72addc8ef94e57948f40909b2fdb6b0633"
    },
    "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness",
-   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound",
+   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound (0x37c16f0 by place only, our body of it differs)",
    "evidence": "research/work-items/RE-001-node115-template-row-collects/records.json",
    "relocations": {
     "path": "research/work-items/RE-001-node115-template-row-collects/records.json",
@@ -73,7 +73,7 @@
     "body_sha256": "3b916d281e123c51694b96e794dd0c7896560c3cd379ac6166ab8669219aa983"
    },
    "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness",
-   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound",
+   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound (0x3d3ac00 by place only, our body of it differs)",
    "evidence": "research/work-items/RE-001-node115-template-row-collects/records.json",
    "relocations": {
     "path": "research/work-items/RE-001-node115-template-row-collects/records.json",
@@ -100,8 +100,8 @@
     "length": 575,
     "body_sha256": "bb6d56875e45460c2fca39a73c2469c4370d627a66306ec5e9d6da2c096f1c33"
    },
-   "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness",
-   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound",
+   "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness (needs an unrelated function in the crate, see README)",
+   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound (0x3904f30, 0x393c300 and 0x3d82ab0 by place, our bodies of them differ)",
    "evidence": "research/work-items/RE-001-node115-template-row-collects/records.json",
    "relocations": {
     "path": "research/work-items/RE-001-node115-template-row-collects/records.json",
@@ -128,8 +128,8 @@
     "length": 720,
     "body_sha256": "6109c83b2583d5dc8115ed37b981dd73531670c4673cd591e648c28e4a74acc2"
    },
-   "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness",
-   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound",
+   "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness (codegen-units 3 for the harness crate)",
+   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound (0x3911120 and 0x39094e0 by place, our bodies of them differ)",
    "evidence": "research/work-items/RE-001-node115-template-row-collects/records.json",
    "relocations": {
     "path": "research/work-items/RE-001-node115-template-row-collects/records.json",

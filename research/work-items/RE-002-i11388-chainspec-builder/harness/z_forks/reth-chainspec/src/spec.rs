@@ -1,4 +1,4 @@
-//! Independent MIT model of `ChainSpecBuilder::build` in the node #115 private fork
+//! Follows reth's published `ChainSpecBuilder::build` (MIT OR Apache-2.0), for the node #115 private fork
 //! `z_forks/reth-chainspec` (0x5bccf90). The blank lines below are deliberate: they put the
 //! two `expect` calls on the lines and columns of the #115 Location records
 //! (spec.rs:1220:36 at 0x64be3f8 and spec.rs:1222:31 at 0x64be410).

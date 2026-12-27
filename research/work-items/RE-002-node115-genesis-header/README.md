@@ -63,10 +63,25 @@ code hash, adds it to a trie builder and returns the root.
   Versions before 0.3.16 were not tried.
 - alloy-primitives 1.6.1 orders the hashes with `memcmp`. The other version read, 1.7.3, compares 8-byte words in its source.
 
+## Origin of the source
+
+This harness is adapted from published source. An earlier version of this packet called it an independent model, which was wrong.
+
+- `make_genesis_header` and `ChainSpecBuilder::build` in [harness/chainspec/src/lib.rs](harness/chainspec/src/lib.rs) follow reth, `crates/chainspec/src/spec.rs`
+  (https://github.com/paradigmxyz/reth), statement by statement. 45 of the file's 59 code lines equal lines of that file on reth main as read on 2026-12-26.
+- [types.rs](harness/chainspec/src/types.rs) and [harness/genesis/src/lib.rs](harness/genesis/src/lib.rs) follow the definitions of reth-chainspec, alloy-consensus,
+  alloy-genesis and alloy-hardforks (85 of 167 and 125 of 153 code lines equal). `types.rs` is largely the type file of
+  [RE-002-i11388-chainspec-builder](../RE-002-i11388-chainspec-builder/README.md).
+- The counts compare lines without white space, comments and attributes; very short lines are left out. The upstream files are later than the node's fork, whose exact
+  revision is not established.
+- reth, alloy and alloy-hardforks are licensed MIT OR Apache-2.0. The MIT texts are in [harness/](harness/LICENSE-reth-MIT). The adapted parts keep those terms.
+
+The byte comparison does not depend on this. It does mean that the match confirms published code in the node's fork and is not an independent reconstruction.
+
 ## Limits
 
-- The type definitions are an independent layout model. Offsets, sizes and constants come from the node; names follow the public documentation of the Ethereum libraries.
-  `hash_x` and `word_x` are neutral names for the two fields that depend on Amsterdam.
+- `hash_x` and `word_x` stand for upstream's `block_access_list_hash` and `slot_number`. Our slot number is the constant 0; upstream main reads it from the genesis.
+  Offsets, sizes and constants were checked against the node.
 - 0x5bcf8c0 depends on how rustc divides the crate. The crate [state](harness/state/src/lib.rs) therefore holds, next to the one call, functions that only give the codegen
   units their sizes. They are a build device and no claim about the node. In the crate `chainspec` (16 units) the same call compiles to another body.
 - Both functions are generic Ethereum code and name no type of the program, so they stay with the vendored crates. The component is foundation, like the registered builder

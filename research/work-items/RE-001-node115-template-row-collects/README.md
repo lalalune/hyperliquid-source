@@ -49,6 +49,8 @@ Every relocation field was followed into the node. [records.json](records.json) 
 - Error payloads that these bodies do not touch are not established.
 - 0x3d3a930 depends on how rustc divides the crate: of the counts 2 to 8, 10, 12 and 16 only 3 codegen units give this body. At the others the
   two set releases stay calls or the function is inlined. The extra functions in [votes/src/lib.rs](votes/src/lib.rs) are there for that division.
+- 0x3dcee80 also depends on it. It needs the unrelated function `inner_rows` in [address/src/lib.rs](address/src/lib.rs): without it the same `from_iter` has 675 bytes
+  instead of 575. It matches at 16 and at 8 codegen units, not at 4 (582 bytes). `inner_rows` is a build device and no claim about the node.
 
 ## Reproduce
 

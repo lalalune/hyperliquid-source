@@ -1,5 +1,5 @@
-//! Independent MIT layout model of the genesis data that node #115 reads at 0x5bcd9f0 and 0x5bcf8c0.
-//! Field orders come from the offsets in the target; names follow the public alloy-genesis documentation.
+//! Adapted from alloy-genesis (MIT OR Apache-2.0, see ../../LICENSE-alloy-MIT): the genesis data that node #115 reads at 0x5bcd9f0 and 0x5bcf8c0.
+//! Field names, types and part of the methods are upstream's. The offsets were checked against the target.
 use alloy_primitives::{keccak256, Address, Bytes, B256, U256};
 use alloy_trie::{TrieAccount, EMPTY_ROOT_HASH, KECCAK_EMPTY};
 use std::collections::BTreeMap;

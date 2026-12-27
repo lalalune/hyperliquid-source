@@ -1,4 +1,4 @@
-//! Independent MIT model of the genesis header maker at 0x5bcd9f0 and its state root 0x5bcf8c0.
+//! Adapted from reth (crates/chainspec/src/spec.rs, MIT OR Apache-2.0, see ../../LICENSE-reth-MIT): the genesis header maker at 0x5bcd9f0 and its state root 0x5bcf8c0.
 pub mod types;
 use alloy_primitives::{B256};
 use alloy_trie::root::state_root_ref_unhashed;
