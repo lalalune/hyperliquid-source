@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-001: digest-bound node115 cache suffix selector and two concrete key callers."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -74,7 +85,7 @@ def matches_selector(constants,key):
 
 
 def analyze(data):
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     body=read(data,0x59429e0,350)[1];constants=selector_constants(body)
     if constants!={'length':10,'prefix':b'abci_sta','tail_xor':0x6574}:
         raise ValueError('selector key condition changed')
@@ -84,7 +95,7 @@ def analyze(data):
     if layout!={'special_pointer':0x9382b9,'default_pointer':0x459f60,'base_length':3,'length_without_ten_byte_test':4}:
         raise ValueError('suffix pointer/length layout changed')
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
-    rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
+    rels=strict_dict_comp(((a), ((i,v))) for a,i,v in (struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])))
     if any(rels.get(a)!=(8,v) for a,v in BINDINGS.items()):
         raise ValueError('cache formatting/global relocation changed')
     literals={0x9382b9:b'rmp',0x459f60:b'json',0x43d024:b'\xc0\x01.\xc0\0',0x44f615:b'\xc0\x12/hyperliquid_data/\xc0\0'}
@@ -123,8 +134,8 @@ def analyze(data):
             'selector_first_eight_bytes_hex':constants['prefix'].hex(),'selector_last_two_xor':hex(constants['tail_xor']),
             'suffixes':{'exact_special_key':{'va':'0x9382b9','length':3,'bytes':'rmp'},'all_other_keys':{'va':'0x459f60','length':4,'bytes':'json'}},
             'concrete_consumers':consumers,'source_location':{'slot':hex(slot),'path_va':hex(pointer),'path':path.decode(),'line':97,'column':9},
-            'relative_bindings':{hex(a):hex(v) for a,v in BINDINGS.items()},
-            'descriptors':{hex(a):v.hex() for a,v in literals.items() if a in [0x43d024,0x44f615]},
+            'relative_bindings':strict_dict_comp(((hex(a)), (hex(v))) for a,v in (BINDINGS.items())),
+            'descriptors':strict_dict_comp(((hex(a)), (v.hex())) for a,v in (literals.items()) if (a in [0x43d024,0x44f615])),
             'argument_bindings':'inner: key then selected suffix via callback5616320; outer: global+0x18 then temporary inner output via callback58621b0',
             'callbacks':'5616320 reads pointer/length at +0/+8; 58621b0 reads +8/+0x10; both tail-call slot64df720',
             'captured_code_executed':False,
