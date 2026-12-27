@@ -18,6 +18,17 @@ compares every case with one pure-Python reconstruction.  Allocator, memcpy, fre
 vector reserve and the pending-slot drop callbacks are stubbed at their call targets and every call is recorded.
 Negative controls show that wrong reconstructions, corrupted code bytes and corrupted inputs are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1703,7 +1714,7 @@ ALL_FUNCS = tuple(HANDLERS[f][k] for f in ("AB", "C") for k in ("create", "creat
 
 def extents(image):
     _, fdes = fde_extents.eh_frame_records(image.data, image.secs)
-    return {f["start"]: f["end"] for f in fdes}
+    return strict_dict_comp(((f["start"]), (f["end"])) for f in (fdes))
 
 
 def rip_leas(image, start, end):
