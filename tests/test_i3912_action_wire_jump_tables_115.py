@@ -17,7 +17,7 @@ class ActionWireJumpTables(unittest.TestCase):
         run = subprocess.run([sys.executable, '-B', str(P / 'verify.py')], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertEqual(run.stdout, (P / 'offline.log').read_text())
-        self.assertIn('19 arrays, 676 bytes, 76 controls rejected', run.stdout)
+        self.assertIn('30 arrays, 1572 bytes, 120 controls rejected', run.stdout)
 
     def test_user_and_table_bases(self):
         index = json.loads((ROOT / 'research/data-windows.json').read_bytes())
@@ -28,7 +28,8 @@ class ActionWireJumpTables(unittest.TestCase):
         windows = json.loads(SHARD.read_bytes())['data_windows']
         raw = (P / 'tables.bin').read_bytes()
         self.assertEqual([r['address'] for r in rows[10:13]], [0x5ec7f0, 0x5ec840, 0x5eca14])
-        self.assertEqual([len(r['entries']) for r in rows], [15, 15] + [15, 15, 5] * 2 + [15, 6] + [4] * 5 + [7] * 4)
+        self.assertEqual([len(r['entries']) for r in rows], [15, 15] + [15, 15, 5] * 2 + [15, 6] + [4] * 5 + [7] * 4
+                         + [15, 15, 15, 11, 15, 15, 15, 12, 4, 92, 15])
         at = 0
         for row, w in zip(rows, windows, strict=True):
             self.assertEqual((w['component'], w['section'], w['address']), ('action-wire', '.rodata', row['address']))

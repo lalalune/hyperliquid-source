@@ -51,10 +51,10 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes compared | 78,763,420/83,719,936 | 94.07965% |
 | Target .text bytes raw-equal | 77,355,937/83,719,936 | 92.39847% |
 | Target .text bytes relocation-qualified | 78,728,492/83,719,936 | 94.03793% |
-| Non-.text file-backed bytes compared | 20,445,462/22,176,096 | 92.19595% |
-| Non-.text file-backed bytes raw-equal | 20,445,462/22,176,096 | 92.19595% |
-| Whole-ELF bytes compared | 99,208,882/105,896,032 | 93.68517% |
-| Whole-ELF bytes raw-equal | 97,801,399/105,896,032 | 92.35606% |
+| Non-.text file-backed bytes compared | 20,446,358/22,176,096 | 92.19999% |
+| Non-.text file-backed bytes raw-equal | 20,446,358/22,176,096 | 92.19999% |
+| Whole-ELF bytes compared | 99,209,778/105,896,032 | 93.68602% |
+| Whole-ELF bytes raw-equal | 97,802,295/105,896,032 | 92.35690% |
 | First-party .text bytes compared | 30,471,343/83,719,936 | 36.39676% |
 | Indexed unwind starts with a comparison window at the same address | 134,316/135,313 | 99.26319% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
@@ -118,7 +118,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 Compared .text: 78,763,420/83,719,936 bytes (94.07965%). Raw-equal positions: 77,355,937/83,719,936 (92.39847%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 20,445,462/22,176,096 bytes (92.19595%). Raw-equal positions: 20,445,462/22,176,096 (92.19595%).
+Compared non-.text file-backed data: 20,446,358/22,176,096 bytes (92.19999%). Raw-equal positions: 20,446,358/22,176,096 (92.19999%).
 
 Of 135,313 node #115 unwind-index entries, 134,316 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -134467,12 +134467,12 @@ Of 135,313 node #115 unwind-index entries, 134,316 start at the address of a com
 
 ## Registered data windows
 
-Per-window records (217,668 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
+Per-window records (217,679 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
 
 | Section | Windows | Raw matching bytes | Relocated bytes |
 | --- | ---: | ---: | ---: |
 | `.eh_frame` | 54,795 | 7,664,652/7,664,652 (100.00%) | 0 |
-| `.rodata` | 39,723 | 7,644,593/7,644,593 (100.00%) | 0 |
+| `.rodata` | 39,734 | 7,645,489/7,645,489 (100.00%) | 0 |
 | `.gcc_except_table` | 39,720 | 2,480,200/2,480,200 (100.00%) | 0 |
 | `.eh_frame_hdr` | 51,207 | 1,071,940/1,071,940 (100.00%) | 0 |
 | `.data.rel.ro` | 25,281 | 890,552/890,552 (100.00%) | 370,160 |

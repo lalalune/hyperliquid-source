@@ -1,4 +1,4 @@
-"""Extract the consecutive UserGenesis and SetPerpAnnotation jump tables in each compiler section."""
+"""Extract the consecutive deployment and request build jump tables in each compiler section."""
 import json
 from pathlib import Path
 
@@ -15,7 +15,10 @@ SITES = {
 }
 
 
-def extract(folder, bodies):
+REQUESTS = {0x39f0f10: [(0x7a6eb0, 1131), (0x7a6eec, 1323)]}
+
+
+def extract(folder, bodies, sites_by_user):
     found = {}
     for path in sorted(folder.glob('*.rcgu.o')):
         data = path.read_bytes()
@@ -29,7 +32,7 @@ def extract(folder, bodies):
             if obj.section(sec)[start:start+size] != raw:
                 continue
             relocs = obj.relocations(sec)
-            sites = SITES[address]
+            sites = sites_by_user[address]
             operands = []
             for _, at in sites:
                 kind, index, addend = relocs[start + at]
@@ -50,37 +53,42 @@ def extract(folder, bodies):
             require(str(address) not in found, 'duplicate user')
             found[str(address)] = dict(body_sha256=digest(raw), section_bytes=len(content),
                                        bases=[v for _, v in operands], text_addends=offsets)
-    require(len(found) == len(SITES), 'missing compiler objects')
+    require(len(found) == len(sites_by_user), 'missing compiler objects')
     return found
 
 
-def read(sha, objects, write):
-    census = json.loads((PACKET / 'census.json').read_bytes())
-    require(census['target_sha256'] == sha, 'deployment digest')
-    blob, bodies = (PACKET / 'bodies.bin').read_bytes(), {}
+def read(sha, objects, write, requests=False):
+    if requests:
+        packet = HERE.parent / 'RE-002-node115-deps-wave-requests'
+        sites, build, filename = REQUESTS, 'u8s', HERE / 'requests.json'
+    else:
+        packet, sites, build, filename = PACKET, SITES, 'u2', FILENAME
+    census = json.loads((packet / 'census.json').read_bytes())
+    require(census['target_sha256'] == sha, 'build digest')
+    blob, bodies = (packet / 'bodies.bin').read_bytes(), {}
     for row in census['records']:
         a = row['start']
-        if a in SITES:
+        if a in sites:
             n, off = row['end'] - a, row['source_offset']
             body = blob[off:off+n]
-            require(digest(body) == row['source_body_sha256'] and row['build'] == 'u2', 'deployment body')
+            require(digest(body) == row['source_body_sha256'] and row['build'] == build, 'build body')
             bodies[n] = a, body, row['relocations']
     if objects:
-        fresh = extract(objects, bodies)
+        fresh = extract(objects, bodies, sites)
         if write:
-            FILENAME.write_text(json.dumps(fresh, indent=1, sort_keys=True) + '\n')
-        require(json.loads(FILENAME.read_bytes()) == fresh, 'different object tables')
-    source = json.loads(FILENAME.read_bytes())
+            filename.write_text(json.dumps(fresh, indent=1, sort_keys=True) + '\n')
+        require(json.loads(filename.read_bytes()) == fresh, 'different object tables')
+    source = json.loads(filename.read_bytes())
     for a, body, fields in bodies.values():
         proof = source[str(a)]
         require(proof['body_sha256'] == digest(body), 'table user')
         offsets = proof['text_addends']
         bases = proof['bases'] + [proof['section_bytes']]
         require(bases[0] == 0 and bases[-1] == len(offsets)*4, 'section bounds')
-        for (address, at), lo, hi in zip(SITES[a], bases[:-1], bases[1:], strict=True):
+        for (address, at), lo, hi in zip(sites[a], bases[:-1], bases[1:], strict=True):
             reloc, = [r for r in fields if r['offset'] == at]
             require(reloc['kind'] == 2 and reloc['addend'] + 4 == lo and hi > lo and lo % 4 == hi % 4 == 0,
                     'PC32 table split')
             # Each subtable has its own base, even when it shares a section with the previous array.
             entries = [offsets[i // 4] - (i - lo) for i in range(lo, hi, 4)]
-            yield address, a, at, None, body, fields, entries, str(FILENAME.relative_to(HERE.parents[2]))
+            yield address, a, at, None, body, fields, entries, str(filename.relative_to(HERE.parents[2]))
