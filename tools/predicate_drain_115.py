@@ -112,6 +112,10 @@ def _transfer_arm_reads(subtract_target, collection, payload, aggregate):
     target = _exact_int(subtract_target[0], "subtract target")
     dest_name = "vector" if count > INLINE_CAPACITY else "inline"
     dest = _exact_list(_require(collection, dest_name), dest_name)
+    if any(item is payload for item in dest):
+        # Already owned by this collection: appending it again
+        # spells one payload owned (and later released) twice.
+        raise ValueError("payload already in destination collection")
     _callable(aggregate, "aggregate")
     amount = _exact_int(aggregate(payload), "aggregate return")
     return count, target, dest, amount
