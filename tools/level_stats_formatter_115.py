@@ -155,6 +155,12 @@ def format_levels(count, groups, out="", out_len=None):
     else:
         if type(out_len) is not int or not (0 <= out_len <= MAX_STRING_SIZE):
             raise ValueError("out_len must be an exact int in 0..MAX_STRING_SIZE")
+        # The override simulates a longer starting string for
+        # the append guard; one below the actual output length
+        # understates cur_len, so appends past the maximum
+        # would pass a guard the real string already fails.
+        if out_len < len(out.encode("utf-8")):
+            raise ValueError("out_len is below the output length")
         cur_len = out_len
     out, cur_len = _append_checked(out, cur_len, HEADER)
     # mov 0x778(%r14),%edi; test %edi,%edi; jle -- the bound is a
