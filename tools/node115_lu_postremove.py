@@ -52,6 +52,17 @@ Usage: python3 tools/node115_lu_postremove.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -84,8 +95,7 @@ EXHIBIT_CALLS = {0x63d8566: 0x63e8bf0}
 EXHIBIT_JUMPS = {0x63d84f3: 0x63d8558, 0x63d850c: 0x63d85d8, 0x63d8545: 0x63d85ea, 0x63d857b: 0x63d8610, 0x63d85df: 0x63d8618}
 NEIGHBOURS = {'previous FDE int3 padding': (0x63d84d1, 0x63d84e0), 'next entry int3 padding (#242)': (0x63d8622, 0x63d8630), 'give-back caller FDE 1': (0x63b7900, 0x63b7ee6), 'give-back caller FDE 2': (0x63b7ef0, 0x63b8157), 'give-back caller FDE 3': (0x63b8820, 0x63b8d85)}
 EXCERPTS = [('tj_entry', 0x63d84e0, 0x63d84f5, 8), ('tj_zero', 0x63d84f5, 0x63d8512, 6), ('tj_unlink', 0x63d8512, 0x63d8552, 18), ('tj_size', 0x63d8558, 0x63d85cd, 28), ('tj_head', 0x63d85d8, 0x63d85ea, 4), ('tj_bitmap', 0x63d85ea, 0x63d860a, 9)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63d84e0, '55'), (0x63d84d1, 'cccccccccccccccccccccccccccccc'), (0x63d8622, 'cccccccccccccccccccccccccccc'), (0x63d84f5, '0fb64e10'), (0x63d84f9, '4883c17e'), (0x63d8558, '488bbeb0000000'), (0x63d855f, '4829c7'), (0x63d8562, '48c1e70c'), (0x63d8610, '41ba8e010000'), (0x63d8616, 'eb'), (0x63d8618, '488944d508'), (0x63d861d, 'e9f0feffff'), (0x63d85ed, '48c7c0feffffff'), (0x63d85fb, '482184dd88140000'), (0x63d8512, '488b7340'), (0x63d853e, '49895b40')]
 KEY_CALLS = [(0x63d8566, 0xe8, 0x63e8bf0, 'size mapper'), (0x63d9017, 0xe9, 0x63d84e0, 'give-back tail jump')]
 CENSUS = {0x63d84e0: ([], [0x63d9017])}
@@ -715,12 +725,12 @@ def _validate_tables():
         raise ValueError("EXCERPTS byte total is not exact")
     if sum(strict for _n,_a,_b,strict in EXCERPTS) != 73:
         raise ValueError("EXCERPTS strict total is not exact")
-    if {name:(start,stop) for name,start,stop,_s in EXCERPTS} != {name:(start,stop) for name,start,stop,_s in [('tj_entry', 0x63d84e0, 0x63d84f5, 8), ('tj_zero', 0x63d84f5, 0x63d8512, 6), ('tj_unlink', 0x63d8512, 0x63d8552, 18), ('tj_size', 0x63d8558, 0x63d85cd, 28), ('tj_head', 0x63d85d8, 0x63d85ea, 4), ('tj_bitmap', 0x63d85ea, 0x63d860a, 9)]}:
+    if strict_dict_comp(((name), ((start,stop))) for name,start,stop,_s in (EXCERPTS)) != {name:(start,stop) for name,start,stop,_s in [('tj_entry', 0x63d84e0, 0x63d84f5, 8), ('tj_zero', 0x63d84f5, 0x63d8512, 6), ('tj_unlink', 0x63d8512, 0x63d8552, 18), ('tj_size', 0x63d8558, 0x63d85cd, 28), ('tj_head', 0x63d85d8, 0x63d85ea, 4), ('tj_bitmap', 0x63d85ea, 0x63d860a, 9)]}:
         raise ValueError("EXCERPTS ranges are not the claimed exhibits")
     spans=sorted((start,stop) for _n,start,stop,_s in EXCERPTS)
     for (a0,a1),(b0,_b1) in zip(spans, spans[1:]):
         if a1 > b0: raise ValueError("exhibits overlap")
-    if EXHIBITS != {name:(start,stop,stop-start,strict) for name,start,stop,strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start,stop,stop-start,strict))) for name,start,stop,strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 16 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
