@@ -36,6 +36,21 @@ is identity-mapped; .text resolves at VA-0x1000;
 raw qwords plus their RELATIVE addend.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import re
@@ -412,7 +427,7 @@ def store_censuses(data):
 
 def insert_call_sites(data):
     """Direct relative call/jump sites to the insert body."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base_va, base_off = text['address'], text['offset']
     blob = data[base_off:base_off + text['size']]
     target = OWNERS['insert'][0]
