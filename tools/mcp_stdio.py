@@ -5,6 +5,24 @@ import queue
 import threading
 import time
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 
 def _unique_object(pairs):
     out = {}
@@ -67,7 +85,7 @@ def _parse_frame(line):
     leaked UnicodeDecodeError/JSONDecodeError.
     """
     try:
-        value = json.loads(line, object_pairs_hook=_unique_object,
+        value = _strict_json_loads(line, object_pairs_hook=_unique_object,
                            parse_constant=_reject_constant,
                            parse_float=_finite_float)
     except (ValueError, UnicodeDecodeError) as error:
