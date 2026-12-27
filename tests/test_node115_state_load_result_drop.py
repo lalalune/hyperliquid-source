@@ -14,6 +14,8 @@ class StateResultDrop(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-001-node115-state-load-result-drop'
 
     def test_manifest_and_safe_source(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-state-load-result-drop/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'compare.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/rust-toolchain.toml', 'harness/src/bin/state_drop_bin.rs', 'harness/src/l1_map.rs', 'harness/src/lib.rs', 'plan.json'])
         # One crate at harness/, not a workspace of crates; it hands an allocator to the final link.
         for line in (self.packet / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
