@@ -15,6 +15,17 @@ import re
 import struct
 import subprocess
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 SLUG = "RE-001-node115-lu-opt-groups21-25-leaves"
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
@@ -423,13 +434,13 @@ def main():
         roots = prior_roots.split(":")
     else:
         roots = [os.path.join(ROOT, "research", "work-items")]
-        roots += glob.glob(os.path.join(os.path.expanduser("~"), "workspace",
-                                        "hl-wt-calls*", "research", "work-items"))
+        roots += _sorted_paths(glob.glob(os.path.join(os.path.expanduser("~"), "workspace",
+                                        "hl-wt-calls*", "research", "work-items")))
     priors = []
     ndirs = 0
     seen_dirs = set()
     for root in roots:
-        for d in glob.glob(os.path.join(root, "*")):
+        for d in _sorted_paths(glob.glob(os.path.join(root, "*"))):
             slug = os.path.basename(d)
             if slug == SLUG or slug in seen_dirs:
                 continue
