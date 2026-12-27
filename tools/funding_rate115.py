@@ -565,6 +565,21 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x70 and rep and not opsize and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pshufhw", ("x", reg), rm, 16, target=value)
+        if two == 0x50 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskps memory operand at %#x" % va)
+            return finish("movmskps", ("r", reg), rm, 4)
+        if two in (0x2A, 0x2C, 0x2D) and rep and not opsize and not repne:
+            if two == 0x2A:
+                reg, rm = modrm()
+                return finish("cvtsi2ss", ("x", reg), rm, width)
+            reg, rm = modrm(True)
+            return finish("cvttss2si" if two == 0x2C else "cvtss2si", ("r", reg), rm, width)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1180,6 +1195,30 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("pshufhw", "movmskps", "cvtsi2ss", "cvtss2si", "cvttss2si"):
+            if op == "pshufhw":
+                right = self.vector(row.b)
+                out = right & MASK[8]
+                for lane in range(4):
+                    pick = (row.target >> (2 * lane)) & 3
+                    out |= ((right >> (64 + 16 * pick)) & 0xFFFF) << (64 + 16 * lane)
+                self.xmm[row.a[1]] = out
+            elif op == "movmskps":
+                value = self.xmm[row.b[1]]
+                self.put(row.a, 4, sum(((value >> (32 * lane + 31)) & 1) << lane for lane in range(4)))
+            elif op == "cvtsi2ss":
+                raw = self.get(row.b, row.width)
+                value = raw - (1 << (8 * row.width)) if raw & SIGN[row.width] else raw
+                bits = struct.unpack("<I", struct.pack("<f", float(value)))[0]
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
+            else:
+                raw = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                value = struct.unpack("<f", struct.pack("<I", raw))[0]
+                bound = float(1 << (8 * row.width - 1))
+                if value != value or not -bound <= value < bound:
+                    self.put(row.a, row.width, 1 << (8 * row.width - 1))
+                else:
+                    self.put(row.a, row.width, int(value) if op == "cvttss2si" else round(value))
         else:
             self.step_vector(row, op)
         return row.next
