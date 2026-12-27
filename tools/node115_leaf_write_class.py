@@ -96,6 +96,12 @@ def collect(node, out):
                 continue
             if k in ("range", "fde") and isinstance(v, (list, tuple)) and len(v) >= 2:
                 a, b = parse_hex(v[0]), parse_hex(v[1])
+                if k == "range" and (a is None or b is None):
+                    # A malformed range claim was silently dropped,
+                    # so the prior packet contributed no claim and
+                    # an overlapping packet passed disjointness.
+                    raise ValueError(
+                        "malformed range claim: %r" % (v,))
                 if a is not None and b is not None and b > a:
                     out.append((a, b))
             else:
