@@ -21,6 +21,46 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-xcr0-composition'
@@ -590,12 +630,12 @@ def parse_text(asm):
         m=re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(.*)$',line)
         if not m:
             continue
-        addr=int(m[1],16);rest=m[3].strip()
+        addr=int(m[1],16);rest=_ascii_ws_strip(m[3])
         if addr in out and not rest:
             continue
         if not rest:
             continue
-        parts=rest.split(None,1)
+        parts=_ascii_ws_split(rest, 1)
         out[addr]=(parts[0],parts[1] if len(parts)>1 else '')
     return out
 
@@ -607,7 +647,7 @@ def reg_tokens(operands):
 def dest_reg(mnemonic,operands):
     if mnemonic not in WRITE_MNEMONICS or not operands:
         return None
-    first=operands.split(',')[0].strip()
+    first=_ascii_ws_strip(operands.split(',')[0])
     toks=REG_TOKEN.findall(first)
     if len(toks)==1 and first==toks[0]:
         return REG64[toks[0]]
@@ -647,7 +687,7 @@ def native_censuses(ins):
 
 
 def _src_taint(state,mem,operand):
-    operand=operand.strip()
+    operand=_ascii_ws_strip(operand)
     toks=REG_TOKEN.findall(operand)
     if operand.startswith('QWORD PTR') or operand.startswith('DWORD PTR') or '[' in operand:
         key=re.search(r'\[(.*?)\]',operand)
@@ -676,7 +716,7 @@ def _transfer(state,mem,mn,ops):
     if mn.startswith('set'):
         return state,mem
     if mn=='xchg':
-        parts=[p.strip() for p in ops.split(',')]
+        parts=[_ascii_ws_strip(p) for p in ops.split(',')]
         if len(parts)==2:
             ta=_src_taint(state,mem,parts[0]);tb=_src_taint(state,mem,parts[1])
             da,db=dest_reg('mov',parts[0]),dest_reg('mov',parts[1])
@@ -686,7 +726,7 @@ def _transfer(state,mem,mn,ops):
     dest=dest_reg(mn,ops)
     if dest is None:
         if mn=='mov' and ops:
-            parts=[p.strip() for p in ops.split(',',1)]
+            parts=[_ascii_ws_strip(p) for p in ops.split(',',1)]
             if len(parts)==2 and '[' in parts[0]:
                 key=re.search(r'\[(.*?)\]',parts[0])
                 if key and 'rip' not in key.group(1):
