@@ -221,7 +221,18 @@ def build() -> dict:
     }
 
 
+EXPECTED_TARGET_RELOCATIONS_TXT_EXACT = ['000000000642f1a0  0000000000000008 R_X86_64_RELATIVE                         5ed465', '000000000642f1b0  0000000000000008 R_X86_64_RELATIVE                         5ed470', '000000000642f1c0  0000000000000008 R_X86_64_RELATIVE                         5ed47e', '000000000642f1d0  0000000000000008 R_X86_64_RELATIVE                         5ed487', '0000000006437328  0000000000000008 R_X86_64_RELATIVE                         5f3ef8', '0000000006437338  0000000000000008 R_X86_64_RELATIVE                         5f3efd', '0000000006437348  0000000000000008 R_X86_64_RELATIVE                         5f3f04', '0000000006437358  0000000000000008 R_X86_64_RELATIVE                         5f3f0b', '0000000006437378  0000000000000008 R_X86_64_RELATIVE                         5f3fa5', '0000000006437388  0000000000000008 R_X86_64_RELATIVE                         5f3fab', '0000000006437398  0000000000000008 R_X86_64_RELATIVE                         5f3fb1', '00000000064373a8  0000000000000008 R_X86_64_RELATIVE                         4591a0']
+
+def target_relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_TARGET_RELOCATIONS_TXT_EXACT else 'target-relocations.txt'
+
+
 def main() -> None:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if target_relocations_txt_exact_mismatch(open(_exact_dir / 'target-relocations.txt').read().splitlines()):
+        raise AssertionError('target-relocations.txt exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true", help="regenerate records.json from the authenticated target")
     args = parser.parse_args()
