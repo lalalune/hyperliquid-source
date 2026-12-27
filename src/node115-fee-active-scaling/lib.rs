@@ -1270,14 +1270,17 @@ impl<C: VolumeBuffer<u8> + ?Sized, B: VolumeBuffer<usize> + ?Sized> VolumeTable<
 
 impl VolumeTable<'_> {
     fn append(&mut self, slot: usize, user: [u8; 20], hash: u64) -> Result<usize, TableStop> {
-        self.growth -= usize::from(self.controls[slot] & 1);
-        self.mark(slot, (hash >> 57) as u8);
-        let index = self.items;
-        self.items = index.checked_add(1).ok_or(TableStop::ItemOverflow)?;
-        self.buckets[slot] = index;
+        // Reject before any partial write: a GrowRows/overflow stop must
+        // not publish a control/bucket/items entry with no row behind it.
         if self.rows.len() == self.rows.capacity() {
             return Err(TableStop::GrowRows);
         }
+        let index = self.items;
+        let items = index.checked_add(1).ok_or(TableStop::ItemOverflow)?;
+        self.growth -= usize::from(self.controls[slot] & 1);
+        self.mark(slot, (hash >> 57) as u8);
+        self.items = items;
+        self.buckets[slot] = index;
         self.rows.push(VolumeBucketRow {
             user,
             hash,
