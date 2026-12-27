@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Digest-bound numeric-selector projections, not an instruction interpreter."""
+import os
+import sys
 import argparse
 import hashlib
 import json
@@ -228,5 +230,18 @@ def generate(binary,output):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,default=ROOT/'work/numeric-selector')
-    a=p.parse_args();r=generate(TARGET,a.output);print(json.dumps({'bytes':sum(f['end']-f['start'] for f in r['functions']),'instructions':sum(f['instructions'] for f in r['functions']),'captured_execution':False}))
+    try:
+        p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,default=ROOT/'work/numeric-selector')
+        a=p.parse_args();r=generate(TARGET,a.output);print(json.dumps({'bytes':sum(f['end']-f['start'] for f in r['functions']),'instructions':sum(f['instructions'] for f in r['functions']),'captured_execution':False}))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
