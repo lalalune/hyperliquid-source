@@ -19,6 +19,39 @@ The target binary is never executed, copied or emulated.
 
 import hashlib
 import json
+
+def _strict_json_loads(s, **_kw):
+    """json.loads that also rejects duplicate keys, NaN/Infinity and overflow."""
+    def _pairs(pairs):
+        obj = {}
+        for _k, _v in pairs:
+            if _k in obj:
+                raise ValueError("duplicate JSON object key: %r" % (_k,))
+            obj[_k] = _v
+        return obj
+    def _const(name):
+        raise ValueError("non-standard JSON constant: %s" % (name,))
+    def _float(text):
+        _v = float(text)
+        if _v != _v or _v in (float("inf"), float("-inf")):
+            raise ValueError("JSON number out of range: %s" % (text,))
+        return _v
+    _kw.setdefault("object_pairs_hook", _pairs)
+    _kw.setdefault("parse_constant", _const)
+    _kw.setdefault("parse_float", _float)
+    try:
+        return json.loads(s, **_kw)
+    except json.JSONDecodeError:
+        raise
+    except ValueError as _e:
+        _doc = s.decode("utf-8", "replace") if isinstance(s, (bytes, bytearray)) else (s if isinstance(s, str) else "")
+        raise json.JSONDecodeError(str(_e), _doc, 0) from _e
+
+
+def _strict_json_load(fp, **_kw):
+    return _strict_json_loads(fp.read(), **_kw)
+
+
 import os
 import re
 import struct
@@ -789,7 +822,7 @@ def _load_evidence(path):
         raise ValueError('evidence.json non-JSON constant ' + value)
 
     try:
-        evidence = json.loads(text, object_pairs_hook=no_duplicates,
+        evidence = _strict_json_loads(text, object_pairs_hook=no_duplicates,
                               parse_constant=no_constants)
     except ValueError as error:
         raise ValueError('evidence.json is not strict JSON: %s' % error)
