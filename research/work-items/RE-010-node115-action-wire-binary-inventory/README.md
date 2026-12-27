@@ -9,15 +9,17 @@
   has the same weakness.
 - No function was matched and no registry row was changed.
 
-## Reader placement at 871c83a302ed for #3912
+## DelayedAction placement at 34fbc31e583c for #3912
 
-The [current inventory](action-wire.tsv) counts **5,904 functions**. The
-5,901 raw-equal bodies include the two [reader placements](../RE-010-i3912-buffered-reader-placement-115/README.md)
+The [current inventory](action-wire.tsv) counts **5,905 functions**. The
+5,902 raw-equal bodies include the previously undecided
+[DelayedAction writer](../RE-010-i3912-delayed-action-3bee640-115/README.md)
+at 0x3bee640 with 26 checked #115 displacements, and the two [reader placements](../RE-010-i3912-buffered-reader-placement-115/README.md)
 whose 114 displacements use #115 destinations. The counted MultiSigPayload
 reader at 0x20f00b0 now has a body. The previously undecided OidOrCloid
 reader at 0x421af50 is counted following its MessagePack rebuild.
 Three [vote_global functions](to-match.tsv) remain unmatched, totaling
-135,006 bytes. Another 325 rows remain undecided, including 74 without
+135,006 bytes. Another 324 rows remain undecided, including 73 without
 a window. This list is provisional. The identity gate remains open.
 
 ## Earlier comparison for #3912

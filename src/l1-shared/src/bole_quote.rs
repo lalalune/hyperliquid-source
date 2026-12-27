@@ -1,8 +1,8 @@
-//! Supply and repayment in the #115 portfolio simulation at 0x2c62820.
+//! Deposits and outflows in the #115 portfolio simulation at 0x2c62820.
 //! This projection covers an unchanged reserve clock. The caller resolves
-//! the token and passes the rounded minimum in wei (0x4217e60).
+//! the token and passes the rounded minimum in wei for deposits (0x4217e60).
 
-use crate::state_guards::try_bole_amount;
+use crate::state_guards::{try_bole_amount, BoleSimulationMode};
 
 const SCALE: u64 = 100_000_000_000_000;
 
@@ -82,6 +82,34 @@ impl Side {
         convert(shares, self.index, SCALE, up)
     }
 
+    fn limit_increase(self, request: u64, leg: Leg, minimum: u64) -> Result<u64, Refused> {
+        let amount = request
+            .min(self.room(self.cap, self.total_shares)?)
+            .min(self.room(self.user_cap, leg.shares)?);
+        let after = leg.shares.saturating_add(self.shares(amount, false)?);
+        Ok(if self.wei(after, false)? < minimum {
+            0
+        } else {
+            amount
+        })
+    }
+
+    fn limit_decrease(self, request: u64, leg: Leg, minimum: u64) -> Result<u64, Refused> {
+        // 0x2c62e37 makes the full-debt decision *before* the
+        // remainder is added at 0x2c62e6a. A rounded-up burn
+        // can equal the holding while the request is still short.
+        if self.shares(request, false)? >= leg.shares {
+            return Ok(request);
+        }
+        let burn = self.shares(request, true)?;
+        if self.wei(leg.shares - burn, false)? < minimum {
+            let keep = self.shares(minimum, true)?;
+            self.wei(leg.shares.saturating_sub(keep), false)
+        } else {
+            Ok(request)
+        }
+    }
+
     fn room(self, cap: u64, used: u64) -> Result<u64, Refused> {
         self.wei(self.shares(cap, false)?.saturating_sub(used), false)
     }
@@ -100,6 +128,18 @@ impl Reserve {
             .saturating_add(self.pending_fees))
     }
 
+    fn finish_same_time(&mut self, before: u64, amount: u64) -> Result<(), Refused> {
+        // 0x36a0237 still settles pending fees at equal timestamps.
+        let settled = self.pending_fees.min(self.cash);
+        self.pending_fees -= settled;
+        self.cash -= settled;
+        self.realized_fees = self.realized_fees.saturating_add(settled);
+        if self.balance().abs_diff(before) != amount {
+            return Err(Refused);
+        }
+        Ok(())
+    }
+
     fn balance(self) -> u64 {
         self.cash.saturating_add(self.realized_fees)
     }
@@ -110,34 +150,8 @@ impl Deposit {
     /// partial repayment, but allow the last share to be repaid in full.
     pub fn capped_amount(self, reserve: &Reserve, leg: Leg, minimum: u64) -> Result<u64, Refused> {
         match self {
-            Self::Supply(request) => {
-                let side = reserve.supply;
-                let amount = request
-                    .min(side.room(side.cap, side.total_shares)?)
-                    .min(side.room(side.user_cap, leg.shares)?);
-                let after = leg.shares.saturating_add(side.shares(amount, false)?);
-                Ok(if side.wei(after, false)? < minimum {
-                    0
-                } else {
-                    amount
-                })
-            }
-            Self::Repay(request) => {
-                let side = reserve.borrow;
-                // 0x2c62e37 makes the full-debt decision *before* the
-                // remainder is added at 0x2c62e6a. A rounded-up burn
-                // can equal the holding while the request is still short.
-                if side.shares(request, false)? >= leg.shares {
-                    return Ok(request);
-                }
-                let burn = side.shares(request, true)?;
-                if side.wei(leg.shares - burn, false)? < minimum {
-                    let keep = side.shares(minimum, true)?;
-                    side.wei(leg.shares.saturating_sub(keep), false)
-                } else {
-                    Ok(request)
-                }
-            }
+            Self::Supply(request) => reserve.supply.limit_increase(request, leg, minimum),
+            Self::Repay(request) => reserve.borrow.limit_decrease(request, leg, minimum),
         }
     }
 
@@ -242,20 +256,190 @@ impl Deposit {
             return Err(SettlementError::Rejected);
         }
 
-        // 0x36a0237 still settles pending fees at equal timestamps.
-        let settled = reserve.pending_fees.min(reserve.cash);
-        reserve.pending_fees -= settled;
-        reserve.cash -= settled;
-        reserve.realized_fees = reserve.realized_fees.saturating_add(settled);
-        if reserve.balance().abs_diff(before) != amount {
-            return Err(SettlementError::Rejected);
-        }
+        reserve.finish_same_time(before, amount)?;
         if amount > requested {
             return Err(SettlementError::ExceedsRequest);
         }
         Ok(Some(Change {
             moved: amount,
             reserve,
+            leg,
+        }))
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Outflow {
+    Borrow,
+    Withdraw,
+}
+
+/// One-token account with equal token and size decimals. The active leg
+/// is the borrow leg for Borrow and the supply leg for Withdraw.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SingleTokenAccount {
+    pub borrow: Leg,
+    pub supply: Leg,
+    pub price: u64,
+    pub ltv: Option<u64>,
+    pub check_utilization: bool,
+}
+
+impl Reserve {
+    // 0x36a0fe0 limits the change in shares before converting back to wei.
+    fn available(self, op: Outflow, target: u64) -> Result<u64, Refused> {
+        let borrowed = self.borrow.wei(self.borrow.total_shares, true)?;
+        let supplied = self.supply.wei(self.supply.total_shares, false)?;
+        match op {
+            Outflow::Borrow => {
+                let cap = convert(supplied, target, SCALE, false)?;
+                self.borrow.room(cap, self.borrow.total_shares)
+            }
+            Outflow::Withdraw => {
+                let min = convert(borrowed, SCALE, target, true)?;
+                let required = self.supply.shares(min, true)?;
+                self.supply
+                    .wei(self.supply.total_shares.saturating_sub(required), false)
+            }
+        }
+    }
+
+    fn utilization(self) -> Result<u64, Refused> {
+        let borrowed = self.borrow.wei(self.borrow.total_shares, true)?;
+        let supplied = self.supply.wei(self.supply.total_shares, false)?;
+        if supplied == 0 {
+            return Ok(0);
+        }
+        Ok(convert(borrowed, SCALE, supplied, false)?.min(SCALE))
+    }
+}
+
+impl SingleTokenAccount {
+    // The quote checks the selected margin threshold, so only that
+    // weighted sum and the debt from 0x2bbd0b0 are needed here.
+    fn valuation(self, r: &Reserve, mode: BoleSimulationMode) -> Result<(u64, u64), Refused> {
+        let debt = r.borrow.wei(self.borrow.shares, true)?;
+        let held = r.supply.wei(self.supply.shares, false)?;
+        let weight = mode.collateral_weight(self.ltv).unwrap_or(0);
+        let weighted = convert(held, weight, SCALE, false)?;
+        Ok((
+            convert(debt, self.price, 100, true)?,
+            convert(weighted, self.price, 100, false)?,
+        ))
+    }
+
+    fn maximum(
+        self,
+        r: &Reserve,
+        op: Outflow,
+        mode: BoleSimulationMode,
+        minimum: u64,
+    ) -> Result<u64, Refused> {
+        let (debt, collateral) = self.valuation(r, mode)?;
+        let free = collateral.saturating_sub(debt).min(1_000_000_000_000_000) * 100 / self.price;
+        let side = match op {
+            Outflow::Borrow => r.borrow,
+            Outflow::Withdraw => r.supply,
+        };
+        // With the only token excluded, the remaining collateral is zero.
+        let budget = match (op, mode.collateral_weight(self.ltv)) {
+            (Outflow::Borrow, _) => Some(free),
+            (Outflow::Withdraw, Some(weight)) if debt > 0 => {
+                Some(convert(free, SCALE, weight, false)?)
+            }
+            _ => None,
+        };
+        let mut amount = match budget {
+            Some(wei) => side.wei(side.shares(wei, false)?, false)?,
+            None => side.wei(self.supply.shares, true)?,
+        }
+        .min(r.cash);
+        if self.check_utilization {
+            amount = amount.min(r.available(op, mode.utilization_limit())?);
+        }
+        match op {
+            Outflow::Borrow => side.limit_increase(amount, self.borrow, minimum),
+            Outflow::Withdraw => side.limit_decrease(amount, self.supply, minimum),
+        }
+    }
+
+    /// Maximum borrow or withdrawal, including the trial update and
+    /// revaluation. The reserve timestamp must equal the simulation time.
+    pub fn quote_same_time(
+        self,
+        reserve: &Reserve,
+        op: Outflow,
+        mode: BoleSimulationMode,
+    ) -> Result<Option<Change>, Refused> {
+        let minimum = convert(100_000_000, 1, self.price, true)?;
+        try_bole_amount(
+            None,
+            || self.maximum(reserve, op, mode, minimum),
+            |amount| self.attempt(*reserve, op, mode, minimum, amount),
+            |_| true,
+        )
+    }
+
+    fn attempt(
+        mut self,
+        mut r: Reserve,
+        op: Outflow,
+        mode: BoleSimulationMode,
+        minimum: u64,
+        mut amount: u64,
+    ) -> Result<Option<Change>, Refused> {
+        if amount == 0 {
+            return Ok(None);
+        }
+        let equity = r.equity()?;
+        let before = r.balance();
+        // Both outgoing operations round shares up at 0x2bbf970.
+        let (leg, remaining) = match op {
+            Outflow::Borrow => {
+                let side = &mut r.borrow;
+                let added = side.shares(amount, true)?;
+                side.total_shares = side.total_shares.saturating_add(added);
+                self.borrow.shares = self.borrow.shares.saturating_add(added);
+                let remaining = side.wei(self.borrow.shares, true)?;
+                if side.wei(side.total_shares, true)? > side.cap || remaining > side.user_cap {
+                    return Err(Refused);
+                }
+                self.borrow.carried = self.borrow.carried.saturating_add(amount);
+                (self.borrow, remaining)
+            }
+            Outflow::Withdraw => {
+                let side = &mut r.supply;
+                let old = self.supply.shares;
+                let removed = side.shares(amount, true)?.min(old);
+                if removed == old {
+                    amount = side.wei(old, false)?;
+                }
+                side.total_shares = side.total_shares.checked_sub(removed).ok_or(Refused)?;
+                if amount == 0 {
+                    return Ok(None);
+                }
+                self.supply.shares -= removed;
+                self.supply.carried = convert(self.supply.carried, self.supply.shares, old, false)?;
+                (self.supply, side.wei(self.supply.shares, false)?)
+            }
+        };
+        r.cash = r.cash.checked_sub(amount).ok_or(Refused)?;
+        if self.check_utilization && !mode.accepts_utilization(r.utilization()?) {
+            return Err(Refused);
+        }
+        if op == Outflow::Borrow || self.ltv.is_some() {
+            let (debt, collateral) = self.valuation(&r, mode)?;
+            if debt > collateral {
+                return Err(Refused);
+            }
+        }
+        if (remaining != 0 && remaining < minimum) || r.equity()? < equity {
+            return Err(Refused);
+        }
+        r.finish_same_time(before, amount)?;
+        Ok(Some(Change {
+            moved: amount,
+            reserve: r,
             leg,
         }))
     }
