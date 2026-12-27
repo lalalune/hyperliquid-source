@@ -9,6 +9,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -312,9 +337,9 @@ def verify_windows(data, secs, specs=WINDOWS):
         pattern = bytes.fromhex(expected)
         actual = read_va(data, secs, va, len(pattern), executable=True)
         require(actual == pattern, 'instruction pattern mismatch: ' + name)
-        rows.append({'label': name, 'scope': scope, 'start_va': hex(va),
-                     'end_va_exclusive': hex(va + len(actual)),
-                     'file_offset': hex(file_offset(data, secs, va, len(actual), True)),
+        rows.append({'label': name, 'scope': scope, 'start_va': _hex_strict(va),
+                     'end_va_exclusive': _hex_strict(va + len(actual)),
+                     'file_offset': _hex_strict(file_offset(data, secs, va, len(actual), True)),
                      'raw_hex': actual.hex(), 'sha256': digest(actual)})
     return rows
 
@@ -334,8 +359,8 @@ def read_relocations(data, secs, expected=RELOCATIONS):
         file_offset(data, secs, slot, 8)
         require((info & 0xffffffff, info >> 32, addend) == (typ, sym, value),
                 'selected relocation mismatch: ' + name)
-        found[slot] = {'label': name, 'scope': 'context', 'slot_va': hex(slot), 'record_file_offset': hex(off),
-                       'type': info & 0xffffffff, 'symbol_index': info >> 32, 'addend': hex(addend),
+        found[slot] = {'label': name, 'scope': 'context', 'slot_va': _hex_strict(slot), 'record_file_offset': _hex_strict(off),
+                       'type': info & 0xffffffff, 'symbol_index': info >> 32, 'addend': _hex_strict(addend),
                        'raw_hex': data[off:off + 24].hex()}
     require(len(found) == len(wanted), 'missing selected relocation')
     return [found[slot] for slot in sorted(found)]
@@ -398,9 +423,9 @@ def extract_edges(data, secs, specs=EDGES):
         require(target == expected, 'selected transfer mismatch: ' + label)
         scopes = {scope for _, scope, start, pattern in WINDOWS if start <= va and va + len(raw) <= start + len(bytes.fromhex(pattern))}
         require(len(scopes) == 1, 'transfer is not covered by one pinned scope')
-        rows.append({'label': label, 'scope': scopes.pop(), 'kind': kind, 'site_va': hex(va),
-                     'file_offset': hex(file_offset(data, secs, va, len(raw), True)),
-                     'raw_hex': raw.hex(), 'target_va': hex(target)})
+        rows.append({'label': label, 'scope': scopes.pop(), 'kind': kind, 'site_va': _hex_strict(va),
+                     'file_offset': _hex_strict(file_offset(data, secs, va, len(raw), True)),
+                     'raw_hex': raw.hex(), 'target_va': _hex_strict(target)})
     return rows
 
 
@@ -414,9 +439,9 @@ def extract_fields(data, secs, windows=WINDOWS, fields=FIELDS):
         b = read_va(data, secs, site + offset, width, True)
         value = int.from_bytes(b, 'little')
         values[label] = value
-        rows.append({'label': label, 'instruction_va': hex(site), 'operand_va': hex(site + offset),
-                     'file_offset': hex(file_offset(data, secs, site + offset, width, True)),
-                     'raw_hex': b.hex(), 'value': hex(value)})
+        rows.append({'label': label, 'instruction_va': _hex_strict(site), 'operand_va': _hex_strict(site + offset),
+                     'file_offset': _hex_strict(file_offset(data, secs, site + offset, width, True)),
+                     'raw_hex': b.hex(), 'value': _hex_strict(value)})
     return values, rows
 
 
@@ -431,10 +456,10 @@ def selected_fdes(data, secs, table, fdes):
         matching = [r for r in table if r['start'] == start]
         require(len(matching) == 1 and matching[0]['fde'] == f['fde'], 'unwind header/FDE mismatch')
         body = read_va(data, secs, start, f['end'] - start, True)
-        result.append({'label': label, 'start_va': hex(start), 'end_va_exclusive': hex(f['end']),
-                       'fde_va': hex(f['fde']), 'cie_va': hex(f['cie']),
-                       'lsda_va': hex(f['lsda']) if f['lsda'] is not None else '-',
-                       'index': matching[0]['index'], 'file_offset': hex(file_offset(data, secs, start, len(body), True)),
+        result.append({'label': label, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(f['end']),
+                       'fde_va': _hex_strict(f['fde']), 'cie_va': _hex_strict(f['cie']),
+                       'lsda_va': _hex_strict(f['lsda']) if f['lsda'] is not None else '-',
+                       'index': matching[0]['index'], 'file_offset': _hex_strict(file_offset(data, secs, start, len(body), True)),
                        'size': len(body), 'sha256': digest(body), 'body_hex': body.hex()})
     return result
 
@@ -472,9 +497,9 @@ def lsda_rows(data, secs, fde):
                 'LSDA call range outside FDE or overlaps')
         previous_end = start + size
         require(not landing or landing < fde['end'] - fde['start'], 'LSDA landing outside FDE')
-        rows.append({'entry_file_offset': hex(first), 'start_va': hex(fde['start'] + start),
-                     'end_va_exclusive': hex(fde['start'] + start + size),
-                     'landing_va': hex(fde['start'] + landing) if landing else '-',
+        rows.append({'entry_file_offset': _hex_strict(first), 'start_va': _hex_strict(fde['start'] + start),
+                     'end_va_exclusive': _hex_strict(fde['start'] + start + size),
+                     'landing_va': _hex_strict(fde['start'] + landing) if landing else '-',
                      'action': action, 'raw_hex': data[first:pos].hex()})
     require(pos == stop, 'misaligned LSDA rows')
     return rows
@@ -496,9 +521,9 @@ def dispatch_tables(data, secs):
             delta = struct.unpack_from('<i', raw, 4 * index)[0]
             target = base + delta
             file_offset(data, secs, target, 1, True)
-            rows.append({'table': label, 'table_va': hex(base), 'index': index,
-                         'entry_file_offset': hex(file_offset(data, secs, base + 4 * index, 4)),
-                         'raw_hex': raw[4 * index:4 * index + 4].hex(), 'target_va': hex(target)})
+            rows.append({'table': label, 'table_va': _hex_strict(base), 'index': index,
+                         'entry_file_offset': _hex_strict(file_offset(data, secs, base + 4 * index, 4)),
+                         'raw_hex': raw[4 * index:4 * index + 4].hex(), 'target_va': _hex_strict(target)})
     expected = {(r['table'], r['index']): r['target_va'] for r in rows}
     for k, v in {('poll_state', 0): '0x2cde4b0', ('poll_state', 3): '0x2cdf57e',
                  ('poll_state', 4): '0x2cde6e7', ('poll_command', 0): '0x2cde67c',
@@ -541,7 +566,7 @@ def projection(values):
     flag = v['parent_result_stack'] + v['builder_flag_offset']
     height = map_copy(height, v['height_lane_source'], v['height_lane_destination'], 16, 8)
     flag = map_copy(flag, v['flag_word_source'], v['flag_word_destination'], 8, 1)
-    rows = [{'stage': 'staged_record', 'height': hex(height), 'flag': hex(flag)}]
+    rows = [{'stage': 'staged_record', 'height': _hex_strict(height), 'flag': _hex_strict(flag)}]
     stages = [
         ('stack_copy_a', v['copy_a_source'], v['copy_a_destination'], v['copy_a_length']),
         ('stack_copy_b', v['copy_a_destination'], v['copy_b_destination'], v['copy_b_length']),
@@ -557,8 +582,8 @@ def projection(values):
     for label, source, destination, length in stages:
         height = map_copy(height, source, destination, length, 8)
         flag = map_copy(flag, source, destination, length, 1)
-        rows.append({'stage': label, 'source': hex(source), 'destination': hex(destination),
-                     'length': hex(length), 'height': hex(height), 'flag': hex(flag)})
+        rows.append({'stage': label, 'source': _hex_strict(source), 'destination': _hex_strict(destination),
+                     'length': _hex_strict(length), 'height': _hex_strict(height), 'flag': _hex_strict(flag)})
     require(height == v['worker_sink_offset'] + v['sink_marker_offset'] and
             height == v['worker_sink_offset'] + v['sink_marker_store_offset'] and
             flag == v['worker_sink_offset'] + v['sink_flag_offset'], 'callback-to-sink offsets do not join')
@@ -588,8 +613,8 @@ def verify_location(data, secs, relocs):
     pointer = next(int(r['addend'], 16) for r in relocs if r['label'] == 'source_location_path')
     path = read_va(data, secs, pointer, length)
     require(path == b'l1/src/abci/state.rs' and (line, column) == (123, 37), 'Location record mismatch')
-    return {'record_va': hex(loc), 'record_file_offset': hex(file_offset(data, secs, loc, 24)),
-            'record_raw_hex': record.hex(), 'path_va': hex(pointer), 'path_length': length,
+    return {'record_va': _hex_strict(loc), 'record_file_offset': _hex_strict(file_offset(data, secs, loc, 24)),
+            'record_raw_hex': record.hex(), 'path_va': _hex_strict(pointer), 'path_length': length,
             'path': path.decode('ascii'), 'line': line, 'column': column}
 
 
@@ -616,7 +641,7 @@ def check_historical(path):
     _, target = decode_edge(data, secs, 0x3272785, 'slot')
     require(target == 0x57755a8, 'historical caller mismatch')
     return {'sha256': digest(data), 'location_va': hex(0x56dfbf8), 'line': line, 'column': column,
-            'caller_va': hex(0x3272785), 'wrapper_va': hex(found[0x57755a8]), 'comparison': 2}
+            'caller_va': hex(0x3272785), 'wrapper_va': _hex_strict(found[0x57755a8]), 'comparison': 2}
 
 
 def as_tsv(rows):
@@ -689,11 +714,11 @@ def generate(data):
         'exception.tsv': as_tsv(exception),
         'location.json': as_json(location),
     }
-    summary = {'binary_sha256': actual, 'elf_entry_va': hex(struct.unpack_from('<Q', data, 24)[0]),
+    summary = {'binary_sha256': actual, 'elf_entry_va': _hex_strict(struct.unpack_from('<Q', data, 24)[0]),
                'coordinate_system': 'linked ELF virtual address before load bias',
-               'descriptor_va': hex(decode_edge(data, secs, 0x2cef902, 'lea')[1]), 'descriptor_raw_hex': descriptor.hex(),
+               'descriptor_va': _hex_strict(decode_edge(data, secs, 0x2cef902, 'lea')[1]), 'descriptor_raw_hex': descriptor.hex(),
                'entry_dynamic_symbol': dynamic_symbol(data, secs, 1),
-               'bucket_operands': {'multiplier': hex(fields['sink_multiplier']),
+               'bucket_operands': {'multiplier': _hex_strict(fields['sink_multiplier']),
                                    'shift': fields['sink_shift'], 'period': fields['sink_period']},
                'counts': {'new_fdes': len(funcs), 'windows': len(windows), 'transfers': len(edges),
                           'fields': len(field_rows), 'relocations': len(relocs), 'dispatch_entries': len(tables),
