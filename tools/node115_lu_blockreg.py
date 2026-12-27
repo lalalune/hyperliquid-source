@@ -58,6 +58,39 @@ Usage: python3 tools/node115_lu_blockreg.py
 
 import hashlib
 import json
+
+def _strict_json_loads(s, **_kw):
+    """json.loads that also rejects duplicate keys, NaN/Infinity and overflow."""
+    def _pairs(pairs):
+        obj = {}
+        for _k, _v in pairs:
+            if _k in obj:
+                raise ValueError("duplicate JSON object key: %r" % (_k,))
+            obj[_k] = _v
+        return obj
+    def _const(name):
+        raise ValueError("non-standard JSON constant: %s" % (name,))
+    def _float(text):
+        _v = float(text)
+        if _v != _v or _v in (float("inf"), float("-inf")):
+            raise ValueError("JSON number out of range: %s" % (text,))
+        return _v
+    _kw.setdefault("object_pairs_hook", _pairs)
+    _kw.setdefault("parse_constant", _const)
+    _kw.setdefault("parse_float", _float)
+    try:
+        return json.loads(s, **_kw)
+    except json.JSONDecodeError:
+        raise
+    except ValueError as _e:
+        _doc = s.decode("utf-8", "replace") if isinstance(s, (bytes, bytearray)) else (s if isinstance(s, str) else "")
+        raise json.JSONDecodeError(str(_e), _doc, 0) from _e
+
+
+def _strict_json_load(fp, **_kw):
+    return _strict_json_loads(fp.read(), **_kw)
+
+
 import os
 import re
 import stat
@@ -340,7 +373,7 @@ def _parse_json(raw, what, exact=False):
         raise ValueError("%s carries a non-JSON constant: %s" % (what, name))
 
     try:
-        value = json.loads(text, object_pairs_hook=pairs,
+        value = _strict_json_loads(text, object_pairs_hook=pairs,
                            parse_constant=constant)
     except ValueError:
         raise
@@ -1695,7 +1728,7 @@ def check_neighbours(neighbours=None):
         if os.path.abspath(path) == os.path.abspath(own):
             continue
         try:
-            rec = json.loads(_read_file(path, "records.json"))
+            rec = _strict_json_loads(_read_file(path, "records.json"))
         except ValueError:
             continue
         ex = rec.get("exhibits", []) if type(rec) is dict else rec
