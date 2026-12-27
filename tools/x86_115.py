@@ -524,6 +524,14 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrlq", 3: "psrldq", 6: "psllq", 7: "pslldq"}[reg & 7], rm, ("i", value), 16)
+        if two == 0x38 and 0x38 <= window[pos] <= 0x3F and opsize and not rep and not repne:
+            # SSE4.1 packed min/max: 66 0F 38 38..3F
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            return finish({0x38: "pminsb", 0x39: "pminsd", 0x3A: "pminuw",
+                           0x3B: "pminud", 0x3C: "pmaxsb", 0x3D: "pmaxsd",
+                           0x3E: "pmaxuw", 0x3F: "pmaxud"}[three], ("x", reg), rm, 16)
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
             reg, rm = modrm()
             return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr", 0xBB: "btc"}[two], rm, ("r", reg), width)
@@ -1791,6 +1799,20 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op in ("pminsb", "pminsd", "pminuw", "pminud",
+                    "pmaxsb", "pmaxsd", "pmaxuw", "pmaxud"):
+            size = {"sb": 1, "uw": 2, "sd": 4, "ud": 4}[op[-2:]]
+            signed = op[4] == "s"
+            highest = op.startswith("pmax")
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, 8 * size):
+                one, two = (left >> at) & MASK[size], (right >> at) & MASK[size]
+                if signed:
+                    one = one - (1 << (8 * size)) if one & SIGN[size] else one
+                    two = two - (1 << (8 * size)) if two & SIGN[size] else two
+                lanes |= ((one if (one > two) == highest else two) & MASK[size]) << at
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
