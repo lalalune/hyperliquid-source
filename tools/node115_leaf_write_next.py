@@ -14,6 +14,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if "--root" in sys.argv:
@@ -101,8 +126,8 @@ def main():
               strict_count(os.path.join(PACKET, name + ".objdump.txt"))
               == e["strict"])
         out = subprocess.run(
-            ["objdump", "-d", f"--start-address={hex(s)}",
-             f"--stop-address={hex(en)}", BIN],
+            ["objdump", "-d", f"--start-address={_hex_strict(s)}",
+             f"--stop-address={_hex_strict(en)}", BIN],
             capture_output=True, text=True).stdout
         with open(os.path.join(PACKET, name + ".objdump.txt")) as f:
             saved = f.read()
@@ -128,8 +153,8 @@ def main():
     ]
     for site, want in spots:
         got = rel32_target(data, site)
-        check(f"call target {hex(site)}", got == want,
-              f"got {hex(got)} want {hex(want)}")
+        check(f"call target {_hex_strict(site)}", got == want,
+              f"got {_hex_strict(got)} want {_hex_strict(want)}")
 
     # .rodata option strings (VA as-is).
     def cstr(va):
@@ -156,7 +181,7 @@ def main():
         slot = int(info["rela_slot"], 16)
         want = int(info["handler"], 16)
         check(f"rela slot {leaf}", rela_map.get(slot) == want,
-              f"got {rela_map.get(slot)} want {hex(want)}")
+              f"got {rela_map.get(slot)} want {_hex_strict(want)}")
 
     # Single-pass E8/E9 census over .text.
     targets = {}
@@ -244,7 +269,7 @@ def main():
     for s, e in mine:
         for os_, oe in others:
             if s < oe and os_ < e:
-                overlap.append(((hex(s), hex(e)), (hex(os_), hex(oe))))
+                overlap.append(((_hex_strict(s), _hex_strict(e)), (_hex_strict(os_), _hex_strict(oe))))
     check("disjointness vs prior packets", not overlap,
           f"overlaps: {overlap[:5]}")
     print(f"INFO prior claimed ranges scanned: {len(others)}")
