@@ -90,6 +90,7 @@ class TestEntryProbe(unittest.TestCase):
 
     def test_manifest_covers_packet(self):
         manifest = (PACKET / "MANIFEST.sha256").read_text()
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in manifest.splitlines() if line.strip()}, {'README.md', 'EVIDENCE.md', 'records.json', 'pb_probe.hex', 'pb_probe.objdump.txt', '../../../tools/node115_lu_entryprobe.py', '../../../tests/test_node115_lu_entryprobe.py', '../../../tests/test_node115_lu_entryprobe_identity.py'})
         self.assertIn("pb_probe.hex", manifest)
         self.assertIn("pb_probe.objdump.txt", manifest)
         self.assertIn("records.json", manifest)
