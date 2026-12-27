@@ -43,6 +43,14 @@ pub struct Claim((Digest, u64, u64));""")
     if control == "local":
         text = replace(text, "        let known = match signer.clone()",
                        "        let d = d.clone();\n        let known = match signer.clone()")
+    if control == "borrow":
+        text = replace(text, "signer, key.clone(), digest.clone(), value, qa, qb",
+                       "signer, key.clone(), digest.clone(), &digest, value, qa, qb")
+        text = replace(text, "        k: K,\n        d: D,",
+                       "        height: K,\n        d: D,\n        claim: &D,")
+        text = replace(text, "        let known = match signer.clone()",
+                       "        let k = height.clone();\n        let known = match signer.clone()")
+        text = replace(text, "record.votes.entry(d.clone())", "record.votes.entry(claim.clone())")
     app.write_text(text)
     base.write_text(lib)
 
@@ -91,7 +99,7 @@ def compile_case(root, trees=(), control="tuple"):
         body, fields = extract(*driver)
         if not trees:
             return body, iters
-        if control == "local":
+        if control in ("local", "borrow"):
             frame = driver[0].frame(driver[1], driver[2])
             return body, fields, frame["sites"]
         helpers = {}
@@ -124,9 +132,9 @@ def rebuild(root):
     return (*first, control)
 
 
-def rebuild_local(root):
-    _, trees = compile_case(root, control="local")
-    first = compile_case(root, trees, "local")
-    if first != compile_case(root, trees, "local"):
+def rebuild_local(root, control="local"):
+    _, trees = compile_case(root, control=control)
+    first = compile_case(root, trees, control)
+    if first != compile_case(root, trees, control):
         raise ValueError("local claim builds disagree")
     return first

@@ -279,6 +279,83 @@ def check_local(native, linked, body, fields, sites):
                 non_relocation_bytes=len(native)-start-len(covered), cleanup_size=len(native)-min(left["pads"]))
 
 
+def compare_borrow(native, linked, body, fields, sites):
+    """Compare the two full instruction streams without changing either byte sequence."""
+    require((len(native), len(body)) == (5216, 5166), "borrow extents")
+    decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    decoder.detail = True
+    node, rust = ([*decoder.disasm(b, 0)] for b in (native, body))
+    require(len(node) == 1062 and len(rust) == 1051 and
+            all(code[-1].address + code[-1].size == len(b)
+                for code, b in ((node, native), (rust, body))), "borrow decode")
+
+    def block(code, start, end, expected):
+        part = [i for i in code if start <= i.address < end]
+        require(part and part[0].address == start and part[-1].address + part[-1].size == end
+                and [i.mnemonic + " " + i.op_str for i in part] == expected, "signer or schedule block")
+
+    # Two in-place tests in #115 instead jump to the existing test in the build.
+    load_map = "mov rsi, qword ptr [rsp + 0x20]"
+    tag = ["mov ecx, dword ptr [rsp + 0x1c]", "cmp cl, 3"]
+    for code in (node, rust):
+        block(code, 0x180, 0x18e, [load_map, *tag, "je 0x197"])
+    block(node, 0x143, 0x14e, [*tag, "je 0x197", "jmp 0x18e"])
+    block(rust, 0x143, 0x145, ["jmp 0x185"])
+    block(node, 0x123e, 0x1255, [load_map, *tag, "jne 0x18e", "jmp 0x197"])
+    block(rust, 0x121e, 0x1223, ["jmp 0x180"])
+
+    # The same three instructions appear once each. Check both original orders.
+    pair = ["shl eax, 5", "mov qword ptr [rsp + 0x168], rax"]
+    block(node, 0x8ac, 0x8bd, [*pair, "inc r14", "test r15, r15"])
+    block(rust, 0x88c, 0x89d, ["inc r14", *pair, "test r15, r15"])
+
+    def remaining(code, ranges):
+        return [i for i in code if i.mnemonic != "nop" and
+                not any(lo <= i.address < hi for lo, hi in ranges)]
+
+    a = remaining(node, [(0x143, 0x14e), (0x123e, 0x1255)])
+    b = remaining(rust, [(0x143, 0x145), (0x121e, 0x1223)])
+    at = next(j for j, i in enumerate(b) if i.address == 0x88c)
+    b.insert(at+2, b.pop(at))
+    require(len(a) == len(b) == 1018, "instruction count")
+    mapping = {j.address: i.address for i, j in zip(a, b, strict=True)}
+    rels = {off: (kind, add, name) for off, kind, add, name in fields}
+    require(len(rels) == len(fields) == 43, "compiler field count")
+    jumps, equal, operands = 0, 0, []
+    for i, j in zip(a, b, strict=True):
+        require(i.mnemonic == j.mnemonic and i.size == j.size, "operation")
+        off = j.address + j.size - 4
+        if j.mnemonic.startswith("j"):
+            require(i.bytes[:i.imm_offset] == j.bytes[:j.imm_offset] and
+                    i.operands[0].type == j.operands[0].type == capstone.x86.X86_OP_IMM
+                    and mapping.get(j.operands[0].imm) == i.operands[0].imm, "branch destination")
+            require(not (0x8ac <= i.operands[0].imm <= 0x8ba), "branch into schedule")
+            jumps += 1
+        elif off in rels:
+            kind, add, name = rels.pop(off)
+            require(name and add == -4 and j.bytes[-4:] == bytes(4)
+                    and i.bytes[:-4] == j.bytes[:-4], "compiler field")
+            if kind == 4:
+                require(j.mnemonic == "call" and j.bytes[0] == 0xe8, "call form")
+            else:
+                require(kind in (2, 9) and j.address + j.disp_offset == off and j.disp_size == 4
+                        and any(o.type == capstone.x86.X86_OP_MEM and o.mem.base == capstone.x86.X86_REG_RIP
+                                for o in j.operands), "RIP form")
+            operands.append([i.address, j.address, destination(native, START, i.address+i.size-4)])
+        else:
+            require(i.bytes == j.bytes, "fixed bytes")
+            equal += 1
+    require(not rels and jumps == 159 and equal == 816, "comparison totals")
+    left, right = landing_pads(native, linked), landing_pads(body, sites)
+    require(left["groups"] == right["groups"] and len(left["groups"]) == 39 and
+            [mapping.get(p) for p in right["pads"]] == left["pads"], "borrow landing pads")
+    padding = [[i.address, i.size] for i in node if i.mnemonic == "nop"]
+    other = [[i.address, i.size] for i in rust if i.mnemonic == "nop"]
+    require([sum(n for _, n in group) for group in (padding, other)] == [275, 252], "padding")
+    return dict(sha256=sha(body), fields=fields, sites=sites, equal_instructions=equal,
+                jumps=jumps, operands=operands, node_nops=padding, compiler_nops=other)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", action="store_true")
@@ -301,7 +378,17 @@ def main():
         rebuilt_body, refs, sites = build.rebuild_local(ROOT)
         require(rebuilt_body == alternate and refs == local["fields"] and
                 json.loads(json.dumps(sites)) == local["sites"], "local rebuild")
+    borrow = json.loads((HERE / "borrow.json").read_bytes())
+    variant = (HERE / "borrow.bin").read_bytes()
+    if args.rebuild:
+        compiled, refs, sites = build.rebuild_local(ROOT, "borrow")
+        require(compiled == variant and refs == borrow["fields"] and
+                json.loads(json.dumps(sites)) == borrow["sites"], "borrow rebuild")
     target = uc.load_target()
+    replay = compare_borrow(target.body(START, 5216), target.frame(START)["sites"],
+                            variant, borrow["fields"], borrow["sites"])
+    require(replay == borrow, "borrow evidence")
+    print("borrowed claim: 1018 paired instructions, 27 signer bytes and 23 padding bytes differ")
     result = check_local(target.body(START, 5216), target.frame(START)["sites"],
                          alternate, local["fields"], local["sites"])
     require(result == local, "local evidence")
