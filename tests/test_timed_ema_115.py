@@ -16,6 +16,24 @@ SPEC.loader.exec_module(v)
 import unwind_registry as ur
 
 
+
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
 class TimedEma(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -118,6 +136,16 @@ class TimedEma(unittest.TestCase):
         self.assertEqual(window["target_body_sha256"], v.sha(raw))
         for key in (window["evidence"], path):
             self.assertEqual(index["evidence_sha256"][key], v.sha((ROOT / key).read_bytes()))
+
+    def test_ema_observe_manifest_pins_every_packet_file(self):
+        packet = ROOT / "research/work-items/RE-008-i3926-ema-observe"
+        entries = manifest_entries((packet / "MANIFEST.sha256").read_text())
+        files = {q.relative_to(packet).as_posix() for q in packet.rglob("*")
+                 if q.is_file() and q.name != "MANIFEST.sha256"
+                 and "__pycache__" not in q.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
 
     def test_packet_hashes_cover_every_input_once(self):
         files = ("Cargo.lock", "Cargo.toml", "README.md", "base/Cargo.toml",
