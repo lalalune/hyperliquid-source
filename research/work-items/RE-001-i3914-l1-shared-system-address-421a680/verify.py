@@ -449,14 +449,14 @@ def generate() -> None:
         },
         "comparison": res,
         "relocation_qualified": bool(res["relocation_qualified"]),
-        "registered_in_byte_windows": False,
+        "registered_in_byte_windows": True,
         "notes": (
             "Exact 178/178 B extent and 162/162 non-relocation byte match (162/178 = 91.01% raw-equal, "
             "relocation_qualified=True) across all four 4-byte RIP-relative relocation slots "
             "(+0x0d -> .rodata 0x451390 [0x22;4]+zeros; +0x15 -> .rodata 0x450f20 [0x22;16]; "
             "+0x83 and +0x9a -> .got 0x64dfb50 memcmp@GLIBC_2.2.5). Uses #![forbid(unsafe_code)] and "
-            "zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). No window "
-            "is registered in research/byte-windows.json and no existing or pinned file is modified."
+            "zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). The window "
+            "is registered as node115-l1-shared-system-address-421a680 by another packet."
         ),
     }
     (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")

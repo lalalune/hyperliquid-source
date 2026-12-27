@@ -479,7 +479,7 @@ def generate() -> None:
         },
         "comparison": res,
         "relocation_qualified": res["relocation_qualified"],
-        "registered_in_byte_windows": False,
+        "registered_in_byte_windows": True,
         "notes": (
             "Zero-dependency #![forbid(unsafe_code)] rustc 1.95.0 ThinLTO reconstruction "
             "using standard opt-level = 3, lto = 'thin', codegen-units = 16 with no special "

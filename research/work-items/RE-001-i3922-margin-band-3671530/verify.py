@@ -464,7 +464,7 @@ def generate() -> None:
         },
         "comparison": res,
         "relocation_qualified": res["relocation_qualified"],
-        "registered_in_byte_windows": False,
+        "registered_in_byte_windows": True,
         "notes": (
             "Compiled f64 literals are compared with the target .rodata values in addition to "
             "the relocation-masked byte comparison. Uses #![forbid(unsafe_code)], zero external "

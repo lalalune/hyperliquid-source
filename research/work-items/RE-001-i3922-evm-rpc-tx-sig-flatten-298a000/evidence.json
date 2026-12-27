@@ -359,6 +359,6 @@
     "non_relocation_difference_offsets": []
   },
   "relocation_qualified": true,
-  "registered_in_byte_windows": false,
-  "notes": "Exact 322/322 B extent and 278/278 non-relocation byte match (278/322 = 86.34% raw-equal, relocation_qualified=True) across all eleven 4-byte RIP-relative relocation slots (5 .rodata keys 'r'/'s'/'yParity'/'v'/'hash' + 6 direct E8 calls to registered Eth RPC JSON serializers 0x2961fa0, 0x25b3530 x2, 0x250efb0 x2, 0x2595d80). Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+  "registered_in_byte_windows": true,
+  "notes": "Exact 322/322 B extent and 278/278 non-relocation byte match (278/322 = 86.34% raw-equal, relocation_qualified=True) across all eleven 4-byte RIP-relative relocation slots (5 .rodata keys 'r'/'s'/'yParity'/'v'/'hash' + 6 direct E8 calls to registered Eth RPC JSON serializers 0x2961fa0, 0x25b3530 x2, 0x250efb0 x2, 0x2595d80). Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). The window is registered as sw1226-unknown-small-298a000 by another packet."
 }

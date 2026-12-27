@@ -64,7 +64,7 @@ python3 -B tools/run_tests.py tests --only tests/test_margin_band_3671530_115.py
 - **Call through a pointer.** The harness calls the function through an opaque function pointer. Otherwise the compiler passes some fields by value, which the target's cross-crate call does not do.
 - **Callee bodies are stand-ins.** The resolver in `harness/ext` only reproduces the call boundary. Its own bytes are not compared.
 - Crate, type and function names are descriptive placeholders, not recovered identifiers.
-- No window is registered in `research/byte-windows.json` or `research/byte-windows/*.json`, no existing file is modified, and no acceptance gate changes.
+- This packet registered no window itself and changed no acceptance gate. The registry has the function as `sw1226-unknown-small-3671530`.
 
 ## Next step
 
