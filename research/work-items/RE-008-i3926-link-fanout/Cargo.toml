@@ -1,0 +1,18 @@
+[package]
+name = "link-fanout"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[workspace]
+
+[lib]
+path = "fanout.rs"
+
+[dependencies]
+base = { path = "../RE-008-node115-traced-link-send/harness/base" }
+tokio = { path = "../../../src/net-utils/vendor/tokio-1.53.1", features = ["sync"] }
+
+[patch.crates-io]
+pin-project-lite = { path = "../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
