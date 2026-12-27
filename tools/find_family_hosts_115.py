@@ -166,9 +166,12 @@ class Status:
     msg1 + ": " + msg2 when the second string is non-empty."""
 
     def __init__(self, code=0, subcode=0, msg=None, severity=0):
-        self.code = code
-        self.subcode = subcode
-        self.severity = severity
+        # code/subcode/severity are the u8 fields at +0x00/+0x01/
+        # +0x02: wrap at byte width so e.g. code 256 is the
+        # success byte 0, not a non-zero code is_ok() rejects.
+        self.code = code & 0xFF
+        self.subcode = subcode & 0xFF
+        self.severity = severity & 0xFF
         self.msg = msg
 
     @classmethod
@@ -504,7 +507,8 @@ class SharedControl:
         """The packed u64 at control+0x08: the use count in
         the low 32 bits, the weak count in the high 32 bits
         (0x100000001 for a fresh 1/1 control)."""
-        return self.use_count | (self.weak_count << 32)
+        return ((self.use_count & 0xFFFFFFFF)
+                | ((self.weak_count & 0xFFFFFFFF) << 32))
 
     def dispose(self):
         """The control vtable slot 0x10: destroy the managed
@@ -542,12 +546,17 @@ class Value:
     def __init__(self, code=0, has_value=0, name="", field28=0,
                  flag2c=0, field30=0, field38=b"\x00" * 16,
                  shared=None):
-        self.code = code
-        self.has_value = has_value
+        # Native widths from the struct layout above: code and
+        # field28 are u32, has_value and flag2c are u8, field30
+        # is u64.  Wrap so byte/dword readers (value_byte03, the
+        # resolve_all_elements low/second-byte tests) see the
+        # stored fields, not out-of-range raw values.
+        self.code = code & 0xFFFFFFFF
+        self.has_value = has_value & 0xFF
         self.name = name
-        self.field28 = field28
-        self.flag2c = flag2c
-        self.field30 = field30
+        self.field28 = field28 & 0xFFFFFFFF
+        self.flag2c = flag2c & 0xFF
+        self.field30 = field30 & MASK64
         self.field38 = field38
         self.shared = shared
 
