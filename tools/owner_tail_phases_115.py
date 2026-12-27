@@ -453,9 +453,10 @@ def _double_from_i64(value):
     """cvtsi2sd of a signed 64-bit value, via the unsigned
     fixup the binary uses when the input is negative."""
     signed = value - (1 << 64) if value >= (1 << 63) else value
-    if signed >= 0:
-        return float(signed)
-    return _double_from_u64(value)
+    # cvtsi2sd converts the signed value directly; routing a
+    # negative through the unsigned conversion yields ~2**64
+    # instead of the negative result.
+    return float(signed)
 
 
 # --- Pinned functions -------------------------------------------------------
