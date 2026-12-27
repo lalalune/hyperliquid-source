@@ -12,6 +12,7 @@ PACKET = ROOT / "research/work-items/RE-002-node115-part-vendored-crates-14-sub-
 
 class SubAccountDex(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'offline-first.log', 'offline.log', 'packet.py', 'plan.json', 'records.json'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
