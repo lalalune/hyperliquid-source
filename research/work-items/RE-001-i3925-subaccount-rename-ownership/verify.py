@@ -13,6 +13,19 @@ sys.path.insert(0, str(ROOT / "tools"))
 import foundation_lsda_call_site as lsda
 import x86_115 as x
 
+EXPECTED_OFFLINE_LOG_SHA256 = '86dbf93da372226e02355db2741614f6f6b9d068ccc10de5f5c0e7317dabbf15'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 START, VALIDATE, END = 0x366B0D0, 0x366B350, 0x366B4F9
 GET, MUT = 0x4716880, 0x4717A10
