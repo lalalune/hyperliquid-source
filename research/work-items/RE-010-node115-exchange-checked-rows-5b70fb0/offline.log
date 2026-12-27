@@ -1,0 +1,15 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x5b70fb0 Vec from the short-circuiting row iterator: 820 bytes, raw equal 781, outside fields 776/776, 776 byte changes rejected
+  +0x054 0x4fdd470 other body: node 904 bytes, build 1336 (the clone-and-check loop over the rows: Cloned::try_fold with its map clones inlined)
+  +0x0f9 0x6355830 defined outside the build
+  +0x1fd 0x4fdd470 other body: node 904 bytes, build 1336 (the clone-and-check loop over the rows: Cloned::try_fold with its map clones inlined)
+  +0x2a5 0x5963a10 body equal outside its fields (142 bytes)
+  +0x2ef 0x141e264 defined outside the build
+  +0x2fe 0x5b281e0 body equal outside its fields (138 bytes)
+  +0x30d 0x5b281e0 body equal outside its fields (138 bytes)
+  +0x315 0x1680cab defined outside the build
+  +0x322 0x5b0d020 body equal outside its fields (172 bytes)
+  +0x32a 0x63f0a50 defined outside the build
+  +0x330 0x1680cab defined outside the build

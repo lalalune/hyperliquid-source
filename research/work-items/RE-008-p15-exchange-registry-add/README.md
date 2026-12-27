@@ -1,5 +1,8 @@
 # RE-008-p15-exchange-registry-add: 0x369a3d0 (partial)
 
+> Superseded: `RE-010-node115-exchange-registry-add-369a3d0` matches this function. The registered row now points there; this packet stays as the record of
+> the earlier candidate.
+
 Exchange registry add at 0x369a3d0 (175 bytes; owner table: component exchange). Issue 11389.
 
 ## Observed (node 115)

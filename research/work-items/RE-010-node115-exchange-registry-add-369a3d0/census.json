@@ -1,0 +1,91 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 57254864,
+   "end": 57255039,
+   "role": "registry add",
+   "symbol": "_ZN3add8registry8Registry9add_entry17h0588433b54970cfbE",
+   "source_offset": 0,
+   "source_body_sha256": "ad1fb5a65c9c0b46f5ed69f44b8b4540e6daad45d4872e492f9ad3a86f739ac0",
+   "target_body_sha256": "768501712fcc2479fdf53b139682ea2b3469821304c8462889121e15aa51a6b0",
+   "relocations": [
+    {
+     "offset": 66,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 130,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 157,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 165,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 171,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x42",
+     "node": "0x3ce15b0",
+     "build": "_ZN3add6l1_map18L1Map$LT$K$C$V$GT$6insert17h056314c771600d81E",
+     "check": "other body: node 353 bytes, build 456",
+     "note": "L1Map<u64, 176-byte value>::insert; the build's map is a stand-in"
+    },
+    {
+     "offset": "0x82",
+     "node": "0x3ce3400",
+     "build": "_ZN3add6l1_map18L1Map$LT$K$C$V$GT$6insert17h866663bdeea095cdE",
+     "check": "other body: node 606 bytes, build 672",
+     "note": "L1Map<[u8; 20], 56-byte value>::insert; the build's map is a stand-in"
+    },
+    {
+     "offset": "0x9d",
+     "node": "0x36dc2d0",
+     "build": ".text._ZN4core3ptr43drop_in_place$LT$add..registry..Account$GT$17h356e7d558c25a094E",
+     "check": "other body: node 171 bytes, build 43",
+     "note": "drop of the 56-byte account"
+    },
+    {
+     "offset": "0xa5",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0xab",
+     "node": "0x1680cab",
+     "build": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "check": "defined outside the build"
+    }
+   ],
+   "comparison": {
+    "bytes": 175,
+    "raw_equal_bytes": 158,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 155,
+    "equal_non_relocation_bytes": 155,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}
