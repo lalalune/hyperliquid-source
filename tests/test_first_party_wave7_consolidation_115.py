@@ -27,6 +27,8 @@ class FirstPartyWave7Consolidation115Tests(unittest.TestCase):
 
     def test_packet_verifies_and_manifest(self):
         self.mod.verify()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-first-party-wave7-consolidation/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'consolidate.py'])
         lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         self.assertEqual(len(lines), 4)
         for line in lines:
