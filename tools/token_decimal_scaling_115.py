@@ -68,7 +68,13 @@ class Machine(cpu.Machine):
         two = key[1] if len(key) == 2 else None
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         dest = self.xmm[reg] if insn.modrm is not None else None
-        if two in (0x57, 0xef) and insn.wide16:
+        if two in (0x57, 0xef, 0xeb, 0x76, 0x6f) and insn.wide16 and insn.rep:
+            # F2/F3 is the mandatory prefix and wins over 66h:
+            # these 66h SSE forms with F2/F3 are #UD, not the
+            # 66h instruction (the shared evaluator would
+            # otherwise accept 66 F2 0F 6F as movdqa).
+            raise cpu.ToolError("F2/F3 mandatory prefix on 66h SSE form at %#x" % here)
+        if two in (0x57, 0xef) and insn.wide16 and not insn.rep:  # F2/F3 wins over 66h: #UD
             # 66 0F 57 xorpd / 66 0F EF pxor: dest ^= src128 for any
             # xmm/m128 source, not only the same-register zeroing form.
             operand = self.operand(insn)
@@ -145,11 +151,11 @@ class Machine(cpu.Machine):
                 a, b = struct.unpack("<8H", dest), struct.unpack("<8H", src)
                 self.xmm[reg] = struct.pack("<8H", *[(x + y) & 0xFFFF for x, y in zip(a, b)])
             return
-        if two == 0xeb and insn.wide16:
+        if two == 0xeb and insn.wide16 and not insn.rep:
             a, b = struct.unpack("<QQ", dest), struct.unpack("<QQ", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<QQ", a[0] | b[0], a[1] | b[1])
             return
-        if two == 0x76 and insn.wide16:
+        if two == 0x76 and insn.wide16 and not insn.rep:
             a, b = struct.unpack("<4I", dest), struct.unpack("<4I", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b)])
             return
@@ -170,7 +176,7 @@ class Machine(cpu.Machine):
                 lanes = struct.unpack("<4I", src)
                 self.put(reg, 32, sum((lane >> 31) << i for i, lane in enumerate(lanes)))
             return
-        if two == 0x6f and insn.wide16:
+        if two == 0x6f and insn.wide16 and not insn.rep:
             operand = self.operand(insn)
             self.xmm[reg] = self.x128(operand)
             return
