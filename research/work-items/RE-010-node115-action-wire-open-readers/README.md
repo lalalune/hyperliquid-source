@@ -67,3 +67,62 @@ python3 -B -m unittest tests.test_action_wire_open_readers_115
 
 [offline.log](offline.log) is the output on macOS arm64 for `x86_64-unknown-linux-gnu`; `gas` was built twice, `multisig` once with this script.
 Type and field names other than those named by the node's texts are descriptive.
+
+## #3912 follow-up on the two address decoders and cleanup order
+
+The original comparisons above remain reproducible. The later
+[gas auction packet](../RE-010-i3912-gas-auction-json-115/README.md) supersedes the gas result.
+The multisig reader at `0x20f00b0` is still open. The two direct calls in the parent at
+`0x2109050` are at `0x2109697` and `0x2109e11`.
+
+**Address fields.** The plain model uses the same 323-byte helper four times. A scratch build
+with only `multi_sig_user: Unvalidated<Address>` changed gives identical unlinked reader bytes,
+relocation positions, kinds, addends and unwind record. The symbols behind the calls distinguish
+the builds. The extra newtype is inferred from the calls and agrees with the
+[MessagePack sibling](../RE-008-i3912-oid-global-set-readers/README.md). The source spelling is unknown.
+
+| Field | Map and sequence operand offsets | #115 target | Compiled size |
+| --- | --- | --- | ---: |
+| outerSigner | +1267, +2258 | 0x2122e30 | 323 |
+| multiSigUser | +1376, +1943 | 0x21224d0 | 237 |
+
+The 237-byte function calls the 323-byte one through fields +46 and +74. The latter calls
+the 540-byte string reader at `0x1fee910` through +90 and +164. All three bodies agree
+outside their ELF fields. The CIE, CFI through the last non-padding instruction, personality,
+range, LSDA and type entries agree using the parent packet's normalization.
+
+**Cleanup.** In the object, [4418,4452) drops an unboxed Action on allocation failure and
+includes the call to panic in cleanup. [4452,4498) restores field-loop state. In #115 the
+ranges are [4464,4498) and [4418,4464) respectively. The comparison pairs instructions
+without writing code. It checks the 837 instruction boundaries, branch opcodes, 105 direct
+destinations, 15 switch arms and fallthrough across the boundaries. The call at +4446
+cannot return. Its GOT slot resolves to `0x1680cab`. All 33 exception rows agree under the
+same mapping, including the handlers or absence of handlers at all 57 calls. The three
+changed rows are in [trace.log](multisig/trace.log). This explains the discrepancy.
+The fixed-byte distance remains 70 and the original LSDA differs.
+
+[bindings.json](multisig/bindings.json) records all 101 operand references in object order.
+Helper IDs use the ELF symbol before any name normalization. [helpers.bin](multisig/helpers.bin)
+holds the unlinked helper bytes. The comparison checks 25 byte references, five string lists and
+one jump table. Of 21 directly referenced helpers present in the objects, 19 agree outside
+relocations. The missing-field path `0x2bd6070` and Action drop `0x2c97a00` have different
+lengths in this build. Eight data operands and seven external symbol references have only
+operand-form checks. Other nested helper fields and data still require independent validation.
+No identity or progress credit follows.
+
+### Offline replay on Linux x86-64
+
+Cargo includes paths in crate hashes and its codegen-unit partition can change. With a different
+scratch directory we also observed a 4,124-byte wrapped reader. Use this fixed, initially absent
+directory for each build. The script refuses an existing directory. The default still builds the
+plain model. The newtype option edits only the scratch copy.
+
+```sh
+P=research/work-items/RE-010-node115-action-wire-open-readers/multisig
+D=/tmp/hl-115-multisig-a
+WRAPPED_USER=1 bash "$P/build.sh" "$D" && mv "$D" work/ms-wrapped
+bash "$P/build.sh" "$D" && mv "$D" work/ms-flat
+python3 -B "$P/trace.py" --objects work/ms-wrapped/objects --flat work/ms-flat/objects
+python3 -B "$P/trace.py"
+python3 -B -m unittest tests.test_i3912_multisig_cleanup_115 tests.test_action_wire_open_readers_115
+```

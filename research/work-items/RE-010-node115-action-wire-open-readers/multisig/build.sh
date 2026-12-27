@@ -9,6 +9,11 @@ mkdir "$out"; out=$(cd "$out" && pwd); mkdir -p "$out/objects" "$out/tree/src" "
 for x in "$root"/src/*; do [ "${x##*/}" = $m ] || ln -s "$x" "$out/tree/src/"; done
 ln -s "$root/$I/RE-012-node115-tuple-line-writers" "$out/tree/$I/"
 cp -R "$root/src/$m" "$out/tree/src/$m"; cp -R "$root/$I/$h/harness" "$out/tree/$I/$h/harness"
+# Optional #3912 control. Only the scratch copy gets the additional newtype.
+if [ "${WRAPPED_USER:-0}" = 1 ]; then
+  sed -i.bak 's/pub multi_sig_user: Address,/pub multi_sig_user: Unvalidated<Address>,/' "$out/tree/src/$m/src/types.rs"
+  grep -q 'pub multi_sig_user: Unvalidated<Address>,' "$out/tree/src/$m/src/types.rs"
+fi
 cd "$out/tree/$I/$h/harness"; cp "$here/main.rs" src/main.rs
 [ -n "${JSON154:-}" ] || sed -i.bak -e 's#src/node-runtime/vendor/serde_json-1.0.154#src/global-constants/vendor/serde_json-1.0.152#' -e 's/=1\.0\.154/=1.0.152/' Cargo.toml readers/Cargo.toml
 [ -n "${JSON154:-}" ] || sed -i.bak '/^name = "serde_json"$/{n;s/1\.0\.154/1.0.152/;}' Cargo.lock
