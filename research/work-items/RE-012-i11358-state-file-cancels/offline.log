@@ -1,0 +1,56 @@
+$ python3 -B research/work-items/RE-012-i11358-state-file-cancels/verify.py
+orders.rmp: 42016 bytes, the orders placed by #115
+steps.tsv: 41 steps give the same results and files
+0x5484b5e 0x36 -> 0x37 (the tag of an account that is not known): refused 0x36 -> refused 0x37
+0x5551519 0x6e -> 0x6f (the tag of a frozen token): refused 0x16e -> refused 0x16f
+0x5573b15 0xc9 -> 0xc8 (the status of an order that is not there): rows 0xc9 -> rows 0xc8
+0x55689dc 0x50 -> 0x58 (the counter of the rows, ctr.tc): rows 0xc9 -> rows 0xc9, another file
+0x55f89e8 0x58 -> 0x50 (the counter of the cancelled rows, ctr.sc): rows 0x1a2 -> rows 0x1a2, another file
+
+$ cargo test --offline --locked --no-fail-fast (src/hl-node, all tests, load average above 40)
+test block_actions::tests::state_orders::a_cancel_inside_a_multi_sig_is_refused ... ok
+test block_actions::tests::state_orders::accounts_without_a_row_come_in_with_the_bundle_of_a_broadcaster ... ok
+test block_actions::tests::state_orders::a_scheduled_cancel_falls_due_at_its_nanosecond ... ok
+test block_actions::tests::state_orders::scheduled_cancels_write_the_files_of_115 ... ok
+test block_actions::tests::state_orders::cancels_write_the_files_of_115 ... ok
+test orders_of_a_state_file_are_cancelled_with_or_without_a_restart ... ok
+test stalled_peer_does_not_delay_follower_sync_from_healthy_peer ... FAILED
+test periodic_checks_publish_the_peer_flag_then_release_a_failed_stream ... FAILED
+test recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest ... FAILED
+test signed_startup_preserves_fork_109_through_replay_persistence_and_restart ... FAILED
+passed 1337 failed 4 ignored 2
+# The last two are listed as failing on main e9282f2257; that was not run again here. The first two depend on time limits; alone:
+$ cargo test --offline --locked --test loopback_peer_limits_and_failover -- --test-threads=1
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.16s
+$ cargo test --offline --locked --test observe_gossip -- --test-threads=1
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 50.51s
+$ cargo test --offline --locked --test state_file_start --test verify_gossip -- --test-threads=1
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.19s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.29s
+
+$ cargo test --offline --locked --lib (src/node115-abci)
+test result: ok. 84 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+# single source changes, each with the tests of state_orders that fail
+margin gives back the remaining size: caught by cancels_write_the_files_of_115, scheduled_cancels_write_the_files_of_115
+index entries removed in order: caught by cancels_write_the_files_of_115, scheduled_cancels_write_the_files_of_115
+level z kept: caught by cancels_write_the_files_of_115, scheduled_cancels_write_the_files_of_115
+pmr not written: caught by cancels_write_the_files_of_115, scheduled_cancels_write_the_files_of_115
+default leverage without its limit: caught by cancels_write_the_files_of_115
+first price instead of the mark price: caught by cancels_write_the_files_of_115
+account kept in a swept book: caught by scheduled_cancels_write_the_files_of_115
+sweep not by order ID: caught by scheduled_cancels_write_the_files_of_115
+parent keeps its child: caught by cancels_write_the_files_of_115
+peer keeps its link: caught by cancels_write_the_files_of_115
+tc not counted: caught by cancels_write_the_files_of_115
+bid holds the base token: caught by cancels_write_the_files_of_115, scheduled_cancels_write_the_files_of_115
+frozen tokens ignored: caught by cancels_write_the_files_of_115
+no gate for unknown accounts: caught by accounts_without_a_row_come_in_with_the_bundle_of_a_broadcaster, cancels_write_the_files_of_115
+signer taken from the key: caught by cancels_write_the_files_of_115
+signers not let in: caught by cancels_write_the_files_of_115
+broadcaster taken from the key: caught by accounts_without_a_row_come_in_with_the_bundle_of_a_broadcaster, cancels_write_the_files_of_115
+broadcasters not let in: caught by accounts_without_a_row_come_in_with_the_bundle_of_a_broadcaster, cancels_write_the_files_of_115
+first broadcaster for all bundles: caught by accounts_without_a_row_come_in_with_the_bundle_of_a_broadcaster
+row placed at a refused nonce: caught by cancels_write_the_files_of_115
+cancel inside a multiSig let in: caught by a_cancel_inside_a_multi_sig_is_refused
+new nonce sets by address: caught by cancels_write_the_files_of_115
