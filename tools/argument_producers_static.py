@@ -61,6 +61,21 @@ same assembly inside big3 and the three s1 caller giants; the
 only shared code is the memcpy slot and the two predicate bodies
 the 0x118 helpers all call.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import re
@@ -3354,7 +3369,7 @@ def _dynsym_name(data, secs, index):
     """Resolve a .dynsym index to its symbol name via sh_link."""
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
-    dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
+    dynsym_idx = _next_required((i for i, s in enumerate(secs) if s['type'] == 11), "i matching s['type'] == 11")
     link = struct.unpack_from('<I', data, shoff + dynsym_idx * entsize + 40)[0]
     dynsym = secs[dynsym_idx]
     dynstr = secs[link]
@@ -3594,7 +3609,7 @@ def _value_writes(rows, reg, before):
 def _e8_callers(data, secs, ordered, targets):
     """Binary-wide E8 census: target name -> [(site, (fde_lo, fde_hi))]."""
     import bisect
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     tbody = _section_bytes(data, secs, text_sec['address'],
                            text_sec['address'] + text_sec['size'])
     tva = text_sec['address']
@@ -3624,7 +3639,7 @@ def _e8_callers(data, secs, ordered, targets):
 def _slot_callers(data, secs, ordered, slots):
     """Binary-wide ff15 census: slot name -> [(site, (fde_lo, fde_hi))]."""
     import bisect
-    text_sec = next(s for s in secs if s['name'] == '.text')
+    text_sec = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     tbody = _section_bytes(data, secs, text_sec['address'],
                            text_sec['address'] + text_sec['size'])
     tva = text_sec['address']
@@ -3750,9 +3765,9 @@ def analyze(data):
         # Each censused site must be a genuine decoded call row in
         # its caller FDE.
         for site, fde_start in got:
-            fde_name = next(
+            fde_name = _next_required((
                 n for n, b in BODIES.items()
-                if b['range'][0] == fde_start)
+                if b['range'][0] == fde_start), "n matching b['range'][0] == fde_start")
             if site not in _slot_calls(decoded[fde_name], SLOT_OF[name]):
                 raise AssertionError(
                     f'slot site {_hx(site)} is not a decoded call row '
