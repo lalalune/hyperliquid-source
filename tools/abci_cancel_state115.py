@@ -12,6 +12,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -425,7 +444,7 @@ def relative_relocations(data, secs):
         raise ValueError('invalid relocation table extent')
     result = {}
     for off in range(start, start + size, 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         result.setdefault(slot, []).append((info & 0xffffffff, info >> 32, addend, off))
     return result
 
@@ -458,7 +477,7 @@ def imported_symbol(data, secs, relocs, slot, expected_name):
             or sym >= symbols['size'] // 24):
         raise ValueError('invalid import relocation or symbol table')
     symbol_off = symbols['offset'] + sym * 24
-    name_off, info, other, section_index, value, size = struct.unpack_from('<IBBHQQ', data, symbol_off)
+    name_off, info, other, section_index, value, size = _unpack_from_strict('<IBBHQQ', data, symbol_off)
     if section_index != 0 or name_off >= strings['size']:
         raise ValueError('import is not a valid undefined symbol')
     name_at = strings['offset'] + name_off
@@ -683,7 +702,7 @@ def decode_dispatch(raw, base, first_byte, expected_hash):
         raise ValueError('selected JSON table first byte outside byte range')
     rows = []
     for i in range(len(raw) // 4):
-        rel = struct.unpack_from('<i', raw, 4 * i)[0]
+        rel = _unpack_from_strict('<i', raw, 4 * i)[0]
         target = base + rel
         if not 0x3c741e0 <= target < 0x3c748a2:
             raise ValueError('selected JSON table target outside FDE')
