@@ -66,6 +66,8 @@ class SmallMapJsonWave4(unittest.TestCase):
         self.assertEqual(other, [0x3caa540])
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-small-map-json-wave4/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'build.sh', 'models.rs', 'offline.log', 'pairs/Cargo.toml', 'pairs/src/lib.rs', 'records.json', 'replay.py', 'src/main.rs'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
