@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
 """Regenerate selected static node 115 balance-read evidence without executing it."""
 
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -802,7 +813,7 @@ def address_dispatch(image):
         target = table_va + struct.unpack('<i', raw)[0]
         require(0x298d2f0 <= target < 0x298d9a7, 'dispatch target outside selected FDE')
         rows.append((hex(i + 0x5b), hex(va), hex(image.offset(va, 4)), raw.hex(), hex(target)))
-    require(dict((int(x[0], 16), int(x[4], 16)) for x in rows)[ord('[')] == 0x298d3e7,
+    require(strict_dict(((int(x[0], 16), int(x[4], 16)) for x in rows))[ord('[')] == 0x298d3e7,
             'array dispatch target changed')
     return rows
 
