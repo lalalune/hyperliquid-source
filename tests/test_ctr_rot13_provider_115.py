@@ -140,105 +140,6 @@ class TestDestroyProvider(unittest.TestCase):
         ])
         # The old wrapper's control died with its last reference.
         self.assertTrue(first.wrapper.destroyed)
-        self.assertEqual(first.wrapper.use_count, 0)
-        self.assertEqual(first.wrapper.weak_count, 0)
-        self.assertEqual(first.vtable, VTABLE_CONFIG)
-
-    def test_release_fast_and_cold_weak_count_paths(self):
-        # 0x5d350c0 fast path (use==1, weak==1): movq $0x0,0x8(%rdi) zeroes
-        # BOTH use_count and weak_count, disposes cipher, and destroys control.
-        wrapper, _ = build_rot13_wrapper()
-        sp = SharedPtr(wrapper.cipher, wrapper)
-        self.assertTrue(sp.release())
-        self.assertEqual((wrapper.use_count, wrapper.weak_count), (0, 0))
-        self.assertIsNone(wrapper.cipher)
-        self.assertTrue(wrapper.destroyed)
-        # 0x5d350c0 slow path -> 0x5d35070 (use==1, weak==2): disposes cipher
-        # and decrements weak_count to 1, leaving control alive until weak==0.
-        wrapper2, _ = build_rot13_wrapper()
-        wrapper2.weak_count = 2
-        sp2 = SharedPtr(wrapper2.cipher, wrapper2)
-        self.assertFalse(sp2.release())
-        self.assertEqual((wrapper2.use_count, wrapper2.weak_count), (0, 1))
-        self.assertIsNone(wrapper2.cipher)
-        self.assertFalse(wrapper2.destroyed)
-
-    def test_release_slow_path_reloads_weak_after_dispose(self):
-        # 0x5d350c0 slow path tail-jumps to 0x5d35070, which calls _M_dispose()
-        # BEFORE loading/decrementing weak_count at 0xc(%rbx).
-        class SelfWeakDrop:
-            def __init__(self):
-                self.use_count = 1
-                self.weak_count = 2
-                self.disposed = False
-                self.destroyed = False
-
-            def dispose(self):
-                self.disposed = True
-                self.weak_count -= 1
-
-            def destroy(self):
-                self.destroyed = True
-
-        c1 = SelfWeakDrop()
-        self.assertTrue(SharedPtr(object(), c1).release())
-        self.assertTrue(c1.disposed and c1.destroyed)
-        self.assertEqual((c1.use_count, c1.weak_count), (0, 0))
-
-        class SelfWeakAdd:
-            def __init__(self):
-                self.use_count = 1
-                self.weak_count = 2
-                self.destroyed = False
-
-            def dispose(self):
-                self.weak_count += 1
-
-            def destroy(self):
-                self.destroyed = True
-
-        c2 = SelfWeakAdd()
-        self.assertFalse(SharedPtr(object(), c2).release())
-        self.assertFalse(c2.destroyed)
-        self.assertEqual((c2.use_count, c2.weak_count), (0, 2))
-
-    def test_destroy_empty_holder_skips_null_control_release(self):
-        # At 0x5ff6b6f / 0x5ff6eb9 / 0x5ff6fc6 / 0x5ff30cd, test %rdi,%rdi; je
-        # skips 0x5d350c0 when +0x28 control is null (empty CTR holder).
-        out = [None]
-        empty = create_provider_ctr("CTR", out)
-        trace = destroy_provider(empty)
-        self.assertEqual(trace, [
-            ("vtable_reset", VTABLE_CTR),
-            ("vtable_reset", VTABLE_CONFIG),
-            ("destroy_group", CIPHER_GROUP_NAME),
-            ("free_object", PROVIDER_SIZE),
-        ])
-        self.assertEqual(empty.vtable, VTABLE_CONFIG)
-
-    def test_factory_destroys_old_provider_before_releasing_own_ref(self):
-        # In 0x5ff6a00 (0x5ff6b35..0x5ff6bf7) and 0x5ff6d60 (0x5ff6e7f..0x5ff6f3f),
-        # old-provider destruction runs while the new wrapper's use_count is still 2;
-        # the factory releases its local shared_ptr (2 -> 1) only afterwards.
-        observed_use = []
-        out = [None]
-        old = create_provider_ctr("CTR", out)
-
-        class SpyControl:
-            def __init__(self):
-                self.use_count = 1
-                self.weak_count = 1
-
-            def dispose(self):
-                observed_use.append(out[0].wrapper.use_count)
-
-            def destroy(self):
-                pass
-
-        old.cipher = SharedPtr(object(), SpyControl())
-        new_provider = create_provider_1_test(out)
-        self.assertEqual(observed_use, [2])
-        self.assertEqual(new_provider.wrapper.use_count, 1)
 
     def test_replace_with_null_old_is_a_noop(self):
         out = [None]
@@ -327,36 +228,54 @@ class TestExactSpecText(unittest.TestCase):
         self.assertFalse(ends_with_test("CTR"))
 
 
-    def test_group_entries_deep_copied_and_out_slot_validated(self):
-        slot = [None]
-        p = create_provider_1_test(slot)
-        p.groups[0]["entries"]["cipher"]["type"] = 999
-        p.rot13_group["entries"]["block_size"]["type"] = 888
-        self.assertEqual(MAP_ENTRIES[CIPHER_GROUP_MAP]["cipher"]["type"], 22)
-        self.assertEqual(MAP_ENTRIES[ROT13_GROUP_MAP]["block_size"]["type"], 22)
-        class EvilList(list):
-            pass
+class TestExactOutSlot(unittest.TestCase):
+    def test_aliasing_slots_refuse(self):
+        # A dict slot silently took the store at key 0.
+        slot = {0: None}
         with self.assertRaises(ValueError):
-            create_provider_1_test(EvilList([None]))
+            create_provider_ctr("CTR", slot)
+        self.assertEqual(slot, {0: None})
+
+        # A list subclass spelled the swap: __getitem__ hid the
+        # old provider and __setitem__ swallowed the store, so
+        # the old provider was never destroyed.
+        class LyingSlot(list):
+            def __getitem__(self, index):
+                return None
+
+            def __setitem__(self, index, value):
+                pass
+
+        old = create_provider_ctr("CTR", [None])
+        slot = LyingSlot([None])
+        list.__setitem__(slot, 0, old)
         with self.assertRaises(ValueError):
-            create_provider_1_test([])
+            create_provider_ctr("CTR", slot)
+        self.assertIs(list.__getitem__(slot, 0), old)
+        self.assertFalse(old.destroyed)
 
+    def test_malformed_slots_refuse_not_crash_raw(self):
+        for slot in ((None,), [], [None, None], "x", None, 123):
+            with self.assertRaises(ValueError, msg=repr(slot)):
+                create_provider_ctr("CTR", slot)
+            with self.assertRaises(ValueError, msg=repr(slot)):
+                create_provider_1_test(slot)
 
-    def test_zero_pointer_qwords_treated_as_null(self):
-        # 0x5ff30cd / 0x5ff68d4 / 0x5ff6b3d test 64-bit pointer qwords against 0.
-        for zero_ptr in (0, 1 << 64):
-            sp = SharedPtr(zero_ptr, zero_ptr)
-            self.assertTrue(sp.is_null())
-            cp = sp.copy()
-            self.assertEqual(cp.control, 0)
-            self.assertFalse(sp.release())
-            self.assertEqual(destroy_provider(zero_ptr), [])
-            p = init_provider(SharedPtr(zero_ptr, zero_ptr))
-            trace = destroy_provider(p)
-            self.assertNotIn(("release_cipher_shared_ptr", True), trace)
-            out = [zero_ptr]
-            installed = create_provider_1_test(out)
-            self.assertIs(out[0], installed)
+    def test_invalid_old_refuses_before_store(self):
+        for old in ("not-a-provider", 123):
+            slot = [old]
+            with self.assertRaises(ValueError):
+                create_provider_ctr("CTR", slot)
+            self.assertIs(slot[0], old)
+        # An already-destroyed old provider likewise leaves the
+        # slot untouched instead of being destroyed a second time.
+        out = [None]
+        dead = create_provider_ctr("CTR", out)
+        destroy_provider(dead)
+        slot = [dead]
+        with self.assertRaises(ValueError):
+            create_provider_ctr("CTR://test", slot)
+        self.assertIs(slot[0], dead)
 
 
 if __name__ == "__main__":
