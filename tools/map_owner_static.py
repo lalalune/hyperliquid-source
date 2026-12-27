@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """RE-015: digest-bound node115 map owner of the flag-group chain."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -202,7 +217,7 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_next_required((s for s in sections(data) if s['name']=='.rela.dyn'), "s matching s['name']=='.rela.dyn'")
     by_offset={}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         by_offset.setdefault(a,[]).append((i&0xffffffff,i>>32,v))
@@ -365,7 +380,7 @@ def handle_census(data):
 def direct_call_census(data):
     """One pass over .text: every E8 rel32 site for the four
     traced targets, each attributed to its containing FDE."""
-    sec=next(s for s in sections(data) if s['name']=='.text')
+    sec=_next_required((s for s in sections(data) if s['name']=='.text'), "s matching s['name']=='.text'")
     body=bytes(data[sec['offset']:sec['offset']+sec['size']])
     base=sec['address']
     targets={CONSUMER:'large_consumer',INSERT:'map_insert',
