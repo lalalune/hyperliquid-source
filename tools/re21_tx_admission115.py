@@ -249,6 +249,10 @@ def decode(code, va):
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
+        if opsize == 16:
+            # 66h BSWAP r16 result is undefined (Intel SDM); refuse
+            # it instead of reversing two bytes. REX.W overrides 66h.
+            fail(f"bswap r16 undefined at {va:#x}")
         form["r"] = (op & 7) | ((rex & 1) << 3)
     else:
         fail(f"unsupported opcode {op:#x} at {va:#x}")
