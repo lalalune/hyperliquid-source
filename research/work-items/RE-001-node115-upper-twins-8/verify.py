@@ -16,6 +16,18 @@ import build  # noqa: E402
 from build import compare, text, sha, sib_source, edge_ok, BIN, DATA_DELTA  # noqa: E402
 import struct  # noqa: E402
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ git rev-parse HEAD (selection base)', '3114d9143d997e706060bbcae078ab93163757eb', '$ python3 work/prsodd/clus.py   (clusters, bytes, unregistered upper-half twins sharing a masked key with a registered window)', '177 105423 478', '$ python3 work/prsodd/twins.py  (qualifying twins, bytes, non-qualifying)', "144 55501 Counter({'nq': 334})", '$ exclusions: twins (this list plus the evidence-relocation list) appearing as "start": N in other work-items', '115', '$ python3 work/prsodd/callers.py', '133 17 0', '$ python3 work/prsodd/mkpairs.py research/work-items/RE-001-node115-upper-twins-8  (records, component==sibling component)', '30 Counter({True: 21, False: 9})', '$ python3 build.py', 'records 30 bytes 10667 bodies 11 3278', '$ python3 verify.py', 'records 30 bytes 10667 raw_equal 0 sites 348 same_resolved 234 controls rejected 30 / 30']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 doc = json.loads((HERE / "comparison.json").read_text())
 blob = (HERE / "bodies.bin").read_bytes()
 assert doc["target_sha256"] == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
