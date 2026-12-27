@@ -27,7 +27,18 @@ _spec.loader.exec_module(corrections)
 ACCEPT = ("reviewed", "file")
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ git rev-parse HEAD', '553633f89845dfe661ed13c86ff4e0496cc4e64b', '$ python3 verify.py --seed   (registry as on main)', '{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "candidates": 67, "verdicts": {"kept: type owner basis ambiguous": {"windows": 14, "bytes": 41794}, "kept: type owner basis layer": {"windows": 12, "bytes": 32034}, "kept: type owner basis pattern": {"windows": 5, "bytes": 19784}, "kept: type owner basis split": {"windows": 33, "bytes": 123558}, "move or at its owner": {"windows": 3, "bytes": 813}}}', '$ cut -f4 candidates.tsv | sort | uniq -c', '      2 DelayedActionId', '      6 DeployerState', '      8 ErrDurGuard', '      2 GasAuction', '      3 GossipPriorityGasAuctionChange', '      2 Hardfork', '      2 HashHardQuorum', '      3 Mempool', '      4 MidToSpotOracleEmaTracker', '      2 PendingWithdrawals', '      5 Point', '      4 Range', '      3 ReserveLegState', '      2 RetiredSigner', '      5 SetUsdcRouting', '      2 TwapHeapKey', '      5 UserState', '      1 ValidatorL1StreamTracker', '      6 ValidatorL1VoteAction', '$ python3 verify.py --apply', '{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "candidates": 67, "verdicts": {"kept: type owner basis ambiguous": {"windows": 14, "bytes": 41794}, "kept: type owner basis layer": {"windows": 12, "bytes": 32034}, "kept: type owner basis pattern": {"windows": 5, "bytes": 19784}, "kept: type owner basis split": {"windows": 33, "bytes": 123558}, "move or at its owner": {"windows": 3, "bytes": 813}}}', 'rewrote 1 shards; moved 3', '$ python3 verify.py   (after the move)', '{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "candidates": 67, "verdicts": {"kept: type owner basis ambiguous": {"windows": 14, "bytes": 41794}, "kept: type owner basis layer": {"windows": 12, "bytes": 32034}, "kept: type owner basis pattern": {"windows": 5, "bytes": 19784}, "kept: type owner basis split": {"windows": 33, "bytes": 123558}, "move or at its owner": {"windows": 3, "bytes": 813}}}', '$ cut -f6 review.tsv | sort | uniq -c', '      3 at its owner', '     14 kept: type owner basis ambiguous', '     12 kept: type owner basis layer', '      5 kept: type owner basis pattern', '     33 kept: type owner basis split']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else PACKET
     blob = tro.ELF.read_bytes()
     assert __import__("hashlib").sha256(blob).hexdigest() == tro.SHA
