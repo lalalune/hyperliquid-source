@@ -34,6 +34,8 @@ class SysrootGenericsCensus115Tests(unittest.TestCase):
         cls.registry = byte_progress.load_registry(ROOT)
 
     def read(self, va, n):
+        if n <= 0:
+            raise AssertionError(f'non-positive read {n}')
         for s in self.secs:
             if s['flags'] & 2 and s['type'] != 8 and s['address'] <= va and va + n <= s['address'] + s['size']:
                 off = s['offset'] + va - s['address']
@@ -43,6 +45,7 @@ class SysrootGenericsCensus115Tests(unittest.TestCase):
     def test_manifest(self):
         rows = [l.split('  ', 1) for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
         names = {r for _, r in rows}
+        self.assertEqual(len(names), len(rows), 'duplicate manifest entry')
         for required in ('README.md', 'census.py', 'census.json', 'bodies.bin', 'gen_harness.py', 'lib_template.rs',
                          'harness/Cargo.toml', 'harness/Cargo.lock', 'harness/sg_lib/src/lib.rs'):
             self.assertIn(required, names)
@@ -61,7 +64,10 @@ class SysrootGenericsCensus115Tests(unittest.TestCase):
         self.assertEqual(self.census['summary']['windows'], len(records))
         # The dependency waves of 2026-12-27 filled the fields of some of these rows and kept the rows checked here.
         registered = [unfilled(w, DEPENDENCY_WAVES) for w in self.registry['windows']]
-        rows = {w['start']: w for w in registered if w['id'].startswith('node115-sg-')}
+        sg_rows = [w for w in registered if w['id'].startswith('node115-sg-')]
+        self.assertEqual(len({w['start'] for w in sg_rows}), len(sg_rows),
+                         'duplicate census start')
+        rows = {w['start']: w for w in sg_rows}
         # Check the input census mask separately from the residual mask.
         path = 'research/work-items/RE-002-node115-collections-peer-relocations/previous.json'
         previous = json.loads((ROOT / path).read_bytes())
@@ -115,6 +121,7 @@ class SysrootGenericsCensus115Tests(unittest.TestCase):
         for p in range(rela['offset'], rela['offset'] + rela['size'], 24):
             off, info, add = struct.unpack_from('<QQq', self.node, p)
             if info & 0xffffffff == 8:
+                self.assertNotIn(off, relative, 'duplicate relative relocation')
                 relative[off] = add
         checked = 0
         for r in self.census['records']:
@@ -136,7 +143,10 @@ class SysrootGenericsCensus115Tests(unittest.TestCase):
         self.assertGreater(checked, 5)
 
     def test_external_symbols_are_registered_jemalloc(self):
-        labels = {w['start']: w['label'].split()[-1] for w in self.registry['windows'] if w['target'] == 'node115'}
+        labelled = [w for w in self.registry['windows'] if w['target'] == 'node115']
+        self.assertEqual(len({w['start'] for w in labelled}), len(labelled),
+                         'duplicate registry start')
+        labels = {w['start']: w['label'].split()[-1] for w in labelled}
         ext = self.census['summary']['external_symbols']
         self.assertTrue(set(ext) <= JEMALLOC)
         for name, addr in ext.items():
