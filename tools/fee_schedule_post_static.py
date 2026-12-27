@@ -30,6 +30,46 @@ import tempfile
 import fee_schedule_gate_static as gate
 from fee_schedule_gate_static import require, code, rel32, rel8, SHA, SIZE, CALLER, FAIL, RANGE_FAIL
 from fee_schedule_sources_static import match, disp
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 PACKET = gate.ROOT/'research/work-items/RE-001-node115-fee-schedule-post'
 CHAIN = (0x36e1b90, 0x36e1bff)
@@ -195,24 +235,24 @@ def taken(cc, lhs, rhs):
 
 def cross_ok(cert, x):
     c = cert['cross_range']
-    mx = float(c['fail_if'][1].split()[2])
-    mn = float(c['positive_minimum'].split()[2])
-    if taken(c['fail_if'][0].split()[1], 0.0, x) or taken(c['fail_if'][1].split()[1], x, mx):
+    mx = float(_ascii_ws_split(c['fail_if'][1])[2])
+    mn = float(_ascii_ws_split(c['positive_minimum'])[2])
+    if taken(_ascii_ws_split(c['fail_if'][0])[1], 0.0, x) or taken(_ascii_ws_split(c['fail_if'][1])[1], x, mx):
         return False
-    if taken(c['positive_test'].split()[3], x, 0.0):
+    if taken(_ascii_ws_split(c['positive_test'])[3], x, 0.0):
         return True
-    return taken(c['positive_minimum'].split()[3], mn, x)
+    return taken(_ascii_ws_split(c['positive_minimum'])[3], mn, x)
 
 
 def add_ok(cert, x):
     c = cert['add_range']
-    mx = float(c['fail_if'][0].split()[2])
-    mn = float(c['positive_minimum'].split()[2])
-    if taken(c['fail_if'][0].split()[1], abs(x), mx):
+    mx = float(_ascii_ws_split(c['fail_if'][0])[2])
+    mn = float(_ascii_ws_split(c['positive_minimum'])[2])
+    if taken(_ascii_ws_split(c['fail_if'][0])[1], abs(x), mx):
         return False
-    if taken(c['positive_test'].split()[3], x, 0.0):
+    if taken(_ascii_ws_split(c['positive_test'])[3], x, 0.0):
         return True
-    return taken(c['positive_minimum'].split()[3], mn, x)
+    return taken(_ascii_ws_split(c['positive_minimum'])[3], mn, x)
 
 
 def post_passes(cert, slices, map_values, last_discount, floors_ok=(True, True)):
@@ -221,10 +261,10 @@ def post_passes(cert, slices, map_values, last_discount, floors_ok=(True, True))
     total = s['start']
     for v in map_values:
         total += v
-    if taken(s['fail_if'].split()[1], total, float(s['fail_if'].split()[2])):
+    if taken(_ascii_ws_split(s['fail_if'])[1], total, float(_ascii_ws_split(s['fail_if'])[2])):
         return False
     d = cert['discount_range']['fail_if']
-    if taken(d[0].split()[1], last_discount, float(d[0].split()[2])) or taken(d[1].split()[1], 0.0, last_discount):
+    if taken(_ascii_ws_split(d[0])[1], last_discount, float(_ascii_ws_split(d[0])[2])) or taken(_ascii_ws_split(d[1])[1], 0.0, last_discount):
         return False
     if not all(floors_ok):
         return False
