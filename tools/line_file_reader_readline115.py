@@ -157,6 +157,14 @@ oracle (its record bytes and rate-limiter internals are the
 is modelled as a plain integer (the guard byte is cleared by the
 helper on first use, so the add is unconditional in practice).
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import hashlib
 import json
 import random
@@ -442,7 +450,7 @@ def make_reader(inputs):
         msg = inputs.get("fail_message", "read failed")
         script["fail_status"] = (IOStatus.io_error(msg) if msg
                                  else IOStatus(CODE_IO_ERROR))
-    seq = FakeSequentialFile(bytes.fromhex(inputs["file"]), script=script)
+    seq = FakeSequentialFile(strict_fromhex(inputs["file"]), script=script)
     return LineFileReader(seq)
 
 
@@ -451,7 +459,7 @@ def run_case(inputs):
     reusing one out holder exactly as Parse does. Returns the
     expected-output dict."""
     reader = make_reader(inputs)
-    out = OutStr(bytes.fromhex(inputs.get("initial_out", "")))
+    out = OutStr(strict_fromhex(inputs.get("initial_out", "")))
     calls = []
     cap = inputs.get("max_calls", 1000)
     for _ in range(cap):
