@@ -312,20 +312,35 @@ def parse_memory(operand):
     inside = m.group(2).replace(" ", "")
     base = None
     index = None
+    scale = 1
     disp = 0
     for term in re.findall(r"[+-]?[^+-]+", inside):
         sign = -1 if term.startswith("-") else 1
         term = term.lstrip("+-")
+        if term in REG64 or "*" in term or term == "rip":
+            # x86 addressing has no subtracted register term; the
+            # sign belongs to the displacement only.  Dropping it
+            # (and the index scale) made [rax-rcx*8] parse exactly
+            # like [rax+rcx].
+            if sign < 0:
+                return None
         if term in REG64:
             if base is None:
                 base = REG64[term]
-            else:
+            elif index is None:
                 index = REG64[term]
+            else:
+                return None
         elif "*" in term:
-            reg, _, _scale = term.partition("*")
-            if reg in REG64:
-                index = REG64[reg]
+            reg, _, scale_text = term.partition("*")
+            if reg not in REG64 or index is not None \
+                    or scale_text not in ("1", "2", "4", "8"):
+                return None
+            index = REG64[reg]
+            scale = int(scale_text)
         elif term == "rip":
+            if base is not None:
+                return None
             base = "rip"
         elif re.fullmatch(r"0x[0-9a-fA-F]+", term):
             disp += sign * int(term, 16)
@@ -333,7 +348,10 @@ def parse_memory(operand):
             disp += sign * int(term)
         else:
             return None
-    return {"size": size, "base": base, "index": index, "disp": disp}
+    if base == "rip" and index is not None:
+        return None
+    return {"size": size, "base": base, "index": index,
+            "scale": scale, "disp": disp}
 
 
 def parse_operand(operand):
@@ -557,11 +575,14 @@ def trace_f2_instance(data, secs, insns, fde):
         ops = split_operands(insn.operands)
         if insn.mnemonic == "movdqa" and len(ops) == 2:
             src = parse_operand(ops[1])
-            if src[0] == "mem" and src[1]["base"] == "rdi":
+            if src[0] == "mem" and src[1]["base"] == "rdi" \
+                    and src[1]["index"] is None:
                 row_loads.append((hx(insn.va), src[1]["disp"]))
         if insn.mnemonic == "mov" and len(ops) == 2:
             src = parse_operand(ops[1])
-            if src[0] == "mem" and src[1]["base"] == "rdi" \
+            if ops[0] == "rax" and src[0] == "mem" \
+                    and src[1]["base"] == "rdi" \
+                    and src[1]["index"] is None \
                     and src[1]["disp"] == 0x20:
                 counter_load.append(hx(insn.va))
     if sorted(d for _s, d in row_loads) != [0, 0x10, 0x20] \
@@ -675,14 +696,19 @@ def trace_f2_instance(data, secs, insns, fde):
                  and parse_operand(split_operands(i.operands)[0])[0]
                  == "mem"
                  and parse_operand(split_operands(i.operands)[0])[1]
-                 ["base"] == "rdi"]
+                 ["base"] == "rdi"
+                 and parse_operand(split_operands(i.operands)[0])[1]
+                 ["index"] is None
+                 and parse_operand(split_operands(i.operands)[0])[1]
+                 ["disp"] == 0x20]
     if len(writeback) != 1:
         raise ValueError(f"epilogue write-back changed: {writeback}")
     out_stores = []
     for i in epi:
         if i.mnemonic == "movdqu":
             dst = parse_operand(split_operands(i.operands)[0])
-            if dst[0] == "mem" and dst[1]["base"] == "rdx":
+            if dst[0] == "mem" and dst[1]["base"] == "rdx" \
+                    and dst[1]["index"] is None:
                 out_stores.append(dst[1]["disp"])
     if out_stores != list(range(0, 0x100, 0x10)):
         raise ValueError(f"epilogue output stores changed: {out_stores}")
@@ -796,10 +822,12 @@ def classify_clear_region(region_insns):
             continue
         dst = parse_operand(ops[0])
         if i.mnemonic == "movdqu" and dst[0] == "mem" \
-                and dst[1]["base"] == "rdx":
+                and dst[1]["base"] == "rdx" \
+                and dst[1]["index"] is None:
             out_stores += 1
         if i.mnemonic == "movdqa" and dst[0] == "mem" \
                 and dst[1]["base"] == "rdi" \
+                and dst[1]["index"] is None \
                 and dst[1]["disp"] == 0x20:
             writeback += 1
     counter_leas = sum(
