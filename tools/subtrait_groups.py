@@ -18,6 +18,21 @@ Usage:
     python3 tools/subtrait_groups.py check
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import struct
@@ -111,7 +126,7 @@ def read(data: bytes, va: int, size: int) -> bytes:
 
 
 def relocations(data: bytes) -> dict:
-    sec = next(s for s in sections(data) if s["name"] == ".rela.dyn")
+    sec = _next_required((s for s in sections(data) if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
     out = {}
     raw = data[sec["offset"]:sec["offset"] + sec["size"]]
     for i in range(0, len(raw), 24):
@@ -152,7 +167,7 @@ def is_header(rel: dict, data: bytes, fdes: dict, va: int) -> bool:
 
 
 def header_bases(rel: dict, data: bytes, fdes: dict) -> list:
-    sec = next(s for s in sections(data) if s["name"] == ".data.rel.ro")
+    sec = _next_required((s for s in sections(data) if s["name"] == ".data.rel.ro"), 's matching s["name"] == ".data.rel.ro"')
     return [va for va in range(sec["address"],
                                sec["address"] + sec["size"], 8)
             if is_header(rel, data, fdes, va)]
