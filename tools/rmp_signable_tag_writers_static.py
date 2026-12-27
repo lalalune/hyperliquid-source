@@ -37,6 +37,17 @@ Captured code is never executed; every claim is a byte pin, an
 instruction-start-validated census, or a relocation binding read from
 the authenticated node #115 artifact.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -177,14 +188,14 @@ def call_census(data, targets):
     base = text['address']
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
-    ends = {e['start']: e['end'] for e in extents}
+    ends = strict_dict_comp(((e['start']), (e['end'])) for e in (extents))
 
     def owner(va):
         i = bisect.bisect_right(starts, va) - 1
         return starts[i] if i >= 0 and starts[i] <= va < ends[starts[i]] else None
 
-    by_va = {va: role for role, va in targets.items()}
-    found = {role: [] for role in targets}
+    by_va = strict_dict_comp(((va), (role)) for role, va in (targets.items()))
+    found = strict_dict_comp(((role), ([])) for role in (targets))
     for opcode in (b'\xe8', b'\xe9'):
         idx = blob.find(opcode)
         while idx != -1:
@@ -210,7 +221,7 @@ def slot_census(data, slot):
     base = text['address']
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
-    ends = {e['start']: e['end'] for e in extents}
+    ends = strict_dict_comp(((e['start']), (e['end'])) for e in (extents))
 
     def owner(va):
         i = bisect.bisect_right(starts, va) - 1
@@ -406,7 +417,7 @@ def analyze(data):
     refs = {name: read(data, s, e - s) for name, (s, e) in REF_BODIES.items()}
 
     # --- relocation bindings for every slot this packet reasons about ---
-    by_slot = {off: (typ, add, sym) for off, typ, add, _o, sym in relocations(data)}
+    by_slot = strict_dict_comp(((off), ((typ, add, sym))) for off, typ, add, _o, sym in (relocations(data)))
     bindings = {}
     for slot, (target, name) in SLOTS.items():
         typ, add, _sym = by_slot[slot]
@@ -491,8 +502,7 @@ def analyze(data):
     require([(s['site'], s['owner_start']) for s in census['caller_y']] ==
             [('0x2453673', '0x24535c0')], 'Y caller census changed')
     require(census['caller_z'] == [], 'Z caller census changed')
-    slot_refs = {name: slot_census(data, slot) for slot, (_t, name) in SLOTS.items()
-                 if slot in (0x64e0a80, 0x64e73c0, 0x64e73c8, 0x64e1d08, 0x64e1da8)}
+    slot_refs = strict_dict_comp(((name), (slot_census(data, slot))) for slot, (_t, name) in (SLOTS.items()) if (slot in (0x64e0a80, 0x64e73c0, 0x64e73c8, 0x64e1d08, 0x64e1da8)))
     require([(s['site'], s['owner']) for s in slot_refs['spec_builder']] ==
             [('0x2ae42f5', 'gb_b2'), ('0x2b7b6ac', 'buffer_converter')], 'spec slot census changed')
     require([(s['site'], s['owner']) for s in slot_refs['chain_class_writer']] ==
