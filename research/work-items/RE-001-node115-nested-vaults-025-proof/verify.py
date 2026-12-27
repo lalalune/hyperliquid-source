@@ -6,6 +6,18 @@ from struct import unpack_from
 import capstone as cs
 from elftools.elf.elffile import ELFFile
 
+EXPECTED_OFFLINE_LOG_EXACT = ['RE-001 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', '0x2bdd3b0..0x2bddab2 instructions=363 jumps=43', 'call=0x2bdd6f3 target=0x24cd450 ring=+0xa18 skip=0x2bdd74d', '0x54a45a0..0x54a4ca2 instructions=363 jumps=43', 'call=0x54a48e3 target=0x57f8ff0 ring=+0x1588 skip=0x54a493d', '0x54a4cb0..0x54a53b2 instructions=363 jumps=43', 'call=0x54a4ff3 target=0x57f8ff0 ring=+0xa18 skip=0x54a504d', '0x24cd450..0x24cd62d instructions=137 jumps=17', '0x57f8ff0..0x57f91cd instructions=137 jumps=17', 'helpers equal after resolving five memcmp disp32 fields 0x64dfb50', '0x24cd450..0x24cd62d instructions=137 jumps=17', 'rejected +0x3a=0x13 0x39 expected mov edx, 0x14', '0x24cd450..0x24cd62d instructions=137 jumps=17', 'rejected +0x1ca=0xe6 0x1c8 expected add r14, rbp', 'child hits=1155 wrapped_pivot_hits=120 misses=1485 in_range_misses=1155']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 MEMCMP = 0x64dfb50
 CALLERS = [(0x2bdd3b0, 0x118831c, 0xa18, 0x24cd450),
