@@ -268,8 +268,11 @@ class Machine:
             elif op == 'psrad':
                 # Arithmetic shift right of each packed signed dword
                 # by the count in the source low 64 bits; count > 31
-                # fills each dword with its sign bit.  Unaligned
-                # m128 source allowed, EFLAGS untouched.
+                # fills each dword with its sign bit.  The m128
+                # source must be 16-byte aligned (#GP otherwise);
+                # EFLAGS untouched.
+                if d['opd'][0] != 'reg' and ea(st, d, va) % 16:
+                    raise Reject('misaligned psrad m128 source at %#x' % va)
                 src = self.xmms[d['opd'][1]] if d['opd'][0] == 'reg' else \
                     int.from_bytes(self.read(ea(st, d, va), 16), 'little')
                 count = src & M64
