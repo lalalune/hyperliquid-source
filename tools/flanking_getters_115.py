@@ -52,8 +52,11 @@ def _exact_int(value, name):
 
 
 def _u64(value, name="target result"):
-    # The stored result is one qword: read it at 64-bit width.
-    return _exact_int(value, name) & MASK64
+    # The stored result is one qword: read it at the pinned
+    # 64-bit width. Reading the rebindable MASK64 global let
+    # the delegating getter's target callee zero the stored
+    # result by rebounding it before returning.
+    return _exact_int(value, name) & ((1 << 64) - 1)
 
 
 def _signed32(value, name="field1440"):
