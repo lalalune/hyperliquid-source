@@ -625,6 +625,13 @@ def decode(read, va):
                 return finish("crc32", ("r", reg), rm,
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
+            if three in (0x29, 0x37) and opsize and not rep and not repne:
+                # PCMPEQQ (66 0F38 29) / PCMPGTQ (66 0F38 37): the
+                # qword counterparts of the handled pcmpeqb/w/d
+                # (66 0F 74/75/76) and pcmpgtb/w/d (66 0F 64/65/66).
+                reg, rm = modrm(True)
+                return finish("pcmpeqq" if three == 0x29 else "pcmpgtq",
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
@@ -1487,11 +1494,14 @@ class Machine:
         elif op == "pshufd":
             source = self.vector(row.b)
             self.xmm[row.a[1]] = sum(((source >> (32 * ((row.target >> (2 * at)) & 3))) & MASK[4]) << (32 * at) for at in range(4))
-        elif op in ("pcmpeqb", "pcmpeqd"):
-            size = 1 if op == "pcmpeqb" else 4
+        elif op in ("pcmpeqb", "pcmpeqd", "pcmpeqq", "pcmpgtq"):
+            size = {"pcmpeqb": 1, "pcmpeqd": 4}.get(op, 8)
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             bits = 8 * size
-            self.xmm[row.a[1]] = sum((MASK[size] if (left >> at) & MASK[size] == (right >> at) & MASK[size] else 0) << at for at in range(0, 128, bits))
+            def lane(value, at):
+                raw = (value >> at) & MASK[size]
+                return raw - (1 << bits) if op == "pcmpgtq" and raw >> (bits - 1) else raw
+            self.xmm[row.a[1]] = sum((MASK[size] if (lane(left, at) > lane(right, at) if op == "pcmpgtq" else lane(left, at) == lane(right, at)) else 0) << at for at in range(0, 128, bits))
         elif op == "pmovmskb":
             source = self.xmm[row.b[1]]
             self.put(row.a, 4, sum(((source >> (8 * at + 7)) & 1) << at for at in range(16)))

@@ -663,6 +663,13 @@ def decode(read, va):
                 return finish("crc32", ("r", reg), rm,
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
+            if three in (0x29, 0x37) and opsize and not rep and not repne:
+                # PCMPEQQ (66 0F38 29) / PCMPGTQ (66 0F38 37): the
+                # qword counterparts of the handled pcmpeqb/w/d
+                # (66 0F 74/75/76) and pcmpgtb/w/d (66 0F 64/65/66).
+                reg, rm = modrm(True)
+                return finish("pcmpeqq" if three == 0x29 else "pcmpgtq",
+                              ("x", reg), rm, 16)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
@@ -1518,10 +1525,14 @@ class Machine:
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
             self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
-        elif op in ("pcmpeqb", "pcmpeqd"):
-            size = 1 if op == "pcmpeqb" else 4
+        elif op in ("pcmpeqb", "pcmpeqd", "pcmpeqq", "pcmpgtq"):
+            size = {"pcmpeqb": 1, "pcmpeqd": 4}.get(op, 8)
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
-            lanes = (b"\xff" * size if left[at:at + size] == right[at:at + size] else bytes(size) for at in range(0, 16, size))
+            def hit(at):
+                a = int.from_bytes(left[at:at + size], "little", signed=op == "pcmpgtq")
+                b = int.from_bytes(right[at:at + size], "little", signed=op == "pcmpgtq")
+                return a > b if op == "pcmpgtq" else a == b
+            lanes = (b"\xff" * size if hit(at) else bytes(size) for at in range(0, 16, size))
             self.xmm[row.a[1]] = int.from_bytes(b"".join(lanes), "little")
         elif op == "pmovmskb":
             data = self.xmm[row.b[1]].to_bytes(16, "little")
