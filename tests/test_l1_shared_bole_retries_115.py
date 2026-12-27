@@ -19,3 +19,7 @@ class RetrySelection(unittest.TestCase):
     def test_uncapped_accounting(self):
         path = ROOT / "research/work-items/RE-001-i3914-bole-retries-115/accounting.py"
         subprocess.run([sys.executable, "-B", str(path)], check=True, cwd=ROOT)
+
+    def test_uncapped_accrual(self):
+        path = ROOT / "research/work-items/RE-001-i3914-bole-retries-115/accrual.py"
+        subprocess.run([sys.executable, "-B", str(path)], check=True, cwd=ROOT)

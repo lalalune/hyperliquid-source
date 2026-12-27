@@ -1,5 +1,5 @@
 //! Deposits and outflows in the #115 portfolio simulation at 0x2c62820.
-//! This projection covers an unchanged reserve clock. The caller resolves
+//! Capped quotes use an unchanged reserve clock. The caller resolves
 //! the token and passes the rounded minimum in wei for deposits (0x4217e60).
 
 use crate::state_guards::{try_bole_amount, BoleAccess, BoleOperation, BoleSimulationMode};
@@ -135,12 +135,20 @@ impl Reserve {
             .saturating_add(self.pending_fees))
     }
 
-    fn finish_same_time(&mut self, before: u64, amount: u64) -> Result<(), Refused> {
+    fn settle_pending(&mut self) {
         // 0x36a0237 still settles pending fees at equal timestamps.
         let settled = self.pending_fees.min(self.cash);
         self.pending_fees -= settled;
         self.cash -= settled;
         self.realized_fees = self.realized_fees.saturating_add(settled);
+    }
+
+    fn finish_same_time(&mut self, before: u64, amount: u64) -> Result<(), Refused> {
+        self.settle_pending();
+        self.check_movement(before, amount)
+    }
+
+    fn check_movement(&self, before: u64, amount: u64) -> Result<(), Refused> {
         if self.balance().abs_diff(before) != amount {
             return Err(Refused);
         }
