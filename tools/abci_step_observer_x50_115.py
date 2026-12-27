@@ -282,14 +282,15 @@ def writes_r15(raw):
         raise ValueError('r15-write scan requires exact bytes raw')
     """Conservative scan: any REX.B/REX.R prefixed register-direct write whose target is r15."""
     hits = []
-    for i in range(len(raw) - 2):
-        rex, op, modrm = raw[i], raw[i + 1], raw[i + 2]
+    for i in range(len(raw) - 1):
+        rex, op = raw[i], raw[i + 1]
+        modrm = raw[i + 2] if i + 2 < len(raw) else None
         if rex & 0xf0 != 0x40:
             continue
         # mov/movzx/xor/add/sub/lea/pop with r15 as destination
-        if rex & 0x1 and op in (0x89, 0x31, 0x01, 0x29, 0xc7, 0x8f) and modrm >> 6 == 3 and modrm & 7 == 7:
+        if modrm is not None and rex & 0x1 and op in (0x89, 0x31, 0x01, 0x29, 0xc7, 0x8f) and modrm >> 6 == 3 and modrm & 7 == 7:
             hits.append(i)
-        if rex & 0x4 and op in (0x8b, 0x8d, 0x33, 0x03, 0x2b) and (modrm >> 3) & 7 == 7:
+        if modrm is not None and rex & 0x4 and op in (0x8b, 0x8d, 0x33, 0x03, 0x2b) and (modrm >> 3) & 7 == 7:
             hits.append(i)
         if rex & 0x4 and op == 0x0f and modrm in (0xb6, 0xb7) and i + 3 < len(raw) \
                 and (raw[i + 3] >> 3) & 7 == 7:     # movzx: opcode is 0f b6/b7, ModRM follows
