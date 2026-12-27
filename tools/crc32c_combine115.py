@@ -52,6 +52,17 @@ disassembly, using the table bytes as read from the binary, and is
 cross-checked against an independent bit-by-bit reference on 2400
 deterministic cases. The node binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -294,9 +305,9 @@ def extend_stored_bitwise(crc, data):
 
 
 def table_hashes(data, secs):
-    return {name: hashlib.sha256(
+    return strict_dict_comp(((name), (hashlib.sha256(
         data[file_offset(secs, va, size):file_offset(secs, va, size) + size]
-    ).hexdigest() for name, va, size in TABLES}
+    ).hexdigest())) for name, va, size in (TABLES))
 
 
 def window_hashes(data, secs):
@@ -447,7 +458,7 @@ def generate(data, dest):
                      'fde': [f'{FUNCTION_START:#x}', f'{FUNCTION_END:#x}'],
                      'census_symbol': 'rocksdb::crc32c::Crc32cCombine',
                      'census_body_sha256': checked['body_hash']},
-        'tables': {name: checked['table_hashes'][name] for name, _, _ in TABLES},
+        'tables': strict_dict_comp(((name), (checked['table_hashes'][name])) for name, _, _ in (TABLES)),
         'check_values': check_values,
         'cases': {'count': len(rows), 'seed': CASE_SEED,
                   'mismatches_vs_bitwise': 0, 'aggregate_sha256': aggregate},
