@@ -11,6 +11,7 @@ PACKET = ROOT / "research/work-items/RE-009-node115-abci-data-inventory"
 
 class AbciDataInventory115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'coverage.py', 'coverage.tsv', 'data.py', 'data.tsv', 'locations.py', 'offline.log', 'records.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
