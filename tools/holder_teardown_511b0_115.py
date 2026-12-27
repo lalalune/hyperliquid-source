@@ -171,9 +171,12 @@ def _holder_plan(holder):
         "records", "phase2_inline", "phase2_heap", "phase2_count",
         "phase3_inline", "phase3_heap", "phase3_count", "tail_scalar",
         "phase2_heap_cleared", "phase3_heap_cleared"})
-    records = [_record_plan(record)
-               for record in _snapshot("records",
-                                       _field(holder, "records"))]
+    raw_records = _snapshot("records", _field(holder, "records"))
+    if len({id(r) for r in raw_records}) != len(raw_records):
+        # The same record listed twice would be torn down
+        # twice, deleting its pointer array twice.
+        raise ValueError("records contains the same record twice")
+    records = [_record_plan(record) for record in raw_records]
     phase2 = _pointer_list_plan("phase2_inline", holder,
                                 "phase2_inline", "phase2_heap",
                                 "phase2_count")
