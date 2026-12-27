@@ -6,6 +6,39 @@ comparison input set, not a whole-node coverage or ownership denominator.
 import fnmatch
 import hashlib
 import json
+
+def _strict_json_loads(s, **_kw):
+    """json.loads that also rejects duplicate keys, NaN/Infinity and overflow."""
+    def _pairs(pairs):
+        obj = {}
+        for _k, _v in pairs:
+            if _k in obj:
+                raise ValueError("duplicate JSON object key: %r" % (_k,))
+            obj[_k] = _v
+        return obj
+    def _const(name):
+        raise ValueError("non-standard JSON constant: %s" % (name,))
+    def _float(text):
+        _v = float(text)
+        if _v != _v or _v in (float("inf"), float("-inf")):
+            raise ValueError("JSON number out of range: %s" % (text,))
+        return _v
+    _kw.setdefault("object_pairs_hook", _pairs)
+    _kw.setdefault("parse_constant", _const)
+    _kw.setdefault("parse_float", _float)
+    try:
+        return json.loads(s, **_kw)
+    except json.JSONDecodeError:
+        raise
+    except ValueError as _e:
+        _doc = s.decode("utf-8", "replace") if isinstance(s, (bytes, bytearray)) else (s if isinstance(s, str) else "")
+        raise json.JSONDecodeError(str(_e), _doc, 0) from _e
+
+
+def _strict_json_load(fp, **_kw):
+    return _strict_json_loads(fp.read(), **_kw)
+
+
 import os
 from pathlib import Path
 import re
@@ -62,7 +95,7 @@ def _reference(root):
         raise ValueError("missing pinned public prior corpus") from exc
     if hashlib.sha256(raw).hexdigest() != MANIFEST_SHA256:
         raise ValueError("prior corpus manifest digest mismatch")
-    record = json.loads(raw)
+    record = _strict_json_loads(raw)
     entries = record["records"]
     if (record.get("schema") != 1 or record.get("target_sha256") != TARGET_SHA256
             or len(entries) != RECORD_COUNT):
@@ -183,7 +216,7 @@ def is_documented(root, lo, hi):
         raise ValueError("invalid documented-range bounds")
     _, found = _reference(root)
     for path in found:
-        record = json.loads(path.read_bytes())
+        record = _strict_json_loads(path.read_bytes())
         if any(a <= lo and hi <= b for a, b in _explicit_ranges(record)):
             return True
     return False
@@ -215,4 +248,4 @@ def is_reference_packet(root, slug, record):
     _, found = _reference(root)
     matching = [p for p in found if p.parent.name == slug]
     return (len(matching) == 1
-            and _exact_json_equal(json.loads(matching[0].read_bytes()), record))
+            and _exact_json_equal(_strict_json_loads(matching[0].read_bytes()), record))
