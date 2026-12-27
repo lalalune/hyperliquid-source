@@ -15,6 +15,25 @@ import math
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -100,7 +119,7 @@ class Image:
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
         rela = self.named[".rela.dyn"]
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
-            slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
+            slot, info, addend = _unpack_from_strict("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def relative(self):
@@ -110,7 +129,7 @@ class Image:
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
-        size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
+        size, line, column = _unpack_from_strict("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
@@ -232,7 +251,7 @@ def decode(read, va):
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
                 base = None
-                disp = struct.unpack_from("<i", window, pos)[0]
+                disp = _unpack_from_strict("<i", window, pos)[0]
                 pos += 4
                 return reg, ("m", base, index, scale, disp, False)
         elif rm == 5 and mod == 0:
@@ -241,18 +260,18 @@ def decode(read, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from("<b", window, pos)[0]
+            disp = _unpack_from_strict("<b", window, pos)[0]
             pos += 1
         elif mod == 2 or rip:
             if rip:
                 rip_at = pos
-            disp = struct.unpack_from("<i", window, pos)[0]
+            disp = _unpack_from_strict("<i", window, pos)[0]
             pos += 4
         return reg, ("m", base, index, scale, disp, rip)
 
     def immediate(size):
         nonlocal pos, imm
-        value = struct.unpack_from({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
+        value = _unpack_from_strict({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
         imm = (pos, size)
         pos += size
         return value
@@ -1711,12 +1730,12 @@ class Draw:
 
 
 def read_u64(image, va):
-    return struct.unpack_from("<Q", image.blob, image.offset(va))[0]
+    return _unpack_from_strict("<Q", image.blob, image.offset(va))[0]
 
 
 def constant_values(image):
     k = {"limit_%s" % NAMES[s]: read_u64(image, va + 2) for s, va in LIMIT_AT.items()}
-    k["divisor"] = struct.unpack_from("<d", image.blob, image.offset(DIV_CONST))[0]
+    k["divisor"] = _unpack_from_strict("<d", image.blob, image.offset(DIV_CONST))[0]
     k["panic_text"] = bytes(image.blob[image.offset(PANIC_TEXT_AT):image.offset(PANIC_TEXT_AT) + PANIC_TEXT_LEN]).decode()
     return k
 
@@ -2563,7 +2582,7 @@ def direct_callers(image):
         at = match.start()
         if at + 5 > len(text):
             continue
-        target = start_text + at + 5 + struct.unpack_from("<i", text, at + 1)[0]
+        target = start_text + at + 5 + _unpack_from_strict("<i", text, at + 1)[0]
         if target in wanted:
             rows.append(("%#x" % target, "%#x" % (start_text + at), "call" if text[at] == 0xE8 else "jmp", "%#x" % owner_of(image, start_text + at)))
     return sorted(rows)
