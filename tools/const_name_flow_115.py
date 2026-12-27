@@ -568,6 +568,14 @@ def decode(read, va):
         if two == 0x7E and last == 0x66 and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0xC2 and not opsize:
+            # Bare cmpps compares four single lanes, F3 cmpss and
+            # F2 cmpsd the low scalar lane; 66 cmppd is decoded
+            # elsewhere. The imm8 low three bits select the predicate.
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = "cmpss" if rep else "cmpsd" if repne else "cmpps"
+            return finish(name, ("x", reg), rm, 16, target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1238,6 +1246,35 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("cmpps", "cmpss", "cmpsd"):
+            pred = row.target & 7
+            def cmp_hit(one, two):
+                unordered = one != one or two != two
+                return (one == two, one < two, one <= two, unordered,
+                        one != two, not one < two, not one <= two,
+                        not unordered)[pred]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "cmpps":
+                self.xmm[row.a[1]] = sum(
+                    (MASK[4] if cmp_hit(
+                        struct.unpack("<f", struct.pack(
+                            "<I", (left >> shift) & MASK[4]))[0],
+                        struct.unpack("<f", struct.pack(
+                            "<I", (right >> shift) & MASK[4]))[0])
+                     else 0) << shift for shift in range(0, 128, 32))
+            elif op == "cmpss":
+                hit = cmp_hit(
+                    struct.unpack("<f", struct.pack(
+                        "<I", left & MASK[4]))[0],
+                    struct.unpack("<f", struct.pack(
+                        "<I", right & MASK[4]))[0])
+                self.xmm[row.a[1]] = (left & ~MASK[4]) | \
+                    (MASK[4] if hit else 0)
+            else:
+                hit = cmp_hit(to_float(left & MASK[8]),
+                              to_float(right & MASK[8]))
+                self.xmm[row.a[1]] = (left & ~MASK[8]) | \
+                    (MASK[8] if hit else 0)
         else:
             self.step_vector(row, op)
         return row.next
