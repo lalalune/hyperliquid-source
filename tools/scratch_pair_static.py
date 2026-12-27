@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-015: digest-bound node115 scratch-name value pair of config accessor 0x1568d80."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -211,7 +222,7 @@ def direct_callers(data):
 
 
 def analyze(data):
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     by_offset,accessor_hits=relocations(data)
     if by_offset.get(CONFIG_SLOT)!=[(8,CONFIG_OBJECT)]:
         raise ValueError('config object relocation changed')
@@ -245,7 +256,7 @@ def analyze(data):
                         'compare':constants['compare'],'first':constants['first'],
                         'slow_path_helper_slot':'0x64df9f0'},
             'descriptor_array':{'va':hex(DESCRIPTOR_ARRAY),'count':DESCRIPTOR_COUNT,
-                                'anchors':{str(tag):name for tag,name in ANCHORS.items()}},
+                                'anchors':strict_dict_comp(((str(tag)), (name)) for tag,name in (ANCHORS.items()))},
             'result_table':table,
             'relocation_cell':hex(ACCESSOR_CELL),'direct_callers':0,
             'captured_code_executed':False,'limits':LIMITS}
