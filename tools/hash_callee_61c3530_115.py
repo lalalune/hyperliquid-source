@@ -146,7 +146,18 @@ def _rd32(data, off):
     return int.from_bytes(data[off:off + 4], "little")
 
 
+def _pinned():
+    # MASK64/P1/P2/P3 are the hash wrap and primes:
+    # rebound, buffers hashed under foreign arithmetic.
+    if globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("P1") != 0x9E3779B185EBCA87 or \
+            globals().get("P2") != 0xC2B2AE3D27D4EB4F or \
+            globals().get("P3") != 0x165667B19E3779F9:
+        raise ValueError("hash constants are not pinned")
+
+
 def _fold(x, y):
+    _pinned()
     p = (x & MASK64) * (y & MASK64)
     return (p & MASK64) ^ (p >> 64)
 
@@ -158,6 +169,7 @@ def _pair(data, off_first, off_second, k1, k2, seed):
 
 
 def _final_mix(x):
+    _pinned()
     y = (x & MASK64) ^ ((x & MASK64) >> 37)
     y = (y * P3) & MASK64
     return y ^ (y >> 32)
