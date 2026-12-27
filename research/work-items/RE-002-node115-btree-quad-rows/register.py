@@ -5,6 +5,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+from packet_files import unchanged  # noqa: E402
+
 ITEM = "research/work-items/RE-002-node115-btree-quad-rows"
 SHARD = "research/byte-windows/rust-alloc-btree-quad-rows.json"
 CORE = re.compile(r"_RINvNtC\w+?_4core3ptr13drop_in_place|_R\w*?_4core5slice4sort")
@@ -76,7 +79,7 @@ def main():
         pretty = registry.read_text().startswith("{\n")  # keep the layout the file has
         registry.write_text((json.dumps(reg, indent=2, ensure_ascii=False) if pretty
                              else json.dumps(reg, separators=(",", ":"), ensure_ascii=False)) + "\n")
-    if Path(SHARD).read_text() != shard:
+    if not unchanged(SHARD, shard.encode()):
         raise SystemExit("the shard is stale")
     if SHARD not in reg["shards"] or any(reg["evidence_sha256"].get(k) != v for k, v in digests.items()):
         raise SystemExit("the registry does not pin this packet")

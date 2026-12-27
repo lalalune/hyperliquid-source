@@ -14,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "RE-002-node115-core-drop-forward-thunks"))
 import thunks as base
+sys.path.append(str(HERE.parents[2] / "tools"))
+from packet_files import packet_row
 
 TARGET = base.TARGET
 SHARD = "research/byte-windows/dep-rust-core-drop-offset-thunks.json"
@@ -98,7 +100,7 @@ def verify():
         o = r["source_offset"]
         t = n.code(r["start"], SIZE)
         assert rec["source_offset"] == o and t[:5] == bodies[o:o + 5] and sha(t) == r["target_body_sha256"]
-        w = shard[r["start"]]
+        w = packet_row(shard[r["start"]], HERE.name)  # later packets filled the jump operand
         assert w["end"] == r["end"] and w["source"]["offset"] == o and w["source"]["body_sha256"] == sha(bodies[o:o + SIZE])
         assert w["relocations"]["pointer"] == ["records", i, "relocations"]
         v = r["vtables"][0]

@@ -25,7 +25,10 @@ class LowerBoundKeys(unittest.TestCase):
                 sys.modules.pop(name, None)
                 if old is not None:
                     sys.modules[name] = old
-        listed = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]}
+        sys.path.insert(0, str(ROOT / "tools"))
+        from packet_files import as_registered
+        windows = json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]
+        listed = {w["id"]: w for w in as_registered(windows, PACKET.name)}
         self.assertEqual(len(rows), 4)
         for row in rows:
             self.assertEqual(listed[row["id"]], row)

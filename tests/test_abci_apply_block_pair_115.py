@@ -331,6 +331,9 @@ class ApplyBlockPair(unittest.TestCase):
                 self.assertEqual(row["source"]["length"], rec["end"] - rec["start"])
                 self.assertNotEqual(row.get("comparison_mode"), "extent-mismatch")
                 # The first prior candidate is the unplaced full-length build.
+                self.assertEqual(row["prior_candidate"]["evidence"],
+                                 "research/work-items/RE-009-node115-apply-block/records.json")
+                self.assertEqual(row["target_body_sha256"], rec["target"]["sha256"])
                 self.assertTrue(row["prior_candidate"]["relocations"])
                 self.assertEqual(row["prior_candidate"]["source"]["length"], rec["end"] - rec["start"])
                 row = row["prior_candidate"]["prior_candidate"]

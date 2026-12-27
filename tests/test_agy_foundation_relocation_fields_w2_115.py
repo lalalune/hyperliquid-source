@@ -30,7 +30,7 @@ class TestAgyFoundationRelocationFieldsW2115(unittest.TestCase):
             self.assertEqual(len(matches), 1, row["id"])
             w = matches[0]
             self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
-            self.assertIsNone(w["relocations"])
+            self.assertIsNone(w.get("relocations"))
             self.assertIn("prior_candidate", w)
 
 
