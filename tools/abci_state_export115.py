@@ -9,6 +9,25 @@ from pathlib import Path
 import re
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -386,7 +405,7 @@ def selected_relocations(data, secs, wanted):
         raise ValueError('malformed relocation section')
     found = {}
     for pos in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, pos)
+        slot, info, addend = _unpack_from_strict('<QQq', data, pos)
         if slot in wanted:
             if slot in found:
                 raise ValueError('duplicate selected relocation')
@@ -420,7 +439,7 @@ def selected_imports(data, secs):
         raise ValueError('malformed dynamic symbol sections')
     found = {}
     for pos in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, pos)
+        slot, info, addend = _unpack_from_strict('<QQq', data, pos)
         if slot not in IMPORT_PINS:
             continue
         if slot in found:
@@ -429,7 +448,7 @@ def selected_imports(data, secs):
         if typ != 6 or addend != 0 or sym_index >= sym['size'] // 24:
             raise ValueError('unexpected dynamic import relocation')
         symbol_offset = sym['offset'] + sym_index * 24
-        name_offset = struct.unpack_from('<I', data, symbol_offset)[0]
+        name_offset = _unpack_from_strict('<I', data, symbol_offset)[0]
         if name_offset >= strings['size']:
             raise ValueError('dynamic symbol name outside string table')
         begin = strings['offset'] + name_offset
