@@ -126,6 +126,17 @@ modelled as exactly the source size (the libstdc++ fresh-target
 behaviour) and recorded as a model choice, not a binary-pinned
 fact.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import random
@@ -905,7 +916,7 @@ def live_engine_check():
         census = json.load(open(
             root / "research" / "work-items" /
             "RE-002-node115-vendor-census" / "census.json"))["records"]
-        rec = {r["start"]: r for r in census}[FDE_START]
+        rec = strict_dict_comp(((r["start"]), (r)) for r in (census))[FDE_START]
         assert len(rec["relocations"]) == 19
         zeroed = bytearray(body)
         for rel in rec["relocations"]:
