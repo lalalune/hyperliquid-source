@@ -44,7 +44,7 @@ def _field(record, name):
     # not the field name. Only an exact str key spells the field;
     # a missing one keeps KeyError.
     if not any(type(key) is str and key == name for key in record):
-        raise KeyError(name)
+        raise ValueError("record is missing field %r" % name)
     return record[name]
 
 
