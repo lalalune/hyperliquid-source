@@ -6,7 +6,6 @@
    "symbol": "3app5first9validated17",
    "role": "check an optional text and hand it on",
    "component": "exchange",
-   "dependency": "rust-core",
    "label": "Exchange optional text argument: refuse a text over 100 bytes or a negative number, hand the text on otherwise (0x22d9600)",
    "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO; the decimal parser 0x43099f0, the conversion 0x5c44b40 and the error release 0x42320d0 are stand-ins"
   },
@@ -15,7 +14,6 @@
    "symbol": "3app6second9validated17",
    "role": "check an optional text and hand it on (second copy)",
    "component": "dex-registry",
-   "dependency": "rust-core",
    "label": "Dex registry optional text argument: refuse a text over 100 bytes or a negative number, hand the text on otherwise (0x4d603d0)",
    "source_kind": "Independent Rust 1.95.0 harness, release profile with ThinLTO; the decimal parser 0x43099f0, the conversion 0x5c44b40 and the error release 0x42320d0 are stand-ins"
   }

@@ -27,7 +27,7 @@ Result: **1,158 bytes, 1,102 raw equal, 1,098 of 1,098 outside 15 relocation fie
 ## What the match depends on
 
 The crate of the function has 6 codegen units (a non-default setting, given in the row). With 4, 5, 7 and 8 units
-the inlining of the loops differs (637 to 987 bytes); nothing is claimed about the unit count of the node.
+the inlining of the loops differs (618 to 987 bytes); nothing is claimed about the unit count of the node.
 
 ## Operands
 

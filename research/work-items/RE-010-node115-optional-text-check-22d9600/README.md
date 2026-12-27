@@ -1,7 +1,7 @@
 # RE-010 #3919, #3920: check of an optional text, 0x22d9600 and 0x4d603d0
 
 Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Components `exchange`
-(0x22d9600) and `dex-registry` (0x4d603d0), as in the work list; dependency `rust-core`.
+(0x22d9600) and `dex-registry` (0x4d603d0), after their callers. The check is first-party code, not a library function.
 
 Question: which source gives the complete FDEs [0x22d9600,0x22d9874) and [0x4d603d0,0x4d60644)?
 

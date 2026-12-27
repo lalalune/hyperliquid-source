@@ -6,7 +6,7 @@
    "symbol": "6lookup5quote17",
    "role": "find the user's bole, run the attempts on it, refuse when the raised amount breaks the hold total",
    "label": "Exchange bole quote: look up the user's bole when none is given, quote one operation on it, then check the spot hold total against the new amount (0x27622f0)",
-   "source_kind": "Independent Rust 1.95.0 harness; the crate of the function has 256 codegen units"
+   "source_kind": "Independent Rust 1.95.0 harness, thin LTO; the crate of the function and its base crate have 256 codegen units; callees 0x369a210, 0x2bb52a0 and 0x3bf4fa0 are stand-ins; BTreeMap dying_next 0x2444fa0 has another body in this build (958 bytes, node 938)"
   }
  ],
  "operands": {

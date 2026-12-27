@@ -31,7 +31,8 @@ This is the same source shape as the two orderbook copies in
 ## What the match depends on
 
 The crate of the function has 2 codegen units (a non-default setting, given in the row), and four small folds over other
-vectors share the unit of `vec::IntoIter`. Without these folds, or with 3 or 6 units, the build has 971 to 1,198 bytes. Nothing
+vectors share the unit of `vec::IntoIter`. With 3 or 6 units the fold has 971 bytes; with 2 units and
+without the small folds it is inlined into its `from_iter`, which then has 1,198 bytes. Nothing
 is claimed about the unit count of the node.
 
 ## Operands
