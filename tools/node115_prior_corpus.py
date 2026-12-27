@@ -9,6 +9,17 @@ import json
 import os
 from pathlib import Path
 import re
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 MANIFEST = "research/work-items/RE-review-open-20261106/prior-source-manifest.json"
 MANIFEST_SHA256 = "46cf6bd20d074b66c54a76ebeeea3a8d0b80446ff233b13c1a0aa86d3bcee674"
@@ -93,7 +104,7 @@ def paths(root, pattern="*/records.json"):
     local_base = local_root / "research/work-items"
     # Extra candidate records can add conflicts, but cannot replace pinned
     # reference inputs or establish a positive is_documented() claim.
-    overlays = tuple(local_base.glob("*/records.json")) if local_base.exists() else ()
+    overlays = tuple(_sorted_paths(local_base.glob("*/records.json"))) if local_base.exists() else ()
     if pattern.endswith("records.json"):
         result = {str(p) for p in found
                   if fnmatch.fnmatch(p.parent.name + "/records.json", pattern)}
