@@ -287,7 +287,7 @@ def native_rows(text,start,end):
     return out,joins
 
 def export(output,gnu,llvm):
-    require(not output.exists(),'output already exists');output.mkdir(parents=True)
+    require(not (output.exists() or output.is_symlink()),'output already exists');output.mkdir(parents=True)
     report=analyze(TARGET.read_bytes());commands=[]
     for name,b in report['bodies'].items():
         a,z=int(b['start'],16),int(b['end'],16)
