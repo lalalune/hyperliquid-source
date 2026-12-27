@@ -2,6 +2,17 @@
 """Verify direct-call site relationships around the node #115 Action decoder/router."""
 from __future__ import annotations
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -63,7 +74,7 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
         raise EvidenceError("expected one file-backed .text section")
     text = texts[0]
     data = binary[text["offset"]:text["offset"] + text["size"]]
-    found: dict[int, list[tuple[int, bytes]]] = {address: [] for address in FOCAL.values()}
+    found: dict[int, list[tuple[int, bytes]]] = strict_dict_comp(((address), ([])) for address in (FOCAL.values()))
     for offset, opcode in enumerate(data[:-4]):
         if opcode != 0xE8:
             continue
