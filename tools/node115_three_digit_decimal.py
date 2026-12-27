@@ -149,7 +149,10 @@ def model(length, data):
         # and 'd' returned a float -- while a 'c' view yields
         # bytes objects the range checks cannot compare.
         raise ValueError('three readable bytes required')
-    if len(data) < 3:
+    if len(data) != 3:
+        # More than three bytes is not a three-digit input either:
+        # the extra digit bytes were silently truncated, so b'1234'
+        # parsed as 123.
         raise ValueError('three readable bytes required')
     a, b, c = data[:3]
     if not (49 <= a <= 57 and 48 <= b <= 57 and 48 <= c <= 57):
