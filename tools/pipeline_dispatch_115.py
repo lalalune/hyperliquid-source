@@ -21,7 +21,9 @@ def _qword(name, value):
         # ValueError with its own exception (and any repr side
         # effect ran on the refusal path itself).
         raise ValueError("%s is not a qword" % name)
-    return value & MASK64
+    # Pinned qword width: masking through the rebindable
+    # MASK64 global let a scan that rebound it zero the field.
+    return value & ((1 << 64) - 1)
 
 
 def dispatch(obj, arg, flag_value, scan, prologue):
@@ -72,5 +74,5 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     if not any(type(key) is int and key == 0x10 for key in obj):
         raise ValueError("obj is missing field 0x10")
     field = _qword("obj[0x10]", obj[0x10])
-    arg2 = (field + 0x368) & MASK64
+    arg2 = (field + 0x368) & ((1 << 64) - 1)
     return prologue(obj, 0x40, arg2, arg)
