@@ -416,6 +416,33 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xC4 and not rex and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        opcode = window[pos + 2]
+        vmap, pp, wbit = vex2 & 31, vex3 & 3, vex3 >> 7
+        vex_ops = {(2, 0x18, 1, 0): "vbroadcastss", (2, 0x19, 1, 1): "vbroadcastsd",
+                   (2, 0x0C, 1, 0): "vpermilps", (2, 0x0D, 1, 1): "vpermilpd",
+                   (3, 0x19, 1, 0): "vextractf128", (3, 0x18, 1, 0): "vinsertf128",
+                   (3, 0x06, 1, 0): "vperm2f128"}
+        if (vmap, opcode, pp, wbit) in vex_ops and (vex3 & 4 or (vmap == 2 and opcode in (0x18, 0x0C, 0x0D))):
+            pos += 3
+            vvvv = (~vex3 >> 3) & 15
+            rex = (4 if not vex2 & 0x80 else 0) | (2 if not vex2 & 0x40 else 0) | (1 if not vex2 & 0x20 else 0)
+            reg, rm = modrm(True)
+            size = 32 if vex3 & 4 else 16
+            name = vex_ops[(vmap, opcode, pp, wbit)]
+            if name in ("vextractf128", "vinsertf128", "vperm2f128"):
+                value = immediate(1) & 0xFF
+                if name == "vextractf128":
+                    if vvvv != 15:
+                        raise EvidenceError("vextractf128 reserved vvvv at %#x" % va)
+                    return finish(name, rm, ("x", reg), 32, target=value)
+                return finish(name, ("x", reg), rm, 32, cc=vvvv, target=value)
+            if name in ("vbroadcastss", "vbroadcastsd"):
+                if vvvv != 15:
+                    raise EvidenceError("vbroadcast reserved vvvv at %#x" % va)
+                return finish(name, ("x", reg), rm, size)
+            return finish(name, ("x", reg), rm, size, cc=vvvv)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1254,6 +1281,64 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vbroadcastss", "vbroadcastsd", "vpermilps", "vpermilpd",
+                    "vextractf128", "vinsertf128", "vperm2f128"):
+            if not hasattr(self, "ymm"):
+                self.ymm = list(self.xmm)
+            def vget(operand, size):
+                if operand[0] == "x":
+                    return (self.ymm[operand[1]] if size == 32 else self.xmm[operand[1]]) & ((1 << (8 * size)) - 1)
+                return int.from_bytes(self.memory.bytes_at(self.address(operand), size), "little")
+            def vput(operand, size, value):
+                value &= (1 << (8 * size)) - 1
+                if operand[0] == "x":
+                    self.ymm[operand[1]] = value
+                    self.xmm[operand[1]] = value & ((1 << 128) - 1)
+                else:
+                    self.memory.write(self.address(operand), size, value)
+            mask128 = (1 << 128) - 1
+            if op == "vbroadcastss":
+                lane = vget(row.b, 16) & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                vput(row.a, width, sum(lane << (32 * i) for i in range(width // 4)))
+            elif op == "vbroadcastsd":
+                lane = vget(row.b, 16) & MASK[8] if row.b[0] == "x" else self.memory.read(self.address(row.b), 8)
+                vput(row.a, 32, sum(lane << (64 * i) for i in range(4)))
+            elif op == "vpermilps":
+                src, ctl = vget(("x", row.cc), width), vget(row.b, width)
+                out = 0
+                for half in range(width // 16):
+                    for i in range(4):
+                        pick = (ctl >> (128 * half + 32 * i)) & 3
+                        out |= ((src >> (128 * half + 32 * pick)) & MASK[4]) << (128 * half + 32 * i)
+                vput(row.a, width, out)
+            elif op == "vpermilpd":
+                src, ctl = vget(("x", row.cc), width), vget(row.b, width)
+                out = 0
+                for half in range(width // 16):
+                    for i in range(2):
+                        pick = (ctl >> (128 * half + 64 * i + 1)) & 1
+                        out |= ((src >> (128 * half + 64 * pick)) & MASK[8]) << (128 * half + 64 * i)
+                vput(row.a, width, out)
+            elif op == "vextractf128":
+                value = vget(row.b, 32) >> (128 if row.target & 1 else 0)
+                vput(row.a, 16, value & mask128)
+            elif op == "vinsertf128":
+                base = vget(("x", row.cc), 32)
+                lane = vget(row.b, 16)
+                if row.target & 1:
+                    vput(row.a, 32, (base & mask128) | lane << 128)
+                else:
+                    vput(row.a, 32, (base & ~mask128) | lane)
+            else:
+                src1, src2 = vget(("x", row.cc), 32), vget(row.b, 32)
+                def half(value, select):
+                    if select == 0:
+                        return value & mask128
+                    if select == 1:
+                        return (value >> 128) & mask128
+                    return 0
+                vput(row.a, 32, half(src1, row.target & 3) |
+                     half(src2, (row.target >> 4) & 3) << 128)
         else:
             self.step_vector(row, op)
         return row.next
