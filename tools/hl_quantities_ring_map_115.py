@@ -368,6 +368,67 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and ((window[pos + 3] == 0x0C and not window[pos + 1] & 0x80) or (window[pos + 3] == 0x0D and window[pos + 1] & 0x80)):
+        # AVX512F/VL in-lane permute register
+        # control, 128-bit unmasked
+        # (EVEX.NDS.128.66.0F38 0C /r W=0
+        # vpermilps, 0D /r W=1 vpermilpd): dest
+        # in ModRM reg (EVEX.R/R'), data source
+        # in EVEX.vvvv (carried in row.cc),
+        # control operand is r/m.  Only aaa=0,
+        # z=0, b=0, L'L=00, V'=1 accepted (P2
+        # exactly 0x08); registers above xmm15
+        # raise EvidenceError (no k registers).
+        # Disp8 scaled by 16 (m128 control).
+        op = "vpermilpdr" if window[pos + 3] == 0x0D else "vpermilpsr"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        src1 = (~window[pos + 1] >> 3) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vpermil register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpermil register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", dest), operand, 16, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1440,6 +1501,35 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpermilpsr", "vpermilpdr"):
+            # AVX512F/VL in-lane permute register
+            # control, 128-bit unmasked
+            # (EVEX.NDS.128.66.0F38 0C /r
+            # vpermilps / 0D /r vpermilpd): data
+            # source is xmm[row.cc] (EVEX.vvvv),
+            # control operand row.b selects, per
+            # dword lane, one of the 4 data dwords
+            # by control dword bits 1:0, and per
+            # qword lane one of the 2 data qwords
+            # by control qword bit 1.  Native-
+            # verified against AVX512F/VL
+            # execution.  Sources are read before
+            # dest is written, so dest may alias
+            # either source.
+            data = self.xmm[row.cc]
+            control = self.vector(row.b)
+            if op == "vpermilpsr":
+                table = [(data >> (32 * i)) & 0xFFFFFFFF
+                         for i in range(4)]
+                self.xmm[row.a[1]] = sum(
+                    table[(control >> (32 * i)) & 3] << (32 * i)
+                    for i in range(4))
+            else:
+                table = [(data >> (64 * i)) & 0xFFFFFFFFFFFFFFFF
+                         for i in range(2)]
+                self.xmm[row.a[1]] = sum(
+                    table[(control >> (64 * i + 1)) & 1] << (64 * i)
+                    for i in range(2))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
