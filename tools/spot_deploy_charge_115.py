@@ -194,12 +194,23 @@ class Machine(cpu.Machine):
             self.xmm[reg] = struct.pack("<f", float(signed)) + (dest[4:] if dest is not None else bytes(12))
             return
         if len(key) == 2 and key[1] == 0x5e and insn.rep == 0xf2:
+            # divsd xmm, xmm/m64: a register source is the xmm
+            # register, not the same-numbered GPR, and an unknown
+            # operand keeps the result unknown instead of crashing.
             operand = self.operand(insn)
-            bits64 = self.read(operand, 64)
-            left = struct.unpack("<d", self.xmm[reg][:8])[0]
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+                bits64 = None if src is None else struct.unpack("<Q", src[:8])[0]
+            else:
+                bits64 = self.read(operand, 64)
+            dest = self.xmm[reg]
+            if dest is None or bits64 is None:
+                self.xmm[reg] = None
+                return
+            left = struct.unpack("<d", dest[:8])[0]
             right = struct.unpack("<d", struct.pack("<Q", bits64))[0]
             result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else left + left if left != left else -math.nan
-            self.xmm[reg] = struct.pack("<d", result) + self.xmm[reg][8:]
+            self.xmm[reg] = struct.pack("<d", result) + dest[8:]
             return
         if len(key) == 2 and key[1] == 0x11 and insn.rep == 0xf2:
             operand = self.operand(insn)
@@ -901,23 +912,31 @@ class FloatMachine(Machine):
     pf = False
 
     def xd(self, operand):
+        # None when the source is unknown; callers propagate it.
         if operand[0] == "r":
-            return struct.unpack("<d", self.xmm[operand[1]][:8])[0]
-        return f64(self.load(self.address(operand), 8))
+            src = self.xmm[operand[1]]
+            return None if src is None else struct.unpack("<d", src[:8])[0]
+        bits = self.load(self.address(operand), 8)
+        return None if bits is None else f64(bits)
 
     def two_byte(self, insn, key, bits, rexr, here):
         data = self.image.data
         two = key[1] if len(key) == 2 else None
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         if two in (0x59, 0x5d, 0x5f) and insn.rep == 0xf2:
-            left, right = struct.unpack("<d", self.xmm[reg][:8])[0], self.xd(self.operand(insn))
+            dest = self.xmm[reg]
+            right = self.xd(self.operand(insn))
+            if dest is None or right is None:
+                self.xmm[reg] = None
+                return
+            left = struct.unpack("<d", dest[:8])[0]
             if two == 0x59:
                 res = left * right
             elif two == 0x5f:
                 res = left if left > right else right
             else:
                 res = left if left < right else right
-            self.xmm[reg] = struct.pack("<d", res) + self.xmm[reg][8:]
+            self.xmm[reg] = struct.pack("<d", res) + dest[8:]
             return
         if two == 0x10 and insn.rep == 0xf2:
             operand = self.operand(insn)
@@ -932,7 +951,13 @@ class FloatMachine(Machine):
             self.put(operand[1], 64, struct.unpack("<Q", self.xmm[reg][:8])[0])
             return
         if two == 0x2e and insn.wide16:
-            left, right = struct.unpack("<d", self.xmm[reg][:8])[0], self.xd(self.operand(insn))
+            dest = self.xmm[reg]
+            right = self.xd(self.operand(insn))
+            if dest is None or right is None:
+                self.flags = [None, None, None, None, None]
+                self.pf = None
+                return
+            left = struct.unpack("<d", dest[:8])[0]
             unordered = left != left or right != right
             self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]  # ucomisd PF=1 iff unordered
             self.pf = unordered
@@ -942,6 +967,9 @@ class FloatMachine(Machine):
             # F2 REX.W 0F 2C writes r64 (indefinite 2**63).
             width = 64 if insn.rex & 8 else 32
             value = self.xd(self.operand(insn))
+            if value is None:
+                self.put(reg, width, None)
+                return
             bound = 2.0 ** (width - 1)
             if value != value or not -bound <= value < bound:
                 self.put(reg, width, 1 << (width - 1))
