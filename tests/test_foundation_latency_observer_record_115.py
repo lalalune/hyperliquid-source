@@ -18,6 +18,8 @@ class LatencyObserverRecordTests(unittest.TestCase):
         cls.rec = json.loads((PACKET / 'records.json').read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-node115-base-latency-observer-record/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'callers.py', 'extract.py', 'offline.log', 'ours.bin', 'probe-delta/base/src/histogram.rs', 'probe-delta/base/src/lib.rs', 'probe-delta/base/src/metrics.rs', 'probe-delta/base/src/records.rs', 'probe-delta/hl/src/main.rs', 'records.json', 'sweep.sh', 'variants/v4_baseline.rs', 'variants/v5_drop_samples_early.rs', 'variants/v6_nonneg_sums.rs', 'variants/v7_saturating_get.rs', 'variants/v8_saturating_scaled.rs'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             want, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
