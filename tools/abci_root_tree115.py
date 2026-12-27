@@ -7,6 +7,14 @@ are static and deliberately do not execute a captured executable.  The small
 encoding model below describes only the explicitly selected normal path.
 """
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import bisect
 import csv
@@ -394,7 +402,7 @@ def _hexbytes(value, what, empty=False):
     if type(value) is not str or len(value) % 2 or (not value and not empty) \
             or any(ch not in _HEXDIGITS for ch in value):
         raise ValueError(what + ' must be exact lowercase hex bytes')
-    return bytes.fromhex(value)
+    return strict_fromhex(value)
 
 
 def _va_text(value, what):
@@ -1053,7 +1061,7 @@ def extracted_constants(data, secs):
         0x51f3354: 'bfc8010000', 0x51f33c5: '49ff442410',
     }
     for va, encoded in pins.items():
-        exact(data, secs, va, bytes.fromhex(encoded))
+        exact(data, secs, va, strict_fromhex(encoded))
     alphabet = read_va(data, secs, 0x455d40, 16)
     if alphabet != b'0123456789abcdef':
         raise ValueError('hexadecimal alphabet changed')
