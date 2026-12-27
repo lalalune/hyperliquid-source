@@ -5,9 +5,12 @@
 //! module stores the schedule, the daily volumes and the result, and says when
 //! to select. Evidence: `research/work-items/RE-012-i11358-daily-fee-tiers`.
 //!
-//! The state has no records for what these parts of #115 read: trials of other
-//! fees and deployers whose stake does not count for a
-//! discount. There are no trades on spot books either.
+//! The node keeps raw spot and perpetual days separately so changing the
+//! schedule's weight also changes the effective history. See RE-004-i3913-node-fees.
+
+mod activity;
+use activity::{Activity, packed_day, trial_reply};
+use node115_fees::daily_trial::select_daily_state;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -21,17 +24,16 @@ use node115_staking::delegation::StakingChain;
 
 use crate::ledgers::{put, take};
 use crate::sub_accounts::SubAccounts;
+use crate::spot_trades::SpotTrades;
 use crate::user_fees::{DailyVolume, FeeSchedule, MmTier, StakingDiscount, UserFees, VipTier};
 
 /// Stands for the largest supply of the native token on this chain (`0x54c378d`).
 const TESTNET_SUPPLY: u64 = 100_000_000_000_000_000;
 
-/// The schedule, and what #115 keeps for it. Nothing here changes the rows of
-/// the schedule.
+/// Schedule, user selections and daily history of the local fee tracker.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct FeeTiers {
-    /// Fractions that the taker and the maker pay on a spot book. No trade here
-    /// reads them.
+    /// Fractions that the taker and the maker pay on a spot book.
     pub spot_rates: [f64; 2],
     pub vip: Vec<VipRow>,
     pub mm: Vec<MmRow>,
@@ -44,6 +46,7 @@ pub struct FeeTiers {
     /// The volume of all fills by day.
     total_days: BTreeMap<i32, u64>,
     states: BTreeMap<Address, FeeState>,
+    activity: Activity,
 }
 
 type FeesOfUser = ((u64, u64), ((u64, u64), (u64, u64)));
@@ -90,30 +93,46 @@ impl FeeTiers {
         sub_accounts: &SubAccounts,
         level: impl Fn(&Address) -> f64,
         today: i32,
-    ) -> Result<(), String> {
+        spots: &SpotTrades,
+    ) -> Result<Vec<(Address, bool)>, String> {
+        let mut settlements = Vec::new();
+        let packed = packed_day(today)?;
         let index = sub_accounts.addresses();
         let sink = &mut NoopOverflowSink;
         let first = today.checked_sub(WINDOW_DAYS as i32).ok_or("a day out of range")?;
         let total = self.total_days.range(first..today).fold(0, |sum: u64, (_, n)| sum.saturating_add(*n));
+        let dates = (first..today).map(packed_day).collect::<Result<Vec<_>, _>>()?;
+        let spot = dates.iter().filter_map(|date| spots.totals.get(date)).fold(0u64, |n, v| n.saturating_add(v.0));
+        let total = selection::exchange_volume(spot, self.activity.double, &[total], sink);
         let mut map = FeeStateMap { base, states: std::mem::take(&mut self.states) };
         let tables = TierTables { base, vip: &self.vip, mm: &self.mm, stake: &self.stake };
         let none = BTreeMap::new();
         for user in users {
+            if index.contains(user) {
+                continue;
+            }
             let subs = sub_accounts.addresses_of(user);
             let mut windows = Vec::with_capacity(subs.len() + 1);
             for who in std::iter::once(user).chain(&subs) {
                 let rows = self.days.get(who).unwrap_or(&none);
                 let lanes = selection::rolling_window(rows, today, WINDOW_DAYS, sink);
-                windows.push(lanes.map_err(|_| "a day out of range")?);
+                let perp = lanes.map_err(|_| "a day out of range")?;
+                let spot = dates.iter().filter_map(|&date| spots.days.get(&(*who, date)))
+                    .fold((0u64, 0u64), |(a,b), &(x,y)| (a.saturating_add(x), b.saturating_add(y)));
+                windows.push(self.activity.combine(spot, perp));
             }
             let lanes = selection::aggregate_accounts(&windows, sink);
-            map.select_user(*user, &subs, &index, |old| {
-                selection::select_state(&tables, lanes, total, level(user), old, sink)
-            })
-            .map_err(|refusal| format!("{refusal:?}"))?;
+            let chosen = select_daily_state(&tables, lanes, total, level(user), &map.current(user), packed, sink);
+            for address in map.apply_user(*user, &subs, chosen.state) {
+                // 0x54c8283..0x54c82f9. Tag two only writes the selected state.
+                if chosen.record_tag != 2 {
+                    self.activity.last_trial.insert(address, today);
+                    settlements.push((address, chosen.record_tag == 1));
+                }
+            }
         }
         self.states = map.states;
-        Ok(())
+        Ok(settlements)
     }
 
     /// Add one side of a fill (`0x44896f0`). The volume of all fills grows with
@@ -132,16 +151,16 @@ impl FeeTiers {
     pub(crate) fn settings(&self) -> BTreeMap<Address, AccountSettings> {
         let row = |(user, state): (&Address, &FeeState)| {
             let [a, b, c, d] = state.rates;
-            (*user, AccountSettings { rates: [a, b, c, d, state.level], extra: None, factor: state.factor })
+            (*user, AccountSettings { rates: [a, b, c, d, state.level], extra: state.trial, factor: state.factor })
         };
         self.states.iter().map(row).collect()
     }
 
-    /// The reverse of `settings`. A block changes them only for new sub-accounts.
+    /// The reverse of `settings`. Include new trials and inherited sub-account settings.
     pub(crate) fn set_settings(&mut self, settings: BTreeMap<Address, AccountSettings>) {
         let state = |(user, row): (Address, AccountSettings)| {
             let [a, b, c, d, level] = row.rates;
-            (user, FeeState { rates: [a, b, c, d], level, trial: None, factor: row.factor })
+            (user, FeeState { rates: [a, b, c, d], level, trial: row.extra, factor: row.factor })
         };
         self.states = settings.into_iter().map(state).collect();
     }
@@ -153,7 +172,7 @@ impl FeeTiers {
     /// - `dailyUserVlm` (`0x237c590`, closure `0x2c81080`): the 15 days up to and
     ///   including `today`, oldest first. A row adds the maker and the taker
     ///   volume of `user` and of each sub-account, and the volume of all fills,
-    ///   each divided by 100. #115 also adds spot volume, which is zero here.
+    ///   each divided by 100. Spot volume takes the schedule weight.
     /// - `feeSchedule` (`0x2ed6590`): the cutoff of a row divided by 10^6, and a
     ///   zero pair before the stake rows.
     /// - the rates and `activeStakingDiscount.bpsOfMaxSupply` come from the
@@ -167,18 +186,23 @@ impl FeeTiers {
         user: &Address,
         subs: &[Address],
         today: i32,
+        spots: &SpotTrades,
     ) -> Result<UserFees, String> {
-        let none = BTreeMap::new();
         let mut daily = Vec::with_capacity(15);
         for back in (0..=14).rev() {
             let day = today.checked_sub(back).ok_or("a day out of range")?;
+            let packed = packed_day(day)?;
             let (mut add, mut cross) = (0u64, 0u64);
             for who in std::iter::once(user).chain(subs) {
-                let (maker, taker) = self.days.get(who).unwrap_or(&none).get(&day).copied().unwrap_or_default();
+                let perp = self.days.get(who).and_then(|days| days.get(&day)).copied().unwrap_or_default();
+                let spot = spots.days.get(&(*who, packed)).copied().unwrap_or_default();
+                let (maker, taker) = self.activity.combine(spot, perp);
                 add = add.saturating_add(maker);
                 cross = cross.saturating_add(taker);
             }
             let total = self.total_days.get(&day).copied().unwrap_or(0);
+            let spot = spots.totals.get(&packed).map_or(0, |v| v.0);
+            let total = selection::exchange_volume(spot, self.activity.double, &[total], &mut NoopOverflowSink);
             daily.push(DailyVolume {
                 day,
                 user_cross: cross as f64 / 100.0,
@@ -205,9 +229,7 @@ impl FeeTiers {
             staking_discount_tiers: std::iter::once(StakingDiscount::default()).chain(self.stake.iter().map(stake)).collect(),
         };
         let state = selection::current_state(base, user, self.states.get(user));
-        if state.trial.is_some() {
-            return Err("a fee trial".into());
-        }
+        let trial = trial_reply(&state)?;
         let [user_cross_rate, user_add_rate, user_spot_cross_rate, user_spot_add_rate] = state.rates;
         Ok(UserFees {
             daily_user_vlm: daily,
@@ -217,9 +239,9 @@ impl FeeTiers {
             user_spot_cross_rate,
             user_spot_add_rate,
             active_referral_discount: 0.0,
-            trial: None,
+            trial,
             fee_trial_escrow: 0.0,
-            next_trial_available_timestamp: None,
+            next_trial_available_timestamp: self.activity.next_trial(user)?,
             staking_link: None,
             active_staking_discount: StakingDiscount {
                 bps_of_max_supply: state.level,
@@ -231,7 +253,9 @@ impl FeeTiers {
     /// One zero byte for `None`.
     pub(crate) fn encode(tiers: Option<&Self>) -> Vec<u8> {
         let mut out = Vec::new();
-        put(&mut out, tiers.is_some());
+        // Preserve the original tags and byte stream when the extension is empty.
+        let extended = tiers.is_some_and(|t| t.activity != Activity::default() || t.states.values().any(|s| s.trial.is_some()));
+        put(&mut out, if extended { 2u8 } else { u8::from(tiers.is_some()) });
         let Some(t) = tiers else {
             return out;
         };
@@ -250,13 +274,19 @@ impl FeeTiers {
             (*user, (pair(a, b), (pair(c, d), pair(s.level, s.factor))))
         });
         put(&mut out, states.collect::<Vec<(Address, FeesOfUser)>>());
+        if extended {
+            t.encode_activity(&mut out);
+        }
         out
     }
 
     pub(crate) fn decode(input: &mut &[u8]) -> Result<Option<Self>, String> {
-        if !take::<bool>(input)? {
-            return Ok(None);
-        }
+        let extended = match take::<u8>(input)? {
+            0 => return Ok(None),
+            1 => false,
+            2 => true,
+            _ => return Err("unknown fee tracker version".into()),
+        };
         let spot_rates = take::<[u64; 2]>(input)?.map(f64::from_bits);
         let referral_discount = f64::from_bits(take::<u64>(input)?);
         let vip = take::<Vec<([u64; 4], (u64, u64))>>(input)?.into_iter().map(|(rates, (ntl_cutoff, keep))| VipRow {
@@ -286,6 +316,9 @@ impl FeeTiers {
             let rates = [a, b, c, d].map(f64::from_bits);
             let state = FeeState { rates, level: f64::from_bits(level), trial: None, factor: f64::from_bits(factor) };
             out.states.insert(user, state);
+        }
+        if extended {
+            out.decode_activity(input)?;
         }
         Ok(Some(out))
     }
@@ -337,7 +370,7 @@ mod tests {
             tiers.add_volume(user, 100, 1, 0, 3);
             tiers.add_volume(user, 100, 0, 0, 4);
             assert_eq!((tiers.days[&user][&100], tiers.total_days[&100]), ((3, 4), 3));
-            tiers.select(base, &[user, other].into(), &SubAccounts::default(), |_| 0.0, day).unwrap();
+            tiers.select(base, &[user, other].into(), &SubAccounts::default(), |_| 0.0, day, &SpotTrades::default()).unwrap();
             let expected = FeeState { rates: vip.rates, level: 0.0, trial: None, factor: 0.5 };
             assert_eq!(tiers.states.get(&user), selected.then_some(&expected), "{day}");
             assert!(!tiers.states.contains_key(&other));
@@ -354,7 +387,7 @@ mod tests {
         // All of the qualifying volume sits on the sub-account.
         tiers.add_volume(sub, 100, 1, 0, 3);
         tiers.add_volume(sub, 100, 0, 0, 4);
-        tiers.select(base, &[owner].into(), &SubAccounts::sample(), |_| 0.0, 101).unwrap();
+        tiers.select(base, &[owner].into(), &SubAccounts::sample(), |_| 0.0, 101, &SpotTrades::default()).unwrap();
         let expected = FeeState { rates: vip.rates, level: 0.0, trial: None, factor: 0.5 };
         assert_eq!(tiers.states.get(&owner), Some(&expected));
         assert_eq!(tiers.states.get(&sub), Some(&expected));
@@ -412,7 +445,7 @@ mod tests {
                 tiers.states.insert(address(r[0]), FeeState { rates, level: bits(r[5]), trial: None, factor: bits(r[6]) });
             }
             let subs: Vec<Address> = rows("subs").iter().map(|r| address(r[0])).collect();
-            let reply = tiers.user_fees(base, &address(field("user")), &subs, field("today").parse().unwrap());
+            let reply = tiers.user_fees(base, &address(field("user")), &subs, field("today").parse().unwrap(), &SpotTrades::default());
             assert_eq!(cells[2], "200");
             assert_eq!(reply.unwrap().json(), cells[3], "{}", cells[0]);
             seen += 1;
@@ -431,8 +464,8 @@ mod tests {
         // The maker keeps 11. The exchange total drops from 18 to 11,
         // so the truncated threshold falls from 13 to 8.
         for (day, expected) in [(100, base[1]), (101, mm.add)] {
-            tiers.select(base, &[user].into(), &SubAccounts::default(), |_| 0.0, day).unwrap();
-            let reply = tiers.user_fees(base, &user, &[], day).unwrap();
+            tiers.select(base, &[user].into(), &SubAccounts::default(), |_| 0.0, day, &SpotTrades::default()).unwrap();
+            let reply = tiers.user_fees(base, &user, &[], day, &SpotTrades::default()).unwrap();
             assert_eq!(reply.user_add_rate, expected, "day {day}");
         }
     }
@@ -445,13 +478,13 @@ mod tests {
         let stake = StakeRow { bps_of_max_supply_staked: 2.0, discount: 0.5 };
         let mut tiers = FeeTiers::new([0.75, 0.0625], vec![], vec![mm], vec![stake]);
         tiers.add_volume(user, 100, 1, 0, 8);
-        tiers.select(base, &[user].into(), &SubAccounts::default(), |_| 2.0, 101).unwrap();
+        tiers.select(base, &[user].into(), &SubAccounts::default(), |_| 2.0, 101, &SpotTrades::default()).unwrap();
         // The discount does not change what makers get.
         assert_eq!(tiers.settings()[&user].rates, [0.25, -0.125, 0.375, -0.125, 2.0]);
         // Half of 17 is cut to 8, and half of 18 is not.
         for (more, rates) in [(9, [0.5, -0.125, 0.75, -0.125, 0.0]), (1, [0.5, 0.25, 0.75, 0.0625, 0.0])] {
             tiers.add_volume([2; 20], 101, 1, 0, more);
-            tiers.select(base, &[user].into(), &SubAccounts::default(), |_| 0.0, 102).unwrap();
+            tiers.select(base, &[user].into(), &SubAccounts::default(), |_| 0.0, 102, &SpotTrades::default()).unwrap();
             assert_eq!(tiers.settings()[&user].rates, rates);
         }
     }
@@ -471,6 +504,54 @@ impl FeeTiers {
             days: [([141; 20], [(-1, (142, 143)), (144, (0, 145))].into())].into(),
             total_days: [(144, 146)].into(),
             states: [([147; 20], state)].into(),
+            activity: Activity::default(),
         }
     }
+}
+
+/// Use the same admission checks as the other signed L1 actions. The wire
+/// fields are in add/cross order, the tracker rows in cross/add order.
+pub(crate) fn start_trial(
+    live: &mut crate::trades::Live,
+    subs: &SubAccounts,
+    user: Address,
+    now_ms: u64,
+    rates: [String; 4],
+) -> Result<Result<(), u16>, String> {
+    use action_dispatch::checks::{DexState, SpotState, TradingState};
+    use action_dispatch::selection::{ActionView, DispatchError, HandlerContext, HandlerResult, SelectorState};
+    let mut bytes = [0; 0x68];
+    bytes[..8].copy_from_slice(&0xbdu64.to_le_bytes());
+    let strings = [0x20usize, 8, 0x50, 0x38].into_iter().zip(&rates).map(|(offset, value)| {
+        bytes[offset + 16..offset + 24].copy_from_slice(&(value.len() as u64).to_le_bytes());
+        (offset, value.as_bytes())
+    }).collect::<Vec<_>>();
+    let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
+    let context = HandlerContext {
+        now: Some(crate::sub_accounts::moment(now_ms).ok_or("trial time out of range")?),
+        mode_b9a: live.mode,
+        transfer_classes: [(user, 0)].into(),
+        ..Default::default()
+    };
+    let state = TradingState {
+        users: [(user, None)].into(),
+        dexes: vec![DexState::default()],
+        spot: SpotState { frozen: vec![None], ..Default::default() },
+        ..Default::default()
+    };
+    let mut tracker = subs.lend(&[user]);
+    let accounts = &mut live.accounts;
+    std::mem::swap(&mut tracker.settings, &mut accounts.sub_accounts.settings);
+    std::mem::swap(&mut tracker.default_rates, &mut accounts.sub_accounts.default_rates);
+    std::mem::swap(&mut tracker, &mut accounts.sub_accounts);
+    let result = crate::usd::handled(
+        accounts, state, action, user, &SelectorState::default(), &context, |_, reply| match reply {
+            HandlerResult::Success => Ok(()),
+            _ => Err(DispatchError::InvalidRows),
+        },
+    );
+    std::mem::swap(&mut tracker, &mut accounts.sub_accounts);
+    accounts.sub_accounts.settings = tracker.settings;
+    accounts.sub_accounts.default_rates = tracker.default_rates;
+    crate::usd::tagged(result)
 }

@@ -416,15 +416,28 @@ fn what_was_not_compared_refuses_the_block() {
     }
 }
 
-/// The volumes of spot trades change the fees of the next day in a way that hl-node does not know.
+/// 0x54c2af0 excludes today but includes the preceding fourteen days.
 #[test]
-fn the_fees_of_the_next_days_need_the_volume_of_spot_trades() {
+fn the_fees_of_the_next_days_use_the_volume_of_spot_trades() {
     let day = 86_400_000;
     let next = |run: &mut Run, days: u64| run.block(NOW + days * day, user("A"), Step::Noop);
-    let reason = "fees from the volume of spot trades are not implemented";
-    assert_eq!(next(&mut traded(), 1).unwrap_err(), reason);
-    assert_eq!(next(&mut traded(), 14).unwrap_err(), reason);
-    assert_eq!(next(&mut traded(), 15), Ok(ActionResult::Noop));
+    for (elapsed, qualifies) in [(1, true), (14, true), (15, false)] {
+        let mut run = traded();
+        let tiers = run.ledgers.perps.trading.as_mut().unwrap().fee_tiers.as_mut().unwrap();
+        tiers.vip.push(VipRow {
+            rates: [0.0004, 0.0001, 0.0006, 0.0002],
+            ntl_cutoff: 10_000_000,
+            staking_keep_frac_for_referrer: 0.5,
+        });
+        assert_eq!(next(&mut run, elapsed), Ok(ActionResult::Noop));
+        let t = run.ledgers.perps.trading.as_ref().unwrap();
+        for who in [user("A"), user("B")] {
+            let fees = t.fee_tiers.as_ref().unwrap().user_fees(
+                t.base_rates(), &who, &[], crate::fee_tiers::day(NOW) + elapsed as i32, &run.ledgers.spot_trades,
+            ).unwrap();
+            assert_eq!(fees.user_spot_cross_rate, if qualifies { 0.0006 } else { 0.0007 });
+        }
+    }
     // An order without a trade has no volume.
     let mut run = Run { chain: ChainName::Mainnet, height: 1, ledgers: opened("AB", 1_000_000_000_000) };
     assert_eq!(run.reply(NOW, &format!("order A {BID}")), "placed 100");
