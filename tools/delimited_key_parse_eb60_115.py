@@ -98,6 +98,12 @@ def _parse_prefix_number(prefix):
         suffix = prefix[consumed]
         shift = _SUFFIX_SHIFTS.get(suffix)
         if shift is not None:
+            if value > MASK64 >> shift:
+                # The suffix shift wrapped modulo 2**64, so an
+                # overflowing sequence aliased a small accepted
+                # value (2**54 with 'T' became 0) instead of the
+                # out_of_range a plain magnitude overflow raises.
+                raise OverflowError("stoull: out_of_range (ERANGE)")
             value = (value << shift) & MASK64
     return value
 
