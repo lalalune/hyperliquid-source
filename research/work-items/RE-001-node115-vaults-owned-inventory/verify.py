@@ -87,7 +87,7 @@ def reconcile(image):
     counted = keyed([r for r in binary if r["decision"] == "vaults" or
                      (r["decision"] == "undecided" and r["owner_on_main"] == "vaults")], "start")
     audit = keyed(rows("RE-001-node115-agy-vaults-identity-closure", "pinned_functions.tsv"), "start")
-    require(counted.keys() == audit.keys() and len(counted) == 269, "audit scope")
+    require(counted.keys() == audit.keys() and len(counted) == 262, "audit scope")
     require(sum(r["strength"] == "weak" for r in counted.values()) == 2, "weak decisions")
     result = ["start_va\tend_va\tsize\tclass\trule\tin_old_map\twindow_id"]
     for va, r in sorted(counted.items()):
@@ -147,7 +147,7 @@ if __name__ == "__main__":
         require(path.read_text() == body, name)
     old = extents(MAPPED)
     doc = json.loads(outputs[1])
-    require((doc["counted"], doc["bytes"]) == (269, 401083), "scope")
+    require((doc["counted"], doc["bytes"]) == (262, 386587), "scope")
     for witness in doc["witnesses"]:
         pc = int(witness[1], 16)
         try:
@@ -157,7 +157,7 @@ if __name__ == "__main__":
         raise ValueError(f"accepted modified displacement at {pc:#x}")
     print(SHA)
     print("238 mapped = 95 retained + 139 registered elsewhere + 4 external callers")
-    print("269 audited FDEs, 401083 bytes, 2 weak assignments retained")
+    print("262 audited FDEs, 386587 bytes, 2 weak assignments retained")
     print("3 unmatched distribution callers, 8649 bytes, belong to exchange and are not counted")
     print("7 source locations and 2 order placement calls verified, 9 mutations rejected")
     if args.live:

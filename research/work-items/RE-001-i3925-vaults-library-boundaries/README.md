@@ -27,9 +27,31 @@ The [comparison](../RE-001-node115-vaults-binary-inventory/differences.tsv)
 now records 10 − 1 + 7 = 16 differences, retaining all nine other cases.
 The original membership and equality checks run unchanged.
 
-This review changes no placement or registry owner. The seven windows
-still count in the registered 269 until migration. They total 14,496
-bytes. Neither of the two weak R7 functions is among them. The text
+## Applying the seven decisions
+
+The inventory now assigns all seven to `foundation/vendored-crates`.
+None has peer scope. After reading the target again, the seven extents and
+all placed bytes are unchanged. The [owner history](../RE-001-node115-function-owners/moved-windows.tsv)
+records each transition. The [five superseded moves](superseded.tsv) came
+from foundation. Three returned to the same dependency and two acquired
+the vendored tag. Two additional writers came from vaults. The inventory's
+`moved.tsv` records the net changes so earlier replays restore the original
+component and dependency. The old single-step check failed at 0x28bb610
+because its two recorded transitions went through vaults. The inventory
+test now checks the exact ordered pairs for all five and the net result,
+including the three that returned to their original owners.
+
+The 83-window relocation test originally rolled the entire history back
+for a window outside vaults. It then failed on the earlier foundation
+owner. The test now replays the 13 departures from this packet and
+checks the same 83 promoted records. The call table drops one trailing
+space on the truncated label of 0x3f38b20. No operands are normalized.
+
+The [live audit](../RE-001-node115-agy-vaults-identity-closure/) counts
+262 functions and 386,587 bytes. Seven direct data addresses and 36 code
+targets leave the vault witness lists. All 651 remaining data witnesses
+were recovered unchanged from instruction displacements. Neither weak
+R7 assignment is among the seven moves. The text
 detector recognizes the patterns listed in the inventory scanner and
 cannot establish the absence of every inlined operation.
 

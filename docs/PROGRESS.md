@@ -22,7 +22,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 1,001,060 | 958 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,150,701 | 1,051 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 728,298 | 486 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 401,083 | 269 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 386,587 | 262 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 487,350 | 388 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,075,830 | 616 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,239,614 | 768 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17834 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17835 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -55,11 +55,11 @@ These inventory counts describe available work, not completed components.
 | Non-.text file-backed bytes raw-equal | 20,468,754/22,176,096 | 92.30098% |
 | Whole-ELF bytes compared | 99,473,155/105,896,032 | 93.93473% |
 | Whole-ELF bytes raw-equal | 98,415,948/105,896,032 | 92.93639% |
-| First-party .text bytes compared | 30,741,455/83,719,936 | 36.71940% |
+| First-party .text bytes compared | 30,726,959/83,719,936 | 36.70208% |
 | Indexed unwind starts with a comparison window at the same address | 134,487/135,313 | 99.38956% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,732/17,834 | 99.43% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,733/17,835 | 99.43% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,943,000/7,945,169 (99.97%) | 21,208/21,282 (99.65%) | 21,281/21,282 (100.00%) |
 | node115 | rust-std | 535,329/535,329 (100.00%) | 1,263/1,263 (100.00%) | 1,263/1,263 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,097,827/25,134,522 (95.88%) | 37,359/60,895 (61.35%) | 60,887/60,895 (99.99%) |
+| node115 | vendored-crates | 24,112,323/25,149,018 (95.88%) | 37,366/60,902 (61.35%) | 60,894/60,902 (99.99%) |
 
 ### Unmatched candidates with different extents
 
