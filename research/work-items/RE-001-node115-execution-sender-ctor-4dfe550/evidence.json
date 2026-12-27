@@ -1,0 +1,261 @@
+{
+  "work_item": "RE-001-node115-execution-sender-ctor-4dfe550",
+  "component": "node",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x4dfe550",
+    "va_end": "0x4dfe6c6",
+    "file_offset": "0x4dfd550",
+    "bytes": 374,
+    "body_sha256": "140e56f4f76d49026202d50ddc0e62eaf603aea59d87d187f294b8aca3621e85",
+    "fde_index": 95088,
+    "fde_va": "0x13006d8",
+    "cie_va": "0x103d604",
+    "lsda": "0x37bac0",
+    "lsda_hex": "ff9b190115412193020062be010000a00248f00201e8020e00007f0000000000",
+    "got_slot": "0x64e7478",
+    "got_call_sites": [
+      "0x2af118b",
+      "0x2cbc860"
+    ],
+    "rodata_str_va": "0x455ee0",
+    "rodata_str_hex": "657865637574696f6e5f73656e646572",
+    "rodata_f64_va": "0x458e48",
+    "rodata_f64_hex": "7b14ae47e17a843f",
+    "drop_callee": {
+      "va_start": "0x4de6f50",
+      "va_end": "0x4de703e",
+      "fde_index": 94694
+    },
+    "helper_callee": {
+      "va_start": "0x1548bb0",
+      "va_end": "0x1548f3d",
+      "fde_index": 2534
+    }
+  },
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": {
+      "opt_level": 3,
+      "overflow_checks": true,
+      "lto": "thin",
+      "codegen_units": 16
+    },
+    "forbid_unsafe_code_app_and_ext": true,
+    "external_crates": 0,
+    "symbol": "_RNvCsHASH_29execution_sender_ctor_4dfe55020new_execution_sender",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "bytes": 374,
+    "body_sha256": "b94e047aa78ebb6d06adcb0b5b22280a8c7e966ac346ff6e3af4899d0a896be7",
+    "has_lsda": true,
+    "lsda_hex": "ff9b190115412193020062be010000a00248f00201e8020e00007f0000000000",
+    "lsda_equal": true,
+    "rodata_str_hex": "657865637574696f6e5f73656e646572",
+    "rodata_str_equal": true,
+    "rodata_f64_hex": "7b14ae47e17a843f",
+    "rodata_f64_equal": true,
+    "relocations": [
+      {
+        "offset": 68,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".Lanon.HASH.0"
+      },
+      {
+        "offset": 81,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI2_0"
+      },
+      {
+        "offset": 94,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvCsHASH_3ext12make_rolling"
+      },
+      {
+        "offset": 161,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "memcpy"
+      },
+      {
+        "offset": 298,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvMsn_NtCsHASH_5alloc4syncINtB5_3ArcNtCsHASH_3ext6InnerCE9drop_slowBI_"
+      },
+      {
+        "offset": 326,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvMsn_NtCsHASH_5alloc4syncINtB5_3ArcNtCsHASH_3ext6InnerBE9drop_slowBI_"
+      },
+      {
+        "offset": 348,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvMsn_NtCsHASH_5alloc4syncINtB5_3ArcNtCsHASH_3ext6InnerAE9drop_slowBI_"
+      },
+      {
+        "offset": 356,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 364,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 370,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsHASH_4core9panicking16panic_in_cleanup"
+      }
+    ]
+  },
+  "operands": [
+    {
+      "offset": 68,
+      "kind": 2,
+      "role": "rodata_str_execution_sender",
+      "slot_or_va": "0x455ee0",
+      "resolved_target": "0x455ee0"
+    },
+    {
+      "offset": 81,
+      "kind": 2,
+      "role": "rodata_f64_0_01",
+      "slot_or_va": "0x458e48",
+      "resolved_target": "0x458e48"
+    },
+    {
+      "offset": 94,
+      "kind": 9,
+      "role": "got_make_rolling",
+      "slot_or_va": "0x64e1020",
+      "resolved_target": "0x1548bb0"
+    },
+    {
+      "offset": 161,
+      "kind": 9,
+      "role": "got_memcpy",
+      "slot_or_va": "0x64df508",
+      "resolved_target": "GLOB_DAT:memcpy"
+    },
+    {
+      "offset": 298,
+      "kind": 9,
+      "role": "got_arc_drop_slow_c",
+      "slot_or_va": "0x64e72b8",
+      "resolved_target": "0x5a8da20"
+    },
+    {
+      "offset": 326,
+      "kind": 9,
+      "role": "got_arc_drop_slow_b",
+      "slot_or_va": "0x64e6f20",
+      "resolved_target": "0x5a8ca60"
+    },
+    {
+      "offset": 348,
+      "kind": 9,
+      "role": "got_arc_drop_slow_a",
+      "slot_or_va": "0x64e7240",
+      "resolved_target": "0x5a8b840"
+    },
+    {
+      "offset": 356,
+      "kind": 4,
+      "role": "drop_in_place_arg1",
+      "slot_or_va": "0x4de6f50",
+      "resolved_target": "0x4de6f50"
+    },
+    {
+      "offset": 364,
+      "kind": 4,
+      "role": "unwind_resume_plt",
+      "slot_or_va": "0x63f0a50",
+      "resolved_target": "0x63f0a50"
+    },
+    {
+      "offset": 370,
+      "kind": 9,
+      "role": "got_panic_in_cleanup",
+      "slot_or_va": "0x64df4c0",
+      "resolved_target": "0x1680cab"
+    }
+  ],
+  "comparison": {
+    "bytes": 374,
+    "raw_equal_bytes": 334,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 334,
+    "equal_non_relocation_bytes": 334,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      68,
+      69,
+      70,
+      71,
+      81,
+      82,
+      83,
+      84,
+      94,
+      95,
+      96,
+      97,
+      161,
+      162,
+      163,
+      164,
+      298,
+      299,
+      300,
+      301,
+      326,
+      327,
+      328,
+      329,
+      348,
+      349,
+      350,
+      351,
+      356,
+      357,
+      358,
+      359,
+      364,
+      365,
+      366,
+      367,
+      370,
+      371,
+      372,
+      373
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "lsda_equal": true,
+  "rodata_str_equal": true,
+  "rodata_f64_equal": true,
+  "registered_in_byte_windows": false
+}
