@@ -2,10 +2,12 @@
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 PACKET = ROOT / "research/work-items/RE-001-i3908-assets-withdraw-callback-ctor-54a4470"
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
@@ -57,15 +59,20 @@ class AssetsWithdrawCallbackCtor54a4470Test(unittest.TestCase):
         self.assertIn("FDE VA `0xf84c54`", readme_text)
         self.assertIn("CIE 0xca6ed8", readme_text)
 
-    def test_zero_overlap_in_byte_coverage(self):
-        cov = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_bytes())
-        overlaps = [
-            w["id"] for w in cov.get("windows", [])
-            if w.get("target") == "node115"
-            and w["start"] < 0x54A4490
-            and 0x54A4470 < w["end"]
-        ]
-        self.assertEqual(overlaps, [])
+    def test_existing_withdraw_event_is_the_only_registration(self):
+        from byte_progress import load_registry
+
+        # The i11355 comparison owns this function. This constructor is an independent witness.
+        start = 0x54A4470
+        end = start + 32
+        owners = [row for row in load_registry(ROOT)["windows"]
+                  if row["target"] == "node115" and row["start"] < end and start < row["end"]]
+        self.assertEqual(len(owners), 1)
+        row = owners[0]
+        self.assertEqual(row["id"], "node115-i11355-b-withdraw-event-54a4470")
+        self.assertEqual((row["start"], row["end"]), (start, end))
+        self.assertEqual(row["target_body_sha256"], self.doc["compiled"]["body_sha256"])
+        self.assertEqual(row["source"]["body_sha256"], row["target_body_sha256"])
 
     def test_manifest_hashes_match(self):
         lines = [
