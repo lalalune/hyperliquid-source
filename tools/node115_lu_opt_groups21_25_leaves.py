@@ -15,6 +15,31 @@ import re
 import struct
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 SLUG = "RE-001-node115-lu-opt-groups21-25-leaves"
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
@@ -79,7 +104,7 @@ def objdump_lines(start, end):
         fail("objdump failed for %s..%s" % (hex(start), hex(end)))
         return []
     out = []
-    for line in r.stdout.splitlines():
+    for line in _split_ascii_lines(r.stdout):
         m = ADDR_RE.match(line)
         if m:
             out.append((int(m.group(1), 16), m.group(3), line))
@@ -91,13 +116,13 @@ def strict_lines(start, end):
              "--stop-address=%s" % hex(end), BINARY])
     if r.returncode != 0:
         return []
-    return [l for l in r.stdout.splitlines() if STRICT_RE.match(l)]
+    return [l for l in _split_ascii_lines(r.stdout) if STRICT_RE.match(l)]
 
 
 def parse_sections():
     r = run(["readelf", "-S", "--wide", BINARY])
     secs = {}
-    for line in r.stdout.splitlines():
+    for line in _split_ascii_lines(r.stdout):
         parts = line.split()
         if len(parts) >= 6 and parts[0].startswith("["):
             try:
@@ -136,7 +161,7 @@ def parse_eh_frame(secs):
 def parse_rela_dyn():
     r = run(["readelf", "-r", BINARY])
     rel = {}
-    for line in r.stdout.splitlines():
+    for line in _split_ascii_lines(r.stdout):
         m = re.match(r"\s*([0-9a-f]+)\s+([0-9a-f]+)\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
             rel[int(m.group(1), 16)] = int(m.group(3), 16)
@@ -293,8 +318,8 @@ def main():
         # objdump regeneration (strip first 2 header lines: blank + path line).
         r = run(["objdump", "-d", "--start-address=%s" % hex(s),
                  "--stop-address=%s" % hex(e), BINARY])
-        stored = open(os.path.join(PACKET_DIR, ex["objdump"]), "r").read().splitlines()[2:]
-        if r.stdout.splitlines()[2:] != stored:
+        stored = _split_ascii_lines(open(os.path.join(PACKET_DIR, ex["objdump"]), "r").read())[2:]
+        if _split_ascii_lines(r.stdout)[2:] != stored:
             fail("%s objdump regeneration differs" % name)
         else:
             ok("%s objdump regeneration" % name)
@@ -460,7 +485,7 @@ def main():
     # MANIFEST hashes.
     man_path = os.path.join(PACKET_DIR, "MANIFEST.sha256")
     try:
-        man_lines = open(man_path).read().splitlines()
+        man_lines = _split_ascii_lines(open(man_path).read())
     except Exception as e:
         fail("cannot read MANIFEST: %s" % e)
         man_lines = []
