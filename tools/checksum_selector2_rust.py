@@ -3,6 +3,37 @@ from pathlib import Path
 import hashlib,json,struct,subprocess,time
 import evm_amount_scale as engine
 from fde_extents import eh_frame_records
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -325,7 +356,7 @@ def verify(rustc,output):
                 checker_source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 dependencies_sha256={Path(m.__file__).name:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
                                      for m in (engine,fde_extents,elf_index)},
-                compiler_version=version.strip().splitlines(),compiler_flags=flags,
+                compiler_version=_split_ascii_lines(version.strip()),compiler_flags=flags,
                 compiler_executable_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),
                 own_code_sha256=hashlib.sha256(body).hexdigest(),own_object_sha256=hashlib.sha256(first.read_bytes()).hexdigest(),
                 own_bytes=len(body),own_instructions=len(instructions),own_object_reproducible=True,
