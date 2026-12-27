@@ -20,6 +20,25 @@ import json
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -571,7 +590,7 @@ def spec_scale_mask(record):
 def mask_bytes(data, defined):
     words = []
     for offset in range(0, 0x78, 8):
-        word = struct.unpack_from("<Q", data, offset)[0]
+        word = _unpack_from_strict("<Q", data, offset)[0]
         words.append((word & MASK[4] if offset in DWORD_WORDS else word) if offset in defined else None)
     return tuple(words)
 
