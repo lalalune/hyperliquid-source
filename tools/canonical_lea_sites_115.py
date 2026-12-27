@@ -326,6 +326,11 @@ def entry_install(mode, obj, src_ptr, vtable):
     vtable (0x64cd9d0, 0x64cd9e0 or 0x64cd9f0), mode 1
     stores the given pointer, any other mode leaves the
     object alone. Returns 0 in every path."""
+    # Entry vtables/canonical/chain step are pinned:
+    # rebound, a foreign entry was installed.
+    _pinned('ENTRY_VTABLES', [0x64CD9D0, 0x64CD9E0, 0x64CD9F0])
+    _pinned('CANONICAL', 0x5D4B100)
+    _pinned('CHAIN_LINK', 0x20)
     if mode == 0:
         obj["slot0"] = vtable
     elif mode == 1:
