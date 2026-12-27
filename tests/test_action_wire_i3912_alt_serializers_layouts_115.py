@@ -23,6 +23,7 @@ class AltSerializersLayouts(unittest.TestCase):
         cls.data = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'comparison.json', 'layouts.json', 'layouts.py', 'offline.log', 'rebuild.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             if line.strip():
                 want, rel = line.split()
