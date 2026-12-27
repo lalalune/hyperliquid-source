@@ -6,6 +6,25 @@ import json
 import mmap
 from pathlib import Path
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-three-digit-decimal'
@@ -64,7 +83,7 @@ def parse_sections(d):
     entsize, count, names_index = struct.unpack_from('<HHH', d, 58)
     if entsize != 64 or not 0 < names_index < count or shoff + entsize*count > len(d):
         raise ValueError('invalid section table')
-    entries = [struct.unpack_from('<IIQQQQIIQQ', d, shoff+i*64) for i in range(count)]
+    entries = [_unpack_from_strict('<IIQQQQIIQQ', d, shoff+i*64) for i in range(count)]
     ns = entries[names_index]
     names = d[ns[4]:ns[4]+ns[5]]
     result = {}
@@ -186,7 +205,7 @@ def analyze(d):
             if p < 0:
                 break
             va = t['address'] + p - lo
-            if va + 5 + struct.unpack_from('<i', d, p+1)[0] == START:
+            if va + 5 + _unpack_from_strict('<i', d, p+1)[0] == START:
                 hits.append({'site': va, 'opcode': f'{opcode:02x}'})
             p += 1
     hits.sort(key=lambda x: x['site'])
