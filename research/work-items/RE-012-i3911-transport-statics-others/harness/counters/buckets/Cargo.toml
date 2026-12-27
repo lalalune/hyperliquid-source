@@ -1,0 +1,12 @@
+[package]
+name = "buckets"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+[dependencies]
+base = { path = "../base" }
+global_constants = { path = "../global_constants" }
+node115-base = { path = "../../../../../../src/node115-base" }
+net-utils = { path = "../../../../../../src/net-utils" }
+anyhow = { path = "../../../../../../src/node115-base/vendor/anyhow-1.0.86" }

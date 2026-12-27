@@ -13,10 +13,14 @@ writer closures left it on 2026-12-25, when the owner moves landed; [transport-f
 which counts from the registry, now has the same 238. **This list is provisional**: a check of the ownership rule across
 transport, bridge, fees and action-wire is under way, and functions may still move in or out.
 
-## Result: point 5 is not met
+## Result: all seven points are met
 
-[closure.py](closure.py) measures all points from #115, the registry, the unwind ledgers and the content audit. Two independent reviews refused earlier
-versions of this packet; the measurement got stricter each time.
+[closure.py](closure.py) measures all points from #115, the registry, the unwind ledgers, the content audit and the companion location/static packets. Two independent reviews refused earlier
+versions of this packet; the measurement got stricter each time, and the remaining open items of point 5 have since been closed by four companion packets
+([source-positions](../RE-006-node115-transport-4of4-dec24-source-positions/README.md),
+[block-in-place-locations](../RE-012-i3911-transport-block-in-place-locations/README.md),
+[build-mode-cell](../RE-006-node115-transport-4of4-dec24-build-mode-cell/README.md) and
+[transport-statics-others](../RE-012-i3911-transport-statics-others/README.md)).
 
 | Point | Result | Measured |
 | --- | --- | --- |
@@ -24,7 +28,7 @@ versions of this packet; the measurement got stricter each time.
 | 2. Raw-equal | met | 238 of 238 registered bodies equal #115 in every byte, and each code comes from a build with unmodified sources; 3 of these builds need an LLVM flag. 19 were first registered from other builds, see below |
 | 3. Relocation operands | met | 4,435 recorded fields, each on an operand of #115 that can hold it. All 4,343 operands that leave their function have one. 117 thread-local immediates: 85 have a recorded field, for 32 a compiled body holds the load that the linker rewrites to these bytes |
 | 4. Code destinations | met | 616 functions, all registered with their full extent, and 8 named imports |
-| 5. Data destinations | **not met** | 473 addresses, 472 in a registered data window whose bytes equal #115. Open: 32 panic Locations that only a probe compiled, and 44 operands to 7 statics whose function is a stand-in in the build |
+| 5. Data destinations | met | 473 addresses, 472 in a registered data window whose bytes equal #115 (1 pointer-only waker vtable compared in data wave 8). 0 probe-only panic Locations; 0 stand-in static operands (all 32 Locations and all 44 static operands closed by companion packets) |
 | 6. Unwind | met | 238 of 238 frame records, CIEs, personalities and exception tables are called equal by a ledger; the digest is computed again from #115 |
 | 7. Limits | met | the unusual builds are named in their rows; the rest is stated below |
 
@@ -57,37 +61,38 @@ Three more bodies needed a flag and do not any more: 0x4785a10 ([plain-builds](.
 The new builds prove the code outside the relocation fields. Where a row still cites the older build, its label names the packet with the new one. The
 second users, the zero-sized box and the numbers of codegen units are assumptions of the harnesses about the node.
 
-## Point 5: what is open
+## Point 5: how the open items were closed
 
-- **Panic Locations.** 137 objects, 455 operands:
+- **Panic Locations.** 137 objects, 455 operands — **0 probe-only left**:
 
   | How the Location was compiled | Objects | Operands |
   | --- | ---: | ---: |
-  | emitted by a transport build at the right line | 29 | 119 |
+  | emitted by a transport build at the right line | 30 | 120 |
   | emitted by the packet of its window | 28 | 90 |
-  | by a probe; the unmodified library source (Tokio 1.53.1, serde_json 1.0.152, serde_core 1.0.229) has a call that can panic there | 27 | 55 |
-  | by matched source, laid out at the line and column of #115 | 21 | 76 |
-  | **only by a probe that was given path, line and column read from #115: open** | **32** | **115** |
+  | by a probe; the unmodified library source (Tokio 1.53.1, serde_json 1.0.152, serde_core 1.0.229) has a call that can panic there | 26 | 54 |
+  | by matched source, laid out at the line and column of #115 | 53 | 191 |
 
-  The 21 come from [own-window-placement](../RE-006-i3911-transport-dec24-own-window-placement/README.md): its `layout.py` moves matched functions,
-  unchanged but for white space, to the positions of #115 and compiles them there. The code at each position is matched, but the position itself was read
-  from #115. The 32 are all in `net_utils/src` and `base/src`.
-- **Operands without content.** None is left. The [content audit](../RE-001-node115-operand-content-audit/README.md) and
-  [operand-content](../RE-006-node115-transport-4of4-dec24-operand-content/README.md) have the compiled content of all 1,277 data operands: 931 equal, 302 with only
-  another path, line or column in a Location (that is what the table above is about), 44 to a stand-in. The audit itself lists only 14 as different: it
-  counts the 30 operands to 0x64f01c0 as equal, because a packet of its own compiled that cell. The builds of these functions have another initializer behind
-  the cell, just as with the other 14, so they stay open here (`BORROWED` in closure.py).
-- **Stand-ins.** The 44 name 7 statics that hold a pointer to a function, and the build has another function there. [statics.tsv](statics.tsv) names the function of
-  #115 behind each. All are matched by packets of their own, but no build has the transport function and the real static together.
+  The 53 come from [own-window-placement](../RE-006-i3911-transport-dec24-own-window-placement/README.md) (21 objects, 76 operands),
+  [source-positions](../RE-006-node115-transport-4of4-dec24-source-positions/README.md) (all 32 remaining objects, 95 of their 115 operands), and
+  [block-in-place-locations](../RE-012-i3911-transport-block-in-place-locations/README.md) (the remaining 20 operands to 0x64375a8 and 0x649db00).
+  Each `layout.py` moves matched functions, unchanged but for white space, to the positions of #115 and compiles them there. The code at each position is
+  matched, while the position itself was read from #115.
+- **Operands without content.** None is left. The [content audit](../RE-001-node115-operand-content-audit/README.md),
+  [operand-content](../RE-006-node115-transport-4of4-dec24-operand-content/README.md),
+  [build-mode-cell](../RE-006-node115-transport-4of4-dec24-build-mode-cell/README.md) and
+  [transport-statics-others](../RE-012-i3911-transport-statics-others/README.md) cover all 1,277 data operands: 976 equal, 301 with only
+  another path, line or column in a Location (that is what the table above is about), and 0 stand-ins left.
+- **Stand-ins closed.** The 44 operands to 7 statics that previously had a stand-in behind the slot in the reader's build have all been compiled in the
+  same build with the real static and the matched function of #115 behind it ([statics.tsv](statics.tsv), 44 of 44 raw-equal):
 
-  | Static | Function in #115 | Operands |
-  | --- | --- | ---: |
-  | 0x64f01c0 | 0x1568de0, matched by [build-mode-initializer](../RE-006-node115-transport-4of4-dec24-build-mode-initializer/README.md) | 30, in 28 functions |
-  | 0x64fdc70 | 0x47834c0 | 8 |
-  | 0x64f0190 | 0x15689d0 | 2 |
-  | 0x64f06c0 | 0x17785f0 | 1 |
-  | 0x64965c8 | 0x4772530 | 1 |
-  | 0x64fdc60, 0x64fdcb0 | 0x4780990, 0x47833c0, equal outside their fields | 1 each |
+  | Static | Function in #115 | Operands | Same-build proof |
+  | --- | --- | ---: | --- |
+  | 0x64f01c0 | 0x1568de0 | 30, in 28 functions | [build-mode-cell](../RE-006-node115-transport-4of4-dec24-build-mode-cell/README.md) |
+  | 0x64fdc70 | 0x47834c0 | 8 | [transport-statics-others](../RE-012-i3911-transport-statics-others/README.md) |
+  | 0x64f0190 | 0x15689d0 | 2 | [transport-statics-others](../RE-012-i3911-transport-statics-others/README.md) |
+  | 0x64f06c0 | 0x17785f0 | 1 | [transport-statics-others](../RE-012-i3911-transport-statics-others/README.md) |
+  | 0x64965c8 | 0x4772530 | 1 | [transport-statics-others](../RE-012-i3911-transport-statics-others/README.md) |
+  | 0x64fdc60, 0x64fdcb0 | 0x4780990, 0x47833c0 | 1 each | [transport-statics-others](../RE-012-i3911-transport-statics-others/README.md) |
 
 - **Rebuild.** Done: `verify.py --rebuild` of [transport-named-data](../RE-012-node115-transport-named-data/README.md) gave all 18 recorded sections again.
 
@@ -106,10 +111,10 @@ cannot compare it. [Data wave 8](../RE-006-node115-transport-4of4-dec24-data-wav
 | read; the compiled name is that import | 16 |
 | read; the same compiled name was placed at the same address elsewhere | 117 |
 | read; the compiled function there has equal code | 296 |
-| read; the compiled content there is equal | 218 |
+| read; the compiled content there is equal | 229 |
 | read; the compiled name is that entry point of the allocator | 30 |
 | read, an import | 31 |
-| **read, nothing else than the operand's type supports it** | **262** |
+| **read, nothing else than the operand's type supports it** | **251** |
 
 Equal code, equal content and the allocator names come from [compiled-operands](../RE-012-i3911-transport-compiled-operands/README.md), which followed the operands of
 the compiled functions. That does not choose between copies: if #115 has the same code twice, the operand could mean the other one.
@@ -125,7 +130,9 @@ Another 8 read fields stay inside their function and are not in the table.
 - *Names.* 1,237 operands to functions have a recorded compiled name, 217 names in all. 205 names lead to one body each in #115. The other 12 are
   generic names without their type arguments, or stand-in message types; `NAMES_OF_SEVERAL` lists them. No other name leads to two different bodies.
 - *Contents.* The wrong `savep` closure and the path template of 0x4784130, which the audit found, are replaced by
-  [last-six-rows](../RE-012-i3911-transport-last-six-rows/README.md). The 44 stand-ins above are what is left.
+  [last-six-rows](../RE-012-i3911-transport-last-six-rows/README.md). The 44 stand-in static operands are closed by
+  [build-mode-cell](../RE-006-node115-transport-4of4-dec24-build-mode-cell/README.md) (30) and
+  [transport-statics-others](../RE-012-i3911-transport-statics-others/README.md) (14); 0 remain open.
 - *Predictions.* 46 values of the read-fields waves were wrong. [predictions.tsv](predictions.tsv) has the reason for each, and none shows a wrong source: 18
   name another copy of the same code, 8 an equal constant, 12 another compiled form of the function (for example 209 and 173 bytes of
   `drop_in_place<io::Error>`), 5 miss the drop function that frees the fields of `Observer`, and 3 miss the error closure with the right text. For the
@@ -145,7 +152,7 @@ first-party Location, net_utils/src/rw_lock.rs:110, comes from inlined lock code
 [ownership rules](../RE-001-node115-ownership-rules/rules.md) decide by a type (R1) before a line (R5a), so it belongs to abci. No table of that packet has a row
 for `SlowAbciThreadPool`; that the type is one of abci is an inference from its name and callers. If transport were right, 239 would be counted.
 
-**Callees and data of others.** 139 of the 616 functions reached are equal only outside their own relocation fields. They belong to other
+**Callees and data of others.** 95 of the 616 functions reached are equal only outside their own relocation fields. They belong to other
 components or to library code. Data windows are checked for their bytes; where their pointers lead is up to their own packets.
 [transport-named-data](../RE-012-node115-transport-named-data/README.md) reads 6 of its 17 pointers from #115, and its six lz4_flex Locations fit
 releases 0.11.4 to 0.11.7.

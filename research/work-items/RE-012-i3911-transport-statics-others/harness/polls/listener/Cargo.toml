@@ -1,0 +1,13 @@
+[package]
+name = "h-listener"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+[[bin]]
+name = "h-listener"
+path = "main.rs"
+[dependencies]
+caller = { path = "caller", package = "listener-caller" }
+program = { path = "../program" }
+tikv-jemallocator = "=0.6.0"

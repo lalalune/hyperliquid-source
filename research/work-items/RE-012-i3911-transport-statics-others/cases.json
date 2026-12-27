@@ -1,0 +1,224 @@
+{
+ "builds": {
+  "counters": "h-",
+  "polls": "h_"
+ },
+ "transport": {
+  "0x47855c0": [
+   1098,
+   "counters",
+   "lz4_stats11Compression6record17h",
+   "sampler of the lz4 timings"
+  ],
+  "0x4785a10": [
+   1021,
+   "counters",
+   "lz4_stats11Compression3get17h",
+   "lz4 registry lookup"
+  ],
+  "0x4781450": [
+   1058,
+   "counters",
+   "traffic_recorder7Traffic3get17h",
+   "traffic registry lookup"
+  ],
+  "0x4784130": [
+   1559,
+   "counters",
+   "RateBuckets2ip17h",
+   "IP rate buckets"
+  ],
+  "0x47721f0": [
+   824,
+   "counters",
+   "profiles7factory17h",
+   "profile of one side of a profiled lock"
+  ],
+  "0x5ab4390": [
+   6077,
+   "polls",
+   "read_bytes.*closure",
+   "frame reader poll"
+  ],
+  "0x2b788e0": [
+   5454,
+   "polls",
+   "read_bytes.*closure",
+   "frame reader poll of the listener"
+  ]
+ },
+ "statics": {
+  "0x64fdc70": [
+   64,
+   0,
+   "timing observers by direction and port"
+  ],
+  "0x64fdcb0": [
+   16,
+   0,
+   "start of the lz4 report task"
+  ],
+  "0x64fdc60": [
+   16,
+   0,
+   "start of the traffic report task"
+  ],
+  "0x64f06c0": [
+   88,
+   0,
+   "static configuration"
+  ],
+  "0x64965c8": [
+   48,
+   32,
+   "table of the compute-observer closure"
+  ],
+  "0x64f0190": [
+   32,
+   0,
+   "executable name"
+  ]
+ },
+ "behind": {
+  "0x47834c0": [
+   97,
+   "empty map with its hash keys"
+  ],
+  "0x47833c0": [
+   254,
+   "launch of the lz4 report task"
+  ],
+  "0x4780990": [
+   280,
+   "launch of the traffic report task"
+  ],
+  "0x17785f0": [
+   383,
+   "initializer of the static configuration"
+  ],
+  "0x4772530": [
+   1203,
+   "compute-observer closure"
+  ],
+  "0x15689d0": [
+   331,
+   "initializer of the executable name"
+  ]
+ },
+ "operands": [
+  [
+   "0x47855c0",
+   91,
+   "0x64fdc70"
+  ],
+  [
+   "0x47855c0",
+   786,
+   "0x64fdc70"
+  ],
+  [
+   "0x47855c0",
+   811,
+   "0x64fdc70"
+  ],
+  [
+   "0x47855c0",
+   881,
+   "0x64fdc70"
+  ],
+  [
+   "0x47855c0",
+   894,
+   "0x64fdc70"
+  ],
+  [
+   "0x47855c0",
+   917,
+   "0x64fdc70"
+  ],
+  [
+   "0x47855c0",
+   1061,
+   "0x64fdc70"
+  ],
+  [
+   "0x47855c0",
+   1078,
+   "0x64fdc70"
+  ],
+  [
+   "0x2b788e0",
+   5046,
+   "0x64f0190"
+  ],
+  [
+   "0x5ab4390",
+   5657,
+   "0x64f0190"
+  ],
+  [
+   "0x4784130",
+   365,
+   "0x64f06c0"
+  ],
+  [
+   "0x47721f0",
+   651,
+   "0x64965c8"
+  ],
+  [
+   "0x4781450",
+   588,
+   "0x64fdc60"
+  ],
+  [
+   "0x4785a10",
+   594,
+   "0x64fdcb0"
+  ]
+ ],
+ "keep": "\\.(net|base|buckets|locks|global_constants|wire|frame_caller|listener_caller|program|lu|critical)\\.",
+ "registered": {
+  "0x5c87d50": [
+   "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+   "registered as node115-std-5c87d50"
+  ],
+  "0x6355830": [
+   "_rjem_malloc",
+   "registered as node115-native-w3-tls-0315"
+  ],
+  "0x635de30": [
+   "_rjem_sdallocx",
+   "registered as node115-native-w3-tls-0320"
+  ],
+  "0x141e251": [
+   "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+   "registered as node115-reserve-failure-141e251"
+  ],
+  "0x141e264": [
+   "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+   "registered as node115-std-141e264"
+  ],
+  "0x1680cab": [
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "registered as node115-std-1680cab"
+  ],
+  "0x5c9a260": [
+   "_RNvNtCsjrHSEGnQ3l9_3std3env11current_exe",
+   "registered as node115-thinlto-5c9a260"
+  ],
+  "0x5cab560": [
+   "_RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back",
+   "registered as node115-std-5cab560"
+  ],
+  "0x16815e0": [
+   "_RNvNtNtCsgEmfK2I1SDS_4core3str8converts9from_utf8",
+   "registered as node115-std-16815e0 (from_utf8_mut, one body for both)"
+  ]
+ },
+ "stand_ins": {
+  "_ZN4base5liner10open_liner": "stand-in body; 0x1546700 is registered as node115-foundation-daily-open-1546700",
+  "_ZN4base5liner11into_hourly": "stand-in body; 0x1546000 is registered as node115-foundation-hourly-switch-1546000",
+  "_ZN4base2lu13spawn_forever": "stand-in body; 0x15d6730 is registered as node115-fp-foundation-handoff-15d6730"
+ }
+}
