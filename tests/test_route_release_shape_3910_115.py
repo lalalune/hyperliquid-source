@@ -10,6 +10,8 @@ PACKET = ROOT / 'research/work-items/RE-009-i3910-route-release-shape'
 
 class RouteReleaseShape(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-route-release-shape/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'compare.py', 'controls.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/lib.rs', 'harness/src/main.rs', 'match.json', 'match.py', 'offline.log', 'route-rebuilt.bin', 'treemap.py'])
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
