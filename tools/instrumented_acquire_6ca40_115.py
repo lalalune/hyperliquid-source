@@ -100,6 +100,12 @@ def acquire(obj, hooks):
     whether the cleanup guard would dispose the record on unwind,
     and the final counter value.
     """
+    # Perf limit/timer type/mask are pinned: rebound,
+    # the acquire gated and timed foreign.
+    if globals().get("PERF_BYTE_LIMIT") != 4 or \
+            globals().get("TIMER_TYPE") != 0x34 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("instrumented acquire constants are not pinned")
     if obj is None:
         raise NullObjectError("instrumented acquire on a null object")
     # Exact shapes only: a dict subclass lying through get() could
