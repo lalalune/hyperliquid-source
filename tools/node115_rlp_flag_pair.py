@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Static Node115 flag/two-word evidence, never executes the capture."""
+import os
+import sys
 import argparse
 import hashlib
 import json
@@ -172,4 +174,21 @@ def main():
         result=collect(a.artifact,a.packet,a.objdump)
     else: result=verify(a.artifact.read_bytes(),a.packet)
     print(json.dumps(result,sort_keys=True))
-if __name__=="__main__": main()
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
