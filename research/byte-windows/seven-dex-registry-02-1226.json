@@ -54,6 +54,60 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "s1226-dex-registry-02-2a83ae0",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 44579552,
+   "end": 44580424,
+   "label": "Transfer check of one dex: account flag, amount to wei, available or spot balance (0x2a83ae0)",
+   "target_body_sha256": "1740b869cca92bf20b46ea63e21dca780637bf64d29e64faabc5fe0a53664862",
+   "source": {
+    "path": "research/work-items/RE-007-i3920-transfer-checks/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 872,
+    "body_sha256": "19d5e793baa2d9645b781d6bce69d6ec9980d203c0f3fe55601704bab8854fe2"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, O3, overflow checks, thin LTO; stand-in bodies for the called balance functions, the overflow report and the Error payloads",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-007-i3920-transfer-checks/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-i3920-transfer-checks/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "s1226-dex-registry-02-2a88650",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 44598864,
+   "end": 44599835,
+   "label": "Free balance of a user, capped by the limits of one dex (0x2a88650)",
+   "target_body_sha256": "e6614a78f17c3f0e518beeb5f0dca9a6a594a3d350b346d55bf1ea668f839bc2",
+   "source": {
+    "path": "research/work-items/RE-007-i3920-transfer-checks/bodies.bin",
+    "encoding": "binary",
+    "offset": 872,
+    "length": 971,
+    "body_sha256": "b664ba5b522fc67cdb01ccec719b00d50562645c965bb48fa8b0f65dc02673b5"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, O3, overflow checks, thin LTO; stand-in bodies for the called balance functions, the overflow report and the Error payloads",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-007-i3920-transfer-checks/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-i3920-transfer-checks/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
   }
  ]
 }
