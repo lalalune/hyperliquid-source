@@ -602,6 +602,16 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x12 and repne and not opsize and not rep:
+            # movddup: duplicate the low double lane.
+            reg, rm = modrm(True)
+            return finish("movddup", ("x", reg), rm, 8)
+        if two == 0xF0 and repne and not opsize and not rep:
+            # lddqu: unaligned 16-byte load, memory only.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("lddqu register operand at %#x" % va)
+            return finish("lddqu", ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1232,6 +1242,11 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "movddup":
+            low = self.low(row.b)
+            self.xmm[row.a[1]] = low | low << 64
+        elif op == "lddqu":
+            self.xmm[row.a[1]] = self.vector(row.b)
         else:
             self.step_vector(row, op)
         return row.next
