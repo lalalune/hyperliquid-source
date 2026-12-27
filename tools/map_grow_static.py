@@ -97,6 +97,31 @@ import struct
 import subprocess
 import sys
 import tempfile
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections
@@ -295,14 +320,14 @@ def slot_bindings(data):
         entry = rel[slot]
         kind, want = EXPECTED_BINDINGS[name]
         if kind == 'rela':
-            got = hex(entry['addend'])
-            out[name] = {'slot': hex(slot), 'type': entry['type'],
+            got = _hex_strict(entry['addend'])
+            out[name] = {'slot': _hex_strict(slot), 'type': entry['type'],
                          'addend': got}
             if got != want:
                 raise ValueError(f'slot binding {name} changed')
         else:
             got = names[entry['symbol']]
-            out[name] = {'slot': hex(slot), 'type': entry['type'],
+            out[name] = {'slot': _hex_strict(slot), 'type': entry['type'],
                          'symbol': entry['symbol'], 'name': got}
             if got != want:
                 raise ValueError(f'slot binding {name} changed')
@@ -327,7 +352,7 @@ def direct_call_census(data, targets):
         tgt = base + i + 5 + disp
         if tgt in found:
             found[tgt].append(base + i)
-    return {hex(k): [hex(x) for x in v] for k, v in found.items()}
+    return {_hex_strict(k): [_hex_strict(x) for x in v] for k, v in found.items()}
 
 
 def slot_call_census(data, slot):
@@ -340,7 +365,7 @@ def slot_call_census(data, slot):
         disp = struct.unpack_from('<i', raw, i + 2)[0]
         if base + i + 6 + disp == slot:
             hits.append(base + i)
-    return [hex(x) for x in hits]
+    return [_hex_strict(x) for x in hits]
 
 
 def _exact_qword(value, name, limit=(1 << 64) - 1):
@@ -393,7 +418,7 @@ def buckets_for(requested):
 
 def fnv1a_ff_empty():
     h = (0xcbf29ce484222325 ^ 0xff) * 0x100000001b3 % (1 << 64)
-    return hex(h)
+    return _hex_strict(h)
 
 
 def analyze(data):
@@ -446,10 +471,10 @@ def analyze(data):
         for kind in ['fde', 'cie']:
             va = fdes[(a, b)][kind]
             n = struct.unpack('<I', read(data, va, 4)[1])[0] + 4
-            records[kind] = {'va': hex(va),
+            records[kind] = {'va': _hex_strict(va),
                              'bytes_hex': read(data, va, n)[1].hex()}
-        return {'role': role, 'start': hex(a), 'end': hex(b),
-                'file_offset': hex(offset), 'bytes': b - a,
+        return {'role': role, 'start': _hex_strict(a), 'end': _hex_strict(b),
+                'file_offset': _hex_strict(offset), 'bytes': b - a,
                 'sha256': digest, 'frames': records}
 
     owners = [frame_records(a, b, sha, role)
@@ -465,12 +490,12 @@ def analyze(data):
         'slot_call_census': {'0x64eaf78': slot_census},
         'empty_key_hash': fnv1a_ff_empty(),
         'panic_message': {
-            'address': hex(PANIC_MESSAGE_VA),
+            'address': _hex_strict(PANIC_MESSAGE_VA),
             'text': PANIC_MESSAGE.decode(),
             'raw_second_argument': '0x39',
             'location_record': '0x641cc98',
         },
-        'fixup_vector': {'address': hex(FIXUP_VECTOR_VA),
+        'fixup_vector': {'address': _hex_strict(FIXUP_VECTOR_VA),
                          'bytes': '0x80 repeated 16 times'},
         'call_args': {
             'rdi': 'map pointer (&S+0x20 in the insert helper)',
