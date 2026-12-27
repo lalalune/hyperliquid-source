@@ -193,8 +193,10 @@ Its body is still unmatched, and [ownership between ABCI and exchange remains op
 The [vote](research/work-items/RE-011-i3917-bridge-owned-vote/),
 [amount](research/work-items/RE-011-i3917-bridge-pretty-amount/) and
 [quorum policy](research/work-items/RE-011-i3917-bridge-quorum-writer/) writer rebuilds
-document which helpers still differ. [Source and placement caveats](research/work-items/RE-011-i3917-bridge-identity-closure/)
-remain relevant to the gate.
+document which helpers still differ. [The registry and error builds](research/work-items/RE-011-i3917-bridge-typed-slots/)
+resolve four previously assumed function pointers. [The location check](research/work-items/RE-011-i3917-bridge-location-peers/)
+finds separate copies of five of the 15 first-party panic records in node #115.
+All 15 still need independent source evidence for the [identity gate](research/work-items/RE-011-i3917-bridge-identity-closure/).
 
 </details>
 
