@@ -1,0 +1,113 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-re010-exchange-apply-2a89500",
+   "component": "exchange",
+   "target": "node115",
+   "start": 44602624,
+   "end": 44605440,
+   "label": "Exchange lending/spot apply (AuxNoop, chain +0xb9a, aux +0xb9b, copy 1; callers 0x2a890d0 and 0x2a892f0) [8 stand-in callees; POW10 2048 B + 4x16 B XMM rodata and 14 compiled callees verified; panic Location l1/src/spot_meta.rs:119:33 in node, deps_l1/src/lib.rs:109:56 in build] (0x2a89500)",
+   "target_body_sha256": "d33c9906f43bb0c54ab7cf6a21f3b8cd465f135cb9716ea7e4991eefafbb2aa0",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-apply-2a89500/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2816,
+    "body_sha256": "2f891e4aef78f45bc864e3646056a51bc8104936f16824e547ea1ca81df4410e"
+   },
+   "source_kind": "Independent offline Rust 1.95.0 harness (stand-in callees, deps_l1 CGU=256 and anchor helpers disclosed)",
+   "boundary_basis": "Complete #115 .eh_frame FDE (2,816 B), equal unwind CFA/LSDA (84 B / 89 B), and 44 verified relocation fields",
+   "evidence": "research/work-items/RE-010-node115-exchange-apply-2a89500/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-apply-2a89500/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "8868fcfbdd7d46df",
+    "fde_bytes": 84,
+    "lsda_bytes": 89,
+    "evidence": "research/work-items/RE-010-node115-exchange-apply-2a89500/records.json",
+    "harness": "research/work-items/RE-010-node115-exchange-apply-2a89500/harness/Cargo.toml",
+    "symbol": "_ZN22exchange_apply_2a895005apply17h860394be6c1b273cE"
+   }
+  },
+  {
+   "id": "node115-re010-exchange-apply-55a07e0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89786336,
+   "end": 89789152,
+   "label": "Exchange lending/spot apply (AuxNoop, chain +0xb9a, aux +0xb9b, copy 2; callers 0x55a01a0 and 0x55a03c0) [8 stand-in callees; POW10 2048 B + 4x16 B XMM rodata and 14 compiled callees verified; panic Location l1/src/spot_meta.rs:119:33 in node, deps_l1/src/lib.rs:109:56 in build] (0x55a07e0)",
+   "target_body_sha256": "41e588d7db79f90108f6981acc95af94e2534e68a0aa570c5f0270ece139ec5d",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-apply-2a89500/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2816,
+    "body_sha256": "2f891e4aef78f45bc864e3646056a51bc8104936f16824e547ea1ca81df4410e"
+   },
+   "source_kind": "Independent offline Rust 1.95.0 harness (stand-in callees, deps_l1 CGU=256 and anchor helpers disclosed)",
+   "boundary_basis": "Complete #115 .eh_frame FDE (2,816 B), equal unwind CFA/LSDA (84 B / 89 B), and 44 verified relocation fields",
+   "evidence": "research/work-items/RE-010-node115-exchange-apply-2a89500/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-apply-2a89500/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "8868fcfbdd7d46df",
+    "fde_bytes": 84,
+    "lsda_bytes": 89,
+    "evidence": "research/work-items/RE-010-node115-exchange-apply-2a89500/records.json",
+    "harness": "research/work-items/RE-010-node115-exchange-apply-2a89500/harness/Cargo.toml",
+    "symbol": "_ZN22exchange_apply_2a895005apply17h860394be6c1b273cE"
+   }
+  },
+  {
+   "id": "node115-re010-exchange-apply-55a12e0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89789152,
+   "end": 89791968,
+   "label": "Exchange lending/spot apply (AuxRecording, aux +0x7c0, chain +0x170a; callers 0x559ff80 and 0x55a05d0) [8 stand-in callees; POW10 2048 B + 4x16 B XMM rodata and 14 compiled callees verified; panic Location l1/src/spot_meta.rs:119:33 in node, deps_l1/src/lib.rs:109:56 in build] (0x55a12e0)",
+   "target_body_sha256": "1c2af67af44f5fe0dcb0eb706c5b9c2db8d4793c5ac01475387cfe160a6cf0ba",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-apply-2a89500/bodies.bin",
+    "encoding": "binary",
+    "offset": 2816,
+    "length": 2816,
+    "body_sha256": "b5e4111d102070243e57d248bcf6f4007d9e0677d9a57ab77466662b5d6a8656"
+   },
+   "source_kind": "Independent offline Rust 1.95.0 harness (stand-in callees, deps_l1 CGU=256 and anchor helpers disclosed)",
+   "boundary_basis": "Complete #115 .eh_frame FDE (2,816 B), equal unwind CFA/LSDA (84 B / 89 B), and 44 verified relocation fields",
+   "evidence": "research/work-items/RE-010-node115-exchange-apply-2a89500/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-apply-2a89500/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "8868fcfbdd7d46df",
+    "fde_bytes": 84,
+    "lsda_bytes": 89,
+    "evidence": "research/work-items/RE-010-node115-exchange-apply-2a89500/records.json",
+    "harness": "research/work-items/RE-010-node115-exchange-apply-2a89500/harness/Cargo.toml",
+    "symbol": "_ZN22exchange_apply_2a895005apply17hc77aa91d720a76f8E"
+   }
+  }
+ ]
+}

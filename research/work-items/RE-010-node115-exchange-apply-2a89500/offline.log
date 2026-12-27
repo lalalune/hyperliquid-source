@@ -1,0 +1,6 @@
+two-build deterministic rebuild: 2/2 builds identical (bodies.bin 5632 B, sha256=92f179a599037662351145279483141bf8d04f6974ec017ae784555aa93b3cca)
+0x2a89500..0x2a8a000 [AuxNoop]: 2816 B, raw_equal=2648/2816, fixed=2640/2640, relocs=44, unwind=equal(8868fcfbdd7d46df, fde=84B, lsda=89B/13 sites), callers=[0x2a890d0+0x14a, 0x2a892f0+0x144]
+0x55a07e0..0x55a12e0 [AuxNoop]: 2816 B, raw_equal=2661/2816, fixed=2640/2640, relocs=44, unwind=equal(8868fcfbdd7d46df, fde=84B, lsda=89B/13 sites), callers=[0x55a01a0+0x14a, 0x55a03c0+0x144]
+0x55a12e0..0x55a1de0 [AuxRecording]: 2816 B, raw_equal=2662/2816, fixed=2640/2640, relocs=44, unwind=equal(8868fcfbdd7d46df, fde=84B, lsda=89B/13 sites), callers=[0x559ff80+0x14a, 0x55a05d0+0x144]
+verified 3 twins: 8448 B total, 7920/7920 fixed non-reloc bytes equal, 132 relocations verified
+controls: rejected 7969 corruptions (single-byte flips=7920, structural/unwind/target=47, compiled-source-mutations=2)

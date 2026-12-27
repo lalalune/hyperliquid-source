@@ -1,0 +1,22 @@
+[package]
+name = "exchange_apply_2a89500"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+members = ["deps_l1", "jem"]
+
+[dependencies]
+deps_l1 = { path = "deps_l1" }
+jem_abi = { path = "jem" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.deps_l1]
+codegen-units = 256
