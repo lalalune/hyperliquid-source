@@ -69,6 +69,8 @@ class StreamE1FeesBookLogicWave2ByteMatches115Tests(unittest.TestCase):
             self.assertIn("#![forbid(unsafe_code)]", src)
 
     def test_manifest_sha256_valid(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'lib_pic.rs', 'lib_pie.rs', 'records.json', 'stubs.rs', 'verify.py'])
         proc = subprocess.run(
             ["sha256sum", "-c", str(MANIFEST_PATH)],
             cwd=PACKET_DIR,
