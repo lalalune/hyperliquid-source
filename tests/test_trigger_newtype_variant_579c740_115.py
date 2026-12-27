@@ -79,6 +79,8 @@ class TriggerNewtypeVariant579C740Test(unittest.TestCase):
         self.assertEqual(found, [("node115-orderbook-trigger-newtype-579c740", 91866944, 91867379)])
 
     def test_manifest_hashes_match(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3929-trigger-newtype-variant-579c740/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'body.hex', 'evidence.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/ext/Cargo.toml', 'harness/ext/src/lib.rs', 'harness/src/lib.rs', 'offline.log', 'verify.py'])
         lines = [
             ln for ln in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if ln.strip() and not ln.strip().startswith("#")
