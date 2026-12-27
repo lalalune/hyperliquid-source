@@ -250,7 +250,19 @@ def controls(image, registry, rebuilt, target, rows, constants, data):
     return out
 
 
+EXPECTED_README_MD_SHA256 = '0bd28873bbb1ecac9b40317e9f64a34a01b98fc141309d3aa9f2ab08e66623aa'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--objects', help='build.sh output directory to extract and compare')
     parser.add_argument('--write', action='store_true', help='regenerate rebuilt.bin and records.json')
