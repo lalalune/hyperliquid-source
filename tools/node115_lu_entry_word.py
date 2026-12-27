@@ -44,6 +44,17 @@ binary is absent, and the eight-entry MANIFEST (count updated
 Importing this module mutates nothing and reads nothing.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -1456,8 +1467,7 @@ def _check_packet(packet):
              and records["census"]["got_cleanup_call_sites"]
              == CENSUS_CLEANUP,
              "records census is not exact")
-    _require({int(slot, 16): target
-              for slot, target in records["got"].items()}
+    _require(strict_dict_comp(((int(slot, 16)), (target)) for slot, target in (records["got"].items()))
              == {**{slot: hex(target)
                     for slot, target in GOT_EXPECTED.items()
                     if slot != 0x64EC148},
