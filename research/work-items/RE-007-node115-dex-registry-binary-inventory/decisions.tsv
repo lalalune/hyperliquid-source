@@ -1,0 +1,14 @@
+decision	paths	rule	strength	starts	reason
+dex-registry	dex-registry	R1	strong	0x1801820 0x2f85bf0 0x47d8ad0	visit_seq of Hip3StarState: only the reader of that type calls it
+dex-registry	dex-registry	R1	strong	0x2bc44a0 0x44a0eb0	JSON reader of the field disabled_state (DexDisabledState): only the JSON reader of Hip3State calls it
+dex-registry	dex-registry	R1	strong	0x2bc3310 0x2bc3330 0x449fd20 0x549e040	reader of Hip3Deployer: only the reader of Hip3Schema, whose field deployer has that type, uses it
+other:orderbook	outside	R4	probable	0x23ea310 0x58fc770 0x5900070	places one perpetual order: the receiver is &mut Book (RE-007-node115-dex-registry-line-only-owners); the line of clearinghouses.rs in it travels
+other:risk	outside	R1	probable	0x2751780 0x3d4d7f0	JSON reader of a unit enum inside ReferenceOracleConfig and ReferenceOracleKey; type-owners.tsv gives both to risk
+other:action-wire	outside	R1	probable	0x28e65e0 0x46b84b0	JSON reader of the unit enum {H, R, S} that only the reader of VoteGlobalAction::DeployGasAuctionChange calls; payload of an Action
+dex-registry	dex-registry	R1	strong	0x2b94dd0 0x4440630 0x5469f60	MessagePack variant reader of the field disabled_state (DexDisabledState): one serde step stands between it and the reader of Hip3State, its only user
+dex-registry	dex-registry	R1	probable	0x44a3570	JSON reader of a unit enum (StarAction in the packets) whose every path up ends in readers of dex-registry types
+other:exchange	mixed	R1	probable	0x1808d30 0x2f8d6a0 0x47e03e0	sequence form of the reader of Annotation: only the map reader with the names l c d n k calls it; type-owners.tsv, reviewed, gives the type to exchange
+other:risk	outside	R1	probable	0x1841590 0x2fc8010 0x4819210	sequence form of the reader of BackstopLiquidatorTokenParams: only the reader with the names p P c calls it; type-owners.tsv, reviewed, gives the type to risk
+dex-registry	mixed	R1	probable	0x449e340	JSON writer of the names total_oi_cap2 oi_sz_cap_per_perp max_transfer_ntl2 max_under_initial_margin_transfer_ntl2 max_n_users_with_positions, five fields of Hip3Limits; its users write default_hip3_limits and the field limits of MainOrHip3
+other:exchange	outside	R5a	probable	0x2c2cf50 0x2c2d6f0 0x2c2f930	instance of the abstraction frame with l1/src/exchange/impl_abstraction.rs:279; the exchange list counts it with that evidence, here only the registration speaks for it
+other:action-dispatch	outside	R4	probable	0x2c02dd0	arm of the central handler for vote_eth_finalized_withdrawal; the action-dispatch list counts it as strong, here only the registration speaks for it
