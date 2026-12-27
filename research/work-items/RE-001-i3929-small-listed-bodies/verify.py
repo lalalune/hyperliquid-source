@@ -175,7 +175,18 @@ def predict(read, fdes, slots, rodata):
     return bytes(out), dict(target_sha256=SHA, records=rows)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['0x15d86b0 scheduled 114 bytes, 98 raw-equal, 4 operands checked, 0 differences outside them', '0x59450a0 zero 3 bytes, 3 raw-equal, 0 operands checked, 0 differences outside them']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main(args):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     need(set(args) <= {'--rebuild', '--write'}, 'unknown option')
     read, fdes, slots, rodata = image()
     placed, report = predict(read, fdes, slots, rodata)
