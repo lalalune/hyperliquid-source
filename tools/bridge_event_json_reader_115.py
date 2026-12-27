@@ -348,7 +348,7 @@ def case_inputs(kind):
 
 def visitor_call_census(data, recs):
     """Direct rel32 call sites of the ten merged name visitors: raw byte scan of .text, no disassembler."""
-    secs = [s for s in elf_index.sections(data) if s['name'] == '.text' and s['type'] != 8]
+    secs = [s for s in elf_index.sections(data) if s['name'] == '.text' and s['type'] == 1]
     if len(secs) != 1:
         raise Reject('expected one .text')
     text = secs[0]
