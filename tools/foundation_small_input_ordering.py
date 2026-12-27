@@ -219,7 +219,10 @@ def _segment_records(data):
     require(bool(segments), "target has no file-backed PT_LOAD segment")
     ordered = sorted(segments, key=lambda seg: seg["vaddr"])
     for previous, current in zip(ordered, ordered[1:]):
-        require(previous["vaddr"] + previous["filesz"] <= current["vaddr"],
+        # The memory extent is memsz, not filesz: a segment whose
+        # zero-filled tail runs into the next PT_LOAD overlaps it
+        # in virtual memory even when the file bytes are disjoint.
+        require(previous["vaddr"] + previous["memsz"] <= current["vaddr"],
                 "PT_LOAD segments overlap in virtual memory")
     return segments
 
