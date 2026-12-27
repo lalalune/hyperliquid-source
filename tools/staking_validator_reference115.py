@@ -394,6 +394,20 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex:
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        vex_pp = window[pos] & 3
+        vex_op = window[pos + 1]
+        if (not vex_l and vex_v == 15
+                and ((vex_op == 0x12 and vex_pp in (2, 3))
+                     or (vex_op == 0x16 and vex_pp == 2))):
+            rex = 4 if not window[pos] & 0x80 else 0
+            pos += 2
+            reg, rm = modrm(True)
+            name = ("vmovddup" if vex_pp == 3
+                    else "vmovsldup" if vex_op == 0x12 else "vmovshdup")
+            return finish(name, ("x", reg), rm, 16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1222,6 +1236,18 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vmovddup", "vmovsldup", "vmovshdup"):
+            source = self.vector(row.b)
+            if op == "vmovddup":
+                low = source & MASK[8]
+                result = low | low << 64
+            else:
+                picks = (0, 0, 2, 2) if op == "vmovsldup" else (1, 1, 3, 3)
+                result = 0
+                for lane, pick in enumerate(picks):
+                    result |= ((source >> (32 * pick)) & MASK[4]
+                               ) << (32 * lane)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
