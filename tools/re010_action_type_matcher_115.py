@@ -14,6 +14,21 @@ This tool:
 4. proves full instruction coverage, a one-to-one name -> success-store map and
    that wrong reconstructions (mutants) are rejected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -655,7 +670,7 @@ def generate(out_dir):
             fmt = lambda r: f'ok:{r[1]}' if r[0] == 'ok' else 'unknown'
             case_rows.append(f'{label}\t{kind}\t{s.hex()}\t{len(s)}\t{fmt(got)}\t{fmt(want)}\t{uv}\t{bc}\t{len(m.trace)}')
             if kind == 'exact':
-                store = next(pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16)
+                store = _next_required((pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16), "pc matching cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16")
                 stores.setdefault(store, []).append(s)
                 arm = m.trace[m.trace.index(insns[11].va) + 1] if insns[11].va in m.trace else None
                 word = cache[store].b[1]
