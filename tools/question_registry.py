@@ -175,6 +175,26 @@ def _gh_requested_reviewers(raw, number):
     return [_login(user, f"{what} user") for user in data["users"]]
 
 
+def _current_review_states(reviews, head_sha):
+    """Latest decisive review state per reviewer on the current head.
+
+    A COMMENTED (or PENDING) review after an APPROVED/CHANGES_REQUESTED
+    one does not withdraw that decision on GitHub, so it must not
+    replace it here; DISMISSED does withdraw it.
+    """
+    latest_by_reviewer = {}
+    for review in reviews:
+        if review.get("commit_id") != head_sha:
+            continue
+        if review.get("state") not in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            continue
+        login = review["user"]["login"] if review.get("user") else None
+        if login and (login not in latest_by_reviewer or
+                      (review.get("submitted_at") or "") > (latest_by_reviewer[login].get("submitted_at") or "")):
+            latest_by_reviewer[login] = review
+    return {review.get("state") for review in latest_by_reviewer.values()}
+
+
 def validate_ownership_snapshot(data):
     """Validate the ownership snapshot exactly as refresh_ownership writes
     it, so the reader and the writer share one contract: a snapshot the
@@ -810,14 +830,7 @@ def refresh_ownership(root=ROOT):
             if len(batch) < 100:
                 break
             page += 1
-        latest_by_reviewer = {}
-        for review in reviews:
-            if review.get("commit_id") == pull["head_sha"]:
-                login = review["user"]["login"] if review.get("user") else None
-                if login and (login not in latest_by_reviewer or
-                              (review.get("submitted_at") or "") > (latest_by_reviewer[login].get("submitted_at") or "")):
-                    latest_by_reviewer[login] = review
-        current_states = {review.get("state") for review in latest_by_reviewer.values()}
+        current_states = _current_review_states(reviews, pull["head_sha"])
         requested_raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}/requested_reviewers"], text=True)
         requested = _gh_requested_reviewers(requested_raw, number)
         if pull["merged"]:
