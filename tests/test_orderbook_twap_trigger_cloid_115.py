@@ -53,6 +53,8 @@ class OrderbookTwapTriggerCloidNode115Tests(unittest.TestCase):
             self.assertEqual(raw.decode("ascii"), needle, f"rodata mismatch for {label}")
 
     def test_text_slices_and_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-node115-twap-trigger-cloid/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'evidence.json'])
         for rec in self.evidence["anchored_slices"]:
             va = int(rec["va"], 16)
             off = _va_to_off(self.secs, va)
