@@ -87,7 +87,7 @@ def validate_config(config):
         seen = {}
         for name, relative in targets.items():
             if not _is_identity(name):
-                raise ValueError(f'Invalid {label}: target name {name!r} is not an identity')
+                raise ValueError(f'Invalid {label}: target name is not an identity')
             try:
                 key = manifest_path_key(relative)
             except ValueError:
@@ -106,18 +106,18 @@ def validate_config(config):
             raise ValueError(f'Invalid {label}: profiles must be an object')
         for name, profile in profiles.items():
             if not _is_identity(name) or not isinstance(profile, dict):
-                raise ValueError(f'Invalid {label}: profile {name!r} must be an object')
+                raise ValueError(f'Invalid {label}: profile must be an object')
             analyzers = profile.get('disabled_analyzers')
             if analyzers is not None and (
                     not isinstance(analyzers, list)
                     or any(not _is_identity(item) or ',' in item for item in analyzers)
                     or len(set(analyzers)) != len(analyzers)):
                 raise ValueError(
-                    f'Invalid {label}: profile {name!r} disabled_analyzers '
+                    f'Invalid {label}: profile disabled_analyzers '
                     'must be a list of distinct analyzer names')
             if 'coverage' in profile and type(profile['coverage']) is not str:
                 raise ValueError(
-                    f'Invalid {label}: profile {name!r} coverage must be a string')
+                    f'Invalid {label}: profile coverage must be a string')
     return config
 
 
