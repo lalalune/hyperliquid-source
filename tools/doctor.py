@@ -216,7 +216,8 @@ def probe_gnu(name):
 def _ghidra_version(ghidra):
     """Read application.version the way a Java properties file spells it.
 
-    Optional whitespace and either separator, a BOM, non-UTF-8 bytes and a
+    Optional whitespace, any of the '=', ':' or whitespace-only
+    separators, a BOM, non-UTF-8 bytes, a line continuation and a
     repeated key (last one wins, as in java.util.Properties) must not crash
     the preflight or report a stale/empty version. The value itself stays
     opaque: doctor reports what the installation claims, it does not
@@ -229,12 +230,70 @@ def _ghidra_version(ghidra):
         text = properties.read_text(encoding='utf-8-sig', errors='replace')
     except OSError:
         return None
-    version = None
+    # Logical lines first: an odd run of trailing backslashes joins
+    # the next physical line (its leading whitespace stripped), as
+    # java.util.Properties reads it, so a version split across lines
+    # is not reported with a trailing backslash or truncated.
+    logical, pending = [], ''
     for line in text.splitlines():
-        match = re.match(r'\s*application\.version\s*[=:]\s*(.*?)\s*$', line)
-        if match:
-            version = match.group(1) or None
+        pending += line.lstrip() if pending else line
+        trailing = len(pending) - len(pending.rstrip('\\'))
+        if trailing % 2:
+            pending = pending[:-1]
+            continue
+        logical.append(pending)
+        pending = ''
+    if pending:
+        logical.append(pending)
+    version = None
+    for line in logical:
+        stripped = line.lstrip()
+        if not stripped or stripped[0] in '#!':
+            continue
+        # The key ends at the first unescaped '=', ':' or whitespace;
+        # whitespace alone is a separator too ('application.version
+        # 11.3.2'), and an escaped dot spells the same key.
+        key, index = '', 0
+        while index < len(stripped):
+            char = stripped[index]
+            if char == '\\' and index + 1 < len(stripped):
+                width = 6 if stripped[index + 1] == 'u' and all(
+                    c in '0123456789abcdefABCDEF'
+                    for c in stripped[index + 2:index + 6]) else 2
+                key += _properties_unescape(stripped[index:index + width])
+                index += width
+            elif char in '=: \t\f':
+                break
+            else:
+                key += char
+                index += 1
+        if key != 'application.version':
+            continue
+        rest = stripped[index:].lstrip(' \t\f')
+        if rest[:1] in ('=', ':'):
+            rest = rest[1:].lstrip(' \t\f')
+        version = _properties_unescape(rest.strip()) or None
     return version
+
+
+def _properties_unescape(text):
+    """Decode the escapes a Java properties key/value may carry."""
+    out, index = '', 0
+    while index < len(text):
+        char = text[index]
+        if char != '\\' or index + 1 >= len(text):
+            out += char
+            index += 1
+            continue
+        nxt = text[index + 1]
+        if nxt == 'u' and index + 5 < len(text) + 1 and all(
+                c in '0123456789abcdefABCDEF' for c in text[index + 2:index + 6]):
+            out += chr(int(text[index + 2:index + 6], 16))
+            index += 6
+        else:
+            out += {'t': '\t', 'n': '\n', 'r': '\r', 'f': '\f'}.get(nxt, nxt)
+            index += 2
+    return out
 
 
 def report():
