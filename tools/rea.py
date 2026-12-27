@@ -1,6 +1,51 @@
 #!/usr/bin/env python3
 """Launch the pinned REA package with a supported Node and native analysis tools."""
 import json
+
+def _strict_json_unique_object(pairs):
+    """Object hook refusing duplicate keys (plain json.loads
+    silently keeps the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(
+                f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse the non-standard NaN/Infinity constants that
+    plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite
+    numbers, so corrupted or hand-edited evidence cannot pass
+    a check its bytes should fail. Hook errors are re-raised
+    as json.JSONDecodeError so existing except clauses keep
+    working; normal documents parse identically."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
 import math
 import os
 from pathlib import Path
@@ -337,7 +382,7 @@ def main(argv=None):
     package = ROOT / 'node_modules/rea-agents'
     if not (package / 'package.json').is_file():
         raise ValueError('Pinned REA package is absent. Run make rea-install.')
-    metadata = json.loads((package / 'package.json').read_text(encoding='utf-8'))
+    metadata = _strict_json_loads((package / 'package.json').read_text(encoding='utf-8'))
     if 'version' not in CONFIG:
         raise ValueError('config/rea.json missing version')
     if metadata.get('version') != CONFIG['version']:
