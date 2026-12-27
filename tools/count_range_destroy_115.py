@@ -237,6 +237,15 @@ def destroy_counted_and_range(obj):
     was non-empty, matching the store at 0x5d5ef39; no storage
     delete and no object delete ever appear.
     """
+    # Delete size/fields/width are pinned: rebound,
+    # foreign nodes and fields were destroyed.
+    if globals().get("NODE_SIZE") != 0x60 or \
+            globals().get("ELEMENT_STRIDE") != 0x3F0 or \
+            globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("TREE_OFFSETS") != (0x318, 0x2E8):
+        raise ValueError("count-range constants are not pinned")
+    if globals().get("STRING_OFFSETS") != (0x3B8, 0x398, 0x368, 0x2B8, 0x298, 0x278, 0x258, 0x238, 0x218, 0x1F8, 0x1D8, 0x1B8, 0x198, 0x178, 0x158, 0x40, 0x20, 0x00):
+        raise ValueError("STRING_OFFSETS constant is not pinned")
     if type(obj) is not dict or set(obj) != {
             "count", "counted_base_present", "counted_elements",
             "range_begin_present", "range_elements"} \
