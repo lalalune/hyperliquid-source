@@ -426,6 +426,14 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] == 0xAE and window[pos + 1] >> 6 != 3
+            and (window[pos + 1] >> 3) & 7 <= 3):
+        name = {0: "fxsave", 1: "fxrstor",
+                2: "ldmxcsr", 3: "stmxcsr"}[(window[pos + 1] >> 3) & 7]
+        pos += 1
+        reg, rm = modrm()
+        return finish(name, rm, w=4)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1257,6 +1265,17 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("fxsave", "fxrstor", "ldmxcsr", "stmxcsr"):
+            if op == "ldmxcsr":
+                self.mxcsr = self.memory.read(self.address(row.a), 4)
+            elif op == "stmxcsr":
+                self.memory.write(self.address(row.a), 4,
+                                  getattr(self, "mxcsr", 0x1F80))
+            else:
+                ops = getattr(self, "fx_ops", None)
+                if ops is None:
+                    ops = self.fx_ops = []
+                ops.append((op, self.address(row.a)))
         else:
             self.step_vector(row, op)
         return row.next
