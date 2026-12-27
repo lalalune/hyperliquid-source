@@ -210,11 +210,22 @@ def blobs(rev):
 def superseded(lost, parents, merged):
     """Split lost ids into those whose exact extent the merge holds under another id (a
     duplicate-extent resolution, one candidate per interval) and the rest (real losses)."""
-    held = {(w.get("target"), w.get("start"), w.get("end")) for w in merged.values()}
+    # One merged window supersedes one lost id: a set let a single held
+    # extent excuse every lost id that shared it, although the merge
+    # holds that interval once.
+    held = {}
+    for w in merged.values():
+        key = (w.get("target"), w.get("start"), w.get("end"))
+        held[key] = held.get(key, 0) + 1
     sup, real = [], []
     for wid in lost:
         w = next(p[wid] for p in parents if wid in p)
-        (sup if (w.get("target"), w.get("start"), w.get("end")) in held else real).append(wid)
+        key = (w.get("target"), w.get("start"), w.get("end"))
+        if held.get(key, 0):
+            held[key] -= 1
+            sup.append(wid)
+        else:
+            real.append(wid)
     return sup, real
 
 
@@ -223,7 +234,10 @@ def report(label, old, new):
     print(f"{label}: {len(old)} -> {len(new)} windows; missing {len(missing)}; changed {len(changed)}")
     for i in missing[:20]:
         print("  missing", i)
-    return missing
+    # The two-revision guard exits 1 on changed-back records too (module
+    # docstring): returning only the missing ids let a revision pair whose
+    # sole difference was edited window records exit 0.
+    return missing, changed
 
 
 def main():
@@ -253,7 +267,9 @@ def main():
                 print("  file", path)
             bad = bad or bool(fl)
     elif len(a.revs) == 2:
-        bad = bool(report(a.revs[0] + " -> " + a.revs[1], windows(a.revs[0]), windows(a.revs[1])))
+        missing, changed = report(a.revs[0] + " -> " + a.revs[1],
+                                  windows(a.revs[0]), windows(a.revs[1]))
+        bad = bool(missing or changed)
     else:
         ap.error("give OLD NEW or --merge MERGE")
     sys.exit(1 if bad else 0)
