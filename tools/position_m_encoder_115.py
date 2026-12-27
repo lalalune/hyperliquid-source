@@ -27,6 +27,17 @@ relocations, a dynamic symbol name and table bytes. The captured binary is
 not executed. objdump and readelf are not started. Addresses are ELF
 virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -168,7 +179,7 @@ def memcpy_slot(data):
     call = read_va(data, 0x4648da8, 6)
     if call[:2] != b'\xff\x15' or 0x4648da8 + 6 + struct.unpack('<i', call[2:])[0] != MEMCPY_SLOT:
         raise ValueError('encoder copy does not call slot 0x64df508')
-    secs = {s['name']: s for s in sections(data)}
+    secs = strict_dict_comp(((s['name']), (s)) for s in (sections(data)))
     dynsym, dynstr = secs['.dynsym'], secs['.dynstr']
     for sec in sections(data):
         if sec['type'] != 4:
