@@ -15,6 +15,25 @@ import sys
 
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parent.parent
 BINARY = ROOT / 'artifacts/node/115/hl-node'
@@ -695,7 +714,7 @@ def relocated_location(data, secs, location_va):
     _sections(secs)
     _int(location_va, 'u64 Location address', 0, U64_MAX)
     location_off, _ = file_offset(data, secs, location_va, 24)
-    pointer_word, length, line, column = struct.unpack_from('<QQII', data, location_off)
+    pointer_word, length, line, column = _unpack_from_strict('<QQII', data, location_off)
     rel = section_once(secs, '.rela.dyn')
     if rel['type'] != 4 or rel['size'] % 24 or not rel['size']:
         raise ValueError('unsupported relocation section')
@@ -703,7 +722,7 @@ def relocated_location(data, secs, location_va):
         raise ValueError('relocation section extends beyond the image')
     matches = []
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', data, off)
         if slot == location_va:
             matches.append((off, info, addend))
     if len(matches) != 1:
