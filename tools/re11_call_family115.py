@@ -13,6 +13,21 @@ The tool reads every relocation, FDE extent and code byte from the ELF file, run
 concrete x86-64 evaluator (no external programs, the binary is never executed), compares each case with one
 pure-Python reconstruction and shows that wrong reconstructions and corrupted code bytes are detected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -77,7 +92,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
-        rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+        rela = _next_required((s for s in self.secs if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
@@ -86,7 +101,7 @@ class Image:
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
-        self.text = next(s for s in self.secs if s["name"] == ".text")
+        self.text = _next_required((s for s in self.secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
 
     def import_name(self, slot):
         ds_idx = next((i for i, s in enumerate(self.secs) if s["name"] == ".dynsym"), None)
@@ -1315,7 +1330,7 @@ def setup(m, c, fill=STACK_FILL):
         events.append(("vt_drop", mc.regs[7], mc.regs[6], mc.regs[2]))
         clobber(mc)
 
-    memcpy_va = next(v for k, v in m.image.relative.items() if k in m.image.imports and m.image.import_name(k) == "memcpy")
+    memcpy_va = _next_required((v for k, v in m.image.relative.items() if k in m.image.imports and m.image.import_name(k) == "memcpy"), 'v matching k in m.image.imports and m.image.import_name(k) == "memcpy"')
     m.stubs = {EXPAND: grow, HOST_ALT: host("alt"), HOST_ORD: host("ord"), ALLOC: alloc, ALLOC_ERR: "alloc-error",
                DEALLOC: dealloc, ARC_DROP: arc, DROP_STUB: vt, OVERFLOW_PANIC: "overflow", memcpy_va: memcpy}
     return events, cap
@@ -1327,7 +1342,7 @@ def run_case(m, c, fill=STACK_FILL):
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
         m.regs[k] = v
     m.regs[7], m.regs[6] = INTERP_AT, HOST_AT
-    reg = lambda base: next(buf for lo, hi, buf in m.regions if lo == base)
+    reg = lambda base: _next_required((buf for lo, hi, buf in m.regions if lo == base), 'buf matching lo == base')
     got = {"events": events, "box": None}
     try:
         m.run(ENTRIES[(c["fam"], c["tbl"])], limit=30000)
