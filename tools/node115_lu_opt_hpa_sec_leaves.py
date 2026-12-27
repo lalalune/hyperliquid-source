@@ -292,8 +292,7 @@ EXPECTED_RECORDS = {'base': '05bc2de303c05525b71e7e257426e741bc66a390',
 
 _U64 = (1 << 64) - 1
 _RANGE_RE = re.compile(
-    r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)"
-    r"(?:\s*\((\d+) bytes\))?\s*\Z")
+    '\\s*(0x[0-9a-fA-F]+)\\s*\\.\\.\\s*(0x[0-9a-fA-F]+)(?:\\s*\\((\\d+) bytes\\))?\\s*\\Z', flags=re.ASCII)
 _INSN_RE = re.compile(
     r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
     r"(\.byte|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(\S(?:.*\S)?))?\Z")
