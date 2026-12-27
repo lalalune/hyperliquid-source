@@ -125,7 +125,7 @@ def lea_census(data, target):
         raise ValueError('lea_census requires exact bytes data and int target')
     base, code = text(data)
     count = 0
-    for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
+    for m in re.finditer(rb'[\x48\x49\x4c\x4d]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
         if i + 7 <= len(code) and base + i + 7 + struct.unpack_from('<i', code, i + 3)[0] == target:
             count += 1
