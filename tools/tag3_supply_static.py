@@ -121,6 +121,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -678,7 +697,7 @@ def rel32_census(data, extents, target):
                 pos = idx + 1
                 if idx + 5 > len(blob):
                     continue
-                disp = struct.unpack_from('<i', blob, idx + 1)[0]
+                disp = _unpack_from_strict('<i', blob, idx + 1)[0]
                 if base + idx + 5 + disp == target:
                     found[kind].add(base + idx)
     calls = _verified_sites(data, extents, found['call'], 1)
@@ -706,7 +725,7 @@ def got_slot_census(data, extents):
             pos = idx + 1
             if idx + 6 > len(blob):
                 continue
-            disp = struct.unpack_from('<i', blob, idx + 2)[0]
+            disp = _unpack_from_strict('<i', blob, idx + 2)[0]
             if base + idx + 6 + disp == BUILDER_GOT_SLOT:
                 raw_hits.add(base + idx)
     by_start = {start: (role, (start, end))
@@ -760,7 +779,7 @@ def tail_census(data):
                 pos = idx + 1
                 if idx + 5 > len(blob):
                     continue
-                disp = struct.unpack_from('<i', blob, idx + 1)[0]
+                disp = _unpack_from_strict('<i', blob, idx + 1)[0]
                 if base + idx + 5 + disp == TAIL:
                     raw_hits.add(base + idx)
         pos = 0
@@ -772,7 +791,7 @@ def tail_census(data):
             if idx + 6 > len(blob) or \
                     not 0x80 <= blob[idx + 1] <= 0x8F:
                 continue
-            disp = struct.unpack_from('<i', blob, idx + 2)[0]
+            disp = _unpack_from_strict('<i', blob, idx + 2)[0]
             if base + idx + 6 + disp == TAIL:
                 raw_hits.add(base + idx)
         # rel8 forms reach at most 127 bytes, and the
@@ -784,7 +803,7 @@ def tail_census(data):
         for i in range(cbase, cbase + (cend - cstart) - 1):
             b = blob[i]
             if 0x70 <= b <= 0x7F or b == 0xEB:
-                disp = struct.unpack_from('<b', blob, i + 1)[0]
+                disp = _unpack_from_strict('<b', blob, i + 1)[0]
                 if base + i + 2 + disp == TAIL:
                     raw_hits.add(base + i)
     rows = disasm_rows(data, *OWNERS['driver_ctor'])
@@ -868,7 +887,7 @@ def parse_rela(data):
             continue
         for off in range(sec['offset'], sec['offset']
                          + sec['size'], 24):
-            r_off, r_info, r_add = struct.unpack_from(
+            r_off, r_info, r_add = _unpack_from_strict(
                 '<QQq', data, off)
             entries.append((r_off, r_info & 0xFFFFFFFF,
                             r_add, off + 16))
