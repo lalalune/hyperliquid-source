@@ -2019,10 +2019,15 @@ _ROWS = {}
 
 
 def static_rows(image, va):
-    if va not in _ROWS:
+    # Key on the image as well as the va: keying on va alone made
+    # a second image (e.g. a patched copy) silently reuse the
+    # first image's extent and decoded rows. Keeping the image
+    # in the value prevents id() recycling while it is cached.
+    key = (id(image), va)
+    if key not in _ROWS:
         start, end = image.exact_fde(va)
-        _ROWS[va] = (start, end, decode_range(image, start, end))
-    return _ROWS[va]
+        _ROWS[key] = (image, start, end, decode_range(image, start, end))
+    return _ROWS[key][1:]
 
 
 def site_table(image, va):
