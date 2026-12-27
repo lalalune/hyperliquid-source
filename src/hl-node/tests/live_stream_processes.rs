@@ -368,3 +368,24 @@ fn two_nodes_follow_each_other() {
     second.wait_for(&format!("live stream from {}: open", ip(31)));
     first.wait_for(&format!("live stream from {}: open", ip(32)));
 }
+
+// INFERRED #115 RE-012-peer-ingress. 0x5a66fb1 drops the failed
+// greeting socket before the two-second backoff at 0x5a66fbe.
+#[test]
+fn failed_greeting_closes_the_socket_before_redial() {
+    let dir = genesis("half-close", &cluster());
+    let peers = accept(41);
+    let _node = Node::start(&dir, Some(42), &[41]);
+    let (_, mut failed) = next(&peers);
+    let expected = frame(&greeting(false, Whole));
+    assert_eq!(read_frame(&mut failed), expected);
+    failed.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
+    let closed = Instant::now();
+    failed.shutdown(std::net::Shutdown::Write).unwrap();
+    assert_eq!(failed.read(&mut [0]).unwrap(), 0);
+    println!("failed greeting closed after {:?}", closed.elapsed());
+    let (at, mut retry) = next(&peers);
+    assert!(at.duration_since(closed) >= Duration::from_millis(1950));
+    assert_eq!(read_frame(&mut retry), expected);
+    println!("replacement greeting after {:?}", at.duration_since(closed));
+}
