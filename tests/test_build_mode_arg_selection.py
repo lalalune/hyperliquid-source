@@ -220,5 +220,16 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 bm.relocation_addends(bad_data, secs)
 
+    def test_extent_of_nested_extents(self):
+        nested = [(0, 100), (50, 60)]
+        self.assertEqual(bm.extent_of(nested, 70), (0, 100))
+        self.assertEqual(bm.extent_of(nested, 10), (0, 100))
+        self.assertEqual(bm.extent_of([(0, 100), (0, 100)], 70),
+                         (0, 100))
+        with self.assertRaisesRegex(ValueError, 'ambiguous'):
+            bm.extent_of(nested, 55)
+        with self.assertRaisesRegex(ValueError, 'no FDE extent'):
+            bm.extent_of(nested, 100)
+
 if __name__ == '__main__':
     unittest.main()

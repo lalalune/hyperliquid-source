@@ -342,11 +342,12 @@ def extent_of(extents, va):
                    or type(e[0]) is not int or type(e[1]) is not int
                    for e in extents)):
         raise ValueError('exact extent entries and int va required')
-    import bisect
-    starts = [e[0] for e in extents]
-    i = bisect.bisect_right(starts, va) - 1
-    if i >= 0 and extents[i][0] <= va < extents[i][1]:
-        return extents[i]
+    hits = sorted({e for e in extents if e[0] <= va < e[1]})
+    if len(hits) == 1:
+        return hits[0]
+    if hits:
+        raise ValueError(
+            f'ambiguous FDE extents contain {va:#x}: {hits}')
     raise ValueError(f'no FDE extent contains {va:#x}')
 
 
