@@ -35,6 +35,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -251,7 +276,7 @@ def bind(data):
         'task': 'RE-008',
         'component': 'transport',
         'unfold_poll': {
-            'fn': hex(UNFOLD),
+            'fn': _hex_strict(UNFOLD),
             'seed_layout': {'+0x8': 'byte (index toggle)', '+0x10': 'f64', '+0xd0': 'f64',
                             '+0xd8': 'qword', '+0xe0': 'byte (sleep path)'},
             'future_layout': {'+0x8': 'seed +0x8', '+0x10': 'seed +0x10', '+0x18': 'seed +0xd0',
@@ -261,23 +286,23 @@ def bind(data):
                       '+0x30 clear': hex(0x2d4f790) + ' (0.0 returns at once)'},
             'on_complete': hex(0x2cf0a39) + ': state byte +0x31 = 1, drop, 16 zero bytes at +0x0, return 1',
             'pending': hex(0x2cf09d6) + ': return 2',
-            'resume_table': {hex(JUMP_TABLE): [hex(t) for t in targets]},
+            'resume_table': {_hex_strict(JUMP_TABLE): [_hex_strict(t) for t in targets]},
         },
         'seed_builders': {
-            hex(BUILDERS[0]): 'seed at rsp+0x2d0, box stored at state +0x1248 (' + hex(0x2acf3c0) + ')',
-            hex(BUILDERS[1]): 'seed at rsp+0x2a0, box stored at state +0x1248 (' + hex(0x2ad338d) + ')',
+            _hex_strict(BUILDERS[0]): 'seed at rsp+0x2d0, box stored at state +0x1248 (' + hex(0x2acf3c0) + ')',
+            _hex_strict(BUILDERS[1]): 'seed at rsp+0x2a0, box stored at state +0x1248 (' + hex(0x2ad338d) + ')',
             'seed_values': {'+0x0..+0x10': 'zero (tag 0, byte 0)', '+0xd0': interval,
-                            '+0xd8': 'slot %s -> %s result' % (hex(SEED_SLOT), hex(SEED_FN)),
+                            '+0xd8': 'slot %s -> %s result' % (_hex_strict(SEED_SLOT), _hex_strict(SEED_FN)),
                             '+0xe0': 0, '+0x10': 'not written by the builders'},
             'box_size': 0xe8,
         },
         'seed_qword': {
-            'fn': hex(SEED_FN),
-            'string_source': 'slot %s -> %s' % (hex(RNG_SLOT), hex(RNG_FN)),
+            'fn': _hex_strict(SEED_FN),
+            'string_source': 'slot %s -> %s' % (_hex_strict(RNG_SLOT), _hex_strict(RNG_FN)),
             'hash_constants': SIP_IV.decode(),
         },
         'select': {
-            'fn': hex(SELECT),
+            'fn': _hex_strict(SELECT),
             'random_start': hex(0x2ce0e53) + ' bound 2 -> ' + hex(0x5ce2080),
             'unfold_ref': '[r15+0x30] = state +0x12b0 = &state +0x1248 (' + hex(0x2ad01ce) + ')',
             'outputs': {'0': 'message (receive branch), pointer at +0x8', '0x101': 'tick (unfold)',
