@@ -322,6 +322,14 @@ def select_files(files, shard=None, only=None):
                 for name in only):
             raise ValueError('only selection is not a list of file names')
         names = {path.name: path for path in files}
+        # `only` names files in the inventory, not paths: reducing
+        # 'elsewhere/test_a.py' to its basename silently ran the
+        # inventory's test_a.py and attested it under the name given.
+        pathed = sorted(str(name) for name in only
+                        if Path(name).name != str(name))
+        if pathed:
+            raise ValueError('only selection is not a file name: '
+                             + ', '.join(pathed))
         missing = sorted(name for name in only if Path(name).name not in names)
         if missing:
             raise ValueError('not in the test inventory: ' + ', '.join(missing))
