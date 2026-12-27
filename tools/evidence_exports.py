@@ -88,7 +88,16 @@ def comparable_export(path):
         # several objdump runs. A header starts the file or follows a blank
         # line and ends at the BFD name, so other evidence lines stay
         # byte-exact even when they contain the same ': file format ' text.
-        return re.sub(rb'(?m)(\A(?:\r?\n)*|\n\r?\n)[^\r\n]+'
-                      rb'(?=: +file format \S+\r?$)',
+        # The leading header always names the local binary. A later
+        # header is a concatenated run's only when the run's own
+        # section banner follows it; a blank-line-separated evidence
+        # line that merely ends in ": file format ..." is content,
+        # and normalizing it made distinct exports compare equal.
+        raw = re.sub(rb'(\A(?:\r?\n)*)[^\r\n]+'
+                     rb'(?=: +file format \S+\r?$)',
+                     rb'\g<1><binary>', raw, flags=re.M)
+        return re.sub(rb'(\n\r?\n)[^\r\n]+'
+                      rb'(?=: +file format \S+\r?\n(?:\r?\n)+'
+                      rb'(?:Disassembly|Contents) of section )',
                       rb'\g<1><binary>', raw)
     return raw
