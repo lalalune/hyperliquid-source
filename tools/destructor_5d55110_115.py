@@ -191,6 +191,13 @@ def destroy_object(obj):
     (no subclass or dict-key aliasing) and the whole object is validated before
     any delete is emitted. The input is not mutated.
     """
+    # NODE_SIZE/MASK64/STRING_OFFSETS spell the delete
+    # size, qword width and string fields: rebound, nodes
+    # freed foreign and foreign offsets deleted.
+    if globals().get("NODE_SIZE") != 0x60 or \
+            globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("STRING_OFFSETS") != (0x290, 0x270, 0x250, 0x230, 0x210, 0x1F0, 0x1D0, 0x1B0, 0x190, 0x170, 0x150, 0x130, 0x40, 0x20, 0x00):
+        raise ValueError("destructor constants are not pinned")
     if (type(obj) is not dict or any(type(key) is not str for key in obj)
             or set(obj) != {"teardown_list", "inline_list", "strings"}):
         raise ValueError("object must carry 'teardown_list', "
