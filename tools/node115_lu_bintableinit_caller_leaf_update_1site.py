@@ -932,7 +932,7 @@ def main(argv=()):
             try:
                 with open(cache_path, "w") as f:
                     json.dump({"fingerprint": fp, "priors": priors,
-                               "pskipped": pskipped}, f)
+                               "pskipped": pskipped}, f, sort_keys=True)
             except Exception:
                 pass
     mine_set = set(mine)
