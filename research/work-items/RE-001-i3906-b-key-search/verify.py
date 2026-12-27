@@ -7,6 +7,19 @@ from pathlib import Path
 import struct
 import subprocess
 
+EXPECTED_OFFLINE_LOG_SHA256 = 'd4a50b7bc5e3b385b17426b696061386b70f51c72affef88337109489604a3cf'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SPEC = spec_from_file_location("ring_proof", HERE.parent / "RE-001-i3906-b-ring-search/verify.py")
