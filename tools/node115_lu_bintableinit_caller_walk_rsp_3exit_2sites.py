@@ -11,6 +11,17 @@ import os
 import re
 import struct
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
@@ -918,7 +929,7 @@ def main(argv=()):
         except Exception:
             skipped += 1
     # also scan this worktree's own merged-tree records (the worktree checkout itself)
-    for path in glob.glob(os.path.join(ROOT, "research", "work-items", "*", "records.json")):
+    for path in _sorted_paths(glob.glob(os.path.join(ROOT, "research", "work-items", "*", "records.json"))):
         if SLUG in path:
             continue
         try:
@@ -948,7 +959,7 @@ def main(argv=()):
 
     # ---------------------------------------------------------------- slug
     check("slug is the pinned reference packet", prior_corpus.is_reference_packet(ROOT, SLUG, rec))
-    own = [p for p in glob.glob(os.path.join(ROOT, "research", "work-items", SLUG))]
+    own = [p for p in _sorted_paths(glob.glob(os.path.join(ROOT, "research", "work-items", SLUG)))]
     check("slug only own dir", own == [PACKET], own)
 
     # ---------------------------------------------------------------- MANIFEST
