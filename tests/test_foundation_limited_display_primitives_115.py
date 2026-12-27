@@ -30,6 +30,8 @@ class LimitedDisplayPrimitiveTests(unittest.TestCase):
         cls.computed = verify.analyze()
 
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-015-node115-limited-display-primitives/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/pfm/Cargo.toml', 'harness/pfm/src/lib.rs', 'harness/pfm/src/limited_display.rs', 'offline.log', 'ours.bin', 'ours.json', 'records.json', 'verify.py'])
         lines = [x for x in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if x.strip()]
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
