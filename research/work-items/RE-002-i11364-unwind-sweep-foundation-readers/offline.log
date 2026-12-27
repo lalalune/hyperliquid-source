@@ -1,0 +1,95 @@
+RE-002 #11364 / RE-001 #3906 | Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Initial single-layout builds, compiler CFA minus node CFA bytes
+pad 0x2daee20 4 probe.probe.16840bf11b9b0e7e-cgu.12.rcgu.o
+pad 0x2dc17f0 4 probe.probe.16840bf11b9b0e7e-cgu.10.rcgu.o
+pad 0x2dc4cf0 4 probe.probe.16840bf11b9b0e7e-cgu.12.rcgu.o
+pad 0x4dd26f0 4 driver.rows.rows.228848f345f7a5ab-cgu.10.rcgu.o.rcgu.o
+pad 0x4dd37f0 4 driver.rows.rows.228848f345f7a5ab-cgu.10.rcgu.o.rcgu.o
+pad 0x4dd1ce0 4 driver.rows.rows.228848f345f7a5ab-cgu.10.rcgu.o.rcgu.o
+pad 0x3cdfee0 4 driver.rows.rows.228848f345f7a5ab-cgu.10.rcgu.o.rcgu.o
+pad 0x3cdb2a0 4 driver.rows.rows.228848f345f7a5ab-cgu.10.rcgu.o.rcgu.o
+pad 0x4dd1000 4 driver.rows.rows.228848f345f7a5ab-cgu.10.rcgu.o.rcgu.o
+pad 0x3ce6720 4 driver.rows.rows.228848f345f7a5ab-cgu.7.rcgu.o.rcgu.o
+pad 0x3ce7650 4 driver.driver.7c4fcc6615958969-cgu.11.rcgu.o
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-readers/build.sh work/map-readers-a
+maps8 8
+keyed-inserts heartbeat 10
+keyed-inserts digest 10
+keyed-inserts flag 10
+owned-row-inserts tree 6
+owned-row-inserts tag 6
+owned-row-inserts tag 16
+removal-layouts left 16
+removal-layouts right 16
+removal-layouts tagged 8
+removal-layouts owner 8
+    Finished `release` profile [optimized] target(s) in 32.74s
+    Finished `release` profile [optimized] target(s) in 3.73s
+  = note: rust-lld: error: undefined symbol: _rjem_sdallocx
+          rust-lld: error: undefined symbol: _rjem_malloc
+          rust-lld: error: undefined symbol: _rjem_realloc
+          rust-lld: error: undefined symbol: _rjem_mallocx
+          rust-lld: error: undefined symbol: _rjem_rallocx
+          rust-lld: error: undefined symbol: _rjem_calloc
+error: could not compile `fam_a_decode_bin` (bin "fam_a_decode_bin") due to 1 previous error
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-readers/replay.py --objects work/map-readers-a
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+44 exact frames; 39392 code bytes
+relocations [(2, 112), (4, 329), (9, 235), (22, 40)]
+exception tables 36
+ledger sha256 9ada778c3593b7c43bee9d0b67be3ed61517ead5a64cac826781b1812ac9d984
+bash research/work-items/RE-002-i11364-unwind-sweep-foundation-readers/build.sh work/map-readers-b
+maps8 8
+keyed-inserts heartbeat 10
+keyed-inserts digest 10
+keyed-inserts flag 10
+owned-row-inserts tree 6
+owned-row-inserts tag 6
+owned-row-inserts tag 16
+removal-layouts left 16
+removal-layouts right 16
+removal-layouts tagged 8
+removal-layouts owner 8
+    Finished `release` profile [optimized] target(s) in 29.30s
+    Finished `release` profile [optimized] target(s) in 3.07s
+  = note: rust-lld: error: undefined symbol: _rjem_sdallocx
+          rust-lld: error: undefined symbol: _rjem_malloc
+          rust-lld: error: undefined symbol: _rjem_realloc
+          rust-lld: error: undefined symbol: _rjem_rallocx
+          rust-lld: error: undefined symbol: _rjem_mallocx
+          rust-lld: error: undefined symbol: _rjem_calloc
+error: could not compile `fam_a_decode_bin` (bin "fam_a_decode_bin") due to 1 previous error
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-readers/replay.py --objects work/map-readers-b
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+44 exact frames; 39392 code bytes
+relocations [(2, 112), (4, 329), (9, 235), (22, 40)]
+exception tables 36
+ledger sha256 9ada778c3593b7c43bee9d0b67be3ed61517ead5a64cac826781b1812ac9d984
+python3 -B research/work-items/RE-002-i11364-unwind-sweep-foundation-readers/replay.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+44 exact frames; 39392 code bytes
+relocations [(2, 112), (4, 329), (9, 235), (22, 40)]
+exception tables 36
+ledger sha256 9ada778c3593b7c43bee9d0b67be3ed61517ead5a64cac826781b1812ac9d984
+python3 -B tools/run_tests.py --only tests/test_foundation_reader_frames_115.py
+
+[1/1] test_foundation_reader_frames_115.py
+test_complete_ledger (test_foundation_reader_frames_115.FoundationReaderFrames.test_complete_ledger) ... ok
+test_every_code_body_and_extent (test_foundation_reader_frames_115.FoundationReaderFrames.test_every_code_body_and_extent) ... ok
+test_extra_cfa_padding_is_a_difference (test_foundation_reader_frames_115.FoundationReaderFrames.test_extra_cfa_padding_is_a_difference) ... ok
+test_frames_even_with_fresh_digest (test_foundation_reader_frames_115.FoundationReaderFrames.test_frames_even_with_fresh_digest) ... ok
+test_relocation_controls (test_foundation_reader_frames_115.FoundationReaderFrames.test_relocation_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.270s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
