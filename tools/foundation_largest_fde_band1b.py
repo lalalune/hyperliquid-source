@@ -313,6 +313,13 @@ def _validate_section(blob, section, name):
         name + ' address and offset are not page-congruent'
     assert section['offset'] + section['size'] <= len(blob), \
         name + ' extent overruns the target file'
+    # sh_addralign is not just a power of two: ELF requires sh_addr
+    # congruent to 0 modulo it, and the span must not wrap the
+    # 64-bit address space (elf_index.sections() refuses both).
+    assert section['addr'] % align == 0, \
+        name + ' address is not aligned to its sh_addralign'
+    assert section['addr'] + section['size'] <= 1 << 64, \
+        name + ' span wraps the address space'
     return section
 
 
