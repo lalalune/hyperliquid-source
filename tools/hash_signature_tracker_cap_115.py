@@ -33,6 +33,31 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 
 def _require_fields(*names):
@@ -189,29 +214,29 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'cap': {
-            'compare': '0x537bf33 (insert %s) and 0x537b123 (twin 0x537aa60): cmp rax, 0x897; ja skips the new (height, digest) record' % hex(INSERT),
-            'count_fn': hex(COUNT),
-            'count_direct_calls': [hex(v) for v in census[COUNT]],
+            'compare': '0x537bf33 (insert %s) and 0x537b123 (twin 0x537aa60): cmp rax, 0x897; ja skips the new (height, digest) record' % _hex_strict(INSERT),
+            'count_fn': _hex_strict(COUNT),
+            'count_direct_calls': [_hex_strict(v) for v in census[COUNT]],
             'iterator': 'tag 2 (ring) over store +0x18 elements of 0x50 bytes; +0x48 = &part byte (rsp+0x1ff)',
-            'overflow_location': 'l1/src/raw_signature_tracker.rs:231:9 (%s)' % hex(LOC_COUNT),
+            'overflow_location': 'l1/src/raw_signature_tracker.rs:231:9 (%s)' % _hex_strict(LOC_COUNT),
             'per_record': 'skip the digest equal to the height key +0x21 when byte +0x20 is 0; '
                           'else add 1 when the record collection contains the part bytes',
             'collection': 'part byte 1 -> senders +0x20; else keys +0x0',
-            'btree_hit': '%s writes tag 0 on a 32-byte memcmp match; count adds tag ^ 1' % hex(BTREE_SEARCH),
-            'ring_hit': '%s returns 0 on a match; count adds rax == 0' % hex(RING_SEARCH),
+            'btree_hit': '%s writes tag 0 on a 32-byte memcmp match; count adds tag ^ 1' % _hex_strict(BTREE_SEARCH),
+            'ring_hit': '%s returns 0 on a match; count adds rax == 0' % _hex_strict(RING_SEARCH),
         },
         'repeat_signer': {
-            'key_insert': hex(KEY_SET_INSERT),
-            'key_insert_calls': [hex(v) for v in census[KEY_SET_INSERT]],
-            'sender_insert': hex(SENDER_SET_INSERT),
-            'sender_insert_calls': [hex(v) for v in census[SENDER_SET_INSERT]],
+            'key_insert': _hex_strict(KEY_SET_INSERT),
+            'key_insert_calls': [_hex_strict(v) for v in census[KEY_SET_INSERT]],
+            'sender_insert': _hex_strict(SENDER_SET_INSERT),
+            'sender_insert_calls': [_hex_strict(v) for v in census[SENDER_SET_INSERT]],
             'hit': 'ring hit (0x4dd2951) overwrites the 0x48-byte value at item +0x20 '
                    '(0x68-byte items) and returns 1 with the old value',
         },
         'tag_10_11': {
-            'recorder': '%s via slot %s' % (hex(RECORDER), hex(RECORDER_SLOT)),
-            hex(UPDATE_A): ['0x5afaa83 edi=10 loc 107:28', '0x5afac32 edi=10 loc 123:32'],
-            hex(UPDATE_B): ['0x5afb063 edi=11 loc 107:28', '0x5afb212 edi=11 loc 123:32'],
+            'recorder': '%s via slot %s' % (_hex_strict(RECORDER), _hex_strict(RECORDER_SLOT)),
+            _hex_strict(UPDATE_A): ['0x5afaa83 edi=10 loc 107:28', '0x5afac32 edi=10 loc 123:32'],
+            _hex_strict(UPDATE_B): ['0x5afb063 edi=11 loc 107:28', '0x5afb212 edi=11 loc 123:32'],
             'location_file': STRINGS[0x44d8e1].decode(),
         },
         'gates_changed': False,
