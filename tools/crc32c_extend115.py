@@ -140,7 +140,7 @@ def generated_tables():
     for i in range(256):
         crc = i
         for _ in range(8):
-            crc = (crc >> 1) ^ POLY if crc & 1 else crc >> 1
+            crc = (crc >> 1) ^ 0x82F63B78 if crc & 1 else crc >> 1
         t0.append(crc)
     tables = {'T0': t0}
     prev = t0
@@ -199,6 +199,12 @@ def crc32c_extend(crc, data, tables):
     empty input the identity.
     """
     tables = _exact_tables(tables)
+    # Shape alone is not the pinned slicing tables: any four
+    # 256-dword lists (e.g. all zeros) folded the data under
+    # foreign arithmetic while still reporting a CRC32C result.
+    # The tables are the polynomial-derived ones or they refuse.
+    if tables != generated_tables():
+        raise ValueError('tables are not the pinned CRC32C tables')
     data = _exact_data(data)
     t0, t1, t2, t3 = tables['T0'], tables['T1'], tables['T2'], tables['T3']
     crc = _u32(crc, 'crc') ^ 0xFFFFFFFF
