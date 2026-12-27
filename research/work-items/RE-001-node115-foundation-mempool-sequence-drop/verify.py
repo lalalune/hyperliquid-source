@@ -198,7 +198,19 @@ def layout(t):
         assert (128*n == 136*n) == (n == 0)
 
 
+EXPECTED_OFFLINE_LOG_SHA256 = '0ddd9cd4679d0f49a9dd68318b0d42889934ede4d73b93b3a48bbca0a2422cb7'
+
+def offline_log_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_OFFLINE_LOG_SHA256 else 'offline.log'
+
+
 def main(paths):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log', 'rb').read()):
+        raise AssertionError('offline.log exact mismatch')
     if not __debug__ or len(paths) != 9 or len(set(p.resolve() for p in paths)) != 9:
         raise ValueError("supply distinct split A/B, base, wire, nested, element, array, retain and both builds")
     t = state.Target()
