@@ -21,6 +21,8 @@ class GossipConfigFallback(unittest.TestCase):
         cls.records = json.loads((PACKET / 'records.json').read_text())
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-gossip-config-fallback/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'build.sh', 'experiments.sh', 'model.bin', 'model/Cargo.lock', 'model/Cargo.toml', 'model/ext/Cargo.toml', 'model/ext/src/lib.rs', 'model/node/Cargo.toml', 'model/node/src/file_tracker.rs', 'model/node/src/gossip_config.rs', 'model/node/src/limited_display.rs', 'model/node/src/main.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             expected, name = line.split(None, 1)
             data = (PACKET / name.lstrip('*')).read_bytes()
