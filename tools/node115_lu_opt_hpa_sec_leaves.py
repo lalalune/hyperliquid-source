@@ -1125,7 +1125,7 @@ def parse_eh_frame(data, secs):
     return out
 
 
-SKIP_KEYS = ("census", "cited", "survey", "callers",
+SKIP_KEYS = ("census", "cited", "cited_only_not_claimed", "cited_not_claimed", "survey", "callers",
              "largest_caller_fde", "fde")
 
 
@@ -1187,7 +1187,7 @@ def collect_ranges(node, out):
         raise ValueError("collect_ranges requires an exact dict/list")
     seen = set()
 
-    def walk(value):
+    def walk(value, inside=False, top=True):
         if type(value) is dict or type(value) is list:
             if id(value) in seen:
                 raise ValueError("record is cyclic")
@@ -1197,8 +1197,22 @@ def collect_ranges(node, out):
                 if type(key) is not str:
                     raise ValueError("record keys must be exact strings")
                 _text(key, "record key")
+            if inside and "range" not in value \
+                    and "start" in value and "end" in value:
+                lo = _range_num(value["start"])
+                hi = _range_num(value["end"])
+                if hi <= lo:
+                    raise ValueError("claimed range is not forward")
+                out.append((lo, hi))
             for key, val in value.items():
                 if key in SKIP_KEYS:
+                    continue
+                if key == "range" and (inside or "name" in value):
+                    r = parse_range_value(val)
+                    if r is None:
+                        raise ValueError(
+                            "claimed range is not exact: %r" % (val,))
+                    out.append(r)
                     continue
                 if key in ("exhibits", "windows"):
                     if type(val) is list:
@@ -1217,30 +1231,12 @@ def collect_ranges(node, out):
                         if type(e) is not dict:
                             raise ValueError(
                                 "%s item is not an exact object" % key)
-                        for item_key in e:
-                            if type(item_key) is not str:
-                                raise ValueError(
-                                    "record keys must be exact strings")
-                            _text(item_key, "record key")
-                        if "range" in e:
-                            r = parse_range_value(e["range"])
-                            if r is None:
-                                raise ValueError(
-                                    "claimed range is not exact: %r"
-                                    % (e["range"],))
-                            out.append(r)
-                        elif "start" in e and "end" in e:
-                            lo = _range_num(e["start"])
-                            hi = _range_num(e["end"])
-                            if hi <= lo:
-                                raise ValueError(
-                                    "claimed range is not forward")
-                            out.append((lo, hi))
+                        walk(e, inside=True, top=False)
                 else:
-                    walk(val)
+                    walk(val, inside=inside, top=False)
         elif type(value) is list:
             for val in value:
-                walk(val)
+                walk(val, inside=inside or top, top=False)
 
     walk(node)
     return out
