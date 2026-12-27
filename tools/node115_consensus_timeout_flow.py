@@ -416,6 +416,11 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x0F and not opsize and not rep and not repne
+            and window[pos] == 0x5f):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("maxps", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1248,6 +1253,20 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "maxps":
+            dst = self.xmm[row.a[1]]
+            src = self.vector(row.b)
+            result = 0
+            for index in range(4):
+                shift = 32 * index
+                left_bits = (dst >> shift) & MASK[4]
+                right_bits = (src >> shift) & MASK[4]
+                left = struct.unpack("<f", struct.pack("<I", left_bits))[0]
+                right = struct.unpack("<f", struct.pack("<I", right_bits))[0]
+                lane_bits = left_bits if left > right else right_bits
+
+                result |= lane_bits << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
