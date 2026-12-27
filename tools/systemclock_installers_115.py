@@ -235,8 +235,9 @@ class OptionsVector:
             else:
                 moved.append(dict(record))
         self.records = moved
+        if self.capacity:
+            self.buffer_freed = True
         self.capacity = new_capacity
-        self.buffer_freed = True
         return new_capacity
 
     def destroy(self):
@@ -244,8 +245,9 @@ class OptionsVector:
         free the buffer."""
         disposed = len(self.records)
         self.records = []
+        if self.capacity:
+            self.buffer_freed = True
         self.capacity = 0
-        self.buffer_freed = True
         return disposed
 
 
@@ -318,8 +320,8 @@ class EmulatedClock(Wrapper):
         self.size = EMULATED_SIZE
         self.seeded = seed  # +0x30
         self.offset40 = 0  # +0x40
-        self.mode = mode  # +0x48 and +0x49
-        self.mode_dup = mode
+        self.mode = mode & 0xFF  # +0x48 and +0x49, one byte each
+        self.mode_dup = mode & 0xFF
 
     @classmethod
     def ctor_c1(cls, wrapped, mode, get_current_time):
@@ -336,7 +338,15 @@ class EmulatedClock(Wrapper):
         obj.size = EMULATED_SIZE
         obj.options.append("", "this+0x20", 0x6504B80)
         obj.vtable = EMULATED_VTABLE  # then the emulated vtable
-        _out, value_out = get_current_time(0x4FB647D0)
+        try:
+            _out, value_out = get_current_time(0x4FB647D0)
+        except BaseException:
+            # Landing pad 0x602934c: the already-built wrapper
+            # base is destroyed, releasing the wrapped copy.
+            if not _is_null_qword(obj.wrapped):
+                obj.wrapped.release()
+                obj.wrapped = None
+            raise
         obj.seeded = value_out  # +0x30
         obj.offset40 = 0  # +0x40, zeroed by the ctor
         # 0x60293ee movzbl %bpl,%eax; 0x60293f4 mov %cl,%ah; 0x602940f
