@@ -1,4 +1,5 @@
 """Check the #115 address-set reserve failure and its replacement."""
+import hashlib
 import copy
 import importlib.util
 import json
@@ -11,6 +12,24 @@ SHARD = ROOT / "research/byte-windows/re-001-node115-address-set-rebuilds.json"
 spec = importlib.util.spec_from_file_location("address_set_reserve", PACKET / "rebuild.py")
 r = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(r)
+
+
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
 
 
 @unittest.skipUnless(r.v.ELF.is_file(), "requires node #115")
@@ -68,6 +87,18 @@ class AddressSetReserve(unittest.TestCase):
         objects[1]["body"] = objects[1]["body"][:127 * 2]
         with self.assertRaisesRegex(ValueError, "body lengths"):
             r.compare(self.node, objects)
+
+
+
+class PacketManifest(unittest.TestCase):
+    def test_manifest(self):
+        entries = manifest_entries((PACKET / "MANIFEST.sha256").read_text(encoding="utf-8"))
+        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
 
 if __name__ == "__main__":
