@@ -64,6 +64,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(os.path.abspath(__file__)).parent.parent
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -1199,10 +1224,10 @@ def objdump_lines(lo, hi, packet_dir=None):
     packet = _packet() if packet_dir is None else _packet_dir(packet_dir)
     for name in FDE_NAMES:
         if (FDES[name][0], FDES[name][1]) == (lo, hi):
-            lines = _decode_text(
+            lines = _split_ascii_lines(_decode_text(
                 _read_file(packet / (name + ".objdump.txt"),
                            "objdump exhibit"),
-                "objdump exhibit").splitlines()
+                "objdump exhibit"))
             claimed = _hex_bytes(
                 _read_file(packet / (name + ".hex"), "hex exhibit"),
                 name + ".hex")
@@ -1219,7 +1244,7 @@ def strict_count(objdump_path):
     without following symlinks."""
     text = _decode_text(
         _read_file(objdump_path, "objdump exhibit"), "objdump exhibit")
-    return len(_instruction_addrs(text.splitlines()))
+    return len(_instruction_addrs(_split_ascii_lines(text)))
 
 
 def check_manifest(packet_dir=None):
@@ -1251,9 +1276,9 @@ def parse_objdump(path):
     a strict instruction line, read without following symlinks;
     the old regex silently dropped any line it did not match.
     """
-    lines = _decode_text(
+    lines = _split_ascii_lines(_decode_text(
         _read_file(path, "objdump exhibit"),
-        "objdump exhibit").splitlines()
+        "objdump exhibit"))
     _strict_tuples(lines)
     ins = []
     for line in lines:
