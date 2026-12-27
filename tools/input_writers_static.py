@@ -628,7 +628,7 @@ def caller_census(data):
     body = bytes(data[off:off + size])
     calls = {name: [] for name in CENSUS_SUBJECTS.values()}
     i = body.find(b'\xe8')
-    while i != -1:
+    while i != -1 and i + 5 <= size:
         va = base + i
         target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
