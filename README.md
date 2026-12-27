@@ -119,6 +119,11 @@ preserve original slot indices or project spot balances with and without
 holds. These dependency functions fall outside the provisional list.
 The spot diagnostic source location still differs.
 
+The [JSON map reader comparison](research/work-items/RE-001-i3906-foundation-map-reader-operands/)
+checks 1,842 previously unrecorded data references across 336 readers.
+All match with the vendored serde_json 1.0.152 and a mapped source path.
+With 1.0.154, 335 references report a different line in `read.rs`.
+
 The [BugAlertAck JSON reader](research/work-items/RE-001-i3906-bug-alert-reader/)
 matches all 2,643 code bytes after placement. Its compiler source paths
 still differ. The [relocation comparison](research/work-items/RE-001-i3906-listed-relocations/)
