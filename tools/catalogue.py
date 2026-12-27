@@ -158,6 +158,11 @@ DATA_COVERAGE_DIR = 'research/catalogue/data-coverage'
 
 
 def published_data_shards(data_rows, shard_rows=DATA_COVERAGE_SHARD_ROWS):
+    # A non-positive shard size planned no shard files while the index
+    # still attested total_windows rows, publishing an empty catalogue
+    # under a non-zero total (zero died as a raw range() error).
+    if type(shard_rows) is not int or shard_rows <= 0:
+        raise ValueError(f'shard_rows must be a positive integer: {shard_rows!r}')
     shards = []
     files = {}
     for idx in range(0, len(data_rows), shard_rows):
