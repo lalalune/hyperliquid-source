@@ -182,7 +182,7 @@ def verify(root):
         # The real index can hide changed tracked bytes with assume-unchanged
         # or skip-worktree. Compare HEAD through a fresh index without changing
         # the user's flags, stat cache, sparse checkout or split-index files.
-        with tempfile.TemporaryDirectory(prefix='hl-source-index-') as temporary:
+        with tempfile.TemporaryDirectory(prefix='hl-source-index-', ignore_cleanup_errors=True) as temporary:
             env = dict(os.environ, GIT_INDEX_FILE=str(Path(temporary) / 'index'))
             options = ('-c', 'core.ignorestat=false', '-c', 'core.splitIndex=false')
             git(root, repo['path'], *options, 'read-tree', '--no-sparse-checkout', 'HEAD', env=env)
