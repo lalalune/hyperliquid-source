@@ -613,6 +613,13 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0x7C, 0x7D) and repne and not opsize and not rep:
+            # SSE3 horizontal add/subtract of packed singles; the
+            # bare and 66 forms are other instructions and stay
+            # undecodable here.
+            reg, rm = modrm(True)
+            return finish("haddps" if two == 0x7C else "hsubps",
+                          ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1240,6 +1247,24 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("haddps", "hsubps"):
+            # Result lanes: [a0 op a1, a2 op a3, b0 op b1, b2 op b3]
+            # over the destination (a) and source (b) singles.
+            lanes = []
+            for operand in (self.xmm[row.a[1]], self.vector(row.b)):
+                singles = [struct.unpack(
+                    "<f", struct.pack("<I", (operand >> shift)
+                                      & MASK[4]))[0]
+                    for shift in (0, 32, 64, 96)]
+                if op == "haddps":
+                    lanes += [singles[0] + singles[1],
+                              singles[2] + singles[3]]
+                else:
+                    lanes += [singles[0] - singles[1],
+                              singles[2] - singles[3]]
+            self.xmm[row.a[1]] = sum(
+                struct.unpack("<I", struct.pack("<f", value))[0]
+                << (32 * index) for index, value in enumerate(lanes))
         else:
             self.step_vector(row, op)
         return row.next
