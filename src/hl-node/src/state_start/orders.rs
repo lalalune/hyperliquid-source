@@ -89,6 +89,9 @@ pub(crate) struct Orders {
     elsewhere: BTreeSet<Address>,
     /// Account and token of each balance that got a hold back.
     released: BTreeSet<(Address, u64)>,
+    /// This block's new holds, drained into the spot ledger before commit.
+    /// The separate released set spans all blocks since the state file.
+    pending_holds: Vec<(Address, u64, u64)>,
     /// Account and book of each order that went.
     touched: BTreeSet<(Address, (bool, u64))>,
     /// Rows of cancel requests, and those of them that found an order.
@@ -193,6 +196,7 @@ impl Orders {
             counts: locus.ust.rows.iter().filter(|(_, row)| row.no != 0).map(|(user, row)| (user.0, row.no)).collect(),
             frozen: BTreeSet::new(),
             released: BTreeSet::new(),
+            pending_holds: Vec::new(),
             touched: BTreeSet::new(),
             requested: 0,
             cancelled: 0,
@@ -244,6 +248,21 @@ impl Orders {
                 self.positions.insert((user.0, *asset), (position.size.0, leverage.0.get()));
             }
         }
+    }
+
+    pub(crate) fn apply_holds(&mut self, spot: &mut super::SpotClearinghouse) -> Result<(), String> {
+        for (user, token, hold) in self.pending_holds.drain(..) {
+            // Old local ledgers only kept membership and the holds in Orders.
+            // Never fabricate a total or entry value for one of those rows.
+            let token = usize::try_from(token).map_err(|_| "spot token index out of range")?;
+            let balance = spot.user_states.get_mut(&user).and_then(|rows| rows.get_mut(&token));
+            match balance {
+                Some(balance) => balance.hold = hold,
+                None if spot.tokens.is_empty() => {}
+                None => return Err("a released hold without a spot balance".into()),
+            }
+        }
+        Ok(())
     }
 
     /// Put the orders and all that their cancels changed into the state they came from.
@@ -461,6 +480,7 @@ impl Orders {
         let hold = self.holds.get_mut(&(user.0, token)).ok_or("an order without its balance")?;
         *hold = hold.saturating_sub(amount);
         self.released.insert((user.0, token));
+        self.pending_holds.push((user.0, token, *hold));
         Ok(())
     }
 
@@ -492,6 +512,7 @@ impl Orders {
             frozen: take::<Vec<_>>(input)?.into_iter().collect(),
             elsewhere: take::<Vec<_>>(input)?.into_iter().collect(),
             released: take::<Vec<_>>(input)?.into_iter().collect(),
+            pending_holds: Vec::new(),
             touched: take::<Vec<_>>(input)?.into_iter().collect(),
             requested: 0,
             cancelled: 0,

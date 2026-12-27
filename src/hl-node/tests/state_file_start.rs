@@ -365,6 +365,69 @@ fn cancel(asset: u32, oid: u64) -> Vec<u8> {
 
 #[test]
 fn orders_of_a_state_file_are_cancelled_with_or_without_a_restart() {
+    fn check_spot_reply(engine: NodeEngine, block_index: usize) {
+        use hl_node::engine::format_hex_20;
+        use hl_node::http_server::{HttpServerConfig, LocalHttpServer};
+        use std::sync::{Arc, RwLock};
+
+        let config = HttpServerConfig {
+            bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        };
+        let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+        let query = |user: &Address, usdc: &str, spt: &str| {
+            let request = format!(r#"{{"type":"spotClearinghouseState","user":"{}"}}"#, format_hex_20(user));
+            let reply = http_post(server.local_addr(), "/info", &request).unwrap();
+            assert_eq!(reply.status_code, 200);
+            let row = |name: &str, token: usize, hold: &str| {
+                format!(r#"{{"coin":"{name}","token":{token},"total":"10000.0","hold":"{hold}","entryNtl":"0.0"}}"#)
+            };
+            assert_eq!(reply.body, format!(r#"{{"balances":[{},{}]}}"#, row("USDC", 0, usdc), row("SPT", 1, spt)));
+        };
+        // Order 120 has only 20,000 of its original 50,000 lots left.
+        query(&OWNER, "29.1", if block_index == 0 { "500.0" } else { "300.0" });
+        if block_index < 2 {
+            query(&DUE, "49.0", "2000.0");
+        } else {
+            query(&DUE, "0.0", "0.0");
+        }
+        server.stop();
+    }
+
+    fn check_balances(engine: &NodeEngine, checkpoint: &NamedCheckpoint, stage: &str) {
+        use hl_node::engine::format_hex_20;
+        const OBSERVED: &str = include_str!(
+            "../../../research/work-items/RE-012-i11358-restored-spot/balances.tsv"
+        );
+        let spot = &checkpoint.locus.scl;
+        let mut projected = Vec::new();
+        for (owner, row) in &spot.user_states.0 {
+            let expected: Vec<_> = row.balances.iter()
+                .map(|(&id, b)| (id as usize, b.total.0, b.hold.0, b.entry.0))
+                .collect();
+            let actual: Vec<_> = engine.spot_user_balances(&owner.0).into_iter()
+                .map(|(id, b)| (id, b.total, b.hold, b.entry_ntl))
+                .collect();
+            assert_eq!(actual, expected, "balances for {:?}", owner.0);
+            for (id, total, hold, entry) in actual {
+                let spec = &engine.spot_tokens()[id];
+                projected.push(format!(
+                    "{stage}\t{}\t{id}\t{}\t{}\t{total}\t{hold}\t{entry}",
+                    format_hex_20(&owner.0), spec.name, spec.wei_decimals
+                ));
+            }
+        }
+        let observed = OBSERVED.lines().filter(|line| line.split_once('\t').unwrap().0 == stage);
+        assert_eq!(projected, observed.collect::<Vec<_>>(), "{stage}");
+        assert_eq!(engine.spot_tokens().len(), spot.meta.token_infos.len());
+        for (token, info) in engine.spot_tokens().iter().zip(&spot.meta.token_infos) {
+            assert_eq!(token.name, info.spec.name);
+            assert_eq!(token.sz_decimals, info.spec.sz_decimals.0);
+            assert_eq!(token.wei_decimals, info.spec.wei_decimals.0);
+        }
+    }
+
     let mut start = decode_named_checkpoint(ORDERS).unwrap();
     let time = |ms: u64| 1_704_164_645_678 + ms;
     let by_id = OrderAction::CancelByCloid {
@@ -395,6 +458,7 @@ fn orders_of_a_state_file_are_cancelled_with_or_without_a_restart() {
     whole.file(&bytes);
     parts.file(&bytes);
     let mut engine = whole.open().unwrap();
+    check_balances(&engine, &start, "start");
     assert_eq!(write_state(&engine, &whole.data()).unwrap(), bytes);
     let expected = [vec![Ok(101), Err(())], vec![Ok(120)], vec![Ok(102)]];
     let mut last = Vec::new();
@@ -417,6 +481,10 @@ fn orders_of_a_state_file_are_cancelled_with_or_without_a_restart() {
         last = write_state(&engine, &whole.data()).unwrap();
         assert_eq!(write_state(&other, &parts.data()).unwrap(), last);
         let after = decode_named_checkpoint(&last).unwrap();
+        let stage = ["start", "cloid", "due"][i];
+        check_balances(&engine, &after, stage);
+        check_balances(&other, &after, stage);
+        check_spot_reply(other, i);
         let mut books = after.perp_dexs.0[0].books.0.iter().chain(&after.spot_books.0);
         // `DUE` has orders until the last block.
         assert_eq!(books.any(|book| book.user_states.contains_key(&User(DUE))), i < 2, "block {i}");
