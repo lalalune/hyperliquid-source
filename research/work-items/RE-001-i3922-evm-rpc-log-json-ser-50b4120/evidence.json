@@ -1,0 +1,342 @@
+{
+  "work_item": "RE-001-i3922-evm-rpc-log-json-ser-50b4120",
+  "issue": "#3922",
+  "related_issues": [
+    "#3917",
+    "#3918",
+    "#3929"
+  ],
+  "component": "evm-rpc",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x50b4120",
+    "va_end": "0x50b423b",
+    "file_offset": "0x50b3120",
+    "bytes": 283,
+    "body_sha256": "9b7f7ed7df5801b91b5c92d09fc37bb0cc32f2d3054b3d964dd241e04d58a208",
+    "fde_index": 99347,
+    "fde_va": "0xf4ea3c",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_call_count": 2,
+    "direct_call_sites": [
+      "0x5084770",
+      "0x50847d5"
+    ],
+    "tail_call_count": 0,
+    "rela_dyn_refs": [],
+    "caller": {
+      "va_start": "0x5084680",
+      "va_end": "0x5084937",
+      "bytes": 695,
+      "fde_index": 98931,
+      "registered_window_id": "node115-deps-wave-alloy-serde-5084680"
+    }
+  },
+  "data_witnesses": {
+    "rodata_literals": {
+      "0x93e634": "topics",
+      "0x45a158": "data",
+      "0x91c251": "internal error: entered unreachable code"
+    },
+    "got_entries": {
+      "0x64df730": "0x1680e60"
+    },
+    "panic_location": {
+      "va": "0x64a1ed0",
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      "line": 678,
+      "column": 42
+    }
+  },
+  "callee_witnesses": {
+    "serialize_header_flat": {
+      "va_start": "0x5083220",
+      "va_end": "0x5083384",
+      "bytes": 356,
+      "fde_index": 98921,
+      "registered_window_id": "node115-dcopy-5083220"
+    },
+    "serialize_topics_entry": {
+      "va_start": "0x5074410",
+      "va_end": "0x5074698",
+      "bytes": 648,
+      "fde_index": 98793,
+      "registered_window_id": "node115-w20-serde-json-b-5074410"
+    },
+    "serialize_data_entry": {
+      "va_start": "0x507a4c0",
+      "va_end": "0x507a648",
+      "bytes": 392,
+      "fde_index": 98846,
+      "registered_window_id": "node115-evm-compact-block-507a4c0"
+    },
+    "raw_vec_do_reserve_and_handle": {
+      "va_start": "0x5963a10",
+      "va_end": "0x5963a9e",
+      "bytes": 142,
+      "fde_index": 115145,
+      "registered_window_id": "node115-coll-w12-5963a10"
+    },
+    "core_panicking_panic": {
+      "va_start": "0x1680e60",
+      "va_end": "0x1680e72",
+      "bytes": 18,
+      "fde_index": 5396,
+      "registered_window_id": "node115-std-1680e60"
+    }
+  },
+  "external_witnesses": [
+    {
+      "offset": 61,
+      "insn_offset": 60,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x5083220",
+      "role": "direct call 0x5083220 (node115-dcopy-5083220, flattened header serializer)"
+    },
+    {
+      "offset": 77,
+      "insn_offset": 74,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x93e634",
+      "role": ".rodata 0x93e634 (\"topics\", len 6)"
+    },
+    {
+      "offset": 93,
+      "insn_offset": 92,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x5074410",
+      "role": "direct call 0x5074410 (node115-w20-serde-json-b-5074410, serialize \"topics\" entry)"
+    },
+    {
+      "offset": 109,
+      "insn_offset": 106,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x45a158",
+      "role": ".rodata 0x45a158 (\"data\", len 4)"
+    },
+    {
+      "offset": 125,
+      "insn_offset": 124,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x507a4c0",
+      "role": "direct call 0x507a4c0 (node115-evm-compact-block-507a4c0, serialize \"data\" entry)"
+    },
+    {
+      "offset": 212,
+      "insn_offset": 211,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x5963a10",
+      "role": "direct call 0x5963a10 (node115-coll-w12-5963a10, RawVecInner::do_reserve_and_handle for \"{\")"
+    },
+    {
+      "offset": 231,
+      "insn_offset": 228,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x91c251",
+      "role": ".rodata 0x91c251 (\"internal error: entered unreachable code\", len 40)"
+    },
+    {
+      "offset": 238,
+      "insn_offset": 235,
+      "kind": 2,
+      "kind_name": "R_X86_64_PC32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64a1ed0",
+      "role": ".data.rel.ro 0x64a1ed0 (Location z_vendor/serde_json/src/ser.rs:678:42)"
+    },
+    {
+      "offset": 249,
+      "insn_offset": 247,
+      "kind": 9,
+      "kind_name": "R_X86_64_GOTPCREL",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x64df730",
+      "role": "GOT 0x64df730 -> 0x1680e60 (node115-std-1680e60, core::panicking::panic)"
+    },
+    {
+      "offset": 273,
+      "insn_offset": 272,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x5963a10",
+      "role": "direct call 0x5963a10 (node115-coll-w12-5963a10, RawVecInner::do_reserve_and_handle for \"}\")"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/src/main.rs"
+    ],
+    "main_sha256": "1e4bf12a90c785dd939b220d238e853bfdb9569819344d2171e73725fdbd89bf",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "6508973e0d5dda65d5f28dff5949e5ebd7a7b049b1534ef8ff3bfd9b1861e20b",
+    "symbol": "_ZN28evm_rpc_log_json_ser_50b412018serialize_log_json17hHASH_REDACTED_E",
+    "bytes": 283,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--bin",
+      "evm_rpc_log_json_ser_50b4120",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 61,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN28evm_rpc_log_json_ser_50b412021serialize_header_flat17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 77,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.HASH_REDACTED.0"
+      },
+      {
+        "offset": 93,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN28evm_rpc_log_json_ser_50b412022serialize_topics_entry17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 109,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".Lanon.HASH_REDACTED.1"
+      },
+      {
+        "offset": 125,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN28evm_rpc_log_json_ser_50b412020serialize_data_entry17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 212,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 231,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.HASH_REDACTED.4"
+      },
+      {
+        "offset": 238,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.HASH_REDACTED.6"
+      },
+      {
+        "offset": 249,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+      },
+      {
+        "offset": 273,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hHASH_REDACTED_E"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 283,
+    "raw_equal_bytes": 245,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 243,
+    "equal_non_relocation_bytes": 243,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      61,
+      62,
+      63,
+      64,
+      77,
+      78,
+      79,
+      80,
+      93,
+      94,
+      95,
+      96,
+      109,
+      110,
+      111,
+      112,
+      125,
+      126,
+      127,
+      128,
+      212,
+      213,
+      214,
+      231,
+      232,
+      233,
+      234,
+      238,
+      239,
+      240,
+      241,
+      249,
+      250,
+      251,
+      252,
+      273,
+      274,
+      275
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": false,
+  "notes": "Zero-dependency #![forbid(unsafe_code)] rustc 1.95.0 ThinLTO reconstruction using standard opt-level = 3, lto = 'thin', codegen-units = 16 with no special compiler flags. All 10/10 relocation slots and all 5 registered callees are verified."
+}
