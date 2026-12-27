@@ -4,6 +4,17 @@
 Only the Python standard library and the repository ELF/unwind readers are used.
 Addresses identify fixed instruction windows; this is not a general x86 decoder.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -518,7 +529,7 @@ def select_fields(data, secs):
 def select_relocations(data, secs):
     sec = named_section(secs, '.rela.dyn')
     require(sec['size'] % 24 == 0, 'malformed RELA section')
-    wanted = {slot: (label, info, add) for label, slot, info, add in RELOCATIONS}
+    wanted = strict_dict_comp(((slot), ((label, info, add))) for label, slot, info, add in (RELOCATIONS))
     require(len(wanted) == len(RELOCATIONS), 'duplicate relocation selection')
     found = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
@@ -909,7 +920,7 @@ def collect(data):
     location = location_record(data, secs, relocs)
     location['reference_owner'] = location_owner(index, fdes)
     facts = derived(values, read_va(data, secs, 0x55f4760, 10, True))
-    by_start = {f['start']: f for f in fdes}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fdes))
     exceptions = []
     for label, start, _, _ in FUNCTIONS:
         exceptions.extend(lsda_rows(data, secs, by_start[start], label))
