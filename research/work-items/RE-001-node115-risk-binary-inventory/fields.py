@@ -24,7 +24,10 @@ def records(rows):
     files, out, im = E.Files(60), {}, E.Image()
     slim = lambda x: {k: x[k] for k in ('offset', 'addend', 'relaxation', 'tls_offset') if k in x} | {'kind': E.kind_of(x)}  # noqa: E731
     for w in rows:
-        left = [slim(x) for x in files.fields(w.get('relocations'))[0]]
+        left, size = [slim(x) for x in files.fields(w.get('relocations'))[0]], w['end'] - w['start']
+        body, want = files.body(w['source'], size), im.read(w['start'], size)
+        if body == want:  # a raw-equal row that still lists its fields: they are filled
+            left = []
         have, was, path = {x['offset'] for x in left}, [], ''
         for c in files.chain(w):
             if ref := c.get('relocations'):

@@ -50,15 +50,27 @@ def states(b, d):
     need(not state.shows(b, broken, basis, a, g), 'control: %#x with the other state is refused' % a)
 
 
-HELD_NAMES = {'PerpData': 'l n p s P', 'BackstopLiquidatorTokenParams': 'p P c'}
+HELD_NAMES = {'PerpData': 'l n p s P', 'BackstopLiquidatorTokenParams': 'p P c', 'RawMarginTier': 'lowerBound maxLeverage', 'RawMarginTable': 'description marginTiers',
+              'ScalarUpdates': 'usdtUsdcPx nativePx', 'ReferenceOracleScalar': 'usdtUsdcPx nativePx', 'ReferenceOracleMode': 'e a d', 'RawLeverage': 'RawLeverage',
+              'MarginTableId': 'MarginTableId', 'OracleKindMap': 'OracleKindMap Oracle ReferenceOracle'}
+# Type name and variant names that one function passes together: this ties the names to the type.
+PASSED = {0x27bf360: ('ReferenceOracleScalar', 'usdtUsdcPx nativePx'), 0x22a9af0: ('ReferenceOracleMode', 'e a d')}
+
+
+def has(b, a, name):
+    """The body holds the name: as a text or name list, or as a MessagePack string stored in pieces."""
+    return name in b.names[a] or name in I.bodykeys.written(b, a) or len(name) > 3 and I.bodykeys.packed(b, a, name)
 
 
 def by_names(b, d):
     """The hand decisions that rest on a set of names: each body holds all of them."""
     for t, names in HELD_NAMES.items():
         mine = [a for a, v in d.hand.items() if re.search(r'\b%s\b' % t, v[4])]
-        bad = ['%#x' % a for a in mine if not set(names.split()) <= set(b.names[a])]
+        bad = ['%#x' % a for a in mine if not all(has(b, a, n) for n in names.split())]
         need(mine and not bad, '%d hand decisions: the bodies hold the names %s of %s %s' % (len(mine), names, t, ' '.join(bad)))
+    need(all(t in I.bodykeys.written(b, a) and tuple(n.split()) == tuple(x for x in b.names[a] if x in n.split()) for a, (t, n) in PASSED.items()),
+         '%d functions pass a type name together with its variant names' % len(PASSED))
+    need(not has(b, 0x2751c50, 'lowerBound') and not has(b, 0x2751d30, 'lowerBound'), 'control: a name that the body does not hold is refused')
 
 
 def differ(saved):
@@ -90,7 +102,7 @@ def main():
     need(I.summarize(saved) == summary, 'summary.json follows from inventory.tsv')
     need(I.still_open(saved) == (I.HERE / 'open.tsv').read_text(), 'open.tsv is the owned functions without an exact or relocation-qualified window')
     need(I.moves(saved) == (I.HERE / 'moves.tsv').read_text(), 'moves.tsv follows from inventory.tsv')
-    need(I.weak(saved) == (I.HERE / 'weak.tsv').read_text(), 'weak.tsv is the counted functions whose owner nothing in the body shows')
+    need(I.weak(saved) == (I.HERE / 'weak.tsv').read_text(), 'weak.tsv is the counted functions whose owner the rules cannot read from the body')
     need(all(r['decision'] != I.ME or r['strength'] in ('strong', 'probable') for r in saved), 'no weak row is decided as risk')
     if (I.HERE / 'moved.tsv').is_file():
         by, moved = {r['start']: r for r in saved}, I.read('moved.tsv')

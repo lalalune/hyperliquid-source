@@ -314,7 +314,7 @@ class Decider:
         if tag:
             return 'library', 'R2', 'weak', '%s code; ' % tag + ends, where
         if name == ME:
-            return 'undecided', 'R7', 'weak', 'nothing in the body shows its owner, so it stays as on main; ' + ends + '. A type, key set or Location decides it', where
+            return 'undecided', 'R7', 'weak', 'no type, key set or line of the body has an owner in the tables of the rules, so it stays as on main; ' + ends + '. A type, key set or Location decides it', where
         if not name:
             return 'undecided', 'R7', 'weak', 'no registered window; ' + ' '.join(sorted(here)[:4]) + '; ' + ends + '. A type, key set or Location decides it', where
         why = self.rules.why.get(a, {})
@@ -416,7 +416,7 @@ def moves(rows):
 
 
 def weak(rows):
-    """Counted functions whose owner nothing in the body shows. They stay as on main and prove nothing."""
+    """Counted functions in whose body no type, key set or line has an owner in the tables of the rules. They stay as on main and prove nothing."""
     return pick([r for r in rows if counted(r) and r['strength'] == 'weak'], ['start', 'bytes', 'owner_on_main', 'rule', 'evidence'])
 
 

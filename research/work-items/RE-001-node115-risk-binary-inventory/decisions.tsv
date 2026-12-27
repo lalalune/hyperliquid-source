@@ -3,3 +3,11 @@ other:node-runtime	outside	R1	strong	0x22e0520	reader of the two variant names E
 other:exchange	outside	R1	strong	0x3c13960	writer of the 59 fields of Exchange (perp_dexs, spot_books, locus, ctx); the record of SpotClearinghouse is inlined as one field value of it
 other:orderbook	risk	R1	probable	0x4484470 0x517d8b0	writer of the one-letter names P l n p s of PerpData, which only OpenOrderTracker holds (T3)
 risk	any	R1	probable	0x1b8b270 0x2bbad80 0x317a5b0 0x3694ed0 0x4a5d800 0x537ed90	reader or writer of the one-letter names p P c of BackstopLiquidatorTokenParams; the dex-registry list gives them to risk
+other:action-wire	any	R1	probable	0x2897710 0x2897830 0x2897b00 0x2897d20 0x2897ed0 0x2f13a70 0x469c500 0x535f540 0x535f760 0x535f910 0x535fa30 0x535fd00	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+other:action-wire	any	R1	probable	0x28983a0 0x2898530 0x28987e0 0x2898900 0x2f13b90 0x53601d0 0x53604c0 0x5360650 0x5360770	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+other:action-wire	any	R1	strong	0x27693a0 0x27695e0 0x3c23a80 0x53d0e10 0x53d0f30	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
+risk	any	R1	strong	0x2751c50 0x2751d30 0x4207950 0x4207a30 0x4d72c90 0x4d72e00	writer of one of the two variants usdtUsdcPx, nativePx of ReferenceOracleScalar; 0x27bf360 passes that type name with these two names
+risk	any	R1	strong	0x2749f20 0x2749ff0 0x41ffcd0 0x41ffda0 0x4d6ceb0 0x4d6cf80	compares its text with all variants e, a, d of ReferenceOracleMode; 0x22a9af0 passes that type name with these three names
+risk	any	R1	strong	0x4228bf0 0x44e87a0	Debug body that passes the type name RawLeverage
+risk	any	R1	strong	0x44eaf00	Debug body that passes the type name MarginTableId
+risk	any	R1	strong	0x29a08e0 0x366c3a0 0x517ec20	three equal bodies that pass the type name OracleKindMap and write its keys Oracle, ReferenceOracle

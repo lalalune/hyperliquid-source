@@ -79,6 +79,16 @@ class RiskBinaryInventory115Test(unittest.TestCase):
                 self.assertEqual((r["decision"], r["owner_on_main"]), ("risk", ""), r["start"])
                 self.assertIn(r["strength"], ("strong", "probable"), r["start"])
 
+    def test_writers_of_action_wire_types_are_not_counted(self) -> None:
+        """A body that writes the whole field set of a type goes to the owner of the type, not to the label on main."""
+        by, away, here = {r["start"]: r for r in self.rows}, 0, 0
+        for r in rows("decisions.tsv"):
+            for a in r["starts"].split():
+                self.assertEqual((by[a]["decision"], by[a]["rule"], by[a]["strength"]), (r["decision"], r["rule"], r["strength"]), a)
+                away += r["decision"] == "other:action-wire" and not counted(by[a])
+                here += r["decision"] == "risk" and counted(by[a])
+        self.assertEqual((away, here), (26, 24))
+
     def test_receivers_are_counted_as_probable(self) -> None:
         by = {r["start"]: r for r in self.owned}
         listed = rows("receivers.tsv")

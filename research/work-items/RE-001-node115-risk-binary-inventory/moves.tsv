@@ -82,6 +82,8 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x275a430	859	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
 0x275a790	672	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
 0x275aa30	385	assets	risk	now	R1	probable	writes the names of UserBalance: t h e
+0x27693a0	573	risk	action-wire	peer	R1	strong	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
+0x27695e0	284	risk	action-wire	peer	R1	strong	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
 0x276ac10	1386	exchange	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
 0x276b430	987	assets	risk	now	R1	probable	uses the names of FundingTracker: asset_to_premiums default_clamp hl_only_perps
 0x276e270	1602	dex-registry	risk	now	R5a	probable	effects.tsv: own source line l1/src/clearinghouse/cl_trait.rs:720; the file also appears in code of other components
@@ -109,6 +111,15 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x28827f0	96	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x643faf8 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x19636e0
 0x288f630	206	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x643e3f8 and set (pmdl pmln pmbm ubgln ubglm ubuln ubulm) as other bodies of the type. T3: only VoteGlobalAction holds SetBole
 0x288f700	228	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x643e3f8 and set (pmdl pmln pmbm ubgln ubglm ubuln ubulm) as other bodies of the type. T3: only VoteGlobalAction holds SetBole
+0x2897710	284	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x2897830	386	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x2897b00	537	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x2897d20	419	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x2897ed0	573	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x28983a0	386	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x2898530	677	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x28987e0	284	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x2898900	419	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
 0x2924bf0	140	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
 0x2924c80	311	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
 0x2924dc0	548	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
@@ -143,6 +154,8 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x2e48b30	298	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
 0x2e49310	410	risk	foundation/vendored-crates	now	R2	strong	effects.tsv: one-key field writer: one key, no value field, no type, no first-party line
 0x2edfbb0	311	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
+0x2f13a70	284	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x2f13b90	284	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
 0x2fd2be0	365	foundation/vendored-crates	risk	now	R1	strong	names MarginTierSerde
 0x2fd7060	501	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
 0x2fef050	591	assets	risk	now	R1	probable	effects.tsv: derive text names OracleUpdates (T4)
@@ -160,6 +173,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x3373a10	6870	assets	risk	now	R1	probable	effects.tsv: derive text names MidToSpotOracleEmaTracker (T4)
 0x3667610	266	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x64688f8 and set (proxy setOracle) as other bodies of the type. T2 (writers between action-wire writers in two units) and T3 (only Hip3DeployAction holds it)
 0x3667720	252	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x64688f8 and set (proxy setOracle) as other bodies of the type. T2 (writers between action-wire writers in two units) and T3 (only Hip3DeployAction holds it)
+0x366c3a0	353	abci	risk	now	R1	strong	three equal bodies that pass the type name OracleKindMap and write its keys Oracle, ReferenceOracle
 0x3671020	484	assets	risk	now	R1	probable	writes the names of ReferenceOracleKey: p s nativePx usdtUsdcPx
 0x3672410	507	risk	foundation	now	R1	probable	effects.tsv: writes t, v of LatestValue; the two keys are short, the run holds the other LatestValue writers
 0x3672870	669	risk	foundation	now	R1	probable	effects.tsv: writes v, m, b of MedianStreamTracker
@@ -197,6 +211,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x3c11570	871	orderbook	risk	now	R4	probable	works on one SpotClearinghouse, its argument rdi (handed over by 0x57caa40)
 0x3c11a70	278	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rdi (handed over by 0x23f0a80)
 0x3c11de0	549	assets	risk	now	R4	probable	works on one SpotClearinghouse, its argument rsi (handed over by 0x3c0c8b0)
+0x3c23a80	573	risk	action-wire	peer	R1	strong	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
 0x3c40400	492	risk	assets	now	R1	strong	effects.tsv: uses the field names of PerpMeta: universe marginTableIdToMarginTable
 0x3c410d0	311	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
 0x3c41210	548	risk	assets	now	R1	probable	answers-round-3.tsv: writer: writes all variants normal, noCross, strictIsolated; T2
@@ -281,6 +296,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x4691d10	96	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x6492818 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x3228c90
 0x4698f20	206	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x6491778 and set (pmdl pmln pmbm ubgln ubglm ubuln ubulm) as other bodies of the type. T3: only VoteGlobalAction holds SetBole
 0x4699160	228	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x6491778 and set (pmdl pmln pmbm ubgln ubglm ubuln ubulm) as other bodies of the type. T3: only VoteGlobalAction holds SetBole
+0x469c500	502	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
 0x46de250	25	risk	action-wire	peer	R1	probable	names RawMarginTier (T3: held by RawMarginTable only)
 0x46de270	25	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
 0x47f03b0	445	foundation/vendored-crates	risk	now	R1	strong	visitor code with the expecting text of BoleToken
@@ -338,8 +354,19 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x5359670	227	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x64a78e8 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x4b69c70 0x5681060
 0x5359760	96	risk	action-wire	peer	R1	probable	answers-round-3.tsv: compares the key with the whole set d v l a and passes the array 0x64a78e8 to the unknown-name error. the name table 0x6433d18 of the writer 0x25cc400, which passes "SignatureTrackerName", is d v l a; the field stands in VoteGlobalAction::SetHardPolicy, whose sequence reader 0x1870f80 uses the text "enum SignatureTrackerName". T3: only VoteGlobalAction holds it. Called by 0x4b69c70
 0x535dc20	206	risk	action-wire	peer	R1	probable	answers-round-3.tsv: same array 0x64a6418 and set (pmdl pmln pmbm ubgln ubglm ubuln ubulm) as other bodies of the type. T3: only VoteGlobalAction holds SetBole
+0x535f540	537	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x535f760	419	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x535f910	284	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x535fa30	386	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
 0x535fbc0	316	risk	action-wire	peer	R1	probable	answers-round-3.tsv: equal body (calls and data addresses masked) to 0x28979c0, with the same callers by type
+0x535fd00	573	risk	action-wire	peer	R1	probable	writer of the whole field set lowerBound, maxLeverage of RawMarginTier (T3 of types.tsv; same reading as the published answer for 0x28979c0, their equal bodies included)
+0x53601d0	419	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x53604c0	386	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x5360650	284	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
+0x5360770	677	risk	action-wire	peer	R1	probable	writer of the whole field set description, marginTiers of RawMarginTable (T3 of types.tsv; same reading as the published answer for 0x469d0c0, their equal bodies included)
 0x537ed90	811	dex-registry	risk	now	R1	probable	reader or writer of the one-letter names p P c of BackstopLiquidatorTokenParams; the dex-registry list gives them to risk
+0x53d0e10	284	risk	action-wire	peer	R1	strong	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
+0x53d0f30	573	risk	action-wire	peer	R1	strong	writer of both fields usdtUsdcPx, nativePx of ScalarUpdates (T2 and T3 of types.tsv, which names 0x27693a0 0x3c23a80 0x53d0e10 as its writers; the other two are equal bodies)
 0x53d6610	25	risk	action-wire	peer	R1	probable	names RawMarginTable (T3: holders VoteGlobalAction and Hip3DeployAction, for readers and writers)
 0x53d68b0	25	risk	action-wire	peer	R1	strong	names ScalarUpdates (T2+T3: held by ValidatorL1UpdateReferenceOracleAction only; its writers 0x27693a0, 0x3c23a80 and 0x53d0e10 stand between action-wire writers in three units)
 0x53d6a30	25	risk	action-wire	peer	R1	probable	names RawMarginTier (T3: held by RawMarginTable only)

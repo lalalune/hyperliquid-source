@@ -1,15 +1,15 @@
 $ python3 -B research/work-items/RE-001-node115-risk-binary-inventory/inventory.py --check
 ok    135313 function extents equal the independent .eh_frame reader of the fees review
 ok    every function decodes to its last byte
-ok    18870 decisions are reproduced from the binary, decisions.tsv and the recorded owners
+ok    18869 decisions are reproduced from the binary, decisions.tsv and the recorded owners
 ok    summary.json follows from inventory.tsv
 ok    open.tsv is the owned functions without an exact or relocation-qualified window
 ok    moves.tsv follows from inventory.tsv
-ok    weak.tsv is the counted functions whose owner nothing in the body shows
+ok    weak.tsv is the counted functions whose owner the rules cannot read from the body
 ok    no weak row is decided as risk
 ok    every undecided function names what would decide it
 ok    every hand decision is in the table
-ok    201 functions without a window that use an owned one are decided
+ok    200 functions without a window that use an owned one are decided
 ok    a function that leaves risk and is reached from risk alone is library or base code, or shows a type of its own
 ok    15 writers with a key set of a risk type: users {'risk': 10, 'outside': 2, 'mixed': 3}; each one with other users has a copy of the same size that risk reaches
 ok    the reader 0x40be8a0 of OraclePx holds the one-letter names u p d
@@ -19,6 +19,16 @@ ok    41 functions of receivers.tsv (28 of them proved by the assets list, 13 fo
 ok    control: 0x22e7f80 with the other state is refused
 ok    2 hand decisions: the bodies hold the names l n p s P of PerpData 
 ok    6 hand decisions: the bodies hold the names p P c of BackstopLiquidatorTokenParams 
+ok    12 hand decisions: the bodies hold the names lowerBound maxLeverage of RawMarginTier 
+ok    9 hand decisions: the bodies hold the names description marginTiers of RawMarginTable 
+ok    5 hand decisions: the bodies hold the names usdtUsdcPx nativePx of ScalarUpdates 
+ok    6 hand decisions: the bodies hold the names usdtUsdcPx nativePx of ReferenceOracleScalar 
+ok    6 hand decisions: the bodies hold the names e a d of ReferenceOracleMode 
+ok    2 hand decisions: the bodies hold the names RawLeverage of RawLeverage 
+ok    1 hand decisions: the bodies hold the names MarginTableId of MarginTableId 
+ok    3 hand decisions: the bodies hold the names OracleKindMap Oracle ReferenceOracle of OracleKindMap 
+ok    2 functions pass a type name together with its variant names
+ok    control: a name that the body does not hold is refused
 ok    differences.tsv lists all 1 functions on which the published answers and this table differ
 ok    control: without derive texts 183 readers and writers of risk types are no longer found
 ok    control: without Locations 38 functions are no longer found
@@ -30,9 +40,9 @@ ok    control: a key that the body does not have is not found
 ok    control: one changed decision changes the count
 ok    control: a dropped row is noticed
 $ python3 -B research/work-items/RE-001-node115-risk-binary-inventory/measure.py --check
-ok    the two decodes of the 1007 owned functions find the same addresses, 442 operands of instructions with a 0x66 prefix included
-ok    1979 addresses in .rodata, .data.rel.ro, .data are reproduced
-ok    3148 called or referenced functions are reproduced
+ok    the two decodes of the 982 owned functions find the same addresses, 442 operands of instructions with a 0x66 prefix included
+ok    1963 addresses in .rodata, .data.rel.ro, .data are reproduced
+ok    3111 called or referenced functions are reproduced
 ok    measure.json follows from the three tables and the binary
 ok    every recorded data window is registered in this checkout and holds its address
 ok    no unwind verdict of this checkout is worse than the recorded one; each `equal` is proved again from the binary
@@ -42,12 +52,12 @@ ok    control: one missing data window changes the totals
 ok    control: one changed unwind verdict changes the totals
 ok    the unwind totals add up to the owned functions
 $ python3 -B research/work-items/RE-001-node115-risk-binary-inventory/fields.py --check
-ok    the records of 965 rows belong to owned functions
-ok    fields.tsv (2092 rows) and fields.json follow from the records and #115
+ok    the records of 940 rows belong to owned functions
+ok    fields.tsv (2078 rows) and fields.json follow from the records and #115
 ok    control: fields moved by one byte are misplaced (2 in 0x35c2d20)
 ok    control: a dropped open field changes the totals
 $ python3 -B research/work-items/RE-001-node115-risk-binary-inventory/audit/audit.py --check
-audit: 965 windows, 7525 data operands, {"nothing stored": 4432, "judged again": 3047, "stored content without a verdict": 46}
+audit: 940 windows, 7456 data operands, {"nothing stored": 4399, "judged again": 3011, "stored content without a verdict": 46}
 {
  "risk": {
   "differs": {
@@ -55,16 +65,16 @@ audit: 965 windows, 7525 data operands, {"nothing stored": 4432, "judged again":
    "windows": 2
   },
   "equal": {
-   "fields": 2810,
-   "windows": 279
+   "fields": 2774,
+   "windows": 263
   },
   "never compiled": {
    "fields": 84,
    "windows": 84
   },
   "not recorded in the evidence": {
-   "fields": 4478,
-   "windows": 629
+   "fields": 4445,
+   "windows": 614
   },
   "only a path or line difference": {
    "fields": 151,
@@ -72,12 +82,12 @@ audit: 965 windows, 7525 data operands, {"nothing stored": 4432, "judged again":
   }
  }
 }
-controls refused: {"Location line changed": 277, "address moved by one": 809, "flipped byte": 1556, "jump table entry moved": 131, "run of one letter": 832, "text behind a pointer changed": 181, "word of an object changed (lengths, lines, sizes)": 246}
+controls refused: {"Location line changed": 277, "address moved by one": 773, "flipped byte": 1520, "jump table entry moved": 131, "run of one letter": 796, "text behind a pointer changed": 181, "word of an object changed (lengths, lines, sizes)": 246}
 $ python3 -B research/work-items/RE-001-node115-risk-binary-inventory/audit/reuse.py
-reuse: 74 rows that carry the body of another window
+reuse: 73 rows that carry the body of another window
   risk         a specific callee agrees                             9
   risk         a specific callee agrees, another differs            12
-  risk         a text or constant agrees                            39
+  risk         a text or constant agrees                            38
   risk         callees differ, no text or specific callee agrees    1
   risk         some texts agree, some differ                        1
   risk         texts or data differ, none agrees                    12
