@@ -15,6 +15,8 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 class ExchangeDataInventory(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3919-exchange-data-inventory/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'data-inventory.tsv', 'data_inventory.py', 'describe/build.sh', 'describe/extract.py', 'describe/previous.json', 'describe/select.py', 'describe/symbols.json', 'describe2/build.sh', 'describe2/extract.py', 'describe2/previous.json', 'describe2/select.py', 'describe2/symbols.json', 'link-data.json', 'link_data.py', 'offline.log', 'summary.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
