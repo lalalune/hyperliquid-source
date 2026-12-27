@@ -135,6 +135,11 @@ def decide(file_priority, op_priority):
     return op unless op == IO_TOTAL (4), in which case file.
     """
     _require_fields('IO_TOTAL', '_u32')
+    # IO_TOTAL is the pinned enum value 4 the binary compares
+    # against: a rebound global silently re-decided every pair
+    # under a foreign sentinel while reporting the modelled rule.
+    if type(IO_TOTAL) is not int or IO_TOTAL != 4:
+        raise ValueError("IO_TOTAL is not the pinned enum value")
     file_priority = _u32(file_priority)
     op_priority = _u32(op_priority)
     return op_priority if op_priority != IO_TOTAL else file_priority
