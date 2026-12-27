@@ -188,6 +188,14 @@ class CTREncryptionProvider:
 
 def build_rot13_wrapper(block_size=DEFAULT_BLOCK_SIZE):
     """Mirror the wrapper construction shared by both factories."""
+    # Group map/wrapper geometry are pinned: rebound, a
+    # foreign wrapper and registration were built.
+    if globals().get("DEFAULT_BLOCK_SIZE") != 32 or \
+            globals().get("ROT13_GROUP_MAP") != 0x65052C0 or \
+            globals().get("WRAPPER_SIZE") != 0x38 or \
+            globals().get("VTABLE_ROT13") != 0x64CFEA0 or \
+            globals().get("PROVIDER_SIZE") != 0x30:
+        raise ValueError("ctr rot13 constants are not pinned")
     wrapper = InplaceRot13Control(block_size)
     # The factory registers ROT13BlockCipherOptions on the in-place cipher.
     group = {
