@@ -47,6 +47,12 @@ def destroy(holder, events=None):
             "nodes", "begin", "count", "inline"} or any(
             type(key) is not str for key in holder):
         raise ValueError("holder is not an exact map")
+    # NODE_SIZE/MASK64 are the sized-delete width and the
+    # span qword wrap: rebound, nodes freed at a foreign
+    # size and the span wrapped at a foreign width.
+    if globals().get("NODE_SIZE") != 0x10 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("teardown constants are not pinned")
     count = holder["count"]
     if type(count) is not int:
         raise ValueError("count is not a qword")
