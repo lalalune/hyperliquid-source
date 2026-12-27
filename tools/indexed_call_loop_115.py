@@ -54,6 +54,11 @@ def _exact_int(value, name):
 
 
 def _signed32(value):
+    # MASK32 is the signed-dword width of the +0x54 count: a
+    # rebound or deleted constant read the count at a foreign
+    # width (or crashed raw), extending or cutting the loop.
+    if globals().get("MASK32") != 0xFFFFFFFF:
+        raise ValueError("count mask constant is not the pinned dword mask")
     value = _exact_int(value, "count") & MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
 
