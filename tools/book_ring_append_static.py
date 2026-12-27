@@ -12,6 +12,21 @@ result in the level's +0x20/+0x28 slots.  This tool authenticates the
 whole capture, pins those facts in bytes, and regenerates the packet.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import hashlib
 import json
 import struct
@@ -362,7 +377,7 @@ def analyze(data):
     ]
     require(not owner_refs and not frame_refs,
             'An append or caller body is reached through a relocation')
-    text = next(section for section in section_list if section['name'] == '.text')
+    text = _next_required((section for section in section_list if section['name'] == '.text'), "section matching section['name'] == '.text'")
     text_body = data[text['offset']:text['offset'] + text['size']]
     census = {spec['range'][0]: [] for spec in OWNERS.values()}
     for cursor in range(text['size'] - 5):
