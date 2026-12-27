@@ -57,6 +57,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -380,7 +405,7 @@ def read(va, data, size=None):
             end = (section['offset'] + section['size'] if size is None
                    else offset + size)
             return offset, bytes(data[offset:end])
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def check(condition, message):
@@ -406,8 +431,8 @@ def owners(data):
         check((start, end) in extents, f'missing FDE {role}')
         offset, body = read(start, data, end - start)
         check(sha(body) == digest, f'body hash mismatch {role}')
-        records[role] = {'start': hex(start), 'end': hex(end),
-                         'file_offset': hex(offset),
+        records[role] = {'start': _hex_strict(start), 'end': _hex_strict(end),
+                         'file_offset': _hex_strict(offset),
                          'bytes': end - start, 'sha256': digest}
     return records
 
@@ -422,7 +447,7 @@ def check_pins(data):
                        len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
-        records[role] = {hex(va): expected for va, expected in rows}
+        records[role] = {_hex_strict(va): expected for va, expected in rows}
     return records
 
 
@@ -455,10 +480,10 @@ def tables(data):
         check(method == OWNERS[role][0],
               f'table method mismatch at {base:#x}')
         check(align == 8, f'table align mismatch at {base:#x}')
-        records.append({'base': hex(base), 'family': family,
+        records.append({'base': _hex_strict(base), 'family': family,
                         'dispatcher': role,
-                        'drop': hex(drop), 'size': hex(size),
-                        'align': hex(align), 'method': hex(method)})
+                        'drop': _hex_strict(drop), 'size': _hex_strict(size),
+                        'align': _hex_strict(align), 'method': _hex_strict(method)})
     return records
 
 
@@ -469,15 +494,15 @@ def slots(data):
         rows = rela.get(slot)
         check(bool(rows), f'slot {name} {slot:#x} has no relocation')
         typ, add = rows[0]
-        records[name] = {'slot': hex(slot), 'type': typ,
-                         'target': hex(add) if typ == 8 else None}
+        records[name] = {'slot': _hex_strict(slot), 'type': typ,
+                         'target': _hex_strict(add) if typ == 8 else None}
     return records
 
 
 def objdump_range(data, start, end):
     text = subprocess.run(
-        ['objdump', '-d', '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)],
+        ['objdump', '-d', '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
@@ -599,11 +624,11 @@ def idiom_census(data):
         triples = {}
         for va, kind, disp, breg, src in stores:
             if (kind == 'imm' and disp == '0x18' and src == 1):
-                triples.setdefault(breg, {})['state'] = hex(va)
+                triples.setdefault(breg, {})['state'] = _hex_strict(va)
             if (kind == 'reg' and disp == '0x20' and src == 'r14'):
-                triples.setdefault(breg, {})['data'] = hex(va)
+                triples.setdefault(breg, {})['data'] = _hex_strict(va)
             if (kind == 'reg' and disp == '0x28' and src == 'r15'):
-                triples.setdefault(breg, {})['vtable'] = hex(va)
+                triples.setdefault(breg, {})['vtable'] = _hex_strict(va)
         full = {b: t for b, t in triples.items()
                 if len(t) == 3}
         check(bool(full), f'idiom candidate {body:#x} did not verify')
@@ -613,14 +638,14 @@ def idiom_census(data):
             if t['dispatcher'] == role_by_start.get(body):
                 fam = t['family']
         records.append({
-            'body': hex(body),
+            'body': _hex_strict(body),
             'role': role_by_start.get(body),
             'family': fam,
             'base_register': breg,
             'class': ('stack_construction' if breg == 'rsp'
                       else 'dispatcher_finish'),
             'sites': sites,
-            'slots_referenced': [hex(s) for s in body_slots(text)],
+            'slots_referenced': [_hex_strict(s) for s in body_slots(text)],
         })
     return {'bodies': records, 'count': len(records)}
 
@@ -639,8 +664,8 @@ def lea_census(data):
         tgt = va + (m.end() - m.start()) + 4 + disp
         if tgt in targets:
             i = bisect.bisect_right(starts, va) - 1
-            out.setdefault(hex(tgt), []).append(
-                {'site': hex(va), 'body': hex(starts[i])})
+            out.setdefault(_hex_strict(tgt), []).append(
+                {'site': _hex_strict(va), 'body': _hex_strict(starts[i])})
     return out
 
 
@@ -662,8 +687,8 @@ def call_census(data):
         for name, t in targets.items():
             if tgt == t:
                 i = bisect.bisect_right(starts, va) - 1
-                out[name].append({'site': hex(va),
-                                  'body': hex(starts[i])})
+                out[name].append({'site': _hex_strict(va),
+                                  'body': _hex_strict(starts[i])})
     return out
 
 
@@ -682,10 +707,10 @@ def r15_audit(data):
             continue
         va, ins = int(m.group(1), 16), m.group(2).strip()
         if _R15_WRITE.match(ins) and 'push' not in ins:
-            writes.append({'site': hex(va), 'insn': ins})
+            writes.append({'site': _hex_strict(va), 'insn': ins})
         mm = _STORE_REG.match(ins)
         if mm and mm.group(1) == 'r15' and mm.group(2) == '0x28':
-            stores.append(hex(va))
+            stores.append(_hex_strict(va))
     return {'dispatcher_r15_writes': writes,
             'dispatcher_r15_stores_to_0x28': stores}
 
@@ -695,11 +720,11 @@ def dispatcher_audit(data):
     text = objdump_range(data, start, end)
     stores = body_stores(text)
     return {
-        'stores': [{'site': hex(va), 'kind': k, 'disp': d,
+        'stores': [{'site': _hex_strict(va), 'kind': k, 'disp': d,
                     'base': b, 'src': s if isinstance(s, str)
                     else s}
                    for va, k, d, b, s in stores],
-        'slots_referenced': [hex(s) for s in body_slots(text)],
+        'slots_referenced': [_hex_strict(s) for s in body_slots(text)],
     }
 
 
