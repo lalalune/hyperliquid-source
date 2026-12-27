@@ -7,6 +7,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -409,7 +428,7 @@ def relocation_at(data, secs, slot):
         raise ValueError('invalid relocation section')
     found = []
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        address, info, addend = struct.unpack_from('<QQq', data, off)
+        address, info, addend = _unpack_from_strict('<QQq', data, off)
         if address == slot:
             found.append((address, info & 0xffffffff, info >> 32, addend, off))
     if len(found) != 1 or found[0][1:3] != (8, 0):
