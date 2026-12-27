@@ -30,6 +30,17 @@ Continues #6051 (vote resolution) and #6052 (vote handlers and the store update
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -107,7 +118,7 @@ def call_census(data, targets):
     if type(data) is not bytes or type(targets) not in (list, tuple) or any(type(t) is not int for t in targets):
         raise ValueError('call_census requires exact bytes data and int targets')
     base, code = text(data)
-    out = {t: [] for t in targets}
+    out = strict_dict_comp(((t), ([])) for t in (targets))
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
@@ -120,7 +131,7 @@ def call_census(data, targets):
 def twin_diff(data, fdes):
     if type(data) is not bytes or type(fdes) not in (list, tuple):
         raise ValueError('twin_diff requires exact bytes data and list/tuple fdes')
-    ends = {f['start']: f['end'] for f in fdes}
+    ends = strict_dict_comp(((f['start']), (f['end'])) for f in (fdes))
     a, b = read_va(data, UPDATE_A, ends[UPDATE_A] - UPDATE_A), read_va(data, UPDATE_B, ends[UPDATE_B] - UPDATE_B)
     if len(a) != len(b):
         raise ValueError('update twins differ in length')
@@ -211,7 +222,7 @@ def bind(data, fdes):
             'add': {'addr20': 'inner +0x20 via 0x4dd4f80', 'key32': 'inner +0x0 via 0x4dd26f0'},
             'resolve': 'if quorum was false and 0x5373810 is now true: +0x20 = 0, +0x21..+0x41 = digest',
             'quorum_check_calls_stake_check': hex(0x53738fa),
-            'direct_calls': {hex(k): [hex(v) for v in vs] for k, vs in calls.items()},
+            'direct_calls': strict_dict_comp(((hex(k)), ([hex(v) for v in vs])) for k, vs in (calls.items())),
         },
         'twin_update': {
             'a': hex(UPDATE_A), 'b': hex(UPDATE_B),
@@ -219,7 +230,7 @@ def bind(data, fdes):
             'callee_pairs': sorted(callees),
             'other_differing_bytes': other,
             'location_file': LOCATION_FILE[1].decode(),
-            'locations': {hex(k): list(v) for k, v in LOCATIONS.items()},
+            'locations': strict_dict_comp(((hex(k)), (list(v))) for k, v in (LOCATIONS.items())),
         },
         'gates_changed': False,
     }
