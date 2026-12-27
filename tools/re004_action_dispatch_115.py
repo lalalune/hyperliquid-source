@@ -428,6 +428,17 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and (window[pos] & 31) == 3 and window[pos + 1] & 7 == 5
+            and window[pos + 2] == 0x18):
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish("vinsertf128", ("x", reg), rm, w=32, cc=src1, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1247,6 +1258,21 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "vinsertf128":
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = [0] * 16
+            base = ymm[row.cc] if row.cc < len(ymm) else 0
+            lane = (self.xmm[row.b[1]] if row.b[0] == "x"
+                    else self.memory.read(self.address(row.b), 16)) & ((1 << 128) - 1)
+            if row.target & 1:
+                result = (base & ((1 << 128) - 1)) | lane << 128
+            else:
+                result = (base & (((1 << 128) - 1) << 128)) | lane
+            while len(ymm) <= row.a[1]:
+                ymm.append(0)
+            ymm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         else:
             self.step_vector(row, op)
         return row.next
