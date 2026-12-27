@@ -9,6 +9,21 @@ RIP-relative LEAs. Its address is taken exactly once, as a RELATIVE relocation
 into a .data.rel.ro dispatch table, so this is an observed method-slot leaf;
 no original Rust type, trait or error enum identity is claimed here.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -107,7 +122,7 @@ def analyze(data):
         strings[addr] = got.decode('ascii')
 
     # 5. The single RELATIVE relocation that publishes the address.
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    s = _next_required((s for s in sections(data) if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     slot = spec['vtable_slot']
     found = None
     for rva, info, add in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
