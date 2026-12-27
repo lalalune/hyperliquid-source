@@ -379,36 +379,33 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x66:
-        # AVX512BW/VL vpblendmb/vpblendmw,
-        # 128-bit aaa=0 (EVEX.128.66.0F38 66
-        # /r: W=0 vpblendmb, W=1 vpblendmw):
-        # dest in ModRM reg (EVEX.R/R'),
-        # source1 in EVEX.vvvv (stored in cc;
-        # V'=1 in P2 keeps it within xmm0-15),
-        # source2 in r/m.  Only aaa=0, z=0,
-        # b=0, L'L=00 accepted (P2 exactly
-        # 0x08): these emulators model no k
-        # registers, so masked forms raise
-        # EvidenceError, as do registers above
-        # xmm15.  Disp8 scaled by 16 (m128
-        # source2).  With aaa=0 the blend
-        # selector is all ones (native
-        # verified), so every byte (mb) or
-        # word (mw) element comes from
-        # source2.
-        op = "vpblendmw" if window[pos + 1] & 0x80 else "vpblendmb"
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x03 == 1 and window[pos + 2] == 0x08 and window[pos + 3] == 0x64:
+        # AVX512F/VL masked blend, 128-bit aaa=0
+        # (EVEX.128.66.0F38 64 /r: W=0 vpblendmd,
+        # W=1 vpblendmq): dest in ModRM reg
+        # (EVEX.R/R'), first source in EVEX.vvvv/V'
+        # (carried in cc), second source in r/m.
+        # aaa=0 selects k0, whose mask bits are all
+        # one, so every element comes from the second
+        # source; this is a valid encoding, not #UD
+        # (native-verified).  Only aaa=0, z=0, b=0,
+        # L'L=00, V' as source bit (P2 exactly 0x08,
+        # so first source above xmm15 is rejected)
+        # accepted; registers above xmm15 raise
+        # EvidenceError (no k registers modelled).
+        # Disp8 scaled by 16 (m128 second source).
+        op = "vpblendmq" if window[pos + 1] & 0x80 else "vpblendmd"
         evex_r = 0 if window[pos] & 0x80 else 8
         evex_x = 0 if window[pos] & 0x40 else 8
         evex_b = 0 if window[pos] & 0x20 else 8
         evex_rr = 0 if window[pos] & 0x10 else 16
-        src1 = (~(window[pos + 1] >> 3)) & 15
+        src = ((~(window[pos + 1] >> 3)) & 15) | (0 if window[pos + 2] & 8 else 16)
         pos += 4
         mod_rm = window[pos]
         pos += 1
         mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
         dest = reg | evex_r | evex_rr
-        if dest > 15:
+        if dest > 15 or src > 15:
             raise EvidenceError("vpblendm register at %#x" % va)
         operand = None
         if mod == 3:
@@ -445,7 +442,7 @@ def decode(read, va):
                     disp = struct.unpack_from("<i", window, pos)[0]
                     pos += 4
                 operand = ("m", base, index, scale, disp, rip)
-        return finish(op, ("x", dest), operand, 16, cc=src1)
+        return finish(op, ("x", dest), operand, 16, cc=src)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1530,23 +1527,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
-        elif op in ("vpblendmb", "vpblendmw"):
-            # AVX512BW/VL vpblendmb/vpblendmw,
-            # 128-bit aaa=0 (EVEX.128.66.0F38
-            # 66 /r, W=0 byte elements / W=1
-            # word elements): with aaa=0 the
-            # blend selector is all ones, so
-            # every element is taken from
-            # source2 (row.b) and none from
-            # source1 (cc); the full 128-bit
-            # source2 is the result.  Masked
-            # forms are not decoded (no k
-            # registers modelled).
-            # Native-verified against
-            # AVX512BW/VL execution.  Source2
-            # is read before dest is written,
-            # so dest may alias either source.
-            self.xmm[row.a[1]] = self.vector(row.b) & ((1 << 128) - 1)
+        elif op in ("vpblendmd", "vpblendmq"):
+            # AVX512F/VL masked blend, 128-bit aaa=0
+            # (EVEX.128.66.0F38 64 /r, W=0 vpblendmd /
+            # W=1 vpblendmq): element i of the result
+            # is the second source (r/m) element when
+            # writemask bit i is set, else the first
+            # source (EVEX.vvvv, row.cc) element.
+            # aaa=0 means k0, all mask bits one, so
+            # every dword (d) or qword (q) element is
+            # taken from the second source.  Native-
+            # verified: src1 dwords [0x11111111,
+            # 0x22222222, 0x33333333, 0x44444444],
+            # src2 [0xAAAAAAAA, 0xBBBBBBBB, 0xCCCCCCCC,
+            # 0xDDDDDDDD], aaa=0 -> src2 unchanged,
+            # while k1=0b0101 -> [0xAAAAAAAA,
+            # 0x22222222, 0xCCCCCCCC, 0x44444444],
+            # confirming the select direction and that
+            # aaa=0 is not #UD; q form likewise takes
+            # both qwords from src2.  Both sources are
+            # read before dest is written, so dest may
+            # alias either source.
+            bits = 64 if op == "vpblendmq" else 32
+            src1 = self.xmm[row.cc & 31]
+            src2 = self.vector(row.b)
+            lane_mask = (1 << bits) - 1
+            result = 0
+            for lane in range(128 // bits):
+                # aaa=0 (k0): mask bit always set
+                value = (src2 >> (bits * lane)) & lane_mask
+                result |= value << (bits * lane)
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
