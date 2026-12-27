@@ -54,6 +54,25 @@ with message None on success.
 """
 
 import struct
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SEED_SHIFTED_TRAILER = 0x77A00858DDD37F21
 SEED_KEY = 0x0000000000000000
@@ -144,7 +163,7 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     if key_len < 8:
         raise ValueError("wrapped capacity leaves no complete trailer")
     trailer_pos = key_start + (key_len - 8)
-    trailer = struct.unpack_from("<Q", buffer, trailer_pos)[0]
+    trailer = _unpack_from_strict("<Q", buffer, trailer_pos)[0]
     parsed = parse_length_prefix(buffer, trailer_pos + 8)
     if parsed is None:
         return (False, MSG_VALUE_PARSE)
