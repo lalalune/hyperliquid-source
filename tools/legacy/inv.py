@@ -6,6 +6,17 @@ harvested from panic/source paths embedded in the binary.
 
 usage: python3 -I inv.py BINARY OUT_JSON
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import collections
 import json
 import re
@@ -29,7 +40,7 @@ for i in range(shnum):
 stroff = secs[shstrndx]["off"]
 for s in secs:
     s["name"] = data[stroff + s["name"]:data.index(b"\0", stroff + s["name"])].decode()
-sec = {s["name"]: s for s in secs}
+sec = strict_dict_comp(((s["name"]), (s)) for s in (secs))
 
 
 def blob(name):
@@ -42,7 +53,7 @@ report["file_size"] = len(data)
 report["elf_type"] = {2: "EXEC", 3: "DYN (PIE)"}.get(e_type, e_type)
 report["machine"] = {0x3E: "x86-64", 0xB7: "aarch64"}.get(e_machine, e_machine)
 report["entry"] = hex(e_entry)
-report["sections"] = {s["name"]: s["size"] for s in secs if s["name"]}
+report["sections"] = strict_dict_comp(((s["name"]), (s["size"])) for s in (secs) if (s["name"]))
 report["has_symtab"] = ".symtab" in sec
 report["debug_sections"] = sorted(n for n in sec if n.startswith((".debug", ".zdebug")))
 
