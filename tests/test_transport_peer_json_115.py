@@ -246,6 +246,8 @@ class RecordedEvidence(unittest.TestCase):
         self.assertGreaterEqual(data["cases"], 10000)
 
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/transport-peer-json-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'cases-sample.tsv', 'controls.tsv', 'coverage.tsv', 'equivalent-mutants.tsv', 'escape-table.tsv', 'functions.tsv', 'measure.json'])
         if not FOLDER.exists():
             self.fail("evidence folder missing")
         for line in (FOLDER / "MANIFEST.sha256").read_text().splitlines():
