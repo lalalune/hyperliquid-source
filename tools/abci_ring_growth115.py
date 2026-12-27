@@ -10,6 +10,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -559,15 +584,15 @@ def collect(data):
     function_rows = []
     for role, start, end, expected_hash in OWNED:
         fde, index, body = functions[role]
-        function_rows.append((role, hex(start), hex(end), hex(file_offset(data, secs, start, end - start)),
-                              len(body), hex(fde['fde']), hex(fde['cie']),
-                              hex(fde['lsda']) if fde['lsda'] is not None else '-',
+        function_rows.append((role, _hex_strict(start), _hex_strict(end), _hex_strict(file_offset(data, secs, start, end - start)),
+                              len(body), _hex_strict(fde['fde']), _hex_strict(fde['cie']),
+                              _hex_strict(fde['lsda']) if fde['lsda'] is not None else '-',
                               index['index'], expected_hash, body.hex()))
     windows = []
     for label, scope, va, expected in WINDOWS:
         actual = read_va(data, secs, va, len(expected) // 2)
         check_window(actual, expected)
-        windows.append((label, scope, hex(va), hex(file_offset(data, secs, va, len(actual))),
+        windows.append((label, scope, _hex_strict(va), _hex_strict(file_offset(data, secs, va, len(actual))),
                         len(actual), sha(actual), actual.hex()))
     edges = []
     prefixes = {'call_slot': 2, 'jmp_slot': 2, 'call': 1, 'jbe8': 1, 'jne8': 1,
@@ -576,8 +601,8 @@ def collect(data):
         width = 1 if kind.endswith('8') else 4
         raw = read_va(data, secs, va, prefixes[kind] + width)
         target = checked_transfer(raw, va, kind, expected)
-        edges.append((label, scope, hex(va), hex(file_offset(data, secs, va, len(raw))),
-                      kind, raw.hex(), hex(target)))
+        edges.append((label, scope, _hex_strict(va), _hex_strict(file_offset(data, secs, va, len(raw))),
+                      kind, raw.hex(), _hex_strict(target)))
     relocs = relocation_records(data, secs, SLOTS)
     pointer, size, line, column, suffix = checked_location(data, secs, relocs, 0x64767a8, 123, 37)
     minimum = struct.unpack('<I', read_va(data, secs, 0x5962d37, 4))[0]
@@ -593,7 +618,7 @@ def collect(data):
     sweep, examples, forced = make_models(minimum, threshold)
     history = model_history(list(range(threshold - 1, -1, -1)) + [threshold // 2, threshold],
                             minimum, threshold)
-    relocation_rows = [(a, b, hex(c), hex(d), e, f, hex(g), h)
+    relocation_rows = [(a, b, _hex_strict(c), _hex_strict(d), e, f, _hex_strict(g), h)
                        for a, b, c, d, e, f, g, h in relocs]
     ex = matching[0]
     metadata = {
@@ -615,9 +640,9 @@ def collect(data):
         'transfers.tsv': tsv(('label', 'scope', 'va', 'file_offset', 'form', 'raw_hex', 'destination_va'), edges),
         'relocations.tsv': tsv(('label', 'scope', 'slot_va', 'record_file_offset', 'type', 'symbol_index', 'addend', 'symbol'), relocation_rows),
         'location.tsv': tsv(('scope', 'location_va', 'location_file_offset', 'string_va', 'string_length', 'line', 'column', 'path_suffix'),
-                            [('prior_context', hex(0x64767a8), hex(file_offset(data, secs, 0x64767a8, 24)), hex(pointer), size, line, column, suffix)]),
+                            [('prior_context', hex(0x64767a8), _hex_strict(file_offset(data, secs, 0x64767a8, 24)), _hex_strict(pointer), size, line, column, suffix)]),
         'unwind-context.tsv': tsv(('scope', 'lsda_va', 'entry_file_offset', 'begin_va', 'end_va_exclusive', 'landing_va', 'action', 'raw_hex'),
-                                  [('prior_context', hex(context_fde['lsda']), hex(ex[0]), hex(ex[1]), hex(ex[2]), hex(ex[3]), ex[4], ex[5])]),
+                                  [('prior_context', _hex_strict(context_fde['lsda']), _hex_strict(ex[0]), _hex_strict(ex[1]), _hex_strict(ex[2]), _hex_strict(ex[3]), ex[4], ex[5])]),
         'synthetic-examples.tsv': tsv(('old_capacity', 'head', 'length', 'new_capacity', 'new_head', 'branch', 'source', 'destination', 'moved_rows', 'tail', 'prefix', 'preserved'),
                                       [tuple(x[k] for k in ('old_capacity', 'head', 'length', 'new_capacity', 'new_head', 'branch', 'source', 'destination', 'moved_rows', 'tail', 'prefix', 'preserved')) for x in examples]),
         'synthetic-counterfactual.json': json_bytes(forced),
