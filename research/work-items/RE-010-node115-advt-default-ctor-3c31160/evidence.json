@@ -1,0 +1,192 @@
+{
+  "work_item": "RE-010-node115-advt-default-ctor-3c31160",
+  "issue": "#3923",
+  "related_issues": [
+    "#3908"
+  ],
+  "component": "exchange",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x3c31160",
+    "va_end": "0x3c3122c",
+    "file_offset": "0x3c30160",
+    "bytes": 204,
+    "body_sha256": "5d7dc166ed60f6505bc4082c980ee1818f6271084fcb33afd333e6ecec0e61ef",
+    "fde_index": 66774,
+    "fde_va": "0x1243e78",
+    "cie_va": "0x103d604",
+    "lsda": "0x2f81ac",
+    "lsda_hex": "ff9b150111a10110b30100b60108c60101be010e00007f0000000000",
+    "got_slot": "0x64e27c8",
+    "got_call_sites": [
+      "0x185d28a",
+      "0x18623d2",
+      "0x19a1c60",
+      "0x1d9012d",
+      "0x1f2e539",
+      "0x2fe434d",
+      "0x2fe9752",
+      "0x32cfd70",
+      "0x3f0bc84",
+      "0x409311e",
+      "0x4834afa",
+      "0x49df220"
+    ],
+    "rodata_cst16_va": "0x4513b0",
+    "rodata_cst16_hex": "000000000000e03fae47e17a14aeef3f",
+    "drop_callee": {
+      "va_start": "0x36d9560",
+      "va_end": "0x36d964c",
+      "fde_index": 53521
+    }
+  },
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": {
+      "opt_level": 3,
+      "overflow_checks": true,
+      "lto": "thin",
+      "codegen_units": 16
+    },
+    "forbid_unsafe_code_app_and_vt": true,
+    "external_crates": 0,
+    "symbol": "_RNvCsHASH_25advt_default_ctor_3c3116032default_digest_signature_tracker",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "bytes": 204,
+    "body_sha256": "1b1a9953f3475662ac00cfd64a6c9997b3a660bb7bbad0827f715f02eadce31c",
+    "has_lsda": true,
+    "lsda_hex": "ff9b150111a10110b30100b60108c60101be010e00007f0000000000",
+    "lsda_equal": true,
+    "rodata_cst16_hex": "000000000000e03fae47e17a14aeef3f",
+    "rodata_cst16_equal": true,
+    "relocations": [
+      {
+        "offset": 40,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_rjem_malloc"
+      },
+      {
+        "offset": 76,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".LCPI4_0"
+      },
+      {
+        "offset": 173,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsHASH_5alloc7raw_vec12handle_error"
+      },
+      {
+        "offset": 186,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RINvNtCsHASH_4core3ptr13drop_in_placeINtCsHASH_2vt9HybridMapyINtBJ_12KeyVoteStateNtCsHASH_25advt_default_ctor_3c311608AbciHashNtB1x_7ValAddrNtB1x_6ValKeyNtB1x_8SigBytesEEEB1x_"
+      },
+      {
+        "offset": 194,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 200,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsHASH_4core9panicking16panic_in_cleanup"
+      }
+    ]
+  },
+  "operands": [
+    {
+      "offset": 40,
+      "kind": 9,
+      "role": "got_malloc",
+      "slot_or_va": "0x64df480",
+      "resolved_target": "0x6355830"
+    },
+    {
+      "offset": 76,
+      "kind": 2,
+      "role": "rodata_f64_pair",
+      "slot_or_va": "0x4513b0",
+      "resolved_target": "0x4513b0"
+    },
+    {
+      "offset": 173,
+      "kind": 9,
+      "role": "got_handle_error",
+      "slot_or_va": "0x64df498",
+      "resolved_target": "0x141e264"
+    },
+    {
+      "offset": 186,
+      "kind": 4,
+      "role": "drop_in_place_hybrid_map",
+      "slot_or_va": "0x36d9560",
+      "resolved_target": "0x36d9560"
+    },
+    {
+      "offset": 194,
+      "kind": 4,
+      "role": "unwind_resume_plt",
+      "slot_or_va": "0x63f0a50",
+      "resolved_target": "0x63f0a50"
+    },
+    {
+      "offset": 200,
+      "kind": 9,
+      "role": "got_panic_in_cleanup",
+      "slot_or_va": "0x64df4c0",
+      "resolved_target": "0x1680cab"
+    }
+  ],
+  "comparison": {
+    "bytes": 204,
+    "raw_equal_bytes": 181,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 180,
+    "equal_non_relocation_bytes": 180,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      40,
+      41,
+      42,
+      43,
+      77,
+      78,
+      79,
+      173,
+      174,
+      175,
+      176,
+      186,
+      187,
+      188,
+      189,
+      194,
+      195,
+      196,
+      197,
+      200,
+      201,
+      202,
+      203
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "lsda_equal": true,
+  "rodata_cst16_equal": true,
+  "registered_in_byte_windows": false
+}
