@@ -1,0 +1,25 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x565c3f0 0x565c5ce
+StackJob::execute raw 409/478 fixed 395/395 placed 478/478 9bedc798738f487b1ca8dbd01ebe3a96a044e75c7019e22a9b4adbada6dff1df
+CIE, CFA, personality and LSDA agree [(110, 15, 344, 5), (142, 8, 368, 0), (224, 5, 309, 0), (245, 11, 386, 0), (267, 25, 405, 7), (294, 13, 386, 0), (325, 11, 338, 1), (347, 10, 362, 1), (386, 11, 399, 1)]
+job pointer 0x59e9670, cross-registry source sites {'270': 'assertion failed: injected && !worker_thread.is_null()', '277': {'path': 'src/registry.rs', 'line': 546, 'column': 17}, '297': {'path': 'src/job.rs', 'line': 119, 'column': 46}}
+41 22 19WORKER_THREAD_STATE -0x488 78fbffff
+121 4 10par_extend 0x3d9ce60 f30974fe
+146 4 job..JobResult 0x5620c90 0a48fcff
+225 4 20wake_specific_thread 0x5bc0de0 0b495600
+252 9 9drop_slow 0x64e0be0 f046e800
+270 2 .rodata 0x928cb4 b2c72cfb
+277 2 rel.ro 0x64a88c8 bfc3e400
+288 9 9panicking5panic 0x64df730 1c32e800
+297 2 rel.ro 0x64ab630 13f1e400
+303 9 13unwrap_failed 0x64df830 0d33e800
+332 9 9drop_slow 0x64e0be0 a046e800
+340 9 16panic_in_cleanup 0x64df4c0 782fe800
+353 4 drop_in_place$LT$alloc..vec..Vec$LT$alloc..vec..Vec 0x452db50 fb15edfe
+364 9 16panic_in_cleanup 0x64df4c0 602fe800
+393 9 AbortIfPanic 0x64e6fb8 3baae800
+401 9 16panic_in_cleanup 0x64df4c0 3b2fe800
+410 9 20___rust_panic_cleanup 0x64dfe88 fa38e800
+417 9 18GLOBAL_PANIC_COUNT 0x64dfe90 fb38e800
+430 23 17LOCAL_PANIC_COUNT -0x460 a0fbffff
+438 23 17LOCAL_PANIC_COUNT -0x460 a8fbffff
+borrowed capture control 481

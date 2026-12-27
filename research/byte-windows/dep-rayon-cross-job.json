@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-rayon-cross-job-565c3f0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 90555376,
+      "end": 90555854,
+      "label": "Rayon StackJob::execute for cross-registry install of a parallel collection (0x565c3f0)",
+      "source_kind": "Rust 1.95.0 ThinLTO, Rayon 1.10.0 and rayon-core 1.12.1 with a layout model, 20 relocation fields and a checked IE to LE relaxation",
+      "boundary_basis": "Complete x86-64 FDE and StackJob symbol with matching CIE, CFA and LSDA, job pointer at 0x59e9670",
+      "target_body_sha256": "9bedc798738f487b1ca8dbd01ebe3a96a044e75c7019e22a9b4adbada6dff1df",
+      "evidence": "research/work-items/RE-002-i11389-rayon-cross-job/records.json",
+      "source": {
+        "path": "research/work-items/RE-002-i11389-rayon-cross-job/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 478,
+        "body_sha256": "9bedc798738f487b1ca8dbd01ebe3a96a044e75c7019e22a9b4adbada6dff1df"
+      }
+    }
+  ]
+}
