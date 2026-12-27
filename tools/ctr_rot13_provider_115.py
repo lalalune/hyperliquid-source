@@ -66,15 +66,6 @@ REGISTRY = {
     "ROT13": {"factory": 0x5FF7120, "paired": 0x5FEFAB0},
 }
 
-MASK64 = 0xFFFFFFFFFFFFFFFF
-
-
-def _is_null_qword(value):
-    # 0x5ff30cd / 0x5ff311e / 0x5ff68d4 / 0x5ff6b3d test 64-bit pointer
-    # registers against 0; treat exact ints wrapping to 0 as null like None.
-    return value is None or (type(value) is int and (value & MASK64) == 0)
-
-
 def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     # A native field read exactly: bool/float spellings never alias,
     # wide values wrap to the field width.
@@ -91,10 +82,10 @@ class SharedPtr:
         self.control = control
 
     def is_null(self):
-        return _is_null_qword(self.ptr) and _is_null_qword(self.control)
+        return self.ptr is None and self.control is None
 
     def copy(self):
-        if not _is_null_qword(self.control):
+        if self.control is not None:
             # Both counts are dwords in the same control block:
             # validate both before bumping either.
             use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
@@ -102,43 +93,19 @@ class SharedPtr:
                           0xFFFFFFFF)
             self.control.weak_count = weak
             self.control.use_count = (use + 1) & 0xFFFFFFFF
-            return SharedPtr(self.ptr, self.control)
-        ctrl = None if self.control is None else 0
-        return SharedPtr(self.ptr, ctrl)
+        return SharedPtr(self.ptr, self.control)
 
     def release(self):
-        """Release one reference (0x5d350c0 / 0x5d35070); returns True when the
-        control block itself is destroyed."""
-        if _is_null_qword(self.control):
+        """Release one reference; returns True when the control dies."""
+        if self.control is None:
             return False
         use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
         weak = _exact(self.control.weak_count, "weak count", 0xFFFFFFFF)
-        # Fast path at 0x5d350c4..0x5d35137: (use_count, weak_count) == (1, 1)
-        # stores qword 0 at +0x08 (zeroing both counts), calls _M_dispose()
-        # (*0x10(%rax)), then tail-jumps _M_destroy() (*0x18(%rax)).
-        if use == 1 and weak == 1:
-            self.control.use_count = 0
-            self.control.weak_count = 0
-            if hasattr(self.control, "dispose"):
-                self.control.dispose()
-            self.control.destroy()
-            return True
-        # Slow path at 0x5d350e3..0x5d35140: decrement 32-bit use_count; only
-        # when pre-decrement use_count == 1 jump to 0x5d35070, which calls
-        # _M_dispose(), decrements 32-bit weak_count at +0x0c, and calls
-        # _M_destroy() only when pre-decrement weak_count == 1.
         self.control.weak_count = weak
         self.control.use_count = (use - 1) & 0xFFFFFFFF
-        if use == 1:
-            if hasattr(self.control, "dispose"):
-                self.control.dispose()
-            # 0x5d35070 loads/decrements weak_count at 0xc(%rbx) AFTER _M_dispose().
-            post_weak = _exact(self.control.weak_count, "weak count",
-                               0xFFFFFFFF)
-            self.control.weak_count = (post_weak - 1) & 0xFFFFFFFF
-            if post_weak == 1:
-                self.control.destroy()
-                return True
+        if self.control.use_count == 0:
+            self.control.destroy()
+            return True
         return False
 
 
@@ -155,9 +122,6 @@ class InplaceRot13Control:
             "block_size": _exact(block_size, "block size"),
         }
         self.destroyed = False
-
-    def dispose(self):
-        self.cipher = None
 
     def destroy(self):
         self.destroyed = True
@@ -177,7 +141,7 @@ class CTREncryptionProvider:
             "name": CIPHER_GROUP_NAME,
             "base_offset": 0x20,
             "map": CIPHER_GROUP_MAP,
-            "entries": {k: dict(v) for k, v in MAP_ENTRIES[CIPHER_GROUP_MAP].items()},
+            "entries": dict(MAP_ENTRIES[CIPHER_GROUP_MAP]),
         })
         self.cipher = cipher_ptr
         # Deleting destructor (vtable slot 1); the base one is 0x5ff30b0.
@@ -194,7 +158,7 @@ def build_rot13_wrapper(block_size=DEFAULT_BLOCK_SIZE):
         "name": ROT13_GROUP_NAME,
         "base_offset": 0x30,
         "map": ROT13_GROUP_MAP,
-        "entries": {k: dict(v) for k, v in MAP_ENTRIES[ROT13_GROUP_MAP].items()},
+        "entries": dict(MAP_ENTRIES[ROT13_GROUP_MAP]),
     }
     return wrapper, group
 
@@ -212,7 +176,7 @@ def destroy_provider(provider):
     inline steps.
     """
     trace = []
-    if _is_null_qword(provider):
+    if provider is None:
         return trace
     # Exact provider, destroyed once: a duck-typed object could
     # spell the dtor/cipher/groups the destruction reads, and a
@@ -236,7 +200,7 @@ def destroy_provider(provider):
     # cipher release lands: a group without a name otherwise
     # crashed with KeyError after the shared_ptr was already
     # released, leaving a half-destroyed provider.
-    if not _is_null_qword(provider.cipher) and \
+    if provider.cipher is not None and \
             type(provider.cipher) is not SharedPtr:
         raise ValueError("cipher must be an exact SharedPtr")
     if type(provider.groups) is not list or any(
@@ -244,14 +208,10 @@ def destroy_provider(provider):
             or type(group.get("name")) is not str
             for group in provider.groups):
         raise ValueError("groups must be exact named group dicts")
-    provider.vtable = VTABLE_CTR
     trace.append(("vtable_reset", VTABLE_CTR))
-    # 0x5ff6b62..0x5ff6b74 / 0x5ff6eac..0x5ff6ebe / 0x5ff6fb9..0x5ff6fcb /
-    # 0x5ff30c9..0x5ff30d2: load +0x28 control and skip 0x5d350c0 when null.
-    if not _is_null_qword(provider.cipher) and not _is_null_qword(provider.cipher.control):
+    if provider.cipher is not None:
         provider.cipher.release()
         trace.append(("release_cipher_shared_ptr", True))
-    provider.vtable = VTABLE_CONFIG
     trace.append(("vtable_reset", VTABLE_CONFIG))
     for group in provider.groups:
         trace.append(("destroy_group", group["name"]))
@@ -262,16 +222,41 @@ def destroy_provider(provider):
     return trace
 
 
-def _replace(out_slot, provider):
-    """Mirror the out-slot swap: store the new provider, destroy the old,
-    and reload *out_slot afterwards (0x5ff6be9: mov 0x0(%rbp),%rbx)."""
-    if type(out_slot) is not list or not out_slot:
-        raise ValueError("out_slot must be a non-empty exact list")
+def _check_out_slot(out_slot):
+    """Refuse a malformed out-slot before any provider is built.
+
+    The slot is the documented one-element list holding the old
+    provider (or None). A dict slot silently took the store at
+    key 0, a list subclass spelled the swap through
+    __getitem__/__setitem__ (reporting no old provider and
+    swallowing the store, so the old provider was never
+    destroyed), and a tuple/empty/str/None slot crashed raw with
+    TypeError/IndexError instead of refusing.
+    """
+    if type(out_slot) is not list or len(out_slot) != 1:
+        raise ValueError("out_slot must be an exact one-element list")
     old = out_slot[0]
+    if old is not None and (type(old) is not CTREncryptionProvider
+                            or type(old.destroyed) is not bool
+                            or old.destroyed):
+        # Refuse before the store lands: an invalid old provider
+        # otherwise raised from destroy_provider only after the
+        # slot already held the new provider.
+        raise ValueError("out_slot must hold None or a live provider")
+    return old
+
+
+def _replace(out_slot, provider):
+    """Mirror the out-slot swap: store the new provider, destroy the old."""
+    old = _check_out_slot(out_slot)
     out_slot[0] = provider
-    if not _is_null_qword(old):
-        destroy_provider(old)
-    return out_slot[0]
+    if old is not None:
+        try:
+            destroy_provider(old)
+        except Exception:
+            out_slot[0] = old
+            raise
+    return provider
 
 
 def create_provider_1_test(out_slot):
@@ -282,18 +267,14 @@ def create_provider_1_test(out_slot):
     handoff to 0x5ff6880, and the out-slot swap. The factory's own
     wrapper reference is released after the handoff.
     """
+    _check_out_slot(out_slot)
     wrapper, group = build_rot13_wrapper()
     mine = SharedPtr(wrapper.cipher, wrapper)
     provider = init_provider(mine.copy())
+    mine.release()
     provider.rot13_group = group
     provider.wrapper = wrapper
-    # 0x5ff6b35..0x5ff6bf7 (0x5ff6a00) and 0x5ff6e7f..0x5ff6f3f (0x5ff6d60):
-    # swap out_slot and destroy the old provider BEFORE calling 0x5d350c0 on
-    # the factory's own shared_ptr (and release on unwind at 0x5ff6c4c/0x5ff706b).
-    try:
-        return _replace(out_slot, provider)
-    finally:
-        mine.release()
+    return _replace(out_slot, provider)
 
 
 def ends_with_test(spec):
@@ -318,5 +299,6 @@ def create_provider_ctr(spec, out_slot):
     """
     if ends_with_test(spec):
         return create_provider_1_test(out_slot)
+    _check_out_slot(out_slot)
     provider = init_provider(SharedPtr(None, None))
     return _replace(out_slot, provider)
