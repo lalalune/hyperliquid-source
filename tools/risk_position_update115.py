@@ -364,6 +364,81 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos + 2] == 0x08 and window[pos + 1] & 0x07 == 0x05 and ((window[pos] & 0x9F == 0x91 and window[pos + 3] == 0x72) or (window[pos] & 0x0F == 0x02 and window[pos + 3] == 0x14)):
+        # AVX512F/VL rotate right, 128-bit unmasked:
+        # imm form EVEX.128.66.0F 72 /0 ib (W=0
+        # vprord, W=1 vprorq), dest in EVEX.vvvv/V',
+        # source in r/m, imm8 count in cc; variable
+        # form EVEX.128.66.0F38 14 /r (W=0 vprorvd,
+        # W=1 vprorvq), dest in ModRM reg (EVEX.R/R'),
+        # value source in EVEX.vvvv/V' (cc), count
+        # source in r/m.  Only aaa=0, z=0, b=0,
+        # L'L=00, V' set (P2 exactly 0x08, so the
+        # vvvv register is at most xmm15) accepted;
+        # imm form also requires EVEX.R/R' set (they
+        # carry no dest extension there) and ModRM
+        # reg=0.  Registers above xmm15 raise
+        # EvidenceError (no k registers modelled).
+        # Disp8 scaled by 16 (m128 r/m source).
+        is_imm = window[pos] & 0x0F == 0x01
+        if is_imm:
+            op = "vprorq" if window[pos + 1] & 0x80 else "vprord"
+        else:
+            op = "vprorvq" if window[pos + 1] & 0x80 else "vprorvd"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        vvvv = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if is_imm and reg != 0:
+            raise EvidenceError("vpror reg field at %#x" % va)
+        dest = vvvv if is_imm else reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vpror register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vpror register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        if is_imm:
+            count = window[pos]
+            pos += 1
+            return finish(op, ("x", dest), operand, 16, cc=count)
+        return finish(op, ("x", dest), operand, 16, cc=vvvv)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1427,6 +1502,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vprord", "vprorq", "vprorvd", "vprorvq"):
+            # AVX512F/VL rotate right, 128-bit
+            # unmasked: imm form EVEX.128.66.0F 72 /0
+            # ib (vprord/vprorq), value source r/m,
+            # imm8 count in row.cc; variable form
+            # EVEX.128.66.0F38 14 /r (vprorvd/vprorvq),
+            # value source EVEX.vvvv (row.cc), count
+            # source r/m.  Each dword (d) or qword (q)
+            # element is rotated right by the count
+            # modulo the element width (imm8 33 acts
+            # as 1 for d, 65 as 1 for q; variable
+            # counts use the low 5 bits for d and low
+            # 6 bits for q), native-verified: src
+            # dwords [0x80000001, 0x12345678,
+            # 0x00000002, 0xDEADBEEF] imm1 ->
+            # [0xC0000000, 0x091A2B3C, 0x00000001,
+            # 0xEF56DF77], imm33 identical, variable
+            # counts [1, 32, 33, 255] -> [0xC0000000,
+            # 0x12345678, 0x00000001, 0xBD5B7DDF];
+            # qwords [0x8000000000000001,
+            # 0x0123456789ABCDEF] imm65 / counts
+            # [1, 65] -> [0xC000000000000000,
+            # 0x8091A2B3C4D5E6F7].  Sources are read
+            # before dest is written, so dest may
+            # alias either source.
+            bits = 64 if op.endswith("q") else 32
+            if op in ("vprord", "vprorq"):
+                src = self.vector(row.b)
+                counts = [row.cc] * (128 // bits)
+            else:
+                src = self.xmm[row.cc & 31]
+                count_vec = self.vector(row.b)
+                counts = [(count_vec >> (bits * lane))
+                          for lane in range(128 // bits)]
+            lane_mask = (1 << bits) - 1
+            result = 0
+            for lane in range(128 // bits):
+                value = (src >> (bits * lane)) & lane_mask
+                count = counts[lane] & (bits - 1)
+                if count:
+                    value = ((value >> count) |
+                             (value << (bits - count))) & lane_mask
+                result |= value << (bits * lane)
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
