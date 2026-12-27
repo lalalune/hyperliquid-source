@@ -33,6 +33,7 @@ identity-mapped; .text resolves at VA-0x1000; .data.rel.ro
 at VA-0x2000); GOT slots are resolved from .rela.dyn
 addends, and the one GLOB_DAT slot from .dynsym.
 """
+import os
 
 import hashlib
 import json
@@ -781,4 +782,20 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
