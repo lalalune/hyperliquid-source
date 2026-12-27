@@ -15,7 +15,12 @@ describes how a query consumes those values.
 | Outside 16 compiler fields | 782 | 782 |
 | After target-assisted placement | 846 | 846 |
 
-The registry keeps the original object under `prior_candidate`. The frame
+The independently built unplaced object agrees byte for byte with the
+846-byte candidate at offset zero of [the timed EMA submission](https://github.com/lalalune/hyperliquid-source/pull/48961).
+Its SHA-256 is `02a9b9de3f5e684627e8df158970028e600ddf22d17fe4fa03214e32b99b86dc`.
+That submission owns the registry proposal. This packet preserves a
+separate reconstruction and placement check without adding another
+window or counting any of its bytes twice. The frame
 range, CIE, CFA program and exception metadata reported by the unwind reader
 agree. No helper implementation, whole-module identity or gate is claimed.
 

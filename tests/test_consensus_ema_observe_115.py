@@ -100,10 +100,10 @@ class Observer(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "helper slot"):
             v.predict(guard, self.raw, v.FIELDS)
 
-    def test_registered_window(self):
-        path = ROOT / "research/byte-windows/seven-consensus-01-1226.json"
-        row, = [w for w in json.loads(path.read_bytes())["windows"] if w["start"] == v.START]
-        self.assertEqual(row["source"]["body_sha256"], v.sha256(self.linked).hexdigest())
-        self.assertEqual(row["prior_candidate"]["source"]["body_sha256"], v.sha256(self.raw).hexdigest())
-        self.assertEqual(row["end"] - row["start"], v.SIZE)
-        self.assertEqual(row["component"], "consensus")
+    def test_independent_object_agreement(self):
+        # PR 48961, timed EMA candidate at offset zero, revision 904ddb7f1b.
+        self.assertEqual(len(self.raw), 846)
+        self.assertEqual(v.sha256(self.raw).hexdigest(),
+                         "02a9b9de3f5e684627e8df158970028e600ddf22d17fe4fa03214e32b99b86dc")
+        self.assertEqual(v.sha256(self.linked).hexdigest(), self.doc["linked_sha256"])
+        self.assertEqual(self.doc["end"] - self.doc["start"], len(self.raw))
