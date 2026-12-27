@@ -14,6 +14,8 @@ import byte_progress  # noqa: E402
 
 class L1SharedSrcLocations115(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3914-l1-shared-src-locations/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'locations.py', 'offline.log', 'probe-src/Cargo.lock', 'probe-src/Cargo.toml', 'probe-src/l1/Cargo.toml', 'probe-src/l1/src/agent_tracker.rs', 'probe-src/l1/src/bole/mod.rs', 'probe-src/l1/src/bole/user_state.rs', 'probe-src/l1/src/chain_ext.rs', 'probe-src/l1/src/hyperliquidity.rs', 'probe-src/l1/src/lib.rs', 'probe-src/l1/src/nonce_set.rs', 'probe-src/l1/src/raw_signature_tracker.rs', 'probe-src/l1/src/simulate_panic.rs', 'probe-src/l1/src/utils.rs', 'probe.bin', 'records.json', 'target.json'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
