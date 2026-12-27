@@ -77,6 +77,17 @@ Usage: python3 tools/node115_lu_context_reset.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import glob
 import hashlib
 import json
@@ -118,11 +129,10 @@ RELA_OFF = 0x6BE8
 RELA_SIZE = 0x163CC8
 EXPECT_RELA = 60723
 EXCERPTS = [('rs_entry', 0x63D8A00, 0x63D8A18, 8), ('rs_loop', 0x63D8A18, 0x63D8A68, 19), ('rs_zero1', 0x63D8A68, 0x63D8AC3, 15), ('rs_zero2', 0x63D8AC3, 0x63D8B15, 15)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63D8A00, 'f30f1efa4154'), (0x63D8A06, '4c8da700040000'), (0x63D8A5A, '4883eb80'), (0x63B9660, 'f30f1efa48c7070000000048c7470800000000c3'), (0x63D8AA0, '0f118508040000'), (0x63D8AC0, 'f348ab'), (0x63D8AFB, 'f348ab'), (0x63D8AFE, '0f118588140000'), (0x63D8B05, '48c7859814000000000000'), (0x63D8B14, 'c3'), (0x63D8B20, 'f30f1efa')]
 PADDING = [(0x63D8B15, 11)]
-EXHIBIT_CALLS = {site: HELPER for site in INTERNAL_CALLS}
+EXHIBIT_CALLS = strict_dict_comp(((site), (HELPER)) for site in (INTERNAL_CALLS))
 EXHIBIT_RETS = (0x63D8B14,)
 EXHIBIT_JUMPS = {0x63D8A66: 0x63D8A18}
 MANIFEST_NAMES = ['README.md', 'EVIDENCE.md', 'records.json', 'rs_entry.hex', 'rs_entry.objdump.txt', 'rs_loop.hex', 'rs_loop.objdump.txt', 'rs_zero1.hex', 'rs_zero1.objdump.txt', 'rs_zero2.hex', 'rs_zero2.objdump.txt', '../../../tools/node115_lu_context_reset.py', '../../../tests/test_node115_lu_context_reset.py', '../../../tests/test_node115_lu_context_reset_identity.py']
@@ -791,7 +801,7 @@ def _validate_tables():
         raise ValueError("exhibits do not tile the FDE")
     for (a0,a1),(b0,_b1) in zip(spans, spans[1:]):
         if a1 != b0: raise ValueError("exhibits do not tile the FDE")
-    if EXHIBITS != {name:(start,stop,stop-start,strict) for name,start,stop,strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start,stop,stop-start,strict))) for name,start,stop,strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 11 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
@@ -809,7 +819,7 @@ def _validate_tables():
         raise ValueError("PADDING table is not exact")
     for va, n in PADDING:
         _va(va, "padding address"); _int(n, "padding length", 1, 64)
-    if (EXHIBIT_CALLS != {site: HELPER for site in INTERNAL_CALLS}
+    if (EXHIBIT_CALLS != strict_dict_comp(((site), (HELPER)) for site in (INTERNAL_CALLS))
             or EXHIBIT_RETS != (0x63D8B14,)
             or EXHIBIT_JUMPS != {0x63D8A66: 0x63D8A18}):
         raise ValueError("exhibit call/ret/jump table is not exact")
@@ -1889,8 +1899,7 @@ def check_census(data):
     lea = lea_targets(text, FDE_START)
     _require(lea == [], "census LEA %s" % [hex(x) for x in lea])
     want_call_sites = {hex(CALLERS[0]): hex(FDE_START)}
-    want_call_sites.update({hex(s): hex(HELPER)
-                            for s in INTERNAL_CALLS})
+    want_call_sites.update(strict_dict_comp(((hex(s)), (hex(HELPER))) for s in (INTERNAL_CALLS)))
     _require(_site_list(rec["census"]["e8_to_fde"], "census E8")
              == list(CALLERS)
              and _site_list(rec["census"]["e9_to_fde"], "census E9") == []
