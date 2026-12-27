@@ -261,6 +261,8 @@ class NameFlow115(unittest.TestCase):
         self.assertEqual(digest(tool.quoted_inputs(self.names, 40)), digest(tool.quoted_inputs(self.names, 40)))
 
     def test_measure_and_manifest_are_consistent(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/constants-static-name-flow-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'buckets.tsv', 'cases.tsv', 'controls.tsv', 'coverage.tsv', 'evidence.json', 'measure.json', 'mutants.tsv', 'names.tsv', 'outcomes.tsv', 'stubs.tsv', 'variants.tsv', 'whitespace-table.tsv'])
         measure = json.loads((FOLDER / "measure.json").read_text())
         evidence = json.loads((FOLDER / "evidence.json").read_text())
         self.assertEqual(measure["cases"], evidence["cases"])
