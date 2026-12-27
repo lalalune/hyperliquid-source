@@ -54,6 +54,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = "RE-001-node115-lu-giveback-drivers"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1395,13 +1420,13 @@ def _validate_records(rec):
              "records census is not exact")
     for name, lo, hi, strict in EXHIBITS:
         entry = rec["exhibits"][name]
-        _require(entry["range"] == [hex(lo), hex(hi)]
+        _require(entry["range"] == [_hex_strict(lo), _hex_strict(hi)]
                  and entry["bytes"] == hi - lo
                  and entry["strict"] == strict,
                  "records exhibit %s is not exact" % name)
     for name, (lo, hi) in FDE_RANGES.items():
         entry = rec["fdes"][name]
-        _require(entry["range"] == [hex(lo), hex(hi)]
+        _require(entry["range"] == [_hex_strict(lo), _hex_strict(hi)]
                  and entry["bytes"] == hi - lo
                  and [int(s, 16) for s in entry["ret_sites"]]
                  == EXPECTED_RETS[name],
@@ -1499,7 +1524,7 @@ def _check_packet(packet):
         _require(jumps == list(JUMPS[name]),
                  "%s exhibited jumps are not exact" % name)
         _require(rets == list(RETS[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         for addr_text, byte_text, _mn, operands in rows:
             match = re.search(r"# ([0-9a-f]+) <", operands)
             if match:
@@ -1736,8 +1761,8 @@ def objdump_range(lo, hi):
     binary = _check_regular_path(BIN, "binary")
     try:
         proc = subprocess.run(
-            ["objdump", "-d", "--start-address=%s" % hex(lo),
-             "--stop-address=%s" % hex(hi), binary],
+            ["objdump", "-d", "--start-address=%s" % _hex_strict(lo),
+             "--stop-address=%s" % _hex_strict(hi), binary],
             capture_output=True)
     except OSError as exc:
         raise ValueError("objdump is not available: %s" % exc) from exc
@@ -1876,7 +1901,7 @@ def main():
         fde_map = eh_frame_fdes(data, sections[".eh_frame"])
         for name, (lo, hi) in FDE_RANGES.items():
             check("FDE %s bounds" % name, fde_map.get(lo) == hi - lo,
-                  "%s..%s" % (hex(lo), hex(hi)))
+                  "%s..%s" % (_hex_strict(lo), _hex_strict(hi)))
             r = rec["fdes"][name]
             check("FDE %s records size" % name,
                   int(r["range"][0], 16) == lo
@@ -1891,7 +1916,7 @@ def main():
         for lo, hi in PADS:
             off = _va_offset(sections, lo, hi - lo, 0x1000, "pad")
             chunk = data[off:off + (hi - lo)]
-            check("int3 padding %s..%s" % (hex(lo), hex(hi)),
+            check("int3 padding %s..%s" % (_hex_strict(lo), _hex_strict(hi)),
                   chunk == b"\xcc" * (hi - lo),
                   "%d bytes" % len(chunk))
 
@@ -1929,8 +1954,8 @@ def main():
             _calls, jumps, rets = _parse_body(lines, claimed, lo, hi)
             check("FDE %s ret sites" % name,
                   rets == EXPECTED_RETS[name],
-                  str([hex(r) for r in rets]))
-            bad = [(hex(site), hex(target)) for site, target in jumps
+                  str([_hex_strict(r) for r in rets]))
+            bad = [(_hex_strict(site), _hex_strict(target)) for site, target in jumps
                    if not lo <= target < hi
                    and not (name == "B" and site == 0x63B8125
                             and target == 0x63F0B70)]
@@ -1955,11 +1980,11 @@ def main():
                         and operands.split(" ", 1)[0] == "63d8e70":
                     confirmed.append(site)
         check("census E8 confirmed", confirmed == list(CENSUS_E8),
-              str([hex(s) for s in confirmed]))
+              str([_hex_strict(s) for s in confirmed]))
         for site in CENSUS_E8:
             off = _va_offset(sections, site, 5, 0x1000, "E8 site")
             rel = struct.unpack_from("<i", data, off + 1)[0]
-            check("E8 site %s rel32" % hex(site),
+            check("E8 site %s rel32" % _hex_strict(site),
                   data[off] == 0xE8 and site + 5 + rel == GIVEBACK)
         check("census E9 empty", raw_e9 == [], str(raw_e9))
         check("census LEA empty", lea_hits == [], str(lea_hits))
@@ -1973,7 +1998,7 @@ def main():
             off = _va_offset(sections, site, len(want), 0x1000,
                              "flag store")
             got = data[off:off + len(want)]
-            check("flag store %s" % hex(site), got == want, got.hex())
+            check("flag store %s" % _hex_strict(site), got == want, got.hex())
 
         # D is retained context from PR #2647, not additional credit.
         reused = reused_context(rec, scope)
@@ -2009,7 +2034,7 @@ def main():
         for mlo, mhi in mine:
             for olo, ohi in others:
                 if mlo < ohi and olo < mhi:
-                    overlaps.append((hex(mlo), hex(olo)))
+                    overlaps.append((_hex_strict(mlo), _hex_strict(olo)))
         check("no new A/B neighbour overlap", not overlaps,
               str(overlaps[:5]))
 
