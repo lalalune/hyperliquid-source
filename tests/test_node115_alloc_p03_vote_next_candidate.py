@@ -52,6 +52,8 @@ class AllocP03VoteNextCandidate(unittest.TestCase):
             self.assertTrue(compare.direct_call(self.read, site, start))
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-alloc-p03-vote-next-candidate/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'candidate.bin', 'compare.py', 'offline.log', 'probe/pr/Cargo.lock', 'probe/pr/Cargo.toml', 'probe/pr/rust-toolchain.toml', 'probe/pr/src/lib.rs', 'probe/vo/Cargo.toml', 'probe/vo/src/lib.rs', 'records.json', 'refresh.py', 'register.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
