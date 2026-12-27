@@ -262,6 +262,11 @@ def half_even(q, r, t):
     _exact_count(r, "remainder")
     if type(t) is not int or t < 1:
         raise cpu.ToolError("divisor must be an exact positive integer")
+    # r is a division remainder: at or above the divisor it is
+    # a pair no division produces, yet it rounded once anyway
+    # (half_even(0, 100, 10) returned 1).
+    if r >= t:
+        raise cpu.ToolError("remainder must be below the divisor")
     return q + (1 if 2 * r > t or (2 * r == t and q & 1) else 0)
 
 
