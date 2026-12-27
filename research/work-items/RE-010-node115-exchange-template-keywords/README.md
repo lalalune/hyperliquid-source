@@ -1,6 +1,8 @@
 RE-010-node115-exchange-template-keywords
 =========================================
 
+- **Superseded**: [RE-010-i3919-template-keyword-pair](../RE-010-i3919-template-keyword-pair/README.md) matches the
+  function. The optional payload is one array of two texts and the map value has one byte.
 - **Issue**: #3918 (evm part list evm-p01; the function was allocated to evm by address, but it is exchange code)
 - **Target**: artifacts/node/115/hl-node (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
 - **Window**: 0x4492f10..0x4493241 (817 B, complete .eh_frame FDE), component exchange, no dependency

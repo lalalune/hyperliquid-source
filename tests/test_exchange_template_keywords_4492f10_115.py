@@ -20,11 +20,11 @@ class ExchangeTemplateKeywordsTest(unittest.TestCase):
         for want in ('0x43bd910', '0x37c50e0', '0x43cd5b0', '0x44dbf70', '0x449f16', '0x7d27f6'):
             self.assertIn(want, doc['target_destinations'])
 
-    def test_registered_as_unmatched_exchange_window(self):
+    def test_row_was_replaced_by_the_matching_source(self):
         shard = json.loads((ROOT / run.SHARD).read_text())
         rows = [w for w in shard['windows'] if w['id'] == run.ID]
         self.assertEqual(len(rows), 1)
-        self.assertIn('unmatched same-extent candidate', rows[0]['label'])
+        self.assertIn('RE-010-i3919-template-keyword-pair', rows[0]['evidence'])
         self.assertEqual(rows[0]['component'], 'exchange')
 
     def test_message_literal(self):

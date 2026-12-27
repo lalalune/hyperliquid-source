@@ -1,0 +1,38 @@
+{
+ "crates": [
+  {
+   "name": "ext",
+   "file": "harness/ext.rs",
+   "lib": true,
+   "units": 3
+  },
+  {
+   "name": "h",
+   "file": "harness/main.rs",
+   "units": 3,
+   "extern": [
+    "ext"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "address": "0x4492f10",
+   "symbol": "check_keywords"
+  }
+ ],
+ "externs": {
+  "_rjem_malloc": [
+   "0x6355830",
+   "allocator symbol, named by RE jemalloc windows"
+  ],
+  "_rjem_sdallocx": [
+   "0x635de30",
+   "allocator symbol"
+  ],
+  "_Unwind_Resume": [
+   "0x63f0a50",
+   "PLT entry of _Unwind_Resume"
+  ]
+ }
+}
