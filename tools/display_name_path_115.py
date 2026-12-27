@@ -17,6 +17,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -343,7 +362,7 @@ def relocations(image):
         _entsize = struct.unpack_from('<H', image.data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(image.data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(image.sections) or image.sections[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strings = image.sections[_sh_link]
@@ -353,7 +372,7 @@ def relocations(image):
         raise ValueError('malformed relocation or symbol table')
     result = {}
     for off in range(section['offset'], section['offset'] + section['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', image.data, off)
+        slot, info, addend = _unpack_from_strict('<QQq', image.data, off)
         if slot in result:
             raise ValueError('duplicate relocation slot')
         typ, symbol_index = info & 0xffffffff, info >> 32
@@ -361,7 +380,7 @@ def relocations(image):
         if symbol_index:
             if symbol_index * 24 >= symbols['size']:
                 raise ValueError('symbol index outside .dynsym')
-            name_off = struct.unpack_from('<I', image.data, symbols['offset'] + symbol_index * 24)[0]
+            name_off = _unpack_from_strict('<I', image.data, symbols['offset'] + symbol_index * 24)[0]
             if name_off >= strings['size']:
                 raise ValueError('symbol name outside .dynstr')
             begin = strings['offset'] + name_off
