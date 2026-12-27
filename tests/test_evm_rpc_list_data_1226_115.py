@@ -13,7 +13,7 @@ checks.TAIL = "-evm-rpc-list-data-1226.json"
 class EvmRpcListData(checks.DataObjectsRerun):
     def test_open_addresses_are_not_registered_here(self):
         left = [int(line.split("\t")[0], 16) for line in (checks.PACKET / "left.tsv").read_text().splitlines()[1:]]
-        self.assertEqual(len(left), 66)
+        self.assertEqual(len(left), 58)
         for record in self.doc["records"]:
             self.assertFalse(any(record["address"] <= a < record["address"] + record["size"] for a in left))
 

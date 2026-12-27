@@ -14,11 +14,11 @@
 
 | | Addresses asked | Covered here | Left |
 | --- | ---: | ---: | ---: |
-| `.rodata` | 130 | 86 | 44 |
-| `.data.rel.ro` | 27 | 5 | 22 |
+| `.rodata` | 130 | 93 | 37 |
+| `.data.rel.ro` | 27 | 6 | 21 |
 
-68 objects with 1,789 bytes are registered: 22 jump tables (888 bytes), 32 texts found by reference, 2 slices, 8 constants, 2 vtables and 2 pointer tables.
-67 belong to evm-rpc and one to a crate that foundation holds. [records.json](records.json) names for each object its build and the instruction that reads it.
+74 objects with 1,946 bytes are registered: 23 jump tables (952 bytes), 34 texts found by reference, 3 slices, 9 constants, 3 vtables and 2 pointer tables.
+72 belong to evm-rpc and two to foundation, one of them to a crate. [records.json](records.json) names for each object its build and the instruction that reads it.
 
 ## Method
 
@@ -32,12 +32,14 @@
 
 ## What is left
 
-[left.tsv](left.tsv) has the 66 addresses and their readers.
+[left.tsv](left.tsv) has the 58 addresses and their readers.
 
 - 25 are read only by `0x17480e0`, `0x2a07040` and `0x2a098b0`, which have no matching source.
-- 13 are read by `0x2d...` polls and the method router `0x2e375a0`. Their harnesses need the crate `jsonrpsee`, which is not in the offline cache.
-- 9 belong to `0x2e3cb60`; its harness needs crates that are not in the cache either.
-- The other 19 belong to eleven functions whose harness models the referenced type or was not built here.
+- 14 are read by `0x2d...` polls and the method router `0x2e375a0`. Their harnesses need the crate `jsonrpsee`, which is not in the offline cache.
+- 9 are source locations (`0x6409170`, `0x6430508`, `0x64438e0`, `0x64438f8`, `0x6452f98`), vtables (`0x6430520`, `0x64411d8`, `0x64534b0`) and one table (`0x640e8c8`).
+  The harnesses of their readers have another path in the location, or a stand-in type behind the vtable.
+- 4 belong to `0x1f82690`; its harness needs `jsonrpsee` too.
+- 6 belong to `0x174c750`, `0x232df90`, `0x232dff0` and `0x2a24880`. No build of their source here gives a body equal to #115.
 
 ## Evidence
 
