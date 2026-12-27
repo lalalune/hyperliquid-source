@@ -756,6 +756,10 @@ class Machine:
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
+            # Plain 0F 6F/74/DB are MMX (movq/pcmpeqb/pand mm), not the
+            # 128-bit xmm forms; only 66h (or F3h movdqu for 0F 6F) is xmm.
+            if not (f["p66"] or (op == 0x0f6f and f["rep"])):
+                fail(f"unsupported MMX form {op:#x} at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
                 other = self.xmm[rm[1]]
@@ -773,6 +777,8 @@ class Machine:
                 self.xmm[f["reg"]] = sum((0xff << (8 * i)) for i in range(16)
                                          if (a >> (8 * i)) & 0xff == (other >> (8 * i)) & 0xff)
         elif op == 0x0f7f:
+            if not (f["p66"] or f["rep"]):  # plain 0F 7F is movq mm store
+                fail(f"unsupported MMX form {op:#x} at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
@@ -782,6 +788,8 @@ class Machine:
                     fail(f"movdqa to unaligned {at:#x} at {va:#x}")
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0x0fd7:
+            if not f["p66"]:  # plain 0F D7 reads an mm register, not xmm
+                fail(f"unsupported MMX form {op:#x} at {va:#x}")
             if f["rm"][0] != "r":
                 fail("pmovmskb with a memory operand")
             v = self.xmm[f["rm"][1]]
@@ -857,6 +865,8 @@ class Machine:
             self.cf, self.zf = a == 0, res == 0
             self.put(("r", f["reg"]), size, res, f, va)
         elif op == 0x0fef:
+            if not f["p66"]:  # plain 0F EF is pxor mm, not xmm
+                fail(f"unsupported MMX form {op:#x} at {va:#x}")
             rm = f["rm"]
             if rm[0] != "r":
                 fail("pxor with a memory operand")
