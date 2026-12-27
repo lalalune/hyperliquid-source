@@ -20,6 +20,14 @@ Continues #6221. Clearinghouse.user_states.user_to_state writes each entry as a
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import struct
@@ -163,7 +171,7 @@ def rip_target(data, va, prefix, length):
 
 def bind(data):
     for va, expect in FIXED.items():
-        if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+        if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
     for va, (target, name) in NAMES.items():
         if rip_target(data, va, b'\x48\x8d\x35', 7) != target:
