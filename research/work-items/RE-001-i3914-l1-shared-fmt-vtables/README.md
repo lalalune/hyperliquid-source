@@ -9,7 +9,7 @@
 ## Question
 
 A scan of every RELATIVE word in `.data.rel.ro` that points at the start of a registered first-party l1-shared code
-window, outside every data window, found 21 single-method vtables `[0, size, align, fmt]`. 20 have a slot formatting `Round`, `Decibps` or `ConsensusTxHash`. The first two are l1-shared in type-owners.tsv; `ConsensusTxHash` is l1-shared by its type path `l1::node_types::abci_block::ConsensusTxHash` (RE-008-node115-consensus-owner-corrections, where its 5 Debug windows were moved to l1-shared). One formats `Unverified`, whose owner is not established, so it is left out and listed under `skipped` in [records.json](records.json).
+window, outside every data window, found 22 single-method vtables `[0, size, align, fmt]`. 20 have a slot formatting `Round`, `Decibps` or `ConsensusTxHash`. The first two are l1-shared in type-owners.tsv; `ConsensusTxHash` is l1-shared by its type path `l1::node_types::abci_block::ConsensusTxHash` (RE-008-node115-consensus-owner-corrections, where its 5 Debug windows were moved to l1-shared). One formats `Unverified`, whose owner is not established, and one the pair `&(ConsensusTxHash, Tx)`, registered later (`0x4d99670`) and not in the probe. Both are left out and listed under `skipped` in [records.json](records.json).
 
 ## Result
 

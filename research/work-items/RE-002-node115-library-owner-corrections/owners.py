@@ -13,6 +13,8 @@ SYMBOL = re.compile(r"_ZN\d+_\$LT\$(?:core|alloc|std)\.\.[A-Za-z0-9_\$\.]*?\$u20
 rows = json.loads((HERE / "corrections.json").read_text())
 vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
 
+moved_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-function-owners/moved.py"))["restore"]
+
 def files():
     return [ROOT / "research/byte-windows.json"] + [Path(p) for p in sorted(glob.glob(str(ROOT / "research/byte-windows/*.json")))]
 
@@ -44,11 +46,11 @@ def corrected(w, r):
     return w.get("dependency") == r["dependency"] and w["label"] == r.get("label", w["label"])
 
 def check():
-    # A later placement may supersede a corrected row and keep it as prior_candidate (same id).
+    # A later placement may supersede a corrected row and keep it as prior_candidate (same id), also with an owner that a recorded move gave it.
     cur = dict((w["id"], w) for w in vaults_before(registered().values()))
     bad = [r["id"] for r in rows if r["id"] in cur and not corrected(cur[r["id"]], r)
            and not ((cur[r["id"]].get("prior_candidate") or {}).get("id") == r["id"] and corrected(cur[r["id"]]["prior_candidate"], r)
-                    and cur[r["id"]].get("dependency") == r["dependency"])]
+                    and r["dependency"] in (cur[r["id"]].get("dependency"), moved_before([cur[r["id"]]])[0].get("dependency")))]
     if bad: raise SystemExit(f"{len(bad)} windows carry the old owner, first {bad[0]}")
     print("CHECKED", len(rows), "windows")
 

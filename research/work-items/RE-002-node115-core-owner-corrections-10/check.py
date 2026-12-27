@@ -8,6 +8,8 @@ from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 DROP = re.compile(r"^(_ZN4core3ptr[0-9]+drop_in_place|_RINvNtCs[0-9A-Za-z_]+_4core3ptr13drop_in_place|_RINvNtC#4core3ptr13drop_in_place)")
 
 
@@ -66,7 +68,7 @@ def main():
         hits = reg.get(r["id"], [])
         if len(hits) != 1 or hits[0][0] != r["shard"]:
             print("FAIL", r["id"], "registered", [h[0] for h in hits]); bad += 1; continue
-        w = hits[0][1]
+        w, = as_registered([hits[0][1]], r["packet"])  # as that packet registered it; later rows filled its fields
         f, sym = symbol(r["packet"], w["start"], w.get("relocations"))
         if r["dependency"] == "rust-core":
             kind_ok = sym is not None and "rmp_serde" not in sym

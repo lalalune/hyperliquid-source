@@ -26,7 +26,7 @@ class L1SharedFmtVtables115(unittest.TestCase):
     def test_counts(self):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(len(records["vtables"]), 20)
-        self.assertEqual(len(records["skipped"]), 1)
+        self.assertEqual(len(records["skipped"]), 2)
         self.assertTrue(all(r["raw_equal"] for r in records["vtables"]))
 
     def test_controls(self):

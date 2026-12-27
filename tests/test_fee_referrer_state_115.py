@@ -16,7 +16,7 @@ class FeeReferrerStateTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_replay(self):
-        out = subprocess.run([sys.executable, str(PACKET / "select.py")], cwd=ROOT,
+        out = subprocess.run([sys.executable, "-P", str(PACKET / "select.py")], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout
         self.assertIn("verified 6 windows 5216 bytes 4667 raw-equal", out)
 

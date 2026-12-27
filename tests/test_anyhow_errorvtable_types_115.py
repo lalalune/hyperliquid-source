@@ -11,7 +11,7 @@ PACKET = ROOT / "research/work-items/RE-002-i11389-anyhow-errorvtable-types"
 class AnyhowErrorVTableTypes115Test(unittest.TestCase):
     def test_types_and_labels(self):
         for script in ("types.py", "relabel.py"):
-            done = subprocess.run([sys.executable, "-B", str(PACKET / script), "--check"],
+            done = subprocess.run([sys.executable, "-B", "-P", str(PACKET / script), "--check"],
                                   capture_output=True, text=True, cwd=ROOT)
             self.assertEqual(done.returncode, 0, done.stderr + done.stdout)
         text = (PACKET / "types.json").read_text()
