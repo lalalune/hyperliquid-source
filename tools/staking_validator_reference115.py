@@ -21,6 +21,25 @@ import multiprocessing
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -106,7 +125,7 @@ class Image:
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
         rela = self.named[".rela.dyn"]
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
-            slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
+            slot, info, addend = _unpack_from_strict("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def relative(self):
@@ -116,7 +135,7 @@ class Image:
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
-        size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
+        size, line, column = _unpack_from_strict("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
         path = bytes(self.blob[start:start + size]).decode()
         for marker in ("/l1/", "/library/"):
@@ -214,7 +233,7 @@ def decode(read, va):
             base = (sib & 7) | ((rex & 1) << 3)
             if sib & 7 == 5 and mod == 0:
                 base = None
-                disp = struct.unpack_from("<i", window, pos)[0]
+                disp = _unpack_from_strict("<i", window, pos)[0]
                 pos += 4
                 return reg, ("m", base, index, scale, disp, False)
         elif rm == 5 and mod == 0:
@@ -223,18 +242,18 @@ def decode(read, va):
             base = rm | ((rex & 1) << 3)
         disp = 0
         if mod == 1:
-            disp = struct.unpack_from("<b", window, pos)[0]
+            disp = _unpack_from_strict("<b", window, pos)[0]
             pos += 1
         elif mod == 2 or rip:
             if rip:
                 rip_at = pos
-            disp = struct.unpack_from("<i", window, pos)[0]
+            disp = _unpack_from_strict("<i", window, pos)[0]
             pos += 4
         return reg, ("m", base, index, scale, disp, rip)
 
     def immediate(size):
         nonlocal pos, imm
-        value = struct.unpack_from({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
+        value = _unpack_from_strict({1: "<b", 2: "<h", 4: "<i", 8: "<q"}[size], window, pos)[0]
         imm = (pos, size)
         pos += size
         return value
@@ -1974,7 +1993,7 @@ def dispatch_table(image, blob=None):
     blob = image.blob if blob is None else blob
     rows = {}
     for variant in range(TABLE_ENTRIES):
-        target = TABLE_AT + struct.unpack_from("<i", blob, image.offset(TABLE_AT + 4 * variant))[0]
+        target = TABLE_AT + _unpack_from_strict("<i", blob, image.offset(TABLE_AT + 4 * variant))[0]
         if target not in ARMS:
             raise EvidenceError("jump table entry %d targets %#x, which is not an arm" % (variant, target))
         rows[variant] = (target,) + ARMS[target]
@@ -1988,9 +2007,9 @@ def body_text(image, entry):
     at = code.find(bytes.fromhex("66c703ee00"))
     if at < 0 or code[at + 5:at + 8] != bytes.fromhex("488d05"):
         raise EvidenceError("unknown-reference arm not found in body %#x" % entry)
-    pointer = start + at + 12 + struct.unpack_from("<i", code, at + 8)[0]
+    pointer = start + at + 12 + _unpack_from_strict("<i", code, at + 8)[0]
     store = code.find(bytes.fromhex("48c74310"), at)
-    return pointer, struct.unpack_from("<I", code, store + 4)[0]
+    return pointer, _unpack_from_strict("<I", code, store + 4)[0]
 
 
 TEXTS = {}
