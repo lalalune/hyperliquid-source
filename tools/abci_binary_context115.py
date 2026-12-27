@@ -1,5 +1,20 @@
 """Extract a selected node 115 compact context-read route from authenticated ELF bytes."""
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import csv
 import hashlib
@@ -547,8 +562,8 @@ def classify_locus_ctx(data, secs, key):
     """Evaluate the selected c/t/x arm only; other first bytes are unmodeled."""
     if type(key) is not bytes:
         raise ValueError('locus ctx key must be exact bytes')
-    head = next(raw for name, _, raw in WINDOWS if name == 'ctx_selector')
-    body = next(raw for name, _, raw in WINDOWS if name == 'ctx_literal')
+    head = _next_required((raw for name, _, raw in WINDOWS if name == 'ctx_selector'), "raw matching name == 'ctx_selector'")
+    body = _next_required((raw for name, _, raw in WINDOWS if name == 'ctx_literal'), "raw matching name == 'ctx_literal'")
     bytes_at(data, secs, 0x2fbbd20, head)
     bytes_at(data, secs, 0x2fbbda6, body)
     if len(key) != 3:
