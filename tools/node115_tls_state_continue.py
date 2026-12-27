@@ -30,6 +30,46 @@ import os
 import re
 import struct
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 FAILURES = []
 
@@ -65,7 +105,7 @@ def parse_range(s):
         return (a, b)
     if not isinstance(s, str):
         return None
-    m = re.fullmatch(r"0x([0-9a-f]+)\.\.0x([0-9a-f]+)", s.strip())
+    m = re.fullmatch(r"0x([0-9a-f]+)\.\.0x([0-9a-f]+)", _ascii_ws_strip(s))
     if not m:
         return None
     return (int(m.group(1), 16), int(m.group(2), 16))
@@ -415,7 +455,7 @@ def main():
     else:
         listed = set()
         for line in open(man_path):
-            parts = line.split()
+            parts = _ascii_ws_split(line)
             if len(parts) == 2:
                 listed.add(parts[1])
         local = {f for f in listed if not f.startswith("../")}
