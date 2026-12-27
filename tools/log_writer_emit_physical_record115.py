@@ -121,6 +121,31 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
@@ -577,7 +602,7 @@ def _va_to_off(va):
             v, o, f = int(p[2], 16), int(p[1], 16), int(p[4], 16)
             if v <= va < v + f:
                 return o + (va - v)
-    raise ValueError(hex(va))
+    raise ValueError(_hex_strict(va))
 
 
 def _load_fdes():
@@ -628,11 +653,11 @@ def _check_binding(p):
         # reloc offset points at the rel32 field; the instruction
         # starts one byte earlier (E8/E9 opcode).
         target = _rel32_target(data, site)
-        return {"target": hex(target), "kind": rel["kind"]}
+        return {"target": _hex_strict(target), "kind": rel["kind"]}
     if check == "call_site":
         site = int(p["site"], 16)
-        return {"target": hex(_rel32_target(data, site)),
-                "opcode": hex(data[_va_to_off(site)])}
+        return {"target": _hex_strict(_rel32_target(data, site)),
+                "opcode": _hex_strict(data[_va_to_off(site)])}
     if check == "gate":
         t = p["type"]
         return {"recyclable": is_recyclable(t),
@@ -654,7 +679,7 @@ def _check_binding(p):
     if check == "fde_range":
         fdes = _load_fdes()
         start = int(p["start"], 16)
-        return {"start": hex(start), "end": hex(fdes[start]),
+        return {"start": _hex_strict(start), "end": _hex_strict(fdes[start]),
                 "size": fdes[start] - start}
     if check == "combine_identity":
         payload = bytes.fromhex(p["payload_hex"])
@@ -809,27 +834,27 @@ def _bindings_rows():
              (COLD_ADDR, COLD_FDE_END, "cold")]
     for start, end, tag in funcs:
         add(f"bind-hash-{tag}-body",
-            {"check": "body_hash", "start": hex(start), "end": hex(end)},
-            _check_binding({"check": "body_hash", "start": hex(start),
-                            "end": hex(end)}))
+            {"check": "body_hash", "start": _hex_strict(start), "end": _hex_strict(end)},
+            _check_binding({"check": "body_hash", "start": _hex_strict(start),
+                            "end": _hex_strict(end)}))
         add(f"bind-hash-{tag}-source",
-            {"check": "source_hash", "start": hex(start),
-             "end": hex(end)},
-            _check_binding({"check": "source_hash", "start": hex(start),
-                            "end": hex(end)}))
+            {"check": "source_hash", "start": _hex_strict(start),
+             "end": _hex_strict(end)},
+            _check_binding({"check": "source_hash", "start": _hex_strict(start),
+                            "end": _hex_strict(end)}))
     # Relocation displacements -> pinned callees (12 rows).
     for start, end, tag in funcs:
         for idx, rel in enumerate(by_start[start]["relocations"]):
             add(f"bind-reloc-{tag}-{idx}",
-                {"check": "reloc_target", "start": hex(start),
+                {"check": "reloc_target", "start": _hex_strict(start),
                  "reloc_index": idx},
                 _check_binding({"check": "reloc_target",
-                                "start": hex(start), "reloc_index": idx}))
+                                "start": _hex_strict(start), "reloc_index": idx}))
     # Direct call / jump sites (3 rows).
     for site in (0x5F03C2A, 0x5F03CAE):
         add(f"bind-callsite-{site:x}",
-            {"check": "call_site", "site": hex(site)},
-            _check_binding({"check": "call_site", "site": hex(site)}))
+            {"check": "call_site", "site": _hex_strict(site)},
+            _check_binding({"check": "call_site", "site": _hex_strict(site)}))
     add("bind-cold-jump",
         {"check": "call_site", "site": "0x5f03d21"},
         _check_binding({"check": "call_site", "site": "0x5f03d21"}))
@@ -864,8 +889,8 @@ def _bindings_rows():
                        (APPEND_ADDR, "append"),
                        (0x5F03D60, "addrecord")):
         add(f"bind-fde-{tag}",
-            {"check": "fde_range", "start": hex(start)},
-            _check_binding({"check": "fde_range", "start": hex(start)}))
+            {"check": "fde_range", "start": _hex_strict(start)},
+            _check_binding({"check": "fde_range", "start": _hex_strict(start)}))
     # Combine identity (100 rows).
     rng = random.Random(115)
     for i in range(100):
