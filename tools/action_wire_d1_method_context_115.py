@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Trace the node #115 d1 action-method dispatch and its signing-wrapper handoff."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -154,7 +165,7 @@ def extract(data, *, expected_digest=TARGET_SHA256):
     text_sections = [s for s in secs if s['name'] == '.text' and s['type'] != 8]
     require(len(text_sections) == 1, 'expected one file-backed .text section')
     text = text_sections[0]
-    fde_map = {fde['start']: fde['end'] for _, fdes in [eh_frame_records(data, secs)] for fde in fdes}
+    fde_map = strict_dict_comp(((fde['start']), (fde['end'])) for _, fdes in ([eh_frame_records(data, secs)]) for fde in (fdes))
     for start, end in EXPECTED_FDES.items():
         require(fde_map.get(start) == end,
                 f'FDE mismatch at {start:#x}: observed {fde_map.get(start)!r}, expected {end:#x}')
