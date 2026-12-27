@@ -226,7 +226,7 @@ def native_bytes(text, start, end):
     """Only collect actual disassembler instruction byte columns; no text emulation."""
     rows = []
     for line in text.splitlines():
-        m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
+        m = re.match('^\\s*([0-9a-f]+):\\s+((?:[0-9a-f]{2}(?:\\s+|\\Z))+)', line, flags=re.ASCII)
         if m and start <= int(m[1], 16) < end:
             raw = bytes.fromhex(m[2])
             rows.append((int(m[1], 16), raw))
