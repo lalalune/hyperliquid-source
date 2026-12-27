@@ -13,6 +13,19 @@ import tempfile
 import unicodedata
 import urllib.request
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -28,7 +41,7 @@ def is_lfs_pointer(path, item):
     """True when path is the Git LFS v1 pointer for exactly this item."""
     if path.stat().st_size > 1024:
         return False
-    lines = path.read_bytes().decode('ascii', 'replace').splitlines()
+    lines = _evidence_lines(path.read_bytes().decode('ascii', 'replace'))
     return (lines[:1] == ['version https://git-lfs.github.com/spec/v1']
             and f"oid sha256:{item['sha256']}" in lines and f"size {item['size']}" in lines)
 
@@ -282,15 +295,15 @@ def verify_signatures(root, manifest):
                 result = subprocess.run(base + ['--status-fd', '1', '--verify', gpg_path(_contained_path(root, signature)), gpg_path(binary)],
                                         check=True, capture_output=True, text=True, encoding='utf-8')
             except subprocess.CalledProcessError as error:
-                lines = [line for line in (error.stderr or '').strip().splitlines() if line.strip()]
+                lines = [line for line in _evidence_lines((error.stderr or '').strip()) if line.strip()]
                 detail = next((line for line in lines if 'BADSIG' in line or 'BAD signature' in line),
                               lines[0] if lines else f'gpg exited {error.returncode}')
                 raise ValueError(f'GPG verification failed: {relative}: {detail}') from None
-            valid = [line.split() for line in result.stdout.splitlines()
+            valid = [line.split() for line in _evidence_lines(result.stdout)
                      if line.startswith('[GNUPG:] VALIDSIG ')]
             if not any(row[2] == fingerprint or row[-1] == fingerprint for row in valid):
                 raise ValueError(f'Expected signing fingerprint not found: {relative}')
-            for line in result.stdout.splitlines():
+            for line in _evidence_lines(result.stdout):
                 fields = line.split()
                 if len(fields) > 1 and fields[0] == '[GNUPG:]' and fields[1] in {
                         'REVKEYSIG', 'EXPKEYSIG', 'KEYEXPIRED', 'SIGEXPIRED'}:
