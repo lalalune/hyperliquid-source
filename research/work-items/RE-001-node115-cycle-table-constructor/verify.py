@@ -136,7 +136,18 @@ def structural(data, record):
     return elf
 
 
+EXPECTED_FRAMES_TXT_EXACT = ['00017f10 00000018 00017f14 FDE cie=00000000 pc=01628dd0...01628f50', '  Format:       DWARF32', '  DW_CFA_advance_loc: 1 to 0x1628dd1', '  DW_CFA_def_cfa_offset: +16', '  DW_CFA_advance_loc2: 356 to 0x1628f35', '  DW_CFA_def_cfa_offset: +8', '  DW_CFA_advance_loc: 1 to 0x1628f36', '  DW_CFA_def_cfa_offset: +16']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+        raise AssertionError('frames.txt exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     parser.add_argument('--negative-controls', action='store_true')
