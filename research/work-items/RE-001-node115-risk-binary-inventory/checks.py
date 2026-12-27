@@ -75,7 +75,11 @@ def by_names(b, d):
 
 def differ(saved):
     """The strong and probable answers of RE-001-node115-ownership-rules that this table does not follow, each with a reason in differences.tsv."""
-    listed = {a: r['here'] for r in I.read('differences.tsv') for a in r['starts'].split()}
+    listed = {}
+    for r in I.read('differences.tsv'):
+        for a in r['starts'].split():
+            need(a not in listed, 'differences.tsv lists %s twice' % a)
+            listed[a] = r['here']
     more, less = I.differences(saved)
     need({a for a, h in listed.items() if h == I.ME} == more and {a for a, h in listed.items() if h != I.ME} == less,
          'differences.tsv lists all %d functions on which the published answers and this table differ' % len(listed))
