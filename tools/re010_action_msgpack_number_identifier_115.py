@@ -26,6 +26,17 @@ N = 92 copy. This tool:
 5. proves full instruction coverage and that wrong reconstructions and
    corrupted images are rejected.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -417,8 +428,8 @@ class Copy:
                 self.callees.append(target(ins))
         if len(self.callees) != len(ROLES):
             raise Fault(f'{label}: {len(self.callees)} direct callees')
-        self.role = dict(zip(self.callees, ROLES))
-        self.by_role = dict(zip(ROLES, self.callees))
+        self.role = strict_dict(zip(self.callees, ROLES))
+        self.by_role = strict_dict(zip(ROLES, self.callees))
         leas = [rip_operand(i) for i in self.insns if i.op == 'lea' and rip_operand(i)]
         self.marker_va, self.eof_err = leas[0], leas[1]
         self.marker_arms = img.table(self.marker_va, MARKER_N)
