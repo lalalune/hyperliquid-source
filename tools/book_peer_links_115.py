@@ -401,6 +401,28 @@ def decode(read, va):
         if byte == 0xFF and kind == 2:
             return finish("calli", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 2 and evex_pp == 2 and not evex_ll
+                and evex_op in (0x28, 0x29, 0x38, 0x39)
+                and (evex_op in (0x29, 0x39) or window[pos + 4] >> 6 == 3)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            name = {(0x29, 0): "vpmovb2m", (0x29, 1): "vpmovw2m",
+                    (0x39, 0): "vpmovd2m", (0x39, 1): "vpmovq2m",
+                    (0x28, 0): "vpmovm2b", (0x28, 1): "vpmovm2w",
+                    (0x38, 0): "vpmovm2d", (0x38, 1): "vpmovm2q"}[(evex_op, evex_w)]
+            return finish(name, ("x", reg), rm, 16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1214,6 +1236,26 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vpmovb2m", "vpmovw2m", "vpmovd2m", "vpmovq2m",
+                    "vpmovm2b", "vpmovm2w", "vpmovm2d", "vpmovm2q"):
+            if not hasattr(self, "kmask"):
+                self.kmask = [0] * 8
+            size = {"b": 1, "w": 2, "d": 4, "q": 8}[op[5] if "2m" in op else op[-1]]
+            lanes_count = 16 // size
+            if "2m" in op:
+                source = self.vector(row.b)
+                mask = 0
+                for lane in range(lanes_count):
+                    if (source >> (8 * size * lane + 8 * size - 1)) & 1:
+                        mask |= 1 << lane
+                self.kmask[row.a[1] & 7] = mask
+            else:
+                mask = self.kmask[row.b[1] & 7]
+                result = 0
+                for lane in range(lanes_count):
+                    if (mask >> lane) & 1:
+                        result |= MASK[size] << (8 * size * lane)
+                self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
