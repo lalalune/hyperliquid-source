@@ -520,7 +520,18 @@ def pick(built, c):
     return next(iter(hits.values()))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 -B research/work-items/RE-001-node115-map-iter-collectors/verify.py --rebuild --controls', 'rebuilt 7 bodies equal to bodies.bin', '0x3d6e270 1084 bytes 1023 raw equal 16 fields 68 lsda', '0x3d6e6b0 800 bytes 769 raw equal 8 fields 24 lsda', '0x3d70fd0 1092 bytes 1031 raw equal 16 fields 68 lsda', '0x3dabed0 784 bytes 748 raw equal 9 fields 28 lsda', '0x5accc80 867 bytes 840 raw equal 8 fields 24 lsda', '0x5b8bda0 1132 bytes 1077 raw equal 16 fields 68 lsda', '0x5ba2240 1146 bytes 1102 raw equal 13 fields 40 lsda', 'verified 7 functions 6905 bytes', 'controls rejected: 44 not applicable: 19', 'cargo 1.95.0 (f2d3ce0bd 2026-03-21)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     node = Node()
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         built = {n: rebuild(n) for n in sorted({c.get('build', next(iter(builds()))) for c in DOC['cases']})}
