@@ -22,6 +22,7 @@ class BridgeIdentityWave1Test(unittest.TestCase):
         self.assertIn("non-relocation bytes equal 335/335, rebuild reproduced, negative controls 6/6", done.stdout)
 
     def test_manifest_matches_files(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'comparison.log', 'config.json', 'records.json', 'register.py', 'target-disassembly.txt', 'verify.py'})
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertEqual(len(rows), 8)
         for digest, name in rows:
