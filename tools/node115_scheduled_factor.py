@@ -4,6 +4,17 @@
 Static ELF reads only.  All selected instruction claims are guarded by exact
 byte windows.  Unknown instructions are not decoded or counted here.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -198,10 +209,10 @@ class Image:
         self.blob = blob
         self.secs = sections(blob)
         _, frames = eh_frame_records(blob, self.secs)
-        self.fdes = {row['start']: row for row in frames}
+        self.fdes = strict_dict_comp(((row['start']), (row)) for row in (frames))
         need(len(self.fdes) == len(frames), 'ambiguous FDE start')
         _, index = unwind_index(blob)
-        self.index = {row['start']: row for row in index}
+        self.index = strict_dict_comp(((row['start']), (row)) for row in (index))
         need(len(self.index) == len(index), 'ambiguous unwind index')
         relsections = [s for s in self.secs if s['name'] == '.rela.dyn' and s['type'] != 8]
         need(len(relsections) == 1 and relsections[0]['size'] % 24 == 0,
@@ -581,8 +592,8 @@ def compare_94(image115, historical):
     old_names = names(historical, 0x5668288, 76)
     old_values = factors(historical, table94, len(old_names))
     count, current_names, current_names_second, table115, current_values, _ = selected_tables(image115)
-    old = {name: (idx, old_values[idx]) for idx, (name, _, _) in enumerate(old_names)}
-    new = {name: (idx, current_values[idx]) for idx, (name, _, _) in enumerate(current_names)}
+    old = strict_dict_comp(((name), ((idx, old_values[idx]))) for idx, (name, _, _) in (enumerate(old_names)))
+    new = strict_dict_comp(((name), ((idx, current_values[idx]))) for idx, (name, _, _) in (enumerate(current_names)))
     shared = sorted(old.keys() & new.keys())
     added = sorted(new.keys() - old.keys())
     removed = sorted(old.keys() - new.keys())
@@ -730,7 +741,7 @@ def collect(image):
                     hex(symbol_offset), symbol_index, hex(symbol_record), symbol_name)]
 
     count, left, right, table_va, values, factor_lea = selected_tables(image)
-    by_name = {name: i for i, (name, _, _) in enumerate(left)}
+    by_name = strict_dict_comp(((name), (i)) for i, (name, _, _) in (enumerate(left)))
     contextual_names = ('EaMm', 'EaTx', 'HeavyTestnet', 'NvTestnet', 'NvTestnet2',
                         'NvMainnet', 'NvMainnet2', 'NvMainnet3', 'JoinMainnet', 'DummyNv', 'FBinSpot')
     name_rows = []
