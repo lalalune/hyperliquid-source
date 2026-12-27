@@ -21,6 +21,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-xcr0-composition'
@@ -468,11 +487,11 @@ def trace(data):
     for va,hx,what in PINS:
         _pin(body,start,va,hx,what)
     for va,length,target,what in BRANCH_TARGETS:
-        disp=struct.unpack_from('<i' if length>=5 else '<b',body,va+length-(4 if length>=5 else 1)-start)[0]
+        disp=_unpack_from_strict('<i' if length>=5 else '<b',body,va+length-(4 if length>=5 else 1)-start)[0]
         if va+length+disp!=target:
             raise ValueError(f'xcr0 composition {what} changed')
     # The suffix cache slot load must name the merged packet's slot.
-    disp=struct.unpack_from('<i',body,0x5cae3a1+3-start)[0]
+    disp=_unpack_from_strict('<i',body,0x5cae3a1+3-start)[0]
     if 0x5cae3a1+7+disp!=0x64dfa60:
         raise ValueError('xcr0 composition suffix cache slot changed')
     return True
@@ -483,7 +502,7 @@ def call_census(data):
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
-        if base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
+        if base+index+5+_unpack_from_strict('<i',body,index+1)[0]==LEAF:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
