@@ -21,6 +21,25 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research" / "work-items" / "RE-001-node115-lu-grant-wake"
@@ -68,10 +87,10 @@ def parse_sections(data):
     sections = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
-        (name, stype, _flags, addr, offset, size) = struct.unpack_from("<IIQQQQ", data, off)
+        (name, stype, _flags, addr, offset, size) = _unpack_from_strict("<IIQQQQ", data, off)
         sections.append((name, stype, addr, offset, size))
     str_off = e_shoff + e_shstrndx * e_shentsize
-    (_n, _t, _f, str_addr, shstr_off, _s) = struct.unpack_from("<IIQQQQ", data, str_off)
+    (_n, _t, _f, str_addr, shstr_off, _s) = _unpack_from_strict("<IIQQQQ", data, str_off)
     del str_addr
 
     def get_str(name_off):
@@ -85,7 +104,7 @@ def parse_sections(data):
     for (addr, offset, size, stype) in by_name.values():
         if stype == 4:  # SHT_RELA
             for j in range(0, size, 24):
-                (r_offset, r_info, r_addend) = struct.unpack_from("<QQq", data, offset + j)
+                (r_offset, r_info, r_addend) = _unpack_from_strict("<QQq", data, offset + j)
                 r_type = r_info & 0xFFFFFFFF
                 if r_type == 8:  # R_X86_64_RELATIVE
                     rela[r_offset] = r_addend
@@ -106,11 +125,11 @@ def fde_range(data, by_name, start):
     # version 1, pcrel sdata4 frame pointer, udata4 count, datarel sdata4 table
     if data[off:off + 4] != b"\x01\x1b\x03\x3b":
         raise ValueError(".eh_frame_hdr encoding changed")
-    (count,) = struct.unpack_from("<I", data, off + 8)
+    (count,) = _unpack_from_strict("<I", data, off + 8)
     for (loc, fde) in struct.iter_unpack("<ii", data[off + 12:off + 12 + 8 * count]):
         if hdr + loc == start:
             field = hdr + fde + 8  # past the length and CIE pointer words
-            (begin, size) = struct.unpack_from("<iI", data, va_to_off(by_name, field))
+            (begin, size) = _unpack_from_strict("<iI", data, va_to_off(by_name, field))
             return field + begin, field + begin + size
     raise ValueError("no FDE starts at %#x" % start)
 
@@ -131,11 +150,11 @@ def census(data, by_name):
         b0 = text[i]
         b1 = text[i + 1]
         if b0 == 0xE8:
-            (rel,) = struct.unpack_from("<i", text, i + 1)
+            (rel,) = _unpack_from_strict("<i", text, i + 1)
             if base + i + 5 + rel == target:
                 e8 += 1
         elif b0 == 0xFF and b1 in (0x15, 0x25):
-            (disp,) = struct.unpack_from("<i", text, i + 2)
+            (disp,) = _unpack_from_strict("<i", text, i + 2)
             if base + i + 6 + disp == slot:
                 got += 1
                 if b1 == 0x15:
@@ -206,7 +225,7 @@ def verify(data=None):
     ]
     for (va, end, disp, want, message) in rip_checks:
         # every one of these instructions ends with its disp32
-        (shown,) = struct.unpack_from("<i", data, TEXT_OFF(end) - 4)
+        (shown,) = _unpack_from_strict("<i", data, TEXT_OFF(end) - 4)
         if shown != disp or _rip_target(va, end, shown) != want:
             raise ValueError("%s" % message)
 
@@ -229,7 +248,7 @@ def verify(data=None):
     # panic Location structs (file, line, col) in .data.rel.ro
     def location(va):
         off = va_to_off(by_name, va)
-        (_ptr, _len, line, col) = struct.unpack_from("<QQII", data, off)
+        (_ptr, _len, line, col) = _unpack_from_strict("<QQII", data, off)
         return (line, col)
 
     want_locations = {
