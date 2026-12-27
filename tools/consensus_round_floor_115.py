@@ -626,6 +626,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSSE3 horizontal adds; other 66 0F38 forms stay undecodable.
+            three = window[pos]
+            pos += 1
+            if three in (0x1, 0x2, 0x3):
+                reg, rm = modrm(True)
+                return finish({1: "phaddw", 2: "phaddd", 3: "phaddsw"}[three], ("x", reg), rm, 16)
+            raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1210,6 +1218,22 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("phaddw", "phaddd", "phaddsw"):
+            # Adjacent signed lane pairs of the destination first, then
+            # of the source; phaddsw saturates to a signed word.
+            size = 4 if op == "phaddd" else 2
+            lanes = []
+            for value in (self.xmm[row.a[1]], self.vector(row.b)):
+                words = []
+                for shift in range(0, 128, 8 * size):
+                    lane = (value >> shift) & MASK[size]
+                    words.append(lane - (1 << (8 * size)) if lane & SIGN[size] else lane)
+                lanes.extend(words[index] + words[index + 1]
+                             for index in range(0, len(words), 2))
+            if op == "phaddsw":
+                lanes = [max(-0x8000, min(0x7FFF, lane)) for lane in lanes]
+            self.xmm[row.a[1]] = sum((lane & MASK[size]) << (8 * size * index)
+                                     for index, lane in enumerate(lanes))
         else:
             self.step_vector(row, op)
         return row.next
