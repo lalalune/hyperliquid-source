@@ -101,7 +101,7 @@ def _register(value,name):
     if type(value) is int:
         return value&MASK64
     if isinstance(value,(bool,float,int)):
-        raise ValueError(f'{name} is not a qword register value: {value!r}')
+        raise ValueError(f'{name} is not a qword register value')
     return value
 
 
