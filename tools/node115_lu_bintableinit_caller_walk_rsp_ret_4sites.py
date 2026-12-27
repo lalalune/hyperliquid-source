@@ -14,6 +14,25 @@ import stat
 import struct
 import sys
 from bisect import bisect_right
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-rsp-ret"
@@ -491,7 +510,7 @@ def _elf_sections(data):
         off = e_shoff + index * 64
         if off + 64 > len(data):
             raise ValueError("ELF section header %d is truncated" % index)
-        return struct.unpack_from("<IIQQQQIIQQ", data, off)
+        return _unpack_from_strict("<IIQQQQIIQQ", data, off)
 
     first = header(0)
     if e_shnum == 0:
@@ -650,7 +669,7 @@ def parse_eh_frame(data, base_va):
     while pos < n:
         if pos + 4 > n:
             raise ValueError(".eh_frame record header is truncated")
-        length = struct.unpack_from("<I", data, pos)[0]
+        length = _unpack_from_strict("<I", data, pos)[0]
         if length == 0:
             if any(data[pos:n]):
                 raise ValueError(".eh_frame terminator has trailing bytes")
@@ -660,7 +679,7 @@ def parse_eh_frame(data, base_va):
         if length < 4 or pos + 4 + length > n:
             raise ValueError(".eh_frame record escapes the section")
         rec_end = pos + 4 + length
-        cie_id = struct.unpack_from("<I", data, pos + 4)[0]
+        cie_id = _unpack_from_strict("<I", data, pos + 4)[0]
         if cie_id == 0:
             body = pos + 8
             if body >= rec_end:
@@ -733,8 +752,8 @@ def parse_eh_frame(data, base_va):
             if pos + 16 > rec_end:
                 raise ValueError("FDE record is truncated")
             field = pos + 8
-            loc = struct.unpack_from("<i", data, field)[0] + field + base_va
-            rng = struct.unpack_from("<I", data, field + 4)[0]
+            loc = _unpack_from_strict("<i", data, field)[0] + field + base_va
+            rng = _unpack_from_strict("<I", data, field + 4)[0]
             _range_pair(loc, loc + rng, "FDE range")
             fdes.append((loc, loc + rng))
         pos = rec_end
@@ -1175,7 +1194,7 @@ def main(argv=()):
             raise ValueError("%s is not exact 24-byte entries" % sec)
         nent = size // entsize
         rel = sum(1 for j in range(nent)
-                  if (struct.unpack_from("<Q", blob,
+                  if (_unpack_from_strict("<Q", blob,
                                          off + j * entsize + 8)[0]
                       & 0xFFFFFFFF) == 8)
         check(sec + " census", nent == want_total and rel == want_rel,
@@ -1236,7 +1255,7 @@ def main(argv=()):
         if pos < 0:
             break
         if pos + 5 <= len(text):
-            rel = struct.unpack_from("<i", text, pos + 1)[0]
+            rel = _unpack_from_strict("<i", text, pos + 1)[0]
             if t_addr + pos + 5 + rel == 0x63D9880:
                 va = t_addr + pos
                 i = bisect.bisect_right(starts, va) - 1
