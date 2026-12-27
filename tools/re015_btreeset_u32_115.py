@@ -15,6 +15,27 @@ panic locations. The binary is never executed.
 """
 import itertools
 import argparse
+
+
+def _positive_int(value):
+    """argparse type for count options: a positive integer.
+
+    Bare int() accepted 0 and negative counts, which then
+    silently truncated the generated evidence (range()/slice
+    semantics) while still exiting successfully, or crashed
+    raw on modulo/division by zero. Reject them at parse
+    time with a proper argument error instead.
+    """
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "invalid positive integer: %r" % (value,))
+    if number <= 0:
+        raise argparse.ArgumentTypeError(
+            "must be a positive integer: %r" % (value,))
+    return number
+
 import hashlib
 import json
 import pathlib
@@ -2205,8 +2226,8 @@ SAMPLE_NEXT = 4
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
-    ap.add_argument("--per-body", type=int, default=PER_BODY)
-    ap.add_argument("--per-next", type=int, default=PER_NEXT)
+    ap.add_argument("--per-body", type=_positive_int, default=PER_BODY)
+    ap.add_argument("--per-next", type=_positive_int, default=PER_NEXT)
     args = ap.parse_args(argv)
     try:
         summary = generate(args.out, args.per_body, args.per_next)
