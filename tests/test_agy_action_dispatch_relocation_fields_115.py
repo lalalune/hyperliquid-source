@@ -13,7 +13,7 @@ PKT = ROOT / "research/work-items/RE-010-node115-agy-action-dispatch-relocation-
 class AgyActionDispatchRelocationFields115Tests(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 6)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'README.md', 'placed.bin', 'pre_promotion.json', 'prior_exact_copy_inputs.json', 'records.json', 'verify.py'})
         for line in lines:
             digest, rel = line.split("  ", 1)
             actual = hashlib.sha256((PKT / rel).read_bytes()).hexdigest()
