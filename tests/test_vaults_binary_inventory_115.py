@@ -27,6 +27,24 @@ def totals(table):
             "undecided_among_them": [r["start"] for r in own if r["decision"] == "undecided"]}
 
 
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
+
+
 class VaultsBinaryInventory115Test(unittest.TestCase):
     """The tables and their totals. `inventory.py --check` and `measure.py --check` decide and measure again from the binary."""
 
@@ -37,13 +55,14 @@ class VaultsBinaryInventory115Test(unittest.TestCase):
         cls.measure = json.loads((PKT / "measure.json").read_text())
         cls.owned = [r for r in cls.rows if counted(r)]
 
-    def test_manifest(self) -> None:
-        listed = set()
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
-            digest, rel = line.split(None, 1)
-            listed.add(rel)
-            self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
-        self.assertEqual(listed, {p.name for p in PKT.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
+    def test_manifest(self):
+        entries = manifest_entries((PKT / "MANIFEST.sha256").read_text(encoding="utf-8"))
+        files = {p.relative_to(PKT).as_posix() for p in PKT.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
 
     def test_totals_follow_from_the_table(self) -> None:
         self.assertEqual(len({r["start"] for r in self.rows}), len(self.rows))
