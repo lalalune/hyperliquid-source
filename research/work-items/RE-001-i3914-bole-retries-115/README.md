@@ -63,3 +63,53 @@ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --
 
 [Offline results](offline.log) include the interpreted mutations and the
 Rust test output. The withdrawal suite reads 940 fixture rows.
+
+## Compiled closure and reserve lookup
+
+The independent [sibling simulation](../RE-001-i3914-bole-three-attempt-5491190/)
+inlines its retry closure. [The source patch](attempts.patch) nests the single
+attempt inside the loop closure, orders its captures, outlines the loop and
+marks the direction error path cold. [build.py](build.py) applies this only
+in a fresh copy and uses the sibling's object reader. The additional LLVM
+dead-store elimination limits are probe settings. The production settings
+are unknown. Two fresh builds reproduced [the three bodies](attempts.bin)
+and [all 55 caller relocation records](relocations.json).
+
+The 5,686-byte caller still differs. At offset `+0x98` the target stores
+3 at `rsp+0x538`. Rust starts the descriptor at `rsp+0x540` with 0. The
+first differing byte at `+0x9c` precedes the first compiler relocation
+at `+0x20c`. The save point also moved from `+0x6ea` (CL) to `+0x4ba` (AL).
+Both searches match their entire target FDEs without masks. These are
+existing Foundation windows. This comparison adds no coverage.
+
+[compare.py](compare.py) interprets the two images separately. For Rust it
+resolves five direct calls and seven RIP-relative operands from the object,
+checking the literals against the node. It intercepts the maximum, copies
+and equity result. The remaining relocations are outside the evaluated
+behavior, including a location pointer passed to the equity stub. There is
+no comparison of exception paths or successful balance mutation.
+
+The original 75 cases agree on lookup count, quantities, final tag and
+marker. Another 416 cases follow the actual reserve lookups through an
+empty map, a tree with an internal key and two leaves, and a contiguous
+or wrapped deque. Keys 0 through 24 and u64::MAX cover all 11 stored keys,
+gaps and extremes. Inputs are absent, zero, one and u64::MAX.
+
+* A missing reserve returns error 9 even for zero. A present reserve with
+  zero returns tag 2 after one search. Its payload is unspecified.
+* For positive amounts the first lookup supplies the sum at reserve offsets
+  24 and 32. The second supplies the same reserve address to equity.
+  A supplied equity failure identifies the last attempted result.
+* Tree values have stride 176 and keys start at node offset 0x798. Deque
+  records have stride 184 with the reserve at offset 8. The interpreter
+  detected a separate eight-byte stride change at each of the four sites.
+  Four retry mutations affected the same case counts in both images.
+
+Run from the repository root with a fresh build directory. The
+[paired log](paired.log) includes the build digests and interpreted checks.
+
+```sh
+d=research/work-items/RE-001-i3914-bole-retries-115
+python3 -B "$d/build.py" --check work/retry-rebuild
+python3 tools/run_tests.py tests --only tests/test_l1_shared_bole_retries_115.py
+```
