@@ -12,6 +12,37 @@ import decimal_scaled_u64 as elf
 from elf_index import sections
 from fde_extents import eh_frame_records
 import capstone
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -126,7 +157,7 @@ def observe(data):
         command = ['objdump', '-d', '-Mintel', '--insn-width=16', f'--start-address={lo}', f'--stop-address={hi}', str(TARGET.relative_to(ROOT))]
         text = subprocess.check_output(command, cwd=ROOT, text=True)
         gnu = []
-        for line in text.splitlines():
+        for line in _split_ascii_lines(text):
             match = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)', line)
             if match:
                 gnu.append((int(match[1],16), bytes.fromhex(match[2])))
@@ -160,7 +191,7 @@ def observe(data):
     result.update(primary_bytes=sum(x['bytes'] for x in result['bodies']),
                   primary_instructions=sum(x['instructions'] for x in result['bodies']),
                   callers=callers, captured_process_executed=False, helper_execution=False,
-                  tools={'capstone':capstone.__version__, 'objdump':subprocess.check_output(['objdump','--version'],text=True).splitlines()[0]})
+                  tools={'capstone':capstone.__version__, 'objdump':_split_ascii_lines(subprocess.check_output(['objdump','--version'],text=True))[0]})
     exports['instructions.json'] = encoded(all_rows)
     return result,exports
 
