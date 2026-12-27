@@ -262,6 +262,8 @@ def _relocations(data: bytes, secs: list[dict]) -> dict[int, int]:
     if len(rows) != 1 or rows[0]["size"] % 24:
         raise ValueError("expected one integral ELF64 .rela.dyn table")
     sec = rows[0]
+    if sec["offset"] < 0 or sec["offset"] + sec["size"] > len(data):
+        raise ValueError(".rela.dyn section is truncated")
     result: dict[int, int] = {}
     for pos in range(sec["offset"], sec["offset"] + sec["size"], 24):
         offset, info, addend = struct.unpack_from("<QQq", data, pos)
