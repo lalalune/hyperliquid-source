@@ -36,10 +36,14 @@ def near_branch(op):
 def forms(raw, name, text):
     """(set of legacy prefixes, names of the unusual encodings this instruction has)"""
     at = 0
-    while raw[at] in PREFIX:
+    while at < len(raw) and raw[at] in PREFIX:
         at += 1
+    if at >= len(raw):
+        raise ValueError("truncated instruction: prefixes without an opcode")
     legacy, rex = raw[:at], raw[at] if 0x40 <= raw[at] <= 0x4F else 0
     op = raw[at + bool(rex):]
+    if not op or op == b"\x0f":
+        raise ValueError("truncated instruction: escape without an opcode")
     kinds, found = {PREFIX[b] for b in legacy}, []
     if {"f2", "f3"} <= kinds:
         found.append("both f2 and f3")
@@ -117,6 +121,8 @@ def report(data):
 
 
 def main():
+    if sys.argv[1:] not in ([], ["--write"]):
+        raise SystemExit("usage: census.py [--write]")
     data = NODE.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise SystemExit("another node binary")
