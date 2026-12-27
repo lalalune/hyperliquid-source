@@ -47,6 +47,10 @@ MAX_STRING_SIZE = 0x3FFFFFFFFFFFFFFF  # movabs $0x3fffffffffffffff,%rax (0x5ef08
 
 
 def _exact(value, name):
+    # MASK is the sum wrap: rebound, totals wrapped at a
+    # foreign width.
+    if globals().get("MASK") != (1 << 64) - 1:
+        raise ValueError("MASK constant is not pinned")
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & MASK
@@ -133,6 +137,10 @@ def check_append_room(existing_len, append_len):
       cmp    %rdx,%rax
       jb     0x5ef09f9  (__throw_length_error)
     """
+    # MAX_STRING_SIZE is the append bound: rebound upward,
+    # an oversize append passed the room guard.
+    if globals().get("MAX_STRING_SIZE") != 0x3FFFFFFFFFFFFFFF:
+        raise ValueError("MAX_STRING_SIZE constant is not pinned")
     if type(existing_len) is not int or existing_len < 0 or existing_len > MAX_STRING_SIZE:
         raise ValueError("existing_len must be an exact int in 0..MAX_STRING_SIZE")
     if type(append_len) is not int or append_len < 0:
