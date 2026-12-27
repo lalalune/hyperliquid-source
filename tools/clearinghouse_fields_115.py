@@ -114,7 +114,10 @@ def name_at(data, lea_va, length):
     # exact dword: bool True aliases length 1, an int subclass is
     # not the length in the instruction, and a float, negative or
     # wider-than-dword length crashes raw in struct.pack.
-    if type(length) is not int or not 1 <= length <= 0xFFFFFFFF:
+    if type(length) is not int:
+        raise ValueError('name length must be an exact dword')
+    length &= 0xFFFFFFFF
+    if not 1 <= length:
         raise ValueError('name length must be an exact dword')
     _exact_va(data, lea_va)
     target = rip_lea_target(data, lea_va)
