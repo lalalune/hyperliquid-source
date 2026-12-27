@@ -4,6 +4,17 @@
 Only fixed, analyst-selected instruction forms are decoded. This is not a general
 x86 decoder, a program emulator, or a complete control-flow or xref census.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -795,7 +806,7 @@ def collect(data):
     relocs = relative_relocations(data, secs)
     imports = imported_relocations(data,secs,[row[2] for row in IMPORT_SITES])
     _, fdes, _ = fde_extents(data)
-    by_start = {f['start']: f for f in fdes}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fdes))
     if len(by_start) != len(fdes):
         raise ValueError('ambiguous FDE start')
     selected = {}
