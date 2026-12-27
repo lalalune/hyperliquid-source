@@ -69,7 +69,7 @@ def _qword(value, name):
     # spellings and negative or above-qword values name no address in
     # the node #115 image, however comparisons might alias them.
     if type(value) is not int or not 0 <= value < 1 << 64:
-        raise ValueError('%s requires exact qword %s' % (name, name))
+        raise ValueError('%s requires exact qword' % (name if type(name) is str else 'value'))
     return value
 
 
