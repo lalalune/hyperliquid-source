@@ -395,6 +395,11 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushm", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x5d):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("minpd", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1198,6 +1203,20 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "minpd":
+            dst = self.xmm[row.a[1]]
+            src = self.vector(row.b)
+            result = 0
+            for index in range(2):
+                shift = 64 * index
+                left_bits = (dst >> shift) & MASK[8]
+                right_bits = (src >> shift) & MASK[8]
+                left = struct.unpack("<d", struct.pack("<Q", left_bits))[0]
+                right = struct.unpack("<d", struct.pack("<Q", right_bits))[0]
+                lane_bits = left_bits if left < right else right_bits
+
+                result |= lane_bits << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
