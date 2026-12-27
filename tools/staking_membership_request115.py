@@ -390,6 +390,26 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 2 and evex_pp == 2 and not evex_w
+                and not evex_ll and not evex_v
+                and 0x30 <= evex_op <= 0x35):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            name = {0x30: "vpmovwb", 0x31: "vpmovdb", 0x32: "vpmovqb",
+                    0x33: "vpmovdw", 0x34: "vpmovqw", 0x35: "vpmovqd"}[evex_op]
+            return finish(name, ("x", reg), rm, 16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1198,6 +1218,17 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vpmovwb", "vpmovdb", "vpmovqb",
+                    "vpmovdw", "vpmovqw", "vpmovqd"):
+            src_size, dst_size = {"vpmovwb": (2, 1), "vpmovdb": (4, 1),
+                                  "vpmovqb": (8, 1), "vpmovdw": (4, 2),
+                                  "vpmovqw": (8, 2), "vpmovqd": (8, 4)}[op]
+            source = self.vector(row.b)
+            result = 0
+            for lane in range(16 // src_size):
+                value = (source >> (8 * src_size * lane)) & MASK[dst_size]
+                result |= value << (8 * dst_size * lane)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
