@@ -35,6 +35,7 @@ class LevelKeyDebugField(unittest.TestCase):
             self.assertEqual(found, ['node115-re004-lkdbg-%x' % w['start']])
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'census.json', 'fmt.py', 'offline.log', 'plan.json', 'src/main.rs'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
