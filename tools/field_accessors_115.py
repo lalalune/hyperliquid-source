@@ -73,7 +73,8 @@ def _require(obj, offset):
 
 def get_field70(obj):
     """Return the dword at obj+0x70, zero-extended (0x5d8d0c0)."""
-    return _exact(_require(obj, 0x70), "field70") & MASK32
+    # Pinned dword width: a rebound MASK32 zeroed the field.
+    return _exact(_require(obj, 0x70), "field70") & 0xFFFFFFFF
 
 
 def raise_field70(obj, value):
@@ -82,8 +83,8 @@ def raise_field70(obj, value):
     Returns void in the binary; here it returns None and the
     caller inspects obj[0x70]. (0x5d8d0d0)
     """
-    current = _exact(_require(obj, 0x70), "field70") & MASK32
-    incoming = _exact(value, "value") & MASK32
+    current = _exact(_require(obj, 0x70), "field70") & 0xFFFFFFFF
+    incoming = _exact(value, "value") & 0xFFFFFFFF
     if current < incoming:
         obj[0x70] = incoming
     else:
@@ -93,4 +94,4 @@ def raise_field70(obj, value):
 
 def get_field18(obj):
     """Return the qword at obj+0x18 (0x5d8d0e0)."""
-    return _exact(_require(obj, 0x18), "field18") & MASK64
+    return _exact(_require(obj, 0x18), "field18") & ((1 << 64) - 1)
