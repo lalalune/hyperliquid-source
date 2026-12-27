@@ -68,7 +68,14 @@ class Machine(cpu.Machine):
         two = key[1] if len(key) == 2 else None
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         dest = self.xmm[reg] if insn.modrm is not None else None
-        if two in (0x57, 0xef) and insn.wide16:
+        if two in (0x57, 0xef, 0x76, 0xeb) and insn.wide16 and insn.rep:
+            # F2/F3 is the mandatory prefix even beside a redundant
+            # 66 (either order), so these 66-only forms are #UD;
+            # refuse here instead of falling into the shared arm.
+            raise cpu.ToolError("F2/F3 mandatory prefix on a 66-only SSE form at %#x" % here)
+        if two == 0x6f and insn.wide16 and insn.rep == 0xf2:
+            raise cpu.ToolError("F2 mandatory prefix on 0F 6F at %#x" % here)
+        if two in (0x57, 0xef) and insn.wide16 and not insn.rep:
             # 66 0F 57 xorpd / 66 0F EF pxor: dest ^= src128 for any
             # xmm/m128 source, not only the same-register zeroing form.
             operand = self.operand(insn)
@@ -145,11 +152,11 @@ class Machine(cpu.Machine):
                 a, b = struct.unpack("<8H", dest), struct.unpack("<8H", src)
                 self.xmm[reg] = struct.pack("<8H", *[(x + y) & 0xFFFF for x, y in zip(a, b)])
             return
-        if two == 0xeb and insn.wide16:
+        if two == 0xeb and insn.wide16 and not insn.rep:
             a, b = struct.unpack("<QQ", dest), struct.unpack("<QQ", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<QQ", a[0] | b[0], a[1] | b[1])
             return
-        if two == 0x76 and insn.wide16:
+        if two == 0x76 and insn.wide16 and not insn.rep:
             a, b = struct.unpack("<4I", dest), struct.unpack("<4I", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b)])
             return
@@ -170,7 +177,7 @@ class Machine(cpu.Machine):
                 lanes = struct.unpack("<4I", src)
                 self.put(reg, 32, sum((lane >> 31) << i for i, lane in enumerate(lanes)))
             return
-        if two == 0x6f and insn.wide16:
+        if two == 0x6f and insn.wide16 and insn.rep != 0xf2:  # 66+F3 is MOVDQU
             operand = self.operand(insn)
             self.xmm[reg] = self.x128(operand)
             return
@@ -183,7 +190,7 @@ class Machine(cpu.Machine):
             self.store(at, 8, lo)
             self.store(at + 8, 8, hi)
             return
-        if two == 0x2d and insn.rep == 0xf2 and not insn.wide16 and bits in (32, 64):
+        if two == 0x2d and insn.rep == 0xf2 and bits in (32, 64):  # F2 wins over a redundant 66
             # F2 0F 2D cvtsd2si r32/64, xmm/m64: round the low double to
             # nearest-even (the MXCSR default; no rounding state is
             # modelled here) into the GPR. NaN/infinity or a rounded
