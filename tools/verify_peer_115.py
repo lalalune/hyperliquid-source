@@ -27,6 +27,21 @@ verify_peer with a dword at +0x22 and 4001 at +0x26. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import json
 import re
@@ -185,7 +200,7 @@ def relative_relocations(data):
 def direct_calls(data, target):
     if type(data) is not bytes or type(target) is not int or not 0 <= target < (1 << 64):
         raise ValueError('call census requires exact bytes data and a qword int target')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     code = data[sec['offset']:sec['offset'] + sec['size']]
     out = []
     for m in re.finditer(rb'\xe8', code):
