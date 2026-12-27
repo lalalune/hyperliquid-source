@@ -32,6 +32,8 @@ class TransportBehaviorEmulation115Tests(unittest.TestCase):
         self.assertIn("10/10 byte-patch controls rejected", proc.stdout)
 
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-node115-transport-behavior-emulation/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'emulate.py', 'offline.log', 'records.json', 'vectors.tsv'])
         self.assertTrue(MANIFEST.is_file(), "Missing MANIFEST.sha256")
         entries = []
         for raw_line in MANIFEST.read_text(encoding="utf-8").splitlines():
