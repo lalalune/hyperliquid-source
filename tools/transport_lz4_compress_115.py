@@ -377,6 +377,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x03 == 2 and window[pos + 1] & 0x7F == 0x7E and window[pos + 2] == 0x08 and window[pos + 3] in (0x28, 0x38):
+        # AVX512BW/DQ/VL move mask register
+        # to vector, 128-bit (EVEX.128.F3
+        # .0F38 28 /r: W=0 vpmovm2b, W=1
+        # vpmovm2w; EVEX.128.F3.0F38 38 /r:
+        # W=0 vpmovm2d, W=1 vpmovm2q): dest
+        # xmm0-15 in ModRM reg, source k0-k7
+        # in ModRM r/m (also carried in cc;
+        # mod=3 only, no memory form).  Only
+        # L'L=00, b=0, aaa=0, z=0, V' set
+        # and EVEX.vvvv=1111 (reserved) are
+        # accepted; EVEX.X is ignored by
+        # hardware for this form.  A dest
+        # above xmm15 (R' cleared) or source
+        # above k7 (B cleared) raises
+        # EvidenceError.
+        if window[pos + 3] == 0x28:
+            op = "vpmovm2w" if window[pos + 1] >> 7 else "vpmovm2b"
+        else:
+            op = "vpmovm2q" if window[pos + 1] >> 7 else "vpmovm2d"
+        if window[pos] & 0x30 != 0x30:
+            raise EvidenceError("vpmovm2 register at %#x" % va)
+        dest_ext = 0 if window[pos] & 0x80 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod != 3:
+            raise EvidenceError("vpmovm2 register at %#x" % va)
+        return finish(op, ("x", reg | dest_ext), ("k", rm), 16, cc=rm)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1452,6 +1482,30 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpmovm2b", "vpmovm2w", "vpmovm2d", "vpmovm2q"):
+            # AVX512BW/DQ/VL move mask to
+            # vector, 128-bit (EVEX.128.F3
+            # .0F38 28/38 /r: vpmovm2b/w/d/q):
+            # dest xmm in row.a, source k0-k7
+            # index in cc (also row.b).  Each
+            # mask bit expands to an all-ones
+            # or all-zero lane (byte/word/
+            # dword/qword); mask bits above
+            # the lane count are ignored and
+            # the full 128-bit dest is written.
+            # Machine carries self.k[0..7]
+            # (added if absent).
+            # Native-verified.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = {"vpmovm2b": 8, "vpmovm2w": 16,
+                     "vpmovm2d": 32, "vpmovm2q": 64}[op]
+            mask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(128 // bits):
+                if mask >> lane & 1:
+                    result |= ((1 << bits) - 1) << (bits * lane)
+            self.xmm[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
