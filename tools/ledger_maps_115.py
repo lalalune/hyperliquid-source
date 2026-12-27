@@ -363,6 +363,12 @@ def decode_one(code, i, va):
             reg, rm = modrm(64, True)
             names = {0x58: 'addsd', 0x59: 'mulsd', 0x5c: 'subsd', 0x5d: 'minsd', 0x5e: 'divsd', 0x5f: 'maxsd'}
             return done(names[b2], (('x', reg | rr << 3), rm), 64)
+        if b2 == 0x51 and mand in (0, 0x66, 0xf2, 0xf3):
+            name = {0: 'sqrtps', 0x66: 'sqrtpd', 0xf3: 'sqrtss', 0xf2: 'sqrtsd'}[mand]
+            bits = {'sqrtps': 128, 'sqrtpd': 128,
+                    'sqrtss': 32, 'sqrtsd': 64}[name]
+            reg, rm = modrm(bits, True)
+            return done(name, (('x', reg | rr << 3), rm), bits)
         if b2 == 0x5c and mand == 0x66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
@@ -732,6 +738,41 @@ class Machine:
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [d[0] & 0xffffffff | (s[0] & 0xffffffff) << 32,
                                    d[0] >> 32 | (s[0] >> 32) << 32]
+        elif op in ('sqrtps', 'sqrtpd', 'sqrtss', 'sqrtsd'):
+            def sqrt_d(bits):
+                if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                    return bits | (1 << 51)  # quiet a signalling NaN
+                number = b2f(bits)
+                if number < 0:
+                    return 0xFFF8000000000000
+                return f2b(math.sqrt(number))
+            def sqrt_f(bits):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return bits | (1 << 22)
+                number = struct.unpack('<f', struct.pack('<I', bits))[0]
+                if number < 0:
+                    return 0xFFC00000
+                return struct.unpack(
+                    '<I', struct.pack('<f', math.sqrt(number)))[0]
+            if op == 'sqrtsd':  # scalar: only the low lane changes
+                src = (self.xmm[ops[1][1]][0] if ops[1][0] == 'x'
+                       else self.load(self.ea(ops[1]), 8))
+                self.xmm[ops[0][1]][0] = sqrt_d(src)
+            elif op == 'sqrtss':
+                src = (self.xmm[ops[1][1]][0] & 0xFFFFFFFF
+                       if ops[1][0] == 'x'
+                       else self.load(self.ea(ops[1]), 4))
+                self.xmm[ops[0][1]][0] = (
+                    self.xmm[ops[0][1]][0] & ~0xFFFFFFFF | sqrt_f(src))
+            else:
+                s = self.xrd128(ops[1])
+                if op == 'sqrtpd':
+                    self.xmm[ops[0][1]] = [sqrt_d(s[0]), sqrt_d(s[1])]
+                else:  # sqrtps
+                    lanes = [sqrt_f((s[lane // 2] >> (32 * (lane % 2)))
+                                    & 0xFFFFFFFF) for lane in range(4)]
+                    self.xmm[ops[0][1]] = [lanes[0] | lanes[1] << 32,
+                                           lanes[2] | lanes[3] << 32]
         elif op == 'subpd':
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
