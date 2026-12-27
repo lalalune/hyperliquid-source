@@ -622,7 +622,18 @@ def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
     return res, len(rela_refs), len(rejected)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ rustc +1.95.0 --version', 'rustc 1.95.0 (59807616e 2026-04-14)', '$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3906-foundation-hybrid-map-debug-4d9a780/harness/Cargo.toml', '   Compiling foundation_hybrid_map_debug_4d9a780 v0.1.0 (/tmp/neon_799_repo/research/work-items/RE-001-i3906-foundation-hybrid-map-debug-4d9a780/harness)', '    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s', '     Running unittests src/lib.rs (/tmp/neon_799_work/test_target/debug/deps/foundation_hybrid_map_debug_4d9a780-df8b276fbb6503e1)', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '     Running unittests src/main.rs (/tmp/neon_799_work/test_target/debug/deps/foundation_hybrid_map_debug_4d9a780-68f9726a61b52833)', '', 'running 4 tests', 'test tests::empty_small_and_large_maps_format_empty_braces ... ok', 'test tests::entry_stride_and_map_sizes_match_binary ... ok', 'test tests::large_btree_map_formats_sorted_entries ... ok', 'test tests::wrapped_small_ring_formats_all_entries_in_order ... ok', '', 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '   Doc-tests foundation_hybrid_map_debug_4d9a780', '', 'running 0 tests', '', 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '', '$ python3 -B research/work-items/RE-001-i3906-foundation-hybrid-map-debug-4d9a780/verify.py --check --controls --rebuild', 'OK: 0x4d9a780..0x4d9a8c5 (325 B) verified against a6e2897cd051... (raw_equal=302/325, non_reloc=301/301, relocation_qualified=True, 6/6 external witnesses, 1 vtable ref in FDE 115166)', 'OK: 8/8 single-byte tamper controls rejected:', '  - open_brace_disp: Witness disp at +0x17 (insn +0x14, .rodata 0x46eadb ("{", len 1)) resolved to 0x46eadc, expected 0x46eadb', '  - entry_stride_0x68: Byte mismatch in DebugMap init, HybridMap niche branch (BTreeMap vs VecDeque 0x68 stride), 72B HybridMapIter spill, DebugMap::entries E8 opcode at +0x1b..+0xf6', '  - debug_map_entries_disp: Witness disp at +0xf6 (insn +0xf5, direct call 0x50ed260 (node115-i11390-p03-50ed260, DebugMap::entries)) resolved to 0x50ed261, expected 0x50ed260', '  - close_brace_disp: Witness disp at +0x118 (insn +0x115, .rodata 0x46e84c ("}", len 1)) resolved to 0x46e84d, expected 0x46e84c', '  - panic_msg_disp: Witness disp at +0x12f (insn +0x12c, .rodata 0x46e84f ("attempted to finish a map with a partial entry")) resolved to 0x46e850, expected 0x46e84f', '  - panic_loc_disp: Witness disp at +0x136 (insn +0x133, .data.rel.ro 0x6407830 (Location: library/core/src/fmt/builders.rs:1201:13)) resolved to 0x6407831, expected 0x6407830', '  - panic_fmt_got_disp: Witness disp at +0x141 (insn +0x13f, .got 0x64df6b8 -> 0x1680e80 (node115-std-1680e80, panic_fmt)) resolved to 0x64df6b7, expected 0x64df6b8', '  - compiled_stride_byte: relocation_qualified dropped to False (equal_non_reloc=300/301)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main() -> None:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--check", action="store_true")
