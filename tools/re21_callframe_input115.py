@@ -340,7 +340,7 @@ def rip_target(data, sec, va, prefix):
 
 def relocation_rows(data, sec, requests):
     section = section_named(sec, '.rela.dyn')
-    if section['size'] % 24:
+    if section['type'] != 4 or section['size'] % 24:
         raise ValueError('unsupported RELA size')
     wanted = {va for _, va, _, _ in requests}
     if len(wanted) != len(requests):
