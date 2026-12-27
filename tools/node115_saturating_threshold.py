@@ -7,6 +7,17 @@ import mmap
 from pathlib import Path
 import struct
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -248,7 +259,7 @@ No original Rust type, field name, units, protocol meaning, caller argument prov
 '''
 
 
-VERIFY_SCRIPT = '#!/usr/bin/env python3\n"""Fail closed on packet file additions or changed content."""\nimport hashlib\nfrom pathlib import Path\n\nfolder = Path(__file__).resolve().parent\nexpected = {\'README.md\', \'records.json\', \'verify.py\', \'MANIFEST.sha256\'}\nif {p.name for p in folder.iterdir()} != expected:\n    raise SystemExit(\'packet whitelist mismatch\')\nlines = (folder/\'MANIFEST.sha256\').read_text().splitlines()\nexpected_files = (\'README.md\', \'records.json\', \'verify.py\')\nif len(lines) != len(expected_files):\n    raise SystemExit(\'manifest length mismatch\')\nfor line, name in zip(lines, expected_files):\n    digest, separator, filename = line.partition(\'  \')\n    if separator != \'  \' or filename != name or digest != hashlib.sha256((folder/name).read_bytes()).hexdigest():\n        raise SystemExit(\'manifest mismatch\')\nprint(\'Packet whitelist and manifest verified\')\n'
+VERIFY_SCRIPT = '#!/usr/bin/env python3\n"""Fail closed on packet file additions or changed content."""\nimport hashlib\nfrom pathlib import Path\n\nfolder = Path(__file__).resolve().parent\nexpected = {\'README.md\', \'records.json\', \'verify.py\', \'MANIFEST.sha256\'}\nif {p.name for p in folder.iterdir()} != expected:\n    raise SystemExit(\'packet whitelist mismatch\')\nlines = (folder/\'MANIFEST.sha256\')._evidence_lines(read_text())\nexpected_files = (\'README.md\', \'records.json\', \'verify.py\')\nif len(lines) != len(expected_files):\n    raise SystemExit(\'manifest length mismatch\')\nfor line, name in zip(lines, expected_files):\n    digest, separator, filename = line.partition(\'  \')\n    if separator != \'  \' or filename != name or digest != hashlib.sha256((folder/name).read_bytes()).hexdigest():\n        raise SystemExit(\'manifest mismatch\')\nprint(\'Packet whitelist and manifest verified\')\n'
 
 
 def emit(out, record):
