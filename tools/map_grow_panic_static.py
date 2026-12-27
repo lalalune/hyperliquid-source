@@ -58,6 +58,14 @@ guard through slot 0x64df4c0 (body 0x1680cab, bound to the string
 both loops and calls nothing per record, so its frame needed no
 personality and carries no LSDA.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -582,7 +590,7 @@ def analyze(data):
 
     # Byte pins, direct calls, slot calls.
     for va, want, _label in PINS:
-        if read(va, len(bytes.fromhex(want)))[1] != bytes.fromhex(want):
+        if read(va, len(strict_fromhex(want)))[1] != strict_fromhex(want):
             raise ValueError(f'byte pin changed at {va:#x}')
     for site, target, _label in DIRECT_CALL_PINS:
         if read(site, 5)[1] != _direct_call(site, target):
