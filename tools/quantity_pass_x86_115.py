@@ -416,6 +416,26 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte == 0x62 and not opsize and not rep and not repne and not rex
+            and window[pos] & 3 == 2 and window[pos + 1] & 3 == 1
+            and window[pos + 3] in (0xC6, 0xC7)
+            and window[pos + 4] >> 6 == 0 and window[pos + 4] & 7 == 4):
+        evex_w = window[pos + 1] >> 7
+        mask = window[pos + 2] & 7
+        opcode = window[pos + 3]
+        modrm_byte = window[pos + 4]
+        sib = window[pos + 5]
+        variant = (modrm_byte >> 3) & 7
+        index = ((sib >> 3) & 7) | (0 if window[pos] & 0x40 else 8)
+        names = {1: "vgatherpf0", 2: "vgatherpf1",
+                 5: "vscatterpf0", 6: "vscatterpf1"}
+        if variant in names:
+            suffix = ("q" if opcode == 0xC7 else "d") + ("pd" if evex_w else "ps")
+            pos += 6
+            if sib & 7 == 5:
+                pos += 4
+            return finish(names[variant] + suffix, ("x", index),
+                          ("i", mask), w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1256,6 +1276,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op.startswith(("vgatherpf", "vscatterpf")):
+            ops = getattr(self, "prefetch_ops", None)
+            if ops is None:
+                ops = self.prefetch_ops = []
+            ops.append((op, row.a[1], row.b[1]))
         else:
             self.step_vector(row, op)
         return row.next
