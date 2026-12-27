@@ -64,6 +64,31 @@ import stat
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1547,16 +1572,16 @@ def check_census(data):
               scan_targets(text, text_addr, 0xE8, target)
               if site < census_stop]
         _require(e8 == want_e8,
-                 "census E8 %#x: %s" % (target, [hex(x) for x in e8]))
+                 "census E8 %#x: %s" % (target, [_hex_strict(x) for x in e8]))
         e9 = [site for site in
               scan_targets(text, text_addr, 0xE9, target)
               if site < census_stop]
         _require(e9 == want_e9,
-                 "census E9 %#x: %s" % (target, [hex(x) for x in e9]))
+                 "census E9 %#x: %s" % (target, [_hex_strict(x) for x in e9]))
         lea = [site for site in _scan_lea(text, text_addr, target)
                if site < lea_stop]
         _require(lea == CENSUS_LEA,
-                 "census LEA %#x: %s" % (target, [hex(x) for x in lea]))
+                 "census LEA %#x: %s" % (target, [_hex_strict(x) for x in lea]))
     _require(rec["census"] == {
         "E8": ["0x63b8c1d", "0x63b8f1a"], "E9": [], "GOT": [],
         "LEA": [],
@@ -1578,7 +1603,7 @@ def check_census(data):
             if addend in (FDE_START, ANCHOR_START)]
     _require(not hits,
              "census GOT addends naming FDE/anchor: %s"
-             % [hex(x) for x in hits])
+             % [_hex_strict(x) for x in hits])
     parse_rela_relative(data)
     print("census ok: block register 2 E8, anchor 9 E8, E9 empty, "
           "LEA empty, GOT empty, %d rela entries" % len(entries))
@@ -1627,9 +1652,9 @@ def check_fde(data):
     _sections(data)
     rets, calls, jumps = _exhibit_rows()
     _require(rets == [ANCHOR_RET, RET_SITE],
-             "exhibited ret sites: %s" % [hex(x) for x in rets])
+             "exhibited ret sites: %s" % [_hex_strict(x) for x in rets])
     _require(calls == sorted(INTERNAL_CALLS),
-             "exhibited call sites: %s" % [hex(x) for x in calls])
+             "exhibited call sites: %s" % [_hex_strict(x) for x in calls])
     for site, target in jumps:
         _require(FDE_START <= target < FDE_END,
                  "jump at %#x targets %#x outside the FDE"
