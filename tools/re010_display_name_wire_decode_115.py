@@ -11,6 +11,18 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _regular_packet_file(path):
+    """True only for a regular packet file, never a symlink.
+
+    Path.is_file() follows symlinks, so a symlinked packet entry
+    would be hashed/read as packet content while the bytes live
+    outside the packet. Reject links outright; missing paths and
+    directories still return False like is_file().
+    """
+    if path.is_symlink():
+        raise ValueError("symlinked packet file rejected: %s" % path)
+    return path.is_file()
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -222,7 +234,7 @@ def generate(binary, out):
         win_rows.append((name, hex(start), hex(end), len(raw), raw.hex()))
     write_tsv(out / 'windows.tsv', ['name', 'start_va', 'end_va', 'bytes', 'hex'], win_rows)
     manifest = []
-    for path in sorted(p for p in out.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'):
+    for path in sorted(p for p in out.iterdir() if _regular_packet_file(p) and p.name != 'MANIFEST.sha256'):
         manifest.append(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}')
     (out / 'MANIFEST.sha256').write_text('\n'.join(manifest) + '\n')
     return summary
