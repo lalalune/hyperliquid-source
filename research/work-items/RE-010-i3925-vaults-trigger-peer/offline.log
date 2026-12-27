@@ -1,0 +1,16 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+child_108 ops 24 remaining 109 orders ['-open\tv0\t4', '+open\tv0\t2']
+child_109 ops 24 remaining 108 orders ['-open\tv0\t4', '+open\tv0\t2']
+284 lines 3c0952da64b67e412e08ccd211d7dc6c1e7f760c8812b747314d8fa79829834f
+Before (new restart test on f3a67620e64)
+test engine::vault_blocks_tests::vault_withdrawal_unlinks_the_surviving_trigger_peer_across_restart ... FAILED
+called `Result::unwrap()` on an `Err` value: BlockActions("action 0: cancelling an order of a vault with these links is not implemented")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 527 filtered out; finished in 3.19s
+After (vault, sub_account, subaccount filters)
+test user_vaults::trading_tests::vault_withdrawal_rejects_a_foreign_or_one_way_trigger_peer ... ok
+test user_vaults::trading_tests::a_missing_trigger_child_refuses_the_block_before_cancelling ... ok
+test engine::vault_blocks_tests::vault_withdrawal_cancels_stored_children_across_restart ... ok
+test engine::vault_blocks_tests::vault_withdrawal_unlinks_the_surviving_trigger_peer_across_restart ... ok
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 502 filtered out; finished in 37.26s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 510 filtered out; finished in 0.51s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 528 filtered out; finished in 0.12s

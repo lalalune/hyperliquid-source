@@ -502,3 +502,34 @@ fn a_changed_digit_of_the_vectors_is_reported() {
         }
     }
 }
+
+#[test]
+fn vault_withdrawal_rejects_a_foreign_or_one_way_trigger_peer() {
+    let vectors = include_str!("../../tests/data/vault_trigger_peer_115.tsv");
+    for foreign in [false, true] {
+        let checked = std::cell::Cell::new(false);
+        replay_with(vectors, THREE_MARKETS, |s| s.starts_with("child_108\t"), |world, fields| {
+            if fields != ["transfer", "a1", "v0", "0", "0"] {
+                return world.run(fields);
+            }
+            let mut survivor = world.triggers.get(109).unwrap().clone();
+            if foreign {
+                survivor.user = world.who("a1");
+            } else {
+                survivor.peer_oid = None;
+            }
+            world.triggers.insert(survivor);
+            let orders = |w: &World| w.lines().into_iter().filter(|line| {
+                matches!(line.split('\t').next(), Some("open" | "stored" | "order" | "link" | "reserve"))
+            }).collect::<Vec<_>>();
+            let before = orders(world);
+            let request = Request::Transfer { vault: world.who("v0"), is_deposit: false, usd: 0 };
+            let error = world.try_act(world.who("a1"), &request).unwrap_err();
+            assert!(error.contains("these links"));
+            assert_eq!(orders(world), before);
+            checked.set(true);
+            None
+        });
+        assert!(checked.get());
+    }
+}
