@@ -19,6 +19,17 @@ executed) and compares every case with one pure-Python reconstruction, including
 and both probes.  Negative controls show that wrong reconstructions and corrupted code bytes are
 detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1175,7 +1186,7 @@ def setup(m, c):
 def run_case(m, c):
     m.reset()
     events = setup(m, c)
-    keep = {lo: bytes(buf) for lo, hi, buf in m.regions if lo not in (INTERP_AT, STK_AT, STACK_TOP - 0x10000)}
+    keep = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo not in (INTERP_AT, STK_AT, STACK_TOP - 0x10000)))
     before = bytes(next(buf for lo, hi, buf in m.regions if lo == INTERP_AT))
     stk_before = bytes(next(buf for lo, hi, buf in m.regions if lo == STK_AT))
     for k, v in zip((3, 12, 13, 14, 15, 5), SAVED):
@@ -1194,7 +1205,7 @@ def run_case(m, c):
     got["regs_ok"] = [m.regs[k] for k in (3, 12, 13, 14, 15, 5)] == SAVED and m.regs[4] == STACK_TOP - 0x100
     n = u(it, I_STACK_LEN, 8)
     got["state"] = {"n": n, "top": u(stk, 0x20 * (n - 1), 32) if 0 < n <= c["n"] else None}
-    now = {lo: bytes(buf) for lo, hi, buf in m.regions if lo in keep}
+    now = strict_dict_comp(((lo), (bytes(buf))) for lo, hi, buf in (m.regions) if (lo in keep))
     rest = bytearray(it)
     rest[I_STACK_LEN:I_STACK_LEN + 8] = before[I_STACK_LEN:I_STACK_LEN + 8]
     srest = bytearray(stk)
@@ -1273,7 +1284,7 @@ def inner_map(s, seed, want_key, mode, target):
                 break
             if i not in tombs and all(i != j for j, _, _ in decoys) and s.below(5):
                 decoys.append((i, s.below(0x80), s.take(32)))
-    values = {k: rand_word(s) for k in keys}
+    values = strict_dict_comp(((k), (rand_word(s))) for k in (keys))
     items = len(keys) + len(decoys)
     if mode == "empty-inner" and target:
         items = 0
@@ -1302,7 +1313,7 @@ def make_case(s, mode, op):
     present = mode not in ("outer-miss", "near-addr")
     if present:
         order.insert(s.below(len(order) + 1), target)
-    maps = {a: inner_map(s, seed, want_key, mode, a == target) for a in order}
+    maps = strict_dict_comp(((a), (inner_map(s, seed, want_key, mode, a == target))) for a in (order))
     tombs = sorted({s.below(nb) for _ in range(s.below(4))})
     h = addr_hash(target, secret, seed)
     decoys = []
