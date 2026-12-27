@@ -21,3 +21,7 @@ class BridgeRowPlacement(unittest.TestCase):
         sweep = ROOT / "research/work-items/RE-002-i11364-unwind-sweep-bridge-rows"
         log = subprocess.check_output([sys.executable, "-B", str(sweep / "verify.py")], cwd=ROOT)
         self.assertEqual(log.splitlines(), (sweep / "results.tsv").read_bytes().splitlines())
+
+    def test_withdrawal_paths(self):
+        log = subprocess.check_output([sys.executable, "-B", str(PACKET / "paths.py")], cwd=ROOT)
+        self.assertEqual(log.splitlines(), (PACKET / "paths.log").read_bytes().splitlines())

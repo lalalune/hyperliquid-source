@@ -83,3 +83,30 @@ of both writers. The pretty row's existing verifier rebuilds its section
 and checks its original destinations. [offline.log](offline.log) gives the
 results. Next, determine the owners of the parent collections and recover
 the link layout that distinguishes duplicate literal and helper addresses.
+
+## Who writes the two u/n rows?
+
+[paths.py](paths.py) checks both writers against the same three named
+withdrawal fields in the two Bridge2 serializers. Run `python3 -B
+research/work-items/RE-001-i3917-bridge-row-placement/paths.py` for
+[the six paths](paths.log). The inputs below are offsets from the
+receiver of `0x5afb5a0` and `0x44d27a0`. The instructions take the
+same offsets in both copies.
+
+| Field | Offset | To 0x5afd6b0 via | To 0x44d46b0 via |
+| --- | ---: | --- | --- |
+| withdrawal_signatures | 0x80 | 0x5036fe0 | 0x4626710 |
+| withdrawal_finalized_votes | 0xb8 | 0x5057210 | 0x461ad50 |
+| finished_withdrawal_to_time | 0x1a0 | 0x5011390 | 0x46250e0 |
+
+The two leaf functions write one-byte keys `u` and `n`. For `u` they pass
+row+8 with lengths 20 and 42. For `n` they load the first eight bytes of
+the row directly or through `0x506b0f0`. All six rel32 calls found to the
+two entries in .text decode at instruction boundaries and all six reload
+the row from rsp+96. Redirecting the first root call in either family to
+the second wrapper is detected even though that path ends at the same leaf.
+
+This supports the audit's UserAndNonce inference independently of registry
+owner labels. It establishes a static path through each named field, not
+runtime reachability or an exhaustive set of holders. Indirect calls and
+other compiled instances are outside the scan.
