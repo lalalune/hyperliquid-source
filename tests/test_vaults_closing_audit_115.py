@@ -19,6 +19,10 @@ class ClosingAudit(unittest.TestCase):
         self.assertEqual(self.code, 0, self.err[-2000:])
         self.assertIn('AUDIT PASS', self.out)
         self.assertEqual(self.out.count(': rejected'), 10)
+        # The mask controls start from masks that are accepted, also when no live window has one.
+        self.assertRegex(self.out, r'CONTROL masks of the (live|replaced) row \S+ at 0x[0-9a-f]+: [1-9]\d* fields accepted unchanged')
+        self.assertIn('a mask removed: rejected (0x', self.out)
+        self.assertIn('bytes differ outside the masks', self.out)
 
     def test_summary(self):
         s = json.loads((PACKET / 'summary.json').read_text())

@@ -65,8 +65,7 @@ and eight rejected mutations, one of them the gate set back to true. The first a
 This is the repository's placement-based comparison. Raw-equal includes relocation fields filled
 with values read from #115, and some windows reuse one compiled body. Registered
 targets and covered addresses do not prove the recursive [operand content](../RE-001-node115-vaults-operand-content/README.md).
-That packet measured the 272 functions of the list before the last nine moves (registry `6f0264af00`): of 7,585 operands
-4,708 are equal by content, 248 by symbol name only, and 2,629 are not shown to be right.
+Of the 7,538 operands of the 269 functions 4,685 are equal by content, 242 by symbol name only, and 2,611 are not shown to be right.
 The list retains the two weak assignments under the inventory's R7 rule.
 The [three clone placements](../RE-001-i3925-vaults-clone-placement/) replace three one-key
 writers assigned to the library. The [router replay](../RE-001-i3925-vaults-router-receivers/)

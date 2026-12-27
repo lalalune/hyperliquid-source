@@ -37,6 +37,36 @@ now equal by content, 2 by name, 74 were built and are not equal, 332 have no bu
 
 [operands.tsv.gz](operands.tsv.gz) has one line per operand: window, offset, kind, address in #115, class, build, our object, the object of #115.
 
+## The current list (269 functions)
+
+The list has changed since: three `user_states` writers (`0x2940610`, `0x44fad20`, `0x4e0c820`) went to vendored code and the three createVault
+handlers (`0x2bdd3b0`, `0x54a45a0`, `0x54a4cb0`) to exchange; three clones of `Vault` (`0x51d10d0`, `0x50f8a80`, `0x561de40`) joined.
+[current.py](current.py) counts again for the list as it is in the inventory; [current.json](current.json) has every number.
+The six take 105 operands with them, the clones bring 58.
+
+| | operands |
+| --- | ---: |
+| all | 7,538 (7,585 - 105 + 58) |
+| equal by content (*equal* 4,005, *only the build path* 680) | 4,685 |
+| equal by symbol name only | 242 |
+| **not shown to be equal** | **2,611** |
+| of these, no build has the body (41 functions) | 1,368 |
+| value put in later, all classes | 7,389 |
+
+In 96 of the 269 functions every operand is equal by content or name; three have no operand.
+
+The clones are not in `compiled.json.gz`. Their operands are decoded from #115 again and classed from the relocation records of their own
+compiled objects: 34 equal by content (17 calls of four std functions whose bodies this packet found equal, 8 panic `Location`s, 9 imports), 12
+equal by name (allocator), and 12 calls of our map, set and ring clones and the map cleanup, for which no packet compares the content of the callee. The
+addresses of these 12 were read from #115 ([placement](../RE-001-i3925-vaults-clone-placement/)), so they are no proof.
+
+Six of the 41 functions without a build were built by later packets
+([four readers and seven records](../RE-001-i3925-vaults-enum-readers/), [record names](../RE-001-i3925-vaults-record-names/)): `0x22a79f0`,
+`0x276ef80`, `0x2ed8c30`, `0x36cb530`, `0x4515ea0`, `0x4d43240`. Those packets check names, texts and tables at some operands, but do not class every
+operand and its callees as here, so all their operands stay in the 1,368.
+
+Everything outside this section is about the 272 functions of registry `6f0264af00`.
+
 ## Findings
 
 - #115 uses **serde_json 1.0.152** and **memchr 2.8.2**, not 1.0.154 and 2.8.3 or 2.8.4 as many harnesses do. The slice panic of `StrRead` is at
@@ -105,11 +135,12 @@ bodies they call are compared. Below a callee that is counted as equal there can
 
 ```sh
 python3 -B research/work-items/RE-001-node115-vaults-operand-content/content.py
+python3 -B research/work-items/RE-001-node115-vaults-operand-content/current.py
 ```
 
 ## Limits
 
 - `compiled.json.gz` keeps bodies as hashes. The check does not compile; a new build needs `builds/`.
-- 2,629 operands are neither equal by content nor by name. The registry rows are not changed by this packet, and no gate is changed.
+- 2,629 operands of the 272 functions (2,611 of the current 269) are neither equal by content nor by name. The registry rows are not changed by this packet, and no gate is changed.
 - Names of functions in #115 come from the registry. "Same by name" is as good as that name.
 - The row of `0x1df1b70` stands in the registry's main file, which this packet cannot edit.

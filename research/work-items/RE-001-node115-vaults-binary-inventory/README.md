@@ -84,7 +84,7 @@ callees are equal, but one call deeper the variant names differ. Only `0x2861470
 | Calls and jumps through a register or a table | 211 | no static target; not resolved |
 
 **Not measured here:** the content of masked or placed operands. [RE-001-node115-vaults-operand-content](../RE-001-node115-vaults-operand-content/README.md) does that for the
-272 functions of the second version: of 7,585 operands 4,708 are equal by content, 248 by name, and 2,629 are not shown to be right.
+269 functions: of 7,538 operands 4,685 are equal by content, 242 by name, and 2,611 are not shown to be right.
 
 ## How a function is decided
 

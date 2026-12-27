@@ -1,6 +1,7 @@
 """Closing audit of the vaults functions of node #115 (issue #3925): everything an independent reviewer has to look at.
 
-The set is the 235 functions that RE-001-i3925-vaults-function-inventory assigns to vaults. The captured binary is read
+The set is the 235 functions that RE-001-i3925-vaults-function-inventory assigned to vaults on 2026-12-25. It is not the
+current list (RE-001-node115-vaults-binary-inventory); the script prints how far the two agree. The captured binary is read
 as data and never run. For every function the script derives from the binary, and joins with the committed registries:
 
   functions   one FDE = one registered window; equal as raw bytes, or equal outside its relocation fields
@@ -41,6 +42,7 @@ import unwind_registry  # noqa: E402
 
 ITEMS = ROOT / 'research/work-items'
 INVENTORY = ITEMS / 'RE-001-i3925-vaults-function-inventory/inventory.tsv'
+CURRENT = ITEMS / 'RE-001-node115-vaults-binary-inventory/inventory.tsv'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 # relocation type -> operand kinds. 2 PC32, 4 PLT32, 9 GOTPCREL, 41/42 relaxable GOTPCRELX
 KINDS = {2: ('rip', 'branch'), 4: ('branch',), 9: ('rip',), 41: ('rip', 'branch'), 42: ('rip',)}
@@ -287,18 +289,34 @@ def check(image, target, live, kept):
     need([r[:5] + r[6:] for r in v1] == [r[:5] + r[6:] for r in v0], 'vtables differ')
 
 
+def candidates(window):
+    while window:
+        yield window
+        window = window.get('prior_candidate')
+
+
 def controls(image, windows, data, own, target, verdicts, kept):
     def rejected(name, action):
         try:
             action()
-        except (ValueError, KeyError, StopIteration):
-            print(f'CONTROL {name}: rejected')
+        except (ValueError, KeyError) as why:
+            print(f'CONTROL {name}: rejected ({why})')
             return
         raise SystemExit(f'control accepted: {name}')
 
-    masked = next(k for k in own if rows_of(windows[k]))
-    w = windows[masked]
+    # Every window may be placed by now. Its unplaced body and masks then stand in the row it replaced (prior_candidate).
+    archived = collections.defaultdict(set)
+    for r in kept[1]:
+        archived[int(r[0], 16)].add(int(r[1]))
+    masked, w = next((k, c) for k in own if archived[k[0]] for c in candidates(windows[k])
+                     if (c['start'], c['end']) == k and archived[k[0]] == {r['offset'] for r in rows_of(c)}
+                     and {r.get('type', r.get('kind')) for r in rows_of(c)} & {2, 4})
     rows = rows_of(w)
+    state = 'live' if w is windows[masked] else 'replaced'
+    functions, fields, _, _ = derive(image, {**windows, masked: w}, data, [masked], target, verdicts)
+    need(functions[0][2:4] == ['relocation-only', str(len(rows))], 'the unchanged masks are not accepted')
+    need(fields == [r for r in kept[1] if r[0] == hex(masked[0])], 'the unchanged masks are not the archived fields')
+    print(f"CONTROL masks of the {state} row {w['id']} at {masked[0]:#x}: {len(rows)} fields accepted unchanged")
 
     def with_rows(change):
         new = json.loads(json.dumps(rows))
@@ -335,6 +353,10 @@ def main():
     verdicts = unwind_registry.import_ledgers(target, ROOT)
     live = derive(image, windows, data, own, target, verdicts)
     names = list(HEAD)
+    today = {r['start'] for r in csv.DictReader(CURRENT.open(), delimiter='\t') if r['decision'] in ('vaults', 'undecided')
+             and r['owner_on_main'] == 'vaults'}
+    both = sum(hex(a) in today for a, _ in own)
+    print(f'{len(own)} functions audited; {both} are on the current vaults list of {len(today)}, {len(today) - both} of that list are not audited')
     if '--write' in sys.argv[1:]:
         for name, rows in zip(names, live):
             (HERE / name).write_text('\n'.join('\t'.join(r) for r in [HEAD[name].split(), *rows]) + '\n')
