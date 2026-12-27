@@ -1575,6 +1575,9 @@ def _read_va(data, secs, va, size):
     _data(data)
     _int(size, 1, _U64, 'read size')
     off = _va2off(secs, va)
+    for addr, _off, sec_size in secs.values():
+        if addr <= va < addr + sec_size and va + size > addr + sec_size:
+            raise ValueError('read overruns section at %#x' % va)
     if off + size > len(data):
         raise ValueError('mapped range is truncated')
     return data[off:off + size]
