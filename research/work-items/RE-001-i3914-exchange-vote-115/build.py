@@ -37,6 +37,21 @@ def specialize(root, cwd, order=True):
                    ".filter(|(d,v)| done != Some(*d) && v.contains(signer))")
     app.write_text(text)
     base.write_text(replace(base.read_text(), "    fn sat_sum(self)", "    #[inline(always)]\n    fn sat_sum(self)"))
+    # Share the ring bounds check, then use the tree-first vacant insertion.
+    alt = (items / "RE-001-node115-alt-l1map-insert/src/l1_map.rs").read_text()
+    inline = (items / "RE-001-node115-foundation-l1map-insert-inlined/src/l1_map/entry.rs").read_text()
+    def span(src, start, end):
+        i = src.index(start)
+        return src[i:src.index(end, i)]
+
+    lib = base.read_text()
+    start, end = "    pub fn into_mut(self)", "    pub fn remove_entry(self)"
+    lib = replace(lib, span(lib, start, end), span(alt, start, end))
+    vacant = "impl<'a, K: Ord, V> VacantEntry<'a, K, V> {"
+    replacement = span(alt, "/// The single bounds", vacant)
+    replacement += replace(inline[inline.index(vacant):], "OccupiedEntry::<K, V>::row_mut", "row_value")
+    lib = replace(lib, span(lib, vacant, "impl<'a, K: Ord, V> Entry<'a, K, V> {"), replacement + "\n")
+    base.write_text(replace(lib, "    #[inline]\n    fn next(", "    fn next("))
 
 
 def clean(name):

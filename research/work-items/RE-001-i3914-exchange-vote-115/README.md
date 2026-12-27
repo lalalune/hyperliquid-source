@@ -25,7 +25,7 @@ action definitions. Both produce identical **unrelocated caller bytes**.
 | PartialEq 0x2937a80 | 2691 | 2685 |
 | Ord 0x1d68ec0 | 3504 | 3512 |
 
-Of 23 non-PLT direct helpers, 13 including these three agree over the entire
+Of 23 non-PLT direct helpers, 15 including these three agree over the entire
 extent outside the object's four-byte PC32, PLT32 and GOTPCREL fields.
 The verifier checks zero placeholders and reports differences over the
 common prefix separately from length. This does not establish relocation
@@ -40,5 +40,12 @@ linear order only. This is a structural comparison, not a control-flow
 proof. The four caller PC32 data references remain unplaced.
 
 The roster and quorum implementation is a stand-in. Among the mismatches
-are both insert helpers at 0x2dc6e60 and 0x2dc4330 and the quorum helper
+are the digest insert at 0x2dc4330 (1,002 vs 996) and the quorum helper
 at 0x28a9b70. No gate changes or dependency promotions are proposed.
+
+The map combines the row access helper from RE-001-node115-alt-l1map-insert
+with the vacant insertion from RE-001-node115-foundation-l1map-insert-inlined.
+Removing the inline hint on iterator next follows the round-insert probe.
+Together these changes reproduce the address insert (0x2dc6e60, 998 bytes)
+and set collector (0x23495e0, 834 bytes) in the tracker build. Both have
+prior evidence. Neither counts as a new window.

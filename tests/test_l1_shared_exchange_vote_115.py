@@ -47,6 +47,13 @@ class ExchangeVote(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "overlapping"):
             v.fields(bytes.fromhex(self.ordered["body"]), refs + refs[:1])
 
+    def test_map_helpers(self):
+        rows = self.doc["candidate"]["helpers"]
+        for addr, size in (("0x2dc6e60", 998), ("0x23495e0", 834)):
+            self.assertTrue(rows[addr]["matches"])
+            self.assertEqual(rows[addr]["source"], size)
+        self.assertFalse(rows["0x2dc4330"]["matches"])
+
     def test_extent_only(self):
         row, = json.loads((PKT / "candidate.json").read_bytes())["windows"]
         self.assertEqual(row["comparison_mode"], "extent-mismatch")

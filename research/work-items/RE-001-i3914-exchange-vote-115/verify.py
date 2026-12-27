@@ -129,7 +129,7 @@ def report(image, candidate, control):
     check(len(bytes.fromhex(candidate["body"])) == 6201 and candidate["body"] == control["body"], "caller")
     positive = compare(image, calls, candidate)
     negative = compare(image, calls, control)
-    check(sum(v["matches"] for v in positive["helpers"].values()) == 13, "helper count")
+    check(sum(v["matches"] for v in positive["helpers"].values()) == 15, "helper count")
     for dst in ACTION:
         check(positive["helpers"][hex(dst)]["matches"] and
               not negative["helpers"][hex(dst)]["matches"], "action control")
@@ -151,7 +151,7 @@ def main():
     check(bytes.fromhex(cases[0]["body"]) == (HERE/"add.bin").read_bytes(), "body")
     result = report(uc.load_target(), *cases)
     check(result == json.loads((HERE/"records.json").read_bytes()), "report")
-    print("exchange vote: 6201 vs 6137, 65 calls, 13/23 helpers outside relocation fields")
+    print("exchange vote: 6201 vs 6137, 65 calls, 15/23 helpers outside relocation fields")
 
 
 if __name__ == "__main__":
