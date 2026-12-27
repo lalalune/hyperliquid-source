@@ -4,6 +4,21 @@
 Static parsing only: this does not execute or emulate captured instructions.
 The four caller FDEs and error classifier are scoped context, not whole-runtime recovery.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -116,7 +131,7 @@ def decoded(im, start, end):
 
 def frame_bytes(im, va):
     # eh_frame_records reports ELF virtual addresses, independent of file offsets.
-    sec = next(s for s in im.secs if s['name'] == '.eh_frame')
+    sec = _next_required((s for s in im.secs if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
     at = im.offset(va, 4)
     n = struct.unpack_from('<I', im.data, at)[0]
     need(4 <= n < 0xffffffff and at + 4 + n <= sec['offset'] + sec['size'], 'frame bounds')
@@ -188,7 +203,7 @@ def inspect(data, authenticate=True):
     need(not any(v == 0x475b050 for v in im.relative.values()), 'unexpected address-taken helper slot')
     for name, slot in IMPORTS.items():
         need(im.named.get(name) == [slot], 'named import identity: ' + name)
-    rela = next(s for s in im.secs if s['name'] == '.rela.dyn')
+    rela = _next_required((s for s in im.secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     raw_relas = []
     for at in range(rela['offset'], rela['offset'] + rela['size'], 24):
         where, info, addend = struct.unpack_from('<QQq', data, at)
@@ -219,7 +234,7 @@ def inspect(data, authenticate=True):
         need(all(t in all_rows for t in targets), 'all jump-table targets are decoded instruction starts')
         tables.append({'start': hex(start), 'entries': count, 'raw_hex': raw.hex(),
                        'sha256': sha(raw), 'targets': list(map(hex, targets))})
-    errno_targets = next(t['targets'] for t in tables if t['start'] == '0x94c7b4')
+    errno_targets = _next_required((t['targets'] for t in tables if t['start'] == '0x94c7b4'), "t['targets'] matching t['start'] == '0x94c7b4'")
     would_block = [n + 1 for n, va in enumerate(errno_targets) if va == '0x5cdf243']
     need(would_block == [11], 'error kind 13 only for errno 11')
     stage_records = []
