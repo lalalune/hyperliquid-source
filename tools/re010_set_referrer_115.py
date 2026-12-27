@@ -1,5 +1,16 @@
 """Recover selected node-115 referral decode and mutation evidence without execution."""
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -537,7 +548,7 @@ def selected_frames(image):
     starts = {}
     for fde in frames:
         starts.setdefault(fde['start'], []).append(fde)
-    index_by_start = {row['start']: row for row in index}
+    index_by_start = strict_dict_comp(((row['start']), (row)) for row in (index))
     require(len(index_by_start) == len(index), 'duplicate unwind start')
     out = []
     for role, start, expected_end, expected_hash in FUNCTIONS:
@@ -673,7 +684,7 @@ def collect(data):
         image.expect(va, bytes.fromhex(pattern))
     vals, constants_rows = read_constants(image)
 
-    frame_map = {role: frame for role, frame, _, _ in frames}
+    frame_map = strict_dict_comp(((role), (frame)) for role, frame, _, _ in (frames))
     function_rows = [['role', 'start_va', 'end_va_exclusive', 'file_offset', 'fde_va', 'cie_va', 'lsda_va', 'size', 'sha256', 'body_hex']]
     for role, frame, body, digest in frames:
         function_rows.append([role, hex(frame['start']), hex(frame['end']), hex(image.offset(frame['start'], len(body), True)),
