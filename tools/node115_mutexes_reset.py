@@ -139,8 +139,13 @@ def collect_claimed(root):
         try:
             with open(f) as fh:
                 doc = json.load(fh)
-        except Exception:
-            continue
+        except Exception as exc:
+            # Silently skipping a corrupt/unreadable records.json
+            # dropped its claimed ranges from the disjointness
+            # check, letting an overlapping packet pass. Surface
+            # it instead of masking it.
+            raise ValueError(
+                "prior records unreadable: %s: %s" % (f, exc)) from exc
         ranges = []
         walk(doc, ranges, False)
         claimed.update(ranges)
