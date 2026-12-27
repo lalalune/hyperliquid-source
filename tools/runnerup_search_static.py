@@ -1084,7 +1084,7 @@ def _check_calls(rows, calls, what):
 def _branch_sites(data, secs, target):
     direct, tail = set(), set()
     for sec in secs:
-        if not (sec['flags'] & 4 and sec['size']):
+        if sec['type'] == 8 or not (sec['flags'] & 4 and sec['size']):
             continue
         body = data[sec['offset']:sec['offset'] + sec['size']]
         base = sec['address']
