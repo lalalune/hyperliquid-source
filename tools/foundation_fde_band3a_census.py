@@ -306,10 +306,10 @@ def check_band(rows, address, size):
     previous_end = None
     for row in rows:
         if not isinstance(row, (list, tuple)) or len(row) != 3:
-            raise AssertionError('malformed FDE row: %r' % (row,))
+            raise AssertionError('malformed FDE row')
         start, end, _line = row
         if not _is_int(start) or not _is_int(end):
-            raise AssertionError('malformed FDE row: %r' % (row,))
+            raise AssertionError('malformed FDE row')
         if start < address or end > address + size:
             raise AssertionError('FDE outside .text: %x..%x' % (start, end))
         if not BAND_START <= start < BAND_END:
@@ -334,7 +334,7 @@ def check_band(rows, address, size):
                 or int(match.group(6), 16) != end
                 or int(match.group(3), 16)
                 != int(match.group(1), 16) + 4 - int(match.group(4), 16)):
-            raise AssertionError('malformed FDE row: %r' % (line,))
+            raise AssertionError('malformed FDE row')
     return True
 
 
