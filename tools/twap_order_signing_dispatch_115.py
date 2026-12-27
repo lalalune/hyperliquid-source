@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Verify the node #115 0xaa signing-dispatch handoff without executing it."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -136,8 +151,8 @@ def self_test(data):
     all_sections = sections(data)
     for va, relative in cases:
         mutated = bytearray(data)
-        sec = next(s for s in all_sections if s["type"] != 8
-                   and s["address"] <= va < s["address"] + s["size"])
+        sec = _next_required((s for s in all_sections if s["type"] != 8
+                   and s["address"] <= va < s["address"] + s["size"]), 's matching s["type"] != 8 and s["address"] <= va < s["address"] + s["size"]')
         off = sec["offset"] + va - sec["address"]
         mutated[off + relative] ^= 1
         try:
