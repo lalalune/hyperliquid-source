@@ -43,7 +43,18 @@ def fail(message):
     return 1
 
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ['RELA scan (whole file, .rela.dyn file range 0x6be8+0x163cc8, .rela.plt 0x16a8b0+0x1a10):', 'rela.dyn: addend hits for the window start 0x5f6ad70: none', 'rela.plt: addend hits for the window start 0x5f6ad70: none', '', 'In-window rip-relative references: exactly one, the 2**63 double constant', 'load at 0x5f6ae16 (target 0x459360, value 9.223372036854776e+18).', 'PLT calls in-window: none (the window makes no calls at all).', 'Stack canaries in-window: none (no %fs reference; the window uses no stack frame).']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = BINARY.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("binary digest mismatch")
