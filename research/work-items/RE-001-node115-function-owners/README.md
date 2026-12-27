@@ -744,3 +744,10 @@ at registry commit `92d195d997`:
 - **Lower-VA open double-claims (`slice1-lower-double-claims.tsv`)**: **55 / 55** reconciled to a unique owner (`165,105` B, **0 double-counting**).
 - **Lower-VA unregistered unknowns (`slice1-lower-unregistered-unknowns.tsv`)**: **61 / 61** accounted for (`95,621` B): **37** resolved with binary evidence and **24** documented with explicit written static-indeterminacy reasons.
 - **Verification**: `slice1_lower_owners.py --check`, `--self-test` (1 positive + 5/5 negative controls), and `tests/test_i11362_lower_va_owners_w1_115.py`.
+
+## Five foundation rows that are orderbook code (issues #11362 and #3915, 2026-12-26)
+
+`0x23fdb60`, `0x2d331a0`, `0x2d33e50` (proved) and `0x2d2fa80`, `0x2d301b0` (probable) go from foundation to orderbook, 13,584 bytes, without a
+dependency tag. Their receivers are a `Book` (`0x23fdb60`) and a `TwapTracker` (the other four). The decisions, their evidence and the review are in
+[RE-001-i11362-double-listed-owners](../RE-001-i11362-double-listed-owners/README.md); the rows are the tail of `moved-windows.tsv`. Ids, labels,
+extents, bodies and evidence did not change. A move is no match and changes no gate.

@@ -66,10 +66,11 @@ class TestAgyFoundationRelocationFields115(unittest.TestCase):
         self.assertEqual(len(promoted_ids), 6263)
 
         reg = byte_progress.load_registry(ROOT)
-        # Replay the promotion before the subsequent L1 owner moves.
+        # Replay the promotion before the subsequent owner moves: those of the L1 list, then later ones in moved-windows.tsv.
         moves = ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"
         before = runpy.run_path(str(moves))["before"]
-        by_id = {w["id"]: w for w in before(reg["windows"])}
+        restore = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-function-owners/moved.py"))["restore"]
+        by_id = {w["id"]: w if w["component"] == "foundation" else restore([w])[0] for w in before(reg["windows"])}
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
             w = by_id[wid]
