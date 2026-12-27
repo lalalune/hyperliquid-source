@@ -81,7 +81,7 @@ CLAMP_IMMEDIATE = 0x5AF3107A3FFF          # 10^14 - 1
 FP_CONSTANTS = {'scale_double_bits': 4816244402031689728, 'conv_pair_bits': [4841369599423283200, 4985484787499139072], 'punpck_dwords': [1127219200, 1160773632, 0, 0]}
 EXPECTED = {'call_sites': 4, 'callers': 4, 'callee_bytes': 598, 'callee_instructions': 167, 'direct_calls': 0, 'element_loads': 8, 'element_offsets': 8, 'element_stores': 0, 'fde_count': 135313, 'helper_calls': 7, 'helper_slot_rela_entries': 1, 'join_call_sites': 3, 'other_call_sites': 1, 'ret_sites': 1, 'rip_relative_references': 4, 'scale_movabs_sites': 6, 'clamp_movabs_sites': 2, 'slot_initialised_qword': 0, 'slot_rela_entries': 1, 'trailing_immediate_references': 0, 'windows': 7}
 
-_LINE_RE = re.compile(r'^\s+([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$')
+_LINE_RE = re.compile('^\\s+([0-9a-f]+):\\t([0-9a-f ]+)\\t(.*)\\Z', flags=re.ASCII)
 _MODRM_RE = re.compile(rb'(?=[\x05\x0d\x15\x1d\x25\x2d\x35\x3d])')
 _MEM_RE = re.compile(r'(0x[0-9a-f]+)\(%r(di|bx)\)')
 
