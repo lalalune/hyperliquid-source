@@ -27,6 +27,17 @@ result once on a second channel). This tool binds:
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import math
@@ -157,8 +168,7 @@ def bind(data, fdes):
     low, high = struct.unpack('<dd', read_va(data, 0x453530, 16))
     if (low, high) != (0.01, 0.05):
         raise ValueError('read increment constants changed')
-    census = {hex(t): [hex(v) for v in direct_calls(data, t)]
-              for t in (READ, WORKER, SERIAL_WRAP, SERIAL_CLOSURE, VALUE, PUSH)}
+    census = strict_dict_comp(((hex(t)), ([hex(v) for v in direct_calls(data, t)])) for t in ((READ, WORKER, SERIAL_WRAP, SERIAL_CLOSURE, VALUE, PUSH)))
     if census[hex(READ)] != ['0x5a34472']:
         raise ValueError('read wrapper census changed')
     return {
