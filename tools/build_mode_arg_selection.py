@@ -307,8 +307,14 @@ def relocation_addends(data, secs):
             or any(type(s) is not dict for s in secs)):
         raise ValueError('exact bytes data and section entries required')
     out = {}
+    seen = False
     for s in secs:
         if s.get('name') == '.rela.dyn':
+            if seen:
+                # The first .rela.dyn used to win silently, so a second
+                # relocation table never reached the slot pins.
+                raise ValueError('duplicate .rela.dyn section')
+            seen = True
             if (type(s.get('name')) is not str
                     or type(s.get('offset')) is not int
                     or type(s.get('size')) is not int
@@ -320,9 +326,15 @@ def relocation_addends(data, secs):
             blob = data[s['offset']:s['offset'] + s['size']]
             for i in range(0, len(blob) - 23, 24):
                 off, info, add = struct.unpack_from('<QQq', blob, i)
+                if off in out:
+                    # A repeated slot used to resolve last-key-wins, so
+                    # the earlier GOT target was silently replaced.
+                    raise ValueError(
+                        f'duplicate relocation slot {off:#x}')
                 out[off] = (info & 0xffffffff, add)
-            return out
-    raise ValueError('no .rela.dyn section')
+    if not seen:
+        raise ValueError('no .rela.dyn section')
+    return out
 
 
 def fde_extents(data):

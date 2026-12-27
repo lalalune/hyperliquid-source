@@ -220,5 +220,22 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 bm.relocation_addends(bad_data, secs)
 
+    def test_relocation_addends_refuses_duplicates(self):
+        # A repeated slot used to resolve last-key-wins and a second
+        # .rela.dyn section was never read at all.
+        blob = (struct.pack('<QQq', 0x1000, 8, 0x2000)
+                + struct.pack('<QQq', 0x1000, 8, 0x3000))
+        with self.assertRaisesRegex(ValueError, 'duplicate relocation slot'):
+            bm.relocation_addends(
+                blob, [{'name': '.rela.dyn', 'offset': 0, 'size': 48}])
+        with self.assertRaisesRegex(ValueError, 'duplicate .rela.dyn'):
+            bm.relocation_addends(
+                blob, [{'name': '.rela.dyn', 'offset': 0, 'size': 24},
+                       {'name': '.rela.dyn', 'offset': 24, 'size': 24}])
+        self.assertEqual(
+            bm.relocation_addends(
+                blob, [{'name': '.rela.dyn', 'offset': 0, 'size': 24}]),
+            {0x1000: (8, 0x2000)})
+
 if __name__ == '__main__':
     unittest.main()
