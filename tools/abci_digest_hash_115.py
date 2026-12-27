@@ -36,6 +36,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, read_va, relative_relocations, rip_target, text
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -217,7 +242,7 @@ def bind(data, fdes):
     update_refs = lea_refs(data, UPDATE, ends[UPDATE], blake_locs)
     if update_refs != 13:
         raise ValueError('blake3 Location census changed')
-    callers = {name: [hex(v) for v in direct_calls(data, fn)]
+    callers = {name: [_hex_strict(v) for v in direct_calls(data, fn)]
                for name, fn in (('digest', DIGEST), ('build', BUILD), ('hash', HASH))}
     if callers['digest'] != ['0x5a07fce'] or callers['build'] != ['0x4e46129', '0x4e461c9']:
         raise ValueError('caller census changed')
@@ -232,7 +257,7 @@ def bind(data, fdes):
         'task': 'RE-008',
         'component': 'abci',
         'digest_fn': {
-            'fn': hex(DIGEST), 'direct_callers': callers['digest'],
+            'fn': _hex_strict(DIGEST), 'direct_callers': callers['digest'],
             'call_site_args': 'rsi = box, rcx = engine value +0x20 (observer), rdx = engine value +0x330',
             'steps': ['clock', 'build 0x4e46090(out, box, 1)', 'hash slot 0x64e7820 -> 0x41c5140',
                       'record elapsed seconds, count 1, slot 0x64e1010 -> 0x1547530',
@@ -240,23 +265,23 @@ def bind(data, fdes):
             'location': '%s:%d:%d' % (loc_name, loc_line, loc_col),
         },
         'hash_fn': {
-            'fn': hex(HASH), 'direct_callers': callers['hash'],
+            'fn': _hex_strict(HASH), 'direct_callers': callers['hash'],
             'serializer': 'Vec {cap 0, ptr 1, len 0}, config dword 0x400, byte 0; tag 1 -> 0x41444a0 on +0x8, '
                           'else slot 0x64e4d08 (esi 0x42, ecx 0x20) then 0x41c6110',
             'blake3': {
-                'iv': hex(IV) + ' = ' + ' '.join(hex(w) for w in BLAKE3_IV),
-                'platform_probe': hex(DETECT) + ' returns 4, 3, 2 or 1 from cached feature bits',
+                'iv': _hex_strict(IV) + ' = ' + ' '.join(_hex_strict(w) for w in BLAKE3_IV),
+                'platform_probe': _hex_strict(DETECT) + ' returns 4, 3, 2 or 1 from cached feature bits',
                 'state': 'IV copied as key and chaining value, chunk counter 0, platform byte +0x6b',
-                'update': '%s (%d Location refs to %s)' % (hex(UPDATE), update_refs, BLAKE3_LIB[1].decode()),
-                'finalize': hex(FINALIZE) + ' -> 32 bytes at out',
+                'update': '%s (%d Location refs to %s)' % (_hex_strict(UPDATE), update_refs, BLAKE3_LIB[1].decode()),
+                'finalize': _hex_strict(FINALIZE) + ' -> 32 bytes at out',
             },
         },
         'build_fn': {
-            'fn': hex(BUILD), 'reached_from': hex(BUILD_WRAP) + ' (blocking wrapper, flag 1)',
+            'fn': _hex_strict(BUILD), 'reached_from': _hex_strict(BUILD_WRAP) + ' (blocking wrapper, flag 1)',
             'r15_lea_rax_entries_before_alloc': len(table),
-            'first_entries': [hex(o) for o in table[:6]],
+            'first_entries': [_hex_strict(o) for o in table[:6]],
             'slots': '%d x 0x18, preset 0x8000000000000001' % slots,
-            'parts': hex(PARTS) + ' (table, slots); result 4 -> fold slot 0x64df500 -> ' + hex(FOLD),
+            'parts': _hex_strict(PARTS) + ' (table, slots); result 4 -> fold slot 0x64df500 -> ' + _hex_strict(FOLD),
             'log': LOG[1].decode(),
         },
         'gates_changed': False,
