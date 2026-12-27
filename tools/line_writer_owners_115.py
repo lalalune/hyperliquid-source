@@ -30,6 +30,25 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -67,7 +86,7 @@ def rip_target(data, va, prefix, length):
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
-    return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
+    return va + length + _unpack_from_strict('<i', raw, len(prefix))[0]
 
 
 def relative_relocations(data):
@@ -99,7 +118,7 @@ def slot_calls(data, slot):
     out = []
     for m in re.finditer(rb'\xff\x15', code):
         i = m.start()
-        if i + 6 <= len(code) and base + i + 6 + struct.unpack_from('<i', code, i + 2)[0] == slot:
+        if i + 6 <= len(code) and base + i + 6 + _unpack_from_strict('<i', code, i + 2)[0] == slot:
             out.append(base + i)
     return out
 
@@ -115,7 +134,7 @@ def _disp(raw, at, width):
     # offset crashed with struct.error instead of refusing.
     if width not in (1, 4) or not 0 <= at <= len(raw) - width:
         raise ValueError('_disp requires width 1 or 4 within raw')
-    return struct.unpack_from('<b' if width == 1 else '<i', raw, at)[0]
+    return _unpack_from_strict('<b' if width == 1 else '<i', raw, at)[0]
 
 
 def decode(raw):
