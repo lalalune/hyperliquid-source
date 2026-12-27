@@ -191,9 +191,12 @@ The [bridge inventory](research/work-items/RE-011-node115-bridge-owned-inventory
 the 12,480-byte block finalizer at `0x5486720` as a caller of the recorder.
 Its body is still unmatched, and [ownership between ABCI and exchange remains open](research/work-items/RE-009-node115-abci-call-target-closure/).
 The [vote](research/work-items/RE-011-i3917-bridge-owned-vote/),
-[amount](research/work-items/RE-011-i3917-bridge-pretty-amount/) and
-[quorum policy](research/work-items/RE-011-i3917-bridge-quorum-writer/) writer rebuilds
-document which helpers still differ. [The registry and error builds](research/work-items/RE-011-i3917-bridge-typed-slots/)
+[amount](research/work-items/RE-011-i3917-bridge-pretty-amount/),
+[quorum policy](research/work-items/RE-011-i3917-bridge-quorum-writer/) and
+[finished withdrawals](research/work-items/RE-011-i3917-bridge-withdrawal-thinlto/)
+writers now have rebuilds with published dependencies. The last reproduces
+all 1,445 bytes at `0x413b390` with the recorded placements and matches
+the unwind record. Three direct helpers still differ in length. [The registry and error builds](research/work-items/RE-011-i3917-bridge-typed-slots/)
 resolve four previously assumed function pointers. [The location check](research/work-items/RE-011-i3917-bridge-location-peers/)
 finds separate copies of five of the 15 first-party panic records in node #115.
 All 15 still need independent source evidence for the [identity gate](research/work-items/RE-011-i3917-bridge-identity-closure/).
