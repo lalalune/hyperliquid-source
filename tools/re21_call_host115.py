@@ -7,6 +7,14 @@ described by FDEs are unwind extents, not a complete function census.
 """
 from __future__ import annotations
 
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
+
 import argparse
 import csv
 import hashlib
@@ -396,7 +404,7 @@ def assert_pins(data, secs, pins=PINS):
         raise ValueError('assert_pins requires exact (str label, int va, str expected) pins')
     result = []
     for label, va, expected in pins:
-        raw, sec, off = read_va(data, secs, va, len(bytes.fromhex(expected)), executable=True)
+        raw, sec, off = read_va(data, secs, va, len(strict_fromhex(expected)), executable=True)
         if raw.hex() != expected:
             raise ValueError("instruction window changed: " + label)
         result.append((label, hex(va), hex(off), sec["name"], raw.hex()))
