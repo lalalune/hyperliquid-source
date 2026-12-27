@@ -2,14 +2,14 @@
 
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Registry snapshot 2b4168c6752. Static analysis only.
+Initial registry snapshot 2b4168c6752. Router review at 87583466f6c. Static analysis only.
 
 The [old map](../RE-001-node115-vaults-mapped-inventory/) searched both vault code and nearby
 functions. 98 of its 238 FDEs are in the [binary inventory](../RE-001-node115-vaults-binary-inventory/)
 and [placement audit](../RE-001-node115-agy-vaults-identity-closure/).
 [136 others](registered-elsewhere.tsv) have a registered body in another component or dependency.
 The four remaining functions account for all 24,594 bytes of the difference between the
-catalogue's 276 functions and the audited 272. They are already counted in other inventories.
+earlier catalogue's 276 functions and the audited 272. They are already counted in other inventories.
 
 | Unregistered FDE | Bytes | Basis for keeping it outside vaults |
 | --- | ---: | --- |
@@ -30,8 +30,15 @@ This decision does not resolve ownership between order books and exchange.
 [records.json](records.json) selects this inventory for the catalogue. The old map and
 the other components' denominators remain intact. No new bytes match as a result.
 [inventory.tsv](inventory.tsv) includes 174 audited functions absent from the old map
-and retains the eight weak assignments. The six undecided action wrappers are outside
-this comparison. No gate changes or whole-node equivalence claim.
+and retains the eight weak assignments.
+
+The [router replay](../RE-001-i3925-vaults-router-receivers/) resolves the
+three subaccount creation handlers to action-dispatch. It also finds the
+selected Vault receiver in the three distribution callers. These are
+included as leads with no window. That brings the known scope to **275
+functions and 413,304 bytes**, of which 272 functions and 404,655 bytes
+have a placement audit. The older 272-function audit and gate flags do
+not cover the three new leads. No gate changes or whole-node claim.
 
 ## Evidence
 
