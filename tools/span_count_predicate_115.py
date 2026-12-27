@@ -61,7 +61,9 @@ def span_count_predicate(obj):
     raw = (end - begin) & MASK64
     signed = raw - (1 << 64) if raw >> 63 else raw
     shifted = signed >> 7
-    product = (shifted * MAGIC) & MASK64
+    # Pinned magic: a rebound MAGIC decided the compare
+    # under foreign arithmetic.
+    product = (shifted * 0xAAAAAAAAAAAAAAAB) & MASK64
     return 1 if product == first else 0
 
 
@@ -81,9 +83,9 @@ def loop_steps(begin, end):
     if end <= begin:
         raise ValueError("loop_steps needs a nonempty range")
     span = end - begin
-    if span % STEP != 0:
+    if span % 0x180 != 0:
         raise ValueError("range is not 0x180-step-aligned")
-    return span // STEP
+    return span // 0x180
 
 
 def site_disposition(pred, begin, end, stack70):
