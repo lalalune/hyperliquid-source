@@ -55,6 +55,8 @@ def relocations(data):
     by_addend={}
     addend_field={}
     blob=data[sec['offset']:sec['offset']+sec['size']]
+    if sec['size']%24 or len(blob)!=sec['size']:
+        raise ValueError('.rela.dyn section is truncated')
     for index,(a,i,v) in enumerate(struct.iter_unpack('<QQq',blob)):
         by_offset.setdefault(a,[]).append((i,v))
         by_addend.setdefault(v,[]).append(a)
@@ -137,6 +139,8 @@ def argument_rows():
 def direct_refs(data,opcode):
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
+    if len(body)!=text['size']:
+        raise ValueError('.text section is truncated')
     count=0;index=body.find(bytes([opcode]))
     while index!=-1:
         if base+index+5+struct.unpack_from('<i',body,index+1)[0]==OWNER[0]:
@@ -151,6 +155,8 @@ def raw_va_occurrences(data,expected_field_offset):
         if s['type']==8 or not s['size']:
             continue
         chunk=data[s['offset']:s['offset']+s['size']]
+        if len(chunk)!=s['size']:
+            raise ValueError('section is truncated')
         index=chunk.find(needle)
         while index!=-1:
             hits.append(s['offset']+index)
