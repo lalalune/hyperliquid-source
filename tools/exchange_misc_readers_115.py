@@ -19,6 +19,21 @@ Continues #6099 (ExchangeMisc field offsets, box +0x3908 in layout A and
 
 The captured binary is not executed. objdump is not started.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import json
@@ -91,7 +106,7 @@ def fixed(data, va, expect):
 def text(data):
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
