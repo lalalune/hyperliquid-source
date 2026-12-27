@@ -33,24 +33,30 @@ GOT = {
 }
 
 
-def extract(folder, settlement=False):
+def extract(folder, settlement=False, quote=None):
     symbol = "10Settlement6settle" if settlement else "5State7preview"
+    if quote is not None:
+        symbol = "5State5quote"
     target = uw.load_target()
     records = {}
     for path in folder.glob("*hl_bole_l1*rcgu.o.rcgu.o"):
         obj = uw.Object(path.read_bytes())
         for names, sec, off, size in obj.functions():
-            if not any(symbol in name for name in names):
+            drop = quote is not None and any("58drop_in_place$LT$hl_bole_l1..bole..user_state..Applied$GT$" in name
+                                             for name in names)
+            if not drop and not any(symbol in name for name in names):
                 continue
-            tag = "parent" if "preview17" in names[0] else "child"
+            tag = "drop" if drop else "parent" if "preview17" in names[0] else "child"
             require(tag not in records, "duplicate preview")
             raw, mask = obj.body(sec, off, size)
-            frame = obj.frame(sec, off)
-            want = target.frame(0x2BB7270 if settlement else PAIR if tag == "parent" else Inline.entry)
-            if tag == "parent":
-                require(all(frame[k] == want[k] for k in (*uw.FIELDS, "sites", "filters")),
-                        "parent frame or call sites")
-            print(tag, "LSDA sites, object and node", len(frame["sites"]), len(want["sites"]))
+            if not drop:
+                entry = quote or (0x2BB7270 if settlement else PAIR if tag == "parent" else Inline.entry)
+                frame = obj.frame(sec, off)
+                want = target.frame(entry)
+                if tag == "parent":
+                    require(all(frame[k] == want[k] for k in (*uw.FIELDS, "sites", "filters")),
+                            "parent frame or call sites")
+                print(tag, "LSDA sites, object and node", len(frame["sites"]), len(want["sites"]))
             fields, constants, table = [], {}, []
             for at, (kind, idx, add) in sorted(obj.relocations(sec).items()):
                 if not off <= at < off + size:
@@ -75,7 +81,7 @@ def extract(folder, settlement=False):
             require(mask == tuple((x, 4) for x, *_ in fields), "relocation masks")
             records[tag] = dict(symbol=names[0], raw=raw.hex(), fields=fields,
                                 constants=constants, table=table)
-    expected = {"child"} if settlement else {"parent", "child"}
+    expected = {"child"} if settlement else {"child", "drop" if quote else "parent"}
     require(set(records) == expected, "compiled bodies")
     return records
 
@@ -126,7 +132,7 @@ class ProbeCode:
         self.raw = {}
         self.unresolved = []
         for tag in records:
-            here = PARENT if tag == "parent" else CHILD
+            here = CHILD if tag == "child" else PARENT
             record = records[tag]
             data = bytearray.fromhex(record["raw"])
             for x, kind, add, sym in record["fields"]:
