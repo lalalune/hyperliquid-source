@@ -109,6 +109,8 @@ class TestReregister(unittest.TestCase):
         self.assertEqual(REC["census"]["rela_dyn_addend_hits"], 0)
 
     def test_manifest_hashes(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-reregister/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_reregister.py', '../../../tests/test_node115_lu_reregister_identity.py', '../../../tools/node115_lu_reregister.py', 'EVIDENCE.md', 'README.md', 'records.json', 'rg_200.hex', 'rg_200.objdump.txt', 'rg_entry.hex', 'rg_entry.objdump.txt', 'rg_insert.hex', 'rg_insert.objdump.txt', 'rg_remove.hex', 'rg_remove.objdump.txt', 'rg_slot.hex', 'rg_slot.objdump.txt', 'rg_tail.hex', 'rg_tail.objdump.txt'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as _f:
             man = _f.read().strip().splitlines()
         self.assertEqual(len(man), 18)
