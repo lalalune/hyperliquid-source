@@ -11,6 +11,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class FeesUnwind115Test(unittest.TestCase):
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-fees-unwind/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_fees_unwind_115.py', 'README.md', 'collect.sh', 'collect4.sh', 'collect_rustc/rustc', 'offline.log', 'results.tsv', 'summary.json', 'unwind.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
