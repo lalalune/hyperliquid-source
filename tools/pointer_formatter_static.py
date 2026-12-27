@@ -11,6 +11,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-pointer-formatter'
@@ -84,8 +109,8 @@ def chain_method_binding(data):
     by_offset,_=relocations(data)
     if by_offset.get(CHAIN_METHOD_SLOT)!=[(8,CHAIN_METHOD)]:
         raise ValueError('chain method binding changed')
-    return {'table':hex(CHAIN_TABLE),'slot':hex(CHAIN_METHOD_SLOT),
-            'method':hex(CHAIN_METHOD)}
+    return {'table':_hex_strict(CHAIN_TABLE),'slot':_hex_strict(CHAIN_METHOD_SLOT),
+            'method':_hex_strict(CHAIN_METHOD)}
 
 
 def address_as_data_count(data):
@@ -232,7 +257,7 @@ def formatter_trace(data):
         _,raw_text=read(data,pointer,length)
         if raw_text!=text:
             raise ValueError('selection changed')
-        selections.append({'index':index,'pointer':hex(pointer),'length':length,
+        selections.append({'index':index,'pointer':_hex_strict(pointer),'length':length,
                            'bytes_hex':text.hex(),
                            'sha256':hashlib.sha256(text).hexdigest(),
                            'text':text.decode('ascii')})
@@ -242,9 +267,9 @@ def formatter_trace(data):
             'first_byte_load':{'site':'0x15eadd3','offset':0,
                                'reads':'the first byte of the flag group',
                                'first_dereference_in_chain':True},
-            'length_table':{'base':hex(LENGTH_TABLE),'lea':'0x15eadd6',
+            'length_table':{'base':_hex_strict(LENGTH_TABLE),'lea':'0x15eadd6',
                             'load':'0x15eaddd','index':'flag byte, unchecked'},
-            'pointer_table':{'base':hex(POINTER_TABLE),'lea':'0x15eade1',
+            'pointer_table':{'base':_hex_strict(POINTER_TABLE),'lea':'0x15eade1',
                              'load':'0x15eade8','add':'0x15eadec',
                              'index':'flag byte, unchecked',
                              'entry':'sign-extended dword, added to the table base'},
@@ -279,16 +304,16 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'role':role,'start':hex(a),'end':hex(b),'file_offset':hex(offset),'bytes':b-a,'sha256':sha,'frames':records})
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),'bytes':b-a,'sha256':sha,'frames':records})
     return {'target_sha256':SHA,'owners':owners,
             'formatter':formatter_trace(data),
             'chain_method_binding':binding,
             'reference_census':{'direct':0,'via_formatter_slot':0,
                                 'relocation_references':[],
-                                'rip_relative_refs':[hex(s) for s in census['rip_relative_refs']],
-                                'lea_site':hex(LEA_SITE),
-                                'lea_fde':[hex(LEA_FDE[0]),hex(LEA_FDE[1])],
+                                'rip_relative_refs':[_hex_strict(s) for s in census['rip_relative_refs']],
+                                'lea_site':_hex_strict(LEA_SITE),
+                                'lea_fde':[_hex_strict(LEA_FDE[0]),_hex_strict(LEA_FDE[1])],
                                 'address_as_data':0},
             'chain_verdict':'The pointer formatter is where the flag-group '
                             'pointer is first dereferenced in the chain: it '
