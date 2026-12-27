@@ -86,6 +86,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -353,7 +378,7 @@ def extent_of(extents, va):
 def body_record(data, secs, extent):
     lo, hi = extent
     b = va_bytes(data, secs, lo, hi - lo)
-    return {'start': hex(lo), 'end': hex(hi), 'size': hi - lo,
+    return {'start': _hex_strict(lo), 'end': _hex_strict(hi), 'size': hi - lo,
             'sha256': hashlib.sha256(b).hexdigest()}
 
 
@@ -366,7 +391,7 @@ def decode_location(data, secs, relocs, record):
     line, col = struct.unpack(
         '<II', va_bytes(data, secs, record + 16, 8))
     text = va_bytes(data, secs, add, ln).decode('utf-8')
-    return {'record': hex(record), 'file': text, 'file_va': hex(add),
+    return {'record': _hex_strict(record), 'file': text, 'file_va': _hex_strict(add),
             'line': line, 'column': col}
 
 
@@ -450,8 +475,8 @@ def rip_ref_census(data, secs):
         js = np.arange(start, start + len(w), dtype=np.int64)
         for t in CENSUS_TARGETS:
             m = np.nonzero(w + js + base_va + 4 == t)[0]
-            hits[t] += [hex(base_va + start + int(x)) for x in m]
-    return {hex(t): {'count': len(v), 'disp_field_vas': v}
+            hits[t] += [_hex_strict(base_va + start + int(x)) for x in m]
+    return {_hex_strict(t): {'count': len(v), 'disp_field_vas': v}
             for t, v in hits.items()}
 
 
@@ -480,11 +505,11 @@ def analyze(data):
                         ('enum_body', ENUM_BODY),
                         ('run_client_key_body', KEY_BODY)]:
         bodies[name] = body_record(data, secs, extent_of(extents, probe))
-    if bodies['initializer']['end'] != hex(INIT_FN[1]):
+    if bodies['initializer']['end'] != _hex_strict(INIT_FN[1]):
         raise ValueError('initializer extent drift')
-    if bodies['transform']['end'] != hex(TRANSFORM_FN[1]):
+    if bodies['transform']['end'] != _hex_strict(TRANSFORM_FN[1]):
         raise ValueError('transform extent drift')
-    if bodies['accessor']['end'] != hex(ACCESSOR[1]):
+    if bodies['accessor']['end'] != _hex_strict(ACCESSOR[1]):
         raise ValueError('accessor extent drift')
 
     slots = {}
@@ -492,7 +517,7 @@ def analyze(data):
         typ, add = relocs[slot]
         if typ != 8:
             raise ValueError(f'slot {name} not RELATIVE')
-        slots[name] = {'slot': hex(slot), 'target': hex(add),
+        slots[name] = {'slot': _hex_strict(slot), 'target': _hex_strict(add),
                        'relocation': 'R_X86_64_RELATIVE'}
 
     # The two loads in str::trim_matches share a two-page bitmap.
@@ -513,14 +538,14 @@ def analyze(data):
         if got != want:
             raise ValueError(
                 f'byte pin drift at {va:#x}: {got} != {want}')
-        pins[hex(va)] = want
+        pins[_hex_strict(va)] = want
 
     literals = []
     for va, ln, text in LITERALS:
         got = va_bytes(data, secs, va, ln).decode('utf-8')
         if got != text:
             raise ValueError(f'literal drift at {va:#x}')
-        literals.append({'va': hex(va), 'len': ln, 'text': text})
+        literals.append({'va': _hex_strict(va), 'len': ln, 'text': text})
 
     for va, ln, text in [UNWRAP_MSG, FMT_PANIC_MSG]:
         got = va_bytes(data, secs, va, ln).decode('utf-8')
@@ -533,7 +558,7 @@ def analyze(data):
         if got != want:
             raise ValueError(
                 f'packed format drift at {va:#x}: {got!r} != {want!r}')
-        packed[name] = {'va': hex(va), 'decoded': got}
+        packed[name] = {'va': _hex_strict(va), 'decoded': got}
 
     vectors = []
     for argv, want in VECTORS:
@@ -569,10 +594,10 @@ def analyze(data):
                 data, secs, relocs, LOC_ENV_UNWRAP),
         },
         'messages': {
-            'args_unwrap': {'va': hex(UNWRAP_MSG[0]),
+            'args_unwrap': {'va': _hex_strict(UNWRAP_MSG[0]),
                             'len': UNWRAP_MSG[1],
                             'text': UNWRAP_MSG[2]},
-            'fmt_panic': {'va': hex(FMT_PANIC_MSG[0]),
+            'fmt_panic': {'va': _hex_strict(FMT_PANIC_MSG[0]),
                           'len': FMT_PANIC_MSG[1],
                           'text': FMT_PANIC_MSG[2]},
         },
@@ -608,8 +633,8 @@ def analyze(data):
 
 def objdump_body(lo, hi):
     out = subprocess.run(
-        ['objdump', '-d', '--start-address', hex(lo),
-         '--stop-address', hex(hi), str(TARGET)],
+        ['objdump', '-d', '--start-address', _hex_strict(lo),
+         '--stop-address', _hex_strict(hi), str(TARGET)],
         capture_output=True, text=True).stdout
     return out
 
@@ -624,8 +649,8 @@ def frames(payload):
     import re
     for line in out.splitlines():
         m = re.search(r'pc=0*([0-9a-f]+)\.\.0*([0-9a-f]+)', line)
-        if m and (hex(int(m.group(1), 16)),
-                  hex(int(m.group(2), 16))) in wanted:
+        if m and (_hex_strict(int(m.group(1), 16)),
+                  _hex_strict(int(m.group(2), 16))) in wanted:
             lines.append(line)
     return '\n'.join(lines) + '\n'
 
