@@ -65,6 +65,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SIZE = 105_896_032
@@ -630,7 +649,7 @@ def caller_census(data):
     i = body.find(b'\xe8')
     while i != -1:
         va = base + i
-        target = va + 5 + struct.unpack_from('<i', body, i + 1)[0]
+        target = va + 5 + _unpack_from_strict('<i', body, i + 1)[0]
         if target in CENSUS_SUBJECTS:
             calls[CENSUS_SUBJECTS[target]].append(
                 {'site': hex(va), 'containing_fde': containing(va)})
@@ -641,7 +660,7 @@ def caller_census(data):
         while j != -1:
             if j + 7 <= size:
                 target = (base + j + 7 +
-                          struct.unpack_from('<i', body, j + 3)[0])
+                          _unpack_from_strict('<i', body, j + 3)[0])
                 if target in CENSUS_SUBJECTS:
                     lea_refs[CENSUS_SUBJECTS[target]].append(hex(base + j))
             j = body.find(prefix, j + 1)
