@@ -133,6 +133,8 @@ _MURMUR_R = 47
 
 def _hash_bytes(data, seed):
     """libstdc++ _Hash_bytes (MurmurHash64A) over data with the given seed."""
+    if type(data) is memoryview:
+        data = data.tobytes()
     h = (seed ^ ((len(data) * _MURMUR_M) & _MASK64)) & _MASK64
     nblocks = len(data) // 8
     for i in range(nblocks):
