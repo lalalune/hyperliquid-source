@@ -17,6 +17,7 @@ class BridgeDepositCredit115(unittest.TestCase):
         self.assertIn('59 cases; 4/4 byte patches change the result; 10 anchors', run.stdout)
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'mutants.py', 'offline.log', 'verify.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ')
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
