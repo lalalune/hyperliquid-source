@@ -21,6 +21,31 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research" / "work-items" / "RE-001-node115-lu-grant-wake"
@@ -265,8 +290,8 @@ def verify(data=None):
         raise ValueError("GOT census changed: e8=%d got=%d calls=%d jmps=%d" % (e8, got, got_calls, got_jmps))
 
     return {
-        "fde": {"start": hex(FDE_START), "end": hex(FDE_END), "bytes": FDE_BYTES,
-                "body_sha256": BODY_SHA256, "ret": hex(RET_ADDR),
+        "fde": {"start": _hex_strict(FDE_START), "end": _hex_strict(FDE_END), "bytes": FDE_BYTES,
+                "body_sha256": BODY_SHA256, "ret": _hex_strict(RET_ADDR),
                 "body_bytes": BODY_BYTES, "tail_bytes": TAIL_BYTES},
         "census": {"e8_callers": e8, "got_sites": got, "got_calls": got_calls,
                    "got_jmps": got_jmps, "got_slot": "0x64e1000"},
