@@ -23,6 +23,14 @@ This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; FDE ends are exclusive.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import collections
 import json
@@ -211,7 +219,7 @@ def pinned(data, pin):
     if type(data) is not bytes or type(pin) is not tuple:
         raise ValueError('pinned requires exact bytes data and tuple pin')
     va, text = pin
-    raw = bytes.fromhex(text)
+    raw = strict_fromhex(text)
     if read_va(data, va, len(raw))[1] != raw:
         raise ValueError(f'instruction at {va:#x} changed')
     return raw
@@ -349,7 +357,7 @@ def name_struct(data, lea, length_store, ptr_store, pair_lea, pair_store, name):
     base = rsp_disp(ptr_raw)
     if rsp_disp(length_raw) != base + 8:
         raise ValueError(f'length store at {length_store[0]:#x} is not beside the pointer')
-    if bytes.fromhex(lea[1])[2] >> 3 & 7 != ptr_raw[2] >> 3 & 7 or bytes.fromhex(lea[1])[0] & 4 != ptr_raw[0] & 4:
+    if strict_fromhex(lea[1])[2] >> 3 & 7 != ptr_raw[2] >> 3 & 7 or strict_fromhex(lea[1])[0] & 4 != ptr_raw[0] & 4:
         raise ValueError(f'pointer store at {ptr_store[0]:#x} does not store the lea register')
     pair_raw = pinned(data, pair_store)
     if rsp_disp(pair_raw) != base + 0x10:
@@ -396,7 +404,7 @@ def bind(data, fdes):
             raise ValueError(f'display thunk {thunk:#x} changed')
         if thunk + 19 + struct.unpack_from('<i', raw, 15)[0] != PAD_SLOT:
             raise ValueError(f'display thunk {thunk:#x} no longer jumps through the pad slot')
-        if bytes.fromhex(read_va(data, tmpl_lea, 3)[1].hex()) != b'\x48\x8d\x35' or \
+        if strict_fromhex(read_va(data, tmpl_lea, 3)[1].hex()) != b'\x48\x8d\x35' or \
                 rip(data, (tmpl_lea, read_va(data, tmpl_lea, 7)[1].hex())) != TEMPLATE:
             raise ValueError(f'template lea at {tmpl_lea:#x} changed')
         copy = pins[-1][0] + 5
