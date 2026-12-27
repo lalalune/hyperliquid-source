@@ -73,6 +73,31 @@ from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
 from foundation_millis import decode_export, require
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -598,18 +623,18 @@ def _decode_lsda(read, lsda_va, fde_start):
         raise ValueError('LSDA call-site table overruns its length')
     raw = blob[:(tt_base - lsda_va) if tt_base else end]
     return {
-        'lsda': hex(lsda_va),
+        'lsda': _hex_strict(lsda_va),
         'lpstart_encoding': lp_enc,
         'ttype_encoding': tt_enc,
-        'ttype_base': hex(tt_base) if tt_base else None,
+        'ttype_base': _hex_strict(tt_base) if tt_base else None,
         'call_site_encoding': cs_enc,
         'call_site_table_bytes': cs_len,
-        'action_table': hex(lsda_va + end),
+        'action_table': _hex_strict(lsda_va + end),
         'action_table_head_hex': blob[end:end + 2].hex(),
         'raw_bytes_hex': raw.hex(),
         'sha256': hashlib.sha256(raw).hexdigest(),
-        'entries': [{'start': hex(s), 'length': ln,
-                     'landing_pad': hex(p) if p else None,
+        'entries': [{'start': _hex_strict(s), 'length': ln,
+                     'landing_pad': _hex_strict(p) if p else None,
                      'action': a} for s, ln, p, a in entries],
     }, entries
 
@@ -692,9 +717,9 @@ def analyze(data=None):
                 f'{role} body bytes changed')
         record = frames[start]
         require(record['end'] == end, f'{role} FDE extent changed')
-        bodies[role] = {'start': hex(start), 'end': hex(end),
-                        'sha256': digest, 'cie': hex(record['cie']),
-                        'lsda': hex(record['lsda']) if record.get('lsda')
+        bodies[role] = {'start': _hex_strict(start), 'end': _hex_strict(end),
+                        'sha256': digest, 'cie': _hex_strict(record['cie']),
+                        'lsda': _hex_strict(record['lsda']) if record.get('lsda')
                         else None}
     # Frame kinds the verdict relies on.
     for role in OWNERS:
@@ -727,13 +752,13 @@ def analyze(data=None):
         require(relocations[slot][0] == 8 and
                 relocations[slot][1] == target,
                 f'slot {slot:#x} binding changed')
-        slot_bindings[hex(slot)] = hex(target)
+        slot_bindings[_hex_strict(slot)] = _hex_strict(target)
     glob_slots = {}
     for slot, name in GLOB_SLOTS.items():
         require(relocations[slot][0] == 6 and
                 dynsyms[relocations[slot][2]] == name,
                 f'slot {slot:#x} must bind {name}')
-        glob_slots[hex(slot)] = name
+        glob_slots[_hex_strict(slot)] = name
 
     # Byte pins.
     for site, want, _label in PINS:
@@ -803,7 +828,7 @@ def analyze(data=None):
     for va, want in (SIPHASH_CONST_A, SIPHASH_CONST_B):
         _off, got = read(va, 16)
         require(got.hex() == want, 'a SipHash constant block changed')
-        constants[hex(va)] = want
+        constants[_hex_strict(va)] = want
 
     # Binary-wide call censuses.
     direct = _direct_calls(text_bytes, text_va, set(DIRECT_CALL_CENSUS))
@@ -831,14 +856,14 @@ def analyze(data=None):
                         section['size']]
             pos = blob.find(needle)
             while pos != -1:
-                hits.append([name, hex(section['address'] + pos)])
+                hits.append([name, _hex_strict(section['address'] + pos)])
                 pos = blob.find(needle, pos + 1)
-        address_census[hex(va)] = hits
+        address_census[_hex_strict(va)] = hits
         count, pos = 0, text_bytes.find(needle)
         while pos != -1:
             count += 1
             pos = text_bytes.find(needle, pos + 1)
-        imm64_census[hex(va)] = count
+        imm64_census[_hex_strict(va)] = count
     for role in ('map_grow', 'variant_grow', 'sibling_grow'):
         start = specs[role][0]
         slot = slot_of[start]
@@ -850,12 +875,12 @@ def analyze(data=None):
                                '<Q', data, rela['offset'] + i * 24)[0]
                            == slot])
         require(len(index) == 1, 'home relocation not unique')
-        expect = [['.rela.dyn', hex(rela['address'] + index[0] * 24 + 16)]]
-        require(address_census[hex(start)] == expect,
+        expect = [['.rela.dyn', _hex_strict(rela['address'] + index[0] * 24 + 16)]]
+        require(address_census[_hex_strict(start)] == expect,
                 f'{role} address occurs outside its relocation record')
     for va in (0x4744330, 0x4744490, 0x4744600, 0x4744980, 0x47425c0,
                0x4742680, PANIC_MESSAGE_VA):
-        require(address_census[hex(va)] == [],
+        require(address_census[_hex_strict(va)] == [],
                 f'address {va:#x} is taken somewhere unexpected')
     require(all(count == 0 for count in imm64_census.values()),
             'a movabs immediate names a family body or the message')
@@ -875,7 +900,7 @@ def analyze(data=None):
         for site, pad in sites.items():
             got = _covered(decoded[role], site)
             require(got == pad, f'{role} coverage changed at {site:#x}')
-            coverage[role][hex(site)] = hex(pad) if pad else None
+            coverage[role][_hex_strict(site)] = _hex_strict(pad) if pad else None
 
     # The cluster-wide LSDA sweep: no pad anywhere in the band leaves
     # its own body.
@@ -902,15 +927,15 @@ def analyze(data=None):
     neighbour = {}
     for start, end in (NEIGHBOUR, (0x4743ff0, 0x4744180)):
         _off, blob = read(start, end - start)
-        calls = [hex(s) for s in _iter_pattern(blob, start, 0xe8)
+        calls = [_hex_strict(s) for s in _iter_pattern(blob, start, 0xe8)
                  if start <= s and
                  s + 5 + struct.unpack_from('<i', blob, s - start + 1)[0]
                  in FAMILY_BODIES]
-        slots = [hex(s) for s, t in
+        slots = [_hex_strict(s) for s, t in
                  _rip_refs(blob, start, set(HOME_SLOTS)).items()]
         require(calls == [] and slots == [],
                 f'body at {start:#x} touches the family')
-        neighbour[hex(start)] = {'direct_calls_to_family': calls,
+        neighbour[_hex_strict(start)] = {'direct_calls_to_family': calls,
                                  'family_slot_calls': slots}
 
     return {
@@ -919,21 +944,21 @@ def analyze(data=None):
         'bodies': bodies,
         'slot_bindings': slot_bindings,
         'glob_slots': glob_slots,
-        'variant_failure_branches': {hex(s): hex(t) for s, t in
+        'variant_failure_branches': {_hex_strict(s): _hex_strict(t) for s, t in
                                      sorted(branches.items())},
-        'variant_slot_calls': {hex(s): {'slot': hex(slot), 'role': role}
+        'variant_slot_calls': {_hex_strict(s): {'slot': _hex_strict(slot), 'role': role}
                                for s, (slot, role) in
                                sorted(V_SLOT_CALLS.items())},
-        'variant_direct_calls': {hex(s): hex(t) for s, t in
+        'variant_direct_calls': {_hex_strict(s): _hex_strict(t) for s, t in
                                  sorted(v_direct.items())},
-        'panic_message': {'va': hex(PANIC_MESSAGE_VA),
-                          'cluster_lea_sites': [hex(s) for s in
+        'panic_message': {'va': _hex_strict(PANIC_MESSAGE_VA),
+                          'cluster_lea_sites': [_hex_strict(s) for s in
                                                 cluster_sites]},
         'siphash_constants': constants,
-        'direct_call_census': {hex(t): [hex(s) for s in sites]
+        'direct_call_census': {_hex_strict(t): [_hex_strict(s) for s in sites]
                                for t, sites in
                                sorted(DIRECT_CALL_CENSUS.items())},
-        'home_slot_call_census': {hex(slot): [hex(s) for s in sites]
+        'home_slot_call_census': {_hex_strict(slot): [_hex_strict(s) for s in sites]
                                   for slot, sites in
                                   sorted(HOME_SLOTS.items())},
         'address_census': address_census,
@@ -942,7 +967,7 @@ def analyze(data=None):
         'coverage': coverage,
         'cluster_lsda_sweep': sweep,
         'neighbour_contact': neighbour,
-        'personality': {'slot': hex(PERSONALITY_SLOT),
+        'personality': {'slot': _hex_strict(PERSONALITY_SLOT),
                         'target': hex(0x5cad7b0)},
     }
 
@@ -1043,7 +1068,7 @@ def behavioral(data=None):
         'stream_seed': BEHAVIOR_STREAM_SEED,
         'seed_set': BEHAVIOR_SEEDS,
         'key_lengths': '0..288 from the frozen stream',
-        'span': [hex(span_lo), hex(span_hi)],
+        'span': [_hex_strict(span_lo), _hex_strict(span_hi)],
         'outputs_sha256': digests,
         'streams_equal': True,
     }
@@ -1051,8 +1076,8 @@ def behavioral(data=None):
 
 def _objdump(start, end):
     return subprocess.run(
-        ['objdump', '-d', '--start-address', hex(start),
-         '--stop-address', hex(end), str(TARGET)],
+        ['objdump', '-d', '--start-address', _hex_strict(start),
+         '--stop-address', _hex_strict(end), str(TARGET)],
         check=True, capture_output=True, text=True).stdout
 
 
@@ -1064,29 +1089,29 @@ def _classify(start, end, data):
     for va, raw in sorted(ins.items()):
         if raw[0] == 0xe8:
             disp = struct.unpack_from('<i', raw, 1)[0]
-            calls[hex(va)] = {'kind': 'direct',
-                              'target': hex(va + 5 + disp)}
+            calls[_hex_strict(va)] = {'kind': 'direct',
+                              'target': _hex_strict(va + 5 + disp)}
         elif raw[:2] == b'\xff\x15':
             disp = struct.unpack_from('<i', raw, 2)[0]
-            calls[hex(va)] = {'kind': 'slot', 'slot': hex(va + 6 + disp)}
+            calls[_hex_strict(va)] = {'kind': 'slot', 'slot': _hex_strict(va + 6 + disp)}
         elif raw[0] in (0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77,
                         0x78, 0x79, 0x7a, 0x7b, 0x7c, 0x7d, 0x7e, 0x7f,
                         0xeb):
             disp = struct.unpack_from('<b', raw, 1)[0]
             if not (start <= va + 2 + disp < end):
-                branches_outside.append(hex(va))
+                branches_outside.append(_hex_strict(va))
         elif raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
             disp = struct.unpack_from('<i', raw, 2)[0]
             if not (start <= va + 6 + disp < end):
-                branches_outside.append(hex(va))
+                branches_outside.append(_hex_strict(va))
         elif raw[0] == 0xe9:
             disp = struct.unpack_from('<i', raw, 1)[0]
             if not (start <= va + 5 + disp < end):
-                branches_outside.append(hex(va))
+                branches_outside.append(_hex_strict(va))
         if raw[0] in (0xf6, 0xf7) and (raw[1] >> 3) & 7 in (6, 7):
-            divisions.append(hex(va))
+            divisions.append(_hex_strict(va))
         if raw[0] == 0xcc or raw[:2] == b'\x0f\x0b' or raw[0] == 0xcd:
-            traps.append(hex(va))
+            traps.append(_hex_strict(va))
     return {'instructions': len(ins), 'calls': calls,
             'branches_outside': branches_outside,
             'divisions': divisions, 'traps': traps}
