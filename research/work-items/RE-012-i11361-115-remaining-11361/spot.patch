@@ -1,0 +1,9 @@
+--- a/src/hl-node/src/spot_state.rs
++++ b/src/hl-node/src/spot_state.rs
+@@ -32,5 +32,5 @@
+         }
+         let token = tokens.get(index).ok_or_else(|| format!("no token {index}"))?;
+-        let unit: f64 = format!("1e{}", token.wei_decimals).parse().expect("a power of ten");
++        let unit: f64 = (0..token.wei_decimals).fold(1.0, |v, _| v * 10.0);
+         rows.push((
+             index as u64,
