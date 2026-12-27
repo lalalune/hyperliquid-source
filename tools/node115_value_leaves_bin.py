@@ -28,6 +28,17 @@ Usage: python3 tools/node115_value_leaves_bin.py [worktree-root]
 Exit 0 on PASS, 1 on any FAIL. Scan roots for check 7 can be overridden
 with the HL261_SCAN_ROOTS environment variable (colon-separated) for tests.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import glob
 import hashlib
 import json
@@ -184,7 +195,7 @@ def main():
             0x63c41c0: (1, 0), 0x63c3b70: (1, 0),
             0x63539d0: (1, 0), 0x6353a20: (1, 0), 0x63efd20: (1, 0),
         }
-        counts = {t: [0, 0] for t in expected}
+        counts = strict_dict_comp(((t), ([0, 0])) for t in (expected))
         for i in range(text_off, text_off + text_size - 5):
             op = data[i]
             if op in (0xE8, 0xE9):
