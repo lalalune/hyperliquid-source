@@ -292,6 +292,8 @@ def _reader(secs, data):
                 continue
             start = section['address']
             if section['type'] != 8 and start <= va < start + section['size']:
+                if count <= 0 or va + count > start + section['size']:
+                    raise ValueError(f'read overruns section at {va:#x}')
                 offset = section['offset'] + va - start
                 return offset, data[offset:offset + count]
         raise ValueError(f'address {va:#x} is not file-backed')
