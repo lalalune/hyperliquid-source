@@ -5,6 +5,14 @@ All coordinates are link-time virtual addresses; windows are selected, not a
 complete disassembly. Input integrity, exact instruction bytes, and bounds are
 checked before reports are written. No captured program is executed.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -487,7 +495,7 @@ def read_windows(read):
     require(callable(read), 'reader is not callable')
     out = {}
     for name, addr, expected_hex in WINDOWS:
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         observed = _read(read, addr, len(expected))
         if observed != expected:
             raise ValueError('instruction window differs: ' + name)
@@ -773,7 +781,7 @@ def flow_rows(read, windows):
         require(_int(row[0], 'window address', 0, _U64) == addr,
                 'window address drifted from the selected table')
         raw = _bytes(row[1], 'window bytes')
-        require(raw == bytes.fromhex(expected_hex),
+        require(raw == strict_fromhex(expected_hex),
                 'window bytes drifted from the selected table')
         checked[name] = (addr, raw)
     windows = checked
@@ -1020,7 +1028,7 @@ def derive_constants(read):
     small = struct.unpack_from('<I', pattern(0x2935e3b, bytes.fromhex('4881f9fb000000')), 3)[0]
     wide = struct.unpack_from('<I', pattern(0x2935e61, bytes.fromhex('4881f900000100')), 3)[0]
     shift = pattern(0x2935eb0, bytes.fromhex('48c1ef20'))[-1]
-    tags = [pattern(a, bytes.fromhex(v))[-1] for a, v in (
+    tags = [pattern(a, strict_fromhex(v))[-1] for a, v in (
         (0x2935e7b, '42c6040ffb'), (0x2935ec7, '42c6040ffc'), (0x2935f04, '42c6040ffd'))]
     pattern(0x2cd6e55, bytes.fromhex('31d2'))  # caller selects the no-swap path
     marker_sites = [0x2cd6e3b, 0x2cd6fbc, 0x2cd6f7f, 0x2cd6f9a, 0x2cd6f64, 0x2cd7043]
@@ -1290,7 +1298,7 @@ def _raw_hex_cell(value, label):
     require(type(value) is str and value and len(value) % 2 == 0
             and all(ch in _HEX for ch in value),
             label + ' is not canonical raw hex')
-    return bytes.fromhex(value)
+    return strict_fromhex(value)
 
 
 def _strict_json(name, blob):
