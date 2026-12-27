@@ -490,6 +490,16 @@ def _elf_sections(data):
         _text(name, "section name")
         if name in secs:
             raise ValueError("duplicate section name: %r" % name)
+        # Section identity is the type, not the name alone (the
+        # name table above is already type-checked, and elf_index
+        # refuses a NOTE section answering for .eh_frame): a
+        # SHT_NOBITS .text occupies no file bytes, so reading its
+        # offset as code attests bytes the image does not contain,
+        # and a non-SHT_RELA .rela.dyn is not a relocation table.
+        _identity = {".text": 1, ".eh_frame": 1, ".rela.dyn": 4}.get(name)
+        if _identity is not None and typ != _identity:
+            raise ValueError(
+                "section %r type is not its identity" % name)
         if addr + size > _U64 + 1:
             raise ValueError("section %r span wraps past u64" % name)
         if typ != 8:  # not SHT_NOBITS: file-backed span must be inside
