@@ -12,6 +12,7 @@ PACKET = ROOT / "research/work-items/RE-007-i3920-dex-info-record-builders"
 
 class QuestionInfo(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'bodies.bin', 'build.py', 'census.json', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/l/Cargo.toml', 'harness/l/src/lib.rs', 'harness/u/Cargo.toml', 'harness/u/src/err.rs', 'harness/u/src/lib.rs', 'offline.log', 'plan.json', 'README.md'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
