@@ -20,6 +20,17 @@ The tool runs the real machine code with the concrete x86-64 evaluator of tools/
 comparison 0x159fca0 is real code; imports and the other callees are stubs that scramble caller-saved registers) and compares
 every case with the pure-Python `model()` including the call trace.  The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -504,8 +515,8 @@ def static_evidence(image):
                          "instructions": sum(1 for _, fm in decoded if fm is not None)},
             "extension_constant": {"va": f"{EXT_AT:#x}", "bytes": ext.hex(), "text": ext.decode()},
             "template_prefix": image.read(TEMPLATE_AT, 8).hex(),
-            "helper_slots": {f"{s:#x}": f"{image.relative[s]:#x}" for s in (
-                CLONE_SLOT, VALID_SLOT, RESOLVE_SLOT, RMP_LOAD_SLOT, OTHER_LOAD_SLOT, FMT_SLOT, DEALLOC_SLOT)},
+            "helper_slots": strict_dict_comp(((f"{s:#x}"), (f"{image.relative[s]:#x}")) for s in ((
+                CLONE_SLOT, VALID_SLOT, RESOLVE_SLOT, RMP_LOAD_SLOT, OTHER_LOAD_SLOT, FMT_SLOT, DEALLOC_SLOT))),
             "direct_callers": [f"{v:#x}" for v in callers[0]], "relative_addends": [f"{v:#x}" for v in callers[1]],
             "checked_bytes": checks, "frame": {"body_rsp_from_entry": R - E}}
     return info, calls, decoded
