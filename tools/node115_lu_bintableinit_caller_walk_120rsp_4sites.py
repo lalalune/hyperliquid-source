@@ -18,6 +18,17 @@ import os
 import re
 import struct
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk-120rsp"
@@ -892,8 +903,8 @@ def main(argv=()):
     ok("disjointness", not bad, bad[:3])
 
     # Slug uniqueness (self dir excluded).
-    clash = [d for d in glob.glob(os.path.join(
-        ROOT, "research", "work-items", SLUG))]
+    clash = [d for d in _sorted_paths(glob.glob(os.path.join(
+        ROOT, "research", "work-items", SLUG)))]
     ok("slug unique in merged tree", len(clash) <= 1, clash)
 
     # Raw-e8 census and ranking.
