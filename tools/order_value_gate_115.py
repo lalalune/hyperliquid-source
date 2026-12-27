@@ -964,6 +964,13 @@ class Machine:
             if operand[0] != "m":
                 fail(f"xmm register move at {here:#x}")
             at = self.address(operand)
+            # MOVAPS/MOVAPD (0F/66 0F 28/29) and MOVDQA (66 0F 6F/7F)
+            # require a 16-byte aligned m128 operand (#GP otherwise);
+            # MOVUPS/MOVUPD/MOVDQU do not.  Fault only on a proven
+            # constant misaligned address.
+            if (two in (0x28, 0x29) or (insn.wide16 and two in (0x6f, 0x7f))) \
+                    and at is not None and at.a == 0 and at.v % 16:
+                fail(f"misaligned aligned-SSE m128 operand at {here:#x}")
             if two in (0x10, 0x28, 0x6f):
                 self.xmm[reg] = [self.mem.get(at.v + i) for i in range(16)]
             else:
