@@ -486,6 +486,12 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("pextrw memory operand at %#x" % va)
             return finish("pextrw", ("r", reg), rm, 4, target=value)
+        if two == 0x3A and window[pos] == 0x0E and opsize and not rep and not repne:
+            # SSE4.1 PBLENDW (66 0F 3A 0E): imm8 selects word lanes
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pblendw", ("x", reg), rm, 16, target=value)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1791,6 +1797,13 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pblendw":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            lanes = 0
+            for index in range(8):
+                lane = (right if row.target >> index & 1 else left) >> (16 * index) & 0xFFFF
+                lanes |= lane << (16 * index)
+            self.xmm[row.a[1]] = lanes
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
