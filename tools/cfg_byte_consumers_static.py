@@ -727,7 +727,7 @@ def generate(target, outdir):
 def verify():
     from evidence_exports import comparable_export
     payload = analyze(TARGET.read_bytes())
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         generate(TARGET, tmp)
         names = ['records.json', 'frames.txt'] + [
             '%s.objdump.txt' % n for n in EXCERPTS]
