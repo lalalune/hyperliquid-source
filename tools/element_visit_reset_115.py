@@ -89,6 +89,11 @@ def element_visit_reset(obj, visit):
     # zeroed 0x00 would be gone, yet success was reported.
     # Re-check the exact offsets before the reset store.
     _check_exact_offsets(obj)
+    # The visit callback can also rewrite the field at +0x00
+    # the routine zeroed before the first visit; reporting
+    # success then left the object un-reset. Restore the
+    # zeroed field alongside the end reset.
+    obj[0x00] = 0
     obj[0x10] = begin
     return visited
 
