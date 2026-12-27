@@ -10,6 +10,24 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-012-node115-cli-common-settings'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -277,7 +295,7 @@ def main():
     parser.add_argument('--spec', type=Path, default=PACKET / 'spec.json')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    records = collect(args.target.read_bytes(), json.loads(args.spec.read_text(encoding='utf-8')))
+    records = collect(args.target.read_bytes(), _strict_json_loads(args.spec.read_text(encoding='utf-8')))
     args.output.write_text(json.dumps(records, indent=2) + '\n', encoding='utf-8', newline='\n')
     return 0
 
