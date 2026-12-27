@@ -41,11 +41,11 @@
  "by_operand_kind": {
   "call": {
    "differs": 36,
-   "equal": 1511,
+   "equal": 1513,
    "equal body, below it differs": 217,
    "equal body, below it open": 157,
-   "no build has this body": 640,
-   "only the build path": 279,
+   "no build has this body": 636,
+   "only the build path": 281,
    "our callee, its content is not compared": 12,
    "own stand-in, another body": 160,
    "same function by name": 233,
@@ -54,17 +54,17 @@
   "data": {
    "differs": 9,
    "equal": 1774,
-   "no build has this body": 353,
-   "only the build path": 372,
+   "no build has this body": 352,
+   "only the build path": 373,
    "own stand-in, another body": 20,
    "path or line differs": 84,
    "std function, its ThinLTO form in another packet": 2
   },
   "got": {
-   "equal": 712,
+   "equal": 713,
    "equal body, below it differs": 17,
    "external symbol of the same name": 235,
-   "no build has this body": 181,
+   "no build has this body": 180,
    "only the build path": 18,
    "own stand-in, another body": 81,
    "same function by name": 20,
@@ -73,12 +73,12 @@
  },
  "by_class": {
   "differs": 45,
-  "equal": 3997,
+  "equal": 4000,
   "equal body, below it differs": 234,
   "equal body, below it open": 157,
   "external symbol of the same name": 235,
-  "no build has this body": 1174,
-  "only the build path": 669,
+  "no build has this body": 1168,
+  "only the build path": 672,
   "our callee, its content is not compared": 12,
   "own stand-in, another body": 261,
   "path or line differs": 84,
@@ -86,11 +86,11 @@
   "same generic by name": 183,
   "std function, its ThinLTO form in another packet": 2
  },
- "equal_by_content": 4666,
+ "equal_by_content": 4672,
  "equal_by_name_only": 237,
- "not_shown_equal": 2403,
+ "not_shown_equal": 2397,
  "values_put_in_later": 7157,
- "functions_with_every_operand_equal": 96,
+ "functions_with_every_operand_equal": 98,
  "functions_without_operands": [
   "0x1828160",
   "0x2fadfe0",
@@ -109,8 +109,6 @@
   "0x28bb8a0",
   "0x293f3c0",
   "0x2ed8660",
-  "0x366af60",
-  "0x366b040",
   "0x366bd60",
   "0x366bfa0",
   "0x36cb410",
@@ -158,6 +156,14 @@
   },
   "records text behind a pointer": {
    "tried": 6,
+   "still equal": 0
+  },
+  "tracker byte of a callee": {
+   "tried": 4,
+   "still equal": 0
+  },
+  "tracker line of a Location": {
+   "tried": 1,
    "still equal": 0
   }
  }
