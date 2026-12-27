@@ -45,7 +45,19 @@ def check_manifest(packet=HERE, root=ROOT):
     return len(entries)
 
 
+EXPECTED_README_MD_SHA256 = '38854e585f4641fcf7ea8d82babc5999f4879c72e15621c0f901d46f278fc647'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def verify(packet=HERE, root=ROOT):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     count = check_manifest(packet, root)
     with tempfile.TemporaryDirectory() as directory:
         output = Path(directory)
