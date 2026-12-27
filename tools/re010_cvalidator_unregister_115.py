@@ -7,6 +7,17 @@ are linked ELF virtual addresses and extents are half-open. The selected branch
 and call sites were located by static inspection; no unselected instructions are
 inferred to be unreachable. Synthetic models below are not target executions.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import csv
 import hashlib
@@ -543,7 +554,7 @@ def owner_of(va, by_name):
 
 def generate(data):
     secs, headers, selected = load_image(data)
-    named = {name: selected[start] for name, start in FUNCTIONS}
+    named = strict_dict_comp(((name), (selected[start])) for name, start in (FUNCTIONS))
     out = {}
     function_rows, body_rows = [], []
     for name, start in FUNCTIONS:
