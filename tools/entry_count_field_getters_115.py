@@ -26,6 +26,8 @@ The model takes plain data. Missing keys raise KeyError, mirroring the
 native code's unchecked dereferences; the guarded getter's sentinel arm
 deliberately needs no field30, mirroring the missing dereference there.
 """
+import os
+import sys
 
 MASK = (1 << 64) - 1
 SIGN64 = 1 << 63
@@ -121,11 +123,24 @@ def guarded_field_getter(obj):
 
 
 if __name__ == "__main__":
-    assert count_getter({"sub30": {"begin": 0x1000, "end": 0x1050}}) == (1, 5)
-    assert signed_field_getter({"f1438": 0xFFFFFFFF}) == (1, -1)
-    assert field_770_getter({"f770": 42}) == (1, 42)
-    assert field_1228_getter({"f1228": 42}) == (1, 42)
-    assert guarded_field_getter({"ptr": 0x2000, "sentinel": 0x2000}) == (1, 0)
-    assert guarded_field_getter(
-        {"ptr": 0x3000, "sentinel": 0x2000, "field30": 7}) == (1, 7)
-    print("entry_count_field_getters_115 smoke OK")
+    try:
+        assert count_getter({"sub30": {"begin": 0x1000, "end": 0x1050}}) == (1, 5)
+        assert signed_field_getter({"f1438": 0xFFFFFFFF}) == (1, -1)
+        assert field_770_getter({"f770": 42}) == (1, 42)
+        assert field_1228_getter({"f1228": 42}) == (1, 42)
+        assert guarded_field_getter({"ptr": 0x2000, "sentinel": 0x2000}) == (1, 0)
+        assert guarded_field_getter(
+            {"ptr": 0x3000, "sentinel": 0x2000, "field30": 7}) == (1, 7)
+        print("entry_count_field_getters_115 smoke OK")
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
