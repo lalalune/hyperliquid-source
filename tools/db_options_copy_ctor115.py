@@ -225,6 +225,17 @@ them uninitialized). ``make verify`` / ``test`` / ``catalogue-check``
 in a tooled environment is still owed upstream.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -586,8 +597,8 @@ FIELDS = [
     (0x289, "enforce_single_del_contracts", "bool", True),
 ]
 
-FIELD_BY_NAME = {name: (off, kind, default) for off, name, kind, default in FIELDS}
-OFF_TO_NAME = {off: name for off, name, kind, default in FIELDS}
+FIELD_BY_NAME = strict_dict_comp(((name), ((off, kind, default))) for off, name, kind, default in (FIELDS))
+OFF_TO_NAME = strict_dict_comp(((off), (name)) for off, name, kind, default in (FIELDS))
 
 # Shared-pointer field offsets and vector element sizes (binary-pinned).
 SHARED_PTR_FIELDS = ("rate_limiter", "sst_file_manager", "info_log",
@@ -627,9 +638,8 @@ def _validate_tables():
         _validate_field_value(name, kind, default)
         names.add(name)
         prev_end = off + _KIND_SIZE[kind]
-    if FIELD_BY_NAME != {name: (off, kind, default)
-                          for off, name, kind, default in FIELDS} \
-            or OFF_TO_NAME != {off: name for off, name, _k, _d in FIELDS}:
+    if FIELD_BY_NAME != strict_dict_comp(((name), ((off, kind, default))) for off, name, kind, default in (FIELDS)) \
+            or OFF_TO_NAME != strict_dict_comp(((off), (name)) for off, name, _k, _d in (FIELDS)):
         raise ValueError('field indexes disagree with the field table')
     if SHARED_PTR_FIELDS != tuple(name for _o, name, kind, _d in FIELDS
                                    if kind == "shared_ptr") \
@@ -1163,8 +1173,7 @@ def run_case(inputs):
     if group == "containers":
         src = _source_with_overrides(inputs["overrides"])
         result = copy_db_options(src)
-        heap_hex = {hex(k): v.hex() for k, v in
-                    sorted(result["heap"].items())}
+        heap_hex = strict_dict_comp(((hex(k)), (v.hex())) for k, v in (sorted(result["heap"].items())))
         return {
             "image_sha256": result["image_sha256"],
             "db_paths": _jsonable(result["fields"]["db_paths"]),
