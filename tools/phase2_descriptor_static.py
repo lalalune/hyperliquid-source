@@ -61,6 +61,14 @@ descriptor record's contents, the collect call, or its result.
 
 No captured code was executed.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import hashlib
@@ -429,7 +437,7 @@ def _pin(data, site, expected, label):
     # could match the wrong bytes or record a bad label.
     if type(data) is not bytes or type(site) is not int or type(expected) is not str or type(label) is not str:
         raise ValueError('_pin requires exact bytes data, int site and str expected/label')
-    raw = read(data, site, len(bytes.fromhex(expected)))[1]
+    raw = read(data, site, len(strict_fromhex(expected)))[1]
     if raw.hex() != expected:
         raise ValueError(f'{label} changed')
     return hex(site)
