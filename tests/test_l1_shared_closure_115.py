@@ -19,6 +19,8 @@ class TestL1SharedClosure115(unittest.TestCase):
     def test_manifest_sha256_and_no_pycache(self) -> None:
         self.assertFalse((PACKET / "__pycache__").exists())
         manifest = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-node115-l1-shared-closure/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'records.json', 'verify.py'])
         self.assertGreaterEqual(len(manifest), 3)
         for line in manifest:
             digest, rel = line.split("  ", 1)
