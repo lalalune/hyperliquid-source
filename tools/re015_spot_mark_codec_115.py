@@ -513,8 +513,9 @@ def recon_tag_name(tag):
 def recon_serialize(tag, cap, length):
     if type(tag) is not int or type(cap) is not int or type(length) is not int:
         raise ValueError('recon_serialize requires exact int tag/cap/length')
-    if not 0 <= length <= cap:
-        raise ValueError('recon_serialize requires 0 <= length <= cap')
+    if not 0 <= length <= cap <= MASK \
+            or length + 1 + len(recon_tag_name(tag)) > MASK:
+        raise ValueError('recon_serialize requires 0 <= length <= cap within a qword')
     """Reconstruction of the serializer: msgpack fixstr of the arm's name appended to a Vec<u8>.
 
     Returns (appended bytes, grow calls as (length, additional), final length, result word).
