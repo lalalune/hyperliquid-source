@@ -241,8 +241,13 @@ def signature_pairs(manifest):
     fails closed.
     """
     paths = {item['path'] for item in manifest['files']}
+    # KEY is excluded only as the verification key; when its sibling
+    # (artifacts/keys/pub_key) is itself a manifest artifact, KEY is
+    # also that artifact's detached signature, and excluding it left
+    # pub_key counted as signed (its .asc exists) yet never verified.
     pairs = sorted((path[:-4], path) for path in paths
-                   if path.endswith('.asc') and path != KEY)
+                   if path.endswith('.asc')
+                   and (path != KEY or path[:-4] in paths))
     for binary, signature in pairs:
         if binary not in paths:
             raise ValueError(f'Detached signature without a signed artifact: {signature}')
