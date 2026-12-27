@@ -12,6 +12,17 @@ result in the level's +0x20/+0x28 slots.  This tool authenticates the
 whole capture, pins those facts in bytes, and regenerates the packet.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import struct
@@ -263,7 +274,7 @@ def element0_origin(body, base):
     return {
         'object': 'order', 'offset': hx(source_offset),
         'saved_stack_offset': hx(saved_offset), 'carrier': 'r15',
-        'sites': {name: hx(base + offset) for name, offset, _ in sites},
+        'sites': strict_dict_comp(((name), (hx(base + offset))) for name, offset, _ in (sites)),
         'premise': 'ordinary callee-saved registers and caller-owned stack storage',
     }
 
@@ -342,7 +353,7 @@ def authenticate(data):
 def analyze(data):
     section_list = sections(data)
     frames, fdes, extents = fde_extents(data)
-    by_range = {(item['start'], item['end']): item for item in fdes}
+    by_range = strict_dict_comp((((item['start'], item['end'])), (item)) for item in (fdes))
     relas = relative_relocations(data)
     names = list(OWNERS) + list(CALLERS)
     specs = dict(OWNERS)
@@ -364,7 +375,7 @@ def analyze(data):
             'An append or caller body is reached through a relocation')
     text = next(section for section in section_list if section['name'] == '.text')
     text_body = data[text['offset']:text['offset'] + text['size']]
-    census = {spec['range'][0]: [] for spec in OWNERS.values()}
+    census = strict_dict_comp(((spec['range'][0]), ([])) for spec in (OWNERS.values()))
     for cursor in range(text['size'] - 5):
         if text_body[cursor] != 0xE8:
             continue
