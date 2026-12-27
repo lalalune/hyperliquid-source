@@ -29,7 +29,7 @@ class TestStorageConstHexReferenceFixes115(unittest.TestCase):
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file(), "MANIFEST.sha256 missing")
         entries = verify_packets.parse_manifest(manifest)
-        self.assertGreaterEqual(len(entries), 14)
+        self.assertEqual({rel.strip() for _, rel in entries}, {'README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/base/src/metrics.rs', 'harness/base/src/records.rs', 'harness/code_probe/Cargo.toml', 'harness/code_probe/src/main.rs', 'harness/frame_probe/Cargo.toml', 'harness/frame_probe/src/main.rs', 'offline.log', 'records.json', 'verify.py'})
         for digest, rel in entries:
             p = PACKET / rel
             self.assertTrue(p.is_file(), f"manifest entry missing: {rel}")
