@@ -420,6 +420,26 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 3 and evex_pp == 1 and evex_ll == 1
+                and evex_op in (0x23, 0x43)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = ("vshuf" + ("i" if evex_op == 0x43 else "f")
+                    + ("64x2" if evex_w else "32x4"))
+            return finish(name, ("x", reg), rm, 32, cc=evex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1291,6 +1311,22 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vshuff32x4", "vshufi32x4", "vshuff64x2", "vshufi64x2"):
+            ymm = getattr(self, "ymm", None)
+            if ymm is None:
+                ymm = self.ymm = list(self.xmm)
+            if row.b[0] == "x":
+                second = ymm[row.b[1]]
+            else:
+                second = int.from_bytes(
+                    self.memory.bytes_at(self.address(row.b), 32), "little")
+            mask128 = (1 << 128) - 1
+            first = ymm[row.cc]
+            low = first >> (128 * (row.target & 1)) & mask128
+            high = second >> (128 * (row.target >> 1 & 1)) & mask128
+            result = low | high << 128
+            ymm[row.a[1]] = result
+            self.xmm[row.a[1]] = low
         else:
             self.step_vector(row, op)
         return row.next
