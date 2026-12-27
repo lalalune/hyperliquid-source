@@ -127,8 +127,7 @@ class StepFill:
 
     def __init__(self, **kw):
         if not set(kw) <= self._CFG_KEYS:
-            raise ValueError("unknown StepFill config keys: %r"
-                             % (sorted(set(kw) - self._CFG_KEYS),))
+            raise ValueError("unknown StepFill config keys")
         self.events = []
         self.counters = {"perf_148": 0}
         self.reported = []
