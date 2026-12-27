@@ -59,6 +59,11 @@ def travelling():
     return {(r['file'], int(r['line'])) for r in read(ITEMS / 'RE-001-node115-ownership-rules/travelling-lines.tsv')}
 
 
+def double_listed():
+    """The functions that the review of doubly listed functions leaves undecided."""
+    return {int(r['start'], 16) for r in read(ITEMS / 'RE-001-i11362-double-listed-owners/decisions.tsv') if r['owner'] == 'undecided'}
+
+
 class Decider:
     def __init__(self, f, owners):
         """owners: start -> owner on main. Only the default owner is taken from it, never the evidence."""
@@ -66,6 +71,7 @@ class Decider:
         self.published, self.type_owner, self.travel = published(), type_owners(), travelling()
         self.old = {int(r['start_va'], 16) for r in read(ITEMS / 'RE-012-node115-node-runtime-function-inventory/inventory.tsv')}
         self.done = {}
+        self.reviewed = double_listed()
 
     def lines(self, a):
         return sorted({x[:2] for x in self.f.locations.get(a, ()) if FIRST.match(x[0])})
@@ -93,6 +99,8 @@ class Decider:
         if a in self.published:
             to, rule, strength, name, why = self.published[a]
             return ME if to == ME else 'other:' + to, rule, strength, '%s of RE-001-node115-ownership-rules: %s' % (name, why)
+        if a in self.reviewed:
+            return 'undecided', 'R7', 'weak', 'RE-001-i11362-double-listed-owners: lines of several components, no ruling yet. A ruling on inlined #[track_caller] lines decides it'
         types = {t.split('::')[0] for t in self.f.types.get(a, ())}
         found = {self.type_owner[t][0] for t in types if t in self.type_owner}
         if types and len(found) == 1 and all(t in self.type_owner for t in types):

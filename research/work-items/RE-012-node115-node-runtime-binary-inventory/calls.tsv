@@ -2,7 +2,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x141c980	2	0x2aeaef0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalEBa_
 0x141ca00	5	0x22e0410	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy
 0x141e251	42	0x2502780	call	foundation/rust-alloc	raw-equal	alloc::alloc::handle_alloc_error
-0x141e264	63	0x15689d0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+0x141e264	62	0x15689d0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
 0x141e3a0	51	0x15a12e0	address call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
 0x14522b0	2	0x2aeaef0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h624237d4844a3cb3E
 0x1456ae0	10	0x2accee0	call	foundation/vendored-crates	relocation-qualified	anyhow 1.0.86/1.0.97: one of 2 identical bodies, e.g. _ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$7display17h999e4f5a1930a67eE
@@ -51,18 +51,17 @@ target	functions	first_user	how	owner	compare_state	label
 0x1502b80	3	0x15a12e0	call	foundation	raw-equal	base::fu remove_file_if_exists (0x1502b80)
 0x1505a50	2	0x2ad7140	call	foundation	raw-equal	Create an empty file unless it exists (0x1505a50)
 0x1506410	1	0x157a6a0	call	node-runtime	raw-equal	node_artifacts::_::<impl serde_core::de::Deserialize for node_artifacts::IndexedArtifactContentSerde>::deserialize (0x1506410): 11 of 12 references ag
-0x15064f0	5	0x2ae41e0	call	foundation	raw-equal	next unique millisecond timestamp, following the clock when over five minutes behind (0x15064f0)
-0x1506840	4	0x2ae41e0	call	foundation	raw-equal	base/src/log/state.rs: enable_log (0x1506840)
+0x15064f0	3	0x5a70c20	call	foundation	raw-equal	next unique millisecond timestamp, following the clock when over five minutes behind (0x15064f0)
+0x1506840	2	0x2aeaef0	call	foundation	raw-equal	base/src/log/state.rs: enable_log (0x1506840)
 0x1506ba0	1	0x157bf20	call	foundation	raw-equal	<node_artifacts::L1Map<K, V> as serde_core::de::Deserialize>::deserialize, type name not confirmed (0x1506ba0): 6 of 6 references agree
 0x1506e40	6	0x2ad7140	call	foundation	raw-equal	First signature check of an upload (0x1506e40)
 0x1507680	6	0x2ad7140	call	foundation	raw-equal	Second signature check of an upload (0x1507680)
-0x150ad00	4	0x2ae41e0	call	foundation	raw-equal	base/src/crit_msg.rs: configure the critical-message state for a chain (0x150ad00)
-0x150b310	26	0x2a45950	call	foundation	raw-equal	base/src/crit_msg.rs: report a critical message, subject to the caller's options (0x150b310)
+0x150ad00	2	0x2aeaef0	call	foundation	raw-equal	base/src/crit_msg.rs: configure the critical-message state for a chain (0x150ad00)
+0x150b310	24	0x2a45950	call	foundation	raw-equal	base/src/crit_msg.rs: report a critical message, subject to the caller's options (0x150b310)
 0x150c210	4	0x14ffda0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place<node_artifacts::IndexedArtifactSerde> (0x150c210): 2 of 2 references agree
 0x150c590	1	0x5a35f50	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h51da039b87943d61E
 0x150c770	8	0x1506410	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h03e09524c4e0c127E.llvm.613654175461175800
 0x150ce90	4	0x2aeaef0	address	foundation	raw-equal	foundation day display (0x150ce90)
-0x150d0c0	2	0x2ae41e0	address	foundation/rust-core	relocation-qualified	core::fmt 20-byte field display (0x150d0c0)
 0x150d640	3	0x5654920	call	foundation	raw-equal	Address from text with optional 0x and zero padding
 0x150e1d0	5	0x15a12e0	address call	foundation/vendored-crates	relocation-qualified	foundation Chrono DelayedFormat display (0x150e1d0)
 0x152d4b0	1	0x5a35f50	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core5slice4sort6stable14driftsort_main17h046b1ef22a866b06E
@@ -97,14 +96,13 @@ target	functions	first_user	how	owner	compare_state	label
 0x154f330	1	0x1549760	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2508ed0fe6d566deE.llvm.15978880480965210258
 0x15516f0	15	0x2502780	call	foundation	raw-equal	Remove lock name and all incident ordering edges
 0x1553730	1	0x15a20a0	address	node-runtime	raw-equal	node-runtime NodeRole::fmt Display (0x1553730)
-0x15609d0	7	0x2adce40	call	foundation	raw-equal	foundation cached argument summary (0x1560a40) [FDE twin of 0x1560a40; relocation destinations unverified]
+0x15609d0	5	0x2adce40	call	foundation	raw-equal	foundation cached argument summary (0x1560a40) [FDE twin of 0x1560a40; relocation destinations unverified]
 0x1560ff0	1	0x4d98f80	call	foundation	raw-equal	sleep_retry of zip_inner (0x1560ff0)
 0x1561530	3	0x2ad7140	call	foundation	raw-equal	Retry stale checkpoint removal (0x1561530)
 0x1561970	2	0x15a12e0	call	foundation	raw-equal	base shell wait retry (0x1561970)
 0x1562120	38	0x2a45950	call jump	foundation	raw-equal	Random one-in-N sampler (0x1562120)
 0x1562300	2	0x2aeaef0	call	foundation	raw-equal	foundation restart paging threshold (0x1562300)
 0x15623e0	3	0x595a6b0	call	foundation	raw-equal	foundation numeric paths (0x15623e0)
-0x1562670	2	0x2ae41e0	call		none	
 0x1563d10	2	0x4fb98f0	call	foundation	raw-equal	foundation diagnostic occurrence (0x1563d10)
 0x15642f0	3	0x2accee0	call	foundation	raw-equal	base seconds since an Instant, non-finite read as 0: elapsed().as_secs_f64() + is_finite (0x15642f0)
 0x1564620	2	0x2accee0	call	foundation	raw-equal	base suffix hash of a generated name (0x1564620)
@@ -119,7 +117,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x1586d10	1	0x15a20a0	call	foundation	raw-equal	Signed artifact download, PublisherBinaryMetadata (0x1586d10)
 0x15876f0	1	0x15a20a0	call	foundation	raw-equal	Signed artifact download, HotfixMetadata (0x15876f0)
 0x15880c0	3	0x4e4cbb0	call	foundation	raw-equal	Request for the active index of a staging directory on the binaries server (0x15880c0)
-0x1588540	2	0x2ae41e0	call	foundation	raw-equal	Wallet from H256 key, anyhow invalid key (owning crate not identified) (0x1588540)
 0x1588690	4	0x2a45950	call	foundation	raw-equal	map_err closure: anyhow invalid key, drops the signature error (0x1588690)
 0x1588b00	1	0x157bf20	call	foundation/rust-core	relocation-qualified	map drop (executed rows, 0x187a4d0) [FDE twin of 0x187a4d0; relocation destinations unverified]
 0x1588b30	1	0x157a6a0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place<node_artifacts::IndexedArtifactSerde> (0x1588b30): 2 of 2 references agree
@@ -145,7 +142,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x15aca10	1	0x15a12e0	call	foundation	raw-equal	exact copy of node115-foundation-curl-15393c0 (0x15393c0); every callee and data referent is equivalent. Source window: base curl temporary body clean
 0x15acc00	2	0x15a12e0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::fam::SignedIndexedUpload> (0x15acc00)
 0x15ae7f0	4	0x2a45950	call	foundation/vendored-crates	relocation-qualified	ecdsa (0.16.9) SigningKey<Secp256k1>::from_bytes (k256 0.13.4; range check against the curve order, PublicKey::from_secret_scalar 0x15b5d00) (0x15ae7f
-0x15b0bf0	10	0x2ad7140	address	foundation/vendored-crates	relocation-qualified	foundation node115-i3929-rshw4-15b0bf0 (0x15b0bf0)
+0x15b0bf0	8	0x2ad7140	address	foundation/vendored-crates	relocation-qualified	foundation node115-i3929-rshw4-15b0bf0 (0x15b0bf0)
 0x15b0e30	7	0x1578650	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h8d2e9ae6a27e54bfE
 0x15b0ec0	11	0x14ffda0	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h561403e8f0e702ebE
 0x15b1290	1	0x5654bf0	call	node-runtime	raw-equal	NodeIp FromStr, called only by the hl-node command line (0x15b1290)
@@ -171,15 +168,14 @@ target	functions	first_user	how	owner	compare_state	label
 0x161bbf0	2	0x2ae7fd0	call	foundation/vendored-crates	raw-equal	bytes (1.11.1) _ZN4core3ptr41drop_in_place$LT$bytes..bytes..Shared$GT$17h10380c4dcaca39eeE.llvm.18085345603840139774
 0x1628f50	2	0x2ad7140	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive4date9NaiveDate25from_num_days_from_ce_opt17h387106df817435ffE
 0x16290d0	13	0x2adce40	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive4date9NaiveDate8add_days17h231c8ee5e3dae09fE
-0x1629690	62	0x15a12e0	call	foundation/vendored-crates	raw-equal	chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E
+0x1629690	60	0x15a12e0	call	foundation/vendored-crates	raw-equal	chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E
 0x1629fb0	4	0x2aeaef0	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive8datetime13NaiveDateTime18checked_add_offset17h4461533d428122c
 0x162a290	8	0x2aeaef0	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive8datetime13NaiveDateTime21signed_duration_since17hb6ef07a1140a
 0x162a9a0	11	0x2adce40	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h317ac7107880799eE
 0x1638840	3	0x564d700	call	foundation/vendored-crates	relocation-qualified	clap 2.34.0 _ZN4clap3app6parser6Parser7add_arg17hd66e2a05d6da8a68E
-0x163a4b0	2	0x2ae41e0	call	foundation/vendored-crates	raw-equal	clap (2.34.0) _ZN4clap3app6parser6Parser9with_name17he04346523768c1deE
+0x163a4b0	1	0x564e1a0	call	foundation/vendored-crates	raw-equal	clap (2.34.0) _ZN4clap3app6parser6Parser9with_name17he04346523768c1deE
 0x165b860	3	0x564d700	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$clap..args..arg_builder..base..Base$GT$17h0259433eac93f703E
 0x165ddb0	1	0x564e1a0	call	foundation/vendored-crates	raw-equal	clap (2.34.0) _ZN4clap3app3App10subcommand17he537de0479496fe9E
-0x165de90	1	0x2ae41e0	call	foundation/vendored-crates	relocation-qualified	clap 2.34.0 App::get_matches_safe (0x165de90)
 0x1660100	3	0x564d700	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc2rc15Rc$LT$T$C$A$GT$9drop_slow17h96ad554ffc35053fE
 0x16601a0	1	0x5656bf0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h3b410b53efa6c9faE
 0x167ccb0	2	0x15b1290	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv4_addr.llvm.5844774155465566772
@@ -192,22 +188,21 @@ target	functions	first_user	how	owner	compare_state	label
 0x1680b70	3	0x2ae1690	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core4cell22panic_already_borrowed
 0x1680ba0	8	0x2ad5980	call	foundation/rust-core	raw-equal	held lock borrow panic
 0x1680bd0	26	0x2a64130	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
-0x1680c10	37	0x2503a40	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
-0x1680c30	56	0x2a45950	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+0x1680c10	35	0x2503a40	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x1680c30	54	0x2a45950	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
 0x1680cab	318	0x14c4020	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
 0x1680cbf	1	0x2cc1120	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
 0x1680e60	22	0x2933eb0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
-0x1680e80	26	0x2accee0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+0x1680e80	24	0x2accee0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
 0x16815e0	15	0x15689d0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts13from_utf8_mut
 0x16817e0	1	0x2cad9b0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail
 0x1681da0	66	0x1578650	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3add
 0x1681e40	31	0x1702c60	call	foundation/rust-core	raw-equal	_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
-0x1681e60	41	0x2a64130	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed
-0x1681e80	44	0x2a64130	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic
-0x1687620	2	0x2ae41e0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvMs1_NtNtCsgEmfK2I1SDS_4core3net6parserNtNtB7_7ip_addr8Ipv4Addr11parse_ascii
+0x1681e60	39	0x2a64130	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed
+0x1681e80	42	0x2a64130	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic
 0x16882a0	4	0x15a20a0	address	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvXs3_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3imptNtB9_7Display3fmt
 0x16883a0	5	0x2b67e50	address	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvXs4_NtNtCsgEmfK2I1SDS_4core3net11socket_addrNtB5_10SocketAddrNtNtB9_3fmt7Display3fmt
-0x16885f0	9	0x15a20a0	address	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvXs6_NtNtCsgEmfK2I1SDS_4core3net7ip_addrNtB5_8Ipv4AddrNtNtB9_3fmt7Display3fmt
+0x16885f0	7	0x15a20a0	address	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvXs6_NtNtCsgEmfK2I1SDS_4core3net7ip_addrNtB5_8Ipv4AddrNtNtB9_3fmt7Display3fmt
 0x1688740	2	0x2ae6d70	address	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt
 0x1689420	27	0x15a12e0	address	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt
 0x16896b0	3	0x2ad7140	address	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvXsg_NtCsgEmfK2I1SDS_4core3fmtbNtB5_7Display3fmt
@@ -261,7 +256,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x1d772e0	1	0x1f32740	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number17h355f68318a36248cE
 0x1d77b70	4	0x1eb4400	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: serde_json::de::Deserializer<R>::end_map [serde_json 1.0.154 raw_value+unbounded_depth monomorph]
 0x1d77cf0	4	0x1eb4400	call	foundation/vendored-crates	raw-equal	serde_json 1.0.154: serde_json::de::Deserializer<R>::end_seq [serde_json 1.0.154 raw_value+unbounded_depth monomorph]
-0x1d77ef0	2	0x2ae41e0	call	action-wire/vendored-crates	relocation-qualified	serde_json 1.0.152 serde_json::de::from_str::<Action> (entry of the action-wire JSON Action reader 0x2bd34f0) _ZN10serde_json2de8from_str17h6794ba1e9b
 0x1d92520	1	0x1f32740	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr114drop_in_place$LT$core..result..Result$LT$ruint..Uint$LT$256_usize$C$4_usize$GT$$C$serde_json..error..Error$GT$$GT$17ha9b03
 0x1d92710	1	0x1eb4400	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr101drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$u8$GT$$C$serde_json..error..Error$GT$$GT$17h7d9e53f60c3f0a44E
 0x1d937a0	1	0x1f2feb0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$rust_decimal..decimal..Decimal$C$serde_j
@@ -345,7 +339,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2486360	2	0x2ad7140	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
 0x24a5d60	2	0x2aeaef0	call	foundation/vendored-crates	relocation-qualified	lru (0.16.3) LruCache<K,V>::new (hashbrown 0.16.1 HashMap with foldhash 0.2.0 RandomState; 0x58-byte LruEntry: 20-byte key, 48-byte value) (0x24a5d60)
 0x24a69a0	2	0x241ea90	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h383e69ea06ad041dE
-0x24a7c50	36	0x18e1ea0	address	abci/rust-core	raw-equal	Rust 1.95.0 core, capture string formatting (0x24a7c50)
+0x24a7c50	34	0x18e1ea0	address	abci/rust-core	raw-equal	Rust 1.95.0 core, capture string formatting (0x24a7c50)
 0x24a9f30	6	0x2503a40	call	consensus	raw-equal	exact copy of node115-fp-re008-nested-future-drop-2c820f0 (0x2c820f0); every callee and data referent is equivalent. Source window: consensus drop_in_
 0x24ab4c0	6	0x2503a40	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-24ab4c0 (0x24ab4c0)
 0x24ab580	1	0x2502f40	call	foundation/rust-core	relocation-qualified	Nullable tail: entry 0x24ab580
@@ -406,7 +400,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2600410	1	0x2b1df60	address	foundation	raw-equal	foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]
 0x2600490	6	0x2ad7140	address	abci	raw-equal	ABCI state diagnostic duration (0x2600490)
 0x2600590	2	0x2ae6d70	address	foundation	raw-equal	foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]
-0x2600610	22	0x2a45950	address	abci	raw-equal	ABCI state diagnostic message (0x2600610)
+0x2600610	20	0x2a45950	address	abci	raw-equal	ABCI state diagnostic message (0x2600610)
 0x2600690	3	0x2adce40	address	abci	raw-equal	ABCI state diagnostic text (0x2600690)
 0x2600810	2	0x2ae6d70	address	foundation	raw-equal	foundation LimitedDisplay held stack Debug (0x14ce560) [FDE twin of 0x14ce560; relocation destinations unverified]
 0x2600890	4	0x2ad7140	address	abci	raw-equal	ABCI state diagnostic directory (0x2600890)
@@ -440,7 +434,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x272d7b0	1	0x1a32fa0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_map17h00473ba522969a47E
 0x272e7e0	1	0x1a32fa0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_seq17h00b912bcd61bb08dE
 0x2732a80	1	0x1a32fa0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_str17h002bb9c4df206bddE
-0x273bb10	2	0x2ae41e0	call	info-api	raw-equal	L4 snapshot wrapper (first list)
 0x27400b0	2	0x2ae7fd0	call	evm-rpc/vendored-crates	relocation-qualified	<form_urlencoded::Serializer<url::UrlQuery>>::append_pair (0x27400b0)
 0x2754c70	2	0x2adce40	call	abci	raw-equal	ABCI history record helper, Entry instance, CGU copy (0x2754c70)
 0x2754e50	2	0x2adce40	call	node-runtime	raw-equal	store a copy of the current 20-byte address set under a u64 key, then drop the first sets above a limit (0x2754e50)
@@ -481,7 +474,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2a0e110	2	0x2ad7140	call	node-runtime/vendored-crates	raw-equal	rocksdb 0.21.0 DB::open with a borrowed path (0x2a0e110)
 0x2a0e680	2	0x2ad7140	call	storage/vendored-crates	raw-equal	rocksdb (0.21.0) _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17hfea8b855d11effbcE
 0x2a1d950	1	0x2ae1360	call	foundation/vendored-crates	relocation-qualified	foundation node115-i3929-hhw2-2a1d950 (0x2a1d950)
-0x2a5e310	6	0x2a64130	address	transport/rust-alloc	raw-equal	alloc String Display for exhausted listener (0x2a5e310)
+0x2a5e310	5	0x2a64130	address	transport/rust-alloc	raw-equal	alloc String Display for exhausted listener (0x2a5e310)
 0x2a5f7b0	1	0x1bb2790	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17h5784c9187efdea72E
 0x2a612d0	1	0x1bb2790	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h1dd424af289ae5d0E
 0x2a614d0	1	0x1bb2790	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h00859775e92354a6E
@@ -490,8 +483,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2a62e70	1	0x1bb2790	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor18visit_borrowed_str17h58dda4a3421868d3E
 0x2a64130	1	0x2aeaef0	call	node-runtime	extent-mismatch	Listener bind poll (0x2a64130)
 0x2a6a660	1	0x2aeaef0	call	info-api	raw-equal	info-api info-api abci_state_info_handler.rs:693 outcome_meta_compute poll (0x2a6a660) (RE-015-node115-stream-f-logic-wave3-byte-matches)
-0x2a8df90	1	0x2ae41e0	call	abci	raw-equal	ABCI restore publisher live 1 (0x2a8df90)
-0x2a90a50	8	0x2a64130	call	foundation	raw-equal	Listener inline delay poll (0x2a90a50)
+0x2a90a50	7	0x2a64130	call	foundation	raw-equal	Listener inline delay poll (0x2a90a50)
 0x2a90e10	2	0x2ae27c0	call	node-runtime	raw-equal	exact copy of node115-fp-storage-archive-join-error-29b0880 (0x29b0880); every callee and data referent is equivalent. Owner from this copy's own call
 0x2a90f00	1	0x2cb6500	call	foundation	raw-equal	base/lu.rs boxed spawn, 0xb0-byte future (0x2a90f00)
 0x2a911a0	1	0x2cb6500	call	foundation	raw-equal	base/lu.rs boxed spawn, 0x280-byte future (0x2a911a0)
@@ -541,21 +533,21 @@ target	functions	first_user	how	owner	compare_state	label
 0x2a9c300	1	0x2ae7fd0	call	evm-rpc/vendored-crates	raw-equal	exact copy of node115-fp-i3922-forwarder-drop-174d2a0 (0x174d2a0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop
 0x2a9cb20	1	0x2ae7fd0	call	evm-rpc/vendored-crates	relocation-qualified	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2abee70. Concre
 0x2a9ce70	5	0x2accee0	call	transport/rust-core	relocation-qualified	Drop of a typed frame write, copy (0x2a9ce70)
-0x2a9d0a0	4	0x2ad7140	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x2a9d0a0): 12 of 14 references agree
+0x2a9d0a0	5	0x2ac07c0	call jump	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x2a9d0a0): 12 of 14 references agree
 0x2a9d270	3	0x2ad7140	call	node-runtime/rust-alloc	raw-equal	drop_in_place::<Vec<(Box<[u8]>, Box<[u8]>)>> (0x2a9d270)
 0x2a9d3c0	1	0x2aeaef0	call	consensus/rust-core	relocation-qualified	drop_in_place of A336 (0x6c8-byte record: rows vector, String, GOT-released field, two 680-byte fields, optional A97 record) (0x2a9d3c0)
 0x2a9d8e0	1	0x2af45f0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::vec::V
 0x2a9dba0	1	0x2aaf230	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for Option of a map that is either a VecDeque of 0x268-byte rows or a BTreeMap (0x2a9dba0)
 0x2a9dcd0	2	0x2ad5980	call	transport	raw-equal	drop of the accept future of the node port listener (0x2a9dcd0)
-0x2a9de10	1	0x2ae0920	call	transport/rust-core	relocation-qualified	Tokio connect timeout cleanup (0x5a419f0) [FDE twin of 0x5a419f0; relocation destinations unverified]
+0x2a9de10	2	0x2ac07c0	call	transport/rust-core	relocation-qualified	Tokio connect timeout cleanup (0x5a419f0) [FDE twin of 0x5a419f0; relocation destinations unverified]
 0x2a9e540	1	0x2aaf230	call	node-runtime/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for an Option, niche in the first field, of a struct holding a 0xb0-byte value dropped out of line and an enum whose dat
-0x2a9e630	3	0x2ae0920	call	foundation/rust-core	relocation-qualified	Rust dependency template from 0x5a41f10
+0x2a9e630	4	0x2ac07c0	call jump	foundation/rust-core	relocation-qualified	Rust dependency template from 0x5a41f10
 0x2a9ed50	1	0x2aaf230	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for Option of a map that is either a VecDeque of 0x268-byte rows or a BTreeMap (0x2a9ed50)
 0x2a9ef00	1	0x2aeaef0	call	storage/rust-core	raw-equal	core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28
 0x2a9f960	1	0x2ae7fd0	call	foundation/vendored-crates	relocation-qualified	hyper relocation-qualified match: _ZN4core3ptr142drop_in_place$LT$hyper..client..client..Client$LT$hyper_tls..client..HttpsConnect
 0x2a9fba0	1	0x2b1df60	call	foundation/rust-core	relocation-qualified	Join capture core::ptr::drop_in_place::<app::Capture> (0x2a9fba0)
 0x2a9fee0	2	0x2accee0	call	node-runtime	raw-equal	accepted stream future cleanup (0x2a9fee0)
-0x2a9ff60	2	0x2adce40	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop of a by-value Box of the 0x27a8-byte instance of the same struct whose field at +0x1108 is a HyperEvm (dropped by 0x2ac2800) 
+0x2a9ff60	1	0x2adce40	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop of a by-value Box of the 0x27a8-byte instance of the same struct whose field at +0x1108 is a HyperEvm (dropped by 0x2ac2800) 
 0x2aa1110	1	0x2afae20	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for a byte-tagged Result of an owned file descriptor (close) or std::io::Error (0x2aa1110)
 0x2aa1170	1	0x2ac67f0	call		none	
 0x2aa1640	1	0x2ad5980	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<task_drops::accept::accept<1, base::Status, u32, u32, u32, u32>::{closure#0}> [stand-in type (0x2aa1640)
@@ -567,7 +559,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2aa32c0	1	0x2b1df60	call	foundation/rust-core	raw-equal	bundle vec drop (round-outcome map, 0x2aa32c0)
 0x2aa3920	1	0x2ad6560	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<task_drops::accept::accept<1, base::Status, u32, u32, u32, u32>::{closure#0}> [stand-in type (0x2aa3920)
 0x2aa3e30	1	0x2adce40	call	node-runtime	raw-equal	drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) (0x2aa3e30)
-0x2aa3f90	4	0x2ad7140	call	node-runtime	raw-equal	drop_in_place::<S124> (0x2aa3f90)
+0x2aa3f90	5	0x2ac07c0	call	node-runtime	raw-equal	drop_in_place::<S124> (0x2aa3f90)
 0x2aa4010	1	0x2aeaef0	call	node-runtime	raw-equal	drop_in_place::<S199> (0x2aa4010)
 0x2aa45d0	1	0x2b20040	call	storage/rust-core	raw-equal	Storage _ZN4core3ptr170drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..MultiThreaded$C$roc
 0x2aa5320	1	0x2aeaef0	call	node-runtime/rust-core	relocation-qualified	core drop_in_place of an async fn future awaiting a file operation, then a nested timer sleep that owns a scheduler handle (layout stand-in) (0x2aa532
@@ -615,14 +607,12 @@ target	functions	first_user	how	owner	compare_state	label
 0x2aaf100	1	0x2b1df60	call	foundation/rust-core	raw-equal	core drop_in_place of a tokio task stage (0x2aaf100)
 0x2aaf230	1	0x2aeaef0	call	node-runtime	raw-equal	drop_in_place::<S998> (0x2aaf230)
 0x2aaf620	5	0x2accee0	call	node-runtime	raw-equal	drop_in_place::<NodeError> (0x2aaf620)
-0x2aaf8d0	1	0x2ae41e0	call	abci/rust-core	relocation-qualified	Rust 1.95.0 ABCI restore drop live 1 (0x2aaf8d0)
 0x2aaf970	1	0x2ae1360	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr40drop_in_place$LT$hyper..error..Error$GT$17hb990b9970be842a3E
 0x2aafb80	1	0x2adce40	call	foundation/rust-core	relocation-qualified	Startup future cleanup core::ptr::drop_in_place::<app::wait::{closure#0}> (0x2aafb80)
 0x2aafca0	2	0x2ac7100	call	foundation/rust-core	raw-equal	Rust Bytes buffer drop at 0x2aafca0 (layout representative)
 0x2aafcc0	1	0x2ae7fd0	call	foundation/vendored-crates	relocation-qualified	http relocation-qualified match: _ZN4core3ptr41drop_in_place$LT$http..request..Parts$GT$17ha343e2a7c783f08fE
 0x2ab0370	2	0x2a64130	call	transport/rust-core	raw-equal	Listener retry cancellation (0x2ab0370)
 0x2ab04c0	2	0x2ae1360	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr63drop_in_place$LT$axum..routing..RouterInner$LT$$LP$$RP$$GT$$GT$17h120acebc21dfa1b3E
-0x2ab0680	1	0x2ae41e0	call	node-runtime	raw-equal	drop_in_place::<S245> (0x2ab0680)
 0x2ab0780	2	0x2a64130	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h51da039b87943d61E
 0x2ab0bd0	2	0x2ae7fd0	call	foundation/vendored-crates	relocation-qualified	Hyper Body drop, unplaced ThinLTO compiler section _ZN4core3ptr44drop_in_place$LT$hyper..body..body..Body$GT$17h108f4f6f6eed4257E
 0x2ab1370	6	0x2accee0	call	node-runtime	raw-equal	Disable worker signer request drop (0x2ab1370)
@@ -643,7 +633,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x2ab8760	1	0x2afae20	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr55drop_in_place$LT$tokio..net..tcp..stream..TcpStream$GT$
 0x2ab87b0	1	0x2ae1690	call	foundation/vendored-crates	relocation-qualified	tokio relocation-qualified match: _ZN4core3ptr70drop_in_place$LT$tokio..runtime..context..current..SetCurrentGuard$GT$17h0b695e640
 0x2ab8830	1	0x2ae1690	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr55drop_in_place$LT$tokio..runtime..scheduler..Context$GT$17h7255b7973eb7fe6bE
-0x2ab8cc0	1	0x2ae41e0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$clap..args..arg_matches..ArgMatches$GT$17hd92a5f45375bb55bE
 0x2ab9160	1	0x2ad7140	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-2ab9160 (0x2ab9160)
 0x2ab92a0	2	0x2aaea40	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr39drop_in_place$LT$guardenv..Observer$GT$17he1ecb05ed9686b00E
 0x2ab9440	1	0x2b1df60	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr81drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_PPPPA$GT$$GT$17hd4d242e117c8ab9fE [layou
@@ -666,17 +655,16 @@ target	functions	first_user	how	owner	compare_state	label
 0x2abbe70	3	0x2ad5980	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr67drop_in_place$LT$tokio..runtime..io..registration..Registration$GT$17hf6e7e775452382e0E
 0x2abc040	1	0x2ae7fd0	call	evm-rpc/vendored-crates	raw-equal	exact copy of node115-i3922-url-query-drop-174ed40 (0x174ed40); every callee and data referent is equivalent. Source window: drop_in_place::<form_urle
 0x2abc7b0	2	0x2aaea40	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17hafbdb501460010aeE.llvm.1246
-0x2abc7e0	8	0x2a64130	call	transport/rust-core	raw-equal	Listener timer entry drop (0x2abc7e0)
+0x2abc7e0	7	0x2a64130	call	transport/rust-core	raw-equal	Listener timer entry drop (0x2abc7e0)
 0x2abc950	1	0x2ac85c0	call	node-runtime	raw-equal	core::ptr::drop_in_place::<EnumVecUnw248> (#3927 wave8)
 0x2abca20	6	0x2aaea40	call	node-runtime	raw-equal	drop_in_place::<S248> (0x2abca20)
 0x2abcba0	1	0x2aaf230	call	node-runtime	raw-equal	drop_in_place::<WrapVec296> (0x2abcba0)
 0x2abcca0	1	0x2b41b70	call	consensus	raw-equal	consensus drop_in_place of an outer async future (0x5a42c50) awaiting the 0x5a49e90-shaped future at +0x10 (called from server.rs/rpc.rs poll 0x5a7973
-0x2abccf0	8	0x2a64130	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr89drop_in_place$LT$net_utils..tcp..listener..sleep_seconds..$u7b$$u7b$closure$u7d$$u7d$$GT$
+0x2abccf0	7	0x2a64130	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr89drop_in_place$LT$net_utils..tcp..listener..sleep_seconds..$u7b$$u7b$closure$u7d$$u7d$$GT$
 0x2abd220	1	0x2aaf230	call	node-runtime	raw-equal	core::ptr::drop_in_place::<OptVecElem232> (node-runtime CGU 1, #3927 wave7)
 0x2abd370	1	0x2aeaef0	call	node-runtime/rust-core	relocation-qualified	core drop_in_place of an async fn future owning an optional group of three named tables, reference counted values and a String (layout stand-in) (0x2a
 0x2abd600	1	0x2aeaef0	call	node-runtime	raw-equal	drop_in_place of an async fn state machine (0x2abd600)
 0x2abda90	1	0x2ae1690	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr72drop_in_place$LT$tokio..runtime..context..runtime..EnterRuntimeGuard$GT$17h87026cb93f536dbaE
-0x2abde10	1	0x2ae41e0	call	node-runtime/rust-core	relocation-qualified	core drop_in_place of an async fn future awaiting the retry future, then a future with two suspend points (layout stand-in) (0x2abde10)
 0x2abdf30	1	0x2aeaef0	call	node-runtime/rust-core	relocation-qualified	core drop_in_place of an async fn future with four suspend points that awaits the open future and then a future taking over its socket and tables (lay
 0x2abe430	1	0x2ae1690	call	foundation	raw-equal	base/src/lu.rs drop_in_place::<OuterZstInnerLocal> (0x15df8e0) [FDE twin of 0x15df8e0; relocation destinations unverified]
 0x2abe540	1	0x2ae7fd0	call	foundation/vendored-crates	raw-equal	HTTP Request cleanup at 0x2abe540
@@ -691,14 +679,12 @@ target	functions	first_user	how	owner	compare_state	label
 0x2ac0140	2	0x2ae6d70	call	node-runtime/rust-core	relocation-qualified	core drop_in_place of an async fn future (state +0xa0) awaiting a blocking file operation: two Strings or a tokio JoinHandle, then the String at +0x20
 0x2ac0500	1	0x2ad7140	call	foundation/rust-core	relocation-qualified	Startup exchange core::ptr::drop_in_place::<app::op_x::{closure#0}> (0x2ac0500)
 0x2ac0710	2	0x2accee0	call	foundation/rust-core	relocation-qualified	Three handles: entry 0x2ac0710
-0x2ac07c0	2	0x2accee0	call		none	
+0x2ac07c0	2	0x2accee0	call	node-runtime	raw-equal	Two-stage operation drop under state 4 of the stream reader (0x2ac07c0)
 0x2ac08b0	1	0x2aeaef0	call	foundation/rust-core	relocation-qualified	Two states: entry 0x2ac08b0
 0x2ac0f60	2	0x2accee0	call	node-runtime/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of Option<connections Permit>: <Permit as Drop>::drop (0x4fb52e0) then the Arc release (drop_slow 0x5a8e3c0) (0x2ac0
 0x2ac0fb0	1	0x2ae1690	call	foundation/rust-core	raw-equal	exact copy of node115-tokio-enter-guard-5ce27b0 (0x5ce27b0); every callee and data referent is equivalent. Source window: rustc 1.95.0 _ZN4core3ptr82d
 0x2ac2050	1	0x2af45f0	call	foundation/rust-core	relocation-qualified	Startup result core::ptr::drop_in_place::<app::parent::{closure#0}> (0x2ac2050)
 0x2ac22f0	1	0x2b1df60	call	abci/rust-core	relocation-qualified	Rust 1.95.0 ABCI live root drop (0x2e02160) [FDE twin of 0x2e02160; relocation destinations unverified]
-0x2ac24f0	1	0x2ae41e0	call	node-runtime/rust-core	relocation-qualified	core drop_in_place of an async fn future (state +0x8be) awaiting one file operation per entry of a consumed BTreeMap (layout stand-in) (0x2ac24f0)
-0x2ac25f0	1	0x2ae41e0	call	node-runtime	raw-equal	drop_in_place of an async block (state byte +0x6f9; state 3 drops futures at +0x3c8 and +0x300, a String at +0x2d0 with flag +0x6fa and the moved capt
 0x2ac2bf0	2	0x2aeaef0	call	consensus	raw-equal	async fn future drop {Option<Vec<u32>>, two Arcs, awaitee at +0x40, state +0x1102} (0x2ac2bf0)
 0x2ac3130	1	0x2aaea40	call	node-runtime	raw-equal	drop_in_place::<S255b> (0x2ac3130)
 0x2ac3230	1	0x2ad7140	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17hafbdb501460010aeE.llvm.1246
@@ -734,8 +720,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x2ac9490	1	0x2afae20	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x2ac9490): 2 of 4 references agree
 0x2ac95b0	3	0x2ad7140	call	node-runtime	raw-equal	Nested timeout outer future drop (0x2ac95b0)
 0x2ac9620	2	0x2accee0	call	node-runtime	raw-equal	exact copy of node115-fp-re008-vecdeque-iter-2e066f0 (0x2e066f0); every callee and data referent is equivalent. Owner from this copy's own callers. So
-0x2ac9c40	1	0x2ae41e0	call	node-runtime	raw-equal	Generated wallet result (0x2ac9c40)
-0x2ac9cb0	1	0x2ae41e0	call	node-runtime	raw-equal	Action decode result (0x2ac9cb0)
 0x2acbe70	2	0x2ae7fd0	call	foundation/vendored-crates	relocation-qualified	http 0.2.12 request::Builder::uri::<String> (0x2acbe70)
 0x2acc1c0	2	0x2ae7fd0	call	foundation/vendored-crates	relocation-qualified	http (0.2.12,1.5.0) _ZN4http7request7Builder6header17h78799985fb2c718cE
 0x2ad4dc0	2	0x2aeaef0	call	node-runtime	raw-equal	connections::Connections::new (0x2ad4dc0)
@@ -750,9 +734,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x2ae27c0	2	0x2accee0	call	node-runtime	raw-equal	node/src/evm_kvs.rs:17 EVM snapshot page loop future poll: open EvmState read-only, spawn_blocking page reads (write_evm_kvs_batch), batch and Done wr
 0x2ae3cc0	1	0x2ae27c0	call	node-runtime	raw-equal	node/src/evm_kvs.rs:101 EVM snapshot page write future poll: write_bincode(&EvmKvsMsg, false, "write evm kv batch"), error to_string, elapsed seconds 
 0x2ae41e0	1	0x2ae1690	call		none	
-0x2ae6d70	1	0x2ae41e0	call	node-runtime	raw-equal	node/src/hl_node.rs: reachability check future poll (0x2ae6d70)
-0x2ae7fd0	1	0x2ae41e0	call		none	
-0x2aeaef0	1	0x2ae41e0	call		none	
 0x2af0660	1	0x2aeaef0	call		none	
 0x2af45f0	1	0x2b41b70	call		none	
 0x2af6530	1	0x2af45f0	call	node-runtime	raw-equal	Non-validator gossip configuration failure (0x2af6530)
@@ -793,8 +774,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2b7a0b0	3	0x2ad7140	call	transport	raw-equal	TCP greeting error conversion (0x2b7a0b0)
 0x2b7a140	2	0x2accee0	call	transport	raw-equal	TCP ABCI greeting send poll (0x2b7a140)
 0x2b7a290	5	0x2accee0	call	transport	raw-equal	TCP timed write poll with inlined body (0x2b7a290)
-0x2b7b640	1	0x2cde430	call	node-runtime/vendored-crates	relocation-qualified	hl-node Args: StructOpt::from_args_safe (App::new("hl-node"), augment_clap 0x564d700, get_matches_safe, from_clap 0x564cce0; called from 0x2cde533) (0
-0x2b7bf20	5	0x2b905a0	address	abci/rust-alloc	relocation-qualified	Rust 1.95.0 ABCI state diagnostic string (0x2b7bf20)
+0x2b7bf20	4	0x2b905a0	address	abci/rust-alloc	relocation-qualified	Rust 1.95.0 ABCI state diagnostic string (0x2b7bf20)
 0x2b872b0	1	0x1b6c300	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17he622a743c5a1f747E
 0x2b895d0	1	0x1b6c300	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h955ffea1fe6aef76E
 0x2b8a0a0	1	0x1b6c300	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h00859775e92354a6E
@@ -803,13 +783,12 @@ target	functions	first_user	how	owner	compare_state	label
 0x2b8f1e0	1	0x1b6c300	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor18visit_borrowed_str17h1d62626fdd906314E
 0x2b905a0	1	0x2cb6500	call	node-runtime	extent-mismatch	Listener bind poll (0x2b905a0)
 0x2bacad0	5	0x2ad7140	call	node-runtime	raw-equal	same compiled body as node115-storage-evm-hub-owners-57c42d0 (0x57c42d0), but 1 of 13 callee/data referents differ: +0x89 0x5162610->0x23b0180. Owner 
-0x2c7cba0	1	0x2cde430	call	abci	raw-equal	ABCI restore publisher live 2 (0x2c7cba0)
 0x2c7d5f0	3	0x2adce40	call	abci	raw-equal	ABCI state data path builder, CGU copy (0x2c7d5f0)
 0x2c7e4d0	2	0x2aeaef0	call	foundation	raw-equal	FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x2c7e4d0)
 0x2c7e9d0	1	0x2a5c7e0	call	foundation	raw-equal	FileModTimeTracker<T>::reload_if_changed for the firewall_ips file (base file_mod_time_tracker.rs; value a layout stand-in) (0x2c7e9d0)
 0x2c7ee90	2	0x2aeaef0	call	node-runtime	raw-equal	load hyperliquid_data/node_config.json into a file watcher without a fallback (0x2c7ee90)
 0x2c7f100	2	0x2ae6d70	call	foundation	raw-equal	FileModTimeTracker<T>::load of a fixed path (base file_mod_time_tracker.rs, load inlined), value type a layout stand-in (0x2c7f100)
-0x2c7f360	5	0x2b905a0	call	foundation	raw-equal	Listener inline delay poll (0x2c7f360)
+0x2c7f360	4	0x2b905a0	call	foundation	raw-equal	Listener inline delay poll (0x2c7f360)
 0x2c7fa40	2	0x2cb2570	call	foundation	raw-equal	Shell wait (model) foundation_spawn_wrapper::poll::<foundation_spawn_wrapper::wait::{closure#0}> (0x2c7fa40)
 0x2c820f0	2	0x2c8e280	call	consensus	raw-equal	consensus drop_in_place of a struct { Box<dyn Trait>, u64, X, Y } (second copy, 0x2c820f0)
 0x2c821c0	3	0x2ca8ff0	call	consensus	raw-equal	Consensus channels: drop Counted<UnboundedReceiver<Frame>> (0x2c821c0)
@@ -840,11 +819,11 @@ target	functions	first_user	how	owner	compare_state	label
 0x2c869b0	1	0x2cad9b0	call	storage/vendored-crates	raw-equal	rocksdb (0.21.0) _ZN4core3ptr114drop_in_place$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..
 0x2c86b80	1	0x2cb6500	call	node-runtime/rust-core	relocation-qualified	node poller handle cleanup model, original type unknown (second)
 0x2c86f90	1	0x2cb2570	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-2c86f90 (0x2c86f90)
-0x2c86fc0	2	0x2cc1120	call	foundation/rust-core	relocation-qualified	box discard (executed rows, 0x2c86fc0)
+0x2c86fc0	1	0x2cc1120	call	foundation/rust-core	relocation-qualified	box discard (executed rows, 0x2c86fc0)
 0x2c870b0	1	0x2cc1120	call	node-runtime	raw-equal	drop_in_place::<S124> (0x2c870b0)
 0x2c87260	1	0x2c95690	call	node-runtime	raw-equal	drop_in_place::<OptPairUnw176Vec304> (0x2c87260)
 0x2c87760	1	0x2c84ed0	call	node-runtime	raw-equal	drop_in_place::<Vec8AndMap40> (0x2c87760)
-0x2c881e0	2	0x2cc1120	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of the same 0x27a8-byte HyperEvm instance, another codegen-unit copy (layout stand-ins) (0x2c881e0)
+0x2c881e0	1	0x2cc1120	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of the same 0x27a8-byte HyperEvm instance, another codegen-unit copy (layout stand-ins) (0x2c881e0)
 0x2c89100	1	0x2c83b40	call	foundation/rust-core	raw-equal	Rust drop_in_place for L1Map
 0x2c891a0	1	0x2c95690	call jump	node-runtime	raw-equal	drop_in_place::<S206> (0x2c891a0)
 0x2c89270	1	0x2cb37d0	call	evm-rpc/vendored-crates	raw-equal	exact copy of node115-fp-i3922-forwarder-drop-174d2a0 (0x174d2a0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop
@@ -881,10 +860,10 @@ target	functions	first_user	how	owner	compare_state	label
 0x2c919f0	1	0x2c83b40	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place::<alt_state_decode::L1Map<alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState>> (0x2c919f0) [body matched at
 0x2c91ad0	2	0x2cb37d0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$axum_core..body..Body$GT$17h3551d93d1f7dfbc1E
 0x2c91c80	1	0x2cb6500	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x2c91c80): 3 of 3 references agree
-0x2c91ef0	1	0x2cad9b0	call	transport/rust-core	relocation-qualified	RPC body deadline cleanup (0x5a462f0) [FDE twin of 0x5a462f0; relocation destinations unverified]
+0x2c91ef0	2	0x2ca4090	call	transport/rust-core	relocation-qualified	RPC body deadline cleanup (0x5a462f0) [FDE twin of 0x5a462f0; relocation destinations unverified]
 0x2c92270	1	0x2cad9b0	call	transport/rust-core	relocation-qualified	RPC body measurement cleanup (0x5a466a0) [FDE twin of 0x5a466a0; relocation destinations unverified]
 0x2c92630	1	0x2cb6500	call	foundation/rust-core	raw-equal	Async cache construction drop with two boxed waits and the shared handle [rustc flag -Cllvm-args=-inline-cold-callsite-threshold=75]
-0x2c92940	1	0x2cad9b0	call	transport/rust-core	relocation-qualified	RPC timed header cleanup (0x5a47120) [FDE twin of 0x5a47120; relocation destinations unverified]
+0x2c92940	2	0x2ca4090	call	transport/rust-core	relocation-qualified	RPC timed header cleanup (0x5a47120) [FDE twin of 0x5a47120; relocation destinations unverified]
 0x2c92a70	1	0x2cc1120	call	consensus	raw-equal	same compiled body as node115-fp-re008-nested-future-drop-5a44740 (0x5a44740), but 3 of 4 callee/data referents differ: +0x2a 0x5a5b3b0->0x2ca4090, +0
 0x2c92cb0	1	0x2cb37d0	call	node-runtime	raw-equal	exact copy of node115-fp-i3922-forwarder-cancel-174dba0 (0x174dba0); every callee and data referent is equivalent. Owner from this copy's own callers.
 0x2c92e50	1	0x2cad9b0	call	transport/rust-core	relocation-qualified	RPC header measurement cleanup (0x5a47790) [FDE twin of 0x5a47790; relocation destinations unverified]
@@ -897,13 +876,11 @@ target	functions	first_user	how	owner	compare_state	label
 0x2c95250	1	0x2cb6500	call	node-runtime	raw-equal	drop_in_place::<S662> (0x2c95250)
 0x2c95690	1	0x2cb6500	call	node-runtime	raw-equal	drop_in_place::<S998> (0x2c95690)
 0x2c95a80	2	0x2cad9b0	call	node-runtime	raw-equal	core::ptr::drop_in_place::<error::NodeError> (16-CGU ThinLTO bt 0x70003, #3927 wave4)
-0x2c95b10	1	0x2cde430	call	abci/rust-core	relocation-qualified	Rust 1.95.0 ABCI restore drop live 2 (0x2c95b10)
 0x2c95d40	1	0x2cc1120	call	foundation/rust-core	relocation-qualified	Startup future cleanup core::ptr::drop_in_place::<app::wait::{closure#0}> (0x2c95d40)
 0x2c95ed0	2	0x2caa0b0	call	foundation/rust-core	relocation-qualified	Rust Bytes buffer drop at 0x2c95ed0 (layout representative)
 0x2c95ef0	1	0x2cb37d0	call	foundation/vendored-crates	relocation-qualified	http relocation-qualified match: _ZN4core3ptr41drop_in_place$LT$http..request..Parts$GT$17ha343e2a7c783f08fE
 0x2c96930	2	0x2b905a0	call	transport/rust-core	raw-equal	Listener retry cancellation (0x2c96930)
 0x2c96a50	1	0x2cb6500	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr63drop_in_place$LT$axum..routing..RouterInner$LT$$LP$$RP$$GT$$GT$17h120acebc21dfa1b3E
-0x2c96b90	1	0x2cde430	call	node-runtime	raw-equal	drop_in_place::<S245> (0x2c96b90)
 0x2c96c90	1	0x2b905a0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h51da039b87943d61E
 0x2c974e0	1	0x2cb6500	call	node-runtime	raw-equal	Disable worker signer request drop (0x2c974e0)
 0x2c977f0	1	0x2cad9b0	call	node-runtime	raw-equal	core::ptr::drop_in_place::<Option<Vec<(Box<[u8]>, Box<[u8]>)>>> (node-runtime CGU 2, #3927 wave5)
@@ -919,7 +896,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2c9cac0	1	0x2cc02d0	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr55drop_in_place$LT$tokio..net..tcp..stream..TcpStream$GT$
 0x2c9ce70	1	0x2cc1120	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-2c9ce70 (0x2c9ce70)
 0x2c9cea0	1	0x2c95250	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr39drop_in_place$LT$guardenv..Observer$GT$17he1ecb05ed9686b00E
-0x2c9d280	2	0x2cad9b0	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr57drop_in_place$LT$net_utils..tcp..asynchronous..Stream$GT$
+0x2c9d280	3	0x2ca4090	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr57drop_in_place$LT$net_utils..tcp..asynchronous..Stream$GT$
 0x2c9d340	1	0x2cc1120	call	node-runtime/rust-core	relocation-qualified	core::ptr::drop_in_place::<OptStrVec72> (node-runtime CGU 2, #3927 wave7)
 0x2c9d770	1	0x2cc1120	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for a struct of Vec<u32> at +0x10 and BTreeMap<u32, ()> at +0x28 (0x2c9d770)
 0x2c9d810	1	0x2cc1120	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) core::ptr::drop_in_place<E> [layout-equivalent representative types; callee bodies not reproduced: 0x2ca6e30]
@@ -937,17 +914,16 @@ target	functions	first_user	how	owner	compare_state	label
 0x2ca02f0	1	0x2c84ed0	call	consensus	raw-equal	Consensus channels: drop View (0x2ca02f0)
 0x2ca03a0	2	0x2c83b40	call	consensus	raw-equal	Consensus channels: drop PeerView (0x2ca03a0)
 0x2ca0760	2	0x2c95250	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17hafbdb501460010aeE.llvm.1246
-0x2ca0790	6	0x2b905a0	call	transport/rust-core	raw-equal	Listener timer entry drop (0x2ca0790)
+0x2ca0790	6	0x2b905a0	call jump	transport/rust-core	raw-equal	Listener timer entry drop (0x2ca0790)
 0x2ca08c0	1	0x2cab510	call	node-runtime	raw-equal	core::ptr::drop_in_place::<EnumVecUnw248> (#3927 wave8)
 0x2ca0990	4	0x2c95250	call	node-runtime	raw-equal	drop_in_place::<S248> (0x2ca0990)
 0x2ca0c10	1	0x2c95690	call	node-runtime	raw-equal	drop_in_place::<WrapVec296> (0x2ca0c10)
-0x2ca0d10	5	0x2b905a0	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr89drop_in_place$LT$net_utils..tcp..listener..sleep_seconds..$u7b$$u7b$closure$u7d$$u7d$$GT$
+0x2ca0d10	4	0x2b905a0	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr89drop_in_place$LT$net_utils..tcp..listener..sleep_seconds..$u7b$$u7b$closure$u7d$$u7d$$GT$
 0x2ca1190	1	0x2c95690	call	node-runtime	raw-equal	core::ptr::drop_in_place::<OptVecElem232> (node-runtime CGU 2, #3927 wave7)
 0x2ca1210	1	0x2cb6500	call	node-runtime/rust-core	relocation-qualified	core drop_in_place of an async fn future owning an optional group of three named tables, reference counted values and a String (layout stand-in) (0x2c
 0x2ca14a0	1	0x2cb6500	call	node-runtime	raw-equal	drop_in_place of an async fn state machine (0x2ca14a0)
 0x2ca1550	1	0x2c83b40	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size 0x178, align 8, out-of-line drop of the field at offset 0x0 [layout-equivalent representativ
 0x2ca1990	1	0x2c83b40	call	node-runtime/rust-core	relocation-qualified	core (rustc 1.95.0) drop glue for a struct of four L1Map-style VecDeque-or-BTreeMap fields, a 0xb0-byte value dropped out of line and a String with an
-0x2ca1b80	1	0x2cde430	call	node-runtime	raw-equal	drop_in_place of an async fn state machine (nested async fn inlined; layout stand-in) (0x2ca1b80)
 0x2ca1ca0	1	0x2cb6500	call	node-runtime/rust-core	relocation-qualified	core drop_in_place of an async fn future with four suspend points that awaits the open future and then a future taking over its socket and tables (lay
 0x2ca21a0	1	0x2cb37d0	call	foundation/vendored-crates	raw-equal	HTTP Request cleanup at 0x2ca21a0
 0x2ca2550	1	0x2c95690	call	node-runtime	raw-equal	drop_in_place::<S288> (0x2ca2550)
@@ -957,10 +933,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x2ca36b0	1	0x2c83070	call	node-runtime	raw-equal	core::ptr::drop_in_place::<OptVecElem88> (node-runtime CGU 2, #3927 wave7)
 0x2ca3ab0	1	0x2cb6500	call	node-runtime/rust-core	relocation-qualified	exact copy of node115-info-api-i3921-2dd6e70 (0x2dd6e70); every callee and data referent is equivalent. Owner from the reviewed move in RE-001-node115
 0x2ca3cd0	2	0x2cb2570	call	node-runtime/rust-core	relocation-qualified	core drop_in_place of an async fn future (state +0xa0) awaiting a blocking file operation: two Strings or a tokio JoinHandle, then the String at +0x20
-0x2ca4090	1	0x2cc1120	call		none	
+0x2ca4090	1	0x2cc1120	call	node-runtime	raw-equal	Async cancellation with connect, two shared-context states and timer release (0x2ca4090)
 0x2ca4540	1	0x2cb6500	call	foundation/rust-core	relocation-qualified	Two states: entry 0x2ca4540
-0x2ca6090	1	0x2cde430	call	node-runtime/rust-core	relocation-qualified	core drop_in_place of an async fn future (state +0x8be) awaiting one file operation per entry of a consumed BTreeMap (layout stand-in) (0x2ca6090)
-0x2ca6190	1	0x2cde430	call	node-runtime	raw-equal	drop_in_place of an async block (state byte +0x6f9; state 3 drops futures at +0x3c8 and +0x300, a String at +0x2d0 with flag +0x6fa and the moved capt
+0x2ca5820	1	0x2ca4090	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x2ca5820): 9 of 11 references agree
 0x2ca66b0	1	0x2cb6500	call	consensus	raw-equal	async fn future drop {Option<Vec<u32>>, two Arcs, awaitee at +0x40, state +0x1102} (0x2ca66b0)
 0x2ca69b0	1	0x2c95250	call	node-runtime	raw-equal	drop_in_place::<S255b> (0x2ca69b0)
 0x2ca6ab0	1	0x2cad9b0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17hafbdb501460010aeE.llvm.1246
@@ -982,6 +957,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2caaac0	1	0x2cad9b0	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w2-2caaac0 (0x2caaac0)
 0x2caad60	2	0x2cab080	call	evm-rpc/vendored-crates	relocation-qualified	exact copy of node115-fp-i3922-forwarder-drop-174f7f0 (0x174f7f0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop
 0x2caaef0	2	0x2c8e280	call	foundation/rust-core	relocation-qualified	drop_in_place of A97 (optional record with a 48-byte-bucket hash table, None in a nanosecond field) (0x2caaef0)
+0x2caaf60	1	0x2ca4090	jump	transport	raw-equal	TCP Stream::connect future drop (0x2caaf60)
 0x2cab080	2	0x2caa0b0	call jump	node-runtime	raw-equal	exact copy of node115-fp-i3922-request-cancel-174f8e0 (0x174f8e0); every callee and data referent is equivalent. Owner from this copy's own callers. S
 0x2cab510	1	0x2c95690	call	node-runtime	raw-equal	drop_in_place::<OptPairUnw176Vec248> (0x2cab510)
 0x2cab610	1	0x2b905a0	call	transport/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bi
@@ -991,15 +967,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x2cac170	1	0x2cad9b0	call	foundation	raw-equal	foundation node115-foundation-l1map-drop-w1-2cac170 (0x2cac170)
 0x2cac260	1	0x2cc02d0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place, type not identified (0x2cac260): 2 of 4 references agree
 0x2cac380	1	0x2cc1120	call	node-runtime	raw-equal	Nested timeout outer future drop (0x2cac380)
-0x2cac980	1	0x2cde430	call	node-runtime	raw-equal	Generated wallet result (0x2cac980)
-0x2cac9f0	1	0x2cde430	call	node-runtime	raw-equal	Action decode result (0x2cac9f0)
-0x2caca58	2	0x2ae41e0	call	foundation/rust-core	relocation-qualified	foundation node115-i3929-sw1-2caca58 (0x2caca58)
 0x2cad810	1	0x2ad7140	call	node-runtime	raw-equal	candidates::shuffle_deque (0x2cad810)
 0x2cad9b0	1	0x2cc1120	call		none	
 0x2cb1eb0	1	0x2cc1120	call	node-runtime	raw-equal	Gossip RPC request poll, timeout setup called (0x2cb1eb0)
-0x2cb2570	1	0x2cde430	call	node-runtime	raw-equal	node/src/hl_node.rs: reachability check future poll (0x2cb2570)
-0x2cb37d0	1	0x2cde430	call		none	
-0x2cb6500	1	0x2cde430	call		none	
 0x2cbbbe0	1	0x2cb6500	call		none	
 0x2cbfd10	2	0x2af45f0	call	node-runtime	raw-equal	round tracker built from the state and filled from one snapshot (layout stand-in) (0x2cbfd10)
 0x2cc9a70	1	0x2cc1120	address	transport	raw-equal	NodeIp::fmt@0x2cc9a70
@@ -1048,7 +1018,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x2d4ebd0	1	0x2ad0db0	call	foundation	raw-equal	Clocked gossip writer for closing gossip stream because no quorum yet (0x2d4ebd0)
 0x2d4f790	2	0x2e071c0	call	foundation	raw-equal	Listener retry delay poll (0x5a2f550) [FDE twin of 0x5a2f550; relocation destinations unverified]
 0x2d94c50	1	0x1f20570	call	foundation	raw-equal	JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d94c50)
-0x2db0380	2	0x2ae41e0	call	foundation	raw-equal	foundation L1Map get or get_mut (0x2db0380)
 0x2dbdf80	2	0x2adce40	call	foundation	raw-equal	foundation L1Map insert four-byte key / tagged 48-byte value (0x2dbdf80, layout witnesses)
 0x2dc17f0	2	0x2accee0	call	foundation	raw-equal	foundation L1Map insert u64 / 168-byte record (0x2dc17f0, layout witnesses)
 0x2dc8e90	1	0x2754e50	call	foundation	raw-equal	foundation L1Map insert u64 / BTreeSet of 20-byte keys (0x2dc8e90, layout witnesses)
@@ -1071,12 +1040,11 @@ target	functions	first_user	how	owner	compare_state	label
 0x2dfeca0	2	0x2e071c0	call	transport/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr89drop_in_place$LT$net_utils..tcp..listener..sleep_seconds..$u7b$$u7b$closure$u7d$$u7d$$GT$
 0x2e02d90	1	0x2b1df60	call	foundation/rust-core	relocation-qualified	core (rustc 1.95.0) drop of the same boxed 0x42c8-byte struct, another codegen-unit copy (layout stand-ins) (0x2e02d90)
 0x2e06ac0	2	0x2accee0	call	node-runtime	raw-equal	node::channel::delayed (Arc<X> item) (0x2e06ac0)
-0x2e22690	2	0x2ae41e0	call	foundation/vendored-crates	relocation-qualified	ecdsa 0.16.9 SigningKey::<k256::Secp256k1>::random::<rand 0.8.5 ThreadRng>, PublicKey::from_secret_scalar inlined (0x2e22690)
 0x2e31fb0	4	0x1eb4400	call	foundation/vendored-crates	raw-equal	serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h8d2e9ae6a27e54bfE
 0x2e35c80	2	0x2aeaef0	call	foundation/vendored-crates	relocation-qualified	axum (0.6.20) _ZN4axum7routing19Router$LT$S$C$B$GT$3new17h21d4c0e5d0dcfddeE
 0x2e375a0	2	0x2aeaef0	call	evm-rpc	raw-equal	evm-rpc method router constructor (0x2e375a0)
 0x2e3a710	2	0x2acc860	call	foundation	raw-equal	foundation L1Map<16B entry> PartialEq::eq at 0x2e3a710
-0x2e41fb0	17	0x2ad7140	address	foundation/vendored-crates	raw-equal	Chrono 0.4.38 DelayedFormat display template
+0x2e41fb0	15	0x2ad7140	address	foundation/vendored-crates	raw-equal	Chrono 0.4.38 DelayedFormat display template
 0x2e4aae0	1	0x2b41b70	call	foundation/vendored-crates	relocation-qualified	tokio (1.54.1) _ZN96_$LT$tokio..runtime..task..join..JoinHandle$LT$T$GT$$u20$as$u20$core..future..future..Futur
 0x2e4adb0	1	0x2b41b70	call	foundation/vendored-crates	relocation-qualified	tokio (1.54.1) _ZN96_$LT$tokio..runtime..task..join..JoinHandle$LT$T$GT$$u20$as$u20$core..future..future..Futur
 0x2e4b110	1	0x2ae27c0	call	node-runtime/vendored-crates	relocation-qualified	tokio (1.54.1) JoinHandle::poll for a node/src/evm_kvs.rs task output (72-byte, 69-tag layout stand-in; drop callee 0x2df4850 not matched) (0x2e4b110)
@@ -1111,7 +1079,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x38d2920	5	0x2ad7140	call	l1-shared	raw-equal	l1/utils rmp_blake3 (l1/src/utils.rs:28:43)
 0x38d7f20	1	0x2b41b70	call	l1-shared	raw-equal	l1/utils hard_link_and_replace (l1/src/utils.rs:121:5)
 0x38d8240	1	0x2b41b70	call	abci	raw-equal	abci periodic ABCI state path pair: day = Utc::now().naive_local().date(); (periodic_abci_state_path(height, day) [0x38d8100], format!("{}/{}/{}", sta
-0x38d9c60	5	0x2ae41e0	call		none	
+0x38d9c60	3	0x5a70c20	call		none	
 0x38f9130	1	0x38ecfe0	call	foundation	raw-equal	Drop of the rolling record writer, with its last flush, copy (0x38f9130)
 0x392dd50	1	0x38ecfe0	call jump	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
 0x3b9c720	1	0x3101700	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17he622a743c5a1f747E
@@ -1152,9 +1120,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x41f1430	1	0x32b03e0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_map17h00473ba522969a47E
 0x41f20e0	1	0x32b03e0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_seq17h00b912bcd61bb08dE
 0x41f28c0	1	0x32b03e0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_str17h002bb9c4df206bddE
-0x422e410	3	0x2ae41e0	call	foundation	raw-equal	base file reader read_from_file<AbciStateDe>, second copy (0x422e410)
-0x422ed40	2	0x2ae41e0	call	abci	raw-equal	ABCI state writer write_value<T> (/dev/null skip, .rmp or pretty JSON), copy 0x422ed40
-0x4301af0	3	0x2ae41e0	address	foundation/rust-core	relocation-qualified	core::fmt 20-byte field display (0x150d0c0) [FDE twin of 0x150d0c0; relocation destinations unverified]
+0x422e410	1	0x564a680	call	foundation	raw-equal	base file reader read_from_file<AbciStateDe>, second copy (0x422e410)
+0x4301af0	1	0x4faca70	address	foundation/rust-core	relocation-qualified	core::fmt 20-byte field display (0x150d0c0) [FDE twin of 0x150d0c0; relocation destinations unverified]
 0x43bca60	4	0x2934140	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h7ebe6b01d7e23d43E
 0x43bd910	3	0x38dc5a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
 0x446af70	1	0x2a50930	call	dex-registry	raw-equal	dex-registry dex_clearinghouses_get_by_name_254 (RE-007-node115-dex-registry-logic-byte-matches)
@@ -1163,7 +1130,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x451d7f0	1	0x4fc3dc0	call	l1-shared	raw-equal	BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build (0x451d7f0)
 0x4524ae0	1	0x32b03e0	call	l1-shared	raw-equal	exact copy of node115-re008-newtype-deserialize-round-535ea20 (0x535ea20); every callee and data referent is equivalent. Owner from this copy's own ow
 0x4524b00	1	0x2fb78c0	call	foundation/vendored-crates	raw-equal	serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
-0x452aab0	3	0x2ad7140	call	abci	extent-mismatch	Linked checkpoint run_maybe_blocking (0x452aab0)
+0x452aab0	3	0x2ad7140	call		none	
 0x452db50	2	0x2b1df60	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr78drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_XA$GT$$GT$17h021f497c5567aa1dE [layout-e
 0x4554cb0	1	0x3ced0f0	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x4554cb0)
 0x457cee0	1	0x5a82670	address	foundation/rust-core	relocation-qualified	core::fmt 20-byte field display (0x150d0c0) [FDE twin of 0x150d0c0; relocation destinations unverified]
@@ -1748,13 +1715,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x5649060	1	0x2accee0	call	node-runtime	raw-equal	replica live greeting read (0x5649060)
 0x5649680	1	0x5a6bfb0	call	abci	raw-equal	Slow ABCI engine: constructor with its profiled state lock and worker pool (0x5649680)
 0x5649df0	1	0x5a6cbc0	call	node-runtime	raw-equal	chain read counter (0x5649df0)
-0x564a410	2	0x2ae41e0	call	node-runtime	raw-equal	Wallet from Option<String> key, hl_node.rs:493-494 (0x564a410)
-0x564a680	2	0x2ae41e0	call	abci	raw-equal	ABCI restore unwrap boundary (state.rs:102:40, hl_node.rs:346:66) (0x564a680)
 0x564ad60	9	0x2accee0	address call	node-runtime	raw-equal	node-runtime node-runtime <NodeError as core::fmt::Display>::fmt (22-variant niche-tagged runtime error Display, 0x564ad60) (RE-005-node115-transport-
 0x564b200	1	0x5444cb0	address	abci	raw-equal	l1_hash_fmt_564b200
-0x564cce0	1	0x2ae41e0	call	node-runtime	raw-equal	Command, chain and key from the command line, hl_node.rs:21 (0x564cce0)
 0x564d390	1	0x5654bf0	call	node-runtime	raw-equal	node/src/hl_node.rs parse_non_validator_opts (0x564d390)
-0x564d700	1	0x2ae41e0	call	node-runtime	raw-equal	hl-node Args: StructOpt augment_clap (0x564d700)
 0x564df90	1	0x561fca0	jump	node-runtime	raw-equal	node/src/hl_node.rs clap validator closure for Chain (0x564df90)
 0x564e1a0	1	0x564d700	call	node-runtime	raw-equal	hl-node Command: StructOpt augment_clap (0x564e1a0)
 0x56544b0	1	0x561fcb0	jump	node-runtime	raw-equal	node/src/hl_node.rs clap validator closure for u64 (0x56544b0)
@@ -1910,7 +1873,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5964590	1	0x5a82670	call	foundation/vendored-crates	relocation-qualified	tokio::sync::broadcast::channel [stand-in type arguments] (0x5964590)
 0x5966e00	2	0x595aff0	call	foundation/vendored-crates	relocation-qualified	masked twin of FDE 0x150d950 (0x5966e00)
 0x5969290	1	0x5a82670	call	foundation/vendored-crates	relocation-qualified	tokio 1.53.1 (rustc 1.95.0) Drop for broadcast Receiver<Ev>: rx_cnt decrement, close notify, drain to tail via recv_ref [payload Ev is a layout stand-
-0x59d3250	2	0x4facd10	call	consensus/rust-alloc	relocation-qualified	exact copy of node115-consensus-pair-iter-2827540 (0x2827540); every callee and data referent is equivalent. Source window: alloc::vec::IntoIter::drop
+0x59d3250	3	0x4facd10	call	consensus/rust-alloc	relocation-qualified	exact copy of node115-consensus-pair-iter-2827540 (0x2827540); every callee and data referent is equivalent. Source window: alloc::vec::IntoIter::drop
 0x59d39b0	1	0x51cee20	call	node-runtime/rust-core	relocation-qualified	Iterator row cleanup model, original type unknown (release)
 0x59d3c70	2	0x5443930	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0 sysroot) Drop for vec::IntoIter of L1Map rows [stand-in types] (0x59d3c70)
 0x59d3d30	7	0x4e25b00	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 3 identical bodi
@@ -1962,11 +1925,11 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a3bb70	1	0x5a806f0	call	node-runtime	raw-equal	NV stream reader future drop (0x5a3bb70)
 0x5a3bd30	1	0x5a71040	call	consensus	raw-equal	Consensus status and channels: drop Counted<UnboundedReceiver<Numbered<Bytes>>> (0x5a3bd30)
 0x5a3c2b0	1	0x5a82670	call	node-runtime	raw-equal	drop_in_place of a gossip connect/bootstrap async state machine (state byte +0x58, Vec<u32> at 0): suspend 3 drops an inner future at +0x60; suspend 4
-0x5a3c400	2	0x5a82670	call	node-runtime/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of an async block: state +0x198; 0 drops the Vec<Split> upvar (0x5b4c550); 3 drops the nested Arc enum +0x118 and +0
+0x5a3c400	3	0x5a49fd0	call	node-runtime/rust-core	relocation-qualified	core (rustc 1.95.0) drop_in_place of an async block: state +0x198; 0 drops the Vec<Split> upvar (0x5b4c550); 3 drops the nested Arc enum +0x118 and +0
 0x5a3c720	1	0x5a64aa0	call	foundation/vendored-crates	relocation-qualified	same compiled body as node115-i3929-hse-2c83890 (0x2c83890), but 3 of 5 callee/data referents differ: +0x8 0x2c9d340->0x5a50710, +0x1e 0x2c9d280->0x5a
 0x5a3ca90	1	0x5a5e290	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr106drop_in_place$LT$tokio..runtime..io..scheduled_io..ScheduledIo..readiness..$u7b$$u7b$closure$u7d$$u7d$$GT$17h0324ddd5e120f
 0x5a3cd30	1	0x5a5e290	call	foundation/rust-core	raw-equal	rustc 1.95.0 _ZN4core3ptr107drop_in_place$LT$tokio..runtime..io..registration..Registration..readiness..$u7b$$u7b$closure$u7d$$u7d$$GT$17h51124c3c87fe
-0x5a3cfc0	1	0x5a82670	call	consensus	raw-equal	Consensus messages: drop Split (0x5a3cfc0)
+0x5a3cfc0	2	0x5a49fd0	call	consensus	raw-equal	Consensus messages: drop Split (0x5a3cfc0)
 0x5a3d030	1	0x5a64aa0	call	node-runtime	raw-equal	drop_in_place of the checkpoint transfer future, with a worker thread handle (layout stand-in) (0x5a3d030)
 0x5a3d370	1	0x5a82670	call	foundation/rust-core	relocation-qualified	State byte: entry 0x5a3d370
 0x5a3d650	1	0x5a806f0	call	foundation/rust-core	relocation-qualified	Cleanup: entry 0x5a3d650
@@ -2025,8 +1988,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a49ac0	1	0x5a806f0	call	node-runtime	raw-equal	NV stream timed future drop (0x5a49ac0)
 0x5a49c40	1	0x5a806f0	call	foundation/rust-core	relocation-qualified	State-specific clear: entry 0x5a49c40
 0x5a49ed0	1	0x5a82670	call	node-runtime	raw-equal	Gossip drain future drop (0x5a49ed0)
-0x5a49fd0	1	0x5a82670	call		none	
-0x5a4a380	1	0x5a82670	call	foundation/rust-core	relocation-qualified	Owner transfer: entry 0x5a4a380
+0x5a49fd0	1	0x5a82670	call	node-runtime	raw-equal	Peer work cancellation at stream and peer-following sites (0x5a49fd0)
+0x5a4a380	2	0x5a49fd0	call	foundation/rust-core	relocation-qualified	Owner transfer: entry 0x5a4a380
 0x5a4a630	1	0x5a82670	call	foundation/rust-core	relocation-qualified	drop_in_place of a future awaiting a nested request with a time limit (0x5a4a630)
 0x5a4a6f0	2	0x5a321c0	call	foundation/rust-core	relocation-qualified	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
 0x5a4aa40	1	0x5a6a640	call	transport	raw-equal	Gossip RPC connect retry future drop (0x5a4aa40)
@@ -2141,9 +2104,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a6db30	2	0x5443930	call	exchange	raw-equal	Exchange digest publication every 10,000 heights at 0x5a6db30 (Rust ThinLTO layout probe)
 0x5a6dd30	2	0x2aeaef0	call	node-runtime	raw-equal	replica line writer at start-up: checkpoint copy and upload, then the writer (0x5a6dd30)
 0x5a70660	2	0x5443930	call	node-runtime	raw-equal	alert on validator to signer changes every 10,000 blocks (typed stand-ins) (0x5a70660)
-0x5a70c20	2	0x2ae41e0	call	node-runtime	raw-equal	builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer, nb::mk_c4(bool, u64, u64) -> Out (record layout i
-0x5a70cc0	2	0x2ae41e0	call	node-runtime	raw-equal	builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer, nb::mk_c3(bool, u64, u64) -> Out (record layout i
-0x5a70d60	2	0x2ae41e0	call	node-runtime	raw-equal	builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer, nb::mk_a8(bool, [u8; 20], u64, 
 0x5a70f30	3	0x2ad4dc0	call	node-runtime	raw-equal	log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000, nb::log_writer(
 0x5a81590	1	0x5a806f0	call	node-runtime	raw-equal	NV closed receiver error (0x5a81590)
 0x5a81650	1	0x5a897e0	call	node-runtime	raw-equal	node/src/nv_stream.rs: apply a batch of client blocks (0x5a81650)
@@ -2155,7 +2115,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a8aed0	1	0x59ed8f0	address	abci	raw-equal	l1_hash_fmt_5a8aed0
 0x5a8b000	1	0x5a82670	address	transport	raw-equal	NodeIp::fmt@0x5a8b000
 0x5a8b130	2	0x2aaea40	call	node-runtime	raw-equal	Drain of the pending crash height record, node/src/node.rs:488 (0x5a8b130)
-0x5a8b3e0	5	0x5a5d5a0	address call	consensus/rust-alloc	relocation-qualified	Consensus channels: Arc<Vec<Row>>::drop_slow (0x5a8b3e0)
+0x5a8b3e0	6	0x5a49fd0	address call jump	consensus/rust-alloc	relocation-qualified	Consensus channels: Arc<Vec<Row>>::drop_slow (0x5a8b3e0)
 0x5a8b630	3	0x2af45f0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0) Arc::drop_slow of a 0xa8-byte allocation with two ring-or-B-tree maps and one B-tree (layout stand-ins) (0x5a8b630)
 0x5a8b840	9	0x2ac67f0	call	foundation/rust-alloc	relocation-qualified	Shared tail: entry 0x5a8b840
 0x5a8b8e0	13	0x2aa2510	call	node-runtime/rust-alloc	relocation-qualified	alloc::sync::Arc<replica greeting>::drop_slow (0x5a8b8e0)
@@ -2172,10 +2132,10 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a8c870	4	0x2ad4dc0	call	foundation/rust-alloc	relocation-qualified	Shared payload: entry 0x5a8c870
 0x5a8c980	2	0x2ae27c0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h912886ae139d4fa3E
 0x5a8c9f0	8	0x2aaea40	call	foundation/rust-alloc	relocation-qualified	Arc slow release (Arc payload +16 allocation 2944)
-0x5a8cdb0	10	0x2ac67f0	call jump	consensus/rust-alloc	raw-equal	Arc::drop_slow for 0x708-byte allocation shared by startup futures and override watcher (layout representative)
+0x5a8cdb0	10	0x2ac67f0	call jump		none	
 0x5a8d060	5	0x2aaea40	address call	consensus/rust-alloc	relocation-qualified	Consensus batch-29: Arc<Vec<Elem168> + [u64; 4]>::drop_slow (consensus vector-element drop) (0x5a8d060)
 0x5a8d2d0	2	0x2aeaef0	call	consensus/rust-alloc	relocation-qualified	Consensus batch-29: Arc<()>::drop_slow (consensus unit-payload release) (0x5a8d2d0)
-0x5a8d7c0	5	0x5a5d5a0	address call	foundation/rust-alloc	relocation-qualified	Consensus ownership envelope (0x5a8d7c0)
+0x5a8d7c0	6	0x5a49fd0	address call	foundation/rust-alloc	relocation-qualified	Consensus ownership envelope (0x5a8d7c0)
 0x5a8da20	2	0x2ac67f0	call	foundation/rust-alloc	relocation-qualified	alloc::sync::Arc<Lock<Tracked>>::drop_slow, 0x730-byte allocation [stand-in type arguments] (0x5a8da20)
 0x5a8ddb0	1	0x2c83b40	call	consensus/rust-alloc	relocation-qualified	Consensus batch-29: Arc<String + [u64; 2]>::drop_slow (consensus named payload release) (0x5a8ddb0)
 0x5a8e090	2	0x2c83b40	call	foundation/rust-alloc	relocation-qualified	Arc strides: entry 0x5a8e090
@@ -2183,7 +2143,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5a8e3c0	10	0x2aaea40	call	node-runtime/rust-alloc	relocation-qualified	Arc::drop_slow of the locked child peers map (0x5a8e3c0)
 0x5a8e4c0	7	0x2aaea40	call	node-runtime/rust-alloc	relocation-qualified	Arc::drop_slow of the 0xb28-byte locked state (0x5a8e4c0)
 0x5a8e530	1	0x51cf360	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0) Arc<T>::drop_slow, ArcInner 0x40 bytes, T = (Option<byte buffer>, 0x18-byte part with an out-of-line drop) [layout-equivalent sta
-0x5a8e5b0	2	0x5a806f0	call		none	
+0x5a8e5b0	2	0x5a806f0	call	foundation/rust-alloc	raw-equal	Arc::drop_slow for a three-owner slot with unwind cleanup (0x5a8e5b0)
 0x5a8e750	1	0x5a62220	call	foundation/rust-alloc	relocation-qualified	Arc slow release (Arc payload +24 allocation 536)
 0x5a8e7c0	9	0x2accee0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha09ff6975277027dE
 0x5a8ea90	3	0x2ad7140	call	foundation/rust-alloc	relocation-qualified	alloc (rustc 1.95.0) Arc<T>::drop_slow, ArcInner 0x78 bytes, T = Drop type holding Option<Arc<_>> (drop_slow via GOT) and a 0x60-byte part [layout-equ
@@ -2264,12 +2224,10 @@ target	functions	first_user	how	owner	compare_state	label
 0x5bb5650	47	0x2a5c2e0	call jump	foundation/vendored-crates	raw-equal	parking_lot (0.12.3,0.12.5) _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h85d992166f0209eeE
 0x5bb59d0	48	0x2a5c2e0	call	transport/vendored-crates	relocation-qualified	IP registry parking_lot contended lock (0x5bb59d0)
 0x5bb78f0	1	0x5a35f50	address	foundation/vendored-crates	raw-equal	primitive-types 0.12.2: _ZN60_$LT$primitive_types..H256$u20$as$u20$core..fmt..Display$GT$3fmt17h60e43922159ed5f7E
-0x5bb8420	2	0x2ae41e0	address	foundation/vendored-crates	raw-equal	primitive-types 0.12.2: one of 2 identical bodies, e.g. _ZN61_$LT$primitive_types..H256$u20$as$u20$core..fmt..LowerHex$GT$3fmt17hc870ba99d5092a2dE
 0x5bb89f0	1	0x564a410	call	foundation/vendored-crates	raw-equal	primitive-types 0.12.2: _ZN68_$LT$primitive_types..H256$u20$as$u20$core..str..traits..FromStr$GT$8from_str17he87caa83ce830709E
 0x5bb9340	4	0x2cad810	call	foundation/rust-std	raw-equal	std (rustc-1.95.0-sysroot) _ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17hf6bc4b85e46f3850E.llvm.17883673292925991201
-0x5bb9730	2	0x2ae41e0	call	foundation/vendored-crates	raw-equal	Rust _ZN4rand4rngs6thread10thread_rng
 0x5bb9850	2	0x2933eb0	call	foundation/vendored-crates	raw-equal	rand (0.10.4,0.8.5) _ZN4rand4rngs7adapter9reseeding29ReseedingCore$LT$R$C$Rsdr$GT$19reseed_and_generate17hb9ddcc9944
-0x5bb99c0	6	0x2ae41e0	call	foundation/rust-alloc	raw-equal	Rust _ZN5alloc2rc15Rc$LT$T$C$A$GT$9drop_slow
+0x5bb99c0	4	0x2cad810	call	foundation/rust-alloc	raw-equal	Rust _ZN5alloc2rc15Rc$LT$T$C$A$GT$9drop_slow
 0x5bba800	2	0x2933eb0	call	foundation/vendored-crates	raw-equal	rand_chacha 0.3.1/0.9.0: one of 4 identical bodies, e.g. _ZN11rand_chacha4guts11refill_wide17h2800059e5fbeac31E
 0x5bc2a80	1	0x5a6dd30	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hf167f1b8e38e7867E (one of 11 identical bodies)
 0x5bc3d60	2	0x5a63100	call	evm/rust-alloc	raw-equal	alloc () _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hc8021089d094c382E
@@ -2288,7 +2246,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5c826e0	1	0x2b1df60	call	foundation/rust-std	raw-equal	Rust _RNvCsfLfy6EI15iL_7___rustc24___rust_foreign_exception
 0x5c84210	65	0x2a45950	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
 0x5c842e0	66	0x2a45950	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now
-0x5c87d50	87	0x15a12e0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+0x5c87d50	85	0x15a12e0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
 0x5c8afb0	1	0x5a35f50	call	foundation/rust-std	raw-equal	std (rustc-1.95.0-sysroot) _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture
 0x5c8b7a0	5	0x2ad7140	call	foundation/rust-std	relocation-qualified	std (rustc-1.95.0-sysroot) _RNvMs7_NtNtNtNtCsjrHSEGnQ3l9_3std3sys3net10connection6socketNtB5_11TcpListener11socket_addr.llv
 0x5c8e8c0	1	0x595a6b0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMs8_NtCsjrHSEGnQ3l9_3std4pathNtB5_10Components7as_path
@@ -2296,10 +2254,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x5c98b40	7	0x2ad7140	call	foundation/rust-alloc	raw-equal	std (rustc-1.95.0-sysroot) _RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtNtNtCsjrHSEGnQ3l9_3std6thread6thread5InnerNtNtBM_5alloc6SystemE9drop_slowBM_
 0x5c9a260	1	0x15689d0	call	foundation/rust-std	relocation-qualified	std (rustc-1.95.0-sysroot) _RNvNtCsjrHSEGnQ3l9_3std3env11current_exe
 0x5c9a530	2	0x2aeaef0	call	foundation/rust-std	relocation-qualified	std (rustc-1.95.0-sysroot) _RNvNtCsjrHSEGnQ3l9_3std3env7args_os
-0x5c9b030	2	0x2ae41e0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvNtCsjrHSEGnQ3l9_3std7process4exit
 0x5c9b050	8	0x59ec200	call	foundation/rust-std	raw-equal	std::process::abort
 0x5c9b5d0	3	0x2ad7140	call	foundation/rust-std	relocation-qualified	std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) std::io::stdio::print_to_buffer_if_captur
-0x5c9b830	31	0x15a12e0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio6__print
+0x5c9b830	29	0x15a12e0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio6__print
 0x5c9b900	2	0x4fb98f0	call	foundation/rust-std	relocation-qualified	rustc 1.95.0 _RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio7__eprint
 0x5c9ca30	1	0x5a35f50	call	foundation/rust-std	relocation-qualified	std (rustc-1.95.0-sysroot) _RNvNtNtCsjrHSEGnQ3l9_3std3sys2fs8read_dir
 0x5c9d1c0	7	0x2ae1690	call	foundation/rust-std	raw-equal	held lock access panic
@@ -2320,10 +2277,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x5ce1860	1	0x2a90e10	address	foundation/vendored-crates	raw-equal	tokio 1.44.2/1.45.1/1.46.1/1.52.3/1.54.1: one of 7 identical bodies, e.g. _ZN77_$LT$tokio..runtime..task..error..JoinError$u20$as$u20$core..fmt..Displ
 0x5ce1f50	1	0x2ae1690	call	foundation/rust-std	raw-equal	std (rustc-1.95.0-sysroot) _ZN3std6thread5local17LocalKey$LT$T$GT$4with17hb952247ebbd7d4c5E
 0x5ce5db0	1	0x2ae1690	call	foundation/vendored-crates	raw-equal	tokio (1.52.3) _ZN5tokio4sync6notify15NotifiedProject13drop_notified17h4a5b12efafa9929bE.llvm.74453875070612573
-0x5ce5fb0	1	0x2cde430	call	foundation/vendored-crates	raw-equal	tokio (1.53.1) _ZN5tokio4sync6notify15NotifiedProject13poll_notified17h08d58123c9394565E.llvm.17560241399880877
-0x5ce86d0	25	0x2a64130	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha6057981584fe1e9E
+0x5ce86d0	24	0x2a64130	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha6057981584fe1e9E
 0x5ce88c0	1	0x5a5e290	call	transport/rust-alloc	raw-equal	alloc Arc::drop_slow Tokio semaphore 56B (0x5ce88c0)
-0x5ce8da0	25	0x2a64130	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4c45b5e1b6a2ae6eE
+0x5ce8da0	24	0x2a64130	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4c45b5e1b6a2ae6eE
 0x5ce91b0	3	0x5a34440	call	foundation/vendored-crates	raw-equal	tokio 1.53.1 _ZN5tokio4sync4task12atomic_waker11AtomicWaker15register_by_ref
 0x5ce94c0	13	0x2accee0	call	foundation/vendored-crates	raw-equal	tokio (1.52.3) _ZN5tokio4time7timeout10poll_delay17h16871748bf108008E
 0x5ce9840	15	0x2accee0	address	transport/vendored-crates	raw-equal	Elapsed Display in client timeout (0x5ce9840)
@@ -2361,9 +2317,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x5d35660	4	0x2ad7140	call	foundation/native-libraries	raw-equal	librocksdb-sys 0.11.0+8.1.1 rocksdb_options_create
 0x5d35930	4	0x2ad7140	call	foundation/native-libraries	raw-equal	librocksdb-sys 0.11.0+8.1.1 rocksdb_options_destroy
 0x5d3a910	3	0x2ad7140	call	foundation/native-libraries	raw-equal	librocksdb-sys 0.11.0+8.1.1 rocksdb_writebatch_destroy
-0x6355830	84	0x15689d0	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+0x6355830	83	0x15689d0	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
 0x6355900	1	0x2cad9b0	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_calloc
 0x63577f0	1	0x5a6cbc0	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_mallocx
 0x635a7a0	3	0x2cd7660	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_realloc
-0x635de30	259	0x14ffda0	address call jump	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+0x635de30	258	0x14ffda0	address call jump	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
 0x63f0080	2	0x2aeaef0	call	foundation/compiler-builtins	raw-equal	Rust 1.95.0 __powidf2
