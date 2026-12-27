@@ -186,7 +186,7 @@ GENERATED_PREFIXES = ("research/catalogue/", "research/byte-windows/",
 
 
 def file_loss(base, parents, merged):
-    """Paths a parent changed since the base (blob maps: path -> blob id) that the merge set back."""
+    """Paths a parent changed since the base (blob maps: path -> (mode, blob id)) that the merge set back."""
     lost = set()
     for pf in parents:
         for path in set(pf) | set(base):
@@ -203,7 +203,13 @@ def blobs(rev):
     for rec in out.split(bytes(1)):
         if rec:
             meta, path = rec.split(b"\t", 1)
-            res[path.decode()] = meta.split()[2].decode()
+            # Carry the mode beside the blob id: a parent that only
+            # chmods a file (or turns it into a symlink to the same
+            # bytes) changed it since the base, and a merge setting
+            # the mode back lost that change invisibly when only the
+            # blob id was compared.
+            mode, _type, blob = meta.split()
+            res[path.decode()] = (mode.decode(), blob.decode())
     return res
 
 
