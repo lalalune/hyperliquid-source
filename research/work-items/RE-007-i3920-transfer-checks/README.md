@@ -18,6 +18,7 @@ amount in wei and the amount as signed USD.
 - `0x15`: the user has a row in the map at `+0x1588`, and the collateral token is not 0 or the byte at `+0xb7` of the row is 0.
 - Tag 2 takes the net value `0x4479470` with mode 2 as the amount. Wei is 100 times the amount, 0 for a negative one.
 - `0x106`: the product does not fit 64 bits, or (tag 0) `0x3bf4fa0` refuses the wei in the spot state at `+0x80`.
+- Tag 0 or 1 with an amount above the signed 64-bit range panics at `l1/src/qtys/mod.rs:847:1`.
 - `0x34`: (tag 1) the available balance `0x446bdd0` is below the amount.
 
 `0x2c64870` calls it with tag 2 for every dex.
@@ -41,7 +42,8 @@ Called only by `0x2a88a20`, for a dex other than 0.
 - The parameter that chooses the way is an aggregate of eight bytes passed in a register. The node tests bit 0 of its first
   byte. The caller sets the rest to zero, so the other fields and the type are **unknown**.
 
-These are inferences from equal code. The split into crates and codegen units is ours: `l1` 1, `st` 3, `act` 256.
+These are inferences from equal code. The split into crates and codegen units is ours: `l1` 1, `st` 3, `act` 256. With 16 units
+for all three, `0x2a88650` keeps its bytes and `0x2a83ae0` does not (727 bytes).
 
 ## Operands
 
@@ -49,13 +51,16 @@ records.json has the destination of each of the 52 fields. None is wrong or unkn
 
 - same symbols: `_rjem_malloc`, `_Unwind_Resume`, `memcmp`, `unwrap_failed`, `panic_in_cleanup`, `handle_error`, `Once::call`;
 - equal bodies: the two ring searches `0x24cd450` (477 bytes) and `0x45584b0` (289 bytes);
-- equal text, panic locations (file name, line and column) and vtable sizes.
+- equal text, panic locations (file name, line and column) and vtable sizes;
+- equal bodies behind the vtables `0x6447488` (`Debug` of `TryFromIntError`, `0x2a5dd20`) and `0x6476b20` (`0x3ced300`, `0x3c4c590`).
 
 Different by construction, not compared and not credited:
 
 - stand-in bodies with the signature that the calls show: `0x4479470`, `0x447c3b0`, `0x446bdd0`, `0x3bf4fa0`, `0x4716cc0`, `0x4524e40`;
 - the releases `0x44e0810` and `0x2aae850` and the `Debug` function `0x46ef6d0` of the error. The stand-in `Error` has the size,
   the alignment and the tags used here, but invented payloads;
+- the `Debug` function of `TryFromIntError` behind the vtable `0x648c598` (field `+0x332` of `0x2a83ae0`): the same function of core,
+  but the copy that this build puts there has 304 bytes and the node's `0x43cce10` has 293;
 - the initializer of the shared empty spot rows at `0x64fd958`, reached through the closure vtable at `0x6476b20`.
 
 `release_rows` and `value` in `src/act/room.rs` are not functions of the node. They keep the release of `Result<Usd, Error>` a
