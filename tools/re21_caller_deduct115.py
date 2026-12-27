@@ -13,6 +13,17 @@ programs, the binary is never executed) and compares every case with one pure-Py
 reconstruction.  Negative controls show that wrong reconstructions and corrupted code
 bytes are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1242,7 +1253,7 @@ def static_evidence(image):
             "instructions": len(rows), "calls": calls,
             "journal_tag_stores": tags,
             "frame_offsets": {k: f"{v:#x}" for k, v in sorted(spec["frame"].items())},
-            "exits": {f"{k:#x}": v for k, v in sorted(spec["exits"].items())},
+            "exits": strict_dict_comp(((f"{k:#x}"), (v)) for k, v in (sorted(spec["exits"].items()))),
         }
     rel = "GLOB_DAT" if GROW_SLOT in image.imports else "RELATIVE"
     out["grow_slot"] = {"slot": f"{GROW_SLOT:#x}", "relocation": rel,
@@ -1365,7 +1376,7 @@ def generate(out):
     (out / "constants.json").write_text(json.dumps(consts, indent=2, sort_keys=True) + "\n")
     summary = {
         "binary_sha256": SHA256,
-        "drivers": {d: dict(totals[d], covered_instructions=covered[d]) for d in DRIVERS},
+        "drivers": strict_dict_comp(((d), (dict(totals[d], covered_instructions=covered[d]))) for d in (DRIVERS)),
         "mismatches": sum(t["mismatches"] for t in totals.values()),
         "negative_controls": {"total": len(ctl), "detected": sum(r[3] for r in ctl)},
         "outcome_classes": len(classes),
