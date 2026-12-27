@@ -357,6 +357,9 @@ def decode_one(code, i, va):
         if b2 == 0x5c and p66:
             reg, rm = modrm(128, True)
             return done('subpd', (('x', reg | rr << 3), rm), 128)
+        if b2 == 0x5d and mand == 0x66:
+            reg, rm = modrm(128, True)
+            return done('minpd', (('x', reg | rr << 3), rm), 128)
         if b2 == 0x15 and p66:
             reg, rm = modrm(128, True)
             return done('unpckhpd', (('x', reg | rr << 3), rm), 128)
@@ -725,6 +728,13 @@ class Machine:
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
             self.xmm[ops[0][1]] = [f2b(b2f(d[0]) - b2f(s[0])), f2b(b2f(d[1]) - b2f(s[1]))]
+        elif op == 'minpd':
+            # Per-lane minimum; on equality or NaN the second operand
+            # wins, with its bits (signed zero, NaN payload) kept.
+            d = list(self.xmm[ops[0][1]])
+            s = self.xrd128(ops[1])
+            self.xmm[ops[0][1]] = [d[k] if b2f(d[k]) < b2f(s[k]) else s[k]
+                                   for k in (0, 1)]
         elif op == 'unpckhpd':
             d = self.xmm[ops[0][1]]
             s = self.xrd128(ops[1])
