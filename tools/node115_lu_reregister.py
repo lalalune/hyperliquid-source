@@ -95,6 +95,46 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -444,7 +484,7 @@ def _strict_tuples(lines):
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
-            nbytes = len(line.split("\t")[1].strip().split(" "))
+            nbytes = len(_ascii_ws_strip(line.split("\t")[1]).split(" "))
             if expect is None or addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             expect = addr + nbytes
@@ -478,7 +518,7 @@ def mnemonic_of(line):
 def operands_of(line):
     # Strip the trailing "# target <symbol>" annotation from operands:
     # it is annotation, not part of the last operand.
-    return _insn_line(line)[2].split(" #", 1)[0].strip()
+    return _ascii_ws_strip(_insn_line(line)[2].split(" #", 1)[0])
 
 
 def _elf_span(data, sec, what):
@@ -1107,7 +1147,7 @@ def _exhibit_tuples(lines, start, stop, claimed):
                 raise ValueError("continuation address is not canonical")
             if cont_addr != addr + len(shown):
                 raise ValueError("continuation does not tile: %r" % line)
-            cont_bytes = line.split("\t")[1].strip().split(" ")
+            cont_bytes = _ascii_ws_strip(line.split("\t")[1]).split(" ")
             strict[-1] = (addr_text, " ".join(shown + cont_bytes),
                           mnemonic, operands)
             continue
@@ -1440,7 +1480,7 @@ def _parse_body(lines, claimed=None):
             if len(cont.group(1)) > 1 and cont.group(1).startswith("0"):
                 raise ValueError("continuation address is not canonical")
             cont_bytes = bytes.fromhex(
-                line.split("\t")[1].strip().replace(" ", ""))
+                _ascii_ws_strip(line.split("\t")[1]).replace(" ", ""))
             if cont_addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             if claimed is not None and claimed[
@@ -1799,7 +1839,7 @@ def check_census(data):
             # The window cuts the instruction after the call, so its
             # last lines are prefix fragments (rex.R, data16): only the
             # line at the site is parsed, as the original did.
-            if line.split(":", 1)[0].strip() != "%x" % site:
+            if _ascii_ws_strip(line.split(":", 1)[0]) != "%x" % site:
                 continue
             parsed = parse_line(line)
             if parsed is not None and int(parsed[0], 16) == site \
