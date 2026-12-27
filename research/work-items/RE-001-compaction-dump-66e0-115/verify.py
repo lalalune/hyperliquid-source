@@ -127,7 +127,19 @@ def parse_table_build(start, stop, base):
     return sorted(pairs, key=lambda p: p[1])
 
 
+EXPECTED_CENSUS_PY_SHA256 = '067e67135a056df349114101d84052cd9779c59b003770b51c4afbf5a8537aca'
+
+def census_py_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_CENSUS_PY_SHA256 else 'census.py'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if census_py_exact_mismatch(open(_exact_dir / 'census.py', 'rb').read()):
+        raise AssertionError('census.py exact mismatch')
     data = BIN.read_bytes()
     loads = load_segments(data)
     records = json.loads((PACKET / "records.json").read_text())
