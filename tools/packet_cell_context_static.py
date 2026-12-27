@@ -783,7 +783,7 @@ def payload_drop_census(data):
     return records
 
 
-_LINE = re.compile(r'^\s+([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
+_LINE = re.compile('^\\s+([0-9a-f]+):\\t[0-9a-f ]+\\t(.*)\\Z', flags=re.ASCII)
 _R9_WRITE = re.compile(
     r'(,%r9[bwd]?$)|(^pop\s+%r9)|(^xchg\s+%r9)')
 _JUMP = re.compile(r'^j[a-z]+\s+([0-9a-f]+)\s')
