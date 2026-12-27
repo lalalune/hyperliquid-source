@@ -538,10 +538,16 @@ pub fn serve_with_gossip(
     if has_stakes {
         ports.push(NodePort::Gossip);
     }
-    for port in ports {
+    // Bind every port before spawning any serving thread: if a later bind
+    // fails, the earlier listeners are dropped with the error instead of
+    // serving on in a leaked thread that also blocks a retry.
+    let addrs: Vec<SocketAddrV4> = ports
+        .iter()
+        .map(|port| SocketAddrV4::new(ip, port.port()))
+        .collect();
+    let listeners = bind_listeners(&addrs)?;
+    for (port, listener) in ports.into_iter().zip(listeners) {
         let addr = SocketAddrV4::new(ip, port.port());
-        let listener =
-            TcpListener::bind(addr).map_err(|e| format!("cannot listen on {addr}: {e}"))?;
         let engine = Arc::clone(engine);
         let rpc = (port == NodePort::GossipRpc).then(|| Arc::new(GossipLimits::default()));
         let log = connection_log.clone().filter(|_| port == NodePort::Gossip);
@@ -608,6 +614,15 @@ pub fn serve_with_gossip(
         });
     }
     Ok(relay)
+}
+
+fn bind_listeners(addrs: &[SocketAddrV4]) -> Result<Vec<TcpListener>, String> {
+    let mut listeners = Vec::with_capacity(addrs.len());
+    for &addr in addrs {
+        listeners
+            .push(TcpListener::bind(addr).map_err(|e| format!("cannot listen on {addr}: {e}"))?);
+    }
+    Ok(listeners)
 }
 
 fn dial(
@@ -1880,5 +1895,23 @@ mod tests {
 
         rpc_handle.join().unwrap();
         abci_handle.join().unwrap();
+    }
+
+    #[test]
+    fn bind_listeners_releases_earlier_ports_on_failure() {
+        let occupied = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let occupied_addr = match occupied.local_addr().unwrap() {
+            SocketAddr::V4(addr) => addr,
+            SocketAddr::V6(_) => unreachable!(),
+        };
+        let probe = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let free_addr = match probe.local_addr().unwrap() {
+            SocketAddr::V4(addr) => addr,
+            SocketAddr::V6(_) => unreachable!(),
+        };
+        drop(probe);
+        assert!(bind_listeners(&[free_addr, occupied_addr]).is_err());
+        // The earlier listener was dropped with the error, not left serving.
+        let _rebound = TcpListener::bind(free_addr).unwrap();
     }
 }
