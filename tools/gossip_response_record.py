@@ -4,6 +4,31 @@ import argparse,hashlib,itertools,json,struct
 from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 PACKET=ROOT/'research/work-items/RE-005-node115-gossip-response-record'
 COMPONENT=ROOT/'src/node115-gossip-response-record'
@@ -36,11 +61,11 @@ def analyze(data):
   f=next((f for f in frames if f['start']==start),None);need(f is not None and f['end']==end,'actual FDE bounds differ')
   off,raw=read(data,secs,start,end-start);unwind={}
   for name in ('fde','cie'):
-   va=f[name];length=int.from_bytes(read(data,secs,va,4)[1],'little');need(0<length<4096,'unwind record length');unwind[name]={'imageVA':hex(va),'bytesHex':read(data,secs,va,length+4)[1].hex()}
-  bodies.append({'start':hex(start),'end':hex(end),'bodySHA256':sha(raw),'fileOffset':hex(off),'bytes':len(raw),'frame':f,'unwindRecords':unwind,'implementedScope':start in EXTENTS,'contextOnly':start in CONTEXT})
+   va=f[name];length=int.from_bytes(read(data,secs,va,4)[1],'little');need(0<length<4096,'unwind record length');unwind[name]={'imageVA':_hex_strict(va),'bytesHex':read(data,secs,va,length+4)[1].hex()}
+  bodies.append({'start':_hex_strict(start),'end':_hex_strict(end),'bodySHA256':sha(raw),'fileOffset':_hex_strict(off),'bytes':len(raw),'frame':f,'unwindRecords':unwind,'implementedScope':start in EXTENTS,'contextOnly':start in CONTEXT})
  anchors=[]
  for va,want in ANCHORS.items():
-  off,actual=read(data,secs,va,len(bytes.fromhex(want)));need(actual.hex()==want,'native operand differs '+hex(va));anchors.append({'imageVA':hex(va),'fileOffset':hex(off),'bytesHex':want})
+  off,actual=read(data,secs,va,len(bytes.fromhex(want)));need(actual.hex()==want,'native operand differs '+_hex_strict(va));anchors.append({'imageVA':_hex_strict(va),'fileOffset':_hex_strict(off),'bytesHex':want})
  bindings=[]
  for s in secs:
   if s['type']!=4:continue
@@ -48,12 +73,12 @@ def analyze(data):
   for off in range(s['offset'],s['offset']+s['size'],24):
    where,info,target=struct.unpack_from('<QQq',data,off)
    if where not in SLOTS:continue
-   need(info==8 and target==SLOTS[where],'selected relative helper differs');need(not any(x['slot']==hex(where) for x in bindings),'duplicate binding')
-   bindings.append({'slot':hex(where),'target':hex(target),'type':8,'recordFileOffset':hex(off)})
+   need(info==8 and target==SLOTS[where],'selected relative helper differs');need(not any(x['slot']==_hex_strict(where) for x in bindings),'duplicate binding')
+   bindings.append({'slot':_hex_strict(where),'target':_hex_strict(target),'type':8,'recordFileOffset':_hex_strict(off)})
  need(len(bindings)==2,'missing actual helper bindings')
  tables=[]
  for va,want in TABLES.items():
-  off,raw=read(data,secs,va,16);got=[va+x for x in struct.unpack('<iiii',raw)];need(got==want,'reader table differs');tables.append({'imageVA':hex(va),'fileOffset':hex(off),'bytesHex':raw.hex(),'targets':list(map(hex,got))})
+  off,raw=read(data,secs,va,16);got=[va+x for x in struct.unpack('<iiii',raw)];need(got==want,'reader table differs');tables.append({'imageVA':_hex_strict(va),'fileOffset':_hex_strict(off),'bytesHex':raw.hex(),'targets':list(map(hex,got))})
  need(read(data,secs,0x93c571,17)[1]==b'GossipRpcResponse','actual response type differs')
  raw_context=read(data,secs,0x9173df,50)[1]
  return {'targetSHA256':SHA,'coordinateSystem':'ELF image virtual address','bodies':bodies,'anchors':anchors,'bindings':sorted(bindings,key=lambda x:x['slot']),'dispatchTables':tables,'optionalMarkerDiagnostic':{'imageVA':'0x9173df','bytesHex':raw_context.hex(),'nativeLengthArgument':50,'formattingNotModeled':True},'sourceContext':{'imageVA':'0x451270','bytesHex':read(data,secs,0x451270,32)[1].hex()},'actualCaller':{'callVA':'0x5aac886','targetVA':'0x5aabd20','parentFDE':'0x5aac7c0','parentType':'GossipRpcResponse','scope':'variant2 outer present branch context only; other response variants/container helpers remain unclosed'},'reusedReaderCommit':'45e91f8499f1a78460407d235f580c1625f44d1a','scope':'Whole selected scalar record logical value/error/cursor/charge relation under canonical limit modes and disjoint valid slices. Not original ABI/padding, field units or whole response decoder.'}
