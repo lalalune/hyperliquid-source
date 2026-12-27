@@ -391,6 +391,22 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two in (0x1A, 0x1B) and not (opsize and (rep or repne)) and not (rep and repne):
+            if rep:
+                name, cc = ("bndcl", None) if two == 0x1A else ("bndmk", None)
+            elif repne:
+                name, cc = ("bndcu", None) if two == 0x1A else ("bndcn", None)
+            elif opsize:
+                name, cc = "bndmov", 0 if two == 0x1A else 1
+            else:
+                name, cc = ("bndldx", None) if two == 0x1A else ("bndstx", None)
+            reg, rm = modrm()
+            if name in ("bndmk", "bndldx", "bndstx") and rm[0] != "m":
+                raise EvidenceError("bounds memory operand at %#x" % va)
+            if name == "bndstx" or (name == "bndmov" and cc):
+                return finish(name, rm, ("b", reg & 3), 8, cc=cc)
+            return finish(name, ("b", reg & 3), rm,
+                          width if name in ("bndcl", "bndcu", "bndcn") else 8, cc=cc)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1202,6 +1218,49 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("bndmk", "bndcl", "bndcu", "bndcn",
+                    "bndldx", "bndstx", "bndmov"):
+            if not hasattr(self, "bnd"):
+                self.bnd = [[0, 0] for _ in range(4)]
+            if op == "bndmk":
+                _, base, index, scale, disp, _ = row.b
+                lower = ((self.regs[base] if base is not None else 0) + disp) & MASK[8]
+                upper = lower + (self.regs[index] * scale if index is not None else 0)
+                self.bnd[row.a[1]] = [lower, (~upper) & MASK[8]]
+            elif op in ("bndcl", "bndcu", "bndcn"):
+                value = self.get(row.b, width)
+                lower, stored_upper = self.bnd[row.a[1]]
+                if op == "bndcl":
+                    bad = value < lower
+                elif op == "bndcu":
+                    bad = value > ((~stored_upper) & MASK[8])
+                else:
+                    bad = value - 1 > ((~stored_upper) & MASK[8])
+                if bad:
+                    self.bnd_violation = True
+            elif op == "bndldx":
+                addr = self.address(row.b)
+                self.bnd[row.a[1]] = [self.memory.read(addr, 8),
+                                      self.memory.read(addr + 8, 8)]
+            elif op == "bndstx":
+                addr = self.address(row.a)
+                lower, stored_upper = self.bnd[row.b[1]]
+                self.memory.write(addr, 8, lower)
+                self.memory.write(addr + 8, 8, stored_upper)
+            elif row.cc:
+                lower, stored_upper = self.bnd[row.b[1]]
+                if row.a[0] == "m":
+                    addr = self.address(row.a)
+                    self.memory.write(addr, 8, lower)
+                    self.memory.write(addr + 8, 8, stored_upper)
+                else:
+                    self.bnd[row.a[1] & 3] = [lower, stored_upper]
+            elif row.b[0] == "m":
+                addr = self.address(row.b)
+                self.bnd[row.a[1]] = [self.memory.read(addr, 8),
+                                      self.memory.read(addr + 8, 8)]
+            else:
+                self.bnd[row.a[1]] = list(self.bnd[row.b[1] & 3])
         else:
             self.step_vector(row, op)
         return row.next
