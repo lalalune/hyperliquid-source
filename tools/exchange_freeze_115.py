@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from types import MappingProxyType
 import sys,hashlib,json,struct
@@ -144,9 +145,22 @@ def model(which,outer_tag,tag,height,target,cadence):
  if requested or which!=0 and height%_cadence(which,cadence)==0:return f'P\t{int(requested)}\t{int(equal)}'
  return 'K'
 if __name__=='__main__':
- b=TARGET.read_bytes();assert hashlib.sha256(b).hexdigest()==SHA;i=cpu.Image(b)
- for which in range(3):
-  for outer,tag,height,target,cadence in [(2,1,10000,9999,7),(0,1,10000,9999,7),(2,1,10001,10000,7),(0,0,1000,cpu.U64,1000),(0,1,10001,10001,7),(0,0,1<<32,cpu.U64,1<<32)]:
-   a,_=evaluate(i,which,outer,tag,height,target,0 if which==0 else cadence);assert a==model(which,outer,tag,height,target,cadence),(which,outer,tag,height,target,a)
-  a,_=evaluate(i,which,2,None,10000,None,1);assert a=='R'
- print('exchange periodic-first, outer-tag handoff, repeated past-target gate and dual-width secondary cadence PASS')
+    try:
+     b=TARGET.read_bytes();assert hashlib.sha256(b).hexdigest()==SHA;i=cpu.Image(b)
+     for which in range(3):
+      for outer,tag,height,target,cadence in [(2,1,10000,9999,7),(0,1,10000,9999,7),(2,1,10001,10000,7),(0,0,1000,cpu.U64,1000),(0,1,10001,10001,7),(0,0,1<<32,cpu.U64,1<<32)]:
+       a,_=evaluate(i,which,outer,tag,height,target,0 if which==0 else cadence);assert a==model(which,outer,tag,height,target,cadence),(which,outer,tag,height,target,a)
+      a,_=evaluate(i,which,2,None,10000,None,1);assert a=='R'
+     print('exchange periodic-first, outer-tag handoff, repeated past-target gate and dual-width secondary cadence PASS')
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
