@@ -7,6 +7,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-indirect"
 START = 0x636A140
@@ -427,7 +452,7 @@ def main():
     check("ret lines 1", len(rets) == 1, str(len(rets)))
     check("ret site 0x636a38c",
           sorted(addr_of(l) for l in rets) == [0x636A38C],
-          str([hex(addr_of(l)) for l in rets]))
+          str([_hex_strict(addr_of(l)) for l in rets]))
     tgt = {}
     for l in calls:
         m = re.search(r"\tcall\s+([0-9a-f]+)", l)
@@ -437,7 +462,7 @@ def main():
     indirect = [l for l in calls
                 if re.search(r"\tcall\s+\*", l)]
     check("indirect calls 2", len(indirect) == 2,
-          str([hex(addr_of(l)) for l in indirect]))
+          str([_hex_strict(addr_of(l)) for l in indirect]))
     check("indirect sites are 0x636a27d and 0x636a474",
           sorted(addr_of(l) for l in indirect) == [0x636A27D, 0x636A474])
     expect = {0x63AD870: 1, 0x63B6050: 1, 0x63BF680: 1, 0x63C27B0: 3,
@@ -483,7 +508,7 @@ def main():
 
     bsr = [l for l in lines if re.search(r"\tbsr\s", l)]
     check("bsr 2", sorted(addr_of(l) for l in bsr) == [0x636A1B9, 0x636A2EA],
-          str([hex(addr_of(l)) for l in bsr]))
+          str([_hex_strict(addr_of(l)) for l in bsr]))
     locks = [l for l in lines if mnemonic_of(l) == "lock"]
     check("lock lines 0", len(locks) == 0, str(locks))
     check("lock sub count 0",
@@ -616,7 +641,7 @@ def main():
     # __EXPECT__
 
     for _a, _m, _op in EXPECT:
-        check("expect %s %s %s" % (hex(_a), _m, _op),
+        check("expect %s %s %s" % (_hex_strict(_a), _m, _op),
               _a in by_addr and mnemonic_of(by_addr[_a]) == _m
               and _op in operands_of(by_addr[_a]),
               by_addr.get(_a, "MISSING"))
