@@ -287,6 +287,12 @@ class _Reader:
         elif kind == "D":
             self.copy(self.pos + 1)
             self.binder()
+            # A dyn type names at least one trait bound; `DE`
+            # (dyn with no bounds at all) parsed as a valid type,
+            # so a malformed probe name compared portable instead
+            # of being refused like every other unparseable name.
+            if self.peek() == "E":
+                self.fail("dyn type without a trait bound")
             while self.peek() != "E":
                 if not self.peek():
                     self.fail("unterminated dyn bounds")
