@@ -653,6 +653,11 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and not opsize and not rep and not repne:
+            # Packed-single arithmetic; the 66/F3/F2 forms are the
+            # packed-double and scalar siblings decoded elsewhere.
+            reg, rm = modrm(True)
+            return finish({0x58: "addps", 0x59: "mulps", 0x5C: "subps", 0x5D: "minps", 0x5E: "divps", 0x5F: "maxps"}[two], ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1298,6 +1303,44 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("addps", "subps", "mulps", "divps", "minps", "maxps"):
+            def ps_lane(one_bits, two_bits):
+                one = struct.unpack("<f", struct.pack(
+                    "<I", one_bits & MASK[4]))[0]
+                two = struct.unpack("<f", struct.pack(
+                    "<I", two_bits & MASK[4]))[0]
+                for bits in (one_bits, two_bits):
+                    if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                        return bits | (1 << 22)
+                if op == "addps":
+                    result = one + two
+                elif op == "subps":
+                    result = one - two
+                elif op == "mulps":
+                    result = one * two
+                elif op == "divps":
+                    if two == 0.0:
+                        if one == 0.0:
+                            return 0xFFC00000
+                        result = math.copysign(
+                            math.inf, one) * math.copysign(1.0, two)
+                    else:
+                        result = one / two
+                elif op == "minps":
+                    result = two if two < one or math.isnan(two) else one
+                    if one == two == 0.0:
+                        result = two
+                else:
+                    result = two if two > one or math.isnan(two) else one
+                    if one == two == 0.0:
+                        result = two
+                return struct.unpack("<I", struct.pack(
+                    "<f", result))[0]
+            dest = self.xmm[row.a[1]]
+            source = self.vector(row.b)
+            self.xmm[row.a[1]] = sum(
+                ps_lane(dest >> (32 * lane), source >> (32 * lane))
+                << (32 * lane) for lane in range(4))
         else:
             self.step_vector(row, op)
         return row.next
