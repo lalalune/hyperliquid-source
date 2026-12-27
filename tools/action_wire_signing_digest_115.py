@@ -383,6 +383,16 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC5 and not opsize and not rep and not repne:
+        vex = window[pos]
+        if not vex & 4 and (vex & 3) in (0, 1) and window[pos + 1] in (0x14, 0x15):
+            src1 = (~(vex >> 3)) & 15
+            two = window[pos + 1]; pos += 2
+            reg, rm = modrm(True)
+            if not vex & 0x80:
+                reg += 8
+            _name = {(0x14, 0): "vunpcklps", (0x15, 0): "vunpckhps", (0x14, 1): "vunpcklpd", (0x15, 1): "vunpckhpd"}[(two, vex & 3)]
+            return finish(_name, ("x", reg), rm, 16, cc=src1)
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1084,6 +1094,21 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vunpcklps", "vunpckhps", "vunpcklpd", "vunpckhpd"):
+
+            source = self.xmm[row.b[1]] if row.b[0] == "x" else self.memory.read(self.address(row.b), 16)
+            _a = self.xmm[row.cc]
+            if op in ("vunpcklps", "vunpckhps"):
+                _off = 0 if op == "vunpcklps" else 2
+                _out = 0
+                for _i in range(2):
+                    _out |= ((_a >> (32 * (_off + _i))) & 0xFFFFFFFF) << (64 * _i)
+                    _out |= ((source >> (32 * (_off + _i))) & 0xFFFFFFFF) << (64 * _i + 32)
+                self.xmm[row.a[1]] = _out
+            elif op == "vunpcklpd":
+                self.xmm[row.a[1]] = (_a & 0xFFFFFFFFFFFFFFFF) | ((source & 0xFFFFFFFFFFFFFFFF) << 64)
+            else:
+                self.xmm[row.a[1]] = ((_a >> 64) & 0xFFFFFFFFFFFFFFFF) | (source & 0xFFFFFFFFFFFFFFFF0000000000000000)
         elif op == "ret":
             return self.pop()
         elif op == "crc32":
