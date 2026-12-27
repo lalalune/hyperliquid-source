@@ -90,6 +90,21 @@ class StakingBinaryInventory115Test(unittest.TestCase):
             if r["compare_state"] == "none":
                 self.assertEqual((r["decision"], r["strength"], r["owner_on_main"]), ("staking", "strong", ""), r["start"])
 
+    def test_moved_windows_are_logged(self) -> None:
+        """Each owner move of this packet stands in moved-windows.tsv, with the owner before and after."""
+        path = ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv"
+        with path.open() as f:
+            logged = {(r["start_va"], r["window_id"], *("/".join(filter(None, (r[k + "_component"], r[k + "_dependency"]))) for k in ("old", "new")))
+                      for r in csv.DictReader(f, delimiter="\t")}
+        moved = rows("moved.tsv")
+        self.assertEqual(len(moved), 44)
+        table = {r["start"]: r for r in self.rows}
+        for r in moved:
+            self.assertIn((r["start"], r["window_id"], r["old_owner"], r["new_owner"]), logged)
+            self.assertIn(r["strength"], ("strong", "probable"), r["start"])
+            self.assertEqual(r["new_owner"] == "staking", counted(table[r["start"]]), r["start"])
+        self.assertFalse({r["start"] for r in moved} & {r["start"] for r in rows("moves.tsv")})
+
     def test_measured_tables_add_up(self) -> None:
         unwind = rows("unwind.tsv")
         self.assertEqual([r["start"] for r in unwind], [r["start"] for r in self.owned])

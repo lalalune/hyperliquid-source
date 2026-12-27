@@ -8,6 +8,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields"
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import owner_moved  # noqa: E402
 
 
 class AgyActionDispatchRelocationFields115Tests(unittest.TestCase):
@@ -58,7 +60,8 @@ class AgyActionDispatchRelocationFields115Tests(unittest.TestCase):
         placed = (PKT / "placed.bin").read_bytes()
         for wid, rec in rec_by_id.items():
             w = found[wid]
-            self.assertEqual(w["component"], "action-dispatch")
+            if w["component"] != "action-dispatch":  # moved by a recorded owner move (moved-windows.tsv)
+                self.assertTrue(owner_moved({"component": "action-dispatch"}, w), wid)
             self.assertEqual(w["start"], rec["start"])
             self.assertEqual(w["end"], rec["end"])
             self.assertIsNone(w.get("relocations"))

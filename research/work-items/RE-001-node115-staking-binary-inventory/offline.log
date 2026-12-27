@@ -6,9 +6,10 @@ ok    open.tsv is the owned functions without an exact or relocation-qualified w
 ok    moves.tsv follows from inventory.tsv
 ok    weak.tsv is the counted functions whose owner nothing in the body shows
 ok    no weak row is decided as staking
+ok    the decisions of this table still ask for each of the 44 owner moves in moved.tsv
 ok    every undecided function names what would decide it
 ok    every hand decision is in the table
-ok    0 functions without a window that use an owned one are decided
+ok    37 functions without a window that use an owned one are decided
 ok    a function that leaves staking and is reached from staking alone is library or base code, or shows a type of its own
 ok    67 writers with a key set of a staking type are reached from staking alone
 ok    the reader 0x1842e30 of EpochDelegation accepts the one-letter names c e m

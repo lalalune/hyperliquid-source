@@ -1,0 +1,45 @@
+start	bytes	window_id	old_owner	new_owner	rule	strength	evidence
+0x1ea05e0	5146	node115-staking-pending-json-1ea05e0	staking/vendored-crates	staking	R1	probable	names PendingWithdrawals
+0x1f0c9c0	6826	node115-staking-epoch-json-1f0c9c0	staking/vendored-crates	staking	R1	strong	names EpochTracker
+0x1f4a3a0	3274	node115-staking-epoch-json-1f4a3a0	staking/vendored-crates	staking	R1	strong	names EpochValues
+0x1f9ad20	3352	node115-staking-l1-vote-stakes-json-1f9ad20	staking/vendored-crates	staking	R1	strong	names L1VoteStakes
+0x2012290	6327	node115-staking-buffered-profile-2012290	staking/vendored-crates	staking	R1	strong	names CValidatorProfile
+0x20ac350	7689	node115-staking-buffered-profile-20ac350	staking/vendored-crates	staking	R1	strong	names CValidatorProfile
+0x25d9350	712	node115-abci-rmp-pairs-25d9350	abci	staking	R1	strong	uses the names of StakingLinkTracker: user_to_staking_link2
+0x275c4f0	687	node115-dcopy-275c4f0	abci	staking	R1	probable	uses the names of ActionTracker: eti vtr qre sta
+0x275c7a0	841	node115-xcopy-275c7a0	abci	staking	R1	probable	MessagePack writer of ActionTracker (key sta, a Time and the votes): copies of the body of 0x518c2b0, which is registered under staking; only sequences of (action, tracker) of ValidatorL1VoteTracker call them
+0x275ce30	897	node115-fp-i3923-abci-w9-275ce30	abci	staking	R1	strong	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
+0x276b8a0	767	node115-fp-i3923-abci-w9-276b8a0	abci	staking	R1	strong	uses the names of Staking: epoch_states active_epoch
+0x2771e90	671	node115-fp-i3923-abci-large-w5-2771e90	abci	staking	R1	probable	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
+0x2ce7870	713	node115-fp-i3923-abci-w10-2ce7870	abci	staking	R1	strong	uses the names of Delegations: user_to_delegations validator_to_state
+0x2cea160	1454	node115-fp-i3923-abci-w10-2cea160	abci	staking	R1	strong	uses the names of CStaking: signer_to_last_manual_unjail_time
+0x2ed8120	326	node115-fp-ser2-staking-2ed8120	staking	info-api	R1	strong	writer of a reply record of the info server (validator, amount, lockedUntilTimestamp; delegated, undelegated, totalPendingWithdrawal, nPendingWithdrawals); only info server code reaches it, and no type of CStaking has these fields
+0x2ed8270	335	node115-fp-ser3-staking-2ed8270	staking	info-api	R1	strong	writer of a reply record of the info server (validator, amount, lockedUntilTimestamp; delegated, undelegated, totalPendingWithdrawal, nPendingWithdrawals); only info server code reaches it, and no type of CStaking has these fields
+0x3690580	841	node115-dcopy-3690580	abci	staking	R1	probable	MessagePack writer of ActionTracker (key sta, a Time and the votes): copies of the body of 0x518c2b0, which is registered under staking; only sequences of (action, tracker) of ValidatorL1VoteTracker call them
+0x3690ec0	897	node115-dcopy-3690ec0	abci	staking	R1	strong	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
+0x36c6550	767	node115-dcopy-36c6550	abci	staking	R1	strong	uses the names of Staking: epoch_states active_epoch
+0x36cc890	671	node115-dcopy-36cc890	abci	staking	R1	probable	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
+0x39cf110	7689	node115-xcopy-39cf110	staking/vendored-crates	staking	R1	strong	names CValidatorProfile
+0x3a5c4e0	6327	node115-xcopy-3a5c4e0	staking/vendored-crates	staking	R1	strong	names CValidatorProfile
+0x3d30d90	1726	node115-fp-i3923-abci-w12-3d30d90	abci	staking	R1	strong	uses the names of CStaking: signer_to_last_manual_unjail_time
+0x404eaa0	5385	node115-p07-json2-404eaa0	staking/vendored-crates	staking	R1	probable	names PendingWithdrawals
+0x40d3500	4852	node115-json2-rest-40d3500	staking/vendored-crates	staking	R1	strong	names CValidatorStakes
+0x40daed0	3919	node115-json2-rest-40daed0	staking/vendored-crates	staking	R1	strong	names EpochState
+0x420b3f0	508	node115-dcopy-420b3f0	abci	staking	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
+0x420b5f0	511	node115-dcopy-420b5f0	abci	staking	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
+0x469fa60	1069	node115-fp-ad-link-request-469fa60	action-dispatch	staking	R4	strong	trading user requests a link: a method of StakingLinkTracker (self is Exchange+0x40a0), beside 0x469fe90 and with the same insert 0x3ce1080, which only these two call
+0x46a02f0	434	node115-dcopy-46a02f0	abci	staking	R1	strong	uses the names of StakingLinkTracker: user_to_staking_link2
+0x4d748f0	508	node115-fp-i3923-abci-w9-4d748f0	abci	staking	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
+0x4d74d40	511	node115-fp-i3923-abci-w9-4d74d40	abci	staking	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
+0x518c8d0	897	node115-fp-i3923-abci-w9-518c8d0	abci	staking	R1	strong	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
+0x51a77c0	767	node115-fp-i3923-abci-w9-51a77c0	abci	staking	R1	strong	uses the names of Staking: epoch_states active_epoch
+0x51a7d80	543	node115-dcopy-51a7d80	abci	staking	R1	strong	uses the names of EpochState: start_time validator_states
+0x51a94e0	630	node115-fp-abci-high-state-maps-51a94e0	abci	staking	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
+0x5363e30	434	node115-fp-i3923-abci-w9-5363e30	abci	staking	R1	strong	uses the names of StakingLinkTracker: user_to_staking_link2
+0x55f3d50	720	node115-xcopy-55f3d50	action-dispatch	staking	R4	probable	body of the TokenDelegate request: it checks the self-delegation minimum with functions of CStaking and applies the change to the staking state in Exchange. 0x2c68bb0 and 0x55f3d50 are equal bodies and get one answer. Its place and its callers (arms of the action dispatcher) speak for exchange; place yields to the receiver. Single decision of RE-001-node115-ownership-rules
+0x56751e0	1454	node115-fp-i3923-abci-w10-56751e0	abci	staking	R1	strong	uses the names of CStaking: signer_to_last_manual_unjail_time
+0x56d4d90	7689	node115-xcopy-56d4d90	staking/vendored-crates	staking	R1	strong	names CValidatorProfile
+0x5940170	671	node115-fp-i3923-abci-large-w5-5940170	abci	staking	R1	probable	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
+0x5aeade0	499	node115-fp-i3923-abci-w9-5aeade0	abci	staking	R1	strong	uses the names of EpochValues: initial_round round_to_val
+0x5aeb0f0	519	node115-fp-i3923-abci-w9-5aeb0f0	abci	staking	R1	strong	uses the names of EpochValues: initial_round round_to_val
+0x5b07290	663	node115-dcopy-5b07290	abci	staking	R1	strong	uses the names of Delegations: user_to_delegations validator_to_state

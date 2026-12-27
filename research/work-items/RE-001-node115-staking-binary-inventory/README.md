@@ -1,12 +1,12 @@
 # RE-001 #3928: function list of staking, decided from the binary
 
-- Component: `staking` (part of #3928). No gate changes and no window moves. Nothing is matched here.
+- Component: `staking` (part of #3928). No gate changes. 44 windows change their owner. Nothing is matched here.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
   The binary is read as data and never run.
 - Question: which functions make up staking, if the list is not taken from the registry, and what does the identity bar of
   [RE-015 constants](../RE-015-node115-constants-denominator/README.md) still miss for them?
-- Second version of 2026-12-25. It follows the [ownership rules](../RE-001-node115-ownership-rules/rules.md) (R1 to R7, T1 to T4) and an independent review.
+- Third version, 2026-12-26: the list is that of 2026-12-25; 44 owner moves are made and the other parts are measured again. It follows the [ownership rules](../RE-001-node115-ownership-rules/rules.md) (R1 to R7, T1 to T4) and an independent review.
 
 ## Result
 
@@ -16,7 +16,7 @@
 | of these, proved by a type, key set, Location or receiver (strong) | 693 | 1,253,268 |
 | probable | 120 | 163,824 |
 | weak: nothing in the body shows the owner, they stay as on main ([weak.tsv](weak.tsv)) | 21 | 14,155 |
-| Registered under staking on main, without a dependency tag | 726 | 1,144,740 |
+| Registered under staking, without a dependency tag, after the moves below | 766 | 1,235,536 |
 
 On main 742 of the 834 are raw-equal and 90 are equal outside relocation fields; 2 have no window. Raw-equal is not proof of operand content:
 many of these windows got their relocation field values from the target. [inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 11,858 functions examined.
@@ -28,7 +28,13 @@ many of these windows got their relocation field values from the target. [invent
 | `0x3691520` | 2,964 | vote of a validator in ValidatorL1VoteTracker with the weights by signer | RE-001-node115-open-lead-rulings (strong) |
 | `0x469fe90` | 1,114 | a staking user confirms a link: method of StakingLinkTracker | its receiver is the field `staking_link_tracker` of Exchange; it calls the insert `0x3ce1080`, whose only other caller is its sibling `0x469fa60` |
 
-**Owner moves still to make** ([moves.tsv](moves.tsv)): 304, each with rule, strength and evidence. None is made by this version. 234 (`now`) may be moved: 165 in (from foundation/vendored-crates 85, abci 28, foundation 27, staking/vendored-crates 12, consensus 10, action-dispatch 2, risk 1), 69 out (to foundation 27, foundation/vendored-crates 15, exchange 13, foundation/rust-core 11, info-api 2, consensus 1). 70 (`peer`) touch action-wire or transport and wait for a yes: 40 windows of action-wire in, 30 out (to action-wire 27, transport 3). A weak row never changes an owner.
+**Owner moves.** [moved.tsv](moved.tsv) lists the 44 windows (92,118 B) that this version moved: 42 into staking (from abci 28, `staking/vendored-crates` 12, action-dispatch 2) and
+2 out (to info-api). They are also in [moved-windows.tsv](../RE-001-node115-function-owners/moved-windows.tsv). Only the owner changed. [staking_moves.py](staking_moves.py) gives the
+owners from before.
+
+**Still to make** ([moves.tsv](moves.tsv)): 260, each with rule, strength and evidence. All touch a component that other work owns and wait for its yes: 163 in (from
+`foundation/vendored-crates` 85, action-wire 40, foundation 27, consensus 10, risk 1), 97 out (to action-wire 27, foundation 27, `foundation/vendored-crates` 15, exchange 13,
+`foundation/rust-core` 11, transport 3, consensus 1). So **669 of the 832 owned windows are registered under staking**. A weak row never changes an owner.
 
 41 more windows are registered as staking with a dependency tag and are not counted: library code, drop glue, writers of one key. `summary.json` lists them.
 
@@ -60,19 +66,20 @@ table often has a key set for it, so its weak rows are 21 and not 144.
 
 | Part | Count | Result |
 | --- | ---: | --- |
-| Unwind records ([unwind.tsv](unwind.tsv)) | 834 | 797 equal, 26 differ in padding only, 11 without a verdict |
-| `.rodata` addresses ([data.tsv](data.tsv)) | 1,354 | 1,307 in a registered data window, 47 not |
+| Unwind records ([unwind.tsv](unwind.tsv)) | 834 | 805 equal, 27 differ in padding only, 2 without a verdict |
+| `.rodata` addresses ([data.tsv](data.tsv)) | 1,354 | 1,344 in a registered data window, 10 not |
 | `.data.rel.ro` addresses | 364 | 364 in a registered data window, 0 not |
 | `.data` addresses | 8 | 8 in a registered data window, 0 not |
-| Functions called or jumped to ([calls.tsv](calls.tsv)) | 2,620 | 1,698 raw-equal, 922 equal outside relocation fields, 0 without a window |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 2,620 | 1,701 raw-equal, 919 equal outside relocation fields, 0 without a window |
 | Functions only taken by address | 10 | 0 without a window |
 | Imported functions | 4 | `_Unwind_Resume`, `bcmp`, `memcmp`, `memcpy` |
 | Calls and jumps through a register or a table | 693 | no static target; not resolved |
 
-- Without a verdict in the shared ledgers: `0x1f9ad20` `0x25d9350` `0x25d9810` `0x275c7a0` `0x2770770` `0x3690580` `0x3691520` `0x3c322c0` `0x469fe90` `0x51a9130` `0x55f3d50`.
+- Without a verdict: `0x3691520` and `0x469fe90`, the two functions without a window.
 - Padding only means that the four bytes at the end of an object file occur on one side
-  ([why](../RE-002-node115-unwind-comparison/README.md#four-extra-padding-bytes-mark-the-end-of-an-object-file)): `0x241d7d0` `0x2c68bb0` `0x2c7a9d0` `0x3676a30` `0x36c8780` `0x36ca5b0` `0x36cab90` `0x37c0a80` `0x3be6f50` `0x3c34fd0` `0x3c374e0` `0x3c38c90` `0x3c3a3f0` `0x3c3cfc0` `0x3c3d240` `0x3c3f780` `0x3d5d540` `0x3d5dfb0` `0x3d6eee0` `0x3d70a50` `0x3dc9ec0` `0x3dd9480` `0x42242b0` `0x469b540` `0x55f4020` `0x5612500`.
-- The data addresses without a window are the rows of data.tsv with an empty `window`.
+  ([why](../RE-002-node115-unwind-comparison/README.md#four-extra-padding-bytes-mark-the-end-of-an-object-file)): `0x241d7d0` `0x2c68bb0` `0x2c7a9d0` `0x3676a30` `0x36c8780` `0x36ca5b0` `0x36cab90` `0x37c0a80` `0x3be6f50` `0x3c34fd0` `0x3c374e0` `0x3c38c90` `0x3c3a3f0` `0x3c3cfc0` `0x3c3d240` `0x3c3f780` `0x3d5d540` `0x3d5dfb0` `0x3d6eee0` `0x3d70a50` `0x3dc9ec0` `0x3dd9480` `0x42242b0` `0x469b540` `0x55f3d50` `0x55f4020` `0x5612500`.
+- The 10 data addresses without a window (rows of data.tsv with an empty `window`): 7 belong to the two functions without a window (`0x4591c0` `0x4592f0` `0x79d37c` `0x79dcf8` to
+  `0x3691520`; `0x7db46e` `0x7db47e` `0x7db48b` to `0x469fe90`), `0x5d3f42` and `0x5d3f45` to `0x1f9ad20`, `0x5ed154` to `0x245b570`.
 
 **Not measured here:** the content of masked or placed operands. A window whose operand values were filled in from #115, or whose content no packet recorded, counts as open there.
 
@@ -99,7 +106,7 @@ function without a window that uses an owned one:
 - A function reached only through a register, without a name, would be missed.
 - Data: only the objects that code refers to directly are listed, not what their pointers lead to. "In a data window" means that a registered, authenticated comparison covers the address, not that
   the whole object of the source is known.
-- Recorded owner, compare state and data windows are those of main on 2026-12-25. `--check` does not need the byte index.
+- Recorded owner, compare state and data windows are those of main on 2026-12-26, with the 44 moves applied. `--check` does not need the byte index.
 
 ## Reproduce
 

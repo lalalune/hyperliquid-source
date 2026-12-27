@@ -29,23 +29,17 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x1e224b0	377	foundation/vendored-crates	staking	now	R1	strong	uses the names of StakingLink: TradingUser StakingUser
 0x1e611e0	1902	foundation/vendored-crates	staking	now	R1	strong	names Vote
 0x1e9aec0	1792	foundation	staking	now	R1	strong	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys
-0x1ea05e0	5146	staking/vendored-crates	staking	now	R1	probable	names PendingWithdrawals
 0x1ef83c0	5197	foundation/vendored-crates	staking	now	R1	strong	names ValidatorState
-0x1f0c9c0	6826	staking/vendored-crates	staking	now	R1	strong	names EpochTracker
 0x1f175c0	2042	foundation	staking	now	R1	strong	visitor code with the expecting text of StakingLinkTracker
 0x1f31850	3820	foundation/vendored-crates	staking	now	R1	strong	names EpochState
 0x1f3b910	7745	foundation/vendored-crates	staking	now	R1	strong	names Proposal
-0x1f4a3a0	3274	staking/vendored-crates	staking	now	R1	strong	names EpochValues
 0x1f68480	5739	foundation/vendored-crates	staking	now	R1	strong	names CValidatorProfile
 0x1f6e1c0	2345	foundation	staking	now	R1	probable	names RetiredSigner
 0x1f6ff40	1842	foundation	staking	now	R1	strong	visitor code with the expecting text of CValidatorStake
 0x1f83eb0	6241	foundation/vendored-crates	staking	now	R1	probable	names ActionTracker
 0x1f90ec0	2985	foundation/vendored-crates	staking	now	R1	strong	names EpochValues
-0x1f9ad20	3352	staking/vendored-crates	staking	now	R1	strong	names L1VoteStakes
 0x1fa4a20	841	foundation/vendored-crates	staking	now	R1	strong	uses the names of VoteChoice: yes no abstain
 0x1fa9ba0	975	foundation/vendored-crates	staking	now	R1	strong	uses the names of VoteChoice: yes no abstain
-0x2012290	6327	staking/vendored-crates	staking	now	R1	strong	names CValidatorProfile
-0x20ac350	7689	staking/vendored-crates	staking	now	R1	strong	names CValidatorProfile
 0x2236e50	2904	staking	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the rows of a map or set, called by one writer of staking; it names no type and no field. The serializer around it is staking
 0x23c1690	258	action-wire	staking	peer	R1	strong	uses the names of VoteChoice: yes no abstain
 0x23c17a0	272	action-wire	staking	peer	R1	strong	uses the names of VoteChoice: yes no abstain
@@ -66,20 +60,14 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x245b570	247	foundation/vendored-crates	staking	now	R1	strong	uses the names of ProposalCategory: accelerated constitutional
 0x2543870	2823	foundation/vendored-crates	staking	now	R1	strong	writes the names of StakingLink rows: staking_user trading_user
 0x25a50d0	913	foundation/vendored-crates	staking	now	R1	strong	uses the names of StakingLinkTracker: user_to_staking_link2
-0x25d9350	712	abci	staking	now	R1	strong	uses the names of StakingLinkTracker: user_to_staking_link2
 0x26a7330	806	staking	transport	peer	R1	strong	writer of NodeIp (disabled_node_ips and other places); type-owners.tsv gives the type to transport
 0x2716620	635	foundation/vendored-crates	staking	now	R1	strong	compares its input with the names of CValidatorProfile: name signer node_ip description commission_bps delegations_disabled
 0x2716df0	635	foundation/vendored-crates	staking	now	R1	strong	compares its input with the names of CValidatorProfile: name signer node_ip description commission_bps delegations_disabled
 0x2754910	586	foundation	staking	now	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
-0x275c4f0	687	abci	staking	now	R1	probable	uses the names of ActionTracker: eti vtr qre sta
-0x275c7a0	841	abci	staking	now	R1	probable	MessagePack writer of ActionTracker (key sta, a Time and the votes): copies of the body of 0x518c2b0, which is registered under staking; only sequences of (action, tracker) of ValidatorL1VoteTracker call them
-0x275ce30	897	abci	staking	now	R1	strong	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
-0x276b8a0	767	abci	staking	now	R1	strong	uses the names of Staking: epoch_states active_epoch
 0x27703f0	883	action-wire	staking	peer	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
 0x2770770	940	action-wire	staking	peer	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
 0x2770b20	1107	action-wire	staking	peer	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
 0x2771210	521	consensus	staking	now	R1	strong	writer of a CWithdrawal (keys user and wei), one row of the withdrawal queue of CStaking; the bridge rulings of 2026-12-25 give the three JSON copies to staking
-0x2771e90	671	abci	staking	now	R1	probable	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x2785d30	284	staking	consensus	now	R1	strong	writer of {validator_to_stake, hard_validators} in the field current_stakes of ConsensusStatus: the consensus state (node/src/consensus/state.rs) is its only user. No type name
 0x282fc30	107	staking	foundation/vendored-crates	now	R2	strong	one-key field writer: it writes the key signer and hands the value on; only serializers of staking call it
 0x28791b0	436	staking	action-wire	peer	R1	probable	variant reader register, changeProfile, unregister of CValidatorAction: only decoders of Action reach it. The action-wire inventory leaves the six longer ones open; the variant names are those of the action and no other type has them
@@ -97,12 +85,8 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x2a6d260	393	staking	action-wire	peer	R1	probable	variant reader unjailSelf, jailSelf, voteJail of CSignerAction: only decoders of Action reach it; an action payload belongs to action-wire
 0x2a6d3f0	379	staking	action-wire	peer	R1	probable	variant reader unjailSelf, jailSelf, voteJail of CSignerAction: only decoders of Action reach it; an action payload belongs to action-wire
 0x2c7cd20	25	risk	staking	now	R1	strong	expecting text struct UserState passed only by the reader 0x1e9aec0 of the UserState of CStaking and by its visitor methods
-0x2ce7870	713	abci	staking	now	R1	strong	uses the names of Delegations: user_to_delegations validator_to_state
-0x2cea160	1454	abci	staking	now	R1	strong	uses the names of CStaking: signer_to_last_manual_unjail_time
 0x2d1fed0	701	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
 0x2d20190	701	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
-0x2ed8120	326	staking	info-api	now	R1	strong	writer of a reply record of the info server (validator, amount, lockedUntilTimestamp; delegated, undelegated, totalPendingWithdrawal, nPendingWithdrawals); only info server code reaches it, and no type of CStaking has these fields
-0x2ed8270	335	staking	info-api	now	R1	strong	writer of a reply record of the info server (validator, amount, lockedUntilTimestamp; delegated, undelegated, totalPendingWithdrawal, nPendingWithdrawals); only info server code reaches it, and no type of CStaking has these fields
 0x2ee3cc0	311	action-wire	staking	peer	R1	strong	uses the names of VoteChoice: yes no abstain
 0x2faee50	274	foundation/vendored-crates	staking	now	R1	strong	names Vote
 0x2fb9d30	325	foundation	staking	now	R1	strong	visit_seq of the UserState of CStaking: only its MessagePack reader calls it
@@ -123,15 +107,9 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x3671d40	701	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
 0x3672000	332	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
 0x3672150	701	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
-0x3690580	841	abci	staking	now	R1	probable	MessagePack writer of ActionTracker (key sta, a Time and the votes): copies of the body of 0x518c2b0, which is registered under staking; only sequences of (action, tracker) of ValidatorL1VoteTracker call them
-0x3690ec0	897	abci	staking	now	R1	strong	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
-0x36c6550	767	abci	staking	now	R1	strong	uses the names of Staking: epoch_states active_epoch
-0x36cc890	671	abci	staking	now	R1	probable	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x38ede80	90	staking	foundation/rust-core	now	R2	strong	drop glue made by the compiler (drop_in_place); RE-001-node115-function-owners gives drop glue to core, whatever the type
 0x3945dd0	975	foundation/vendored-crates	staking	now	R1	strong	uses the names of VoteChoice: yes no abstain
 0x394cb90	841	foundation/vendored-crates	staking	now	R1	strong	uses the names of VoteChoice: yes no abstain
-0x39cf110	7689	staking/vendored-crates	staking	now	R1	strong	names CValidatorProfile
-0x3a5c4e0	6327	staking/vendored-crates	staking	now	R1	strong	names CValidatorProfile
 0x3bcb550	359	staking	foundation	now	R1	strong	L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map)
 0x3bcb810	398	staking	foundation	now	R1	strong	L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map)
 0x3bcb9a0	354	staking	foundation	now	R1	strong	L1Map::from_iter for one row type: the body collects, sorts and removes doubles and holds nothing of staking. 34 other instances are registered under foundation (base/src/l1_map)
@@ -163,7 +141,6 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x3cec4e0	1799	staking	foundation	now	R1	strong	L1Map::split_off for one row type; the operation belongs to base/src/l1_map, as the instances registered under foundation
 0x3cedcd0	171	staking	foundation/rust-core	now	R2	strong	drop glue made by the compiler (drop_in_place); RE-001-node115-function-owners gives drop glue to core, whatever the type
 0x3d05970	378	staking	foundation/rust-core	now	R2	strong	drop glue made by the compiler (drop_in_place); RE-001-node115-function-owners gives drop glue to core, whatever the type
-0x3d30d90	1726	abci	staking	now	R1	strong	uses the names of CStaking: signer_to_last_manual_unjail_time
 0x3d32490	211	foundation/vendored-crates	staking	now	R1	strong	uses the names of ProposalCategory: accelerated constitutional
 0x3d5c5d0	170	staking	foundation/vendored-crates	now	R2	strong	slice partition_point or Vec::dedup over rows, without a name or constant of staking; used by other components too
 0x3d8c370	90	staking	foundation/rust-core	now	R2	strong	drop glue made by the compiler (drop_in_place); RE-001-node115-function-owners gives drop glue to core, whatever the type
@@ -186,13 +163,10 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x4010a80	3220	foundation/vendored-crates	staking	now	R1	strong	names EpochValues
 0x4013a70	3933	foundation/vendored-crates	staking	now	R1	strong	names L1VoteStakes
 0x404af50	4875	foundation/vendored-crates	staking	now	R1	strong	names Delegations
-0x404eaa0	5385	staking/vendored-crates	staking	now	R1	probable	names PendingWithdrawals
 0x40743e0	3242	foundation/vendored-crates	staking	now	R1	strong	names EpochValues
 0x4086640	2015	foundation/vendored-crates	staking	now	R1	strong	names Vote
 0x40a4af0	3596	foundation/vendored-crates	staking	now	R1	strong	names ValidatorState
 0x40c8780	2894	foundation	staking	now	R1	strong	visitor code with the expecting text of StakingLinkTracker
-0x40d3500	4852	staking/vendored-crates	staking	now	R1	strong	names CValidatorStakes
-0x40daed0	3919	staking/vendored-crates	staking	now	R1	strong	names EpochState
 0x410ec40	6557	foundation/vendored-crates	staking	now	R1	strong	names EpochTracker
 0x4116e60	2402	foundation	staking	now	R1	probable	names RetiredSigner
 0x4120320	5809	foundation/vendored-crates	staking	now	R1	strong	names CValidatorProfile
@@ -207,8 +181,6 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x41dd350	635	foundation/vendored-crates	staking	now	R1	strong	compares its input with the names of CValidatorProfile: name signer node_ip description commission_bps delegations_disabled
 0x41dd830	635	foundation/vendored-crates	staking	now	R1	strong	compares its input with the names of CValidatorProfile: name signer node_ip description commission_bps delegations_disabled
 0x420b1a0	586	foundation	staking	now	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
-0x420b3f0	508	abci	staking	now	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
-0x420b5f0	511	abci	staking	now	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
 0x4226b30	630	action-wire	staking	peer	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
 0x4226db0	1107	action-wire	staking	peer	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
 0x4227210	883	action-wire	staking	peer	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
@@ -230,8 +202,6 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x46938c0	98	staking	exchange	now	R1	strong	reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
 0x4699e80	306	staking	action-wire	peer	R1	probable	field reader {token, technicalStaker, treasuryStaker, treasuryEvmAddress, evmRebalanceContract} of a variant of ValidatorL1VoteAction; an action payload belongs to action-wire (rulings of 2026-12-25)
 0x4699fc0	282	staking	action-wire	peer	R1	probable	field reader {token, technicalStaker, treasuryStaker, treasuryEvmAddress, evmRebalanceContract} of a variant of ValidatorL1VoteAction; an action payload belongs to action-wire (rulings of 2026-12-25)
-0x469fa60	1069	action-dispatch	staking	now	R4	strong	trading user requests a link: a method of StakingLinkTracker (self is Exchange+0x40a0), beside 0x469fe90 and with the same insert 0x3ce1080, which only these two call
-0x46a02f0	434	abci	staking	now	R1	strong	uses the names of StakingLinkTracker: user_to_staking_link2
 0x46d4c00	362	staking	exchange	now	R1	strong	reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
 0x480bcc0	325	foundation	staking	now	R1	strong	visit_seq of the UserState of CStaking: only its MessagePack reader calls it
 0x480be10	203	foundation/vendored-crates	staking	now	R1	strong	compares its input with the names of EpochValues: initial_round round_to_val
@@ -256,8 +226,6 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x4d6a120	579	action-wire	staking	peer	R1	strong	uses the names of ProposalCategory: accelerated constitutional
 0x4d6a370	201	consensus	staking	now	R1	strong	uses the names of ProposalCategory: accelerated constitutional
 0x4d746a0	586	foundation	staking	now	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
-0x4d748f0	508	abci	staking	now	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
-0x4d74d40	511	abci	staking	now	R1	strong	uses the names of EpochTracker: epoch_values n_keep current_round
 0x4d96e40	394	action-wire	staking	peer	R1	strong	uses the names of ProposalCategory: accelerated constitutional
 0x4d96fd0	725	action-wire	staking	peer	R1	strong	uses the names of ProposalCategory: accelerated constitutional
 0x4d972b0	394	action-wire	staking	peer	R1	strong	uses the names of ProposalCategory: accelerated constitutional
@@ -273,33 +241,21 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x5142cc0	635	foundation/vendored-crates	staking	now	R1	strong	compares its input with the names of CValidatorProfile: name signer node_ip description commission_bps delegations_disabled
 0x518b3a0	573	staking	action-wire	peer	R1	strong	writer of the record {profiles, epoch} in the field validatorSet: only the writers of SignValidatorSetUpdateAction and VoteEthFinalizedValidatorSetUpdateAction reach it. No type name; the owner is an inference from the field and the callers, and bridge is possible too
 0x518b7e0	284	staking	action-wire	peer	R1	strong	writer of the record {profiles, epoch} in the field validatorSet: only the writers of SignValidatorSetUpdateAction and VoteEthFinalizedValidatorSetUpdateAction reach it. No type name; the owner is an inference from the field and the callers, and bridge is possible too
-0x518c8d0	897	abci	staking	now	R1	strong	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
-0x51a77c0	767	abci	staking	now	R1	strong	uses the names of Staking: epoch_states active_epoch
-0x51a7d80	543	abci	staking	now	R1	strong	uses the names of EpochState: start_time validator_states
 0x51a8cd0	1107	action-wire	staking	peer	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
 0x51a9130	940	action-wire	staking	peer	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
-0x51a94e0	630	abci	staking	now	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
 0x51a9760	883	action-wire	staking	peer	R1	strong	uses the names of CValidatorProfile: node_ip description commission_bps delegations_disabled
 0x5278fd0	688	staking	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the rows of a map or set, called by one writer of staking; it names no type and no field. The serializer around it is staking
 0x5293d60	3186	staking	foundation/vendored-crates	now	R2	strong	rmp-serde collect_seq over the rows of a map or set, called by one writer of staking; it names no type and no field. The serializer around it is staking
 0x5356340	450	staking	action-wire	peer	R1	probable	variant reader register, changeProfile, unregister of CValidatorAction: only decoders of Action reach it. The action-wire inventory leaves the six longer ones open; the variant names are those of the action and no other type has them
 0x5356510	148	staking	action-wire	peer	R1	probable	variant reader register, changeProfile, unregister of CValidatorAction: only decoders of Action reach it. The action-wire inventory leaves the six longer ones open; the variant names are those of the action and no other type has them
 0x535e200	299	staking	action-wire	peer	R1	probable	field reader of the changeProfile variant of CValidatorAction: its names unjailed and disable_delegations are not fields of CValidatorProfile. Only the decoders of CValidatorAction reach it, and an action payload belongs to action-wire (rulings of 2026-12-25 for the copies that they list)
-0x5363e30	434	abci	staking	now	R1	strong	uses the names of StakingLinkTracker: user_to_staking_link2
 0x53d4e10	71	staking	foundation	now	R1	strong	Debug of a one-field struct: its format text is User( with the length before it. type-owners.tsv gives User to foundation
-0x55f3d50	720	action-dispatch	staking	now	R4	probable	body of the TokenDelegate request: it checks the self-delegation minimum with functions of CStaking and applies the change to the staking state in Exchange. 0x2c68bb0 and 0x55f3d50 are equal bodies and get one answer. Its place and its callers (arms of the action dispatcher) speak for exchange; place yields to the receiver. Single decision of RE-001-node115-ownership-rules
 0x55feb90	532	staking	exchange	now	R1	probable	does a user occur in the state: the argument is the whole Exchange, and the body goes through its perp dexs (rows of 0x510 bytes) and touches nothing of CStaking. Only the admission check of a signer calls it
 0x55fedb0	532	staking	exchange	now	R1	probable	does a user occur in the state: the argument is the whole Exchange, and the body goes through its perp dexs (rows of 0x510 bytes) and touches nothing of CStaking. Only the admission check of a signer calls it
 0x5612bc0	533	consensus	staking	now	R1	strong	MessagePack writer of RetiredSigner (keys validator and last_epoch_round); only the sequence writer of CStaking calls it
-0x56751e0	1454	abci	staking	now	R1	strong	uses the names of CStaking: signer_to_last_manual_unjail_time
 0x5683040	975	foundation/vendored-crates	staking	now	R1	strong	uses the names of VoteChoice: yes no abstain
-0x56d4d90	7689	staking/vendored-crates	staking	now	R1	strong	names CValidatorProfile
-0x5940170	671	abci	staking	now	R1	probable	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x59fee30	393	staking	action-wire	peer	R1	probable	field or variant reader of CSignerAction (signer, jail_until), reached only from its decoders; an action payload belongs to action-wire (rulings of 2026-12-25)
 0x5a025a0	701	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
 0x5a02a60	332	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
 0x5a02bb0	701	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
 0x5a2fb10	806	staking	transport	peer	R1	strong	writer of NodeIp (disabled_node_ips and other places); type-owners.tsv gives the type to transport
-0x5aeade0	499	abci	staking	now	R1	strong	uses the names of EpochValues: initial_round round_to_val
-0x5aeb0f0	519	abci	staking	now	R1	strong	uses the names of EpochValues: initial_round round_to_val
-0x5b07290	663	abci	staking	now	R1	strong	uses the names of Delegations: user_to_delegations validator_to_state

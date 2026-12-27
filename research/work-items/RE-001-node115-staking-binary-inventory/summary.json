@@ -2,10 +2,10 @@
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "functions_examined": 11858,
   "decisions": {
-    "library": 8786,
-    "other:abci": 167,
+    "library": 8726,
+    "other:abci": 166,
     "other:action-dispatch": 71,
-    "other:action-wire": 194,
+    "other:action-wire": 192,
     "other:assets": 26,
     "other:bridge": 24,
     "other:consensus": 52,
@@ -14,17 +14,17 @@
     "other:evm": 4,
     "other:exchange": 61,
     "other:fees": 16,
-    "other:foundation": 1256,
+    "other:foundation": 1232,
     "other:foundation/rust-core": 11,
     "other:foundation/vendored-crates": 15,
     "other:info-api": 3,
-    "other:l1-shared": 179,
+    "other:l1-shared": 264,
     "other:node-runtime": 7,
     "other:orderbook": 9,
     "other:risk": 32,
     "other:storage": 3,
     "other:transport": 7,
-    "other:vaults": 19,
+    "other:vaults": 21,
     "staking": 813,
     "undecided": 84
   },
@@ -75,10 +75,11 @@
     ]
   },
   "registered_under_staking": {
-    "functions": 726,
-    "bytes": 1144740,
+    "functions": 766,
+    "bytes": 1235536,
     "states": {
-      "raw-equal": 726
+      "raw-equal": 754,
+      "relocation-qualified": 12
     }
   },
   "registered_under_staking_with_a_library_tag_not_counted": [
@@ -125,8 +126,8 @@
     "0x5b2c380"
   ],
   "registered_under_staking_not_owned": {
-    "functions": 99,
-    "bytes": 50182,
+    "functions": 97,
+    "bytes": 49521,
     "decisions": {
       "other:action-wire": 27,
       "other:consensus": 1,
@@ -134,7 +135,6 @@
       "other:foundation": 27,
       "other:foundation/rust-core": 11,
       "other:foundation/vendored-crates": 15,
-      "other:info-api": 2,
       "other:transport": 3
     },
     "needs_the_other_session": {
@@ -143,18 +143,15 @@
     }
   },
   "owned_but_registered_elsewhere": {
-    "functions": 207,
-    "bytes": 336689,
+    "functions": 165,
+    "bytes": 245232,
     "owners": {
-      "abci": 28,
-      "action-dispatch": 2,
       "action-wire": 40,
       "consensus": 10,
       "foundation": 27,
       "foundation/vendored-crates": 85,
       "none": 2,
-      "risk": 1,
-      "staking/vendored-crates": 12
+      "risk": 1
     },
     "needs_the_other_session": {
       "functions": 40,
@@ -230,5 +227,43 @@
     "0x59835f0",
     "0x5b2aa70"
   ],
-  "users_of_owned_functions_without_a_window": []
+  "users_of_owned_functions_without_a_window": [
+    "0x21fbc60",
+    "0x22ed900",
+    "0x2830710",
+    "0x28b02b0",
+    "0x28cd7a0",
+    "0x2adce40",
+    "0x2bdf8f0",
+    "0x2bef7b0",
+    "0x2bf00f0",
+    "0x2c32960",
+    "0x2c53850",
+    "0x2cc1120",
+    "0x2d3cc30",
+    "0x2d40ae0",
+    "0x2d417c0",
+    "0x3efb050",
+    "0x417d5a0",
+    "0x52a1d50",
+    "0x538cd30",
+    "0x5397b50",
+    "0x5434da0",
+    "0x54358a0",
+    "0x543d120",
+    "0x5486720",
+    "0x54897e0",
+    "0x54a9c70",
+    "0x54b66b0",
+    "0x54cbc70",
+    "0x54cc2e0",
+    "0x5575680",
+    "0x5575f60",
+    "0x592fd30",
+    "0x59308b0",
+    "0x59316a0",
+    "0x5932490",
+    "0x59835f0",
+    "0x5b2aa70"
+  ]
 }
