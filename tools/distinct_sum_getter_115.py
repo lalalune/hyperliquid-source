@@ -108,7 +108,14 @@ def distinct_sum(head):
     """
     seen = set()
     total = 0
-    for node in _exact_list(_field(_exact_dict(head, "head"), "chain"), "chain"):
+    chain = _exact_list(_field(_exact_dict(head, "head"), "chain"), "chain")
+    for node in chain:
+        # The +0x1028 walk stops on returning to the head and
+        # never sums it: a chain listing the head itself (and
+        # anything after it) must end there, not sum the head
+        # as an ordinary cycle node.
+        if node is head:
+            break
         _exact_dict(node, "node")
         # The count is the signed 32-bit field at node + 0x50
         # (mov 0x50(%r14),%edx; test %edx,%edx; jle at
