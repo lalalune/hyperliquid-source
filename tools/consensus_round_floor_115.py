@@ -362,6 +362,102 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] == 0xFE and window[pos + 2] == 0x08 and window[pos + 3] in (0x6F, 0x7F):
+        # AVX512F/VL VMOVDQU64, the
+        # unmasked EVEX.128 forms
+        # (EVEX.128.F3.0F.W1 6F /r
+        # load, 7F /r store; pp=F3,
+        # m-mmmm=0F, EVEX.W=1,
+        # EVEX.vvvv must be 1111 and
+        # EVEX.V' must be 1): opcode
+        # 6F loads dest xmm (ModRM
+        # reg, EVEX.R inverted) from
+        # ModRM r/m (xmm or mem128);
+        # opcode 7F stores source xmm
+        # (ModRM reg) to ModRM r/m
+        # (xmm or mem128).  EVEX.R'
+        # must be 1 so the reg operand
+        # stays in xmm0-15, the
+        # registers modelled here,
+        # and EVEX.X must be 1 for a
+        # register r/m operand so it
+        # stays in xmm0-15 too; for a
+        # memory r/m, EVEX.X/B extend
+        # the SIB index/base GPRs and
+        # disp8 is scaled by 16.
+        # Only the unmasked form is
+        # accepted: a writemask
+        # (aaa != 0, no mask registers
+        # modelled), z, EVEX.b,
+        # L'L != 00 (ymm/zmm forms),
+        # EVEX.R' = 0 or EVEX.X = 0
+        # with a register r/m
+        # (xmm16-31), EVEX.W = 0
+        # (VMOVDQU32), pp other than
+        # F3 (VMOVDQA64/VMOVDQU16 or
+        # #UD), m-mmmm other than 0F,
+        # EVEX.vvvv other than 1111,
+        # EVEX.V' = 0, another opcode,
+        # a legacy prefix or REX
+        # before the EVEX prefix, and
+        # the VEX form are all
+        # rejected (native #UD for
+        # pp=none, m-mmmm other than
+        # 0F, EVEX.vvvv, EVEX.V', z
+        # with aaa=0, EVEX.b, L'L=11
+        # and a legacy prefix or REX
+        # before EVEX; writemasked,
+        # L'L=01/10, xmm16-31, W=0,
+        # pp=66/F2 and VEX forms are
+        # valid natively as other
+        # variants but unmodelled).
+        load = window[pos + 3] == 0x6F
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        reg_operand = ("x", reg | vex_r)
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vmovdqu64 xmm16-31 at %#x" % va)
+            rm_operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            rm_operand = None
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    rm_operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if rm_operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                rm_operand = ("m", base, index, scale, disp, rip)
+        if load:
+            return finish("vmovdqu64", reg_operand, rm_operand, 16)
+        return finish("vmovdqu64", rm_operand, reg_operand, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1470,6 +1566,40 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmovdqu64":
+            # AVX512F/VL VMOVDQU64
+            # (EVEX.128.F3.0F.W1 6F/7F
+            # /r, unmasked): row.a is
+            # the destination and row.b
+            # the source, each an xmm or
+            # a mem128 operand (load:
+            # dest xmm, source r/m;
+            # store: dest r/m, source
+            # xmm).  The full 128 bits
+            # move unchanged; a memory
+            # dest writes exactly 16
+            # bytes.  The source is read
+            # before the dest is
+            # written, so dest may alias
+            # the source.  Native-
+            # verified incl. load/store
+            # register and memory forms,
+            # disp8 scaling by 16, high
+            # registers, and #UD for
+            # pp=none, m-mmmm other than
+            # 0F, EVEX.vvvv other than
+            # 1111, EVEX.V' = 0, z with
+            # aaa=0, EVEX.b, L'L=11 and
+            # a legacy prefix or REX
+            # before EVEX.
+            if row.b[0] == "x":
+                value = self.xmm[row.b[1]]
+            else:
+                value = self.memory.read(self.address(row.b), 16)
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = value
+            else:
+                self.memory.write(self.address(row.a), 16, value)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
