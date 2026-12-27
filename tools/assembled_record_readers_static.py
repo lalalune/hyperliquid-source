@@ -21,6 +21,17 @@ the pair drop 0x15ac5f0 and the tagged destroys 0x158bee0 /
 0x15ad360 that consume the taken words directly on unwind paths.
 Static evidence only; no captured code is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -395,9 +406,9 @@ def direct_call_census(data):
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
     starts = sorted(f['start'] for f in fs)
-    by_start = {f['start']: f for f in fs}
-    found = {name: [] for name in CALL_CENSUS_TARGETS}
-    wanted = {v: k for k, v in CALL_CENSUS_TARGETS.items()}
+    by_start = strict_dict_comp(((f['start']), (f)) for f in (fs))
+    found = strict_dict_comp(((name), ([])) for name in (CALL_CENSUS_TARGETS))
+    wanted = strict_dict_comp(((v), (k)) for k, v in (CALL_CENSUS_TARGETS.items()))
     i = raw.find(b'\xe8')
     while i != -1:
         if i + 5 <= len(raw):
@@ -467,10 +478,8 @@ def analyze(data):
                        ('map1_drain_helper', '0x15a569e')):
         if site not in census[name]['sites']:
             raise ValueError(f'direct call census lost {name} site {site}')
-    consumer_sites = {
-        name: [r['site'] for r in census[name]['rows']
-               if r['owner_fde'] == [hex(CONSUMER), hex(CONSUMER_END)]]
-        for name in census}
+    consumer_sites = strict_dict_comp(((name), ([r['site'] for r in census[name]['rows']
+               if r['owner_fde'] == [hex(CONSUMER), hex(CONSUMER_END)]])) for name in (census))
     if consumer_sites['pair_drop'] != \
             ['0x15a5e14', '0x15a5eb2', '0x15a60d9', '0x15a64d4']:
         raise ValueError('consumer pair drop census changed')
@@ -499,7 +508,7 @@ def analyze(data):
     if [r['site'] for r in exit_rows] != ['0x15a591a', '0x15a64cc']:
         raise ValueError('exit-region pair home access changed')
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
