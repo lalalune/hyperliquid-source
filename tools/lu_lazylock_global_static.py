@@ -46,6 +46,21 @@ guess. Whether the dispatcher that reaches wrapper a ever
 selects its kind-1 arm at run time was already left open by
 PR #2969 and stays open here.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -482,7 +497,7 @@ def text_census(data):
     reference census."""
     import bisect
     secs = sections(data)
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     tb = data[text['offset']:text['offset'] + text['size']]
     tbase = text['address']
     _, rows, _ = fde_extents(data)
