@@ -327,10 +327,13 @@ def require(condition, message):
 def relocations(data):
     sec = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
     require(sec is not None, 'missing.rela.dyn section')
+    require(sec['type'] == 4, '.rela.dyn section is not SHT_RELA')
     require(sec['size'] % 24 == 0, 'truncated.rela.dyn section')
     by_offset = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
         r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, off)
+        if r_offset in by_offset:
+            raise ValueError('duplicate relocation offset %#x' % r_offset)
         by_offset.setdefault(r_offset, []).append(
          (r_info & 0xffffffff, r_info >> 32, r_addend))
     return by_offset
