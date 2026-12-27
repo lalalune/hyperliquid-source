@@ -3,6 +3,8 @@ from pathlib import Path
 import importlib.util
 import json
 import struct
+import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -45,3 +47,7 @@ class LevelCloneFamily(unittest.TestCase):
             rows[i] = dict(rows[i], unwind="0" * 16)
             with self.subTest(index=i), self.assertRaisesRegex(ValueError, "^unwind"):
                 v.check(self.target, self.binary, rows)
+
+    def test_perp_and_spot_clone_paths(self):
+        log = subprocess.check_output([sys.executable, "-B", str(PACKET / "routes.py")], cwd=ROOT)
+        self.assertEqual(log.splitlines(), (PACKET / "routes.log").read_bytes().splitlines())

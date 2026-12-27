@@ -61,8 +61,46 @@ outside fields**. The repository unwind comparator reports equality for
 all six against the fresh objects. The replay checks canonical frame
 digests. Other references, including allocator calls, remain outside
 the five-edge check. No exact C-symbol, linked-image or type ownership
-claim is made. The next question is whether the maps that call this clone
-can be tied to price keys of the two book halves.
+claim is made.
+
+## Where the clone is called
+
+[The state-copy study](../RE-001-i11362-w06-state-copy-owner/README.md)
+binds the aggregate at 0x55ea030. [routes.py](routes.py) decodes its
+40,220-byte FDE and uses the repository's instruction interpreter from
+0x55ed66c until the first level clone returns. The starting assumptions
+are RBX = synthetic state, RBP = memcpy, and an allocated scratch frame.
+The earlier instructions at 0x55ed62b and 0x55ece5f reload the source
+and the memcpy slot (0x64df508). The preceding state fields are outside
+this slice. Only allocation and memcpy use host models.
+
+| State vector | Book path | Tree leaf call | Ring call |
+| --- | --- | --- | --- |
+| +0x3ac0 perpetual DEXes | 0x55ed7b0 → 0x5b41380 | 0x523183f | 0x4fd1a81 |
+| +0x3ad8 spot books | 0x55ed7c4 → 0x5b44140 | 0x521797f | 0x4fd2b71 |
+
+These are the vector offsets in
+[the checkpoint reader](../../../src/hl-node/src/checkpoint_root/perp_dexs.rs)
+and [spot reader](../../../src/hl-node/src/checkpoint_root/spot_books.rs).
+Each fixture has one populated half (+0xa8 or +0xc8), with the signed
+price chosen according to [the level-key study](../RE-006-node115-level-key-sign/README.md).
+The tree puts the value at the leaf base and its key at +0x588. The ring
+puts the key first in a 136-byte row, with the value at +8. In both cases
+the caller carries that key and passes the exact value pointer in RSI
+to 0x51f8a10. This holds independently of whether the level's own map
+at +0x50 is a tree or a wrapped ring.
+
+[All 16 cases](routes.log) check first, last, cursor, summary, both
+priority keys, slot numbers and the time order of the wrapped queue.
+The outputs have separate backing storage. The source bytes stay unchanged.
+Redirecting either state-vector load to the empty vector prevents the call.
+Reading last in place of cursor or advancing the tree value load by eight
+bytes changes the corresponding output. Each mutation is in memory only.
+
+This gives direct evidence of a level-copy role in both book families.
+It does not establish an exclusive owner, private field names, a complete
+valid state or the rest of the aggregate copy. The slab and unrelated
+state members are outside the interpreted prefix.
 
 ## Reproduction
 
@@ -75,6 +113,7 @@ is `true`. Neither the captured node nor any probe is executed.
 p=research/work-items/RE-006-i3915-level-clone-family
 python3 -B "$p/rebuild.py" work/level-clone-family
 python3 -B "$p/verify.py"
+python3 -B "$p/routes.py"
 python3 -B tools/run_tests.py tests --only tests/test_level_clone_family_115.py tests/test_orderbook_holder_clone_51f8a10_115.py
 sha256sum -c "$p/MANIFEST.sha256"
 ```
