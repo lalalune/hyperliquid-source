@@ -257,6 +257,13 @@ def status_ctor(code, message, msg2="", subcode=0, severity=0,
     state_ is dead: state_ was zeroed before the read, so it
     never fires."""
     _require_fields('BadAlloc', 'Status')
+    for text in (message, msg2):
+        if type(text) is not str or '\x00' in text:
+            raise ValueError('status message must be exact NUL-free text')
+        try:
+            text.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('status message must be UTF-8 text') from None
     out = Status(code, subcode, severity, None)
     if not alloc_ok:
         err = BadAlloc()
