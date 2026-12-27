@@ -164,9 +164,9 @@ def decode(code, va):
         if code[p] == 0x66:
             opsize, p66 = 16, True
         if code[p] == 0xf3:
-            rep = True
+            rep, f2 = True, False
         if code[p] == 0xf2:
-            f2 = True
+            rep, f2 = False, True
         if code[p] == 0x64:
             fs = True
         p += 1
