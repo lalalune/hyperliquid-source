@@ -133,9 +133,17 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
         result = lock.cmpxchg(observed, 1)
         if type(result) is not tuple or len(result) != 2:
             raise ValueError("cmpxchg must return an exact pair")
-        ok, _actual = result
+        ok, actual = result
         if type(ok) is not bool:
             raise ValueError("cmpxchg ok flag must be a bool")
+        # LOCK CMPXCHG reports the byte it found: success means
+        # that byte was the expected (zero) one. A result claiming
+        # success over a different actual byte -- or a non-byte
+        # actual -- reports an acquire that never happened.
+        if type(actual) is not int or not (0 <= actual <= 0xFF):
+            raise ValueError("cmpxchg actual must be an exact byte")
+        if ok and actual != observed:
+            raise ValueError("cmpxchg success over a changed byte")
         if ok:
             return pauses, yields
         # Lost the race between the read and the cmpxchg: pause and
