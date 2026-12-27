@@ -166,6 +166,8 @@ def _rip8(body,base,va,insn_len,disp_at):
 def direct_call_sites(data):
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
+    if len(body)!=text['size']:
+        raise ValueError('.text section is truncated')
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
         if base+index+5+struct.unpack_from('<i',body,index+1)[0]==CALLEE:
