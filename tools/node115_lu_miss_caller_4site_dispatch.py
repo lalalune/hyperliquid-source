@@ -33,6 +33,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -880,7 +905,7 @@ def main(argv=()):
     rets = [l for l in lines if re.search(r"\tret\s*$", l)]
     check("ret lines 1", len(rets) == 1, str(len(rets)))
     check("ret site 0x635ab53", [addr_of(l) for l in rets] == [0x635AB53],
-          str([hex(addr_of(l)) for l in rets]))
+          str([_hex_strict(addr_of(l)) for l in rets]))
 
     def call_targets(ls):
         out = []
@@ -895,7 +920,7 @@ def main(argv=()):
                 if re.search(r"\tcall\s+\*", l)]
     check("indirect calls 2 via GOT 0x64ffb30 + 0x64ffb38",
           indirect == [0x635AE87, 0x635AF57],
-          str([hex(a) for a in indirect]))
+          str([_hex_strict(a) for a in indirect]))
     check("indirect call 1 GOT slot 0x64ffb30",
           "64ffb30" in by_addr[0x635AE87])
     check("indirect call 2 GOT slot 0x64ffb38",
@@ -920,25 +945,25 @@ def main(argv=()):
     check("lu-miss sites 4",
           sorted(a for a, t in ct if t == 0x63D9700) ==
           [0x635BEBB, 0x635C0D2, 0x635C231, 0x635C45F],
-          str([hex(a) for a, t in ct if t == 0x63D9700]))
+          str([_hex_strict(a) for a, t in ct if t == 0x63D9700]))
     check("second-handler sites 2",
           sorted(a for a, t in ct if t == 0x634EBB0) ==
           [0x635B5EA, 0x635BD35],
-          str([hex(a) for a, t in ct if t == 0x634EBB0]))
+          str([_hex_strict(a) for a, t in ct if t == 0x634EBB0]))
     check("no lock-wait sites", tgt.get(0x63BF680, 0) == 0,
           str(tgt.get(0x63BF680, 0)))
     check("#314 window called twice",
           sorted(a for a, t in ct if t == 0x63495B0) ==
           [0x635B0B4, 0x635B44F],
-          str([hex(a) for a, t in ct if t == 0x63495B0]))
+          str([_hex_strict(a) for a, t in ct if t == 0x63495B0]))
     check("#313 window called twice",
           sorted(a for a, t in ct if t == 0x63C2F00) ==
           [0x635BAFA, 0x635C1EE],
-          str([hex(a) for a, t in ct if t == 0x63C2F00]))
+          str([_hex_strict(a) for a, t in ct if t == 0x63C2F00]))
     check("#298 window called twice",
           sorted(a for a, t in ct if t == 0x6362F90) ==
           [0x635BBBB, 0x635C4ED],
-          str([hex(a) for a, t in ct if t == 0x6362F90]))
+          str([_hex_strict(a) for a, t in ct if t == 0x6362F90]))
     check("#315 window not called", tgt.get(0x6353A70, 0) == 0,
           str(tgt.get(0x6353A70, 0)))
     check("#316 window not called", tgt.get(0x6355900, 0) == 0,
@@ -949,13 +974,13 @@ def main(argv=()):
     check("bsr 7 exact list",
           bsr == [0x635AE3C, 0x635B5A1, 0x635B77C, 0x635B886, 0x635BC82,
                   0x635C3ED, 0x635C61F],
-          str([hex(a) for a in bsr]))
+          str([_hex_strict(a) for a in bsr]))
     locks = [(addr_of(l), operands_of(l)) for l in lines
              if mnemonic_of(l) == "lock"]
     check("lock lines 1 (add only)",
           len(locks) == 1 and locks[0][0] == 0x635A968 and
           "addq $0x1,0x1b6dcf(%rip)" in locks[0][1],
-          str([(hex(a), o) for a, o in locks]))
+          str([(_hex_strict(a), o) for a, o in locks]))
     jmps = []
     for l in lines:
         m = re.search(r"\t(jmp|je|jne|ja|jae|jb|jbe|jge|jl|jle|jg|jo|jno|js|jns|jp|jnp)\s+([0-9a-f]+)", l)
@@ -1001,7 +1026,7 @@ def main(argv=()):
           "lock" in by_addr[0x635A968] and "6511740" in by_addr[0x635A968])
     check("walk path entered only from 0x635a81f",
           sorted(a for a, t in jmps if t == 0x635A968) == [0x635A81F],
-          str([hex(a) for a, t in jmps if t == 0x635A968]))
+          str([_hex_strict(a) for a, t in jmps if t == 0x635A968]))
 
     # Entry size class.
     check("size cmp 0x1000 rbp",
@@ -1096,11 +1121,11 @@ def main(argv=()):
     # Scan (four 8-slot MTF loops, table+0x2b0 in rbp, key in r11).
     slot0 = [0x635B222, 0x635BA1A, 0x635BD7A, 0x635BDC6, 0x635BF97]
     for a in slot0:
-        check("scan slot 0 cmp %s" % hex(a),
+        check("scan slot 0 cmp %s" % _hex_strict(a),
               "cmp" in by_addr[a] and "0x2b0(%rbp),%r11" in by_addr[a])
     loopc = [0x635BCCC, 0x635BE29, 0x635BFB1, 0x635BFFE, 0x635C305]
     for a in loopc:
-        check("scan loop compare %s" % hex(a),
+        check("scan loop compare %s" % _hex_strict(a),
               "cmp" in by_addr[a] and "0x2b0(%rbp," in by_addr[a] and
               ",%r11" in by_addr[a])
     check("scan exhaustion r13 == 8 -> miss 1",
@@ -1117,11 +1142,11 @@ def main(argv=()):
           "jne" in by_addr[0x635C439] and "635c2fe" in by_addr[0x635C439])
     check("scan slot 0 only jumper from walk is 0x635aa23",
           sorted(a for a, t in jmps if t == 0x635B222) == [0x635AA23],
-          str([hex(a) for a, t in jmps if t == 0x635B222]))
+          str([_hex_strict(a) for a, t in jmps if t == 0x635B222]))
     check("scan zero reversed-operand compares",
           [a for a in slot0 + loopc
            if operands_of(by_addr[a]).startswith("%r11,")] == [],
-          str([(hex(a), operands_of(by_addr[a])) for a in slot0 + loopc]))
+          str([(_hex_strict(a), operands_of(by_addr[a])) for a in slot0 + loopc]))
 
     # Lu-miss sites + miss-path write-set provenance (CFG reachability).
     miss_sites = [0x635BEBB, 0x635C0D2, 0x635C231, 0x635C45F]
@@ -1133,19 +1158,19 @@ def main(argv=()):
     }
     for site in miss_sites:
         rdx_a, r9_a, rcx_a, rdi_a, rsi_a, r8_a, jmp_a, jmp_t = miss_args[site]
-        check("lu-miss %s rdx saved table" % hex(site),
+        check("lu-miss %s rdx saved table" % _hex_strict(site),
               "mov" in by_addr[rdx_a] and "0x8(%rsp),%rdx" in by_addr[rdx_a])
-        check("lu-miss %s r9d 0" % hex(site),
+        check("lu-miss %s r9d 0" % _hex_strict(site),
               "xor" in by_addr[r9_a] and "%r9d,%r9d" in by_addr[r9_a])
-        check("lu-miss %s rcx is rbx" % hex(site),
+        check("lu-miss %s rcx is rbx" % _hex_strict(site),
               "mov" in by_addr[rcx_a] and "%rbx,%rcx" in by_addr[rcx_a])
-        check("lu-miss %s rdi is rbp" % hex(site),
+        check("lu-miss %s rdi is rbp" % _hex_strict(site),
               "mov" in by_addr[rdi_a] and "%rbp,%rdi" in by_addr[rdi_a])
-        check("lu-miss %s rsi 0x6511a00 bss" % hex(site),
+        check("lu-miss %s rsi 0x6511a00 bss" % _hex_strict(site),
               "lea" in by_addr[rsi_a] and "6511a00" in by_addr[rsi_a])
-        check("lu-miss %s r8d 1" % hex(site),
+        check("lu-miss %s r8d 1" % _hex_strict(site),
               "mov" in by_addr[r8_a] and "$0x1,%r8d" in by_addr[r8_a])
-        check("lu-miss %s call 0x63d9700" % hex(site),
+        check("lu-miss %s call 0x63d9700" % _hex_strict(site),
               "call" in by_addr[site] and "63d9700" in by_addr[site])
     check("lu-miss site 1 rejoin jmp 0x635b4cd",
           "jmp" in by_addr[0x635BEC0] and "635b4cd" in by_addr[0x635BEC0])
@@ -1198,16 +1223,16 @@ def main(argv=()):
                       if any(reaches(a, m) for m in miss_sites))
     check("only entry rbx write reaches any miss site",
           reaching == [0x635A7B1],
-          str([hex(a) for a in reaching]))
+          str([_hex_strict(a) for a in reaching]))
     check("miss block 0x635a882 write reaches no miss site",
           not any(reaches(0x635A882, m) for m in miss_sites))
 
     # Second-handler sites: rdi r12 + rdx 0x64da4b0 + rsi 0 at both.
     for site, lea_a, rdi_a in [(0x635B5EA, 0x635B5DD, 0x635B5E4),
                                (0x635BD35, 0x635BD26, 0x635BD2F)]:
-        check("2nd-handler %s lea rdx 0x64da4b0" % hex(site),
+        check("2nd-handler %s lea rdx 0x64da4b0" % _hex_strict(site),
               "lea" in by_addr[lea_a] and "64da4b0" in by_addr[lea_a])
-        check("2nd-handler %s mov r12 to rdi" % hex(site),
+        check("2nd-handler %s mov r12 to rdi" % _hex_strict(site),
               "mov" in by_addr[rdi_a] and "%r12,%rdi" in by_addr[rdi_a])
     check("2nd-handler 0x635b5ea rsi 0 via je from null table pointer",
           "mov" in by_addr[0x635B467] and "65096c0" in by_addr[0x635B467] and
@@ -1296,7 +1321,7 @@ def main(argv=()):
     for va in [0x65096A0, 0x65096C0, 0x6511738, 0x6511740, 0x6511749,
                0x651174A, 0x6511A00, 0x67125D0, 0x6713606, 0x67277C0,
                0x6727A00, 0x6728848, 0x6728850, 0x6728868]:
-        check("address %s inside .bss" % hex(va),
+        check("address %s inside .bss" % _hex_strict(va),
               bss[3] <= va < bss[3] + bss[5])
     drr = secmap[".data.rel.ro"]
     check("0x64da4b0 inside .data.rel.ro",
