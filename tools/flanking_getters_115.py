@@ -135,7 +135,10 @@ def refresh_field_getter(out, obj, refresh):
     # (and validated) after refresh, preserving the native
     # refresh-then-read order -- a refresh that respells the
     # field key leaves no exact field to read.
-    refresh_arg = _field(obj, "field700")
+    # The +0x700 value is the qword refresh argument: a
+    # bool/str spelling reached refresh unchecked (True
+    # aliasing 1), unlike the module's other native fields.
+    refresh_arg = _u64(_field(obj, "field700"), "field700")
     _field(obj, "field1440")
     refresh(refresh_arg)
     result = _signed32(_field(obj, "field1440"))
