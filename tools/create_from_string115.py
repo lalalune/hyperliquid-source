@@ -305,6 +305,16 @@ NAMES = {
 NAME_ORDER = ("bytewise", "reverse", "u64ts")
 
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    return text.split("\n")
+
+
 class Status:
     """A 16-byte rocksdb::Status in the default build.
 
@@ -1067,7 +1077,7 @@ def _va_to_off(va):
             ["readelf", "-lW", str(ROOT / "artifacts" / "node" / "115" / "hl-node")]
         ).decode()
         _LOADS = []
-        for line in out.splitlines():
+        for line in _evidence_lines(out):
             p = line.split()
             if p and p[0] == "LOAD":
                 _LOADS.append(tuple(int(p[i], 16) for i in (2, 1, 4)))
