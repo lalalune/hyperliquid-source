@@ -422,9 +422,13 @@ def _copy_status(s):
     """The IOStatus copy ctor (io_status.h:171): code, subcode,
     retryable, data_loss, scope and a fresh copy of state_ are
     copied; severity is reset to kNoError."""
-    return {"code": s["code"], "subcode": s["subcode"], "sev": 0,
+    # code/subcode/scope are single bytes (+0x0/+0x1/+0x5):
+    # a wide spelling wraps at byte width, as the sibling
+    # Status models read their code byte.
+    return {"code": s["code"] & 0xFF, "subcode": s["subcode"] & 0xFF,
+            "sev": 0,
             "retryable": s["retryable"], "data_loss": s["data_loss"],
-            "scope": s["scope"],
+            "scope": s["scope"] & 0xFF,
             "state": None if s["state"] is None else str(s["state"])}
 
 
@@ -433,9 +437,10 @@ def _move_status(s):
     status (0x60528f4..0x6052934): code, subcode, bytes +3..+5
     and state_ move over; the destination's severity byte is
     never written, so it stays 0 from the OK Flush result."""
-    return {"code": s["code"], "subcode": s["subcode"], "sev": 0,
+    return {"code": s["code"] & 0xFF, "subcode": s["subcode"] & 0xFF,
+            "sev": 0,
             "retryable": s["retryable"], "data_loss": s["data_loss"],
-            "scope": s["scope"],
+            "scope": s["scope"] & 0xFF,
             "state": None if s["state"] is None else str(s["state"])}
 
 
@@ -510,7 +515,7 @@ def sync(writer, use_fsync, flush_result=None, sync_result=None,
     effects["flush_called"] = True
     if flush_throws:
         raise FlushThrew()  # no cleanup in this frame
-    if flush_result["code"] != 0:
+    if flush_result["code"] & 0xFF != 0:  # cmp byte ptr [rsp], 0
         effects["seen_error"] = True  # 0x60529a0
         return finish(_copy_status(flush_result))
 
