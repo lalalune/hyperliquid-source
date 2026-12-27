@@ -378,3 +378,60 @@ Run `python3 -B "$q/requested.py"`, `python3 -B "$q/nested.py"` and
 the crate comparison above. The nested caller always receives a user.
 The null-user lookup, other selector pairs and the inflow check remain
 unverified here. No ownership or comparison window changes.
+
+## Compiled nested settlement at 0x2bb7270
+
+[leg.patch](leg.patch) continues from the composed harness. It replaces
+the two-call parent with the nested settlement body and uses the earlier
+flag-based update signature. In a fresh copy follow the composed build
+commands with `d=work/quote-rebuild/leg-clean`, the patch list
+`repayment policy composed leg` and target directory `work/leg-build`.
+Use the following comparison in place of composed.py.
+
+```sh
+python3 -B "$q/leg.py" --deps work/leg-build/x86_64-unknown-linux-gnu/release/deps
+```
+
+[leg.py](leg.py) checks [the object records](leg.json) on rebuild and
+replays them without --deps. The 0x60-byte input is inferred from the
+loads and the writer at 0x276264c. The selected fields are the optional
+amount, operation, two pointers, token, time, address and two selectors.
+The probe uses the same isolated code and constant addresses as the
+closure comparison. It resolves the helper roles to this variant,
+including valuation at 0x2bbbba0 and the zero flag at 0x2bbf970.
+Twenty-one fields remain unresolved and cannot be called or read
+through. This comparison uses the pinned helpers for both sides.
+
+[The clean rebuild](leg.log) matches 3028 deposit and 5544 outflow
+cases on status, code, projected state, initialized fields of successful
+results, the cloned position, alert count and tracked helper order.
+It also matches 4536 synthetic outflow trials, crossing three utilization
+selectors, four level selectors and maximum, one and 100 units on 126
+accounts. These are direct inputs to settlement. The observed caller
+only supplies the two pairs in the earlier study.
+
+On the computed outflow path the six branches through 0x60920c share
+four destinations. Level 0 at 0x2bb8e9d rejects borrowing and allows
+withdrawal to start from the full holding. Level 1 reaches 0x2bb7bcc
+and refuses with 12. Levels 2 and 3 use the relaxed and ordinary sums.
+Utilization selectors 0 and 2 choose 95% and 90% when enabled. Selector
+1 skips that bound at 0x2bb757d and 0x2bb92a6. Supplying the quantity
+bypasses the maximum calculation. Post-update checks still apply.
+Redirecting compiled table entry 3 to 1 turns a withdrawal of 300
+into refusal 12.
+
+**Raw difference.** All 5828 successes differ at reserve +0xac..+0xaf.
+The target loads +0xa8 as a dword at 0x2bb8a1c and +0xa0 as a qword at
+0x2bb8a29. It leaves the next four bytes untouched in the stack copy.
+With stack fills 0xa5 and 0xc3 those bytes follow the fill. The rebuild
+copies the input bytes instead, including the 0x12345678 control.
+The field comparison excludes these four inferred padding bytes and
+the gap +0x104..+0x107 after the address. It compares +0..+0xab,
++0xb0..+0x103 and +0x108..+0x110, all inclusive. For failed or empty
+results only the active tag and any error byte are defined.
+
+The rebuilt body is 10906 bytes against 9763, with stack allocation
+0x648 against 0x868 and 38 exception sites against 30. The six
+compiler table relocations target the same four arms with different
+offsets. No text or data window is registered. Unwind cleanup, larger
+accounts and elapsed time remain open.
