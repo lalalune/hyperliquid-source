@@ -1070,7 +1070,7 @@ def generate(binary, output):
         }
     report['source_exports'] = exports
     (output / 'records.json').write_text(
-        json.dumps(report, indent=2) + '\n')
+        json.dumps(report, indent=2, sort_keys=True) + '\n')
     return report
 
 
