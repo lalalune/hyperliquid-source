@@ -583,7 +583,18 @@ def write_delta(doc: dict, delta_path: Path):
     delta_path.write_text(json.dumps(delta, indent=2) + "\n")
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['# Offline verification log for RE-001-i3917-bridge2-rmp-state-serialize', 'rustc: rustc 1.95.0 (59807616e 2026-04-14)', 'cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)', 'python3: Python 3.14.10', 'target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'VERIFIED: 20/20 FDEs (5518 B total = 3 first-party / 3230 B + 17 vendored / 2288 B; raw_equal=4995/5518 B, reloc=556 B across 139 slots, non_reloc=4962/4962 B = 100.00%; negative_controls=23/23 rejected)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true", help="Build offline and write bodies.bin & records.json")
     ap.add_argument("--rebuild", action="store_true", help="Freshly build offline and verify against committed artifacts")
