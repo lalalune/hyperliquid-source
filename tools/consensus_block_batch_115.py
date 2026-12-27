@@ -9,6 +9,17 @@ No disassembler output is parsed and the binary is never executed. Standard libr
 
     python3 tools/consensus_block_batch_115.py --out <dir>
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import collections
@@ -70,7 +81,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -109,7 +120,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -881,7 +892,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2367,7 +2378,7 @@ def wrapper_model(c, i, flaws=()):
 def spec_batch(c, flaws=()):
     """-> ((rax, rdx), out bytes, arc counters, events, mask ranges, per item labels)"""
     ev, out, mask, pos, labels = [], bytearray([FILL]) * BOUT_SIZE, [], 0, []
-    arcs = {(i, k): n for i, it in enumerate(c["items"]) for k, n in enumerate(it["arcs"])}
+    arcs = strict_dict_comp((((i, k)), (n)) for i, it in (enumerate(c["items"])) for k, n in (enumerate(it["arcs"])))
     floor = c["T"]
 
     def drop_arcs(i, it):
@@ -2707,7 +2718,7 @@ def check_rule(image, rule):
     low, high = image.exact_fde(function)
     if not low <= site < high:
         raise EvidenceError("site outside the function: %#x" % site)
-    rows = {row.va: row for row in decode_range(image, low, high)}
+    rows = strict_dict_comp(((row.va), (row)) for row in (decode_range(image, low, high)))
     row = rows.get(site)
     if row is None:
         raise EvidenceError("site is not an instruction start: %#x" % site)
