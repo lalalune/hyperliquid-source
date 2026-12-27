@@ -49,6 +49,7 @@ def inputs():
             continue
         h = info["compiler"]
         data = bytes.fromhex(h["raw_hex"])
+        check(h["symbol"] not in helpers, "duplicate helper symbol")
         helpers[h["symbol"]] = (data, fields(h["fields"], data))
     return raw, fields(r["relocations"], raw), helpers
 
@@ -57,7 +58,7 @@ def dest(data, start, pos):
     return start + pos + 4 + struct.unpack_from("<i", data, pos)[0]
 
 
-def best(image, start, obj, tolerance=0):
+def best(image, start, obj, tolerance=0, unique_nearest=True):
     raw, refs = obj
     mask = {i for p, *_ in refs for i in range(p, p+4)}
     scores = []
@@ -70,7 +71,9 @@ def best(image, start, obj, tolerance=0):
             scores.append((score, abs(addr-start), addr))
     check(scores, "no matching FDE")
     scores.sort()
-    score, _, selected = scores[0]
+    score, distance, selected = scores[0]
+    check(not unique_nearest or len(scores) == 1 or scores[1][:2] != (score, distance),
+          "ambiguous nearest helper")
     tied = [a for s, _, a in scores if s == score]
     return selected, dict(size=len(raw), minimum=score, choices=[hex(a) for a in tied])
 
@@ -113,7 +116,7 @@ def tree_next(image, location):
     raw = bytes.fromhex(model["raw_hex"])
     refs = fields(model["fields"], raw)
     off, = [p for p, _, _, sym in refs if sym == name]
-    _, scores = best(image, START, (raw, refs))
+    _, scores = best(image, START, (raw, refs), unique_nearest=False)
     choices = [int(a, 16) for a in scores["choices"]]
     addr, = [a for a in choices if dest(image.body(a, len(raw)), a, off) == location]
     return addr
