@@ -13,13 +13,13 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "lalalune/hyperliquid-source"
 SNAPSHOT_MAX_AGE_SECONDS = 1800
-QUESTION_ID = re.compile(r"^qcp-[a-z0-9]+(?:-[a-z0-9]+)*$")
-PR_REF = re.compile(r"^https://github\.com/lalalune/hyperliquid-source/pull/(\d+)$")
-ISSUE_REF = re.compile(r"^https://github\.com/lalalune/hyperliquid-source/issues/(\d+)$")
+QUESTION_ID = re.compile('^qcp-[a-z0-9]+(?:-[a-z0-9]+)*\\Z', flags=re.ASCII)
+PR_REF = re.compile('^https://github\\.com/lalalune/hyperliquid-source/pull/(\\d+)\\Z', flags=re.ASCII)
+ISSUE_REF = re.compile('^https://github\\.com/lalalune/hyperliquid-source/issues/(\\d+)\\Z', flags=re.ASCII)
 GITHUB_WORK_REF = re.compile(
-    r"^https://github\.com/lalalune/hyperliquid-source/(?:issues|pull)/(\d+)(?:#[A-Za-z0-9_-]+)?$"
-)
-HEX_ADDR = re.compile(r"^0x[0-9a-f]+$")
+    '^https://github\\.com/lalalune/hyperliquid-source/(?:issues|pull)/(\\d+)(?:#[A-Za-z0-9_-]+)?\\Z'
+, flags=re.ASCII)
+HEX_ADDR = re.compile('^0x[0-9a-f]+\\Z', flags=re.ASCII)
 READINESS = {"ready", "in-progress", "blocked", "recorded"}
 EVIDENCE_STATES = {"not-started", "unreviewed", "partial", "reviewed"}
 REQUIRED = {
