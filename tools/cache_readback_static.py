@@ -45,6 +45,46 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -589,19 +629,19 @@ class Insn:
         self.text = _printable(text, "instruction text")
         if text != text.strip() or "\t" in text:
             raise ValueError("instruction text is not canonical")
-        parts = text.split(None, 1)
+        parts = _ascii_ws_split(text, 1)
         self.mnemonic = parts[0] if parts else ""
         if not _MNEMONIC_RE.match(self.mnemonic):
             raise ValueError("instruction mnemonic is not canonical")
         rest = parts[1] if len(parts) > 1 else ""
         if "#" in rest:
             ops, _, comment = rest.partition("#")
-            self.operands = ops.strip()
-            self.comment = comment.strip()
+            self.operands = _ascii_ws_strip(ops)
+            self.comment = _ascii_ws_strip(comment)
             if not self.comment:
                 raise ValueError("instruction comment is empty")
         else:
-            self.operands = rest.strip()
+            self.operands = _ascii_ws_strip(rest)
             self.comment = ""
         if self.operands:
             split_operands(self.operands)
@@ -679,13 +719,13 @@ def split_operands(text):
             if depth < 0:
                 raise ValueError("operands have unbalanced brackets")
         if ch == "," and depth == 0:
-            parts.append(current.strip())
+            parts.append(_ascii_ws_strip(current))
             current = ""
         else:
             current += ch
     if depth != 0:
         raise ValueError("operands have unbalanced brackets")
-    parts.append(current.strip())
+    parts.append(_ascii_ws_strip(current))
     if any(not part for part in parts):
         raise ValueError("operands hold an empty operand")
     return parts
