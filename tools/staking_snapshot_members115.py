@@ -342,6 +342,73 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x07 == 0x01 and (window[pos + 1] >> 3) & 15 == 15 and window[pos + 2] == 0x60:
+        # AVX VEX.128 explicit-length
+        # string compare mask form
+        # (VEX.128.66.0F3A.WIG 60 /r ib
+        # vpcmpestrm; legacy SSE4.2
+        # pcmpestrm, index form opcode
+        # 61, implicit-length opcodes
+        # 62/63, L=1, pp none/F3/F2,
+        # m-mmmm 0F/0F38/none, any
+        # legacy prefix or REX before
+        # the VEX prefix, and the EVEX
+        # form are all rejected here):
+        # first source xmm in ModRM reg
+        # field (VEX.R inverted), second
+        # source in r/m (VEX.B inverted,
+        # VEX.X for SIB index), imm8 in
+        # target, mask result in xmm0.
+        # VEX.W is ignored (WIG, native-
+        # verified), L must be 0, VEX.vvvv
+        # must be 1111 (native #UD
+        # otherwise).  Memory disp8/
+        # disp32 are unscaled, RIP-
+        # relative disp32.
+        op = "vpcmpestrm"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("x", reg | vex_r), operand, 16, target=imm8)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1462,6 +1529,120 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vpcmpestrm":
+            # AVX VEX.128 explicit-length
+            # string compare mask form
+            # (VEX.128.66.0F3A.WIG 60 /r
+            # ib): imm8 bits 1:0 element
+            # format (unsigned/signed
+            # byte/word), bits 3:2
+            # aggregation (equal any/
+            # ranges/equal each/equal
+            # ordered), bits 5:4 polarity
+            # (01 inverts all result bits,
+            # 10 masked positive leaves
+            # the result unchanged, 11
+            # masked negative inverts only
+            # bits within the second
+            # source length), bit 6 mask
+            # type (0 bit mask in the low
+            # bits of xmm0, 1 expanded
+            # byte/word mask), bit 7
+            # ignored; all native-verified.
+            # Explicit lengths come from
+            # EAX (first source) and EDX
+            # (second source) as signed
+            # 32-bit values: the length is
+            # the absolute value saturated
+            # at 16 bytes/8 words, so 17,
+            # 256 and -17 all give the
+            # full length and -3 gives 3
+            # (native-verified; the upper
+            # 32 bits of RAX/RDX are
+            # ignored).  Null elements
+            # inside the explicit length
+            # are ordinary elements.  In
+            # equal-ordered, a pattern
+            # prefix matching to the end
+            # of the vector counts (native-
+            # verified), but running past
+            # the second source length
+            # inside the vector does not.
+            # The mask goes to xmm0 (rest
+            # zeroed); CF=any result bit,
+            # ZF=second length below the
+            # element count, SF=first
+            # length below it, OF=result
+            # bit 0, PF=AF=0.  Sources are
+            # read before xmm0 is written
+            # (xmm0 may be a source);
+            # EAX/EDX are unchanged.
+            # Native-verified incl. W=1,
+            # vvvv!=1111/L=1/wrong-pp #UD,
+            # polarity, both mask types,
+            # negative/saturating lengths,
+            # all formats (1177 vectors).
+            imm = row.target & 0xFF
+            fmt = imm & 3
+            count = 16 if fmt in (0, 2) else 8
+            size = 1 if fmt in (0, 2) else 2
+            def elements(value):
+                out = []
+                for index in range(count):
+                    element = (value >> (8 * size * index)) & MASK[size]
+                    if fmt >= 2 and element >> (8 * size - 1):
+                        element -= 1 << (8 * size)
+                    out.append(element)
+                return out
+            def length(value):
+                value &= 0xFFFFFFFF
+                if value >> 31:
+                    value -= 1 << 32
+                return min(count, abs(value))
+            left = elements(self.xmm[row.a[1]])
+            right = elements(self.vector(row.b))
+            len_left = length(self.regs[RAX])
+            len_right = length(self.regs[RDX])
+            valid_left = [i < len_left for i in range(count)]
+            valid_right = [i < len_right for i in range(count)]
+            aggregation = (imm >> 2) & 3
+            result = [0] * count
+            for i in range(count):
+                if aggregation == 0:
+                    result[i] = 1 if valid_right[i] and any(
+                        valid_left[j] and left[j] == right[i]
+                        for j in range(count)) else 0
+                elif aggregation == 1:
+                    result[i] = 1 if valid_right[i] and any(
+                        valid_left[2 * k] and valid_left[2 * k + 1]
+                        and left[2 * k] <= right[i] <= left[2 * k + 1]
+                        for k in range(count // 2)) else 0
+                elif aggregation == 2:
+                    result[i] = 1 if valid_left[i] == valid_right[i] and (
+                        not valid_left[i] or left[i] == right[i]) else 0
+                else:
+                    result[i] = 1 if all(
+                        i + j >= count or (valid_right[i + j]
+                                           and right[i + j] == left[j])
+                        for j in range(len_left)) else 0
+            polarity = (imm >> 4) & 3
+            if polarity == 1:
+                result = [1 - bit for bit in result]
+            elif polarity == 3:
+                result = [(1 - bit) if valid_right[i] else bit
+                          for i, bit in enumerate(result)]
+            if imm & 0x40:
+                mask = sum(MASK[size] << (8 * size * i)
+                           for i, bit in enumerate(result) if bit)
+            else:
+                mask = sum(bit << i
+                           for i, bit in enumerate(result))
+            self.xmm[0] = mask
+            self.cf = any(result)
+            self.zf = len_right < count
+            self.sf = len_left < count
+            self.of = bool(result[0])
+            self.af = self.pf = False
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
