@@ -34,7 +34,10 @@ def render_import_plan(ghidra, project_dir, name, binary, log, *, windows):
             return "'" + str(value).replace("'", "''") + "'"
         return '\n'.join([
             '# PowerShell static import plan only; no node execution.',
-            'New-Item -ItemType Directory -Force -Path ' + quote(project_dir) + ' | Out-Null',
+            # -LiteralPath, not -Path: -Path expands wildcard characters
+            # such as the [1] in a bracketed directory name, creating a
+            # different directory than the one the plan names.
+            'New-Item -ItemType Directory -Force -LiteralPath ' + quote(project_dir) + ' | Out-Null',
             '& ' + ' '.join(quote(arg) for arg in command),
         ])
     return '\n'.join([
