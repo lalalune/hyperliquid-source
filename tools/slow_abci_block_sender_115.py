@@ -159,13 +159,28 @@ def _exact_field(record, name):
 
 
 def extent(fdes, va):
+    # One address, one FDE: returning the first covering record
+    # let a duplicate or narrower overlapping record shrink the
+    # sender window bind() scans for the +0x20 capacity read and
+    # the immediate 5000, so both checks could pass over bytes
+    # the real extent contains. Sibling extent readers
+    # (slow_abci_apply_115, third_step_caller_115) require the
+    # address to lie in exactly one validated FDE record.
+    if type(fdes) not in (list, tuple) or type(va) is not int:
+        raise ValueError('extent requires list fdes and exact int va')
+    rows = []
     for f in fdes:
         start = _exact_field(f, 'start')
-        if start <= va:
-            end = _exact_field(f, 'end')
-            if va < end:
-                return start, end
-    raise ValueError(f'{va:#x} has no FDE')
+        end = _exact_field(f, 'end')
+        if type(start) is not int or type(end) is not int \
+                or end < start:
+            raise ValueError(
+                'FDE record start/end must be ordered exact ints')
+        rows.append((start, end))
+    hits = [(start, end) for start, end in rows if start <= va < end]
+    if len(hits) != 1:
+        raise ValueError(f'{va:#x} is not in exactly one FDE')
+    return hits[0]
 
 
 def r13_disp8_reads(data, lo, hi, disp):
