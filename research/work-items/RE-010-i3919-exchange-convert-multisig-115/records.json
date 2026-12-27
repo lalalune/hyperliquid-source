@@ -1,0 +1,1243 @@
+{
+ "schema_version": 1,
+ "component": "exchange",
+ "issue": "#3919",
+ "node_path": "artifacts/node/115/hl-node",
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (x86_64-unknown-linux-gnu)",
+ "build_flags": [
+  "cargo +1.95.0 rustc --release --offline --locked --target x86_64-unknown-linux-gnu -p exch",
+  "-- -C save-temps -C symbol-mangling-version=v0 -C linker=true -C codegen-units=8"
+ ],
+ "bodies_sha256": "85a3f8bd3710f9945a6d8d071202510da72c4de805b42af2f1970a352af212e3",
+ "bodies_bytes": 5382,
+ "records": [
+  {
+   "id": "node115-i3919-exchange-convert-multisig-sim-2c77bb0",
+   "component": "exchange",
+   "variant": "SimAux",
+   "aux_perp_dexs_offset": "0x7c0",
+   "start": 46627760,
+   "end": 46630451,
+   "start_hex": "0x2c77bb0",
+   "end_hex": "0x2c78633",
+   "source_offset": 0,
+   "source_body_sha256": "0405f423a9e79d1e79e5c3cc0d72ce45d168ef8d1dc31e3c62bc78edc3572a26",
+   "target_body_sha256": "e84e20919461b1127a4ac639c9fd4cedaa752e7efabf7b1ac7fc617364056f23",
+   "callers": [
+    {
+     "call_site": "0x239acc1",
+     "function": "0x239ac10"
+    },
+    {
+     "call_site": "0x2c09353",
+     "function": "0x2c08f00"
+    }
+   ],
+   "comparison": {
+    "bytes": 2691,
+    "raw_equal_bytes": 2595,
+    "relocation_bytes": 96,
+    "non_relocation_bytes": 2595,
+    "equal_non_relocation_bytes": 2595,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "7c829e0bfbaf965b",
+    "fde_bytes": 84,
+    "lsda_bytes": 65,
+    "evidence": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "7c829e0bfbaf965b",
+    "compiled_digest": "7c829e0bfbaf965b",
+    "compiled_cfa_bytes": 68,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 9
+   },
+   "relocations": [
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 259,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 337,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 382,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 593,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1561,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1605,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1726,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1773,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2021,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2118,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2225,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2244,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2407,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2455,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2578,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2596,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2602,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2611,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2617,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2641,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2671,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2679,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2685,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0xd9",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, PerpUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x103",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [PerpUserState stride 0x98]",
+     "node_va": "0x3ee6740",
+     "basis": "compiled callee matches node outside its 8 relocations (316 B)"
+    },
+    {
+     "offset": "0x151",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, SpotUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x17e",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [SpotUserState stride 0x70]",
+     "node_va": "0x3ee69c0",
+     "basis": "compiled callee matches node outside its 8 relocations (300 B)"
+    },
+    {
+     "offset": "0x251",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::MultiSigTracker::remove_user [stand-in]",
+     "got_slot": "0x64e7930",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf12b0",
+     "basis": "stand-in interface only (node 0x3bf12b0 separately matched in RE-001-node115-p06-address-map-remove)"
+    },
+    {
+     "offset": "0x619",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, PerpUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x645",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [PerpUserState stride 0x98]",
+     "node_va": "0x3ee6740",
+     "basis": "compiled callee matches node outside its 8 relocations (316 B)"
+    },
+    {
+     "offset": "0x6be",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, SpotUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x6ed",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [SpotUserState stride 0x70]",
+     "node_va": "0x3ee69c0",
+     "basis": "compiled callee matches node outside its 8 relocations (300 B)"
+    },
+    {
+     "offset": "0x7e5",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "memcmp",
+     "got_slot": "0x64dfb50",
+     "got_reloc_type": "GLOB_DAT",
+     "dynamic_symbol": "memcmp",
+     "basis": "external libc symbol via R_X86_64_GLOB_DAT GOT slot"
+    },
+    {
+     "offset": "0x846",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(User, Vault)>::binary_search_by",
+     "node_va": "0x24cd450",
+     "basis": "compiled callee matches node outside its 5 relocations (477 B)"
+    },
+    {
+     "offset": "0x8b1",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, User>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x8c4",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::core::IndexMapCore<User, User>::get_index_of",
+     "node_va": "0x3ed25b0",
+     "basis": "compiled callee matches node outside its 8 relocations (290 B)"
+    },
+    {
+     "offset": "0x967",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<User, SetValZST>::dying_next",
+     "node_va": "0x2447f90",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x997",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<User, SetValZST>::dying_next",
+     "node_va": "0x2447f90",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0xa12",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::MultiSigTracker::register_user [stand-in]",
+     "got_slot": "0x64e7f18",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf1740",
+     "basis": "stand-in interface only (node 0x3bf1740 separately matched in RE-001-node115-p06-multisig-set)"
+    },
+    {
+     "offset": "0xa24",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47)",
+     "node_va": "0x642fbc0",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "line": 534,
+      "col": 47
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xa2a",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::option::unwrap_failed",
+     "got_slot": "0x64df830",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x1680c10",
+     "basis": "rust core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0xa33",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36)",
+     "node_va": "0x642e318",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "line": 161,
+      "col": 36
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xa39",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::option::unwrap_failed",
+     "got_slot": "0x64df830",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x1680c10",
+     "basis": "rust core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0xa51",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "<alloc::collections::btree::map::BTreeMap<User, SetValZST> as Drop>::drop",
+     "node_va": "0x246e3a0",
+     "basis": "compiled callee matches node outside its 1 relocations (139 B)"
+    },
+    {
+     "offset": "0xa6f",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "<alloc::collections::btree::map::BTreeMap<User, SetValZST> as Drop>::drop",
+     "node_va": "0x246e3a0",
+     "basis": "compiled callee matches node outside its 1 relocations (139 B)"
+    },
+    {
+     "offset": "0xa77",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    },
+    {
+     "offset": "0xa7d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x1680cab",
+     "basis": "rust core panic symbol (defined in sysroot rlib)"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3919-exchange-convert-multisig-live-5610500",
+   "component": "exchange",
+   "variant": "LiveAux",
+   "aux_perp_dexs_offset": "0x1330",
+   "start": 90244352,
+   "end": 90247043,
+   "start_hex": "0x5610500",
+   "end_hex": "0x5610f83",
+   "source_offset": 2691,
+   "source_body_sha256": "dd91bffc06b8974aa4522fc616c9215e14cfe7afd0fde16c3b405223211c389a",
+   "target_body_sha256": "77a9eda7c97681b2a296b761991eccec8063c57b7850eec38c397e0d7421e6c4",
+   "callers": [
+    {
+     "call_site": "0x551eced",
+     "function": "0x551e560"
+    },
+    {
+     "call_site": "0x58c2b31",
+     "function": "0x58c2a80"
+    }
+   ],
+   "comparison": {
+    "bytes": 2691,
+    "raw_equal_bytes": 2605,
+    "relocation_bytes": 96,
+    "non_relocation_bytes": 2595,
+    "equal_non_relocation_bytes": 2595,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "padding",
+    "record": "0def49125f9faf7e",
+    "fde_bytes": 84,
+    "lsda_bytes": 65,
+    "evidence": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "7c829e0bfbaf965b",
+    "compiled_digest": "0def49125f9faf7e",
+    "compiled_cfa_bytes": 72,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 9
+   },
+   "relocations": [
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 259,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 337,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 382,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 593,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1561,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1605,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1726,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1773,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2021,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2118,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2225,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2244,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2407,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2455,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2578,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2596,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2602,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2611,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2617,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2641,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2671,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2679,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2685,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0xd9",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, PerpUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x103",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [PerpUserState stride 0x98]",
+     "node_va": "0x3ee6740",
+     "basis": "compiled callee matches node outside its 8 relocations (316 B)"
+    },
+    {
+     "offset": "0x151",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, SpotUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x17e",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [SpotUserState stride 0x70]",
+     "node_va": "0x3ee69c0",
+     "basis": "compiled callee matches node outside its 8 relocations (300 B)"
+    },
+    {
+     "offset": "0x251",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::MultiSigTracker::remove_user [stand-in]",
+     "got_slot": "0x64e7930",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf12b0",
+     "basis": "stand-in interface only (node 0x3bf12b0 separately matched in RE-001-node115-p06-address-map-remove)"
+    },
+    {
+     "offset": "0x619",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, PerpUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x645",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [PerpUserState stride 0x98]",
+     "node_va": "0x3ee6740",
+     "basis": "compiled callee matches node outside its 8 relocations (316 B)"
+    },
+    {
+     "offset": "0x6be",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, SpotUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x6ed",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [SpotUserState stride 0x70]",
+     "node_va": "0x3ee69c0",
+     "basis": "compiled callee matches node outside its 8 relocations (300 B)"
+    },
+    {
+     "offset": "0x7e5",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "memcmp",
+     "got_slot": "0x64dfb50",
+     "got_reloc_type": "GLOB_DAT",
+     "dynamic_symbol": "memcmp",
+     "basis": "external libc symbol via R_X86_64_GLOB_DAT GOT slot"
+    },
+    {
+     "offset": "0x846",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(User, Vault)>::binary_search_by",
+     "node_va": "0x57f8ff0",
+     "basis": "compiled callee matches node outside its 5 relocations (477 B)"
+    },
+    {
+     "offset": "0x8b1",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, User>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x8c4",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::core::IndexMapCore<User, User>::get_index_of",
+     "node_va": "0x3ed25b0",
+     "basis": "compiled callee matches node outside its 8 relocations (290 B)"
+    },
+    {
+     "offset": "0x967",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<User, SetValZST>::dying_next",
+     "node_va": "0x51dc470",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x997",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<User, SetValZST>::dying_next",
+     "node_va": "0x51dc470",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0xa12",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::MultiSigTracker::register_user [stand-in]",
+     "got_slot": "0x64e7f18",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf1740",
+     "basis": "stand-in interface only (node 0x3bf1740 separately matched in RE-001-node115-p06-multisig-set)"
+    },
+    {
+     "offset": "0xa24",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47)",
+     "node_va": "0x64a3718",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "line": 534,
+      "col": 47
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xa2a",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::option::unwrap_failed",
+     "got_slot": "0x64df830",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x1680c10",
+     "basis": "rust core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0xa33",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36)",
+     "node_va": "0x64a2068",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "line": 161,
+      "col": 36
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xa39",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::option::unwrap_failed",
+     "got_slot": "0x64df830",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x1680c10",
+     "basis": "rust core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0xa51",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "<alloc::collections::btree::map::BTreeMap<User, SetValZST> as Drop>::drop",
+     "node_va": "0x5242510",
+     "basis": "compiled callee matches node outside its 1 relocations (139 B)"
+    },
+    {
+     "offset": "0xa6f",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "<alloc::collections::btree::map::BTreeMap<User, SetValZST> as Drop>::drop",
+     "node_va": "0x5242510",
+     "basis": "compiled callee matches node outside its 1 relocations (139 B)"
+    },
+    {
+     "offset": "0xa77",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    },
+    {
+     "offset": "0xa7d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x1680cab",
+     "basis": "rust core panic symbol (defined in sysroot rlib)"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3919-exchange-convert-multisig-sim-5610f90",
+   "component": "exchange",
+   "variant": "SimAux",
+   "aux_perp_dexs_offset": "0x7c0",
+   "start": 90247056,
+   "end": 90249747,
+   "start_hex": "0x5610f90",
+   "end_hex": "0x5611a13",
+   "source_offset": 0,
+   "source_body_sha256": "0405f423a9e79d1e79e5c3cc0d72ce45d168ef8d1dc31e3c62bc78edc3572a26",
+   "target_body_sha256": "9d4d16ad1624c15a1af98e0270ee0c5f70a6898d216f79bf92bc231c72c0dcad",
+   "callers": [
+    {
+     "call_site": "0x55357fd",
+     "function": "0x5535070"
+    },
+    {
+     "call_site": "0x58c2c51",
+     "function": "0x58c2ba0"
+    }
+   ],
+   "comparison": {
+    "bytes": 2691,
+    "raw_equal_bytes": 2605,
+    "relocation_bytes": 96,
+    "non_relocation_bytes": 2595,
+    "equal_non_relocation_bytes": 2595,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "unwind": {
+    "result": "equal",
+    "record": "7c829e0bfbaf965b",
+    "fde_bytes": 84,
+    "lsda_bytes": 65,
+    "evidence": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/records.json",
+    "harness": "research/work-items/RE-010-i3919-exchange-convert-multisig-115/harness/Cargo.toml"
+   },
+   "unwind_details": {
+    "node_digest": "7c829e0bfbaf965b",
+    "compiled_digest": "7c829e0bfbaf965b",
+    "compiled_cfa_bytes": 68,
+    "node_cfa_bytes": 68,
+    "lsda_call_sites": 9
+   },
+   "relocations": [
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 259,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 337,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 382,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 593,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1561,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1605,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1726,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1773,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2021,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2118,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2225,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2244,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2407,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2455,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2578,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2596,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2602,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2611,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2617,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2641,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2671,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2679,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2685,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0xd9",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, PerpUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x103",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [PerpUserState stride 0x98]",
+     "node_va": "0x3ee6740",
+     "basis": "compiled callee matches node outside its 8 relocations (316 B)"
+    },
+    {
+     "offset": "0x151",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, SpotUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x17e",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [SpotUserState stride 0x70]",
+     "node_va": "0x3ee69c0",
+     "basis": "compiled callee matches node outside its 8 relocations (300 B)"
+    },
+    {
+     "offset": "0x251",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::MultiSigTracker::remove_user [stand-in]",
+     "got_slot": "0x64e7930",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf12b0",
+     "basis": "stand-in interface only (node 0x3bf12b0 separately matched in RE-001-node115-p06-address-map-remove)"
+    },
+    {
+     "offset": "0x619",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, PerpUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x645",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [PerpUserState stride 0x98]",
+     "node_va": "0x3ee6740",
+     "basis": "compiled callee matches node outside its 8 relocations (316 B)"
+    },
+    {
+     "offset": "0x6be",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, SpotUserState>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x6ed",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "hashbrown::raw::RawTable<usize>::find [SpotUserState stride 0x70]",
+     "node_va": "0x3ee69c0",
+     "basis": "compiled callee matches node outside its 8 relocations (300 B)"
+    },
+    {
+     "offset": "0x7e5",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "memcmp",
+     "got_slot": "0x64dfb50",
+     "got_reloc_type": "GLOB_DAT",
+     "dynamic_symbol": "memcmp",
+     "basis": "external libc symbol via R_X86_64_GLOB_DAT GOT slot"
+    },
+    {
+     "offset": "0x846",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::vec_deque::VecDeque<(User, Vault)>::binary_search_by",
+     "node_va": "0x57f8ff0",
+     "basis": "compiled callee matches node outside its 5 relocations (477 B)"
+    },
+    {
+     "offset": "0x8b1",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::IndexMap<User, User>::hash",
+     "node_va": "0x4717440",
+     "basis": "same library function (20-byte key SipHash), different length (node 363 B inlines User::hash, registered in RE-002-node115-indexmap-hash-calls-link; build 355 B calls User::hash)"
+    },
+    {
+     "offset": "0x8c4",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "indexmap::map::core::IndexMapCore<User, User>::get_index_of",
+     "node_va": "0x3ed25b0",
+     "basis": "compiled callee matches node outside its 8 relocations (290 B)"
+    },
+    {
+     "offset": "0x967",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<User, SetValZST>::dying_next",
+     "node_va": "0x51dc470",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0x997",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "alloc::collections::btree::map::IntoIter<User, SetValZST>::dying_next",
+     "node_va": "0x51dc470",
+     "basis": "compiled callee matches node outside its 8 relocations (938 B)"
+    },
+    {
+     "offset": "0xa12",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "ext::MultiSigTracker::register_user [stand-in]",
+     "got_slot": "0x64e7f18",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x3bf1740",
+     "basis": "stand-in interface only (node 0x3bf1740 separately matched in RE-001-node115-p06-multisig-set)"
+    },
+    {
+     "offset": "0xa24",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47)",
+     "node_va": "0x64a3718",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "line": 534,
+      "col": 47
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xa2a",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::option::unwrap_failed",
+     "got_slot": "0x64df830",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x1680c10",
+     "basis": "rust core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0xa33",
+     "kind": 2,
+     "addend": -4,
+     "build_symbol": "core::panic::Location(/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36)",
+     "node_va": "0x64a2068",
+     "location": {
+      "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "line": 161,
+      "col": 36
+     },
+     "basis": "exact core::panic::Location struct (identical file path, line, and column in build and node #115)"
+    },
+    {
+     "offset": "0xa39",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::option::unwrap_failed",
+     "got_slot": "0x64df830",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x1680c10",
+     "basis": "rust core panic symbol (defined in sysroot rlib)"
+    },
+    {
+     "offset": "0xa51",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "<alloc::collections::btree::map::BTreeMap<User, SetValZST> as Drop>::drop",
+     "node_va": "0x5242510",
+     "basis": "compiled callee matches node outside its 1 relocations (139 B)"
+    },
+    {
+     "offset": "0xa6f",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "<alloc::collections::btree::map::BTreeMap<User, SetValZST> as Drop>::drop",
+     "node_va": "0x5242510",
+     "basis": "compiled callee matches node outside its 1 relocations (139 B)"
+    },
+    {
+     "offset": "0xa77",
+     "kind": 4,
+     "addend": -4,
+     "build_symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50",
+     "basis": "external libunwind PLT thunk"
+    },
+    {
+     "offset": "0xa7d",
+     "kind": 9,
+     "addend": -4,
+     "build_symbol": "core::panicking::panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "got_reloc_type": "RELATIVE",
+     "node_va": "0x1680cab",
+     "basis": "rust core panic symbol (defined in sysroot rlib)"
+    }
+   ]
+  }
+ ]
+}
