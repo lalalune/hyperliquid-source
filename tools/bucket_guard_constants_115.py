@@ -23,6 +23,14 @@ a closure with a name and two f64 pointers, a and b. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; FDE ends are exclusive.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import math
@@ -115,7 +123,7 @@ def pinned(data, pin):
     if type(data) is not bytes or type(pin) is not tuple:
         raise ValueError('pinned requires exact bytes data and tuple pin')
     va, text = pin
-    raw = bytes.fromhex(text)
+    raw = strict_fromhex(text)
     if read_va(data, va, len(raw))[1] != raw:
         raise ValueError(f'instruction at {va:#x} changed')
     return raw
