@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Extract selected node 115 EVM checkpoint/hash evidence without executing it."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import csv
@@ -399,7 +407,7 @@ def check_digest(data):
 
 
 def check_window(actual, expected):
-    if actual != bytes.fromhex(expected):
+    if actual != strict_fromhex(expected):
         raise ValueError('selected instruction window differs')
 
 
@@ -668,7 +676,7 @@ def string_reference(image, lea_site, length_site, expected):
 
 def record_offset(image, site, opcode):
     raw = image.read(site, 7)
-    if raw[:3] != bytes.fromhex(opcode):
+    if raw[:3] != strict_fromhex(opcode):
         raise ValueError('record offset instruction mismatch')
     return struct.unpack_from('<I', raw, 3)[0]
 
@@ -747,14 +755,14 @@ def build(image):
 
     window_rows = []
     for name, va, expected in WINDOWS:
-        raw = image.read(va, len(bytes.fromhex(expected)))
+        raw = image.read(va, len(strict_fromhex(expected)))
         image.containing_selected(va, len(raw))
         check_window(raw, expected)
         window_rows.append((name, hex(va), hex(image.offset(va, len(raw))), len(raw), raw.hex()))
 
     edge_rows = []
     for name, va, expected, kind, target in EDGES:
-        raw = image.read(va, len(bytes.fromhex(expected)))
+        raw = image.read(va, len(strict_fromhex(expected)))
         _, start, end = image.containing_selected(va, len(raw))
         check_window(raw, expected)
         decoded_kind, decoded_target = decode_transfer(va, raw)
