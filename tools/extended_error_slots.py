@@ -76,6 +76,18 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _regular_packet_file(path):
+    """True only for a regular packet file, never a symlink.
+
+    Path.is_file() follows symlinks, so a symlinked packet entry
+    would be hashed/read as packet content while the bytes live
+    outside the packet. Reject links outright; missing paths and
+    directories still return False like is_file().
+    """
+    if path.is_symlink():
+        raise ValueError("symlinked packet file rejected: %s" % path)
+    return path.is_file()
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections  # noqa: E402
@@ -471,7 +483,7 @@ def export_bodies(records: dict) -> dict[str, tuple[int, int]]:
 def manifest(packet: Path) -> str:
     lines = []
     for path in sorted(packet.iterdir()):
-        if path.name == "MANIFEST.sha256" or not path.is_file():
+        if path.name == "MANIFEST.sha256" or not _regular_packet_file(path):
             continue
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         lines.append(f"{digest}  {path.name}")
