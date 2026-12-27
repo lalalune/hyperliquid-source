@@ -166,9 +166,12 @@ class Status:
     msg1 + ": " + msg2 when the second string is non-empty."""
 
     def __init__(self, code=0, subcode=0, msg=None, severity=0):
-        self.code = code
-        self.subcode = subcode
-        self.severity = severity
+        # code/subcode/severity are the u8 fields at +0x00/+0x01/
+        # +0x02: a wide spelling wraps at byte width, so code 256
+        # is the ok byte 0, not a distinct non-ok status.
+        self.code = code & 0xFF
+        self.subcode = subcode & 0xFF
+        self.severity = severity & 0xFF
         self.msg = msg
 
     @classmethod
@@ -562,12 +565,16 @@ class Value:
     def __init__(self, code=0, has_value=0, name="", field28=0,
                  flag2c=0, field30=0, field38=b"\x00" * 16,
                  shared=None):
-        self.code = code
-        self.has_value = has_value
+        # Native field widths (u32 +0x00, u8 +0x04, u32 +0x28,
+        # u8 +0x2c, u64 +0x30): wide spellings wrap in their field
+        # instead of spilling into the neighbouring bytes the
+        # byte readers (value_byte02/03) and gates consult.
+        self.code = code & 0xFFFFFFFF
+        self.has_value = has_value & 0xFF
         self.name = name
-        self.field28 = field28
-        self.flag2c = flag2c
-        self.field30 = field30
+        self.field28 = field28 & 0xFFFFFFFF
+        self.flag2c = flag2c & 0xFF
+        self.field30 = field30 & MASK64
         self.field38 = field38
         self.shared = shared
 
