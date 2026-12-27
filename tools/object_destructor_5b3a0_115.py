@@ -122,6 +122,12 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     are outside this trace. The model validates every input before
     emitting effects. Subclass and truthiness aliases are rejected.
     """
+    # NODE_SIZE/MASK64/PLT_DELETE spell the node delete:
+    # rebound, nodes freed foreign through a foreign callee.
+    if globals().get("NODE_SIZE") != 0x18 or \
+            globals().get("MASK64") != (1 << 64) - 1 or \
+            globals().get("PLT_DELETE") != 0x63F0D80:
+        raise ValueError("destructor constants are not pinned")
     if type(holder) is not Holder:
         raise ValueError("destruct takes a Holder")
     inline_base = _qword("inline_base", inline_base)
