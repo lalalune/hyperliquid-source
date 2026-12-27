@@ -10,6 +10,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 # The shared FDE module imports elf_index as a top-level module.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -599,10 +624,10 @@ def analyze(data):
         start, end = row['start'], row['end']
         off, name = file_mapping(sec_rows, start, end - start, True)
         body = read(start, end - start, True)
-        functions.append({'label': label, 'start_va': hex(start), 'end_va_exclusive': hex(end),
-                          'file_offset': hex(off), 'section': name, 'length': len(body),
-                          'fde_va': hex(row['fde']), 'cie_va': hex(row['cie']),
-                          'lsda_va': None if row['lsda'] is None else hex(row['lsda']),
+        functions.append({'label': label, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(end),
+                          'file_offset': _hex_strict(off), 'section': name, 'length': len(body),
+                          'fde_va': _hex_strict(row['fde']), 'cie_va': _hex_strict(row['cie']),
+                          'lsda_va': None if row['lsda'] is None else _hex_strict(row['lsda']),
                           'unwind_index': hdr['index'], 'body_sha256': hashlib.sha256(body).hexdigest(),
                           'body_hex': body.hex()})
 
@@ -612,8 +637,8 @@ def analyze(data):
             continue
         for entry_off, begin, end, landing, action in lsda_sites(
                 data, sec_rows, row['start'], row['end'], row['lsda']):
-            landing_rows.append([label, hex(row['lsda']), hex(entry_off), hex(begin), hex(end),
-                                 '' if landing is None else hex(landing), action])
+            landing_rows.append([label, _hex_strict(row['lsda']), _hex_strict(entry_off), _hex_strict(begin), _hex_strict(end),
+                                 '' if landing is None else _hex_strict(landing), action])
     callback_entries = [r for r in landing_rows if r[0] == 'callback_adapter' and
                         int(r[3], 16) <= 0x2a929ba < int(r[4], 16)]
     if len(callback_entries) != 1 or callback_entries[0][5] != '0x2a929d0':
@@ -622,7 +647,7 @@ def analyze(data):
                               (0x5a8b32b, 0x5a8b380)):
         matches = [r for r in landing_rows if r[0] == 'pending_drain' and
                    int(r[3], 16) <= call_va < int(r[4], 16)]
-        if len(matches) != 1 or matches[0][5] != hex(expected):
+        if len(matches) != 1 or matches[0][5] != _hex_strict(expected):
             raise ValueError('pending drain cleanup landing mismatch')
 
     windows = []
@@ -638,7 +663,7 @@ def analyze(data):
         if role == 'context' and owners:
             raise ValueError('context window unexpectedly in selected FDE')
         off, section = file_mapping(sec_rows, va, len(raw), True)
-        windows.append([label, role, hex(va), hex(off), section, len(raw), raw.hex(),
+        windows.append([label, role, _hex_strict(va), _hex_strict(off), section, len(raw), raw.hex(),
                         owners[0] if owners else 'prior-boundary-context'])
 
     operands = {}
@@ -647,16 +672,16 @@ def analyze(data):
         value = operand_value(read, va, prefix, width)
         operands[label] = value
         operand_rows.append([label, instruction_scope(va, len(bytes.fromhex(prefix)) + width),
-                             hex(va), hex(file_mapping(sec_rows, va, len(bytes.fromhex(prefix)) + width, True)[0]),
-                             prefix, width, hex(value)])
+                             _hex_strict(va), _hex_strict(file_mapping(sec_rows, va, len(bytes.fromhex(prefix)) + width, True)[0]),
+                             prefix, width, _hex_strict(value)])
 
     branches = []
     for label, va, wanted in BRANCHES:
         target, raw = relative_target(read, va, branch=True)
         if target != wanted:
             raise ValueError('unexpected selected branch target: ' + label)
-        branches.append([label, instruction_scope(va, len(raw)), hex(va), hex(file_mapping(sec_rows, va, len(raw), True)[0]),
-                         raw.hex(), hex(target)])
+        branches.append([label, instruction_scope(va, len(raw)), _hex_strict(va), _hex_strict(file_mapping(sec_rows, va, len(raw), True)[0]),
+                         raw.hex(), _hex_strict(target)])
 
     relocs = parse_relocations(data, sec_rows)
     if symbol_name(data, sec_rows, relocs[0x64df508]['symbol']) != 'memcpy':
@@ -672,12 +697,12 @@ def analyze(data):
             if target not in relocs:
                 raise ValueError('unrecorded selected indirect slot')
             relocation = relocs[target]
-            resolved = (hex(relocation['addend']) if relocation['type'] == 8 else
+            resolved = (_hex_strict(relocation['addend']) if relocation['type'] == 8 else
                         'dynamic:' + symbol_name(data, sec_rows, relocation['symbol']))
-        calls.append([label, instruction_scope(va, len(raw)), hex(va), hex(file_mapping(sec_rows, va, len(raw), True)[0]), raw.hex(),
-                      'rip-slot' if slot else ('rel32-jump' if raw[0] == 0xe9 else 'rel32-call'), hex(target), resolved])
+        calls.append([label, instruction_scope(va, len(raw)), _hex_strict(va), _hex_strict(file_mapping(sec_rows, va, len(raw), True)[0]), raw.hex(),
+                      'rip-slot' if slot else ('rel32-jump' if raw[0] == 0xe9 else 'rel32-call'), _hex_strict(target), resolved])
 
-    reloc_rows = [['anchor-only', hex(slot), hex(row['file_offset']), row['type'], row['symbol'], hex(row['addend']),
+    reloc_rows = [['anchor-only', _hex_strict(slot), _hex_strict(row['file_offset']), row['type'], row['symbol'], _hex_strict(row['addend']),
                    symbol_name(data, sec_rows, row['symbol']) if row['type'] == 6 else '']
                   for slot, row in sorted(relocs.items())]
 
@@ -686,7 +711,7 @@ def analyze(data):
         b = read(va, size)
         if b.decode('ascii') != expected:
             raise ValueError('literal mismatch: ' + label)
-        literal_rows.append([label, hex(va), hex(file_mapping(sec_rows, va, size)[0]), size, b.hex(), expected])
+        literal_rows.append([label, _hex_strict(va), _hex_strict(file_mapping(sec_rows, va, size)[0]), size, b.hex(), expected])
     for label, lea, length_label, expected_va in (
             ('field_one', 0x4d6d777, 'field_one_length', 0x916931),
             ('field_two', 0x4d6d7a4, 'field_two_length', 0x91693b),
@@ -767,24 +792,24 @@ def analyze(data):
 
     layout = {
         'assembler_input_length_from_caller': o['assemble_length_from_caller'],
-        'context_pointer_offset': hex(context_pointer),
-        'assembler_context_offset': hex(owner_context),
-        'assembler_state_pointer_offset': hex(owner_state),
+        'context_pointer_offset': _hex_strict(context_pointer),
+        'assembler_context_offset': _hex_strict(owner_context),
+        'assembler_state_pointer_offset': _hex_strict(owner_state),
         'constructor_header_bytes': wrapper_header,
-        'staged_owner_offset': hex(relative_owner),
-        'future_owner_offset': hex(future_owner),
-        'closure_owner_offset': hex(closure_owner),
-        'drain_owner_offset': hex(o['drain_owner_slot']),
+        'staged_owner_offset': _hex_strict(relative_owner),
+        'future_owner_offset': _hex_strict(future_owner),
+        'closure_owner_offset': _hex_strict(closure_owner),
+        'drain_owner_offset': _hex_strict(o['drain_owner_slot']),
         'drain_body_adjustment': o['drain_body_adjustment'],
-        'read_state_word_offset': hex(o['read_leaf_state_field_fast']),
-        'drain_pending_offset': hex(o['drain_pending_offset']),
-        'drain_sink_offset': hex(o['drain_sink_base']),
-        'serializer_resps_offset': hex(serializer_tag_offset),
+        'read_state_word_offset': _hex_strict(o['read_leaf_state_field_fast']),
+        'drain_pending_offset': _hex_strict(o['drain_pending_offset']),
+        'drain_sink_offset': _hex_strict(o['drain_sink_base']),
+        'serializer_resps_offset': _hex_strict(serializer_tag_offset),
         'serializer_resps_tag': o['drain_tag_value'],
-        'serializer_height_offset': hex(serializer_height_offset),
-        'callback_descriptor_va': hex(descriptor),
-        'callback_slot_va': hex(descriptor + 24),
-        'callback_target_va': hex(relocs[descriptor + 24]['addend']),
+        'serializer_height_offset': _hex_strict(serializer_height_offset),
+        'callback_descriptor_va': _hex_strict(descriptor),
+        'callback_slot_va': _hex_strict(descriptor + 24),
+        'callback_target_va': _hex_strict(relocs[descriptor + 24]['addend']),
         'callback_payload_size': size,
         'callback_payload_alignment': align,
         'inference_conditions': ['selected paths and normal helper returns',
@@ -794,8 +819,8 @@ def analyze(data):
     }
     arithmetic = {
         'word_bits': 64,
-        'drain_empty_sentinel': hex(o['drain_sentinel']),
-        'roll_multiplier': hex(m),
+        'drain_empty_sentinel': _hex_strict(o['drain_sentinel']),
+        'roll_multiplier': _hex_strict(m),
         'roll_shift_after_high_half': shift,
         'roll_bucket_step': step,
         'roll_reciprocal_error': error,
@@ -804,9 +829,9 @@ def analyze(data):
         'serializer_close_byte': 0x7d,
         'record_newline_byte': 0x0a,
     }
-    location_record = {'role': 'prior-boundary-context', 'location_va': hex(location),
-                       'file_offset': hex(file_mapping(sec_rows, location, 24)[0]),
-                       'path_va': hex(file_va), 'path_length': file_length,
+    location_record = {'role': 'prior-boundary-context', 'location_va': _hex_strict(location),
+                       'file_offset': _hex_strict(file_mapping(sec_rows, location, 24)[0]),
+                       'path_va': _hex_strict(file_va), 'path_length': file_length,
                        'source_path': source_path, 'line': line, 'column': column}
     summary = {'target': 'node-115', 'target_sha256': SHA256,
                'coordinate_system': 'linked ELF virtual addresses before rebasing',
