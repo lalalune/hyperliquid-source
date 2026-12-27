@@ -68,6 +68,21 @@ Captured code is never executed; every claim is a byte pin, an
 instruction-start-validated census, or a relocation binding read
 from the authenticated node #115 artifact.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -423,8 +438,8 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
-    sym = next(s for s in sections(data) if s['name'] == '.dynsym')
-    strs = next(s for s in sections(data) if s['name'] == '.dynstr')
+    sym = _next_required((s for s in sections(data) if s['name'] == '.dynsym'), "s matching s['name'] == '.dynsym'")
+    strs = _next_required((s for s in sections(data) if s['name'] == '.dynstr'), "s matching s['name'] == '.dynstr'")
     st_name = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
     start = strs['offset'] + st_name
     return data[start:data.index(b'\0', start)].decode()
@@ -520,7 +535,7 @@ def body_lea_targets(body, base):
 
 
 def slot_census(data, slot, owner):
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     found = []
@@ -1065,8 +1080,8 @@ def generate(binary, output):
     for entry in all_records:
         start = int(entry['start'], 16)
         end = int(entry['end'], 16)
-        fde_line = next(l for l in readelf
-                        if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l)
+        fde_line = _next_required((l for l in readelf
+                        if 'FDE' in l and f'pc={start:016x}..{end:016x}' in l), "l matching 'FDE' in l and f'pc={start:016x}..{end:016x}' in l")
         cie_ref = fde_line.split('cie=')[1].split()[0]
         entry['frames'] = {'fde': record(fde_line),
                            'cie': cie_record(cie_lines[cie_ref])}
