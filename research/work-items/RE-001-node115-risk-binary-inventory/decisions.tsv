@@ -1,0 +1,5 @@
+decision	paths	rule	strength	starts	reason
+other:node-runtime	outside	R1	strong	0x22e0520	reader of the two variant names Evm and Broadcaster; the variant table of OracleKind stands directly after its own, and the scan reads on into it
+other:exchange	outside	R1	strong	0x3c13960	writer of the 59 fields of Exchange (perp_dexs, spot_books, locus, ctx); the record of SpotClearinghouse is inlined as one field value of it
+other:orderbook	risk	R1	probable	0x4484470 0x517d8b0	writer of the one-letter names P l n p s of PerpData, which only OpenOrderTracker holds (T3)
+risk	any	R1	probable	0x1b8b270 0x2bbad80 0x317a5b0 0x3694ed0 0x4a5d800 0x537ed90	reader or writer of the one-letter names p P c of BackstopLiquidatorTokenParams; the dex-registry list gives them to risk
