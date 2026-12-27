@@ -330,6 +330,71 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x03 == 3 and window[pos] & 0x90 == 0x90 and window[pos + 1] & 0x07 == 5 and window[pos + 2] & 0xF8 == 0x08 and window[pos + 2] & 7 and window[pos + 3] == 0x3F:
+        # AVX512BW/VL masked signed compare
+        # into mask, 128-bit (EVEX.128.66.0F3A
+        # 3F /r ib: vpcmpb W=0, vpcmpw W=1):
+        # dest k register in ModRM reg, first
+        # source in EVEX.vvvv (V' set, so
+        # xmm0-15; cc low bits), second source
+        # in r/m, writemask k1-k7 in EVEX.aaa
+        # (cc bits 8-10), predicate imm8 low
+        # 3 bits (cc bits 16-18; native imm8
+        # upper bits are ignored).  Only the
+        # masked form is decoded here (aaa=0
+        # unmasked is a separate form); only
+        # L'L=00, b=0 and z=0 accepted ({z} is
+        # not encodable for compare into mask,
+        # native #UD).  R/R' must be set (k
+        # dest is 3 bits) and second source
+        # above xmm15 raises EvidenceError.
+        # Disp8 scaled by 16 (m128 source).
+        op = "vpcmpw" if window[pos + 1] & 0x80 else "vpcmpb"
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        cc = ((~(window[pos + 1] >> 3)) & 15) | ((window[pos + 2] & 7) << 8)
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError(op + " register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        cc |= (window[pos] & 7) << 16
+        pos += 1
+        return finish(op, ("k", reg), operand, 16, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1364,6 +1429,48 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpcmpb", "vpcmpw"):
+            # AVX512BW/VL masked signed compare
+            # into mask, 128-bit (EVEX.128.66
+            # .0F3A 3F /r ib vpcmpb/vpcmpw,
+            # predicate imm8 low 3 bits in cc
+            # bits 16-18, first source in cc
+            # low bits, writemask k1-k7 in cc
+            # bits 8-10): per signed 8/16-bit
+            # lane the predicate (0 eq, 1 lt,
+            # 2 le, 3 false, 4 ne, 5 nlt, 6 nle,
+            # 7 true) is evaluated and dest k
+            # gets compare bits ANDed with the
+            # writemask (lanes outside the
+            # writemask are zeroed, old dest is
+            # not preserved).  Machine carries
+            # self.k[0..7] (added if absent).
+            # Native-verified.  Sources and
+            # mask are read before dest k is
+            # written, so dest may alias the
+            # writemask register.
+            first = self.xmm[row.cc & 15]
+            second = self.vector(row.b)
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            mask = self.k[(row.cc >> 8) & 7]
+            pred = (row.cc >> 16) & 7
+            bits = 16 if op == "vpcmpw" else 8
+            lane_mask = (1 << bits) - 1
+            result = 0
+            for lane in range(128 // bits):
+                x = (first >> (bits * lane)) & lane_mask
+                y = (second >> (bits * lane)) & lane_mask
+                if x >> (bits - 1):
+                    x -= 1 << bits
+                if y >> (bits - 1):
+                    y -= 1 << bits
+                hit = (x == y, x < y, x <= y, False,
+                       x != y, not x < y, not x <= y,
+                       True)[pred]
+                if hit and mask >> lane & 1:
+                    result |= 1 << lane
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
