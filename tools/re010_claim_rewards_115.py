@@ -14,6 +14,25 @@ import struct
 
 from elf_index import sections
 from fde_extents import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -335,7 +354,7 @@ def decode_rip(raw, va, prefix):
     """Decode a selected fixed-prefix RIP-relative disp32 operand."""
     require(raw.startswith(prefix) and len(raw) == len(prefix) + 4,
             'unexpected RIP-relative form')
-    return va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
+    return va + len(raw) + _unpack_from_strict('<i', raw, len(prefix))[0]
 
 
 def unique_record(records, slot):
@@ -357,7 +376,7 @@ def imported_symbol(row, symbols, names):
     index = info >> 32
     require(index > 0 and len(symbols) % 24 == 0 and (index + 1) * 24 <= len(symbols),
             'invalid dynamic symbol index')
-    name_offset = struct.unpack_from('<I', symbols, index * 24)[0]
+    name_offset = _unpack_from_strict('<I', symbols, index * 24)[0]
     require(name_offset < len(names), 'dynamic symbol name outside string table')
     end = names.find(b'\0', name_offset)
     require(end >= 0, 'unterminated dynamic symbol')
@@ -426,7 +445,7 @@ class Image:
         require(sec['size'] % 24 == 0, 'truncated RELA section')
         rows = []
         for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-            slot, info, addend = struct.unpack_from('<QQq', self.data, off)
+            slot, info, addend = _unpack_from_strict('<QQq', self.data, off)
             rows.append((slot, info, addend, off))
         return rows
 
@@ -466,7 +485,7 @@ class Image:
             _entsize = struct.unpack_from('<H', self.data, 58)[0]
             if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(self.data):
                 raise ValueError('invalid ELF section header table')
-            _sh_link = struct.unpack_from('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
+            _sh_link = _unpack_from_strict('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
             if _sh_link >= len(self.secs) or self.secs[_sh_link]['type'] != 3:
                 raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
             _dstr = self.secs[_sh_link]
