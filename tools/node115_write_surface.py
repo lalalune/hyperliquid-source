@@ -13,6 +13,31 @@ import re
 import struct
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 PACKET = "RE-001-node115-lu-write-surface"
 BINARY_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -136,9 +161,9 @@ def main():
             ["objdump", "-d", f"--start-address={hex(start)}",
              f"--stop-address={hex(end)}", bpath],
             capture_output=True, text=True).stdout
-        fresh = [ln for ln in out.splitlines() if INSTR_RE.match(ln)]
+        fresh = [ln for ln in _split_ascii_lines(out) if INSTR_RE.match(ln)]
         stored = open(os.path.join(pdir, name + ".objdump.txt")).read()
-        stored_lines = [ln for ln in stored.splitlines() if INSTR_RE.match(ln)]
+        stored_lines = [ln for ln in _split_ascii_lines(stored) if INSTR_RE.match(ln)]
         if fresh != stored_lines:
             fail(f"{name}.objdump.txt regeneration"); ok = False
         elif len(fresh) != e["strict"]:
@@ -172,7 +197,7 @@ def main():
     rela = {}
     out = subprocess.run(["readelf", "-r", bpath],
                          capture_output=True, text=True).stdout
-    for line in out.splitlines():
+    for line in _split_ascii_lines(out):
         m = re.match(r"\s*([0-9a-f]+)\s+[0-9a-f]+\s+R_X86_64_RELATIVE\s+([0-9a-f]+)", line)
         if m:
             rela[int(m.group(1), 16)] = int(m.group(2), 16)
@@ -253,7 +278,7 @@ def main():
         print(f"PASS disjointness vs merged tree {len(ranges)} unique claimed ranges, 0 overlaps")
 
     # MANIFEST entries.
-    man = open(os.path.join(pdir, "MANIFEST.sha256")).read().splitlines()
+    man = _split_ascii_lines(open(os.path.join(pdir, "MANIFEST.sha256")).read())
     listed = [ln.split(" *", 1)[1] if " *" in ln else ln.split("  ", 1)[1]
               for ln in man if ln.strip()]
     import hashlib as hl
