@@ -22,6 +22,7 @@ REBUILD = load('gossip_spawn_wrapper_rebuild', 'rebuild.py')
 
 class GossipSpawnWrapper(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'build.sh', 'comparison.json', 'compiled.json', 'experiments.sh', 'model.bin', 'model/Cargo.lock', 'model/Cargo.toml', 'model/src/connections.rs', 'model/src/main.rs', 'offline.log', 'rebuild.py', 'rebuilt.bin', 'records.json', 'verify.py'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             expected, name = line.split(None, 1)
             data = (PACKET / name.lstrip('*')).read_bytes()
