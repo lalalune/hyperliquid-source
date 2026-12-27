@@ -260,7 +260,7 @@ def entries(map_name):
         return list(MUTABLE_ENTRIES)
     if type(map_name) is str and map_name == "dboptions":
         return list(DBOPTIONS_ENTRIES)
-    raise ValueError(f"unknown map {map_name!r}")
+    raise ValueError("unknown map")
 
 
 def lookup(name):
@@ -298,11 +298,11 @@ def _parse_scalar(type_, value):
         # no-digits and ERANGE checks, so nan, inf and trailing
         # text pass and "1e999" does not.
         if type(value) is not str:
-            raise ValueError(f"bad type 10 value: {value!r}")
+            raise ValueError("bad type 10 value")
         try:
             return parsers.stod_parse(value)
         except parsers.ParseError as exc:
-            raise ValueError(f"bad type 10 value: {value!r}") from exc
+            raise ValueError("bad type 10 value") from exc
     raise ValueError(f"type {type_} has no built-in scalar parse")
 
 
@@ -401,11 +401,11 @@ def serialize(options, name):
         # glibc prints '0.100000', the full %f digits and '-nan'
         # for a negative NaN.
         if type(value) not in (int, float):
-            raise ValueError(f"bad type 10 value: {value!r}")
+            raise ValueError("bad type 10 value")
         try:
             value = float(value)
         except OverflowError:
-            raise ValueError(f"bad type 10 value: {value!r}") from None
+            raise ValueError("bad type 10 value") from None
         if math.isnan(value):
             return "-nan" if math.copysign(1.0, value) < 0 else "nan"
         return "%f" % value
