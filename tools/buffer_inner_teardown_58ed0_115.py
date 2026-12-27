@@ -26,6 +26,12 @@ def buffer_inner_teardown(holder):
     "buffer_cap_end": int}. None or integer zero means a null buffer
     pointer (buffer free skipped, inner free still runs).
     Returns the ordered op list."""
+    # INNER_SIZE/MASK64 are the inner sized-delete width and
+    # the qword null test: rebound, the inner freed at a
+    # foreign size and a live buffer masked to null.
+    if globals().get("INNER_SIZE") != 0x18 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("teardown constants are not pinned")
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
