@@ -334,6 +334,17 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        if vex2 & 0x1F == 2 and vex3 & 3 == 1 and (vex3 >> 7) in (0,) and window[pos + 2] in (152, 154, 156, 158, 168, 170, 172, 174, 184, 186, 188, 190):
+            two = window[pos + 2]
+            src1 = (~(vex3 >> 3)) & 15
+            vexw = vex3 >> 7
+            pos += 3
+            rex = (0 if vex2 & 0x80 else 4) | (0 if vex2 & 0x40 else 2) | (0 if vex2 & 0x20 else 1)
+            reg, rm = modrm(True)
+            return finish({0x98: "vfmadd132ps", 0x9A: "vfmsub132ps", 0x9C: "vfnmadd132ps", 0x9E: "vfnmsub132ps", 0xA8: "vfmadd213ps", 0xAA: "vfmsub213ps", 0xAC: "vfnmadd213ps", 0xAE: "vfnmsub213ps", 0xB8: "vfmadd231ps", 0xBA: "vfmsub231ps", 0xBC: "vfnmadd231ps", 0xBE: "vfnmsub231ps"}[two], ("x", reg), rm, 16, cc=src1)
+
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -839,6 +850,26 @@ class Machine:
             if not hook:
                 raise Halt("unmodelled indirect call at %#x" % row.va)
             self.stub(hook)
+        elif op.startswith(("vfmadd", "vfmsub", "vfnmadd", "vfnmsub")) and op.endswith("ps"):
+            import struct as _st
+            dest, src1, src2 = self.xmm[row.a[1]], self.xmm[row.cc], self.vector(row.b)
+            form = op[-5:-2]
+            out = 0
+            for i in range(4):
+                d = _st.unpack("<f", _st.pack("<I", (dest >> (32 * i)) & 0xFFFFFFFF))[0]
+                s1 = _st.unpack("<f", _st.pack("<I", (src1 >> (32 * i)) & 0xFFFFFFFF))[0]
+                s2 = _st.unpack("<f", _st.pack("<I", (src2 >> (32 * i)) & 0xFFFFFFFF))[0]
+                if form == "132":
+                    prod, add = d * s2, s1
+                elif form == "213":
+                    prod, add = s1 * d, s2
+                else:
+                    prod, add = s1 * s2, d
+                if "fnm" in op:
+                    prod = -prod
+                r = prod - add if "sub" in op else prod + add
+                out |= _st.unpack("<I", _st.pack("<f", r))[0] << (32 * i)
+            self.xmm[row.a[1]] = out
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
