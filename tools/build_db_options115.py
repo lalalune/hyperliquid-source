@@ -435,6 +435,35 @@ def default_mutable():
     }
 
 
+def _check_scalar(name, kind, value):
+    """Refuse values the native field width cannot hold, instead of
+    silently truncating them (bool/u8) or crashing in render_bytes
+    with OverflowError (i32/u32/u64/ptr)."""
+    ranges = {"bool": (0, 1), "u8": (0, 255),
+              "i32": (-(2 ** 31), 2 ** 31 - 1),
+              "u32": (0, 2 ** 32 - 1), "u64": (0, 2 ** 64 - 1),
+              "ptr": (0, 2 ** 64 - 1)}
+    if kind == "string":
+        if value is not None and type(value) is not str:
+            raise ValueError("%s must be a string" % name)
+        if value is not None:
+            try:
+                value.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValueError("%s must be encodable text" % name)
+        return value
+    if kind == "ptr" and value is None:
+        return value
+    lo, hi = ranges[kind]
+    if type(value) is bool and kind != "bool":
+        raise ValueError("%s must be an exact int in [%d, %d]" % (name, lo, hi))
+    if type(value) is not int and not (kind == "bool" and type(value) is bool):
+        raise ValueError("%s must be an exact int in [%d, %d]" % (name, lo, hi))
+    if not lo <= value <= hi:
+        raise ValueError("%s=%r outside native %s range" % (name, value, kind))
+    return value
+
+
 def _collect_targets(immutable, mutable):
     """Every distinct shared_ptr target id in the inputs. Each
     input slot holding a target owns one reference, so a target's
@@ -495,7 +524,16 @@ def build_db_options(immutable, mutable):
                              "use_count": target.use_count,
                              "addr": target.addr, "ctrl": target.ctrl})
         elif kind == "dbpaths":
-            output[name] = [[p, int(s)] for p, s in (value or [])]
+            entries = []
+            for entry in (value or []):
+                if type(entry) not in (list, tuple) or len(entry) != 2:
+                    raise ValueError("%s entries must be [path, size]" % name)
+                _check_scalar(name + " path", "string", entry[0])
+                if entry[0] is None:
+                    raise ValueError("%s path must be a string" % name)
+                entries.append([entry[0],
+                                _check_scalar(name + " size", "u64", entry[1])])
+            output[name] = entries
         elif kind == "listeners":
             # vector::operator= copies elements in order; each
             # element copy-assign acquires its target, so the
@@ -516,18 +554,13 @@ def build_db_options(immutable, mutable):
                                 "ctrl": targets[v].ctrl})
             output[name] = entries
         elif kind == "string":
-            output[name] = "" if value is None else str(value)
-        elif kind == "ptr":
-            output[name] = value
-        elif kind == "bool":
-            output[name] = 1 if value else 0
-        elif kind == "u8":
-            # 1-byte enums (info_log_level, wal_recovery_mode,
-            # wal_compression, lowest_used_cache_tier): the full
-            # byte value, not a 0/1 coercion.
-            output[name] = int(value) & 0xFF
-        elif kind in ("i32", "u32", "u64"):
-            output[name] = int(value)
+            _check_scalar(name, kind, value)
+            output[name] = "" if value is None else value
+        elif kind in ("ptr", "bool", "u8", "i32", "u32", "u64"):
+            # 1-byte enums keep the full byte value, not a 0/1 coercion;
+            # every scalar must fit its native width (see _check_scalar).
+            output[name] = int(_check_scalar(name, kind, value)) \
+                if value is not None else None
 
     registry = {tid: t.use_count for tid, t in targets.items()}
     image = render_bytes(output, targets, heap_next)
@@ -557,6 +590,8 @@ def render_bytes(output, targets, heap_next=None):
     string_heap = {}
     for name, _src, _soff, out_off, kind in COPY_MAP:
         value = output[name]
+        if kind in ("bool", "u8", "i32", "u32", "u64", "ptr", "string"):
+            _check_scalar(name, kind, value)
         if kind == "bool" or kind == "u8":
             img[out_off] = value & 0xFF
         elif kind == "i32":
@@ -576,7 +611,7 @@ def render_bytes(output, targets, heap_next=None):
             img[out_off + 8:out_off + 16] = value["ctrl"].to_bytes(
                 8, "little")
         elif kind == "string":
-            raw = value.encode("utf-8", "surrogatepass")
+            raw = value.encode("utf-8")
             if len(raw) <= 15:
                 ptr = OUT_BASE + out_off + 0x10
                 img[out_off:out_off + 8] = ptr.to_bytes(8, "little")
