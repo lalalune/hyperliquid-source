@@ -27,6 +27,17 @@ writer at engine value +0x330. This tool binds what is written to it:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 from pathlib import Path
@@ -173,7 +184,7 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'calls': {hex(v): hex(frame(fdes, v)) for v in line_calls},
+        'calls': strict_dict_comp(((hex(v)), (hex(frame(fdes, v)))) for v in (line_calls)),
         'record': {
             '+0x0': 'r12: the hash tree passed to the root hash (slot 0x64e7820 -> 0x41c5140)',
             '+0x8': 'box +0x28 (height)',
