@@ -8,6 +8,21 @@ operand order, branch condition codes, entry thresholds, failure targets and
 literal bounds are decoded, never asserted from a narrative. No captured code
 is executed.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -354,7 +369,7 @@ def _analyze(data):
     _, fs, _ = fde_extents(data)
     fdes = {(f['start'], f['end']): f for f in fs}
     secs = sections(data)
-    rs = next(s for s in secs if s['name'] == '.rela.dyn')
+    rs = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     rels = {}
     for a, i, v in struct.iter_unpack('<QQq', data[rs['offset']:rs['offset']+rs['size']]):
         require(a not in rels, 'duplicate relocation slot')
