@@ -630,7 +630,7 @@ def main():
     assert payload == retained, 'records.json does not match the ' \
                                 'artifact-derived payload'
     import tempfile
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         generate(TARGET, td)
         for name in ('accessor.objdump.txt', 'init_fn.objdump.txt',
                      'consumer-windows.txt', 'frames.txt',
