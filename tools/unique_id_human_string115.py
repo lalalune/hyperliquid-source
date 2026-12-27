@@ -457,9 +457,12 @@ def verify(binary_path):
                              % (key, checks[key]))
     # .rodata ground truths: '-' at 0x4496cf, ',' at 0x43b529,
     # '}' at 0x432097 (VAs equal file offsets in the first LOAD).
-    assert data[0x4496CF:0x4496D0] == b"-"
-    assert data[0x43B529:0x43B52A] == b","
-    assert data[0x432097:0x432098] == b"}"
+    if not (data[0x4496CF:0x4496D0] == b"-"):
+        raise AssertionError
+    if not (data[0x43B529:0x43B52A] == b","):
+        raise AssertionError
+    if not (data[0x432097:0x432098] == b"}"):
+        raise AssertionError
     # The decimal pair table, reconstructed with the binary's chunk
     # layout (13 chunks of 16 bytes; the 13th lands at offset 185,
     # overlapping the 12th chunk's last 7 bytes).
@@ -470,7 +473,8 @@ def verify(binary_path):
     for j, chunk in enumerate(chunks):
         off = j * 16 if j < 12 else 185
         table[off:off + 16] = data[chunk:chunk + 16]
-    assert bytes(table[:200]) == _PAIR_TABLE
+    if not (bytes(table[:200]) == _PAIR_TABLE):
+        raise AssertionError
     print("%d cases agree (%d mismatches)" % (len(cases), mismatches))
     for key, value in checks.items():
         print("  %s = %s" % (key, value))
