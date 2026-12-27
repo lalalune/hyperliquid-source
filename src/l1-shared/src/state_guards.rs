@@ -142,3 +142,82 @@ pub fn try_bole_amount<T, E>(
     }
     result
 }
+
+impl BoleOperation {
+    /// Decision at 0x2bb94d8 / 0x55e106f after a successful reserve change.
+    /// A present LTV of zero still requires the withdrawal check.
+    pub const fn needs_updated_health(self, updated_ltv: Option<u64>) -> bool {
+        match self {
+            Self::Borrow => true,
+            Self::Withdraw => updated_ltv.is_some(),
+            Self::Supply | Self::Repay => false,
+        }
+    }
+}
+
+/// Policies selected by the two-leg BOLE settlement caller (0x2c622f0).
+/// Values and ratios use the node's 10^14 scale.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BoleSimulationMode {
+    Standard,
+    Relaxed,
+}
+
+impl BoleSimulationMode {
+    /// Utilization selector and minimum account level, in capture order.
+    pub const fn selectors(self) -> (u8, u8) {
+        match self {
+            Self::Standard => (2, 3),
+            Self::Relaxed => (0, 2),
+        }
+    }
+
+    pub const fn utilization_limit(self) -> u64 {
+        match self {
+            Self::Standard => 90_000_000_000_000,
+            Self::Relaxed => 95_000_000_000_000,
+        }
+    }
+
+    /// Apply only when the utilization check is enabled and the ratio is available.
+    pub const fn accepts_utilization(self, ratio: u64) -> bool {
+        ratio <= self.utilization_limit()
+    }
+
+    /// Weight selected at 0x2bb8ead or 0x2bb8eef. The relaxed curve changes
+    /// discontinuously at half scale. Both divisions truncate.
+    pub fn collateral_weight(self, ltv: Option<u64>) -> Option<u64> {
+        const ONE: u128 = 100_000_000_000_000;
+        let ltv = u128::from(ltv?);
+        let weight = match self {
+            Self::Standard => ltv,
+            Self::Relaxed if ltv < ONE / 2 => 2 * ltv * ONE / (ONE + ltv),
+            Self::Relaxed => (ltv + ONE) / 2,
+        };
+        Some(weight as u64)
+    }
+
+    /// Input to the conversion call at 0x2bb8f4a, given the three weighted
+    /// collateral sums in account result order (+0x18, +0x20, +0x28).
+    pub fn conversion_input(self, debt: u64, weighted: [u64; 3]) -> u64 {
+        let available = match self {
+            Self::Standard => weighted[0],
+            Self::Relaxed => weighted[1],
+        };
+        available.saturating_sub(debt).min(1_000_000_000_000_000) * 100
+    }
+
+    /// Compare a successful account valuation at 0x2bb90cf or 0x2bb9559.
+    pub const fn accepts_health(self, debt: u64, weighted: [u64; 3]) -> bool {
+        let level = if debt > weighted[2] {
+            0
+        } else if debt > weighted[1] {
+            1
+        } else if debt > weighted[0] {
+            2
+        } else {
+            3
+        };
+        level >= self.selectors().1
+    }
+}
