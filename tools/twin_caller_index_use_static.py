@@ -323,7 +323,7 @@ def base_reg(token):
     token = token.strip().lower()
     if token in _REG64:
         return token
-    if re.fullmatch(r'r\d{1,2}[dwb]', token):
+    if re.fullmatch('r\\d{1,2}[dwb]', token, flags=re.ASCII):
         return token[:-1]
     if re.fullmatch(r'e[a-z]{2}', token) and token[1:] in (
             'ax', 'bx', 'cx', 'dx', 'si', 'di', 'bp', 'sp'):
