@@ -158,6 +158,22 @@ class FrameChecksumTests(unittest.TestCase):
             holder.free()
 
 
+class DecompressDirectTests(unittest.TestCase):
+    def test_output_larger_than_chunk_returned_whole(self):
+        # One decompressStream call fills the chunk and returns a
+        # non-zero hint; the old single-call oracle returned just the
+        # first chunk (100 of 5000 bytes) with no error.
+        data = b"A" * 5000
+        frame = m.compress_direct(data)
+        self.assertEqual(m.decompress_direct(frame, out_capacity=100),
+                         data)
+
+    def test_truncated_frame_raises_instead_of_partial(self):
+        frame = m.compress_direct(b"hello world" * 100)
+        with self.assertRaises(RuntimeError):
+            m.decompress_direct(frame[:-3])
+
+
 class CompressTests(unittest.TestCase):
     def test_empty_input_returns_zero(self):
         holder = m.make_holder("compress")
