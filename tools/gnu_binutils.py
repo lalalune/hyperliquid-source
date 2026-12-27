@@ -27,6 +27,16 @@ _TOOL_NAME = re.compile(r"[a-z][a-z0-9_-]*")
 _VERSION = r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))?"
 
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    return text.split("\n")
+
+
 def _banner_pattern(name):
     return (
         rf"\ufffd*\s*GNU {re.escape(name)}"
@@ -47,7 +57,7 @@ def validated_banner(name, text):
     # attesting a tool whose --version text never said so.
     if _validated_name(name) is None or type(text) is not str:
         return None
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
+    lines = [candidate for candidate in _evidence_lines(text) if candidate.strip()]
     if not lines or re.fullmatch(_banner_pattern(name), lines[0]) is None:
         return None
     return lines[0]
@@ -83,7 +93,7 @@ def gnu_tool(name):
     except (OSError, subprocess.SubprocessError) as exc:
         return None, f"{name} --version failed: {exc}"
     text = (proc.stdout or "") + (proc.stderr or "")
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
+    lines = [candidate for candidate in _evidence_lines(text) if candidate.strip()]
     line = lines[0] if lines else "(empty --version)"
     # The canonical banner of the named GNU program, read whole: not any
     # line mentioning "GNU" (LLVM's banner, a negation, or the sibling
