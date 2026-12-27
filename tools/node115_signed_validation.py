@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Replay a static node115 signed-validation decision evidence packet; never execute it."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -95,7 +110,7 @@ def produce(data=None):
         raise ValueError('Exact FDE missing')
     body, offset = read(START, END - START)
     instructions = check_body(body)
-    rela = next(s for s in secs if s['name'] == '.rela.dyn')
+    rela = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     relocs = list(struct.iter_unpack('<QQq', data[rela['offset']:rela['offset'] + rela['size']]))
     bindings = []
     for va in (0x64b6f38,):
