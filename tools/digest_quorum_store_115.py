@@ -33,6 +33,17 @@ come from 0x5afa1f0 over the store at box +0x3d98. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -153,8 +164,7 @@ def bind(data, fdes):
     for va in (0x539200b, 0x5392032):
         if frame(fdes, va) != DISPATCHER:
             raise ValueError('dispatcher frame changed')
-    census = {hex(t): [hex(v) for v in direct_calls(data, t)]
-              for t in (RETAIN, EXTRACT, INSERT, SECOND_FILL, SELECTOR, TAKE)}
+    census = strict_dict_comp(((hex(t)), ([hex(v) for v in direct_calls(data, t)])) for t in ((RETAIN, EXTRACT, INSERT, SECOND_FILL, SELECTOR, TAKE)))
     # Pin every census this packet reports, not just retain/extract:
     # the insert and second fill each have a second caller outside the
     # selector arms, the selector a fifth caller past the dispatcher,
