@@ -12,6 +12,7 @@ PACKET = ROOT / 'research/work-items/RE-009-i3910-storage-dec24-unwind-wave3'
 
 class StorageI3910UnwindWave3(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'harness/core-hub/Cargo.lock', 'harness/core-hub/Cargo.toml', 'harness/evm-open/Cargo.lock', 'harness/evm-open/Cargo.toml', 'offline.log', 'records.json', 'results.tsv', 'verify.py'])
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
