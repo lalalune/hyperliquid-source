@@ -91,8 +91,7 @@ def _pointer(value, name):
     if isinstance(value, (int, str, float, complex, Decimal,
                           Fraction)) \
             and type(value) is not str:
-        raise ValueError("%s must be an exact qword pointer: %r"
-                         % (name, value))
+        raise ValueError("%s must be an exact qword pointer" % name)
     return value
 
 
