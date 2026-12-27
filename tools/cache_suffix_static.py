@@ -26,6 +26,16 @@ KEYS={0x64b6818:b'node_metadata',0x649dbf8:b'node_artifact_2'}
 BINDINGS={0x64df720:0x167fa70,0x64df6e8:0x141e3a0,0x64df4a0:0x635de30,0x64df9f0:0x5c87d50,0x64e0918:0x64f06c0}
 
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    return text.split("\n")
+
+
 def read(data,va,n):
     # A bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
@@ -176,7 +186,7 @@ def generate(binary,output):
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
         for role,(a,b,_) in OWNERS.items():
-            rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            rows=[l for l in _evidence_lines(native) if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
                 raise ValueError('native cache FDE disagreement')
             lines.extend(rows)
