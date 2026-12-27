@@ -159,6 +159,9 @@ class Decoder:
             if op in (0x8a, 0x8b):
                 return done('mov', [r, rm], pos)
             if op == 0x8d:
+                # LEA r, r/m with mod=3 is #UD natively; the source must
+                # be a memory operand.
+                require(rm[0] != 'r', 'lea with a register operand')
                 return done('lea', [r, rm], pos)
             if op in (0x84, 0x85):
                 return done('test', [rm, r], pos)
