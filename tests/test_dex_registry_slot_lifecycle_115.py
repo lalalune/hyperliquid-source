@@ -28,6 +28,8 @@ class DexRegistrySlotLifecycle115Tests(unittest.TestCase):
         self.bodies = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest_sha256_and_zero_registry_deps(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-dex-registry-slot-lifecycle/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/src/main.rs', 'probe/support/Cargo.toml', 'probe/support/src/lib.rs', 'rebuild.py', 'records.json'])
         lines = [
             line.strip()
             for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
