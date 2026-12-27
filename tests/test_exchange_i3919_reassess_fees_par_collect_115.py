@@ -13,6 +13,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class ReassessFeesParCollectTests(unittest.TestCase):
     def test_manifest_lock_and_window(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-010-i3919-reassess-fees-par-collect/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/jem/Cargo.toml', 'harness/jem/lib.rs', 'harness/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
