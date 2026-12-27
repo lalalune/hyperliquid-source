@@ -156,6 +156,21 @@ sibling entry point 0x609a740, a separate Find entry point
 whose body is not pinned here.
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 # --- Pinned addresses (node #115) -------------------------------------
 
 FIND_ENTRY = 0x609E510
@@ -403,7 +418,7 @@ class OptionsMap:
         (0x609ee2e..0x609ee37). Both arms prepend, so the old
         order is reversed, not kept."""
         target = self.element_count + 1
-        new_count = next(p for p in self.PRIMES if p >= target)
+        new_count = _next_required((p for p in self.PRIMES if p >= target), 'p matching p >= target')
         buckets = [None] * new_count
         node = self.first
         self.first = None
