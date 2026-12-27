@@ -79,6 +79,13 @@ def build_record(offset, verification, flags):
     emits (out+0x8, temp+0x8, op 2) is a proven no-op, see
     builder_manager_call().
     """
+    # The manager/invoker pointers and the custom-shared-ptr
+    # type tag are pinned constants: rebound or deleted ones
+    # wrote foreign pointers/type into the record.
+    if globals().get("MANAGER") != 0x606FA80 or \
+            globals().get("INVOKER") != 0x60780A0 or \
+            globals().get("TYPE_CUSTOM_SHARED_PTR") != 22:
+        raise ValueError("record constants are not the pinned values")
     record = {"+0x00": _exact(offset, "offset")}
     for off in range(0x08, 0x18, 8):
         record["+%#04x" % off] = 0
