@@ -36,6 +36,24 @@ import struct
 import sys
 from pathlib import Path
 
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 PACKET = (ROOT / 'research' / 'work-items' /
@@ -474,7 +492,7 @@ def canonical(records):
 
 
 def load_records():
-    return json.loads(RECORDS.read_text())
+    return _strict_json_loads(RECORDS.read_text())
 
 
 def generate():
