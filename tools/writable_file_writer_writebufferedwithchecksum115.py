@@ -237,6 +237,39 @@ environment is still owed upstream.
 
 import hashlib
 import json
+
+def _strict_json_loads(s, **_kw):
+    """json.loads that also rejects duplicate keys, NaN/Infinity and overflow."""
+    def _pairs(pairs):
+        obj = {}
+        for _k, _v in pairs:
+            if _k in obj:
+                raise ValueError("duplicate JSON object key: %r" % (_k,))
+            obj[_k] = _v
+        return obj
+    def _const(name):
+        raise ValueError("non-standard JSON constant: %s" % (name,))
+    def _float(text):
+        _v = float(text)
+        if _v != _v or _v in (float("inf"), float("-inf")):
+            raise ValueError("JSON number out of range: %s" % (text,))
+        return _v
+    _kw.setdefault("object_pairs_hook", _pairs)
+    _kw.setdefault("parse_constant", _const)
+    _kw.setdefault("parse_float", _float)
+    try:
+        return json.loads(s, **_kw)
+    except json.JSONDecodeError:
+        raise
+    except ValueError as _e:
+        _doc = s.decode("utf-8", "replace") if isinstance(s, (bytes, bytearray)) else (s if isinstance(s, str) else "")
+        raise json.JSONDecodeError(str(_e), _doc, 0) from _e
+
+
+def _strict_json_load(fp, **_kw):
+    return _strict_json_loads(fp.read(), **_kw)
+
+
 import random
 import struct
 import subprocess
@@ -1959,7 +1992,7 @@ def _gen_bindings(rng):
                       "end": hex(TIMER_GUARD_DTOR_ADDR + 82),
                       "size": 82,
                       "sha256": hashes["timer_guard_dtor"]})
-    census = json.load(open(ROOT / CENSUS_PATH))["records"]
+    census = _strict_json_load(open(ROOT / CENSUS_PATH))["records"]
     by_start = {r["start"]: r for r in census}
     for addr, fn in ((WBC_COLD_ADDR,
                       "WriteBufferedWithChecksum.cold"),
@@ -1983,7 +2016,7 @@ def _gen_bindings(rng):
                           "raw_equal": rec["raw_equal"],
                           "relocations": rec["relocations"]})
     # Caller census sites (from census.json in the packet).
-    pkt_census = json.load(open(PACKET / "census.json"))
+    pkt_census = _strict_json_load(open(PACKET / "census.json"))
     add("caller_census", pkt_census)
     # Vtable slots.
     for slot, name in ((GET_IO_PRIORITY_SLOT, "GetIOPriority"),
@@ -2180,7 +2213,7 @@ def _binding_outcome(case):
         # Re-derive the source hash from the census relocations.
         data = open(_bin_path(), "rb").read()
         start = int(p["start"], 16)
-        rec = json.load(open(ROOT / CENSUS_PATH))["records"]
+        rec = _strict_json_load(open(ROOT / CENSUS_PATH))["records"]
         by_start = {r["start"]: r for r in rec}
         end = by_start[start]["end"]
         body = data[_va_to_off(start):_va_to_off(end)]
@@ -2326,8 +2359,8 @@ def verify_cases(path=None):
         for line in fh:
             total += 1
             group, case_id, inputs_s, expected_s = line.rstrip("\n").split("\t")
-            case = json.loads(inputs_s)
-            expected = json.loads(expected_s)
+            case = _strict_json_loads(inputs_s)
+            expected = _strict_json_loads(expected_s)
             got = case_outcome(case)
             if got != expected:
                 bad += 1
