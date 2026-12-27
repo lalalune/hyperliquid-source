@@ -12,6 +12,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -281,7 +300,7 @@ def relative_relocations(data, sec, wanted):
         raise ValueError('malformed ELF64 relocation section')
     found = {}
     for pos in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', data, pos)
+        slot, info, addend = _unpack_from_strict('<QQq', data, pos)
         if slot not in wanted:
             continue
         if slot in found or info != 8 or addend < 0:
@@ -511,7 +530,7 @@ def offset32(data, secs, address, prefix, at):
     _, raw = read_va(data, secs, address, at + 4)
     if not raw.startswith(prefix_bytes):
         raise ValueError('operand instruction form differs')
-    return struct.unpack_from('<I', raw, at)[0]
+    return _unpack_from_strict('<I', raw, at)[0]
 
 
 def location_rows(data, secs, relocs):
