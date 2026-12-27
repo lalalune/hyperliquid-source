@@ -631,6 +631,12 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0xD5, 0xE5, 0xE4, 0xF5, 0xF4) and opsize and not rep and not repne:
+            # SSE2 packed multiplies.
+            reg, rm = modrm(True)
+            return finish({0xD5: "pmullw", 0xE5: "pmulhw",
+                           0xE4: "pmulhuw", 0xF5: "pmaddwd",
+                           0xF4: "pmuludq"}[two], ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1218,6 +1224,32 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("pmullw", "pmulhw", "pmulhuw", "pmaddwd", "pmuludq"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def lane(value, size, index, signed=True):
+                bits = 8 * size
+                raw = (value >> (bits * index)) & ((1 << bits) - 1)
+                if signed and raw >> (bits - 1):
+                    raw -= 1 << bits
+                return raw
+            if op == "pmuludq":
+                self.xmm[row.a[1]] = sum(
+                    lane(left, 4, 2 * i, False)
+                    * lane(right, 4, 2 * i, False) << (64 * i)
+                    for i in range(2))
+            elif op == "pmaddwd":
+                self.xmm[row.a[1]] = sum(
+                    (lane(left, 2, 2 * i) * lane(right, 2, 2 * i)
+                     + lane(left, 2, 2 * i + 1)
+                     * lane(right, 2, 2 * i + 1)) & MASK[4] << (32 * i)
+                    for i in range(4))
+            else:
+                signed = op != "pmulhuw"
+                shift = 0 if op == "pmullw" else 16
+                self.xmm[row.a[1]] = sum(
+                    (lane(left, 2, i, signed)
+                     * lane(right, 2, i, signed) >> shift) & 0xFFFF
+                    << (16 * i) for i in range(8))
         else:
             self.step_vector(row, op)
         return row.next
