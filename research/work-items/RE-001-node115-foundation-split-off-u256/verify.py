@@ -103,7 +103,18 @@ def shard(c):
     return dict(schema_version=1, windows=out)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 verify.py --build', 'two builds equal', '0x2dd20c0 split_off 1318 B raw equal 1239 callees 0x1cd0510:differs 0x1cd0160:equal 0x24c4c30:equal 0x234bbe0:equal 0x2446970:differs 0x234bbe0:equal 0x2446970:differs 0x617363:external 0x6451d08:external 0x642fb90:external 0x2de2c50:external 0x63f0a50:external', '0x4de50a0 split_off 1318 B raw equal 1245 callees 0x4ca4ed0:differs 0x4ca38f0:equal 0x57f3400:equal 0x5b7c730:equal 0x51de5a0:differs 0x5b7c730:equal 0x51de5a0:differs 0x917351:external 0x649cd88:external 0x64a36b8:external 0x4ded500:external 0x63f0a50:external', '0x24c4c30 partition_point 440 B raw equal 440 callees ', '0x57f3400 partition_point 440 B raw equal 440 callees ', 'windows 4 bytes 3516 raw equal 3364', '$ python3 verify.py ', '0x2dd20c0 split_off 1318 B raw equal 1239 callees 0x1cd0510:differs 0x1cd0160:equal 0x24c4c30:equal 0x234bbe0:equal 0x2446970:differs 0x234bbe0:equal 0x2446970:differs 0x617363:external 0x6451d08:external 0x642fb90:external 0x2de2c50:external 0x63f0a50:external', '0x4de50a0 split_off 1318 B raw equal 1245 callees 0x4ca4ed0:differs 0x4ca38f0:equal 0x57f3400:equal 0x5b7c730:equal 0x51de5a0:differs 0x5b7c730:equal 0x51de5a0:differs 0x917351:external 0x649cd88:external 0x64a36b8:external 0x4ded500:external 0x63f0a50:external', '0x24c4c30 partition_point 440 B raw equal 440 callees ', '0x57f3400 partition_point 440 B raw equal 440 callees ', 'windows 4 bytes 3516 raw equal 3364']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--write", action="store_true")
