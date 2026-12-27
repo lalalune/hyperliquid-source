@@ -25,6 +25,8 @@ def _load_verifier():
 
 class TestEvmDestinationCallWriteSerializers115(unittest.TestCase):
     def test_manifest_and_pinned_verification(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3918-evm-destination-call-write-serializers-115/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'comparison.json', 'destination_call.rs', 'verify.py'])
         entries = [l.strip() for l in (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if l.strip()]
         self.assertEqual(len(entries), 5)
         for line in entries:
