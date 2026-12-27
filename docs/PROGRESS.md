@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **72/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 17701 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 17758 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 3/23 | 13.04% |
 | Target .text bytes compared | 78,995,537/83,719,936 | 94.35690% |
-| Target .text bytes raw-equal | 77,938,144/83,719,936 | 93.09389% |
+| Target .text bytes raw-equal | 77,938,180/83,719,936 | 93.09393% |
 | Target .text bytes relocation-qualified | 78,956,458/83,719,936 | 94.31022% |
 | Non-.text file-backed bytes compared | 20,453,045/22,176,096 | 92.23014% |
 | Non-.text file-backed bytes raw-equal | 20,453,045/22,176,096 | 92.23014% |
 | Whole-ELF bytes compared | 99,448,582/105,896,032 | 93.91153% |
-| Whole-ELF bytes raw-equal | 98,391,189/105,896,032 | 92.91301% |
+| Whole-ELF bytes raw-equal | 98,391,225/105,896,032 | 92.91304% |
 | First-party .text bytes compared | 30,732,591/83,719,936 | 36.70881% |
 | Indexed unwind starts with a comparison window at the same address | 134,482/135,313 | 99.38587% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,599/17,701 | 99.42% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,656/17,758 | 99.43% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -125,7 +125,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,995,537/83,719,936 bytes (94.35690%). Raw-equal positions: 77,938,144/83,719,936 (93.09389%). Whole ELF reproduced: no.
+Compared .text: 78,995,537/83,719,936 bytes (94.35690%). Raw-equal positions: 77,938,180/83,719,936 (93.09393%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,453,045/22,176,096 bytes (92.23014%). Raw-equal positions: 20,453,045/22,176,096 (92.23014%).
 
@@ -128314,7 +128314,7 @@ Of 135,313 node #115 unwind-index entries, 134,482 start at the address of a com
 | [Map::fold over a set of owners: looks up the signer of each, or keeps the owner, and appends it to the reserved vector (0x37bf830)](../research/work-items/RE-012-i3927-signer-remap/records.json) | `0x37bf830..0x37bfc8e` | Independent Rust 1.95.0 rebuild, ThinLTO, 4 codegen units | 1,088/1,118 (97.32%) |
 | [Order book: take the next user level from a peekable walk and record the user's own orders as (asset, oid) (0x22e6180)](../research/work-items/RE-006-node115-orderbook-level-step-22e6180/census.json) | `0x22e6180..0x22e638f` | Independent Rust 1.95.0 harness | 509/527 (96.58%) |
 | [MessagePack writer of a resting book order (keys p n i r O P u t c o) through the rmp-serde serializer that owns its Vec<u8>, second copy with the time in force written inline (0x5194630)](../research/work-items/RE-006-node115-orderbook-owned-book-order-5194630/census.json) | `0x5194630..0x5194ce2` | Independent Rust 1.95.0 harness with serde 1.0.229, rmp-serde 1.3.0 and rmp 0.8.14, 16 codegen units | 1,625/1,714 (94.81%) |
-| [L1Map::from_iter over references to the key and value of 24-byte rows: collect, stable sort by key, dedup, ring of at most 64 rows or bulk-built tree (0x2cfddf0)](../research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/census.json) | `0x2cfddf0..0x2cfe0fc` | Independent Rust 1.95.0 harness, library crate with two codegen units | 744/780 (95.38%) |
+| [L1Map::from_iter over references to the key and value of 24-byte rows: collect, stable sort by key, dedup, ring of at most 64 rows or bulk-built tree (0x2cfddf0)](../research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/records.json) | `0x2cfddf0..0x2cfe0fc` | RE-006 Rust object with four direct and five GOT call displacements placed from the recorded #115 destinations | 780/780 (100.00%) |
 | [<Vec<Row> as Clone>::clone for rows of 0x278 bytes with a pair of orders (0x2321a30); the drop functions 0x22ff590 and 0x22ff600 that it calls on unwind have another body in this build](../research/work-items/RE-007-node115-s1226-risk-row-collects/records.json) | `0x2321a30..0x2321cf1` | Independent Rust 1.95.0 probe | 675/705 (95.74%) |
 | [Collects the output rows of the positions with a size other than zero: Vec::from_iter over the position map (0x5b87d90)](../research/work-items/RE-007-node115-s1226-risk-row-collects/records.json) | `0x5b87d90..0x5b88156` | Independent Rust 1.95.0 probe | 932/966 (96.48%) |
 | [Result collection via GenericShunt with 56-byte string map rows (0x5b70fb0)](../research/work-items/RE-002-i11390-shunt-rows-5b70fb0/records.json) | `0x5b70fb0..0x5b712e4` | Rust 1.95.0 ThinLTO object placed using observed fold, drop, reserve, GOT and unwind addresses | 820/820 (100.00%) |
