@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build and compare independently authored Rust; no captured code execution."""
+import sys
 import argparse
 import json
 import os
@@ -146,9 +147,25 @@ def build(args):
     print(json.dumps({'status': 'PASS', 'cases': static['cases'], 'profiles': 3, 'compiled_mutants': len(mutants), 'operand_controls': 2}))
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, default=ROOT/'artifacts/node/115/hl-node')
-    parser.add_argument('--rustc', required=True, type=Path)
-    parser.add_argument('--linker', required=True, type=Path)
-    parser.add_argument('--output', required=True, type=Path)
-    build(parser.parse_args())
+    try:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--binary', type=Path, default=ROOT/'artifacts/node/115/hl-node')
+        parser.add_argument('--rustc', required=True, type=Path)
+        parser.add_argument('--linker', required=True, type=Path)
+        parser.add_argument('--output', required=True, type=Path)
+        build(parser.parse_args())
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
