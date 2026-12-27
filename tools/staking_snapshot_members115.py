@@ -388,6 +388,30 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_aaa = window[pos + 2] & 7
+        evex_z = window[pos + 2] >> 7
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x10 and evex_aaa)
+        if (evex_ok and evex_map == 2 and evex_pp == 1 and not evex_ll
+                and evex_op in (0x88, 0x8A) and evex_v == 0):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            packed = evex_aaa | evex_z << 7
+            if evex_op == 0x88:
+                return finish("vexpandpd" if evex_w else "vexpandps",
+                              ("x", reg), rm, 16, cc=packed)
+            return finish("vcompresspd" if evex_w else "vcompressps",
+                          rm, ("x", reg), 16, cc=packed)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1202,6 +1226,37 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vexpandps", "vexpandpd", "vcompressps", "vcompresspd"):
+            size = 8 if op.endswith("pd") else 4
+            masks = getattr(self, "k", None)
+            if masks is None:
+                masks = self.k = [0] * 8
+            mask = masks[row.cc & 7]
+            count = 16 // size
+            if op.startswith("vexpand"):
+                source = self.vector(row.b)
+                result = 0 if row.cc >> 7 else self.xmm[row.a[1]]
+                index = 0
+                for lane in range(count):
+                    if mask >> lane & 1:
+                        value = source >> (8 * size * index) & MASK[size]
+                        index += 1
+                        result = (result & ~(MASK[size] << (8 * size * lane))
+                                  | value << (8 * size * lane))
+                self.xmm[row.a[1]] = result
+            else:
+                source = self.xmm[row.b[1]]
+                values = [source >> (8 * size * lane) & MASK[size]
+                          for lane in range(count) if mask >> lane & 1]
+                if row.a[0] == "x":
+                    result = 0
+                    for index, value in enumerate(values):
+                        result |= value << (8 * size * index)
+                    self.xmm[row.a[1]] = result
+                else:
+                    base = self.address(row.a)
+                    for index, value in enumerate(values):
+                        self.memory.write(base + size * index, size, value)
         else:
             self.step_vector(row, op)
         return row.next
