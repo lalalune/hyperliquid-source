@@ -14,7 +14,10 @@ def _exact_int(value, label):
     # bool/non-integer inputs instead of letting True alias 1 or
     # crashing with TypeError on float/str/None.
     if type(value) is not int:
-        raise ValueError("%s is not an integer value: %r" % (label, value))
+        # Do not render the refused value: an object whose
+        # __repr__ raises escaped as that exception instead of
+        # the ValueError malformed spellings refuse with.
+        raise ValueError("%s is not an integer value" % label)
     return value
 
 
