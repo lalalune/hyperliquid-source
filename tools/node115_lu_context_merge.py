@@ -81,6 +81,17 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 REPO = Path(os.path.abspath(__file__)).parents[1]
 ROOT = REPO
@@ -1841,10 +1852,10 @@ def check_disjoint():
         _require(FDE_START <= start and end <= FDE_END,
                  "exhibit %s outside the FDE" % name)
     ranges = set()
-    paths = glob.glob(str(REPO / "research" / "work-items" / "*"
-                          / "records.json"))
-    paths += glob.glob(
-        "/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json")
+    paths = _sorted_paths(glob.glob(str(REPO / "research" / "work-items" / "*"
+                          / "records.json")))
+    paths += _sorted_paths(glob.glob(
+        "/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json"))
     for p in sorted(set(paths)):
         if "lu-context-merge" in p:
             continue
