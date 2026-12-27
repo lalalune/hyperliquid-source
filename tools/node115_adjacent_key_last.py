@@ -5,6 +5,21 @@ Independently authored under the repository MIT license. No native target code
 is executed. The decoder intentionally accepts only the encodings used by this
 packet; it is not a general disassembler. Public input always authenticates first.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -306,7 +321,7 @@ def _analyze(data):
         data = data[:]  # The ELF reader requires an immutable snapshot.
     secs = sections(data)
     require(len({s['name'] for s in secs}) == len(secs), 'Duplicate ELF section')
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     require((text['address'], text['size'], text['flags']) == (TEXT_START, TEXT_END - TEXT_START, 6), 'Wrong .text')
     cies, fdes = eh_frame_records(data, secs)
     frame = frame_record(data, secs, cies, fdes, START, END, 0xfd1f08, 0xca6ed8)
@@ -361,7 +376,7 @@ def _analyze(data):
     loc = read_va(data, secs, LOCATION, 24)
     pointer, path_length, line, column = struct.unpack('<QQII', loc)
     require((pointer, path_length, line, column) == (0, len(SOURCE_PATH), 138, 29), 'Source Location changed')
-    relsec = next(s for s in secs if s['name'] == '.rela.dyn')
+    relsec = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     require(relsec['size'] % 24 == 0, 'Truncated relocation table')
     rels = []
     for off in range(relsec['offset'], relsec['offset'] + relsec['size'], 24):
