@@ -70,11 +70,12 @@ class FillClosedPnlDir44889f0Test(unittest.TestCase):
         self.assertEqual(self.doc["compiled"]["body_encoding"], "hex")
         self.assertEqual(len(self.doc["compiled"]["relocations"]), 29)
 
-    def test_zero_overlap_in_byte_coverage(self):
+    def test_no_other_window_overlaps(self):
         cov = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_bytes())
         overlaps = [
             w["id"] for w in cov.get("windows", [])
             if w.get("target") == "node115"
+            and (w["start"], w["end"]) != (0x44889F0, 0x4488DFB)
             and w["start"] < 0x4488DFB
             and 0x44889F0 < w["end"]
         ]

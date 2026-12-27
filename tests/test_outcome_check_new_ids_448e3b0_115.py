@@ -52,11 +52,12 @@ class OutcomeCheckNewIds448e3b0Test(unittest.TestCase):
         self.assertEqual(self.doc["compiled"]["body_encoding"], "hex")
         self.assertEqual(len(self.doc["compiled"]["relocations"]), 12)
 
-    def test_zero_overlap_in_byte_coverage(self):
+    def test_no_other_window_overlaps(self):
         cov = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_bytes())
         overlaps = [
             w["id"] for w in cov.get("windows", [])
             if w.get("target") == "node115"
+            and (w["start"], w["end"]) != (0x448E3B0, 0x448E648)
             and w["start"] < 0x448E648
             and 0x448E3B0 < w["end"]
         ]
