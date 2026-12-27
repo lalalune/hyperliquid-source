@@ -381,6 +381,34 @@ def decode(read, va):
         return finish("ret")
     if byte == 0xCC:
         return finish("int3")
+    if byte == 0xC4 and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        if vex2 & 0x1F == 2 and vex3 & 3 == 1 and not vex3 & 4 and window[pos + 2] in (0x90, 0x92):
+            two = window[pos + 2]
+            mask = (~(vex3 >> 3)) & 15
+            pos += 3
+            mod_rm = window[pos]
+            pos += 1
+            mod, reg, rm = mod_rm >> 6, ((mod_rm >> 3) & 7) | (0 if vex2 & 0x80 else 8), mod_rm & 7
+            if mod == 3 or rm != 4:
+                raise EvidenceError("gather needs VSIB operand at %#x" % va)
+            sib = window[pos]
+            pos += 1
+            scale = sib >> 6
+            index = ((sib >> 3) & 7) | (0 if vex2 & 0x40 else 8)
+            base = (sib & 7) | (0 if vex2 & 0x20 else 8)
+            if (sib & 7) == 5 and mod == 0:
+                base = None
+                disp = immediate(4)
+            elif mod == 1:
+                disp = immediate(1)
+            elif mod == 2:
+                disp = immediate(4)
+            else:
+                disp = 0
+            name = "vpgatherdd" if two == 0x90 else "vgatherdps"
+            return finish(name, ("x", reg), ("m", base, None, 1, disp, False), 16,
+                          cc=mask, target=index | (scale << 8))
     if byte in (0xC6, 0xC7):
         reg, rm = modrm()
         if reg & 7:
@@ -1087,6 +1115,20 @@ class Machine:
             self.stub(hook)
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
+        elif op in ("vgatherdps", "vpgatherdd"):
+            mask = self.xmm[row.cc]
+            index = self.xmm[row.target & 15]
+            scale = 1 << ((row.target >> 8) & 3)
+            base = self.address(row.b)
+            out = self.xmm[row.a[1]]
+            for i in range(4):
+                if (mask >> (32 * i + 31)) & 1:
+                    lane_index = (index >> (32 * i)) & 0xFFFFFFFF
+                    if lane_index & 0x80000000:
+                        lane_index -= 1 << 32
+                    value = self.memory.read(base + lane_index * scale, 4)
+                    out = (out & ~(0xFFFFFFFF << (32 * i))) | (value << (32 * i))
+            self.xmm[row.a[1]] = out
         elif op == "ret":
             return self.pop()
         elif op == "movzx":
