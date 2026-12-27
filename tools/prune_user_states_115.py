@@ -460,6 +460,17 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
+        if two == 0x2B:
+            # MOVNTPS/MOVNTPD m128,xmm (none/66), MOVNTSS m32,xmm (F3),
+            # MOVNTSD m64,xmm (F2): non-temporal stores, memory only.
+            if sum((opsize, rep, repne)) > 1:
+                raise EvidenceError("movnt store prefix combination at %#x" % va)
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movnt store register operand at %#x" % va)
+            name, w = (("movntss", 4) if rep else ("movntsd", 8) if repne
+                       else ("movntpd", 16) if opsize else ("movntps", 16))
+            return finish(name, rm, ("x", reg), w)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
             reg, rm = modrm(True)
             if two in (0x10, 0x28, 0x6F):
@@ -1527,6 +1538,12 @@ class Machine:
         elif op == "pinsrw":
             shift = 16 * (row.target & 7)
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op in ("movntps", "movntpd", "movntss", "movntsd"):
+            addr = self.address(row.a)
+            if row.width == 16 and addr % 16:
+                raise Halt("unaligned movnt store at %#x" % addr)
+            self.memory.write(addr, row.width,
+                              self.xmm[row.b[1]] & ((1 << (8 * row.width)) - 1))
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
         elif op == "punpcklqdq":
