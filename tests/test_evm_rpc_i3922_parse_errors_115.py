@@ -15,6 +15,8 @@ SHARD = ROOT / "research/byte-windows/evm-rpc-parse-errors.json"
 
 class EvmRpcParseErrors115Test(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-011-i3922-evm-rpc-parse-errors/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'build.sh', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'helpers.log', 'helpers.py', 'objects.py', 'offline.log', 'rebuild.log', 'records.json', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             checksum, name = line.split()
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), checksum, name)
