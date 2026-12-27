@@ -22,7 +22,7 @@ The `#![forbid(unsafe_code)]` zero-dependency `rustc 1.95.0 (59807616e 2026-04-1
 
 ## Honest Scope & Gates
 
-All crate, type, field, and function names in `harness/src/main.rs` are clean-room descriptive placeholders grounded in observed offsets, constants, and call edges, not recovered private identifiers. Caller FDEs, the three callee FDEs, and twin FDE `0x5609fb0` (differing only in settlement callee `0x55a03c0`) remain outside this packet. No window is registered in `research/byte-windows.json` (or `research/byte-windows/*.json`), no existing or pinned file is modified, and no captured binary is executed.
+All crate, type, field, and function names in `harness/src/main.rs` are clean-room descriptive placeholders grounded in observed offsets, constants, and call edges, not recovered private identifiers. Caller FDEs, the three callee FDEs, and twin FDE `0x5609fb0` (differing only in settlement callee `0x55a03c0`) remain outside this packet. This packet registered no window itself. The registry has the function as `node115-exchange-blp-mode-dispatch-5609df0` (component exchange as a lead, R7, weak, the owner is not proved: the offsets of its receiver fit Locus or Exchange. Issue #3923 and the word abci in the names here are the place where the work was filed). The packet is additive: no existing or pinned file is modified, and no captured binary is executed.
 
 ## Offline Verification
 

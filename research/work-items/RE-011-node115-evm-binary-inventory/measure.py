@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure the other parts of the identity bar for the functions that inventory.tsv counts as owned. See README.md.
 
-  measure.py --write    unwind.tsv, data.tsv, calls.tsv and measure.json from the binary and the records of this checkout
+  measure.py --write    inventory.py --write, then fields.tsv, unwind.tsv, data.tsv, calls.tsv and measure.json from the binary and the records of this checkout
   measure.py --check    find every reference and call again from the binary, compare the tables with the records, controls
 
 unwind.tsv  one row per owned function: the best verdict of the committed unwind ledgers (tools/unwind_registry.py proves each `equal` again)
@@ -11,6 +11,7 @@ calls.tsv   one row per function that an owned function calls, jumps to or takes
 import bisect, collections, json, struct, sys
 from pathlib import Path
 
+import fields as F
 import inventory as I
 
 HERE, ROOT = I.HERE, I.ROOT
@@ -173,10 +174,11 @@ def unwind_table(starts, size):
     return out
 
 
-def numbers(unwind, data, calls, extra):
+def numbers(unwind, data, calls, fields, extra):
     by = lambda rows, i: dict(sorted(collections.Counter(r[i] or 'none' for r in rows).items()))  # noqa: E731
     first = lambda rows, f: [r[0] if len(r) != 8 else r[1] for r in rows if f(r)]  # noqa: E731
     out = {'owned_functions': len(unwind), 'unwind': by(unwind, 2), 'unwind_not_equal': {k: first(unwind, lambda r: r[2] == k) for k in sorted({r[2] for r in unwind}) if k != 'equal'}}
+    out['open_fields'] = {'fields': len(fields), 'windows': len({r[0] for r in fields}), 'destination_in': by(fields, 7), 'destination_not_in_a_window': sum(not r[8] for r in fields)}
     for s in PARTS:
         mine = [r for r in data if r[0] == s]
         out[s] = {'referenced_addresses': len(mine), 'in_a_data_window': sum(bool(r[5]) for r in mine), 'without': sum(not r[5] for r in mine),
@@ -202,13 +204,15 @@ def rows_of(name):
 
 def write():
     reg, cover = I.registry(), Cover(windows())
+    I.write(reg)
     b, starts = I.features.Binary(), owned()
     found = references(b, starts)
     data, calls = data_table(b, found[0], cover), call_table(found[1], found[4], reg)
     unwind = unwind_table(starts, b.size)
-    for name, columns, rows in (('unwind.tsv', UNWIND, unwind), ('data.tsv', DATA, data), ('calls.tsv', CALLS, calls)):
+    fields = F.table(b, sys.modules[__name__], F.opened(reg, starts), reg, cover)
+    for name, columns, rows in (('unwind.tsv', UNWIND, unwind), ('data.tsv', DATA, data), ('calls.tsv', CALLS, calls), ('fields.tsv', F.FIELDS, fields)):
         (HERE / name).write_text(I.text(columns, rows))
-    out = numbers(unwind, data, calls, extras(found, data))
+    out = numbers(unwind, data, calls, fields, extras(found, data))
     (HERE / 'measure.json').write_text(json.dumps(out, indent=2) + '\n')
     print(json.dumps(out, indent=2))
 

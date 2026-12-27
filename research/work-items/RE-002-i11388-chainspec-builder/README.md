@@ -8,7 +8,7 @@
   that #11388 lists as open. Excluded: its callees (all registered by other packets except
   the genesis-header maker 0x5bcd9f0), linking and whole-module equivalence.
 
-Question: can an independently written Rust model, built with rustc 1.95.0 and ThinLTO, give
+Question: can a Rust model of the published function, built with rustc 1.95.0 and ThinLTO, give
 this function's bytes outside relocation fields?
 
 ## Reproduce
@@ -64,8 +64,16 @@ hash and the full verifier output. The probe and the node are never executed.
 
 ## Implementation and comparison
 
-[harness/](harness/) is an independent MIT model. It uses no upstream reth or alloy source;
-none is on the box. [types.rs](harness/src/types.rs) declares the data in field orders chosen so
+[harness/](harness/) follows published reth and alloy source. An earlier version of this packet called it
+an independent model that uses no upstream source, and said that none was on the build box. That claim is
+withdrawn: 13 of the 15 code lines of `spec.rs` equal reth's `crates/chainspec/src/spec.rs`
+(https://github.com/paradigmxyz/reth, main as read on 2026-12-26), and 195 of the 308 code lines of `types.rs`
+equal lines of reth, alloy-genesis, alloy-consensus or alloy-hardforks (white space, comments, attributes and
+very short lines left out). How the text came into the harness is not recorded. reth, alloy and alloy-hardforks
+are MIT OR Apache-2.0; the MIT texts are in [harness/](harness/LICENSE-reth-MIT) and the adapted parts keep those terms.
+The byte comparison is unchanged. The match confirms published code in the fork, not an independent reconstruction.
+
+[types.rs](harness/src/types.rs) declares the data in field orders chosen so
 that rustc's own layout gives the #115 offsets, and [lib.rs](harness/src/lib.rs) asserts them at
 compile time. [spec.rs](harness/z_forks/reth-chainspec/src/spec.rs) holds `build` with the two
 `expect` calls on lines 1220 and 1222 at columns 36 and 31. The header maker and header hash are

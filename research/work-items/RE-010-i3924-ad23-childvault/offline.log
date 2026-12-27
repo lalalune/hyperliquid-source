@@ -1,0 +1,81 @@
+$ python3 -B research/work-items/RE-010-i3924-ad23-childvault/verify.py --rebuild
+RE-010-i3924-ad23-childvault a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Linux x86_64 Python 3.12.3 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Rust fixtures for central
+
+running 11 tests
+test both_limits_are_inclusive ... ok
+test cloned_children_and_deduplicated_indices ... ok
+test dex_selection_uses_index_divided_by_ten_thousand ... ok
+test empty_sets_still_forward_user ... ok
+test first_limit_precedes_resolution_and_second_limit ... ok
+test invalid_quotient_panics - should panic ... ok
+test net_failure_propagates_after_clone ... ok
+test offsets_and_result_tags ... ok
+test resolver_failure_propagates_before_child_limit ... ok
+test second_limit_follows_successful_resolution ... ok
+test spot_rejection_first_or_after_an_index ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+Rust fixtures for timed
+
+running 11 tests
+test both_limits_are_inclusive ... ok
+test cloned_children_and_deduplicated_indices ... ok
+test dex_selection_uses_index_divided_by_ten_thousand ... ok
+test empty_sets_still_forward_user ... ok
+test first_limit_precedes_resolution_and_second_limit ... ok
+test invalid_quotient_panics - should panic ... ok
+test net_failure_propagates_after_clone ... ok
+test offsets_and_result_tags ... ok
+test resolver_failure_propagates_before_child_limit ... ok
+test second_limit_follows_successful_resolution ... ok
+test spot_rejection_first_or_after_an_index ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+Rust fixtures for recording
+
+running 11 tests
+test both_limits_are_inclusive ... ok
+test cloned_children_and_deduplicated_indices ... ok
+test dex_selection_uses_index_divided_by_ten_thousand ... ok
+test empty_sets_still_forward_user ... ok
+test first_limit_precedes_resolution_and_second_limit ... ok
+test invalid_quotient_panics - should panic ... ok
+test net_failure_propagates_after_clone ... ok
+test offsets_and_result_tags ... ok
+test resolver_failure_propagates_before_child_limit ... ok
+test second_limit_follows_successful_resolution ... ok
+test spot_rejection_first_or_after_an_index ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+Two clean builds agree on all bodies, fields, data, frames and central control.
+central 0x273f660..0x273fd18, 366 instructions, 1645/1720 raw, 1644/1644 outside 19 fields, 1720/1720 placed. Frame equal with 10 LSDA sites. Both slot-13 routes verified.
+timed 0x534a630..0x534ac66, 331 instructions, 1507/1590 raw, 1506/1506 outside 21 fields, 1590/1590 placed. Frame equal with 11 LSDA sites. Both slot-13 routes verified.
+recording 0x5349ff0..0x534a626, 331 instructions, 1507/1590 raw, 1506/1506 outside 21 fields, 1590/1590 placed. Frame equal with 11 LSDA sites. Both slot-13 routes verified.
+All 61 operands, referenced data, GOT referents and _Unwind_Resume binding verified.
+Rejected 39,200 bit flips, 305 relocation edits, six extent/origin edits, three wrong net calls and the plain iterator.
+Plain central iterator differs at +0x3d8, +0x3d9, +0x3de.
+records.json 051278bbfc997073b682cc36a285ca466cc1efe5f648629a49e4f1d3ccec6361
+rebuilt.hex 05059d07042ff23cc57f8d045a9df7380f42c2c7a588324e6dbafe889dff9c20
+action-dispatch-ad23-childvault.json 3a25fed5e3200fc1445b4cbc18d555330739e12f7c078723900f8d77ac374c15
+$ python3 -B research/work-items/RE-010-i3924-ad23-childvault/verify.py
+RE-010-i3924-ad23-childvault a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Linux x86_64 Python 3.12.3 Capstone 5.0.7
+central 0x273f660..0x273fd18, 366 instructions, 1645/1720 raw, 1644/1644 outside 19 fields, 1720/1720 placed. Frame equal with 10 LSDA sites. Both slot-13 routes verified.
+timed 0x534a630..0x534ac66, 331 instructions, 1507/1590 raw, 1506/1506 outside 21 fields, 1590/1590 placed. Frame equal with 11 LSDA sites. Both slot-13 routes verified.
+recording 0x5349ff0..0x534a626, 331 instructions, 1507/1590 raw, 1506/1506 outside 21 fields, 1590/1590 placed. Frame equal with 11 LSDA sites. Both slot-13 routes verified.
+All 61 operands, referenced data, GOT referents and _Unwind_Resume binding verified.
+Rejected 39,200 bit flips, 305 relocation edits, six extent/origin edits, three wrong net calls and the plain iterator.
+Plain central iterator differs at +0x3d8, +0x3d9, +0x3de.
+records.json 051278bbfc997073b682cc36a285ca466cc1efe5f648629a49e4f1d3ccec6361
+rebuilt.hex 05059d07042ff23cc57f8d045a9df7380f42c2c7a588324e6dbafe889dff9c20
+action-dispatch-ad23-childvault.json 3a25fed5e3200fc1445b4cbc18d555330739e12f7c078723900f8d77ac374c15

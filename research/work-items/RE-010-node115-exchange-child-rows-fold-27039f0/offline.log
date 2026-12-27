@@ -1,0 +1,12 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x27039f0 render one display row for each child order and append it to the result: 930 bytes, raw equal 898, outside fields 898/898, 898 byte changes rejected
+  +0x15e 0x6355830 defined outside the build
+  +0x17b memcpy same import
+  +0x2c5 0x23da5f0 other body: node 2524 bytes, build 758 (stand-in `render_a`/`render_b`; only the boundary of the renderer is modelled)
+  +0x2da memcpy same import
+  +0x336 0x635de30 defined outside the build
+  +0x356 0x141e264 body equal outside its fields (21 bytes)
+  +0x396 0x635de30 defined outside the build
+  +0x39e 0x63f0a50 defined outside the build

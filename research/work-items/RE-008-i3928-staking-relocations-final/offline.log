@@ -1,0 +1,52 @@
+$ rebuild.py --check
+check passed: {
+ "windows": 12,
+ "bytes": 68475,
+ "raw_equal_windows": 12,
+ "raw_equal_bytes": 68475,
+ "fields": 1133,
+ "placed": 1133,
+ "predicted_independently": 77,
+ "read_from_115": 1056,
+ "left_open": {},
+ "by_rule": {
+  "got-peer-symbol": 3,
+  "got-window-symbol": 63,
+  "jump-table": 5,
+  "plt": 6,
+  "read": 1056
+ },
+ "read_fields_also_checked_by": {
+  "body": 50,
+  "nothing else": 995,
+  "table": 11
+ },
+ "by_type": {
+  "GOTPCREL": 123,
+  "GOTPCRELX": 15,
+  "PC32": 422,
+  "PLT32": 573
+ },
+ "by_destination": {
+  ".data.rel.ro": 147,
+  ".rodata": 176,
+  "function": 648,
+  "got function": 138,
+  "jump table": 16,
+  "plt": 8
+ },
+ "fields_with_addend_other_than_-4": 10
+}
+$ rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 12,
+ "flipped code byte refused": 12,
+ "moved destination refused (function)": 50,
+ "moved destination refused (jump table)": 11,
+ "moved destination refused (predicted)": 39,
+ "refuted window left unfilled": 28,
+ "moved destination refused (plt)": 2,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 30,
+ "moved witness refused": 9
+}

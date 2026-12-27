@@ -171,6 +171,18 @@ def run_once(
             cur = cur[k]
         return cur
 
+    def placed_fields(win: dict) -> list[dict]:
+        """The fields of a body stored with its operands filled in; its registry row names none, its record does."""
+        p = win["evidence"]
+        if not p.endswith("/records.json"):
+            return []
+        if p not in rel_cache:
+            rel_cache[p] = json.loads((REPO_ROOT / p).read_text(encoding="utf-8"))
+        doc = rel_cache[p]
+        rows = [r for r in doc.get("records", []) if isinstance(r, dict)] if isinstance(doc, dict) else []
+        found = [r.get("relocations") for r in rows if (r.get("start"), r.get("end")) == (win["start"], win["end"])]
+        return found[0] if found and isinstance(found[0], list) else []
+
     def iter_candidates(live_win: dict):
         # Yield live window and every historical prior_candidate via ReplacedRows
         yield live_win
@@ -196,7 +208,7 @@ def run_once(
         # The owner of a window may change later; the bytes checked here do not depend on it.
         best = None
         for cand in iter_candidates(live):
-            rels = read_relocs(cand)
+            rels = read_relocs(cand) or placed_fields(cand)
             if best is None or len(rels) > len(best[2]):
                 best = (cand, read_source_bytes(cand, we - ws), rels)
         require(best is not None and len(best[2]) > 0, f"No witness relocations found for {hex(ws)}..{hex(we)}")

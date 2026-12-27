@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+import sys,os,re,subprocess
+a=[];i=False
+for x in sys.argv[1:]:
+    if x=='-i': i=True;continue
+    if x=='-ni' or x=='-i -n': i=True;a.append('-n');continue
+    m=re.match(r'^(\d+|/.*/)([ia])(?:\\(?!\n)|(?= ))(\s*\S.*)$',x,re.S) if not os.path.exists(x) else None
+    if m and not x.startswith('-'): x='%s%s\\\n%s'%(m[1],m[2],m[3])
+    a.append(x)
+r=subprocess.run(['/usr/bin/sed']+(['-i',''] if i else [])+a);sys.exit(r.returncode)

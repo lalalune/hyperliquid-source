@@ -27,7 +27,7 @@ class RuntimeTagTests(unittest.TestCase):
 
     def mutate(self,va,value=None):
         b=bytearray(self.data);o=self.offset(va);b[o]=b[o]^1 if value is None else value
-        return b
+        return bytes(b)
 
     def test_full_native_regeneration_and_retained_records(self):
         self.assertEqual(self.report,json.loads((subject.PACKET/'records.json').read_text()))
@@ -72,7 +72,7 @@ class RuntimeTagTests(unittest.TestCase):
         offsets={struct.unpack_from('<Q',self.data,p)[0]:p for p in range(sec['offset'],sec['offset']+sec['size'],24)}
         for slot in self.spec['relocations']:
             changed=bytearray(self.data);changed[offsets[int(slot)]+16]^=1
-            with self.assertRaisesRegex(ValueError,'relocation changed'):subject.analyze(changed)
+            with self.assertRaisesRegex(ValueError,'relocation changed'):subject.analyze(bytes(changed))
         for va in [0x44ada0,0x646e9b0]:
             with self.assertRaisesRegex(ValueError,'Location changed'):subject.analyze(self.mutate(va))
         for o in self.report['owners']:

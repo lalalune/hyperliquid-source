@@ -3,6 +3,8 @@ from pathlib import Path
 import sys
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-remove-dir-if-dir"
 
@@ -35,7 +37,8 @@ class RemoveDirIfDirTests(unittest.TestCase):
 
     def test_registry(self):
         rel = PACKET.relative_to(ROOT).as_posix()
-        self.assertEqual(json.loads((ROOT / register.SHARD).read_text())["windows"], [register.window(rel)])
+        rows = json.loads((ROOT / register.SHARD).read_text())["windows"]
+        self.assertEqual(packet_rows(ROOT, rows, PACKET.name), [register.window(rel)])
 
     def test_reject_changed_bytes(self):
         m = self.proof["model"]

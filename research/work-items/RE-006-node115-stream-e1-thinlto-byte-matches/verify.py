@@ -13,6 +13,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+from byte_progress import load_registry  # noqa: E402
+from packet_files import own_records  # noqa: E402
+
 PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 BINARY_PATH = REPO_ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -351,6 +355,11 @@ def verify_records(expected: dict, *, allow_corrupt_check: bool = False) -> None
         for w in bw["windows"]
     ]
 
+    # Later evidence of the windows that this packet's functions became compares the same functions again.
+    starts = {int(r["start"], 16) for r in expected["windows"]}
+    again = {(ident, s, e) for w in load_registry(REPO_ROOT)["windows"] if w["start"] in starts
+             for ident, s, e in own_records(w["id"], {"windows": [w]})}
+
     # Reject any overlap with ALL other work-item byte-match packets
     sibling_entries: list[tuple[int, int, str]] = []
     for p in sorted((REPO_ROOT / "research" / "work-items").glob("RE-*")):
@@ -374,7 +383,8 @@ def verify_records(expected: dict, *, allow_corrupt_check: bool = False) -> None
                     continue
                 si = _parse_addr(sv)
                 ei = _parse_addr(ev) if ev is not None else si + int(szv)
-                sibling_entries.append((si, ei, f"{p.name}/{fn}"))
+                if (f"research/work-items/{p.name}/{fn}", si, ei) not in again:
+                    sibling_entries.append((si, ei, f"{p.name}/{fn}"))
 
     seen: set[int] = set()
     for r in expected["windows"]:

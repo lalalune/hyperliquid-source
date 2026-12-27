@@ -12,6 +12,8 @@ from elftools.elf.elffile import ELFFile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.append(str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SHARD = "research/byte-windows/dep-rust-core-drop-forward-thunks.json"
 CANDIDATES = [0x154D210, 0x154D270, 0x2428CF0, 0x29EF5E0, 0x29F2ED0, 0x2AB0990, 0x2C84900, 0x2DEB7D0, 0x2DF6920, 0x36CDAB0,
@@ -113,7 +115,7 @@ def verify():
         assert rec is not None and rec["dest"] == r["dest"] and rec["vtables"] == r["vtables"], (hex(r["start"]), why)
         t = n.code(r["start"], 5)
         assert t[0] == body[0] and sha(t) == r["target_body_sha256"]
-        w = shard[r["start"]]
+        w = packet_row(shard[r["start"]], HERE.name)  # as this packet registered it
         assert w["end"] == r["end"] and w["source"]["body_sha256"] == sha(body) and w["relocations"]["pointer"] == ["records", i, "relocations"]
         v = r["vtables"][0]
         start, dest, dest_id, slot, size, align = r["start"], r["dest"], r["dest_id"], v["slot"], v["size"], v["align"]

@@ -3,11 +3,52 @@ import collections, copy, json, sys  # noqa: E401
 
 import node_runtime_inventory as I
 
+RELEASE, SECOND = 0x635DE30, {'rsi', 'esi', 'sil'}  # _rjem_sdallocx
+
 
 def need(ok, what):
     print(('ok    ' if ok else 'FAIL  ') + what, flush=True)
     if not ok:
         raise SystemExit(1)
+
+
+def glue(md, library, f, a):
+    """Why the body is not drop glue, or nothing: the test of the ownership rules, no line or type, and a path to the release call of the allocator."""
+    if f.locations.get(a) or f.types.get(a):
+        return 'holds a line or a type'
+    seen, todo = set(), [a]
+    while todo and RELEASE not in seen:
+        x = todo.pop()
+        new = set(f.callees.get(x, ())) - seen
+        seen |= new
+        todo += new
+    body = f.image.read('.text', a, f.size[a])
+    written = set()
+    for i in md.disasm(body, a):
+        got, put = ({i.reg_name(x) for x in regs} for regs in i.regs_access())
+        if got & SECOND and not written & SECOND and not (i.mnemonic == 'xor' and got == put):
+            return 'reads a second argument'
+        written |= put
+        if i.mnemonic == 'call' or written & SECOND:
+            break
+    return library.glue_error(md, body, a) or ('' if RELEASE in seen else 'reaches no release')
+
+
+def hand(f, d):
+    import capstone
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('ownership_rules_check', I.ITEMS / 'RE-001-node115-ownership-rules/check.py')
+    library = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(library)
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    drops = [a for a, r in d.hand.items() if r['shows'] == 'glue']
+    bad = ['%#x %s' % (a, why) for a in drops if (why := glue(md, library, f, a))]
+    need(drops and not bad, '%d functions of decisions.tsv are drop glue by the body %s' % (len(drops), ' '.join(bad)))
+    named = [(a, r['shows'][5:]) for a, r in d.hand.items() if r['shows'].startswith('name:')]
+    bad = ['%#x' % a for a, n in named if n not in f.names.get(a, ())]
+    need(named and not bad and len(drops) + len(named) == len(d.hand), '%d functions of decisions.tsv use the stated name %s' % (len(named), ' '.join(bad)))
+    need(glue(md, library, f, 0x564B460) and glue(md, library, f, 0x595AFF0), 'control: a push and a function with a source line are not drop glue')
 
 
 def main():
@@ -32,6 +73,7 @@ def main():
     typed = {a for a, ts in f.types.items() if any(d.type_owner.get(t.split('::')[0], ('',))[0] == I.ME for t in ts)}
     need(typed <= listed, 'all %d functions whose derive text names a type of node-runtime are in the table' % len(typed))
     need(all(a in listed for a in d.old if a in f.end), 'every function of the first function list (RE-012-node115-node-runtime-function-inventory) is in the table')
+    hand(f, d)
     for name, content in I.tables(saved).items():
         need((I.HERE / name).read_text() == content, name + ' follows from inventory.tsv')
     need(all(r['strength'] != 'weak' for r in I.read('moves.tsv')), 'no weak row asks for another owner')

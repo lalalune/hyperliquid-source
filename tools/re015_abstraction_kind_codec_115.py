@@ -212,13 +212,21 @@ def decode(image, va):
         if op == 0x88:
             kw['size'] = 1
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
-    elif not two and op in (0x83, 0x81):
+    elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
         names = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
         if sub not in names:
             raise Reject('unsupported group-1 form at 0x%x' % va)
-        # 81 /n takes an imm16 under a 66 prefix (no REX.W), an imm32 otherwise.
-        v = sx(imm(1), 8) if op == 0x83 else sx(imm(2), 16) if size == 2 else sx(imm(4), 32)
+        if op == 0x80:
+            # A byte operand whatever REX.W says; without any REX, registers
+            # 4-7 would be ah/ch/dh/bh, which this subset refuses.
+            if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+                raise Reject('legacy high-byte register at 0x%x' % va)
+            kw['size'] = 1
+            v = imm(1)
+        else:
+            # 81 /n takes an imm16 under a 66 prefix (no REX.W), an imm32 otherwise.
+            v = sx(imm(1), 8) if op == 0x83 else sx(imm(2), 16) if size == 2 else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
     elif not two and op in (0x05, 0x0d, 0x14, 0x15, 0x1c, 0x1d, 0x25, 0x2d, 0x35, 0x3d):
         names = {0x05: 'add', 0x0d: 'or', 0x14: 'adc', 0x15: 'adc', 0x1c: 'sbb', 0x1d: 'sbb',

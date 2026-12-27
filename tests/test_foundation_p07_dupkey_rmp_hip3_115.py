@@ -4,6 +4,8 @@ import json
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-p07-dupkey-rmp-hip3"
 spec = importlib.util.spec_from_file_location("p07_dupkey_rmp_hip3", PACKET / "verify.py")
@@ -19,7 +21,9 @@ class P07DupkeyRmpHip3(unittest.TestCase):
 
     def test_shard_matches_census(self):
         census = json.loads((PACKET / "census.json").read_bytes())
-        self.assertEqual(json.loads(verify.SHARD.read_bytes()), verify.shard(census))
+        live = json.loads(verify.SHARD.read_bytes())
+        live["windows"] = packet_rows(ROOT, live["windows"], PACKET.name)
+        self.assertEqual(live, verify.shard(census))
         self.assertTrue(all(w["fits"] == 1 and w["dependency"] is None for w in census["windows"]))
 
 

@@ -1,0 +1,101 @@
+{
+ "builds": {
+  "named": {
+   "manifest": "harness/Cargo.toml",
+   "mangling": "legacy",
+   "units": 16,
+   "cargo": [
+    "--features",
+    "named"
+   ]
+  },
+  "templates": {
+   "manifest": "harness/Cargo.toml",
+   "mangling": "legacy",
+   "units": 16,
+   "cargo": [
+    "--features",
+    "templates"
+   ]
+  },
+  "address": {
+   "manifest": "address/Cargo.toml",
+   "mangling": "legacy",
+   "units": 16
+  },
+  "votes": {
+   "manifest": "votes/Cargo.toml",
+   "mangling": "legacy",
+   "units": 3
+  }
+ },
+ "cases": [
+  {
+   "address": "0x3dc4670",
+   "build": "named",
+   "symbol": "^_ZN98_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter\\.\\.SpecFromIter\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "Vec::from_iter over the fallible rows of named outcomes (name and description, 48 bytes)",
+   "bindings": {
+    "^_ZN102_\\$LT\\$core\\.\\.iter\\.\\.adapters\\.\\.map\\.\\.Map\\$LT\\$I\\$C\\$F\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.iterator\\.\\.Iterator\\$GT\\$8try_fold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x37c16f0",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_ZN5alloc7raw_vec20RawVecInner\\$LT\\$A\\$GT\\$7reserve21do_reserve_and_handle17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bd910",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_ZN4core3ptr74drop_in_place\\$LT\\$\\$LP\\$alloc\\.\\.string\\.\\.String\\$C\\$alloc\\.\\.string\\.\\.String\\$RP\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d83990",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+    "^_ZN4core3ptr97drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$alloc\\.\\.string\\.\\.String\\$C\\$alloc\\.\\.string\\.\\.String\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d858d0"
+   }
+  },
+  {
+   "address": "0x3d5e3f0",
+   "build": "templates",
+   "symbol": "^_ZN5alloc3vec16in_place_collect18from_iter_in_place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "in-place Vec::from_iter over the fallible checks of outcome template registrations (0x98-byte rows)",
+   "bindings": {
+    "^_ZN103_\\$LT\\$alloc\\.\\.vec\\.\\.into_iter\\.\\.IntoIter\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.iterator\\.\\.Iterator\\$GT\\$8try_fold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d3ac00",
+    "^_ZN4core3ptr72drop_in_place\\$LT\\$node115_template_row_collects\\.\\.RegisterTemplateArgs\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d5a4c0",
+    "^_ZN86_\\$LT\\$alloc\\.\\.vec\\.\\.into_iter\\.\\.IntoIter\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d579f0",
+    "^_ZN4core3ptr225drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.in_place_drop\\.\\.InPlaceDstDataSrcBufDrop\\$LT\\$node115_template_row_collects\\.\\.RegisterTemplateArgs\\$C\\$\\$LP\\$node115_template_row_collects\\.\\.TemplateId\\$C\\$node115_template_row_collects\\.\\.Template\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d573d0",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+   }
+  },
+  {
+   "address": "0x3dcee80",
+   "build": "address",
+   "symbol": "^_ZN111_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter_nested\\.\\.SpecFromIterNested\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "Vec::from_iter over the rows of a consumed BTreeMap from an address to a tree of addresses and a number (56-byte rows)",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_ZN5alloc11collections5btree3map25IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$10dying_next17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3904f30",
+    "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x393c300",
+    "^_ZN5alloc7raw_vec20RawVecInner\\$LT\\$A\\$GT\\$7reserve21do_reserve_and_handle17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bd910",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+    "^_ZN4core3ptr186drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$node115_address_rows\\.\\.Address\\$C\\$\\$LP\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$node115_address_rows\\.\\.Address\\$C\\$\\$LP\\$\\$RP\\$\\$GT\\$\\$C\\$u64\\$RP\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d82ab0",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x3d3a930",
+   "build": "votes",
+   "symbol": "^_ZN103_\\$LT\\$alloc\\.\\.vec\\.\\.into_iter\\.\\.IntoIter\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.iterator\\.\\.Iterator\\$GT\\$8try_fold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "IntoIter::try_fold of an in-place collect: rows of 0xa0 bytes become rows of 0x60 bytes, two sets of 32- and 20-byte keys are dropped",
+   "bindings": {
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_ZN5alloc11collections5btree3map25IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$10dying_next17hae47ebb46af62381E(\\.llvm\\.\\d+)?$": "0x3911120",
+    "^_ZN5alloc11collections5btree3map25IntoIter\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$10dying_next17h97598c118696401cE(\\.llvm\\.\\d+)?$": "0x39094e0",
+    "^_ZN4core3ptr96drop_in_place\\$LT\\$node115_vote_rows\\.\\.l1_map\\.\\.L1Map\\$LT\\$\\$u5b\\$u8\\$u3b\\$\\$u20\\$20\\$u5d\\$\\$C\\$\\$LP\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d540e0",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+   }
+  }
+ ]
+}

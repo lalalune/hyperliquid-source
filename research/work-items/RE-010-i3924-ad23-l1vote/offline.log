@@ -1,0 +1,39 @@
+$ taskset -c 4 python3 -B research/work-items/RE-010-i3924-ad23-l1vote/verify.py --shard work/l1vote/action-dispatch-ad23-l1vote.json
+RE-010 #3924 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustup run 1.95.0 rustc --edition=2021 --target=x86_64-unknown-linux-gnu --crate-type=bin --crate-name=l1vote --emit=obj -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-instcombine-code-sinking=false [--cfg recording] --out-dir <temporary> research/work-items/RE-010-i3924-ad23-l1vote/l1vote.rs
+ordinary repeat build identical
+  default sinking rejected 1613 bytes ['range', 'cfa', 'lsda']
+  byte status rejected 1643 bytes 301 nonrelocation differences ['lsda'] changed table cells [7, 9, 10, 11, 12]
+recording repeat build identical
+  default sinking rejected 1613 bytes ['range', 'cfa', 'lsda']
+  byte status rejected 1643 bytes 301 nonrelocation differences ['lsda'] changed table cells [7, 9, 10, 11, 12]
+central 0x2bef7b0..0x2befe1b raw=1523/1643 nonreloc=1519/1519 bindings=31 placed=1643/1643 unwind=equal cells=14
+  reached handler 362/362 and outer drop 21/21 instructions, cases=236 faults=9
+  rejected mutations {'code_bytes': 1643, 'displacement_bytes': 124, 'destinations': 31, 'frame_bytes': 173, 'tables': 56, 'semantic': 8}
+timed 0x54cbc70..0x54cc2db raw=1525/1643 nonreloc=1519/1519 bindings=31 placed=1643/1643 unwind=equal cells=14
+  reached handler 362/362 and outer drop 21/21 instructions, cases=236 faults=9
+  rejected mutations {'code_bytes': 1643, 'displacement_bytes': 124, 'destinations': 31, 'frame_bytes': 173, 'tables': 56, 'semantic': 8}
+recording 0x54cc2e0..0x54cc94b raw=1525/1643 nonreloc=1519/1519 bindings=31 placed=1643/1643 unwind=equal cells=14
+  reached handler 362/362 and outer drop 21/21 instructions, cases=236 faults=9
+  rejected mutations {'code_bytes': 1643, 'displacement_bytes': 124, 'destinations': 31, 'frame_bytes': 173, 'tables': 56, 'semantic': 8}
+rustup run 1.95.0 rustc --edition=2021 --test -O -Coverflow-checks=yes [--cfg recording] research/work-items/RE-010-i3924-ad23-l1vote/l1vote.rs -o <temporary>/fixturetest
+./fixturetest --test-threads=1 --nocapture
+Rust ordinary
+Rust differential rows 224, interpreter-only controls 12, caught unwinds 3
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Rust negative control rejected inverted acceptance on D_len0_user
+Rust recording
+Rust differential rows 224, interpreter-only controls 12, caught unwinds 3
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Rust negative control rejected inverted acceptance on D_len0_user
+PASS: authenticated comparison records, compiler bytes, interpreter cases, registry shard
+$ sha256sum work/l1vote/action-dispatch-ad23-l1vote.json
+ff7ee07c942c2aaaa8ad559a4d871c93c25a91e66e6b2225ce2019c7bd50fd5d  work/l1vote/action-dispatch-ad23-l1vote.json

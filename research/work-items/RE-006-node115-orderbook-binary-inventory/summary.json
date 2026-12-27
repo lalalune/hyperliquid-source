@@ -1,38 +1,38 @@
 {
- "registry_commit": "cdcaaadd970af7e4e8f91cb66c4d591958e14c3a",
+ "registry_commit": "57a5377a97e95d84bddb7e3ce431b9b9a5dd8447",
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "issue": 3915,
- "examined": 2366,
+ "examined": 2368,
  "list": {
-  "functions": 1871,
-  "bytes": 2753317
+  "functions": 1848,
+  "bytes": 2758327
  },
  "by_decision": {
   "held": {
-   "functions": 760,
-   "bytes": 699329
+   "functions": 751,
+   "bytes": 712808
   },
   "lead": {
-   "functions": 74,
-   "bytes": 212146
+   "functions": 69,
+   "bytes": 204686
   },
   "orderbook": {
-   "functions": 1037,
-   "bytes": 1841842
+   "functions": 1028,
+   "bytes": 1840833
   }
  },
  "by_strength": {
   "probable": {
-   "functions": 493,
-   "bytes": 733601
+   "functions": 488,
+   "bytes": 732660
   },
   "strong": {
-   "functions": 544,
-   "bytes": 1108241
+   "functions": 540,
+   "bytes": 1108173
   },
   "weak": {
-   "functions": 834,
-   "bytes": 911475
+   "functions": 820,
+   "bytes": 917494
   }
  },
  "by_rule": {
@@ -41,48 +41,48 @@
    "bytes": 9904
   },
   "R1": {
-   "functions": 1009,
-   "bytes": 1656886
+   "functions": 1000,
+   "bytes": 1655877
   },
   "R5a": {
    "functions": 25,
    "bytes": 175052
   },
   "R6": {
-   "functions": 74,
-   "bytes": 212146
+   "functions": 69,
+   "bytes": 204686
   },
   "R7": {
-   "functions": 760,
-   "bytes": 699329
+   "functions": 751,
+   "bytes": 712808
   }
  },
  "by_state": {
   "none": {
-   "functions": 93,
-   "bytes": 337611
+   "functions": 87,
+   "bytes": 329258
   },
   "other-extent": {
    "functions": 8,
    "bytes": 60724
   },
   "raw-equal": {
-   "functions": 1643,
-   "bytes": 2236321
+   "functions": 1623,
+   "bytes": 2245453
   },
   "relocation-qualified": {
-   "functions": 123,
-   "bytes": 114150
+   "functions": 127,
+   "bytes": 118715
   },
   "unmatched": {
-   "functions": 4,
-   "bytes": 4511
+   "functions": 3,
+   "bytes": 4177
   }
  },
  "held_by_near": {
   "inside": {
-   "functions": 220,
-   "bytes": 150337
+   "functions": 205,
+   "bytes": 149499
   },
   "many": {
    "functions": 5,
@@ -93,13 +93,13 @@
    "bytes": 89700
   },
   "outside": {
-   "functions": 448,
-   "bytes": 456805
+   "functions": 454,
+   "bytes": 471122
   }
  },
  "registered_under_orderbook": {
-  "functions": 1688,
-  "bytes": 2259764
+  "functions": 1696,
+  "bytes": 2277579
  },
  "signed_but_counted_by_another_list": {
   "abci": {
@@ -113,11 +113,25 @@
   "assets": {
    "functions": 13,
    "bytes": 2905
+  },
+  "consensus": {
+   "functions": 2,
+   "bytes": 34
+  },
+  "exchange": {
+   "functions": 7,
+   "bytes": 975
   }
  },
  "undecided_without_a_window": {
-  "functions": 23,
-  "bytes": 256082
+  "functions": 17,
+  "bytes": 100154
+ },
+ "undecided_but_counted_by_another_list": {
+  "exchange": {
+   "functions": 6,
+   "bytes": 155928
+  }
  },
  "proposals": {
   "abci -> orderbook": {
@@ -153,16 +167,16 @@
    "bytes": 672
   },
   "foundation -> orderbook": {
-   "functions": 9,
-   "bytes": 10408
+   "functions": 8,
+   "bytes": 8746
   },
   "foundation/rust-core -> orderbook": {
    "functions": 3,
    "bytes": 770
   },
   "foundation/vendored-crates -> orderbook": {
-   "functions": 106,
-   "bytes": 88277
+   "functions": 107,
+   "bytes": 89170
   },
   "node-runtime -> orderbook": {
    "functions": 19,
@@ -173,8 +187,12 @@
    "bytes": 72600
   },
   "orderbook -> assets": {
-   "functions": 13,
-   "bytes": 2905
+   "functions": 28,
+   "bytes": 3743
+  },
+  "orderbook -> dex-registry": {
+   "functions": 1,
+   "bytes": 1836
   },
   "orderbook -> exchange": {
    "functions": 3,

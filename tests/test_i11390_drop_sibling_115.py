@@ -3,7 +3,10 @@ import copy
 import json
 from pathlib import Path
 import runpy
+import sys
 import unittest
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 REL = "research/work-items/RE-002-node115-i11390-drop-sibling"
@@ -15,6 +18,16 @@ class DropSibling(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.m = runpy.run_path(str(PACKET / "census.py"))
+        # census.py reads the live registry row; a dependency relocation fill
+        # (RE-002-i11390-rust-*-relocations-waveN) later replaced it and kept it
+        # whole as prior_candidate. Check the row this packet compared against.
+        filled = cls.m["owners"]
+
+        def owners():
+            live, _ = filled()
+            live = unfilled(live, DEPENDENCY_WAVES)
+            return live, live["prior_candidate"]
+        cls.m["verify"].__globals__["owners"] = cls.m["owners"] = owners
         cls.doc = json.loads((PACKET / "census.json").read_bytes())
 
     def test_record_and_static_comparison(self):

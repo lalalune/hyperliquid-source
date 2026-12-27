@@ -1,56 +1,56 @@
 target	functions	first_user	how	owner	compare_state	label
-0x141e251	13	0x2bfb830	call	foundation/rust-alloc	raw-equal	alloc::alloc::handle_alloc_error
-0x141e264	91	0x1506710	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+0x141e251	14	0x2bfb830	call	foundation/rust-alloc	raw-equal	alloc::alloc::handle_alloc_error
+0x141e264	94	0x1506710	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
 0x141e3a0	2	0x1506710	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
 0x141e750	4	0x29467e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _RNvXs4_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core5clone5Clone5clone
 0x150d640	6	0x245b750	call	foundation	raw-equal	Address from text with optional 0x and zero padding
 0x1536a90	6	0x283ad10	call	action-wire	raw-equal	action-wire compact signature recovery (0x1536a90)
 0x1562120	6	0x2bda7c0	call	foundation	raw-equal	Random one-in-N sampler (0x1562120)
 0x1567a50	1	0x3d4f490	call	foundation	raw-equal	Foundation bucket timestamp invalid_millis
-0x15ed960	6	0x2cf0c40	call	foundation	raw-equal	foundation duration from seconds (0x15ed960)
+0x15ed960	7	0x2cf0c40	call	foundation	raw-equal	foundation duration from seconds (0x15ed960)
 0x1628f50	1	0x3d4f490	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive4date9NaiveDate25from_num_days_from_ce_opt17h387106df817435ffE
-0x16290d0	7	0x2c5f650	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive4date9NaiveDate8add_days17h231c8ee5e3dae09fE
+0x16290d0	8	0x2c5f650	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive4date9NaiveDate8add_days17h231c8ee5e3dae09fE
 0x1629690	2	0x51fcd30	call	foundation/vendored-crates	raw-equal	chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E
-0x162a9a0	7	0x2c5f650	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h317ac7107880799eE
+0x162a9a0	8	0x2c5f650	call	foundation/vendored-crates	relocation-qualified	chrono 0.4.38/0.4.41 (overflow-checks): one of 3 identical bodies, e.g. _ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h317ac7107880799eE
 0x167a9c0	1	0x44daf80	call	foundation/vendored-crates	raw-equal	const-hex 1.14.0/1.14.1: one of 3 identical bodies, e.g. _ZN9const_hex21decode_to_slice_inner17hf3e787d2aa50d720E
 0x167ccb0	3	0x285d2e0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv4_addr.llvm.5844774155465566772
 0x167ff90	1	0x44b7020	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvMsu_NtNtCsgEmfK2I1SDS_4core3str7patternNtB5_11StrSearcher3new
 0x1680500	3	0x2c33880	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write
 0x1680bd0	1	0x3c122f0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
-0x1680c10	34	0x2399040	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x1680c10	33	0x2399040	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
 0x1680c30	27	0x262aa00	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
-0x1680cab	401	0x231cae0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
-0x1680cbf	291	0x2c00d20	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+0x1680cab	406	0x231cae0	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x1680cbf	290	0x2c00d20	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
 0x1681da0	2	0x54c6f10	call	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3add
 0x1688740	1	0x1506710	address	foundation/rust-core	raw-equal	rustc 1.95.0 _RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt
 0x1d73960	2	0x239ac10	call	foundation/vendored-crates	relocation-qualified	serde_json from_trait::<Option<MultiSigSigners>> (0x1d73960)
-0x22bbd20	1	0x2947ff0	call	foundation/rust-alloc	relocation-qualified	HIP3 two-key array to BTreeSet
+0x22bbd20	1	0x2947ff0	call	foundation/rust-alloc	raw-equal	HIP3 two-key array to BTreeSet
 0x22def80	1	0x2a1dd50	call	evm	raw-equal	recover_raw_transaction::<EthereumTxEnvelope<TxEip4844>>: EIP-2718 decoding and sender recovery (0x22def80)
 0x22f06c0	1	0x2bed270	call	fees	raw-equal	Rolling volume, spot state (0x22f06c0)
 0x22fc7f0	2	0x231cae0	call	abci	raw-equal	ABCI batch input vector drop (0x22fc7f0)
-0x231a7a0	1	0x2d55bf0	call	foundation/rust-alloc	relocation-qualified	ReassessFees dedup for 48-byte rows 0x231a7a0
+0x231a7a0	1	0x2d55bf0	call	foundation/rust-alloc	raw-equal	ReassessFees dedup for 48-byte rows 0x231a7a0
 0x231aec0	1	0x2c2f7d0	call	action-dispatch	raw-equal	central client-ID cancel conversion: Vec<Row 32 B> from Map<vec::IntoIter<Request 20 B>, |Request(id, asset)| Row(asset, Id::Client(id))>; size comput
 0x231c580	1	0x2c2c470	call	action-dispatch/rust-alloc	raw-equal	Vec numeric cancellation conversion
 0x231cae0	1	0x2cf02c0	call	action-dispatch	raw-equal	direct batch handler result collector: Vec<Result<(), Error>> (112 B, align 16) from Map<vec::IntoIter<Row 80 B>, per-row closure>; size computed befo
 0x231d1c0	2	0x2c2c470	call	action-dispatch	raw-equal	central cancel-batch result collector: Vec<Option<Error>> (112 B, align 16) from Map<vec::IntoIter<Row 32 B>, per-item closure>; size check before all
 0x231f240	1	0x2d55bf0	call	action-dispatch/vendored-crates	relocation-qualified	rayon collect_extended into a Vec of 48-byte key and 152-byte record-vector rows for ReassessFees central 0x2d55bf0 (0x231f240)
 0x2321f50	1	0x29467e0	call	foundation/rust-alloc	relocation-qualified	<alloc::vec::Vec<T,A> as core::clone::Clone>::clone (0x2321f50)
-0x23224f0	1	0x29467e0	call	foundation/rust-alloc	relocation-qualified	HIP3 Vec clone with 56-byte rows
-0x2322930	1	0x29467e0	call	foundation/rust-alloc	relocation-qualified	Rust Vec::clone layout 0x2322930 (payload unknown)
+0x23224f0	1	0x29467e0	call	foundation/rust-alloc	raw-equal	HIP3 Vec clone with 56-byte rows
+0x2322930	1	0x29467e0	call	foundation/rust-alloc	raw-equal	Rust Vec::clone layout 0x2322930 (payload unknown)
 0x2322c30	1	0x29467e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h642f0bc4cb64305
 0x2323690	1	0x29467e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17ha72d9c2f83c8946
-0x2323810	1	0x29467e0	call	foundation/rust-alloc	relocation-qualified	<Vec<String> as Clone>::clone (Vec<Vec<u8>> compiles to a different body) (0x2323810)
-0x234b920	1	0x2c66a20	call	foundation/rust-alloc	relocation-qualified	exact copy of node115-dex-map-key-collect-5b9c450 (0x5b9c450); every callee and data referent is equivalent. Source window: alloc Vec::from_iter L1Map
-0x234dd40	1	0x2830710	call	dex-registry/rust-alloc	relocation-qualified	Clearinghouse row collect Vec<Option<Entry>>::from_iter (direct copy) at 0x234dd40 (rust-alloc generic)
+0x2323810	1	0x29467e0	call	foundation/rust-alloc	raw-equal	<Vec<String> as Clone>::clone (Vec<Vec<u8>> compiles to a different body) (0x2323810)
+0x234b920	1	0x2c66a20	call	foundation/rust-alloc	raw-equal	exact copy of node115-dex-map-key-collect-5b9c450 (0x5b9c450); every callee and data referent is equivalent. Source window: alloc Vec::from_iter L1Map
+0x234dd40	1	0x2830710	call	dex-registry/rust-alloc	raw-equal	Clearinghouse row collect Vec<Option<Entry>>::from_iter (direct copy) at 0x234dd40 (rust-alloc generic)
 0x235a050	1	0x2c697a0	call	exchange	raw-equal	Exchange stake requirement collector at 0x235a050 (Rust ABI probe, cursor and allocation contracted)
-0x2360840	1	0x2c66d00	call	action-dispatch/rust-alloc	relocation-qualified	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (56-byte (K, V) rows; btree Iter::n
-0x2365db0	1	0x2c672c0	call	foundation/rust-alloc	relocation-qualified	exact copy of node115-dex-map-key-collect-5b9e930 (0x5b9e930); every callee and data referent is equivalent. Source window: alloc Vec::from_iter L1Map
-0x236fc70	1	0x2c66730	call	action-dispatch/rust-alloc	relocation-qualified	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (48-byte (K, V) rows; btree Iter::n
-0x23810d0	1	0x2c66fe0	call	action-dispatch/rust-alloc	relocation-qualified	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (40-byte (K, V) rows; btree Iter::n
+0x2360840	1	0x2c66d00	call	action-dispatch/rust-alloc	raw-equal	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (56-byte (K, V) rows; btree Iter::n
+0x2365db0	1	0x2c672c0	call	foundation/rust-alloc	raw-equal	exact copy of node115-dex-map-key-collect-5b9e930 (0x5b9e930); every callee and data referent is equivalent. Source window: alloc Vec::from_iter L1Map
+0x236fc70	1	0x2c66730	call	action-dispatch/rust-alloc	raw-equal	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (48-byte (K, V) rows; btree Iter::n
+0x23810d0	1	0x2c66fe0	call	action-dispatch/rust-alloc	raw-equal	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (40-byte (K, V) rows; btree Iter::n
 0x23853b0	1	0x2bdbaa0	call	action-dispatch	raw-equal	SetReferrer inner dispatch (0x23853b0)
 0x2385470	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch arm 34 token_delegate handler at 0x2385470 (direct 0x2bdbaa0 router)
 0x2385530	2	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch start_fee_trial request wrapper (direct copy) at 0x2385530
-0x23876e0	3	0x262aa00	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::Iter<.
+0x23876e0	3	0x262aa00	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::Iter<.
 0x238b800	1	0x2830710	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next
 0x2392180	1	0x2bdb5b0	call	action-dispatch	raw-equal	Action dispatch transfer selector at 0x2392180
 0x2392200	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch display_name-direct request wrapper (direct copy) at 0x2392200
@@ -77,7 +77,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x242a8d0	9	0x2398c40	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x2436940	2	0x245b670	call	action-wire	raw-equal	Action wire error_drop error drop copy (c2436940 copy) at 0x2436940
 0x243c970	1	0x262aa00	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$3get17h91efa386ca49d6d4E (one of 6 identical bodies)
-0x243d590	19	0x2398c40	call	action-dispatch/rust-alloc	relocation-qualified	Action dispatch insert selection (direct copy) at 0x243d590 (rust-alloc generic)
+0x243d590	19	0x2398c40	call	action-dispatch/rust-alloc	raw-equal	Action dispatch insert selection (direct copy) at 0x243d590 (rust-alloc generic)
 0x243f0e0	1	0x2ceb570	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17h258d374ccd65788dE
 0x24432e0	1	0x2bed270	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
 0x2443a40	95	0x245b670	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
@@ -88,7 +88,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x245b670	2	0x2bdb5b0	call	action-dispatch	raw-equal	Action dispatch token_keys token (direct copy) at 0x245b670
 0x245b750	2	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch spot_send token (direct copy) at 0x245b750
 0x245b8c0	1	0x2bdb5b0	call	action-dispatch	raw-equal	SpotSend admission key selector (arm 29 at 0x2bdb5b0)
-0x245deb0	1	0x2399040	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clon
+0x245deb0	1	0x2399040	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clon
 0x245e760	1	0x273f660	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtre
 0x246add0	4	0x296e160	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree
 0x246c950	1	0x29467e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h0067dfec1f0
@@ -108,14 +108,14 @@ target	functions	first_user	how	owner	compare_state	label
 0x2484830	2	0x2bdbaa0	call	action-dispatch	raw-equal	Governance proposal handler (arm 49), direct copy: mode, native token, supply and text length checks, then the proposal (0x2484830)
 0x24c53b0	1	0x2962880	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x24c53b0)
 0x24cd450	4	0x262aa00	call	action-dispatch/rust-alloc	raw-equal	action-dispatch VecDeque keyed binary search
-0x24d4570	1	0x2d55bf0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, layout monomorphization) alloc::collections::vec_deque::VecDeque<..>::shrink_to _ZN5alloc11collections9vec_deque21VecDequ
-0x24ea0d0	1	0x2399040	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
-0x24eb5e0	1	0x29467e0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
-0x24edf30	1	0x29467e0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0) <alloc::collections::vec_deque::VecDeque<T,A> as core::clone::Clone>::clone
+0x24d4570	1	0x2d55bf0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, layout monomorphization) alloc::collections::vec_deque::VecDeque<..>::shrink_to _ZN5alloc11collections9vec_deque21VecDequ
+0x24ea0d0	1	0x2399040	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
+0x24eb5e0	1	0x29467e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
+0x24edf30	1	0x29467e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0) <alloc::collections::vec_deque::VecDeque<T,A> as core::clone::Clone>::clone
 0x24f1e20	1	0x29467e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
-0x24f5750	1	0x29467e0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
-0x24f65b0	1	0x29467e0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) clone for an L1Map row layout [stand-in types] (0x24f65b0)
-0x2500360	1	0x262aa00	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x2500360)
+0x24f5750	1	0x29467e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
+0x24f65b0	1	0x29467e0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) clone for an L1Map row layout [stand-in types] (0x24f65b0)
+0x2500360	1	0x262aa00	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x2500360)
 0x250f1e0	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch cancel_by_cloid request wrapper (direct copy) at 0x250f1e0
 0x250f370	1	0x2bdb5b0	call	action-dispatch	raw-equal	Action dispatch cloid selector at 0x250f370
 0x250f3d0	1	0x2bdb920	call	action-dispatch	raw-equal	CancelByCloid group collector at 0x250f3d0
@@ -127,14 +127,14 @@ target	functions	first_user	how	owner	compare_state	label
 0x25e4030	1	0x2bdb920	call	action-dispatch	raw-equal	BatchModify group collector at 0x25e4030
 0x25e4260	1	0x2bdb920	call	action-dispatch	raw-equal	Order group collector at 0x25e4260
 0x25f77a0	1	0x27048a0	call	action-wire	raw-equal	exact copy of node115-action-wire-reply-describe-46de430 (0x46de430); every callee and data referent is equivalent. Source window: Action error reply 
-0x25f99f0	1	0x262aa00	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x25f99f0)
-0x25fa400	1	0x262aa00	call	action-dispatch/rust-core	relocation-qualified	Liquidation argument drop glue (layout witness)
+0x25f99f0	1	0x262aa00	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x25f99f0)
+0x25fa400	1	0x262aa00	call	action-dispatch/rust-core	raw-equal	Liquidation argument drop glue (layout witness)
 0x2608d60	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch cancel request wrapper (direct copy) at 0x2608d60
 0x2608ee0	1	0x2bdb5b0	call	action-dispatch	raw-equal	Action dispatch cancel selector at 0x2608ee0
 0x2608f40	1	0x2bdb920	call	action-dispatch	raw-equal	Cancel group collector at 0x2608f40
-0x262aa00	2	0x2bdbaa0	call		none	
+0x262aa00	2	0x2bdbaa0	call	action-dispatch	relocation-qualified	Liquidate arm 10 central handler (0x262aa00)
 0x262bb70	1	0x2bdb5b0	call	action-dispatch	raw-equal	action-dispatch dex0_insert_entry admission key builder at 0x262bb70
-0x262bc00	1	0x2bdb920	call		none	
+0x262bc00	1	0x2bdb920	call	action-dispatch	relocation-qualified	Liquidate asset group selector (central arm 10)
 0x2668210	2	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch venue name handler at 0x2668210 (direct 0x2bdbaa0 router)
 0x26683f0	1	0x2bdb5b0	call	action-dispatch	raw-equal	action-dispatch outcome_insert_entry admission key builder at 0x26683f0
 0x2668e80	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch inner_enable handler at 0x2668e80
@@ -149,9 +149,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x26f8030	1	0x285c7e0	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN8indexmap3map4core5entry64_$LT$impl$u20$indexmap..map..core..IndexMapCore$LT$K$C$V$GT$$GT$5entry17h642e45366fc3f377E
 0x26fe590	2	0x285c7e0	call	foundation/vendored-crates	raw-equal	hashbrown (0.15.2) _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h226e3849d30370f0E
 0x26fe6d0	4	0x27048a0	call	foundation/vendored-crates	raw-equal	hashbrown (0.15.2) _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h5e730e342dca3024E
-0x2702b60	1	0x231cae0	call	action-dispatch/rust-alloc	relocation-qualified	Action dispatch batch_fold handler (direct copy) at 0x2702b60 (rust-alloc generic)
-0x2704e50	1	0x231d1c0	call	orderbook/rust-alloc	relocation-qualified	same compiled body as node115-cloid-collect-5864a40 (0x5864a40), but 1 of 4 callee/data referents differ: +0x138 0x55f77c0->0x2c6ad70. Concrete type n
-0x273f660	2	0x2bdbaa0	call		none	
+0x2702b60	1	0x231cae0	call	action-dispatch/rust-alloc	raw-equal	Action dispatch batch_fold handler (direct copy) at 0x2702b60 (rust-alloc generic)
+0x2704e50	1	0x231d1c0	call	orderbook/rust-alloc	raw-equal	same compiled body as node115-cloid-collect-5864a40 (0x5864a40), but 1 of 4 callee/data referents differ: +0x138 0x55f77c0->0x2c6ad70. Concrete type n
+0x273f660	2	0x2bdbaa0	call	dex-registry	relocation-qualified	Checks before child vault netting: two bounded ordered sets, perp assets of plain DEXs, then the netting step (0x273f660)
 0x273fd20	1	0x2bdb5b0	call	action-dispatch	raw-equal	action-dispatch dex0_insert_entry admission key builder at 0x273fd20
 0x273fdb0	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch arm 24 validator_l1_update_reference_oracle handler at 0x273fdb0 (direct 0x2bdbaa0 router)
 0x274b760	1	0x285d440	call	l1-shared	raw-equal	l1-shared decimal_scaler w2a nonzero wrapper (0x274b760)
@@ -159,17 +159,17 @@ target	functions	first_user	how	owner	compare_state	label
 0x2760bc0	1	0x294fdd0	call	abci	raw-equal	Live HashSignatureTracker record, event 11 (0x2760bc0)
 0x2767d10	1	0x2830710	call	dex-registry	raw-equal	<node115_special_price_update::state::State<2, 962>>::set_special_price [probe names] (0x2767d10)
 0x276d1d0	1	0x2bed270	call	fees	raw-equal	Rolling volume, perpetual dex row (0x276d1d0)
-0x27797c0	1	0x2830710	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
-0x277e390	2	0x2830710	call	foundation/rust-core	relocation-qualified	exact copy of node115-re004-deploy-drop-50f0280 (0x50f0280); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of 
+0x27797c0	1	0x2830710	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
+0x277e390	2	0x2830710	call	foundation/rust-core	raw-equal	exact copy of node115-re004-deploy-drop-50f0280 (0x50f0280); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of 
 0x277eab0	1	0x27048a0	call	action-wire	raw-equal	same compiled body as node115-aw-action-drop-units-26aede0 (0x26aede0), but 3 of 122 callee/data referents differ: +0x1f1 0x26b2250->0x27811a0, +0x272
 0x2781b00	1	0x2830710	call	foundation/rust-core	raw-equal	layout-equivalent stand-in, concrete type not established; clap 4 is not linked in #115 (its clap is z_vendor/clap 2.x, no clap_builder or clap_lex): 
-0x2784740	2	0x2c12050	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (direct copy) at 0x2784740 (rust-core generic)
-0x27848b0	2	0x2bdb5b0	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (direct copy) at 0x27848b0 (rust-core generic)
-0x27852b0	2	0x2608ee0	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (direct copy) at 0x27852b0 (rust-core generic)
-0x2785a10	2	0x250f370	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (direct copy) at 0x2785a10 (rust-core generic)
-0x2785b80	8	0x2bdb5b0	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect token (direct copy) at 0x2785b80 (rust-core generic)
-0x28291e0	1	0x27048a0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x28291e0)
-0x2830710	2	0x2bdbaa0	call		none	
+0x2784740	2	0x2c12050	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (direct copy) at 0x2784740 (rust-core generic)
+0x27848b0	2	0x2bdb5b0	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (direct copy) at 0x27848b0 (rust-core generic)
+0x27852b0	2	0x2608ee0	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (direct copy) at 0x27852b0 (rust-core generic)
+0x2785a10	2	0x250f370	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (direct copy) at 0x2785a10 (rust-core generic)
+0x2785b80	8	0x2bdb5b0	call	action-dispatch/rust-core	raw-equal	Action dispatch collect token (direct copy) at 0x2785b80 (rust-core generic)
+0x28291e0	1	0x27048a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x28291e0)
+0x2830710	2	0x2bdbaa0	call	action-dispatch	relocation-qualified	Action dispatch central set_global handler (0x2830710)
 0x283ad10	2	0x2bdbaa0	call	action-dispatch	raw-equal	VoteL1Hash recovery, height check and tracker handoff
 0x283b2e0	2	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch pair clone handler at 0x283b2e0 (direct 0x2bdbaa0 router)
 0x283b490	1	0x2bdb5b0	call	action-dispatch	raw-equal	action-dispatch dex0_insert_entry admission key builder at 0x283b490
@@ -192,7 +192,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x285c210	1	0x2bdb5b0	call	action-dispatch	raw-equal	Action dispatch SystemSendAsset key selector at 0x285c210 (two DEX checks, token check, key set)
 0x285c300	2	0x2bdbaa0	call	action-dispatch	raw-equal	ValidatorL1Vote central entry, arm 21 (0x285c300)
 0x285c730	1	0x2bdbaa0	call	action-dispatch	raw-equal	RegisterReferrer inner dispatch (0x285c730)
-0x285c7e0	2	0x2bdbaa0	call		none	
+0x285c7e0	2	0x2bdbaa0	call	action-dispatch	relocation-qualified	Action dispatch central create_sub_account handler (0x285c7e0)
 0x285d1a0	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch sub_account_modify request wrapper (direct copy) at 0x285d1a0
 0x285d2e0	2	0x2bdbaa0	call	action-dispatch	raw-equal	Gossip priority bid validator at 0x285d2e0 (index/max-gas overflow, IPv4 text parse; called from direct router 0x2bdbaa0 and 0x2c16327)
 0x285d440	2	0x2bdbaa0	call		none	
@@ -207,18 +207,19 @@ target	functions	first_user	how	owner	compare_state	label
 0x285f290	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch direct_deployer_send_to_evm_for_frozen_user handler at 0x285f290
 0x28b5120	1	0x2c32660	call	assets	raw-equal	withdraw::pending (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)
 0x28b5a70	1	0x285d440	call	assets	raw-equal	Perp price text as non-zero units: length limit 100, decimal parse, 6 - size decimals digits (0x28b5a70)
+0x2913750	1	0x2bef7b0	call		none	
 0x292e720	1	0x283ca00	call	action-dispatch	raw-equal	same compiled body as node115-fp-action-dispatch-spot-send-drop-5946430 (0x5946430), but 1 of 2 callee/data referents differ: +0x7 0x5951270->0x2931e0
 0x2930eb0	1	0x29467e0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<core::cmp::Re
 0x2931bf0	1	0x29467e0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::vec::V
 0x2931e00	1	0x2947ff0	call	action-wire	raw-equal	Action wire error_drop error drop copy (c2931e00 copy) at 0x2931e00
 0x2932e00	1	0x29467e0	call	foundation/rust-core	raw-equal	core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown] [FDE twin 
 0x2935220	1	0x2948700	call	action-wire	raw-equal	same compiled body as node115-i3912-traits-542bad0 (0x542bad0), but 1 of 14 callee/data referents differ: +0xf1 0x5b404e0->0x2323810. Concrete type no
-0x2936420	2	0x29492f0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) clone for VoteGlobalAction (0x2936420)
+0x2936420	2	0x29492f0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) clone for VoteGlobalAction (0x2936420)
 0x2938c20	1	0x285c300	call	action-wire	raw-equal	OutcomeDeployOperation clone for VoteGlobalAction tag 104 (0x2938c20)
 0x2939d00	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch direct_modify handler at 0x2939d00
 0x29414e0	2	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch forward forward and amount (direct copy) at 0x29414e0
-0x29467e0	2	0x2bdbaa0	call		none	
-0x2947ff0	2	0x2bdb5b0	call		none	
+0x29467e0	2	0x2bdbaa0	call	action-dispatch	relocation-qualified	HIP-3 central deployment gate, owned clone and dispatch
+0x2947ff0	2	0x2bdb5b0	call	action-dispatch	relocation-qualified	HIP-3 admission key selector (central)
 0x2948700	2	0x2bdbaa0	call	action-dispatch	raw-equal	node115_spot_deploy_handlers::spot_deploy::spot_deploy::<430> [probe names] (0x2948700)
 0x29491d0	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch direct_system_bole handler at 0x29491d0
 0x29492f0	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch vote_global request wrapper (direct copy) at 0x29492f0
@@ -227,7 +228,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x296e160	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch sign_validators-direct request wrapper (direct copy) at 0x296e160
 0x2986330	1	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch finalized request wrapper (direct copy) at 0x2986330
 0x29b07e0	1	0x2a1dd50	call	action-dispatch/vendored-crates	relocation-qualified	EVM four-limb product via ruint addmul
-0x29e3f40	1	0x2a1dd50	call	evm-rpc/rust-core	relocation-qualified	RPC receipt envelope (0x29e3f40)
+0x29e3f40	1	0x2a1dd50	call	evm-rpc/rust-core	raw-equal	RPC receipt envelope (0x29e3f40)
 0x29ec3c0	1	0x2a1eb80	call	info-api	raw-equal	info result shared error cleanup node115_error_drop..Error
 0x29fc880	1	0x2a1dd50	call	foundation/vendored-crates	raw-equal	ruint Uint<256,4>::overflowing_add
 0x2a1dd50	2	0x2bdbaa0	call	evm	raw-equal	evm_raw_tx: the raw EVM transaction action (0x2a1dd50)
@@ -254,8 +255,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x2bde430	2	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch set_options option and vote (direct copy) at 0x2bde430
 0x2bde720	1	0x273f660	call		none	
 0x2becfd0	1	0x2948700	call	exchange	raw-equal	Exchange begin-block step: when state+0x4050 is set, collect (dex id, balance of the 0xfe system address minus 1e9, saturating) for every perp dex, tr
-0x2bed270	2	0x2bdbaa0	call		none	
-0x2bef7b0	1	0x285c300	call		none	
+0x2bed270	2	0x2bdbaa0	call	action-dispatch	relocation-qualified	Action dispatch central reassess_fees (0x2bed270)
+0x2bef7b0	1	0x285c300	call	action-dispatch	relocation-qualified	validatorL1Vote owned handler (central)
 0x2befe20	2	0x285e110	call	action-dispatch	raw-equal	action-dispatch Exchange<NoopAux>::set_rate (0x2befe20, 712 B)
 0x2bf00f0	2	0x29492f0	call		none	
 0x2bf1e90	2	0x273fdb0	call		none	
@@ -380,7 +381,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2c32660	1	0x285d2e0	call	action-dispatch	raw-equal	Indexed item step over a 0x50-byte item list: Option<Vec> and index checks (0x197, 0x198), amount (GOT), optional max (0x18e), holder check (GOT, 0x18
 0x2c33240	2	0x2bdbaa0	call	action-dispatch	raw-equal	action-dispatch central agent_send_asset handler
 0x2c33690	2	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch number_request request wrapper (direct copy) at 0x2c33690
-0x2c33880	2	0x2399250	call		none	
+0x2c33880	2	0x2399250	call	action-dispatch	relocation-qualified	Action dispatch central SendToEvmWithData handler (0x2c33880)
 0x2c343b0	4	0x246ce50	call		none	
 0x2c36330	3	0x246ce50	call	action-dispatch	raw-equal	AgentSendAsset preparation, central copy for the direct router: six texts length-checked (<=100, 0x158), sender sub-account/destination addresses (0xb
 0x2c36940	4	0x2392180	call	action-dispatch	raw-equal	SendAsset and AgentSendAsset shared admission key selector (arms 69 and 81)
@@ -436,13 +437,15 @@ target	functions	first_user	how	owner	compare_state	label
 0x2c77640	2	0x2bdbaa0	call	exchange	raw-equal	exchange validator_action complete function (0x2c77640)
 0x2c77bb0	2	0x239ac10	call		none	
 0x2c78640	2	0x2c1d070	call	action-dispatch	raw-equal	LinkStakingUser central membership gate 0x2c78640
-0x2c81bc0	1	0x2c506f0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
-0x2c820a0	2	0x2bda7c0	call	foundation/rust-core	relocation-qualified	row result drop (executed rows, 0x2c820a0)
+0x2c81bc0	1	0x2c506f0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
+0x2c820a0	2	0x2bda7c0	call	foundation/rust-core	raw-equal	row result drop (executed rows, 0x2c820a0)
 0x2c8a790	1	0x2c69220	call	action-dispatch	raw-equal	same compiled body as node115-fp-action-dispatch-preflight-drop-5626580 (0x5626580), but 1 of 2 callee/data referents differ: +0xd 0x56374e0->0x2c9b9d
 0x2c94b90	1	0x2bed270	call	node-runtime	raw-equal	drop_in_place::<S456> (0x2c94b90)
-0x2c94f00	10	0x2399040	call	foundation/rust-core	relocation-qualified	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
+0x2c94f00	10	0x2399040	call	foundation/rust-core	raw-equal	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
 0x2c97170	2	0x2c00e90	call	action-dispatch	raw-equal	Action dispatch event_drop vote event (direct copy) at 0x2c97170
 0x2c9d860	1	0x2c33880	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<([alloc::stri
+0x2ca1930	1	0x2bef7b0	call	action-wire/rust-core	raw-equal	same compiled body as node115-wire-high-drop-4535cb0 (0x4535cb0), but 1 of 3 callee/data referents differ: +0x4e 0x4535540->0x2ca0d90. Concrete type n
+0x2ce2ce0	1	0x2bef7b0	call	action-wire	raw-equal	OutcomeDeployOperation clone from exchange global vote tag 104 (0x2ce2ce0)
 0x2ceb570	2	0x2bdbaa0	call	action-dispatch	raw-equal	SpotUser central handler at 0x2ceb570
 0x2cf02c0	2	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch batch handler (direct copy) at 0x2cf02c0
 0x2cf0440	1	0x2bdb5b0	call	action-dispatch	raw-equal	Action dispatch batch selector at 0x2cf0440
@@ -462,7 +465,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x2dc9370	1	0x2830710	call	foundation	raw-equal	foundation L1Map<u64, [u32; 4]>::insert [layout stand-in types] (0x2dc9370)
 0x2dcd870	1	0x2c76380	call	foundation	raw-equal	foundation remove (0x2dcd870)
 0x2ddd520	1	0x2d55bf0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::vec::V
-0x2de20b0	1	0x2d55bf0	call	foundation/rust-core	relocation-qualified	ReassessFees ring for 48-byte rows 0x2de20b0
+0x2de20b0	1	0x2d55bf0	call	foundation/rust-core	raw-equal	ReassessFees ring for 48-byte rows 0x2de20b0
 0x2df6730	1	0x27048a0	call	info-api	raw-equal	exact copy of node115-info-error-cleanup-29ec3c0 (0x29ec3c0); every callee and data referent is equivalent. Source window: info result shared error cl
 0x2e41890	2	0x2bdbaa0	call	action-dispatch	raw-equal	Action dispatch orders order batch and vote (direct copy) at 0x2e41890
 0x35bd700	3	0x2befe20	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$ (one of 3 identical bodi
@@ -472,7 +475,9 @@ target	functions	first_user	how	owner	compare_state	label
 0x366b0d0	6	0x285d1a0	call	vaults	raw-equal	SubAccountTracker::modify_sub_account rename (0x366b0d0)
 0x366df10	3	0x2830710	call		none	
 0x3688f90	3	0x2399040	call	l1-shared	raw-equal	Raw signature tracker start, u64 key with 72-byte value (0x3688f90)
+0x3691520	3	0x2bef7b0	call	staking	relocation-qualified	Validator L1 vote tracker: a validator votes on an action (0x3691520)
 0x36aec00	3	0x27048a0	call	action-wire	raw-equal	<action_reply_answer::reply::Reply>::answer [probe names] (0x36aec00)
+0x36c3030	1	0x3becda0	call	action-dispatch	raw-equal	Wrapped action preflight delay selector (0x36c3030)
 0x36c30f0	3	0x2c12690	call	action-dispatch	raw-equal	action-dispatch typed reduction flag
 0x36c5a80	6	0x27048a0	call	action-wire	raw-equal	action-wire Action weight (0x36c5a80)
 0x36c8430	6	0x2830710	call	staking	raw-equal	staking is_active_validator complete function (0x36c8430)
@@ -484,13 +489,18 @@ target	functions	first_user	how	owner	compare_state	label
 0x37b9ba0	1	0x36c3030	call	action-wire	raw-equal	action-wire BatchModifyAction::delay_secs (RE-010-node115-action-logic-byte-matches)
 0x37c0340	1	0x3bee3a0	call		none	
 0x37c4200	1	0x420e150	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::Iter<.
-0x38955c0	1	0x3c122f0	call	foundation/rust-alloc	relocation-qualified	foundation BTreeMap::from_iter (0x3889900) [FDE twin of 0x3889900; relocation destinations unverified]
+0x3889ab0	1	0x3becda0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) BTreeMap::from_iter for a row layout read from the node [stand-in types] (0x3889ab0)
+0x38955c0	1	0x3c122f0	call	foundation/rust-alloc	raw-equal	foundation BTreeMap::from_iter (0x3889900) [FDE twin of 0x3889900; relocation destinations unverified]
 0x38d2920	3	0x283ad10	call	l1-shared	raw-equal	l1/utils rmp_blake3 (l1/src/utils.rs:28:43)
 0x38d2b00	3	0x294fdd0	call	l1-shared	raw-equal	l1/utils rmp_blake3 (l1/src/utils.rs:28:43)
-0x3904b80	1	0x3c122f0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+0x3904b80	2	0x3c122f0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+0x390d330	1	0x3ddbe40	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+0x392e0b0	1	0x3ddbe40	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
+0x393d480	1	0x3ddbe40	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
+0x393dc20	1	0x3becda0	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place::<alloc::collections::btree::map::IntoIter<[u8; 12: usize], alloc::vec::Vec<state::Row<39: usize>>>> (representative layout, 
 0x3be4ba0	3	0x285d440	call	orderbook	raw-equal	Size text to u64 with 8 decimals: rust_decimal from_str_exact and f64 parse must both succeed, the f64 wire text (0x1506710) must equal the normalized
 0x3be5790	5	0x2c32660	call		none	
-0x3becda0	3	0x2c69220	call		none	
+0x3becda0	3	0x2c69220	call	action-dispatch	relocation-qualified	Action dispatch empty-context timing and queue preflight at 0x3becda0
 0x3bf4fa0	5	0x2c32660	call	risk	raw-equal	SpotClearinghouse hold-plus-wei within total guard (0x3bf4fa0)
 0x3bf61d0	3	0x2bfb830	call	risk	raw-equal	Spot clearinghouse direct or two-leg price selection (0x3bf61d0)
 0x3bfa810	3	0x2948700	call	risk	raw-equal	risk SpotClearinghouse::validate_token_before_genesis (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byt
@@ -508,26 +518,40 @@ target	functions	first_user	how	owner	compare_state	label
 0x3c3b2b0	6	0x2b70940	call	staking	raw-equal	staking validator signer gate over the allowlist or the eligible signers (0x3c3b2b0)
 0x3c3bbd0	3	0x2c697a0	call	staking	raw-equal	staking request_withdrawal complete function (0x3c3bbd0)
 0x3c3c260	6	0x2b70940	call	staking	raw-equal	Jailing actions: unjail, jail oneself, vote to jail (0x3c3c260)
+0x3c3d240	3	0x2bef7b0	call	staking	raw-equal	staking owner_of (0x3c3d240)
 0x3c3f420	6	0x2bdbaa0	call	staking	raw-equal	staking lock_account complete function (0x3c3f420)
 0x3c47b60	3	0x2484830	call	assets	raw-equal	Maximum, total and circulating supply of a spot token, with its holders that do not circulate (0x3c47b60)
-0x3c48920	2	0x2c202b0	call	action-dispatch	raw-equal	action-dispatch spot pair token freeze helper
+0x3c48920	2	0x2c202b0	call	assets	raw-equal	action-dispatch spot pair token freeze helper
 0x3c49360	3	0x2bfb830	call	assets	raw-equal	assets SpotMeta::usdc_wei_per_base_sz (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
 0x3c49e70	3	0x2c206b0	call	assets	raw-equal	Asset metadata for action admission class_pair at 0x3c49e70
 0x3c4a730	6	0x2c36330	call	assets	raw-equal	parse::parse_amount (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)
+0x3cd0030	1	0x3becda0	call	foundation	raw-equal	foundation L1Map<[u8; 20], u64>::entry [src/node115-base/src/l1_map.rs verbatim; layout-equivalent K/V, original node types unknown] (0x3cd0030)
 0x3cd7aa0	3	0x2bed270	call	foundation	raw-equal	foundation L1Map<u64, [u64; 6]>::entry [src/node115-base/src/l1_map.rs verbatim; layout-equivalent K/V, original node types unknown] (0x3cd7aa0)
+0x3cdc920	1	0x3ddbe40	call	foundation	raw-equal	foundation L1Map<u64, [u8; 20]>::insert [layout stand-in types] (0x3cdc920)
+0x3ce3ee0	1	0x3becda0	call	foundation	raw-equal	foundation L1Map<[u8; 20], Pair<NonZeroU32, [u32; 2]>>::insert [layout stand-in types] (0x3ce3ee0)
+0x3d08df0	1	0x3becda0	call	action-wire/rust-core	raw-equal	Action wire error_drop error drop copy (c3d08df0 copy) at 0x3d08df0
+0x3d0ac90	1	0x3becda0	call	action-wire/rust-core	raw-equal	drop glue of a first-party type (_ZN4core3ptr67drop_in_place$LT$node115_alt_trading_action_deserialize..Action$GT$)
+0x3d17fc0	1	0x3becda0	call	action-wire	raw-equal	action-wire <Action as Clone>::clone (derived, 92-variant jump table; instance reached only by direct calls) (0x3d17fc0)
 0x3d19800	3	0x285d440	call	assets	raw-equal	l1/perp_meta PerpMeta::px_decimals (0x3d19800)
 0x3d29510	1	0x36c3030	call	abci	raw-equal	Preflight delay of a one-order action: zero only for a post-only limit order without the +0x50 flag (0x3d29510) [probe n (0x3d29510)
 0x3d4f490	1	0x44b7020	call	action-dispatch	raw-equal	unix milliseconds to NaiveDateTime for the ApproveAgent valid_until parser: Ok(base::time::from_unix_millis(ms)?) into Result<NaiveDateTime, Error>, t
-0x3d715e0	1	0x44b7020	call	action-wire/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) Vec<&str> SpecFromIterNested::from_iter over core::str::SplitN<&str>, called by 0x44c83f0 and 0x44b7020 (0x3d715e0)
+0x3d715e0	1	0x44b7020	call	action-wire/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) Vec<&str> SpecFromIterNested::from_iter over core::str::SplitN<&str>, called by 0x44c83f0 and 0x44b7020 (0x3d715e0)
 0x3d9e6a0	1	0x44daf80	call	action-dispatch/vendored-crates	relocation-qualified	bs58 0.5.1 <&mut Vec<u8> as bs58::decode::DecodeTarget>::decode_with (resize by the maximum length, decode_into 0x161b4d0 through the GOT, truncate); 
-0x3daeee0	1	0x3c122f0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>) for a probe row layout [stand-in types; owner unknown] (0x3daeee0)
+0x3daeee0	1	0x3c122f0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>) for a probe row layout [stand-in types; owner unknown] (0x3daeee0)
+0x3dd2450	1	0x3becda0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) Vec::from_iter for a row layout read from the node [stand-in types] (0x3dd2450)
 0x3ddbac0	1	0x2c5f650	call	foundation/vendored-crates	relocation-qualified	rayon (1.10.0) _ZN117_$LT$rayon..iter..plumbing..bridge..Callback$LT$C$GT$$u20$as$u20$rayon..iter..plumbing..Pr
-0x3ddbe40	3	0x262aa00	call		none	
+0x3ddbe40	3	0x262aa00	call	action-dispatch	relocation-qualified	Liquidate arm 10 plan transposition (0x3ddbe40)
+0x3ddc9f0	1	0x3ddbe40	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x3ddc9f0)
+0x3ddcac0	1	0x3ddbe40	call	abci/rust-core	raw-equal	exact copy of node115-fp-abci-round-input-2c8c7e0 (0x2c8c7e0); every callee and data referent is equivalent. Source window: ABCI round producer owning
+0x3ddd7f0	1	0x3ddbe40	call	foundation/rust-core	raw-equal	Map before vector: map at +24, vector at +0
+0x3dddce0	1	0x3ddbe40	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr219drop_in_place$LT$hl_w20_unb_probe..MapOrDeque$LT$hl_w20_unb_probe..gen..N$LT$2_usize$C$1191_usize$GT$$C$hl_
 0x3ed25b0	291	0x2385530	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h1a508dcad4338edfE
 0x3ee6740	3	0x2c00e90	call	foundation/vendored-crates	raw-equal	hashbrown (0.15.2) _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h058985f36c68b144E
 0x3ee69c0	3	0x2c00e90	call	foundation/vendored-crates	raw-equal	hashbrown (0.15.2) _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h5170fde7550470aaE
 0x3ef3bd0	1	0x4210fa0	call	foundation/vendored-crates	relocation-qualified	same compiled body as node115-evm-envelope-hash-22da790 (0x22da790), but 4 of 6 callee/data referents differ: +0x4b 0x22f3933->0x435050a, +0x74 0x22f3
 0x3f14bc0	3	0x2bed270	call	foundation	raw-equal	foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0a257cb6eec7c5d1E (RE-001-node115-foundation-l1-map-byte-matches)
+0x3f17b50	1	0x3becda0	call	foundation	raw-equal	foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h53c0085799fb2a9fE (RE-001-node115-foundation-l1-map-byte-matches)
+0x3f188f0	1	0x3becda0	call	foundation	raw-equal	foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h420b2b194879c0edE (RE-001-node115-foundation-l1-map-byte-matches)
 0x3fbb2a0	8	0x2bfb830	call	action-dispatch	raw-equal	Action dispatch record vote event (log copy) at 0x3fbb2a0
 0x41d5c40	1	0x36c3030	call	action-dispatch	raw-equal	Action dispatch order-batch weight (called through GOT 0x64e8e18 from the action weight switch at 0x36c30bb): more than 10,000 orders -> error tag 0x1
 0x41d5cb0	1	0x36c30f0	jump	action-dispatch	raw-equal	Action dispatch batch_reduction_flag handler at 0x41d5cb0
@@ -538,21 +562,23 @@ target	functions	first_user	how	owner	compare_state	label
 0x420d5f0	1	0x2c5f370	call	exchange	raw-equal	exchange OutcomeTracker::is_outcome_deployer (0x420d5f0, 504 B)
 0x420d7f0	1	0x2c5f370	call		none	
 0x420de90	1	0x2c5f650	call	exchange	raw-equal	Exchange active outcome deployer row lookup at 0x420de90 (Rust ThinLTO layout probe)
-0x4210fa0	3	0x2a1dd50	call	action-dispatch	unmatched	evm_raw_tx pending transaction expiry, duplicate and replacement guard (0x4210fa0, extent mismatch)
+0x4210fa0	3	0x2a1dd50	call	action-dispatch	relocation-qualified	Raw EVM transaction check against the pending transactions of the sender at 0x4210fa0
 0x421a3c0	6	0x2c2c470	call	l1-shared	raw-equal	l1-shared nonce_set::is_expanded_set_b (RE-010-node115-action-logic-byte-matches)
 0x421a520	6	0x2c2c470	call	l1-shared	raw-equal	l1-shared nonce_set::is_expanded_set_a (RE-010-node115-action-logic-byte-matches)
 0x421a8b0	12	0x2830710	call	assets	raw-equal	perp_meta::asset_by_name (RE-004 i3908-b2 reconstruction; lead l1/src/asset/pdi.rs)
-0x421b2e0	3	0x2bfb830	call		none	
+0x421b2e0	3	0x2bfb830	call	assets	raw-equal	Spot metadata token and outcome display name (0x421b2e0)
 0x421dc00	15	0x2484830	call	l1-shared	raw-equal	L1 transaction hash from chain, height, index and sub-index: ABI or MessagePack keccak256, or four seeded FxHasher words, with the numbers embedded fr
 0x421e240	12	0x2398cc0	call	action-dispatch	raw-equal	action-dispatch ApproveBuilderFee maxFeeRate reader: strip the trailing percent sign, parse the Decimal (0x43099f0), checked_mul by Decimal::new(1000,
-0x42320d0	19	0x285e890	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place of the shared Error with address-taking I/O drop, called by Vault::max_distributable (0x42320d0)
+0x42320d0	19	0x285e890	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place of the shared Error with address-taking I/O drop, called by Vault::max_distributable (0x42320d0)
 0x4308890	8	0x25d5bb0	call		none	
 0x43099f0	13	0x2830710	call	l1-shared	raw-equal	exact decimal text with f64 fallback
 0x434d930	3	0x2a1dd50	call	evm	raw-equal	EVM account view: nonce, balance and code hash, None for empty code
 0x434daa0	3	0x2a1dd50	call	evm	raw-equal	EVM small/big pool insertion, conditional trim and membership status
 0x434f790	3	0x2bfb830	call	assets	raw-equal	ClaimRewards wide spot account value conversion
 0x434fae0	3	0x2947ff0	call	dex-registry	raw-equal	l1/dex_registry name len guard + get_by_name? + pdi -> clearinghouse lookup + state predicate (0x434fae0)
-0x43cd290	9	0x2c4faf0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <core::str::pattern::CharSearcher as cor
+0x43bbf70	1	0x3becda0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one
+0x43bc600	1	0x3ddbe40	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17ha5e6db5410bb7075E
+0x43cd290	9	0x2c4faf0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <core::str::pattern::CharSearcher as cor
 0x43cd5b0	1	0x44b7020	call	storage/rust-core	raw-equal	Storage _RNvXst_NtNtCsgEmfK2I1SDS_4core3str7patternReNtB5_7Pattern15is_contained_in (0x43cd5b0)
 0x446a8e0	1	0x2c5f370	call	dex-registry	raw-equal	Deployer name collision check with ring and tree iterator at 0x446a8e0
 0x446ab10	6	0x2668210	call	dex-registry	raw-equal	Perp DEX short-name rule: 2 to 4 bytes, no reserved venue or asset name, only a..z (0x446ab10)
@@ -569,24 +595,28 @@ target	functions	first_user	how	owner	compare_state	label
 0x44d7b10	3	0x2c02dd0	call	bridge	raw-equal	VoteEthFinalizedWithdrawal state step (0x44d7b10)
 0x44d7f10	6	0x2986330	call	bridge	raw-equal	Validator set finalization vote state step (0x44d7f10)
 0x44daf80	3	0x2c33880	call	action-dispatch	raw-equal	Parse a 32-byte value from a string: base58 via bs58 into_vec when the flag is set, else 0x hex of at most 64 digits left-padded to 64; any failure is
-0x44e0810	31	0x262aa00	call	action-wire/rust-core	relocation-qualified	Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810
+0x44e0810	31	0x262aa00	call	action-wire/rust-core	raw-equal	Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810
 0x44e5300	2	0x44b6f90	call	evm/rust-core	raw-equal	core () _ZN4core3str21_$LT$impl$u20$str$GT$12trim_matches17hf487dc63d7c2b946E
 0x44e55a0	1	0x44b7020	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3str21_$LT$impl$u20$str$GT$16trim_end_matches17h910c7dbe52cb0fcbE (one of 6 identical bodies)
-0x451e890	29	0x23992e0	call	action-dispatch/rust-alloc	relocation-qualified	Transfer admission keys set at 0x451e890
+0x451e890	29	0x23992e0	call	action-dispatch/rust-alloc	raw-equal	Transfer admission keys set at 0x451e890
 0x4524e40	12	0x285c7e0	address call	foundation	raw-equal	foundation overflow_event::overflow_event (RE-001-node115-overflow-event-identity)
 0x4527670	3	0x2c206b0	call	dex-registry	raw-equal	DEX clearinghouse approval lookup and reducing guard (0x4527670)
 0x4528e00	3	0x2c506f0	call		none	
 0x4547f60	1	0x3c122f0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut
 0x4551fd0	1	0x4210fa0	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x4551fd0)
+0x4552940	1	0x3becda0	call	foundation/rust-alloc	raw-equal	alloc VecDeque::binary_search_by on (i32,u32,u32) key, 40-byte row (0x4552940)
+0x45537a0	1	0x3ddbe40	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x45537a0)
 0x45547e0	6	0x2bed270	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x45547e0)
 0x4554ae0	1	0x2c5f650	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for exchange outcome deployer registry (0x4554ae0)
 0x4556850	3	0x2c78640	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x4556850)
 0x4557ad0	3	0x2befe20	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x4557ad0)
 0x4558fe0	1	0x469dfb0	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x4558fe0)
-0x4559130	3	0x2cfe960	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) binary_search_by for a probe row layout [stand-in types; caller not shown to be L1Map] (0x4559130)
+0x4559130	3	0x2cfe960	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) binary_search_by for a probe row layout [stand-in types; caller not shown to be L1Map] (0x4559130)
 0x4559e70	1	0x3c122f0	call	foundation/rust-alloc	raw-equal	alloc collection VecDeque::binary_search_by emitted for L1 map (0x4559e70)
-0x469fa60	3	0x2c78640	call	action-dispatch	raw-equal	LinkStakingUser pending relationship request 0x469fa60
-0x469fe90	6	0x2c1d070	call		none	
+0x458d0e0	1	0x3ddbe40	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x458d0e0)
+0x458dcb0	1	0x3becda0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x458dcb0)
+0x469fa60	3	0x2c78640	call	staking	raw-equal	LinkStakingUser pending relationship request 0x469fa60
+0x469fe90	6	0x2c1d070	call	staking	relocation-qualified	StakingLinkTracker: a staking user confirms the link that a trading user requested (0x469fe90)
 0x46aac00	45	0x250f3d0	address call	assets	raw-equal	resolve::asset (RE-004 i3908-b19 reconstruction; lead l1/src/spot_meta.rs)
 0x46dbba0	18	0x23992e0	call	exchange	raw-equal	exchange ledger token-name resolver (l1/src/exchange/impl_ledger.rs:1812 Location operand): split the name at ":" into a Vec; with two parts read the 
 0x46dd7f0	1	0x44daf80	address	action-wire/rust-core	raw-equal	action-wire SendMultiSig Display reference (0x46dd7f0)
@@ -610,7 +640,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x4dd9bd0	1	0x4d52900	call	foundation	raw-equal	base l1_map L1Map::insert_direct (direct-match form, stand-in types) (0x4dd9bd0)
 0x4ddd750	2	0x560d4f0	call	action-dispatch	raw-equal	L1Map::remove for display names, 20-byte key and String (0x4ddd750)
 0x4deaf70	1	0x4dbfd70	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::vec::V
-0x4decfa0	1	0x4dbfd70	call	foundation/rust-core	relocation-qualified	ReassessFees ring for 48-byte rows 0x4decfa0
+0x4decfa0	1	0x4dbfd70	call	foundation/rust-core	raw-equal	ReassessFees ring for 48-byte rows 0x4decfa0
 0x4e0fd10	1	0x551cb40	call	action-dispatch	raw-equal	Nested action key selector 0x4e0fd10
 0x4e10080	1	0x5536770	call	action-dispatch	raw-equal	Nested action key selector 0x4e10080
 0x4e2b170	1	0x55faa80	call	action-dispatch	raw-equal	Action dispatch agent_enable_abstraction router copy (recording copy) at 0x4e2b170
@@ -659,6 +689,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x50a5c20	1	0x55f99b0	call	action-dispatch	raw-equal	Action dispatch timed_finalize_evm_contract handler at 0x50a5c20
 0x50a5ce0	1	0x55faa80	call	action-dispatch	raw-equal	Action dispatch finalize_evm_contract recording (recording copy) at 0x50a5ce0
 0x50bb890	2	0x5439240	call	action-dispatch	raw-equal	SpotDeploy token specification guard 0x50bb890
+0x50d3530	1	0x54cc2e0	call		none	
+0x50d3f40	1	0x54cbc70	call		none	
 0x50d6980	1	0x4d90ba0	call	action-dispatch	raw-equal	Action timed group selection asset
 0x50d6ab0	1	0x4d90d40	call	action-dispatch	raw-equal	Action recording group selection asset
 0x50d6be0	1	0x4d90d40	call	action-dispatch	raw-equal	Action recording group selection batch
@@ -671,17 +703,17 @@ target	functions	first_user	how	owner	compare_state	label
 0x50d76e0	1	0x4d90ba0	call	action-dispatch	raw-equal	Action timed group selection cancel_by_cloid
 0x50d7860	1	0x4d90ba0	call	action-dispatch	raw-equal	Action timed group selection cancel
 0x50d79d0	1	0x4d90d40	call	action-dispatch	raw-equal	Action recording group selection order
-0x50f0280	4	0x5434da0	call	foundation/rust-core	relocation-qualified	core::ptr::drop_in_place of shared Error on spot deployment cleanup (0x50f0280)
-0x50f9480	2	0x5208750	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (timed copy) at 0x50f9480 (rust-core generic)
-0x50f9720	8	0x4e0fd10	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect token (timed copy) at 0x50f9720 (rust-core generic)
-0x50f9e10	2	0x4e0fd10	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (timed copy) at 0x50f9e10 (rust-core generic)
-0x50fa0d0	2	0x4e10080	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (timed copy) at 0x50fa0d0 (rust-core generic)
-0x50fa240	2	0x5132e70	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (timed copy) at 0x50fa240 (rust-core generic)
-0x50fa3b0	2	0x5132e10	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (timed copy) at 0x50fa3b0 (rust-core generic)
-0x50fae20	2	0x51332c0	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (timed copy) at 0x50fae20 (rust-core generic)
-0x50fb250	2	0x5133320	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (timed copy) at 0x50fb250 (rust-core generic)
-0x50fb610	2	0x52086f0	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect selection (timed copy) at 0x50fb610 (rust-core generic)
-0x50fba80	8	0x4e10080	call	action-dispatch/rust-core	relocation-qualified	Action dispatch collect token (timed copy) at 0x50fba80 (rust-core generic)
+0x50f0280	4	0x5434da0	call	foundation/rust-core	raw-equal	core::ptr::drop_in_place of shared Error on spot deployment cleanup (0x50f0280)
+0x50f9480	2	0x5208750	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (timed copy) at 0x50f9480 (rust-core generic)
+0x50f9720	8	0x4e0fd10	call	action-dispatch/rust-core	raw-equal	Action dispatch collect token (timed copy) at 0x50f9720 (rust-core generic)
+0x50f9e10	2	0x4e0fd10	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (timed copy) at 0x50f9e10 (rust-core generic)
+0x50fa0d0	2	0x4e10080	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (timed copy) at 0x50fa0d0 (rust-core generic)
+0x50fa240	2	0x5132e70	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (timed copy) at 0x50fa240 (rust-core generic)
+0x50fa3b0	2	0x5132e10	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (timed copy) at 0x50fa3b0 (rust-core generic)
+0x50fae20	2	0x51332c0	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (timed copy) at 0x50fae20 (rust-core generic)
+0x50fb250	2	0x5133320	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (timed copy) at 0x50fb250 (rust-core generic)
+0x50fb610	2	0x52086f0	call	action-dispatch/rust-core	raw-equal	Action dispatch collect selection (timed copy) at 0x50fb610 (rust-core generic)
+0x50fba80	8	0x4e10080	call	action-dispatch/rust-core	raw-equal	Action dispatch collect token (timed copy) at 0x50fba80 (rust-core generic)
 0x510e650	2	0x50a4f80	call	foundation	raw-equal	<vote_clones::action::OutcomeDeployOperation as core::clone::Clone>::clone [probe names] (0x510e650)
 0x5132ab0	2	0x54ff1a0	call	action-dispatch	raw-equal	Action dispatch batch handler (recording copy) at 0x5132ab0
 0x5132c60	2	0x5539790	call	action-dispatch	raw-equal	Action dispatch batch handler (timed copy) at 0x5132c60
@@ -711,15 +743,15 @@ target	functions	first_user	how	owner	compare_state	label
 0x51a5e50	1	0x523e710	call	action-dispatch	raw-equal	action-dispatch check_users<NoopAux> (0x51a5e50, 607 B)
 0x51a60b0	1	0x523d6b0	call	action-dispatch	raw-equal	action-dispatch check_users<LiveAux> (0x51a60b0, 607 B)
 0x51b1980	5	0x523f770	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
-0x51b6810	2	0x523d6b0	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51b6810)
+0x51b6810	2	0x523d6b0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) drop_in_place for an L1Map row layout [stand-in types] (0x51b6810)
 0x51c0fd0	2	0x52564e0	call	action-wire	raw-equal	Action wire error_drop error drop copy (c51c0fd0 copy) at 0x51c0fd0
 0x51c1f00	1	0x51fcd30	call	action-wire	raw-equal	drop glue of a first-party type (_ZN4core3ptr67drop_in_place$LT$node115_alt_trading_action_deserialize..Action$GT$)
-0x51c5e50	2	0x523d6b0	call	action-dispatch/rust-core	relocation-qualified	Liquidation argument drop glue (layout witness)
+0x51c5e50	2	0x523d6b0	call	action-dispatch/rust-core	raw-equal	Liquidation argument drop glue (layout witness)
 0x51c7ed0	2	0x523d6b0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
 0x51ca4e0	1	0x5343700	call	node-runtime	raw-equal	<block_events::recorders::Recorder<events::MiscEvent>>::send (0x51ca4e0)
-0x51d20f0	17	0x50d6980	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::BTreeM
-0x51d26b0	45	0x4fea550	call	foundation/rust-alloc	relocation-qualified	Selection key BTreeMap insert
-0x51d3200	4	0x58c3680	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::BTreeM
+0x51d20f0	17	0x50d6980	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::BTreeM
+0x51d26b0	45	0x4fea550	call	foundation/rust-alloc	raw-equal	Selection key BTreeMap insert
+0x51d3200	4	0x58c3680	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::BTreeM
 0x51d4920	4	0x523d6b0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::BTreeM
 0x51d7600	2	0x59d9db0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17h258d374ccd65788dE
 0x51d7a30	1	0x4ddd750	call	action-dispatch/rust-alloc	raw-equal	BTreeMap::remove for the 20-byte key and owned display-name value (0x51d7a30)
@@ -740,7 +772,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5208890	1	0x55faa80	call	action-dispatch	raw-equal	Action dispatch modify router copy (recording copy) at 0x5208890
 0x520d6d0	2	0x514a080	call	action-wire	raw-equal	exact copy of node115-i3912-traits-5b6cc80 (0x5b6cc80); every callee and data referent is equivalent. Owner from this copy's own callers. Source windo
 0x521b4d0	2	0x5349ff0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtre
-0x52396c0	2	0x53445f0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clon
+0x52396c0	2	0x53445f0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clon
 0x523bda0	8	0x55125c0	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subtree
 0x523d6b0	2	0x5508350	call		none	
 0x523e710	2	0x54f9050	call		none	
@@ -754,8 +786,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x5253450	2	0x523d6b0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
 0x52562e0	2	0x550b430	call	action-dispatch	raw-equal	Action dispatch user class gate handler at 0x52562e0 (second timed router 0x55faa80)
 0x52563e0	2	0x551dcf0	call	action-dispatch	raw-equal	Action dispatch deploy gated (timed copy) at 0x52563e0
-0x52564e0	2	0x4e0fd10	call		none	
-0x5256bd0	2	0x4e10080	call		none	
+0x52564e0	2	0x4e0fd10	call	action-dispatch	relocation-qualified	HIP-3 admission key selector (recording)
+0x5256bd0	2	0x4e10080	call	action-dispatch	relocation-qualified	HIP-3 admission key selector (timed)
 0x5258e50	4	0x551e560	call	foundation/vendored-crates	relocation-qualified	serde_json from_trait::<Option<MultiSigSigners>> (0x5258e50)
 0x532e770	2	0x5542ad0	call	action-dispatch	raw-equal	Action dispatch pair clone handler at 0x532e770 (timed 0x55f99b0 router)
 0x532e920	2	0x5532170	call	action-dispatch	raw-equal	Action dispatch pair clone handler at 0x532e920 (timed 0x55faa80 router)
@@ -784,7 +816,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x5342cd0	1	0x55f99b0	call	action-dispatch	raw-equal	RegisterReferrer inner dispatch (0x5342cd0)
 0x5342d80	1	0x55faa80	call	action-dispatch	raw-equal	Action dispatch name length handler at 0x5342d80 (second timed router 0x55faa80)
 0x5342e30	2	0x5504260	call	action-dispatch	raw-equal	Action dispatch create-sub-account handler (timed copy) at 0x5342e30
-0x5343700	2	0x551eda0	call		none	
+0x5343700	2	0x551eda0	call	action-dispatch	relocation-qualified	Action dispatch recording create_sub_account handler (0x5343700)
 0x5344330	2	0x55499d0	call	action-dispatch	raw-equal	Gossip priority bid validator at 0x5344330 (index/max-gas overflow, IPv4 text parse; called from timed router 0x55f99b0 and 0x5549fe7)
 0x5344490	2	0x5534900	call	action-dispatch	raw-equal	Gossip priority bid validator at 0x5344490 (index/max-gas overflow, IPv4 text parse; called from timed router 0x55f99b0 and 0x5534f17)
 0x53445f0	2	0x55462a0	call	action-dispatch	raw-equal	Action dispatch vote option and vote (timed copy) at 0x53445f0
@@ -800,8 +832,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x5349c80	2	0x5515e10	call	action-dispatch	raw-equal	Action dispatch name spec handler at 0x5349c80 (second timed router 0x55faa80)
 0x5349d90	1	0x4e10080	call	action-dispatch	raw-equal	action-dispatch dex_name_key_7c0 dex-name key selector at 0x5349d90
 0x5349ec0	1	0x4e0fd10	call	action-dispatch	raw-equal	action-dispatch dex_name_key_1330 dex-name key selector at 0x5349ec0
-0x5349ff0	2	0x55501b0	call		none	
-0x534a630	2	0x5529670	call		none	
+0x5349ff0	2	0x55501b0	call	action-dispatch	relocation-qualified	Action dispatch recording net_child_vault_positions handler (0x5349ff0)
+0x534a630	2	0x5529670	call	action-dispatch	relocation-qualified	Action dispatch timed net_child_vault_positions handler (0x534a630)
 0x534ac70	2	0x4e0fd10	call	action-dispatch	raw-equal	action-dispatch dex0_insert admission key builder at 0x534ac70
 0x534acf0	2	0x54fe240	call	action-dispatch	raw-equal	Action dispatch sub_spot_transfer gated (recording copy) at 0x534acf0
 0x534aef0	2	0x5534190	call	action-dispatch	raw-equal	Action dispatch sub_spot_transfer gated (timed copy) at 0x534aef0
@@ -823,10 +855,10 @@ target	functions	first_user	how	owner	compare_state	label
 0x53dc1a0	2	0x5434da0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr65drop_in_place$LT$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$17h1e01f814fc51554cE [layout-equivalent typ
 0x53e7f20	1	0x4dbfd70	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h030a895ede1b1711E
 0x542bad0	2	0x5439240	call	action-wire	raw-equal	Action Clone/Debug/PartialEq trait impl (alidatedAnnotation$u20$as$u20$core..clone..Clone$GT$5clone)
-0x542ddb0	4	0x543ae20	call	foundation/rust-core	relocation-qualified	core (rustc-1.95.0-sysroot) clone for VoteGlobalAction (0x542ddb0)
+0x542ddb0	4	0x543ae20	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) clone for VoteGlobalAction (0x542ddb0)
 0x5434c30	4	0x4e0fd10	call	action-dispatch	raw-equal	Action dispatch token_keys token (timed copy) at 0x5434c30
-0x5434da0	2	0x55177f0	call		none	
-0x54358a0	2	0x5542360	call		none	
+0x5434da0	2	0x55177f0	call	action-dispatch	relocation-qualified	Action dispatch timed set_global handler (0x5434da0)
+0x54358a0	2	0x5542360	call	action-dispatch	relocation-qualified	Action dispatch recording set_global handler (0x54358a0)
 0x54363a0	2	0x554c2d0	call	action-dispatch	raw-equal	Action dispatch forward forward and amount (timed copy) at 0x54363a0
 0x5436600	2	0x5521d10	call	action-dispatch	raw-equal	Action dispatch forward forward and amount (recording copy) at 0x5436600
 0x5439240	2	0x5545b30	call	action-dispatch	raw-equal	node115_spot_deploy_handlers::spot_deploy::spot_deploy::<3358> [probe names] (0x5439240)
@@ -851,8 +883,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x54c6c90	1	0x5439d70	call	exchange	raw-equal	Exchange<AuxNoop>::daily_fee_sweep (0x54c6c90)
 0x54c6f10	2	0x552f1f0	call	fees	raw-equal	Daily change of the fee rates (0x54c6f10)
 0x54c7b10	2	0x5528ee0	call	fees	raw-equal	Daily change of the fee rates (0x54c7b10)
-0x54cbc70	1	0x50a4f80	call		none	
-0x54cc2e0	1	0x50a53b0	call		none	
+0x54cbc70	1	0x50a4f80	call	action-dispatch	relocation-qualified	validatorL1Vote owned handler (timed)
+0x54cc2e0	1	0x50a53b0	call	action-dispatch	relocation-qualified	validatorL1Vote owned handler (recording)
 0x54cc950	2	0x514b920	call	action-dispatch	raw-equal	action-dispatch Exchange<LiveAux>::set_rate (0x54cc950, 712 B)
 0x54ccc20	2	0x514b820	call	action-dispatch	raw-equal	action-dispatch Exchange<SimAux>::set_rate (0x54ccc20, 712 B)
 0x54ccef0	2	0x543ae20	call	exchange	raw-equal	Validator-signed action vote at 0x54ccef0 (Rust layout probe)
@@ -1102,8 +1134,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x5576c90	2	0x5516760	call	action-dispatch	raw-equal	action-dispatch timed agent_send_asset handler
 0x55770e0	2	0x552d160	call	action-dispatch	raw-equal	Action dispatch number_request request wrapper (recording copy) at 0x55770e0
 0x55772d0	2	0x5525680	call	action-dispatch	raw-equal	Action dispatch number_request request wrapper (timed copy) at 0x55772d0
-0x55774c0	2	0x55faa80	call		none	
-0x5577ed0	2	0x55f99b0	call		none	
+0x55774c0	2	0x55faa80	call	action-dispatch	relocation-qualified	Action dispatch recording SendToEvmWithData handler (0x55774c0)
+0x5577ed0	2	0x55f99b0	call	action-dispatch	relocation-qualified	Action dispatch timed SendToEvmWithData handler (0x5577ed0)
 0x55788e0	4	0x5576840	call		none	
 0x557ac40	4	0x5576c90	call		none	
 0x557cfa0	3	0x5576c90	call	action-dispatch	raw-equal	AgentSendAsset preparation, timed copy for the timed router: six texts length-checked (<=100, 0x158), sender sub-account/destination addresses (0xbb),
@@ -1188,7 +1220,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x55e7570	1	0x52564e0	call	action-dispatch	raw-equal	action-dispatch node115-i3924-map-single-dex-55e7570 (0x55e7570)
 0x55e7850	1	0x5349c80	call	action-dispatch	raw-equal	HIP-3 liquidator transfer recording processor 0x55e7850
 0x55e7a80	1	0x5349b70	call	action-dispatch	raw-equal	HIP-3 liquidator transfer timed processor 0x55e7a80
-0x55f3d50	2	0x532f800	call	action-dispatch	raw-equal	exact copy of node115-staking-token-delegate-2c68bb0 (0x2c68bb0); every callee and data referent is equivalent. Owner from this copy's own callers. So
+0x55f3d50	2	0x532f800	call	staking	raw-equal	exact copy of node115-staking-token-delegate-2c68bb0 (0x2c68bb0); every callee and data referent is equivalent. Owner from the reviewed move in RE-001
 0x55f4020	2	0x532f8c0	call	staking	raw-equal	staking TokenDelegate handler, second copy (0x55f4020): native-token check (Err 0x10a), zero amount (Err 0x33), delegate / self-undelegation minimum (
 0x55f43a0	4	0x534b540	call	dex-registry	raw-equal	dex-registry node115-i3920-dexreg-fee-gate-st1-55f43a0 (0x55f43a0)
 0x55f4580	4	0x534b490	call	dex-registry	raw-equal	dex-registry node115-i3920-dexreg-fee-gate-st2-55f4580 (0x55f4580)
@@ -1220,12 +1252,14 @@ target	functions	first_user	how	owner	compare_state	label
 0x5611a20	2	0x552bfd0	call	action-dispatch	raw-equal	LinkStakingUser recording membership gate 0x5611a20
 0x5611bd0	2	0x54f56c0	call	action-dispatch	raw-equal	LinkStakingUser timed membership gate 0x5611bd0
 0x5620510	2	0x55be990	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$3_usize$C$1152_usize$GT$$C$hl_
-0x5620aa0	6	0x54a2f90	call	foundation/rust-core	relocation-qualified	row result drop (executed rows, 0x5620aa0)
+0x5620aa0	6	0x54a2f90	call	foundation/rust-core	raw-equal	row result drop (executed rows, 0x5620aa0)
 0x5626580	2	0x55f4760	call	action-dispatch	raw-equal	Timed and recording dispatch preflight result drop at 0x5626580
 0x562f7c0	2	0x54c6f10	call	node-runtime	raw-equal	drop_in_place::<S456> (0x562f7c0)
-0x5630000	20	0x53445f0	call	foundation/rust-core	relocation-qualified	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
+0x5630000	20	0x53445f0	call	foundation/rust-core	raw-equal	exact copy of node115-i3925-error-drop-42320d0 (0x42320d0); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place of t
 0x5631820	4	0x54ee070	call	action-dispatch	raw-equal	Action dispatch event_drop vote event (timed copy) at 0x5631820
 0x5638f70	2	0x55774c0	call	foundation/rust-core	raw-equal	core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<([alloc::stri
+0x563cb50	2	0x54cbc70	call	action-wire/rust-core	raw-equal	core::ptr::drop_in_place<ValidatorL1VoteAction> (0x563cb50)
+0x566e8e0	2	0x54cbc70	call	action-wire	raw-equal	Clone for OutcomeDeployOperation (0x566e8e0)
 0x567a040	2	0x55774c0	call	action-wire	raw-equal	Clone for SendToEvmWithDataAction (0x567a040)
 0x567c830	2	0x55225f0	call	action-wire	raw-equal	UserOutcome executor (0x567c830)
 0x567d220	2	0x5503280	call	action-wire	raw-equal	UserOutcome executor (0x567d220)
@@ -1240,8 +1274,8 @@ target	functions	first_user	how	owner	compare_state	label
 0x582c0a0	2	0x55fbc70	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h0b0b92b9c9b18c31E
 0x582c1a0	2	0x5342e30	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h110eed8933d1af4dE
 0x582c250	10	0x5342e30	call	foundation/vendored-crates	raw-equal	indexmap (2.7.1) _ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h3692d3ebf052a008E
-0x583a870	2	0x53445f0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
-0x585e980	2	0x523d6b0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x585e980)
+0x583a870	2	0x53445f0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::vec_deque::VecDequ
+0x585e980	2	0x523d6b0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x585e980)
 0x5862560	2	0x550e710	call	action-dispatch	raw-equal	Action dispatch l1_vote router copy (timed copy) at 0x5862560
 0x5862770	2	0x54f80a0	call	action-dispatch	raw-equal	Action dispatch l1_vote recording (recording copy) at 0x5862770
 0x5868dc0	1	0x4e10080	call	action-dispatch	raw-equal	exact copy of node115-fp-action-dispatch-transfer-246d020 (0x246d020); every callee and data referent is equivalent. Owner from this copy's own caller
@@ -1289,7 +1323,7 @@ target	functions	first_user	how	owner	compare_state	label
 0x59520e0	2	0x5863ab0	call	action-wire	raw-equal	drop glue of a first-party type (_ZN4core3ptr67drop_in_place$LT$node115_alt_trading_action_deserialize..Action$GT$)
 0x5962e70	1	0x51fcd30	call	foundation/rust-alloc	raw-equal	rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one
 0x5963a10	3	0x4d8e0a0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
-0x59d02b0	2	0x5863ab0	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x59d02b0)
+0x59d02b0	2	0x5863ab0	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x59d02b0)
 0x59d6660	2	0x550de20	call	action-dispatch	raw-equal	Action dispatch orders order batch and vote (recording copy) at 0x59d6660
 0x59d68f0	2	0x552c870	call	action-dispatch	raw-equal	Action dispatch orders order batch and vote (timed copy) at 0x59d68f0
 0x59d79e0	1	0x55faa80	call	action-dispatch	raw-equal	Action dispatch gov_vote recording (recording copy) at 0x59d79e0
@@ -1325,25 +1359,25 @@ target	functions	first_user	how	owner	compare_state	label
 0x5b012a0	2	0x54c6f10	call	fees	raw-equal	Rolling volume, spot state (0x5b012a0)
 0x5b015a0	2	0x54c6f10	call	fees	raw-equal	Rolling volume, perpetual dex row (0x5b015a0)
 0x5b2c010	1	0x4d8e0a0	call	evm/vendored-crates	raw-equal	alloc () _ZN73_$LT$alloc..vec..Vec$LT$u8$GT$$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hebebd53a241264ebE
-0x5b2e160	1	0x4dbfd70	call	foundation/rust-alloc	relocation-qualified	ReassessFees dedup for 48-byte rows 0x5b2e160
+0x5b2e160	1	0x4dbfd70	call	foundation/rust-alloc	raw-equal	ReassessFees dedup for 48-byte rows 0x5b2e160
 0x5b2fa90	2	0x55687e0	call	action-dispatch/rust-alloc	raw-equal	Vec numeric cancellation conversion
-0x5b2fbd0	1	0x5132ab0	call	action-dispatch/rust-alloc	relocation-qualified	Action dispatch batch_from_iter handler (recording copy) at 0x5b2fbd0 (rust-alloc generic)
-0x5b30980	1	0x5132c60	call	action-dispatch/rust-alloc	relocation-qualified	Action dispatch batch_from_iter handler (timed copy) at 0x5b30980 (rust-alloc generic)
+0x5b2fbd0	1	0x5132ab0	call	action-dispatch/rust-alloc	raw-equal	Action dispatch batch_from_iter handler (recording copy) at 0x5b2fbd0 (rust-alloc generic)
+0x5b30980	1	0x5132c60	call	action-dispatch/rust-alloc	raw-equal	Action dispatch batch_from_iter handler (timed copy) at 0x5b30980 (rust-alloc generic)
 0x5b31050	2	0x556f2c0	call	orderbook/rust-alloc	raw-equal	Vec SpecFromIterNested convert requests (0x5b31050)
-0x5b31ea0	2	0x55687e0	call	orderbook/rust-alloc	relocation-qualified	Vec SpecFromIterNested collect cancel results (0x5b31ea0)
-0x5b320d0	2	0x5568930	call	orderbook/rust-alloc	relocation-qualified	Vec SpecFromIterNested collect cancel results (0x5b320d0)
+0x5b31ea0	2	0x55687e0	call	orderbook/rust-alloc	raw-equal	Vec SpecFromIterNested collect cancel results (0x5b31ea0)
+0x5b320d0	2	0x5568930	call	orderbook/rust-alloc	raw-equal	Vec SpecFromIterNested collect cancel results (0x5b320d0)
 0x5b33240	1	0x54c6f10	call	foundation/vendored-crates	relocation-qualified	ReassessFees Rayon collect_extended 0x5b33240
 0x5b33d50	1	0x54c7b10	call	foundation/vendored-crates	relocation-qualified	ReassessFees Rayon collect_extended 0x5b33d50
 0x5b7a610	1	0x55f52d0	call	exchange	raw-equal	Exchange stake requirement collector at 0x5b7a610 (Rust ABI probe, cursor and allocation contracted)
-0x5b7cf50	1	0x4ddd750	call	foundation/rust-alloc	relocation-qualified	alloc (rustc-1.95.0-sysroot) _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$
-0x5b84ad0	2	0x55e6cb0	call	action-dispatch/rust-alloc	relocation-qualified	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (48-byte (K, V) rows; btree Iter::n
-0x5b97c30	2	0x55e6410	call	action-dispatch/rust-alloc	relocation-qualified	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (40-byte (K, V) rows; btree Iter::n
-0x5b9aba0	1	0x54358a0	call	dex-registry/rust-alloc	relocation-qualified	Clearinghouse row collect Vec<Option<Entry>>::from_iter (timed copy) at 0x5b9aba0 (rust-alloc generic)
-0x5b9bec0	1	0x5434da0	call	dex-registry/rust-alloc	relocation-qualified	Clearinghouse row collect Vec<Option<Entry>>::from_iter (timed copy) at 0x5b9bec0 (rust-alloc generic)
-0x5b9c450	2	0x55e5b70	call	foundation/rust-alloc	relocation-qualified	alloc Vec::from_iter L1Map string key references (4-byte value) (0x5b9c450)
+0x5b7cf50	1	0x4ddd750	call	foundation/rust-alloc	raw-equal	alloc (rustc-1.95.0-sysroot) _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$
+0x5b84ad0	2	0x55e6cb0	call	action-dispatch/rust-alloc	raw-equal	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (48-byte (K, V) rows; btree Iter::n
+0x5b97c30	2	0x55e6410	call	action-dispatch/rust-alloc	raw-equal	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (40-byte (K, V) rows; btree Iter::n
+0x5b9aba0	1	0x54358a0	call	dex-registry/rust-alloc	raw-equal	Clearinghouse row collect Vec<Option<Entry>>::from_iter (timed copy) at 0x5b9aba0 (rust-alloc generic)
+0x5b9bec0	1	0x5434da0	call	dex-registry/rust-alloc	raw-equal	Clearinghouse row collect Vec<Option<Entry>>::from_iter (timed copy) at 0x5b9bec0 (rust-alloc generic)
+0x5b9c450	2	0x55e5b70	call	foundation/rust-alloc	raw-equal	alloc Vec::from_iter L1Map string key references (4-byte value) (0x5b9c450)
 0x5b9c890	1	0x55f56a0	call	exchange	raw-equal	Exchange stake requirement collector at 0x5b9c890 (Rust ABI probe, cursor and allocation contracted)
-0x5b9e930	2	0x55e5e50	call	foundation/rust-alloc	relocation-qualified	alloc Vec::from_iter L1Map string key references (1-byte value) (0x5b9e930)
-0x5ba1990	2	0x55e66f0	call	action-dispatch/rust-alloc	relocation-qualified	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (56-byte (K, V) rows; btree Iter::n
+0x5b9e930	2	0x55e5e50	call	foundation/rust-alloc	raw-equal	alloc Vec::from_iter L1Map string key references (1-byte value) (0x5b9e930)
+0x5ba1990	2	0x55e66f0	call	action-dispatch/rust-alloc	raw-equal	alloc <Vec<&K> as SpecFromIter<_, Map<L1MapIter<K, V>, keys closure>>>::from_iter, L1Map keys collected into a Vec (56-byte (K, V) rows; btree Iter::n
 0x5bb78a0	3	0x2c33880	address	foundation/vendored-crates	raw-equal	Rust _ZN58_$LT$primitive_types..H160$u20$as$u20$core..fmt..Debug$GT$3fmt
 0x5be3cd0	3	0x2a1dd50	call	foundation/vendored-crates	relocation-qualified	revm-context-interface 19.0.3/41.0.0: one of 3 identical bodies, e.g. _ZN22revm_context_interface3cfg3gas24calculate_initial_tx_gas17h60ff46730a2f41da
 0x5c43c60	3	0x2c56940	call	foundation/vendored-crates	raw-equal	rust_decimal 1.36.0 (overflow-checks): _ZN12rust_decimal7decimal16base2_to_decimal17h6fa104279fceacf9E
@@ -1355,6 +1389,6 @@ target	functions	first_user	how	owner	compare_state	label
 0x5c84210	6	0x2bda7c0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec
 0x5c842e0	6	0x2bda7c0	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now
 0x5c87d50	22	0x4fe9d90	call	foundation/rust-std	raw-equal	rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
-0x6355830	104	0x1506710	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
-0x635de30	105	0x1506710	address call jump	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+0x6355830	108	0x1506710	call	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+0x635de30	107	0x1506710	address call jump	foundation/native-libraries	raw-equal	tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
 0x63efec0	1	0x4210fa0	call	foundation/compiler-builtins	raw-equal	Rust 1.95.0 compiler-builtins __udivti3

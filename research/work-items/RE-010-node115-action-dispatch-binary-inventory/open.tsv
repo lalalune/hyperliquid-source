@@ -1,28 +1,8 @@
 start	end	bytes	compare_state	owner_on_main	rule	arms
-0x29467e0	0x2947ff0	6160	none		D2	central handler 68:hip3_deploy
-0x262aa00	0x262bb67	4455	none		D2	central handler 10:liquidate
 0x523d6b0	0x523e70c	4188	none		D2	recording handler 10:liquidate
 0x523e710	0x523f76c	4188	none		D2	timed handler 10:liquidate
 0x285d440	0x285e103	3267	none		D2	central handler 89:trailing_stop_order
 0x514a080	0x514ac47	3015	none		D2	timed handler 89:trailing_stop_order
 0x514ac50	0x514b817	3015	none		D2	recording handler 89:trailing_stop_order
-0x2c33880	0x2c343a9	2857	none		D2	central handler 75:send_to_evm_with_data
-0x2830710	0x2831201	2801	none		D2	central handler 25:set_global
-0x5434da0	0x5435891	2801	none		D2	timed handler 25:set_global
-0x54358a0	0x5436391	2801	none		D2	recording handler 25:set_global
-0x5343700	0x534413d	2621	none		D2	recording handler 6:create_sub_account
-0x2bed270	0x2bedca2	2610	none		D2	central handler 64:reassess_fees
-0x55774c0	0x5577ec8	2568	none		D2	recording handler 75:send_to_evm_with_data
-0x5577ed0	0x55788d8	2568	none		D2	timed handler 75:send_to_evm_with_data
-0x285c7e0	0x285d19b	2491	none		D2	central handler 6:create_sub_account
 0x523f7f0	0x523ff15	1829	none		D2	called by the arms of the group selector, timed copy
 0x523ff20	0x5240645	1829	none		D2	called by the arms of the group selector, recording copy
-0x2947ff0	0x29486f9	1801	none		D2	called by the arms of the key selector, central copy
-0x52564e0	0x5256bcf	1775	none		D2	called by the arms of the key selector, recording copy
-0x5256bd0	0x52572bf	1775	none		D2	called by the arms of the key selector, timed copy
-0x273f660	0x273fd18	1720	none		D2	central handler 13:net_child_vault_positions
-0x262bc00	0x262c27b	1659	none		D2	called by the arms of the group selector, central copy
-0x5349ff0	0x534a626	1590	none		D2	recording handler 13:net_child_vault_positions
-0x534a630	0x534ac66	1590	none		D2	timed handler 13:net_child_vault_positions
-0x5866cb0	0x58672d6	1574	none		D3	
-0x4210fa0	0x42114d1	1329	unmatched	action-dispatch	R7	

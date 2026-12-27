@@ -1,0 +1,118 @@
+{
+ "crates": [
+  {
+   "name": "foundation",
+   "file": "harness/foundation.rs",
+   "units": 16,
+   "rlib": false
+  },
+  {
+   "name": "book_check",
+   "file": "harness/main.rs",
+   "units": 16,
+   "extern": [
+    "foundation"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "address": "0x58e74c0",
+   "symbol": "4Book5check17h",
+   "externs": {
+    ".*6others4best17h.*": [
+     "0x50eb430",
+     "stand-in with the observed signature; best price of each side"
+    ],
+    ".*5drive5drive17h.*": [
+     "0x5b5bde0",
+     "stand-in with the observed signature; rayon run over the index"
+    ],
+    ".*6others10top_orders17h.*": [
+     "0x50eae70",
+     "stand-in with the observed signature; first resting order of each side"
+    ],
+    ".*Debug.*book_check..book..Book.*": [
+     "0x59404e0",
+     "stand-in with the observed signature; Debug of the book"
+    ],
+    ".*book_check..book..Top.*Debug.*|.*Debug.*book_check..book..Top.*": [
+     "0x5100b30",
+     "stand-in with the observed signature; Debug of the two-sided map"
+    ],
+    "_ZN50_.*T.*U.*core..fmt..Debug.*": [
+     "0x4e00690",
+     "Debug of a pair of optional prices"
+    ]
+   }
+  },
+  {
+   "address": "0x58e8970",
+   "symbol": "4Book5check17h",
+   "externs": {
+    ".*6others4best17h.*": [
+     "0x50eb690",
+     "stand-in with the observed signature; best price of each side"
+    ],
+    ".*5drive5drive17h.*": [
+     "0x5b5bc90",
+     "stand-in with the observed signature; rayon run over the index"
+    ],
+    ".*6others10top_orders17h.*": [
+     "0x50eadd0",
+     "stand-in with the observed signature; first resting order of each side"
+    ],
+    ".*Debug.*book_check..book..Book.*": [
+     "0x5941250",
+     "stand-in with the observed signature; Debug of the book"
+    ],
+    ".*book_check..book..Top.*Debug.*|.*Debug.*book_check..book..Top.*": [
+     "0x5100ae0",
+     "stand-in with the observed signature; Debug of the two-sided map"
+    ],
+    "_ZN50_.*T.*U.*core..fmt..Debug.*": [
+     "0x4e00860",
+     "Debug of a pair of optional prices"
+    ]
+   }
+  }
+ ],
+ "externs": {
+  "_Unwind_Resume": [
+   "0x63f0a50",
+   "PLT entry of _Unwind_Resume"
+  ],
+  ".*foundation14overflow_event17h.*": [
+   "0x4524e40",
+   "stand-in with the observed signature; overflow report of the quantity types"
+  ],
+  ".*6others8index_of17h.*": [
+   "0x4ef4010",
+   "stand-in with the observed signature; IndexMap position lookup"
+  ],
+  ".*6others11check_level17h.*": [
+   "0x518f240",
+   "stand-in with the observed signature; level self-check"
+  ],
+  "memcmp": [
+   "0x64dfb50",
+   "GOT slot of memcmp"
+  ],
+  "_RNv.*13unwrap_failed": [
+   "0x1680c30",
+   "core::result::unwrap_failed"
+  ],
+  "_RNv.*18panic_bounds_check": [
+   "0x1680cbf",
+   "core::panicking::panic_bounds_check"
+  ],
+  "_RNv.*9panic_fmt": [
+   "0x1680e80",
+   "core::panicking::panic_fmt"
+  ],
+  "_RNv.*24panic_const_add_overflow": [
+   "0x1681da0",
+   "core::panicking::panic_const::panic_const_add_overflow"
+  ]
+ }
+}

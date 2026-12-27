@@ -27,6 +27,60 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-s1226-orderbook-01-5194630",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 85542448,
+   "end": 85544162,
+   "label": "MessagePack writer of a resting book order (keys p n i r O P u t c o) through the rmp-serde serializer that owns its Vec<u8>, second copy with the time in force written inline (0x5194630)",
+   "target_body_sha256": "457693619cbf61f4e86399e6c332f53a236bd360eb5491b43beeeeb3da6a320c",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-owned-book-order-5194630/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1714,
+    "body_sha256": "7151922a514735ca3949224ad6d02901018ce9703ea2ec3a270b928b085226d2"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness with serde 1.0.229, rmp-serde 1.3.0 and rmp 0.8.14, 16 codegen units",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-node115-orderbook-owned-book-order-5194630/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-owned-book-order-5194630/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-s1226-orderbook-01-2cfddf0",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 47177200,
+   "end": 47177980,
+   "label": "L1Map::from_iter over references to the key and value of 24-byte rows: collect, stable sort by key, dedup, ring of at most 64 rows or bulk-built tree (0x2cfddf0)",
+   "target_body_sha256": "ef15cc84d3b0f9ba910a061a59524e1d454f7d918f57bc1ee4325ec19841fea7",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 780,
+    "body_sha256": "8010e1590dccb310fec66eb1b3044f7e1b63891f293e9d61b8017cf49377b28e"
+   },
+   "source_kind": "Independent Rust 1.95.0 harness, library crate with two codegen units",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-ref-rows-map-2cfddf0/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }

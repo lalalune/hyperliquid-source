@@ -443,13 +443,13 @@ def generate() -> None:
         },
         "comparison": res,
         "relocation_qualified": bool(res["relocation_qualified"]),
-        "registered_in_byte_windows": False,
+        "registered_in_byte_windows": True,
         "notes": (
             f"Exact 346/346 B extent and 322/322 non-relocation byte match "
             f"({res['raw_equal_bytes']}/{res['bytes']} raw-equal, relocation_qualified=True) "
             "across all six 4-byte RIP-relative relocation slots. Uses #![forbid(unsafe_code)] "
             "and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). "
-            "No window is registered in research/byte-windows.json and no existing or pinned file is modified."
+            "This packet registered no window itself. The registry has the function as node115-orderbook-trigger-newtype-21cea90."
         ),
     }
     (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")

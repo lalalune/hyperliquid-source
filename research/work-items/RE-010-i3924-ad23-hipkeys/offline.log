@@ -1,0 +1,50 @@
+$ python3 -B research/work-items/RE-010-i3924-ad23-hipkeys/verify.py
+RE-010-i3924-ad23-hipkeys RE-010 #3924 | Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reference 7f21f18d2f99514a8d8d5c84635931ecb883bada | checks two builds plus early-inline and fixtures
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.32
+central 0x2947ff0 0x29486f9 1663 / 1801 raw, 1657 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1810 bytes
+  negative controls {'wrong_references': 94, 'code': 1803, 'table': 74, 'cfa': 54, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 356, 'pair_helper_instructions': 72}
+recording 0x52564e0 0x5256bcf 1638 / 1775 raw, 1631 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1784 bytes
+  negative controls {'wrong_references': 94, 'code': 1777, 'table': 74, 'cfa': 54, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 352, 'pair_helper_instructions': 72}
+timed 0x5256bd0 0x52572bf 1639 / 1775 raw, 1631 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1784 bytes
+  negative controls {'wrong_references': 94, 'code': 1777, 'table': 74, 'cfa': 58, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 352, 'pair_helper_instructions': 72}
+code totals {'bytes': 5351, 'raw_equal_bytes': 4940, 'relocation_bytes': 432, 'non_relocation_bytes': 4919, 'equal_non_relocation_bytes': 4919, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+bodies.bin 9abf600d14a5ecb7a73f8ff4ef6ae3ffcc2a09a09b9449e1a6111f7a8e7997a9 tables.bin 747640729c265e52870833b5785ad033fbd12905566d73e57b372d6e19a60037 vectors.tsv 97ed6de1b72d3e5470cc5d9740f5e618f6d860f69337961f2ff20fefdb441fac
+$ python3 -B research/work-items/RE-010-i3924-ad23-hipkeys/verify.py --static
+RE-010-i3924-ad23-hipkeys RE-010 #3924 | Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reference 7f21f18d2f99514a8d8d5c84635931ecb883bada | checks static replay
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.32
+central 0x2947ff0 0x29486f9 1663 / 1801 raw, 1657 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1810 bytes
+  negative controls {'wrong_references': 94, 'code': 1803, 'table': 74, 'cfa': 54, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 356, 'pair_helper_instructions': 72}
+recording 0x52564e0 0x5256bcf 1638 / 1775 raw, 1631 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1784 bytes
+  negative controls {'wrong_references': 94, 'code': 1777, 'table': 74, 'cfa': 54, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 352, 'pair_helper_instructions': 72}
+timed 0x5256bd0 0x52572bf 1639 / 1775 raw, 1631 outside 36 fields, 18 table cells, CIE CFA LSDA equal, early-inline 1784 bytes
+  negative controls {'wrong_references': 94, 'code': 1777, 'table': 74, 'cfa': 58, 'lsda': 75} differential {'cases': 246, 'selector_instructions': 352, 'pair_helper_instructions': 72}
+code totals {'bytes': 5351, 'raw_equal_bytes': 4940, 'relocation_bytes': 432, 'non_relocation_bytes': 4919, 'equal_non_relocation_bytes': 4919, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+bodies.bin 9abf600d14a5ecb7a73f8ff4ef6ae3ffcc2a09a09b9449e1a6111f7a8e7997a9 tables.bin 747640729c265e52870833b5785ad033fbd12905566d73e57b372d6e19a60037 vectors.tsv 97ed6de1b72d3e5470cc5d9740f5e618f6d860f69337961f2ff20fefdb441fac
+$ sha256sum records.json bodies.bin tables.bin vectors.tsv data-shard.json
+894e1d9fa4fea28791e688a55f8765f40c582df3b39bbeda7e48d4216a23169f  records.json
+9abf600d14a5ecb7a73f8ff4ef6ae3ffcc2a09a09b9449e1a6111f7a8e7997a9  bodies.bin
+747640729c265e52870833b5785ad033fbd12905566d73e57b372d6e19a60037  tables.bin
+97ed6de1b72d3e5470cc5d9740f5e618f6d860f69337961f2ff20fefdb441fac  vectors.tsv
+901532ed0c8cb5e6410aeecc8bf6d9227b79c58cf2363c26dbfbe61d6da81fb0  data-shard.json
+$ python3 -B -m unittest tests.test_action_dispatch_token_selectors_115 tests.test_action_dispatch_selection_collectors_115 tests.test_action_dispatch_asset_key_try_fold_115 tests.test_unwind_comparison_115
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 24.551s
+
+OK

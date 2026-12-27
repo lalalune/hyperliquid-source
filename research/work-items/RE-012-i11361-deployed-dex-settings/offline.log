@@ -1,0 +1,19 @@
+$ python3 -B verify.py | cmp - observations.txt
+same
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib deployment_tests::info
+test engine::deployment_tests::info::fee_settings_and_added_margin_tables_are_shown_as_node115_does ... ok
+test engine::deployment_tests::info::meta_and_margin_tables_are_those_of_node115 ... ok
+test engine::deployment_tests::info::rows_are_written_as_node115_writes_them ... ok
+test engine::deployment_tests::info::active_asset_data_is_that_of_node115 ... ok
+test engine::deployment_tests::info::the_assets_at_their_cap_are_those_of_node115 ... ok
+test engine::deployment_tests::info::signed_settings_are_in_the_replies_and_a_restart_keeps_them ... ok
+test engine::deployment_tests::info::signed_blocks_change_the_replies_and_a_restart_keeps_them ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 524 filtered out; finished in 1.71s
+
+$ bash research/work-items/RE-012-i11361-deployed-dex-settings/controls.sh
+the time is not shown: rejected
+blocked is disabled: rejected
+minutes without the hours removed: rejected
+bounds as units: rejected
+the settings of the asset before: rejected

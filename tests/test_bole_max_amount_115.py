@@ -6,6 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-bole-max-amount"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -69,7 +71,7 @@ class BoleMaxAmount(unittest.TestCase):
         shard = json.loads((ROOT / "research/byte-windows/five-bole-large-1225.json").read_text())
         rows = {w["start"]: w for w in shard["windows"]}
         for r in self.doc["records"]:
-            w = rows[r["start"]]
+            w, = packet_rows(ROOT, [rows[r["start"]]], PACKET.name)
             self.assertEqual((w["end"], w["source"]["offset"], w["source"]["body_sha256"]), (r["end"], r["source_offset"], r["source_body_sha256"]))
 
 

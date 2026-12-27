@@ -649,6 +649,8 @@ impl Ledgers {
         let zeros = |bytes: &Vec<u8>| bytes.iter().all(|&byte| byte == 0);
         let halted = self.perps.encode_halted();
         let epoch_histories = self.epochs.encode_histories();
+        let post_only = self.perps.prices.encode_post_only();
+        let hlp_cancel = self.perps.prices.encode_hlp_cancel();
         // No file at all is the state before the first block, which counts every move.
         let last = [
             Outcomes::encode(self.outcomes.as_ref()),
@@ -657,7 +659,7 @@ impl Ledgers {
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
         ];
-        if !sections.iter().chain(&last).chain([&halted, &epoch_histories]).all(zeros) {
+        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only, &hlp_cancel]).all(zeros) {
             sections.push(self.coverage.encode());
             sections.extend(last);
             // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
@@ -665,6 +667,8 @@ impl Ledgers {
             sections.push(u16::from(self.coverage.rows).to_le_bytes().into());
             sections.push(halted);
             sections.push(epoch_histories);
+            sections.push(post_only);
+            sections.push(hlp_cancel);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -925,6 +929,12 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.epochs.decode_histories(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.prices.decode_post_only(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.prices.decode_hlp_cancel(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1242,9 +1252,23 @@ mod tests {
         ledgers
     }
 
+    /// The state before the time of the last HLP cancel was stored.
+    fn without_hlp_cancel() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.prices.last_hlp_cancel = None;
+        ledgers
+    }
+
+    /// The state before the end of post-only trading was stored.
+    fn without_post_only() -> Ledgers {
+        let mut ledgers = without_hlp_cancel();
+        ledgers.perps.prices.post_only_until = None;
+        ledgers
+    }
+
     /// The state before per-epoch validator and jailed-signer histories were stored.
     fn without_epoch_histories() -> Ledgers {
-        let mut ledgers = full();
+        let mut ledgers = without_post_only();
         ledgers.epochs.row_validators.clear();
         ledgers.epochs.jailed_history.clear();
         ledgers.epochs.jailed_period = 0;
@@ -1522,49 +1546,51 @@ mod tests {
         assert!(Ledgers::new(CHAIN).encode().is_empty());
         assert!(decode(&[0; 13]).is_err());
         let bytes = full().encode();
-        // Files from before a section existed are prefixes of this one.
+        // Files from before a section existed are prefixes of this one. All states at once do not fit on the stack.
         let earlier = [
-            without_markets(),
-            without_bridge(),
-            without_evm(),
-            without_replay(),
-            without_perps(),
-            without_guard(),
-            without_usd_sends(),
-            without_token_ids(),
-            without_settings(),
-            without_agents(),
-            without_leverages(),
-            without_delegations(),
-            without_validators(),
-            without_epochs(),
-            without_trading(),
-            without_schedules(),
-            without_funding(),
-            without_l1_validators(),
-            without_withdraw_fee(),
-            without_fee_tiers(),
-            without_sub_accounts(),
-            without_vaults(),
-            without_multi_sig(),
-            without_quote_tokens(),
-            without_bridge_statistics(),
-            without_freeze(),
-            without_disabled_nodes(),
-            without_l1_votes(),
-            without_withdrawal_votes(),
-            without_hardforks(),
-            without_oi_caps(),
-            without_coverage(),
-            without_outcomes(),
-            without_rewards(),
-            without_l1_to_evm(),
-            without_prices(),
-            without_rows(),
-            without_halts(),
-            without_epoch_histories(),
+            without_markets as fn() -> Ledgers,
+            without_bridge,
+            without_evm,
+            without_replay,
+            without_perps,
+            without_guard,
+            without_usd_sends,
+            without_token_ids,
+            without_settings,
+            without_agents,
+            without_leverages,
+            without_delegations,
+            without_validators,
+            without_epochs,
+            without_trading,
+            without_schedules,
+            without_funding,
+            without_l1_validators,
+            without_withdraw_fee,
+            without_fee_tiers,
+            without_sub_accounts,
+            without_vaults,
+            without_multi_sig,
+            without_quote_tokens,
+            without_bridge_statistics,
+            without_freeze,
+            without_disabled_nodes,
+            without_l1_votes,
+            without_withdrawal_votes,
+            without_hardforks,
+            without_oi_caps,
+            without_coverage,
+            without_outcomes,
+            without_rewards,
+            without_l1_to_evm,
+            without_prices,
+            without_rows,
+            without_halts,
+            without_epoch_histories,
+            without_post_only,
+            without_hlp_cancel,
         ]
-        .map(|ledgers| ledgers.encode());
+        .map(|state| state().encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
         for file in &earlier {
             assert!(bytes.starts_with(file));

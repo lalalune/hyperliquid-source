@@ -54,6 +54,12 @@ The connection writer records the first success under
 custom directory whose name differs from `data`, the writer uses
 `data/node_logs/gossip_connections` inside that directory.
 
+The [inferred return dial](../../research/work-items/RE-012-peer-ingress/deadlines.md)
+allows ten seconds for the Peers RPC on 4002, including connection retries.
+The wire body, decompressed body and decoder each have a 10,000-byte limit.
+After a valid response the node has five seconds to connect to 4001.
+It sends no message on that second connection.
+
 ## Reading peer traffic with the source build
 
 The [RE-012 observer](../../research/work-items/RE-012-peer-ingress/README.md)
@@ -273,7 +279,12 @@ src/hl-node/target/debug/hl-node --chain Mainnet run-non-validator \
 Supply a matching working-directory override as above. The dry run inspects
 the checkpoint without opening a writer or connecting. Remove `--dry-run`
 only to connect and advance that copy. A positive number counts complete,
-verified batches. The [inferred reconnect path](../../research/work-items/RE-012-peer-ingress/follow.md)
+verified batches. To recover a missing parent, the
+[inferred block requester](../../research/work-items/RE-012-peer-ingress/deadlines.md)
+retries failed connections to the selected peer at two-second intervals.
+The entire request has ten seconds or the time left for bootstrap,
+whichever is shorter. Once connected it sends the range only once.
+The [inferred reconnect path](../../research/work-items/RE-012-peer-ingress/follow.md)
 in `follow` retries a lost stream, rejected block proof or failed gap
 request after 100 ms. It drops the failed peer's pending rows and split
 transactions. The next connection starts at the last saved batch, even

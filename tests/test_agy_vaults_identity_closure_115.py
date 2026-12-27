@@ -1,4 +1,7 @@
-"""Unit tests and fail-closed controls for RE-001 #3925 node #115 vaults 4/4 identity-gate closure."""
+"""Unit tests and fail-closed controls for RE-001 #3925 node #115 vaults identity audit (gate open).
+
+The windows, callees, data and unwind records pass. The gate stays open while owners are undecided.
+"""
 import hashlib
 import importlib.util
 import json
@@ -27,7 +30,7 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
-    def test_progress_json_vaults_gate_closed_and_valid(self):
+    def test_progress_json_vaults_identity_gate_open_and_valid(self):
         sys.path.insert(0, str(ROOT / "tools"))
         import catalogue
 
@@ -36,11 +39,11 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         catalogue.validate_progress(comps, prog, ROOT)
         done, total = catalogue.progress_totals(comps, prog)
         self.assertEqual(total, 92)
-        self.assertGreaterEqual(done, 73)
+        self.assertGreaterEqual(done, 72)
         row = prog["components"]["vaults"]
-        self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": True})
-        self.assertEqual(row["total_function_windows"], 272)
-        self.assertEqual(row["raw_equal_bodies"], 272)
+        self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": False})
+        self.assertEqual(row["total_function_windows"], 269)
+        self.assertEqual(row["raw_equal_bodies"], 269)
         self.assertEqual(row["normalized_only_bodies"], 0)
         self.assertIn(
             "research/work-items/RE-001-node115-agy-vaults-identity-closure/records.json",
@@ -54,16 +57,22 @@ class AgyVaultsIdentityClosure115Tests(unittest.TestCase):
         live = verify.compute_audit(ROOT, ctx=ctx)
         self.assertEqual(live, committed)
         p = live["pillars"]
-        self.assertEqual(p["denominator"]["total_function_windows"], 272)
-        self.assertEqual(p["denominator"]["first_party_raw_equal"], 272)
-        self.assertEqual(p["denominator"]["first_party_bytes"], 406465)
+        self.assertEqual(p["denominator"]["total_function_windows"], 269)
+        self.assertEqual(p["denominator"]["first_party_raw_equal"], 269)
+        self.assertEqual(p["denominator"]["first_party_bytes"], 401083)
+        own = p["ownership"]
+        self.assertFalse(live["gates"]["identity"])
+        self.assertEqual(own["counted_undecided"], ["0x3694920", "0x46dba10"])
+        self.assertEqual(own["counted_undecided_bytes"], 1048)
+        self.assertEqual(own["uncounted_undecided"], [])
+        self.assertEqual(own["uncounted_undecided_bytes"], 0)
         self.assertEqual(p["code_identity"]["global_code_overlaps"], 0)
         self.assertEqual(p["call_and_got_closure"]["direct_targets_unregistered"], 0)
         self.assertEqual(p["call_and_got_closure"]["got_text_targets_unregistered"], 0)
         self.assertEqual(p["data_and_vtable_closure"]["data_refs_total"], 658)
         self.assertEqual(p["data_and_vtable_closure"]["data_refs_uncovered"], 0)
         self.assertEqual(p["data_and_vtable_closure"]["vtable_text_slots_unregistered"], 0)
-        self.assertEqual(p["unwind_and_exceptions"]["first_party_equal"], 272)
+        self.assertEqual(p["unwind_and_exceptions"]["first_party_equal"], 269)
         self.assertEqual(p["unwind_and_exceptions"]["first_party_missing"], 0)
         self.assertEqual(p["unwind_and_exceptions"]["dependency_equal"], 4)
         self.assertEqual(p["unwind_and_exceptions"]["dependency_missing"], 0)

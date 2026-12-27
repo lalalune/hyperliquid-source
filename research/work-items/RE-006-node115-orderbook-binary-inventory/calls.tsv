@@ -1,8 +1,8 @@
 target	functions	first_user	how	owner	compare_state	window
 0x141ca00	44	0x20b0e70	call	foundation/rust-alloc	raw-equal	node115-thinlto-141ca00
 0x141e080	2	0x529c7b0	call	foundation/rust-alloc	raw-equal	node115-std-141e080
-0x141e251	18	0x23e6740	call	foundation/rust-alloc	raw-equal	node115-reserve-failure-141e251
-0x141e264	131	0x22194c0	call	foundation/rust-alloc	raw-equal	node115-std-141e264
+0x141e251	19	0x23e6740	call	foundation/rust-alloc	raw-equal	node115-reserve-failure-141e251
+0x141e264	130	0x22194c0	call	foundation/rust-alloc	raw-equal	node115-std-141e264
 0x141e3a0	13	0x23dbe90	call	foundation/rust-alloc	raw-equal	node115-thinlto-141e3a0
 0x14b7aa0	42	0x17deff0	call	foundation/vendored-crates	raw-equal	node115-rmp-json-w13-14b7aa0
 0x1506710	1	0x3be4ba0	call	action-dispatch	raw-equal	node115-fp-action-dispatch-trailing_size_formatter-1506710
@@ -11,12 +11,12 @@ target	functions	first_user	how	owner	compare_state	window
 0x16290d0	10	0x2d30830	call	foundation/vendored-crates	relocation-qualified	node115-ovf-vendor-16290d0
 0x162a290	6	0x2d30830	call	foundation/vendored-crates	relocation-qualified	node115-ovf-vendor-162a290
 0x162a9a0	10	0x2d30830	call	foundation/vendored-crates	relocation-qualified	node115-ovf-vendor-162a9a0
-0x167d950	59	0x2323be0	address call	foundation/rust-core	raw-equal	node115-libcore-parent
-0x1680500	16	0x22f4120	call	foundation/rust-core	raw-equal	node115-std-1680500
+0x167d950	57	0x2323be0	address call	foundation/rust-core	raw-equal	node115-libcore-parent
+0x1680500	8	0x241e4b0	call	foundation/rust-core	raw-equal	node115-std-1680500
 0x1680bd0	61	0x20104a0	call	foundation/rust-core	raw-equal	node115-std-1680bd0
-0x1680c10	127	0x22e56a0	call	foundation/rust-core	raw-equal	node115-std-1680c10
-0x1680c30	102	0x22e56a0	call	foundation/rust-core	raw-equal	node115-std-1680c30
-0x1680cab	596	0x17deff0	call	foundation/rust-core	raw-equal	node115-std-1680cab
+0x1680c10	128	0x22e56a0	call	foundation/rust-core	raw-equal	node115-std-1680c10
+0x1680c30	104	0x22e56a0	call	foundation/rust-core	raw-equal	node115-std-1680c30
+0x1680cab	597	0x17deff0	call	foundation/rust-core	raw-equal	node115-std-1680cab
 0x1680cbf	126	0x22e56a0	call	foundation/rust-core	raw-equal	node115-std-1680cbf
 0x1680e60	110	0x23ebea0	call	foundation/rust-core	raw-equal	node115-std-1680e60
 0x1680e80	8	0x23cd2d0	call	foundation/rust-core	raw-equal	node115-std-1680e80
@@ -38,11 +38,10 @@ target	functions	first_user	how	owner	compare_state	window
 0x17b7d20	4	0x19c5200	call	foundation/vendored-crates	relocation-qualified	node115-alt-action-deserialize-17b7d20
 0x17ba980	2	0x19c5200	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode9-17ba980
 0x17c0230	7	0x18c4df0	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode5-17c0230
-0x17c0c10	7	0x22a4530	call jump	foundation/vendored-crates	relocation-qualified	node115-w20-rmp-serde-a-17c0c10
+0x17c0c10	6	0x22a4530	call jump	foundation/vendored-crates	relocation-qualified	node115-w20-rmp-serde-a-17c0c10
 0x17c3700	1	0x18e0910	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode9-17c3700
 0x17c81b0	1	0x1b3cc20	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode9-17c81b0
 0x17c97f0	6	0x196e3a0	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode2-17c97f0
-0x17cdfd0	1	0x269f210	jump	foundation/vendored-crates	relocation-qualified	node115-p02-decode-17cdfd0
 0x17ce890	4	0x196e3a0	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode2-17ce890
 0x17d0760	2	0x22a36d0	call jump	foundation/vendored-crates	relocation-qualified	node115-w20-rmp-serde-a-17d0760
 0x17d30c0	1	0x1b3cc20	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode2-17d30c0
@@ -538,7 +537,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x22e7590	1	0x2c26ca0	call	orderbook	raw-equal	node115-w20-fp-l1-orderbook-22e7590
 0x22e7ad0	1	0x2c26ca0	call	risk	raw-equal	node115-risk-spot-route-22e7ad0
 0x22e7f80	2	0x22e5c90	call	assets	raw-equal	node115-re004-spot-user-check-22e7f80
-0x22e81c0	1	0x2c2e230	call	exchange	unmatched	node115-re006-bcur-22e81c0
+0x22e81c0	1	0x2c2e230	call	exchange	relocation-qualified	node115-re006-bcur-22e81c0
 0x22eea60	1	0x22f5f50	call	orderbook	raw-equal	node115-re006-obfde-22eea60
 0x22eef90	1	0x22f5ff0	call	orderbook	raw-equal	node115-re006-obfde-22eef90
 0x22efa60	1	0x23f0a80	call	orderbook	raw-equal	spot-side-record-22efa60
@@ -552,14 +551,14 @@ target	functions	first_user	how	owner	compare_state	window
 0x22f5de0	1	0x23f0a80	call	assets	raw-equal	node115-fp-w5-assets-22f5de0
 0x22f5f50	1	0x23d4790	call	orderbook	raw-equal	node115-re006-obfde-22f5f50
 0x22f5ff0	1	0x23d76c0	call	orderbook	raw-equal	node115-re006-obfde-22f5ff0
-0x22f6370	2	0x23e3b40	call	orderbook	raw-equal	node115-re006-obbest-22f6370
+0x22f6370	3	0x23e3b40	call	orderbook	raw-equal	node115-re006-obbest-22f6370
 0x22f6600	2	0x23d76c0	call	orderbook	raw-equal	node115-re006-obbest-22f6600
 0x22f6af0	3	0x23d4790	call	orderbook	raw-equal	node115-re006-obbest-22f6af0
 0x22f6d50	1	0x23ebea0	call		none	
 0x22f71e0	1	0x23f8640	call	foundation/vendored-crates	relocation-qualified	node115-json-side-arrays-22f71e0
-0x22f7460	1	0x2d15d20	call		none	
+0x22f7460	1	0x2d15d20	call	foundation/vendored-crates	raw-equal	node115-pretty-number-pairs-22f7460
 0x22f79d0	1	0x23f75c0	call	foundation/vendored-crates	relocation-qualified	node115-json-side-arrays-22f79d0
-0x22f7ed0	1	0x2d15d20	call		none	
+0x22f7ed0	1	0x2d15d20	call	foundation/vendored-crates	raw-equal	node115-pretty-number-pairs-22f7ed0
 0x22fa200	3	0x1f18c40	call	foundation/rust-core	relocation-qualified	alt-trading-json-22fa200
 0x22faca0	1	0x23f5460	call	foundation/rust-core	relocation-qualified	node115-tagged-order-22faca0
 0x22fb890	1	0x267d380	call	orderbook/rust-core	relocation-qualified	node115-serde-exchange-book-drop-22fb890
@@ -591,14 +590,12 @@ target	functions	first_user	how	owner	compare_state	window
 0x231d060	1	0x23da5f0	call	foundation/rust-alloc	relocation-qualified	node115-node115-exchange-batch-collectors-231d060
 0x231d720	1	0x23dafd0	call	foundation/rust-alloc	relocation-qualified	node115-node115-exchange-batch-collectors-231d720
 0x231dc90	12	0x23f73d0	call	foundation/rust-alloc	raw-equal	node115-coll-w12-231dc90
-0x231e050	128	0x228cbf0	call	foundation/rust-alloc	raw-equal	node115-coll-w12-231e050
+0x231e050	127	0x228cbf0	call	foundation/rust-alloc	raw-equal	node115-coll-w12-231e050
 0x23211e0	1	0x22f22a0	call		none	
 0x2321a30	1	0x276d4d0	call		none	
 0x2322930	5	0x23ce3e0	call	foundation/rust-alloc	relocation-qualified	node115-i3929-hse-2322930
 0x2322b20	1	0x23e0ef0	call	foundation/rust-alloc	relocation-qualified	node115-alloc-vec-clone-2322b20
 0x2322cb0	2	0x22f09c0	call		none	
-0x2323be0	1	0x22f4ee0	address	orderbook	raw-equal	node115-fp-w4-2323be0
-0x2323ca0	1	0x22f4120	address	orderbook	raw-equal	node115-fp-w4-2323ca0
 0x23242e0	1	0x23d4790	address	orderbook	raw-equal	node115-re006-booktext-23242e0
 0x2324330	1	0x23d76c0	address	orderbook	raw-equal	node115-re006-booktext-2324330
 0x2326300	1	0x2c26ca0	call	foundation/rust-alloc	relocation-qualified	node115-i3929-hse-2326300
@@ -606,8 +603,6 @@ target	functions	first_user	how	owner	compare_state	window
 0x23267e0	8	0x17deff0	call	foundation/rust-alloc	relocation-qualified	node115-p02-state-drop-23267e0
 0x2327940	5	0x1adb670	call	foundation/rust-alloc	relocation-qualified	node115-i3929-hse-2327940
 0x2328440	1	0x2c26ca0	call	foundation/rust-alloc	relocation-qualified	node115-i3929-hse-2328440
-0x2329ea0	1	0x2324330	address	orderbook	raw-equal	node115-fp-w4-2329ea0
-0x232a160	1	0x23242e0	address	orderbook	raw-equal	node115-fp-w4-232a160
 0x233c2d0	1	0x2d34fc0	call	orderbook	raw-equal	node115-i3915-w5-orderbook-233c2d0
 0x233c630	1	0x2d34a60	call	orderbook	raw-equal	node115-xcopy-233c630
 0x233c7d0	1	0x2d34fc0	call	orderbook	raw-equal	node115-i3915-w5-orderbook-233c7d0
@@ -627,7 +622,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x2343820	1	0x2dc9800	call	orderbook/rust-alloc	raw-equal	node115-re006-level-conversion-2343820
 0x23459c0	1	0x2d35a80	call	foundation/rust-alloc	relocation-qualified	node115-alt-l1map-rows-23459c0
 0x2346150	1	0x2d36860	call	foundation/rust-alloc	relocation-qualified	node115-alt-l1map-rows-2346150
-0x2346ea0	1	0x23ebea0	call		none	
+0x2346ea0	1	0x23ebea0	call	exchange	relocation-qualified	node115-s1226-exchange-02-2346ea0
 0x234ce70	1	0x23e6570	call	foundation/rust-alloc	relocation-qualified	node115-abci-signer-lists-234ce70
 0x234e5f0	2	0x23db9b0	call	orderbook/rust-alloc	relocation-qualified	node115-info-child-orders-234e5f0
 0x234f350	2	0x2dcb040	call	orderbook/rust-alloc	raw-equal	node115-re006-user-remove-234f350
@@ -648,11 +643,11 @@ target	functions	first_user	how	owner	compare_state	window
 0x237a500	1	0x2d2e170	call	foundation/rust-alloc	relocation-qualified	node115-alt-l1map-rows-237a500
 0x237b930	1	0x23f0a80	call	orderbook	raw-equal	node115-fp-i3915-orderbook-filter-collect-237b930
 0x2385020	2	0x2404b10	jump	foundation/vendored-crates	relocation-qualified	node115-re006-obserde-2385020
-0x2385b20	2	0x22b4eb0	call	foundation/rust-alloc	relocation-qualified	node115-rsc-2385b20
-0x2385d50	4	0x22b4eb0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-2385d50
-0x2389af0	8	0x22194c0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-2389af0
+0x2385b20	4	0x22b4eb0	call	foundation/rust-alloc	relocation-qualified	node115-rsc-2385b20
+0x2385d50	6	0x22b4eb0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-2385d50
+0x2389af0	9	0x22194c0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-2389af0
 0x2389d20	3	0x233c470	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-2389d20
-0x238ffe0	2	0x233c7d0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-238ffe0
+0x238ffe0	4	0x233c7d0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-238ffe0
 0x2392500	1	0x17deff0	call	foundation/vendored-crates	raw-equal	node115-serde-core-vis2-2392500
 0x2392690	1	0x1915d20	call	foundation/vendored-crates	raw-equal	node115-serde-core-vis2-2392690
 0x2392710	1	0x19fa340	call	foundation/vendored-crates	raw-equal	node115-serde-core-vis-2392710
@@ -798,6 +793,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x23fcb20	4	0x23e88a0	call	orderbook	raw-equal	node115-ob-largeengine-23fcb20
 0x23fcd50	1	0x2c2c5c0	call	foundation	raw-equal	node115-i3906-dec24-w28-23fcd50
 0x23fea20	4	0x23ce3e0	call	foundation	raw-equal	node115-i3906-dec24-w29-23fea20
+0x23ff510	1	0x22e6180	call	orderbook	raw-equal	node115-xcopy-23ff510
 0x23ff710	1	0x2401750	call	orderbook	raw-equal	node115-trading-state-encode-23ff710
 0x23ff8e0	1	0x2401310	call	orderbook	raw-equal	node115-dcopy-23ff8e0
 0x23ffb20	1	0x2401610	call	orderbook	raw-equal	node115-dcopy-23ffb20
@@ -833,13 +829,14 @@ target	functions	first_user	how	owner	compare_state	window
 0x2421680	1	0x2d35a80	call	foundation	raw-equal	node115-fp-w5-foundation-2421680
 0x2421970	2	0x23ebea0	call	foundation	raw-equal	node115-fp-w5-foundation-2421970
 0x24227e0	1	0x2d36860	call	foundation	raw-equal	node115-fp-w5-foundation-24227e0
+0x2422930	1	0x2d33e50	call	foundation	raw-equal	node115-fp-foundation-lazy-2422930
 0x2422cd0	3	0x23ce3e0	call	foundation	raw-equal	node115-w20-fp-base-node-forks-foundation-2422cd0
+0x2422fe0	1	0x2d331a0	call	risk	raw-equal	node115-risk-mark-insert-2422fe0
 0x2423360	3	0x23d0600	call	foundation	raw-equal	node115-w20-fp-base-node-forks-foundation-2423360
 0x2423540	2	0x2d2d960	call	foundation	raw-equal	node115-fp-w5-foundation-2423540
 0x2423d30	3	0x2d2e170	call	foundation	raw-equal	node115-fp-w5-foundation-2423d30
 0x2427190	1	0x237b930	call	assets	raw-equal	node115-fp-i3908-b12-assets-2427190
 0x2427350	1	0x233c1b0	call	orderbook	raw-equal	node115-re006-uolook-2427350
-0x2427bc0	1	0x2346ea0	call	assets	raw-equal	node115-re004-side-2427bc0
 0x2427cf0	2	0x23502e0	call	orderbook	raw-equal	node115-re-006-i3915-trigger-row-copy-2427cf0
 0x2428f90	1	0x23ebea0	call	risk	raw-equal	node115-xcopy-2428f90
 0x2429860	2	0x23ebea0	call	foundation/rust-core	relocation-qualified	node115-foundation-drop-layouts-2429860
@@ -883,6 +880,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x2440120	1	0x2d2c6e0	call	foundation/rust-alloc	raw-equal	node115-rsc-2440120
 0x2442070	2	0x2d35a80	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-2442070
 0x2444c50	6	0x233c1b0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-2444c50
+0x24465c0	2	0x2d331a0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-24465c0
 0x2447830	5	0x1829080	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-2447830
 0x2447f90	2	0x23ebea0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-2447f90
 0x244ea80	3	0x2d2c6e0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-244ea80
@@ -1092,11 +1090,11 @@ target	functions	first_user	how	owner	compare_state	window
 0x25e7670	39	0x23f73d0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25e7670
 0x25e7940	38	0x22194c0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25e7940
 0x25e7c10	18	0x2263180	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25e7c10
-0x25e8750	43	0x23f73d0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25e8750
+0x25e8750	42	0x23f73d0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25e8750
 0x25e8bf0	16	0x23f7e60	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25e8bf0
 0x25e8e80	1	0x2d16080	call	foundation/vendored-crates	raw-equal	node115-w4-thinlto-vendored-crates-25e8e80
 0x25e92f0	1	0x2d164f0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25e92f0
-0x25e9c70	31	0x22194c0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25e9c70
+0x25e9c70	30	0x22194c0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25e9c70
 0x25e9f10	29	0x228cbf0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25e9f10
 0x25eab50	16	0x2402ed0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-25eab50
 0x25ead20	1	0x241e7a0	call	foundation/rust-core	relocation-qualified	node115-re004-lkdbg-25ead20
@@ -1141,6 +1139,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x262d130	1	0x2598f40	call	foundation/vendored-crates	raw-equal	node115-w20-serde-json-b-262d130
 0x262dc90	2	0x23ebea0	call	orderbook	raw-equal	node115-xcopy-262dc90
 0x262dea0	2	0x23ebea0	call	foundation	raw-equal	node115-fp-foundation-l1map-iter-262dea0
+0x262e5a0	1	0x23fdb60	call	foundation	raw-equal	node115-fp-foundation-l1map-iter-262e5a0
 0x2630fd0	7	0x2599c00	call	foundation/vendored-crates	relocation-qualified	node115-re008-hex-2630fd0
 0x26328c0	6	0x19c5200	call	foundation/vendored-crates	relocation-qualified	node115-rmp-json-w13-26328c0
 0x2632950	3	0x20b9ac0	call	foundation/vendored-crates	raw-equal	node115-ser-w14-2632950
@@ -1193,6 +1192,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x26aaf10	2	0x267d940	call	foundation/rust-core	raw-equal	node115-p02-decode-26aaf10
 0x26b5b60	2	0x267d940	call	foundation/rust-core	raw-equal	node115-fdup-26b5b60
 0x26b6d70	1	0x2677580	call	foundation	raw-equal	node115-foundation-book-drop-26b6d70
+0x26cf370	1	0x23fdb60	call	foundation/rust-core	raw-equal	node115-coll-w12-26cf370
 0x26d0ac0	2	0x2cfbc70	call	foundation/rust-core	raw-equal	node115-w20-sysroot-mono-26d0ac0
 0x26d4c50	1	0x23ebea0	call	foundation/rust-alloc	raw-equal	node115-rsc-26d4c50
 0x26d5470	1	0x2d36860	call	foundation/rust-alloc	relocation-qualified	node115-w5-thinlto-rust-alloc-26d5470
@@ -1211,7 +1211,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x26e02a0	2	0x23ce3e0	call	foundation/rust-alloc	raw-equal	node115-w3-thinlto-rust-alloc-26e02a0
 0x26e0540	1	0x2dcc500	call	foundation/rust-alloc	relocation-qualified	node115-rsc-26e0540
 0x26e08d0	1	0x2dca280	call	foundation/rust-alloc	raw-equal	node115-rsc-26e08d0
-0x26f5c10	30	0x2346ea0	call	foundation/vendored-crates	raw-equal	node115-w4-thinlto-vendored-crates-26f5c10
+0x26f5c10	29	0x23cdb30	call	foundation/vendored-crates	raw-equal	node115-w4-thinlto-vendored-crates-26f5c10
 0x26f5d10	2	0x23ce3e0	call	foundation/vendored-crates	raw-equal	node115-rust-vendor-w5-vendored-crates-26f5d10
 0x26f6010	2	0x23ce3e0	call	orderbook/vendored-crates	raw-equal	node115-re006-slot-map-26f6010
 0x26f6bd0	1	0x23fcb20	call	foundation/vendored-crates	relocation-qualified	node115-node115-indexmap-user-default-26f6bd0
@@ -1277,9 +1277,9 @@ target	functions	first_user	how	owner	compare_state	window
 0x2869600	1	0x205bdd0	call	orderbook	raw-equal	node115-re006-obw1-2869600
 0x2891cb0	1	0x2894fa0	call	assets	raw-equal	node115-i3908-b1-assets-2891cb0
 0x2891e00	1	0x28946b0	call	assets	raw-equal	node115-i3908-b1-assets-2891e00
-0x2891f50	8	0x23e0ef0	call	assets	raw-equal	node115-re004-tick-divisor-2891f50
+0x2891f50	9	0x23e0ef0	call	assets	raw-equal	node115-re004-tick-divisor-2891f50
 0x2892150	4	0x23e88a0	call	assets	raw-equal	node115-re004-tick-divisor-2892150
-0x2893980	1	0x28940f0	call		none	
+0x2893980	1	0x28940f0	call	action-wire	raw-equal	node115-i3912-order-pretty-2893980
 0x2893c80	1	0x20dd8c0	call	orderbook	raw-equal	node115-re006-owtry-2893c80
 0x2893d90	1	0x20be860	call	orderbook	raw-equal	node115-re006-owtry-2893d90
 0x2894640	1	0x2894fa0	call	orderbook	raw-equal	node115-re006-admerr-2894640
@@ -1470,14 +1470,15 @@ target	functions	first_user	how	owner	compare_state	window
 0x2d2be50	1	0x1a54380	call	exchange	raw-equal	node115-exchange-twapid-deserialize-2d2be50
 0x2d2c6e0	2	0x2c2f020	call	orderbook	raw-equal	node115-xcopy-2d2c6e0
 0x2d2d020	3	0x2c2f020	call	assets	raw-equal	node115-re004-spot-trigger-removal-2d2d020
-0x2d2d960	1	0x2d35a80	call	orderbook	raw-equal	node115-i3906-dec24-w5-2d2d960
-0x2d2e170	1	0x2d36860	call	orderbook	raw-equal	node115-i3906-dec24-w5-2d2e170
-0x2d2efa0	1	0x2d2c6e0	call	assets	raw-equal	node115-xcopy-2d2efa0
+0x2d2d960	2	0x2d331a0	call	orderbook	raw-equal	node115-i3906-dec24-w5-2d2d960
+0x2d2e170	2	0x2d33e50	call	orderbook	raw-equal	node115-i3906-dec24-w5-2d2e170
+0x2d2efa0	2	0x2d2c6e0	call	assets	raw-equal	node115-xcopy-2d2efa0
+0x2d2f510	1	0x2d33e50	call	assets	raw-equal	node115-re004-spot-trigger-removal-2d2f510
 0x2d30830	1	0x2dd34f0	call	orderbook	raw-equal	node115-i3906-dec24-w6-2d30830
 0x2d30eb0	2	0x2d301b0	call	orderbook	raw-equal	node115-i3906-dec24-w6-2d30eb0
 0x2d324a0	1	0x2c53550	call	orderbook	raw-equal	node115-i3906-dec24-w3-2d324a0
-0x2d32af0	3	0x2d30eb0	call	orderbook	raw-equal	node115-node115-twap-removal-event-2d32af0
-0x2d32de0	3	0x2d30830	call	orderbook	raw-equal	node115-node115-twap-removal-event-2d32de0
+0x2d32af0	4	0x2d30eb0	call	orderbook	raw-equal	node115-node115-twap-removal-event-2d32af0
+0x2d32de0	4	0x2d30830	call	orderbook	raw-equal	node115-node115-twap-removal-event-2d32de0
 0x2d34a60	2	0x22f2160	call	orderbook	raw-equal	node115-l1-cancel-routes-2d34a60
 0x2d34fc0	1	0x22f2000	call	orderbook	raw-equal	node115-l1-cancel-routes-2d34fc0
 0x2d35520	3	0x22e56a0	call	orderbook	raw-equal	node115-i3906-dec24-w1-2d35520
@@ -1528,6 +1529,8 @@ target	functions	first_user	how	owner	compare_state	window
 0x2db1cb0	1	0x2d36860	call	foundation	raw-equal	node115-l1map-entry-internal-2db1cb0
 0x2db23f0	1	0x2d35a80	call	foundation	raw-equal	node115-l1map-entry-internal-2db23f0
 0x2db5950	1	0x23fcb20	call	foundation	raw-equal	node115-fp-foundation-map-lookup-2db5950
+0x2db7040	1	0x2d33e50	call	foundation	raw-equal	node115-l1map-entry-internal-2db7040
+0x2db7420	1	0x2d331a0	call	foundation	raw-equal	node115-l1map-entry-internal-2db7420
 0x2db8ce0	3	0x23d0600	call	foundation	raw-equal	node115-fp-foundation-map-lookup-2db8ce0
 0x2db9060	2	0x23ebea0	call	foundation	raw-equal	node115-fp-foundation-map-lookup-2db9060
 0x2db9660	2	0x2d2d960	call	foundation	raw-equal	node115-l1map-entry-internal-2db9660
@@ -1549,6 +1552,8 @@ target	functions	first_user	how	owner	compare_state	window
 0x2ddacb0	3	0x2d2d960	call	exchange/rust-core	relocation-qualified	node115-xcopy-2ddacb0
 0x2ddd410	1	0x2dcb770	call	orderbook/rust-core	raw-equal	node115-re006-level-option-2ddd410
 0x2ddd6e0	3	0x2d2e170	call	exchange/rust-core	relocation-qualified	node115-xcopy-2ddd6e0
+0x2ddf3c0	1	0x2d331a0	call	foundation/rust-core	raw-equal	node115-nested-map-drop-2ddf3c0
+0x2ddf460	1	0x2d33e50	call	foundation/rust-core	raw-equal	node115-nested-map-drop-2ddf460
 0x2ddfe20	2	0x2cfbc70	call	foundation/rust-core	raw-equal	node115-rsc-2ddfe20
 0x2de5430	1	0x2cfcda0	call	foundation/rust-core	relocation-qualified	node115-rsc-2de5430
 0x2de5490	1	0x2cfbc70	call	foundation/rust-core	raw-equal	node115-rsc-2de5490
@@ -1610,7 +1615,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x2f48380	2	0x451c9f0	call jump	foundation/vendored-crates	relocation-qualified	node115-w20-rmp-serde-a-2f48380
 0x2f48650	1	0x30a0690	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode2-2f48650
 0x2f49330	1	0x325b610	call	orderbook	raw-equal	fam-a-order-2f49330
-0x2f4f140	7	0x389b860	call jump	foundation/vendored-crates	relocation-qualified	node115-w20-rmp-serde-a-2f4f140
+0x2f4f140	6	0x389b860	call jump	foundation/vendored-crates	relocation-qualified	node115-w20-rmp-serde-a-2f4f140
 0x2f54900	7	0x30c99e0	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode5-2f54900
 0x2f60ee0	1	0x325b610	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode9-2f60ee0
 0x2f629c0	8	0x304a010	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode5-2f629c0
@@ -1897,7 +1902,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x3496f30	3	0x194c500	call	foundation/vendored-crates	raw-equal	node115-rmp-anynum-3496f30
 0x3498b70	3	0x1915d20	call	foundation/vendored-crates	raw-equal	node115-rmp-anynum-3498b70
 0x34a3440	8	0x305d4b0	call	foundation/vendored-crates	raw-equal	node115-rmp-json-w13-34a3440
-0x35be560	2	0x591b240	call	foundation/rust-alloc	raw-equal	node115-w3-thinlto-rust-alloc-35be560
+0x35be560	3	0x23fdb60	call	foundation/rust-alloc	raw-equal	node115-w3-thinlto-rust-alloc-35be560
 0x35e51b0	1	0x31ca580	call	foundation/vendored-crates	raw-equal	node115-serde-core-vis-35e51b0
 0x35efb20	1	0x31ca580	call	foundation/vendored-crates	raw-equal	node115-serde-core-vis-35efb20
 0x35f1170	1	0x31ca580	call	foundation/vendored-crates	raw-equal	node115-serde-core-vis-35f1170
@@ -2250,7 +2255,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x3d50670	2	0x4481b40	call	foundation/vendored-crates	relocation-qualified	node115-vendored-p16-rmp-write-sint-3d50670
 0x3d50f20	3	0x4209d60	call	foundation/vendored-crates	raw-equal	node115-w4-thinlto-vendored-crates-3d50f20
 0x3d51450	29	0x37bcc50	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-3d51450
-0x3d517e0	27	0x37bcbb0	call	foundation/vendored-crates	raw-equal	node115-node115-thinlto-std-vendor-census-units-3d517e0
+0x3d517e0	26	0x38c6d60	call	foundation/vendored-crates	raw-equal	node115-node115-thinlto-std-vendor-census-units-3d517e0
 0x3d52310	14	0x38c8f90	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-3d52310
 0x3d52960	4	0x38ca280	call	orderbook	raw-equal	node115-dcopy-3d52960
 0x3d52a40	3	0x3918d40	call	orderbook	raw-equal	node115-transport-p01-enc-3d52a40
@@ -2278,7 +2283,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x3ed3cb0	2	0x434dca0	call	foundation/vendored-crates	raw-equal	node115-rust-vendor-w6-vendored-crates-3ed3cb0
 0x3ed5820	2	0x434dca0	call	foundation/vendored-crates	raw-equal	node115-rust-vendor-w5-vendored-crates-3ed5820
 0x3ed7fa0	8	0x304b7e0	call	foundation/vendored-crates	raw-equal	node115-w13-mono-3ed7fa0
-0x3ee6740	2	0x591b240	call	foundation/vendored-crates	raw-equal	node115-w20-vendored-deps-3ee6740
+0x3ee6740	3	0x23fdb60	call	foundation/vendored-crates	raw-equal	node115-w20-vendored-deps-3ee6740
 0x3ee6880	1	0x434ddd0	call	foundation/vendored-crates	raw-equal	node115-w20-vendored-deps-3ee6880
 0x3ee7590	7	0x38c6a20	call	foundation/vendored-crates	relocation-qualified	node115-re008-hex-3ee7590
 0x3eeb9b0	2	0x4055440	call	foundation/vendored-crates	relocation-qualified	alt-trading-json-3eeb9b0
@@ -2486,7 +2491,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x41b0e20	4	0x38c66f0	call	dex-registry/vendored-crates	relocation-qualified	node115-i3920-hip3-serde5-41b0e20
 0x41c1370	1	0x4186a30	call	foundation/vendored-crates	relocation-qualified	node115-w20-rmp-serde-a-41c1370
 0x41c2e00	1	0x413e2a0	call	foundation/vendored-crates	relocation-qualified	node115-w20-rmp-serde-a-41c2e00
-0x41c6110	41	0x37bcbb0	call	foundation/vendored-crates	raw-equal	node115-rmp-encode-41c6110
+0x41c6110	40	0x38c6d60	call	foundation/vendored-crates	raw-equal	node115-rmp-encode-41c6110
 0x41c6610	14	0x38c66f0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-41c6610
 0x41c9b70	5	0x2d301b0	call	action-wire	raw-equal	node115-action-wire-order-error-41c9b70
 0x41ce910	2	0x41bb690	call	foundation/vendored-crates	relocation-qualified	node115-deps-wave-copies-41ce910
@@ -2561,7 +2566,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x434e2e0	2	0x38cd250	call	orderbook	raw-equal	node115-dcopy-434e2e0
 0x434e440	2	0x2fac6e0	call	foundation/vendored-crates	raw-equal	node115-serde-core-vis2-434e440
 0x43bbc60	7	0x2d31e50	call	foundation/rust-alloc	raw-equal	node115-coll-w12-43bbc60
-0x43bbcd0	16	0x2346ea0	address call	foundation/rust-alloc	raw-equal	node115-coll-w12-43bbcd0
+0x43bbcd0	15	0x23df180	address call	foundation/rust-alloc	raw-equal	node115-coll-w12-43bbcd0
 0x43bbd40	10	0x23cd2d0	call	foundation/rust-alloc	raw-equal	node115-w5-thinlto-rust-alloc-43bbd40
 0x43bbe20	5	0x2684070	call	foundation/rust-alloc	raw-equal	node115-w20-unattributed-b-43bbe20
 0x43bc0c0	12	0x2512dd0	call	foundation/rust-alloc	raw-equal	node115-coll-w12-43bc0c0
@@ -2678,7 +2683,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x44883f0	3	0x23e0ef0	call	risk	raw-equal	node115-risk-asset-notional-44883f0
 0x4488820	6	0x23ebea0	call	risk	raw-equal	node115-risk-position-query-4488820
 0x4488e00	6	0x23e0ef0	call		none	
-0x44895f0	8	0x2346ea0	call	risk	raw-equal	node115-risk-position-query-44895f0
+0x44895f0	7	0x23ebea0	call	risk	raw-equal	node115-risk-position-query-44895f0
 0x4494a20	1	0x4496990	call	orderbook	raw-equal	node115-trading-state-encode-4494a20
 0x4494bf0	1	0x4496850	call	orderbook	raw-equal	node115-i11389-prio-deque-entry-4494bf0
 0x4494d10	1	0x4496550	call	orderbook	raw-equal	node115-orderbook-priority-key-pretty-4494d10
@@ -2712,7 +2717,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x44a61d0	2	0x25ddab0	call	info-api	raw-equal	node115-info-amount-chain-44a61d0
 0x44d98d0	1	0x4201050	call	exchange	raw-equal	node115-harness-rematch-map-writers-44d98d0
 0x44da080	1	0x4200e90	call		none	
-0x44e0810	66	0x22e56a0	call	action-wire/rust-core	relocation-qualified	node115-fp-action-dispatch-error-drop-copy-error_drop-c44e0810-44e0810
+0x44e0810	68	0x22e56a0	call	action-wire/rust-core	relocation-qualified	node115-fp-action-dispatch-error-drop-copy-error_drop-c44e0810-44e0810
 0x44e5c20	7	0x23de360	address	foundation/rust-core	relocation-qualified	node115-fde-twin-44e5c20
 0x44f43f0	2	0x4499740	call	foundation/vendored-crates	relocation-qualified	node115-pretty-field-sign-44f43f0
 0x44f44c0	1	0x449a510	call	foundation/vendored-crates	raw-equal	node115-w20-serde-json-b-44f44c0
@@ -2791,7 +2796,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x45547e0	7	0x2bc0050	call	foundation/rust-alloc	raw-equal	node115-foundation-map-search-45547e0
 0x4556d70	3	0x2c53550	call	foundation/rust-alloc	raw-equal	node115-foundation-map-search-4556d70
 0x45584b0	3	0x2bedf20	call	foundation/rust-alloc	raw-equal	node115-foundation-map-search-45584b0
-0x455cb20	2	0x591b240	call	foundation/rust-alloc	raw-equal	node115-foundation-map-search-455cb20
+0x455cb20	3	0x23fdb60	call	foundation/rust-alloc	raw-equal	node115-foundation-map-search-455cb20
 0x455df30	2	0x5911890	call	foundation/rust-alloc	raw-equal	node115-w20-unattributed-b-455df30
 0x457f690	1	0x3916060	call	foundation/rust-alloc	relocation-qualified	node115-rsc-457f690
 0x45838b0	1	0x39161e0	call	foundation/rust-alloc	relocation-qualified	node115-rsc-45838b0
@@ -2900,7 +2905,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x4716950	7	0x23e7280	call	foundation/vendored-crates	raw-equal	node115-w20-vendored-deps-4716950
 0x4716cc0	11	0x22efa60	call	foundation/vendored-crates	raw-equal	node115-w20-vendored-deps-4716cc0
 0x47172c0	4	0x3c059f0	call	foundation/vendored-crates	raw-equal	node115-w3-thinlto-vendored-crates-47172c0
-0x4717440	3	0x434ddd0	call	action-dispatch/rust-std	raw-equal	node115-dep-action-dispatch-hash-address-4717440
+0x4717440	4	0x23fdb60	call	action-dispatch/rust-std	raw-equal	node115-dep-action-dispatch-hash-address-4717440
 0x47175b0	2	0x434dca0	call	foundation/vendored-crates	raw-equal	node115-indexmap-hash-calls-47175b0
 0x4717ae0	1	0x434dca0	call	foundation/vendored-crates	raw-equal	node115-w20-vendored-deps-4717ae0
 0x4717d30	1	0x434ddd0	call	foundation/vendored-crates	raw-equal	node115-w21-ihb-4717d30
@@ -2920,7 +2925,6 @@ target	functions	first_user	how	owner	compare_state	window
 0x479b790	2	0x4d43df0	call jump	foundation/vendored-crates	relocation-qualified	node115-w20-rmp-serde-a-479b790
 0x479bdb0	1	0x4b1e100	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode9-479bdb0
 0x47a1da0	7	0x4d42a60	call jump	foundation/vendored-crates	relocation-qualified	node115-w20-rmp-serde-a-47a1da0
-0x47a4290	1	0x5380120	jump	foundation/vendored-crates	relocation-qualified	node115-p02-decode-47a4290
 0x47a6190	1	0x48a23b0	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode9-47a6190
 0x47ad9e0	1	0x4ad3210	call	orderbook	raw-equal	fam-a-order-47ad9e0
 0x47b4ae0	1	0x4a356d0	call	foundation/vendored-crates	relocation-qualified	node115-alt-decode2-47b4ae0
@@ -3287,7 +3291,7 @@ target	functions	first_user	how	owner	compare_state	window
 0x4ef9400	5	0x489fc10	call	foundation/vendored-crates	raw-equal	node115-w13-mono-4ef9400
 0x4eff000	8	0x5913430	call	foundation/vendored-crates	raw-equal	node115-rust-vendor-w5-vendored-crates-4eff000
 0x4f0a070	3	0x49c4280	call	foundation/rust-std	relocation-qualified	node115-rsc-4f0a070
-0x4f38640	1	0x591c1e0	call	foundation/rust-core	raw-equal	node115-coll-w12-4f38640
+0x4f38640	2	0x23fdb60	call	foundation/rust-core	raw-equal	node115-coll-w12-4f38640
 0x4f3a1d0	1	0x591b240	call	foundation/rust-core	raw-equal	node115-coll-w12-4f3a1d0
 0x4fcd720	4	0x5191430	call	evm/vendored-crates	relocation-qualified	node115-revm-w18-4fcd720
 0x4fce240	1	0x5b018a0	call	foundation/rust-core	relocation-qualified	node115-i3920-p01-half-row-fold-plain-4fce240
@@ -3406,12 +3410,8 @@ target	functions	first_user	how	owner	compare_state	window
 0x50f2320	2	0x50eadd0	call	foundation/rust-core	raw-equal	node115-structdrop-50f2320
 0x50fbec0	2	0x5074c60	call	foundation/vendored-crates	raw-equal	node115-json-bytes-number-50fbec0
 0x50fc010	1	0x5a1ee60	call	foundation/vendored-crates	raw-equal	node115-json-bytes-number-50fc010
-0x5100860	1	0x50d8c90	address	orderbook	raw-equal	node115-fp-w4-5100860
-0x5100920	1	0x50d8b50	address	orderbook	raw-equal	node115-fp-w4-5100920
 0x5100ae0	1	0x58e8970	address	orderbook	raw-equal	node115-re006-booktext-5100ae0
 0x5100b30	1	0x58e74c0	address	orderbook	raw-equal	node115-re006-booktext-5100b30
-0x5101b80	1	0x5100ae0	address	orderbook	raw-equal	node115-fp-w4-5101b80
-0x5101e40	1	0x5100b30	address	orderbook	raw-equal	node115-fp-w4-5101e40
 0x510d230	32	0x4d7dbd0	call	foundation/vendored-crates	raw-equal	node115-w5-thinlto-vendored-crates-510d230
 0x51325f0	1	0x517d8b0	call	foundation/vendored-crates	raw-equal	node115-json-vec-integers-51325f0
 0x51343f0	1	0x5b84420	call	foundation/rust-alloc	raw-equal	node115-rsc-51343f0
@@ -3559,7 +3559,6 @@ target	functions	first_user	how	owner	compare_state	window
 0x51d9190	1	0x4dde1c0	call	orderbook/rust-alloc	raw-equal	node115-re006-tree-row-51d9190
 0x51da3a0	3	0x4802560	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-51da3a0
 0x51db960	4	0x5a18b30	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-51db960
-0x51dcf80	2	0x5a3e1d0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-51dcf80
 0x51e11e0	2	0x5a11970	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-51e11e0
 0x51e1590	6	0x58f40f0	call	foundation/rust-alloc	raw-equal	node115-w20-sysroot-mono-51e1590
 0x5209a40	1	0x51ccfc0	call	foundation/vendored-crates	raw-equal	node115-w20-serde-json-b-5209a40
@@ -3792,9 +3791,9 @@ target	functions	first_user	how	owner	compare_state	window
 0x57ceba0	42	0x4d7d990	call	foundation/vendored-crates	raw-equal	node115-rmp-encode-57ceba0
 0x57cee80	14	0x517d1f0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-57cee80
 0x57cf5d0	12	0x535f0d0	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-57cf5d0
-0x57cf860	37	0x4d7d990	call	foundation/vendored-crates	raw-equal	node115-rmp-encode-57cf860
+0x57cf860	36	0x4d7d990	call	foundation/vendored-crates	raw-equal	node115-rmp-encode-57cf860
 0x57cfd20	24	0x517d1f0	call	foundation/vendored-crates	raw-equal	node115-w4-thinlto-vendored-crates-57cfd20
-0x57d00b0	29	0x517d660	call	foundation/vendored-crates	raw-equal	node115-zforks-w4-vendored-crates-57d00b0
+0x57d00b0	28	0x517d660	call	foundation/vendored-crates	raw-equal	node115-zforks-w4-vendored-crates-57d00b0
 0x57d0b20	14	0x5194630	call	foundation/vendored-crates	raw-equal	node115-w20-rmp-serde-a-57d0b20
 0x57d0ce0	1	0x5941250	address	assets	raw-equal	node115-trailing-retracement-debug-57d0ce0
 0x57d0db0	1	0x59404e0	address	assets	raw-equal	node115-trailing-retracement-debug-57d0db0
@@ -4046,9 +4045,9 @@ target	functions	first_user	how	owner	compare_state	window
 0x595a0d0	2	0x5933010	call	foundation/rust-core	raw-equal	node115-w20-unattributed-b-595a0d0
 0x5962310	32	0x22f09c0	call	foundation/rust-alloc	raw-equal	node115-w2-thinlto-5962310
 0x5962380	8	0x23ebea0	call	foundation/rust-alloc	raw-equal	node115-coll-w12-5962380
-0x59624d0	19	0x23e4c80	call	foundation/rust-alloc	raw-equal	node115-coll-w12-59624d0
-0x5962620	1	0x57cba00	call	foundation/rust-alloc	raw-equal	node115-coll-w12-5962620
-0x5962770	8	0x23ebea0	call	foundation/rust-alloc	raw-equal	node115-coll-w12-5962770
+0x59624d0	21	0x23e4c80	call	foundation/rust-alloc	raw-equal	node115-coll-w12-59624d0
+0x5962620	2	0x22e6180	call	foundation/rust-alloc	raw-equal	node115-coll-w12-5962620
+0x5962770	9	0x23ebea0	call	foundation/rust-alloc	raw-equal	node115-coll-w12-5962770
 0x59630a0	38	0x23cd2d0	call	foundation/rust-alloc	relocation-qualified	node115-harness-rematch-05-59630a0
 0x5963260	3	0x23f0a80	call	foundation/rust-alloc	relocation-qualified	node115-harness-rematch-05-5963260
 0x5963650	18	0x51953f0	call	foundation/rust-alloc	raw-equal	node115-coll-w12-5963650
@@ -4218,15 +4217,12 @@ target	functions	first_user	how	owner	compare_state	window
 0x5a24b40	1	0x5918c50	call	orderbook	raw-equal	node115-fp-i3908-p02g-5a24b40
 0x5a2e210	3	0x51010b0	call	orderbook	raw-equal	node115-fp-w5-action-wire-5a2e210
 0x5a2fe40	1	0x537cd00	call	action-wire	raw-equal	node115-dcopy-5a2fe40
-0x5a3e1d0	4	0x5a10870	call		none	
+0x5a3e1d0	4	0x5a10870	call	orderbook/rust-core	relocation-qualified	s1226-dex-registry-01-event-record-drop-5a3e1d0
 0x5a40ae0	4	0x5a10b10	call		none	
 0x5a42600	2	0x5a18b30	call	foundation/rust-core	raw-equal	node115-w20-unattributed-b-5a42600
 0x5a426a0	2	0x5a1a490	call	foundation/rust-core	raw-equal	node115-w20-unattributed-b-5a426a0
 0x5a4a6f0	10	0x5a11d90	call	foundation/rust-core	relocation-qualified	node115-xcopy-5a4a6f0
-0x5a4c4f0	2	0x5a3e1d0	call	node-runtime	raw-equal	node115-fp-i3927-w8-drop-str2-vec168-str-5a4c4f0
-0x5a51250	2	0x5a3e1d0	jump	exchange/rust-core	relocation-qualified	node115-xcopy-5a51250
 0x5a557c0	2	0x5a1d7d0	call	node-runtime/rust-core	raw-equal	node115-fp-i3927-w7-drop-opt-pair-opt-str-5a557c0
-0x5a575c0	2	0x5a3e1d0	call	foundation/rust-core	raw-equal	node115-deps-wave-cleanups-5a575c0
 0x5a5d450	1	0x5193ec0	call	foundation/vendored-crates	raw-equal	node115-json-bytes-number-5a5d450
 0x5aaccb0	1	0x5a0b990	call	foundation/vendored-crates	raw-equal	node115-w20-serde-json-b-5aaccb0
 0x5aacdb0	1	0x5a0c260	call	foundation/vendored-crates	raw-equal	node115-w20-serde-json-b-5aacdb0
@@ -4276,9 +4272,9 @@ target	functions	first_user	how	owner	compare_state	window
 0x5b10160	1	0x5b02270	call	risk	raw-equal	node115-i3916-w1-risk-5b10160
 0x5b10200	1	0x5b02270	call	orderbook/rust-core	relocation-qualified	node115-i3915-book-release-5b10200
 0x5b10f10	3	0x5b018a0	call	foundation/rust-core	relocation-qualified	node115-foundation-drop-layouts-5b10f10
-0x5b118c0	6	0x54c9c70	call	node-runtime	raw-equal	node115-xcopy-5b118c0
+0x5b118c0	5	0x54c9c70	call	node-runtime	raw-equal	node115-xcopy-5b118c0
 0x5b12af0	4	0x5b018a0	call	orderbook/rust-core	relocation-qualified	node115-i3915-book-release-5b12af0
-0x5b13310	6	0x5905cf0	call	foundation/rust-core	relocation-qualified	node115-foundation-drop-layouts-5b13310
+0x5b13310	5	0x5905cf0	call	foundation/rust-core	relocation-qualified	node115-foundation-drop-layouts-5b13310
 0x5b1b250	2	0x5af1de0	call	abci	raw-equal	node115-abci-status-drop-5b1b250
 0x5b1e430	5	0x58e9e20	call	node-runtime	raw-equal	node115-runtime-high-writer-cleanup-5b1e430
 0x5b20290	2	0x5933010	call	foundation/vendored-crates	relocation-qualified	node115-deps-wave-codec-5b20290
@@ -4336,13 +4332,13 @@ target	functions	first_user	how	owner	compare_state	window
 0x5c56b60	72	0x1d6d1e0	address call	foundation/vendored-crates	raw-equal	node115-ovf-vendor-5c56b60
 0x5c84210	3	0x2c6ad70	call	foundation/rust-std	raw-equal	node115-std-5c84210
 0x5c842e0	3	0x2c6ad70	call	foundation/rust-std	raw-equal	node115-std-5c842e0
-0x5c87d50	34	0x22efa60	call	foundation/rust-std	raw-equal	node115-std-5c87d50
+0x5c87d50	35	0x22efa60	call	foundation/rust-std	raw-equal	node115-std-5c87d50
 0x5c9fd80	3	0x401a090	call	foundation/rust-std	raw-equal	node115-std-5c9fd80
-0x6355830	147	0x22194c0	call	foundation/native-libraries	raw-equal	node115-native-w3-tls-0315
+0x6355830	146	0x22194c0	call	foundation/native-libraries	raw-equal	node115-native-w3-tls-0315
 0x63577f0	2	0x2360700	call	foundation/native-libraries	raw-equal	node115-native-w3-tls-0317
-0x635a7a0	2	0x591b240	call	foundation/native-libraries	raw-equal	node115-native-w3-tls-0318
-0x635de30	555	0x17deff0	address call jump	foundation/native-libraries	raw-equal	node115-native-w3-tls-0320
-0x63efe40	28	0x23ddd90	call	foundation/compiler-builtins	raw-equal	node115-std-63efe40
+0x635a7a0	3	0x23fdb60	call	foundation/native-libraries	raw-equal	node115-native-w3-tls-0318
+0x635de30	556	0x17deff0	address call jump	foundation/native-libraries	raw-equal	node115-native-w3-tls-0320
+0x63efe40	29	0x23ddd90	call	foundation/compiler-builtins	raw-equal	node115-std-63efe40
 0x63efec0	4	0x57cc7e0	call	foundation/compiler-builtins	raw-equal	node115-std-63efec0
 0x63effe0	6	0x2dd34f0	call	foundation/compiler-builtins	raw-equal	node115-std-63effe0
 0x63f0210	6	0x2dd34f0	call	foundation/compiler-builtins	raw-equal	node115-std-63f0210

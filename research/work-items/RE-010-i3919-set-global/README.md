@@ -35,7 +35,11 @@ orders, in some runs also trigger orders. `0x54df490(out, exchange, &update, 1)`
    there undoes nothing: the prices, the activations, the history and `nativePx` stay.
 6. The reply has the warnings, first those of 3, then those of the refused prices.
 7. The update is kept at +0x4488 after the refusal of prices, and its time at the market +0x4fc. `begin_block` repeats it
-   with the books of that moment if it is at least as old as the seconds at +0x4480 and the guard at +0x4528 is due. A
+   with the books of that moment if the tag at +0x4478 is 1, the update is at least as old as the seconds at +0x4480 and
+   the guard at +0x4528 is due. Before the age it asks (`0x54b0cdf..0x54b0d48`) whether trading is open: the block time
+   (+0x60) must have reached `post_only_until_time` (+0x4e04) and the height (+0x28) `post_only_until_height` (+0x4d98),
+   or the height must be at least `initial_height` (+0x10) plus 5,000. The sum stops at the largest number. A closed gate
+   does not move the guard. `gate.py` interprets these instructions on 468 states: `refresh_gate_115.tsv`. A
    repetition changes the times of the prices, the averages and the history, not the kept update or its time.
 8. Read: `0x366f900` can hold `usdtUsdcPx` or `nativePx` back because of the prices that validators submit. Without such
    prices it never does. The runs have none, on the chains 0 to 3.
@@ -65,6 +69,9 @@ orders, in some runs also trigger orders. `0x54df490(out, exchange, &update, 1)`
 - `hl-node` drops the history, the price at the start of the day and the warnings of a repeated update. Nothing in it
   reads them.
 - `hl-node` refuses an action that names an external price twice. Which one the target keeps is not known.
+- When `begin_block` sets the two post-only words, and what else asks for them, is in
+  [`RE-010-i3919-post-only-period`](../RE-010-i3919-post-only-period/README.md). `hl-node` compares the age of an update
+  in whole milliseconds.
 - The period of the guard and the age limit come from the state file of the target. In `hl-node` they are zero and absent
   until a state gives them, and then no update is repeated.
 - No gate changes and no byte window.
@@ -73,6 +80,7 @@ orders, in some runs also trigger orders. `0x54df490(out, exchange, &update, 1)`
 
 ```
 python3 -B research/work-items/RE-010-i3919-set-global/verify.py
+python3 -B research/work-items/RE-010-i3919-set-global/gate.py
 cargo test --offline --locked --manifest-path src/exchange/Cargo.toml --test whole_call_115
 cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib set_global
 ```

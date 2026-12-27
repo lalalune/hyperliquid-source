@@ -78,6 +78,18 @@ class OrderbookBinaryInventory115Test(unittest.TestCase):
         windows = {r["start"] for r in self.mine if r["compare_state"] not in ("none", "other-extent")}
         self.assertEqual({r["start"] for r in rows("placed.tsv")}, windows)
 
+    def test_reviewed_corrections_hold(self) -> None:
+        """Drop glue and the Debug bodies of the assets types Side and SideMap are not counted."""
+        counted_starts = {r["start"] for r in self.mine}
+        by_start = {r["start"]: r for r in self.rows}
+        for start in ("0x5a3e1d0", "0x5a40ae0"):
+            self.assertNotIn(start, counted_starts)
+            self.assertEqual(by_start[start]["decision"], "other:foundation/rust-core")
+        shown = [r for r in self.rows if r["evidence"].startswith("Debug body of Side")]
+        self.assertEqual(len(shown), 15)
+        self.assertEqual({r["decision"] for r in shown}, {"other:assets"})
+        self.assertFalse(counted_starts & {r["start"] for r in shown})
+
     def test_corrupted_rows_are_noticed(self) -> None:
         for key, value in (("decision", "library"), ("bytes", "1"), ("compare_state", "x"), ("strength", "x"), ("counted_by", "fees")):
             changed = [dict(r) for r in self.rows]

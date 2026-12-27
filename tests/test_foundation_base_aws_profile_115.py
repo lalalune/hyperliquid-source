@@ -5,6 +5,8 @@ import json
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-015-node115-base-aws-profile'
 SPEC = importlib.util.spec_from_file_location('re015_base_aws_profile_verify', PACKET / 'verify.py')
@@ -50,7 +52,7 @@ class BaseAwsProfileTests(unittest.TestCase):
         rows = [w for p in sorted((ROOT / 'research/byte-windows').glob('*.json'))
                 for w in json.loads(p.read_text())['windows'] if w['start'] == int(f['start'], 16)]
         self.assertEqual(len(rows), 1)
-        w, = rows
+        w, = packet_rows(ROOT, rows, PACKET.name)
         self.assertEqual((w['end'], w['component'], w['target_body_sha256']), (int(f['end'], 16), 'foundation', f['node_sha256']))
         self.assertEqual(w['source']['body_sha256'], f['ours_sha256'])
 

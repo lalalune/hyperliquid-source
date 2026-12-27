@@ -1,13 +1,13 @@
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "functions_examined": 1416,
+  "functions_examined": 1415,
   "decisions": {
     "action-dispatch": 634,
     "library": 251,
-    "not dispatch": 92,
+    "not dispatch": 90,
     "other:abci": 7,
     "other:action-wire": 20,
-    "other:assets": 40,
+    "other:assets": 41,
     "other:bridge": 8,
     "other:dex-registry": 38,
     "other:evm": 7,
@@ -19,17 +19,17 @@
     "other:node-runtime": 1,
     "other:orderbook": 16,
     "other:risk": 10,
-    "other:staking": 21,
+    "other:staking": 20,
     "other:vaults": 6,
-    "undecided": 126
+    "undecided": 127
   },
   "owned": {
-    "functions": 751,
-    "bytes": 820759,
+    "functions": 755,
+    "bytes": 829818,
     "states": {
-      "none": 26,
-      "raw-equal": 724,
-      "unmatched": 1
+      "none": 7,
+      "raw-equal": 723,
+      "relocation-qualified": 25
     },
     "strength": {
       "strong": {
@@ -41,8 +41,8 @@
         "bytes": 43693
       },
       "weak": {
-        "functions": 117,
-        "bytes": 70265
+        "functions": 121,
+        "bytes": 79324
       }
     },
     "rules": {
@@ -50,69 +50,48 @@
       "D2": 608,
       "D3": 6,
       "D4": 7,
-      "R7": 117
+      "R7": 121
     }
   },
   "registered_under_action_dispatch": {
-    "functions": 732,
-    "bytes": 732753,
+    "functions": 752,
+    "bytes": 786520,
     "states": {
-      "raw-equal": 731,
-      "unmatched": 1
+      "raw-equal": 728,
+      "relocation-qualified": 24
     }
   },
   "registered_with_a_library_tag_not_counted": 78,
   "registered_under_action_dispatch_not_owned": {
-    "functions": 16,
-    "bytes": 3559,
+    "functions": 14,
+    "bytes": 1770,
     "decisions": {
-      "other:foundation/rust-core": 14,
-      "other:staking": 2
+      "other:foundation/rust-core": 14
     }
   },
   "owned_but_registered_elsewhere": {
-    "functions": 35,
-    "bytes": 91565,
+    "functions": 17,
+    "bytes": 45068,
     "owners": {
       "assets": 2,
-      "dex-registry": 1,
+      "dex-registry": 2,
       "evm": 3,
       "exchange": 1,
       "fees": 2,
-      "none": 26
+      "none": 7
     }
   },
   "owned_without_a_matching_window": [
-    "0x262aa00",
-    "0x262bc00",
-    "0x273f660",
-    "0x2830710",
-    "0x285c7e0",
     "0x285d440",
-    "0x29467e0",
-    "0x2947ff0",
-    "0x2bed270",
-    "0x2c33880",
-    "0x4210fa0",
     "0x514a080",
     "0x514ac50",
     "0x523d6b0",
     "0x523e710",
     "0x523f7f0",
-    "0x523ff20",
-    "0x52564e0",
-    "0x5256bd0",
-    "0x5343700",
-    "0x5349ff0",
-    "0x534a630",
-    "0x5434da0",
-    "0x54358a0",
-    "0x55774c0",
-    "0x5577ed0",
-    "0x5866cb0"
+    "0x523ff20"
   ],
   "undecided_and_not_counted": {
-    "functions": 9,
-    "bytes": 55967
+    "functions": 6,
+    "bytes": 51038
   }
 }

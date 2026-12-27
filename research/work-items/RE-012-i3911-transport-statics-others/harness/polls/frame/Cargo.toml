@@ -1,0 +1,13 @@
+[package]
+name = "h-frame"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+[[bin]]
+name = "h-frame"
+path = "main.rs"
+[dependencies]
+caller = { path = "caller", package = "frame-caller" }
+program = { path = "../program" }
+tikv-jemallocator = "=0.6.0"

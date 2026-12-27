@@ -20,7 +20,9 @@ ME = 'node-runtime'
 CORE = 'foundation/rust-core'
 FIRST = re.compile(r'(?:base|db|evm_rpc|global_constants|info_server|l1|net_utils|node)/src/')
 LIBRARY_TAG = 'library'
-KEYS = [('VisorTimeLock', {'seen_time', 'binary_hash', 'socially_verified'}), ('GossipConfigInner', {'root_node_ips', 'try_new_peers'})]
+# (type, strength, names that the body uses together, names that show an outer type)
+KEYS = [('VisorTimeLock', 'strong', {'seen_time', 'binary_hash', 'socially_verified'}, set()), ('GossipConfigInner', 'strong', {'root_node_ips', 'try_new_peers'}, set()),
+        ('Hardfork', 'probable', {'version', 'round'}, {'hardfork'})]
 COLUMNS = 'start end bytes decision rule strength evidence users_owned_by owner_on_main compare_state window'.split()
 KEEP = COLUMNS[:8]
 
@@ -59,6 +61,20 @@ def travelling():
     return {(r['file'], int(r['line'])) for r in read(ITEMS / 'RE-001-node115-ownership-rules/travelling-lines.tsv')}
 
 
+def double_listed():
+    """The functions that the review of doubly listed functions leaves undecided."""
+    return {int(r['start'], 16) for r in read(ITEMS / 'RE-001-i11362-double-listed-owners/decisions.tsv') if r['owner'] == 'undecided'}
+
+
+def by_hand():
+    """start -> row of decisions.tsv: functions decided by reading; `shows` is what node_runtime_checks.py tests in the body."""
+    return {int(r['start'], 16): r for r in read('decisions.tsv')}
+
+
+def keyed(names):
+    return next(((t, strength, keys) for t, strength, keys, outer in KEYS if keys <= names and not outer & names), None)
+
+
 class Decider:
     def __init__(self, f, owners):
         """owners: start -> owner on main. Only the default owner is taken from it, never the evidence."""
@@ -66,6 +82,7 @@ class Decider:
         self.published, self.type_owner, self.travel = published(), type_owners(), travelling()
         self.old = {int(r['start_va'], 16) for r in read(ITEMS / 'RE-012-node115-node-runtime-function-inventory/inventory.tsv')}
         self.done = {}
+        self.reviewed, self.hand = double_listed(), by_hand()
 
     def lines(self, a):
         return sorted({x[:2] for x in self.f.locations.get(a, ()) if FIRST.match(x[0])})
@@ -88,18 +105,25 @@ class Decider:
     def _decide(self, a):
         owner = self.owners.get(a, '')
         show = lambda rows: ' '.join('%s:%d' % x for x in rows[:4]) + (' and %d more' % (len(rows) - 4) if len(rows) > 4 else '')  # noqa: E731
+        mine, voting = self.node_lines(a)
+        if owner.startswith(ME + '/') and mine and not voting:
+            return ME, 'R2b', 'probable', 'registered as a copy of library code (%s), with a closure of node inlined: own lines %s' % (owner, show(mine))
         if owner.startswith(ME + '/'):
             return LIBRARY_TAG, 'R2', 'probable', 'registered as a copy of library code (%s); not counted as code of node-runtime' % owner
         if a in self.published:
             to, rule, strength, name, why = self.published[a]
             return ME if to == ME else 'other:' + to, rule, strength, '%s of RE-001-node115-ownership-rules: %s' % (name, why)
+        if a in self.hand:
+            r = self.hand[a]
+            return r['decision'], r['rule'], r['strength'], 'decisions.tsv: ' + r['evidence']
+        if a in self.reviewed:
+            return 'undecided', 'R7', 'weak', 'RE-001-i11362-double-listed-owners: lines of several components, no ruling yet. A ruling on inlined #[track_caller] lines decides it'
         types = {t.split('::')[0] for t in self.f.types.get(a, ())}
         found = {self.type_owner[t][0] for t in types if t in self.type_owner}
         if types and len(found) == 1 and all(t in self.type_owner for t in types):
             to, strength = found.pop(), 'strong' if all(self.type_owner[t][1] in ('strong', 'reviewed') for t in types) else 'probable'
             if to != 'undecided' and strength != 'weak':
                 return ME if to == ME else 'other:' + to, 'R1', strength, 'derive text names ' + ' '.join(sorted(types))
-        mine, voting = self.node_lines(a)
         if mine and not voting:
             rest = [x for x in self.lines(a) if not x[0].startswith('node/src/')]
             if not rest:
@@ -108,9 +132,8 @@ class Decider:
         same = self.glue(a)
         if same and owner == ME:
             return 'other:' + CORE, 'R2', 'strong', 'same masked body as the published drop glue ' + ' '.join('%#x' % x for x in same[:3])
-        for t, keys in KEYS:
-            if keys <= set(self.f.names.get(a, ())):
-                return ME, 'R1', 'strong', 'holds the field names of %s: %s' % (t, ' '.join(sorted(keys)))
+        if key := keyed(set(self.f.names.get(a, ()))):
+            return ME, 'R1', key[1], 'holds the field names of %s: %s' % (key[0], ' '.join(sorted(key[2])))
         if mine and voting:
             return 'undecided', 'R5a', 'weak', 'own lines of both sides of the node crate: %s; %s. A type of the future, or its source file, decides it' % (show(mine), show(voting))
         if owner == ME:
@@ -125,9 +148,9 @@ class Decider:
         registered = {a for a, o in self.owners.items() if o.split('/')[0] == ME}
         own = {a for a in f.locations if any(self.node_lines(a))} & {a for a in f.locations if self.node_lines(a)[0]}
         typed = {a for a, ts in f.types.items() if any(self.type_owner.get(t.split('::')[0], ('',))[0] == ME for t in ts)}
-        named = {a for a, n in f.names.items() if any(keys <= set(n) for _, keys in KEYS)}
+        named = {a for a, n in f.names.items() if keyed(set(n))}
         said = {a for a, v in self.published.items() if v[0] == ME}
-        core = registered | own | typed | named | said
+        core = registered | own | typed | named | said | set(self.hand)
         near = {a for a in f.starts if a not in self.owners and (f.users[a] & core or core & (set(f.callees.get(a, ())) | set(f.takes.get(a, ()))))}
         return {a for a in core | near | self.old if a in f.end}
 

@@ -8,3 +8,12 @@ control 0x5435e55 detected: nativePx is written first, and to +0x7a8; scalars 46
 control 0x54df5e3 detected: 100 rows of history stay; history 99
 control 0x53811c1 detected: a single price has at most 100 bytes; reply global 0xb0
 control 0x54cfdee detected: a repetition keeps the update and its time; updated -
+
+$ python3 -B research/work-items/RE-010-i3919-set-global/gate.py
+468 states, 264 open
+0x54b0ced 0x9c -> 0x9d: 42 states change (a time on an earlier day is before)
+0x54b0d08 0x73 -> 0x77: 14 states change (the exact time is reached)
+0x54b0d1c 0x73 -> 0x77: 54 states change (the exact height is reached)
+0x54b0d49 0x82 -> 0x86: 36 states change (5,000 blocks after the first height are enough)
+0x54b0d2d 0x78 -> 0x79: 24 states change (it is 5,000 blocks)
+0x54b0d43 0x43 -> 0x42: 117 states change (the sum stops at the largest number)

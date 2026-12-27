@@ -1,0 +1,6 @@
+#!/bin/sh
+# rustup run 1.95.0 rustc ...
+shift
+version=$1 tool=$2
+shift 2
+exec "$tool" "+$version" "$@"

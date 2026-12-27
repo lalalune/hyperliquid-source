@@ -60,6 +60,11 @@ def rulings():
     return out
 
 
+def review():
+    """start -> row of review.tsv: single answers of the review of this list, each read in the body or taken from the list of another component."""
+    return {int(r['start'], 16): r for r in table(HERE / 'review.tsv')}
+
+
 def states(windows, index):
     """The verdict of tools/byte_progress.py on these windows, as base.states() does it, but with a scratch file of this process: the shared one is
     overwritten when two inventories run at the same time."""
@@ -158,15 +163,18 @@ class Facts(base.Facts):
         return {self.owner[t][0] if t in self.owner else 'unknown type ' + t for t in types}
 
 
-def decide(b, facts, owners, ruled, earlier, leads):
+def decide(b, facts, owners, ruled, earlier, leads, read=None):
     """start -> (decision, rule, strength, found by, evidence, lead). `owners`: start -> 'component' or 'component/dependency'."""
-    out = {}
+    out, read = {}, review() if read is None else read
     said = lambda s: ' '.join(str(s).split())[:400]  # noqa: E731
     name = lambda o: 'owned' if o == ME else 'other:' + o  # noqa: E731
     mine = lambda a: owners.get(a, '').split('/')[0] == ME  # noqa: E731
 
     def evidence(a):
         """The first rule that shows an owner: (owner, rule, strength, how, evidence) or None."""
+        if a in read and read[a]['strength'] != 'weak':
+            r = read[a]
+            return r['owner'], r['rule'], r['strength'], 'review', '%s (%s)' % (r['evidence'], r['source'])
         if a in ruled and ruled[a][0] not in ('undecided', 'none', '-') and ruled[a][2] in ('strong', 'probable'):
             o, rule, strength, _, file, why = ruled[a]
             return o, rule, strength, 'shared-rules', '%s: %s' % (file, why)
@@ -184,9 +192,9 @@ def decide(b, facts, owners, ruled, earlier, leads):
         if a in earlier and earlier[a]['state'] in BODY_STATES:
             rule, strength = BODY_STATES[earlier[a]['state']]
             return ME, rule, strength, 'earlier-list', earlier[a]['state'] + ': ' + earlier[a]['type_owner_evidence']
-        if not types and (mine(a) or a not in owners) and (k := facts.by_keys(a)):
+        if not types and a not in read and (k := facts.by_keys(a)):
             who = facts.owners_of(k[0])
-            if len(who) == 1 and (o := next(iter(who))) != 'undecided' and not o.startswith('unknown'):
+            if len(who) == 1 and (o := next(iter(who))) != 'undecided' and not o.startswith('unknown') and (o == ME or mine(a) or a not in owners):
                 sure = all(facts.owner[t][1] == 'strong' for t in k[0]) and sum(len(x) > 1 for x in facts.sets[k[0][0]]) >= 3
                 return o, 'R1', 'strong' if sure else 'probable', 'keys', 'holds the field names of %s: %s' % (' or '.join(sorted(k[0])), ' '.join(facts.sets[k[0][0]]))
         # A word such as Question or Broadcaster can be a variant of another enum: only a short function registered here may rest on one word.
@@ -251,6 +259,9 @@ def published_leads(b_end):
     for a, r in rulings().items():
         if r[3] == ME:
             out.setdefault(a, r[4] + ': lead exchange: ' + r[5])
+    for a, r in review().items():
+        if r['owner'] == 'undecided':
+            out.setdefault(a, 'review.tsv: %s (%s)' % (r['evidence'], r['source']))
     return {a: v for a, v in out.items() if a in b_end}
 
 

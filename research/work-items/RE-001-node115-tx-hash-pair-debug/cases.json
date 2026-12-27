@@ -1,0 +1,31 @@
+{
+ "builds": {
+  "pair": {
+   "manifest": "Cargo.toml",
+   "mangling": "legacy",
+   "units": 16,
+   "cargo": [
+    "--features",
+    "x"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "address": "0x4d99670",
+   "build": "pair",
+   "symbol": "^_ZN42_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "l1-shared",
+   "label": "<&(ConsensusTxHash, Tx) as Debug>::fmt: one entry of the transaction list of a client block; the transaction prints the Keccak-256 hash of its bytes",
+   "bindings": {
+    "^_ZN42_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4d99280",
+    "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$6update17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cda910",
+    "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+    "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$8finalize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cdad40",
+    "^_ZN80_\\$LT\\$node115_tx_hash_pair_debug\\.\\.ConsensusTxHash\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e05de0",
+    "^_RNvNtCs[0-9A-Za-z]+_4core3fmt5write(\\.llvm\\.\\d+)?$": "0x1680500",
+    "^_RNvXs0_NtNtCs[0-9A-Za-z]+_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str(\\.llvm\\.\\d+)?$": "0x1686bd0"
+   }
+  }
+ ]
+}

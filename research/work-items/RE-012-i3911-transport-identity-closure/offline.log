@@ -1,4 +1,4 @@
-Run on main 1044a4f5c7 with the files and the 4 labels of this change in place. The first command was run again after 0x4785a10 lost its flag.
+Run on main 0f1b8d2f65 with RE-012-i3911-transport-statics-others in place and closure.py reading the four point-5 companion packets (source-positions, block-in-place-locations, build-mode-cell, transport-statics-others).
 
 $ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/closure.py --check
 238 functions, 148917 bytes; 238 raw-equal, 0 equal outside fields
@@ -6,18 +6,18 @@ point 1 extents              pass
 point 2 raw-equal            pass
 point 3 relocation operands  pass
 point 4 code destinations    pass
-point 5 data destinations    FAIL; operand to an object whose function is a stand-in in the build: 44 (0x26fe940+1281 0x26ff210+821 0x26ff830+1185 0x2700010+782 0x27005e0+946 0x2700cc0+448 0x2701050+448 0x27013e0+448); panic Location that only a probe compiled: 32 (0x64375a8 0x644af18 0x644af48 0x644af60 0x644aff0 0x644b008 0x644b020 0x644b038)
+point 5 data destinations    pass
 point 6 unwind records       pass
 point 7 limits named         pass
 operands: 4343 leave their function, 4343 have a compiled relocation record; all recorded fields: 4435
 compiled names: 217 on 1237 code operands; 205 reach one body each, 12 generic ones several
-support: {'placed blind': 2324, 'placed without reading, says its packet': 966, 'predicted': 83, 'read, import': 31, 'read, nothing else': 262, 'read, the allocator entry point of that name': 30, 'read, the compiled content is equal': 218, 'read, the compiled function has equal code': 296, 'read, the compiled name is placed there elsewhere': 117, 'read, the compiled name is the import': 16}
+support: {'placed blind': 2324, 'placed without reading, says its packet': 966, 'predicted': 83, 'read, import': 31, 'read, nothing else': 251, 'read, the allocator entry point of that name': 30, 'read, the compiled content is equal': 229, 'read, the compiled function has equal code': 296, 'read, the compiled name is placed there elsewhere': 117, 'read, the compiled name is the import': 16}
 thread-local immediates: 117, of these 32 recorded only by the compiled load
-data operands: {'differs': 44, 'equal': 931, 'only a path or line difference': 302}
-panic Locations [objects, operands]: {'emitted by a transport build': [29, 119], 'emitted by matched source laid out at the position of #115': [21, 76], 'operation compiled by the packet of the window': [28, 90], 'probe only': [32, 115], 'probe; the library source has the panic there': [27, 55]}
+data operands: {'equal': 976, 'only a path or line difference': 301}
+panic Locations [objects, operands]: {'emitted by a transport build': [30, 120], 'emitted by matched source laid out at the position of #115': [53, 191], 'operation compiled by the packet of the window': [28, 90], 'probe; the library source has the panic there': [26, 54]}
 pointers to functions in the data windows used: {'matched': 75}
 windows with an unusual build: {'flag': 3}
-destinations: {'.bss, named': 1, '.data, equal': 26, '.data.rel.ro, equal': 190, '.data.rel.ro, pointers only, compared there': 1, '.rodata, equal': 256, 'function, equal outside fields': 139, 'function, raw-equal': 477, 'import, named': 8}
+destinations: {'.bss, named': 1, '.data, equal': 26, '.data.rel.ro, equal': 190, '.data.rel.ro, pointers only, compared there': 1, '.rodata, equal': 256, 'function, equal outside fields': 95, 'function, raw-equal': 521, 'import, named': 8}
 check passed; the committed files are current
 exit 0
 
@@ -54,7 +54,7 @@ exit 0
 
 $ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/sources.py --check --self-test
 wrong predictions: {'an equal object': 8, 'another closure': 3, 'another compiled form': 12, 'another copy': 18, 'another function': 5}
-operands to objects whose function has another body in the harness; the function of #115 is: {'equal outside fields': 2, 'raw-equal': 42}
+operands to objects whose function has another body in the harness; the function of #115 is: {'raw-equal': 44}
 bodies of wave 1: 3 equal to #115, no field read
 refused: another compiled form without a known name
 refused: a drop of another type for Observer
@@ -63,7 +63,84 @@ refused: two constants with other bytes
 refused: one changed byte in a body of wave 1
 exit 0
 
-The packets that compiled 18 bodies again, checked now without a compiler (last lines).
+The four point-5 companion packets, checked now without a compiler:
+
+$ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-source-positions/verify.py --self-test
+31 functions, 37504 bytes: code outside relocation fields equals #115
+109 operands of #115 there name a Location in base or net_utils; 97 name the same one in the build, 33 objects
+control rejected: path (0x4781880+207: #115 names ['base/src/lu.rs', 63, 46], the build ['base/src/lv.rs', 63, 46])
+control rejected: line (0x4781880+207: #115 names ['base/src/lu.rs', 63, 46], the build ['base/src/lu.rs', 62, 46])
+control rejected: column (0x4781880+207: #115 names ['base/src/lu.rs', 63, 46], the build ['base/src/lu.rs', 63, 47])
+control rejected: operand missing (0x4781880+207: #115 names ['base/src/lu.rs', 63, 46], the build None)
+control rejected: operand moved (0x4781880: a Location without a relocation field)
+control rejected: two Locations exchanged (0x4781880+194: #115 names ['net_utils/src/tcp/traffic_recorder.rs', 64, 47], the build ['base/src/lu.rs', 63, 46])
+control rejected: extent (0x4781880: not the extent of its unwind entry)
+control rejected: start (0x4781890: not a window of this program)
+control rejected: code digest bit (0x4781880: code outside relocation fields)
+control rejected: relocation field missing (0x4781880: code outside relocation fields)
+control rejected: program (0x4781880: not a window of this program)
+exit 0
+
+$ python3 -B research/work-items/RE-012-i3911-transport-block-in-place-locations/verify.py --check --self-test
+10 windows, 13147 bytes: equal outside 433 relocation fields
+0x64375a8 base/src/u.rs 531:9: 6 operands in 3 functions
+0x649db00 base/src/u.rs 531:9: 14 operands in 7 functions
+62 other operands name a Location that was not asked
+self-test: 8 of 8 damaged records are refused
+exit 0
+
+$ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-build-mode-cell/verify.py --self-test
+28 functions, 20166 bytes, code outside relocation fields equals #115
+30 operands name the cell 0x64f01c0; the cell compiled in the same program equals #115, with its initializer 0x1568de0
+control rejected: cell state bit (the compiled cell is not that of #115: ('differs', 'word at +24'))
+control rejected: cell address (cell)
+control rejected: initializer size (the cell names another function)
+control rejected: code digest bit (0x26fe940: code)
+control rejected: relocated range dropped (0x26fe940: code)
+control rejected: operand dropped (0x26fe940: operands)
+control rejected: window dropped (window list)
+control rejected: window start (window list)
+control rejected: program (0x26fe940: program or FDE)
+control rejected: node: code bit (0x26fe940: code)
+control rejected: node: branch bit (0x26fe940+38: branch to 0x5c842e1, no FDE start and not the PLT)
+control rejected: node: operand bit (0x26fe940: operands)
+control rejected: node: cell bit (the compiled cell is not that of #115: ('differs', 'word at +24'))
+control rejected: node: initializer bit (the compiled cell is not that of #115: ('differs', '+0: function body'))
+control rejected: older initializer (the cell names another function)
+exit 0
+
+$ python3 -B research/work-items/RE-012-i3911-transport-statics-others/verify.py --check --self-test
+0x47855c0+91 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+786 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+811 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+881 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+894 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+917 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+1061 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x47855c0+1078 -> 0x64fdc70 +0 -> 0x47834c0: 97 bytes, equal outside fields
+0x2b788e0+5046 -> 0x64f0190 +0 -> 0x15689d0: 331 bytes, equal outside fields
+0x5ab4390+5657 -> 0x64f0190 +0 -> 0x15689d0: 331 bytes, equal outside fields
+0x4784130+365 -> 0x64f06c0 +0 -> 0x17785f0: 383 bytes, equal outside fields
+0x47721f0+651 -> 0x64965c8 +32 -> 0x4772530: 1203 bytes, equal outside fields
+0x4781450+588 -> 0x64fdc60 +0 -> 0x4780990: 280 bytes, equal outside fields
+0x4785a10+594 -> 0x64fdcb0 +0 -> 0x47833c0: 254 bytes, equal outside fields
+0x47833c0: 12 of 19 fields lead to the same content as in #115
+0x4780990: 12 of 20 fields lead to the same content as in #115
+0x15689d0: 10 of 10 fields lead to the same content as in #115
+control rejected: body: 0x47855c0+91: transport function differs (1098 of 1098 bytes, 1 outside fields)
+control rejected: behind: 0x47855c0+91: function behind the slot differs (97 of 97 bytes, 1 outside fields)
+control rejected: shorter: 0x47855c0+91: transport function differs (1097 of 1098 bytes, None outside fields)
+control rejected: slot: 0x47721f0+651: the static has its pointers at other places
+control rejected: lost: 0x47855c0+91: no compiled chain
+control rejected: swapped: 0x4781450+588: function behind the slot differs (254 of 280 bytes, None outside fields)
+control rejected: static_bytes: 0x47855c0+91: bytes of the static differ
+control rejected: other_static: 0x47855c0+91: the compiled operand does not name the static
+control rejected: addend: 0x47855c0+91: #115 reaches 0x64fdc68, not the static
+control rejected: digest: target digest
+ok: 14 operands, 6 statics
+exit 0
+
+The packets that compiled 18 bodies again, checked on main 1044a4f5c7 (last lines; not run again):
 
 $ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-lz4-release/verify.py --self-test
 control rejected: Location line of 0.14.0 (locations.tsv: differs from #115)

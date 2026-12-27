@@ -65,7 +65,10 @@ class OperandContentAudit(unittest.TestCase):
         records = {r["start"] for r in json.loads((PACKET / "comparison.json").read_text())["records"]}
         classes = {(w["start"], f[3]) for w in doc["windows"] for f in w["fields"]}
         self.assertNotIn("never compiled", {c for _, c in classes})
-        self.assertLessEqual(records, {s for s, c in classes if c == "equal"})
+        # The audit covers the present windows of four components; a repaired one that moved to another owner left it.
+        left = {w["start"] for w in byte_progress.load_registry(ROOT)["windows"]
+                if w["component"] not in ("transport", "action-wire", "fees", "bridge")}
+        self.assertLessEqual(records - left, {s for s, c in classes if c == "equal"})
 
     def test_the_source_of_every_other_path_or_line_recomputes(self):
         done = run(PACKET / "locations.py", "--check")

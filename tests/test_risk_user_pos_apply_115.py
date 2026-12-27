@@ -7,6 +7,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research" / "work-items" / "RE-007-node115-risk-user-pos-apply"
 CRATE = ROOT / "src" / "node115-risk-user-pos-apply"
@@ -55,7 +57,7 @@ class UserPosApply115Test(unittest.TestCase):
         windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
         ours = [w for w in windows if w["id"] == rec["id"]]
         if ours:
-            self.assertIn("RE-007-node115-rest-order/", ours[0]["evidence"])
+            ours = packet_rows(ROOT, ours, "RE-007-node115-rest-order")
             self.assertNotIn("comparison_mode", ours[0])
 
     def test_corrupted_body_is_rejected(self):

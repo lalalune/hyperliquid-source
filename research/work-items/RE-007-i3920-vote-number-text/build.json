@@ -1,0 +1,67 @@
+{
+ "crates": [
+  {
+   "name": "jem",
+   "file": "src/jem.rs",
+   "units": 16,
+   "lib": true
+  },
+  {
+   "name": "dec",
+   "file": "src/dec.rs",
+   "units": 256,
+   "lib": true
+  },
+  {
+   "name": "ext",
+   "file": "src/ext.rs",
+   "units": 256,
+   "lib": true,
+   "extern": [
+    "dec"
+   ]
+  },
+  {
+   "name": "app",
+   "file": "src/app.rs",
+   "units": 256,
+   "extern": [
+    "dec",
+    "ext",
+    "jem"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "address": "0x25d5950",
+   "symbol": "number_text"
+  },
+  {
+   "address": "0x50bb630",
+   "symbol": "number_text"
+  }
+ ],
+ "externs": {
+  "_rjem_sdallocx": [
+   "0x635de30",
+   "tikv-jemalloc-sys 0.6.1 _rjem_sdallocx, matched on main"
+  ],
+  "_Unwind_Resume": [
+   "0x63f0a50",
+   "_Unwind_Resume: called with the caught exception at the end of the landing pad"
+  ],
+  ".*drop_in_place.*dec.*Error.*": [
+   "0x42320d0",
+   "drop_in_place of the shared node error (842 bytes, matched on main); this harness has a stand-in error type of the same size, alignment and named tags"
+  ],
+  ".*parse_decimal.*": [
+   "0x43099f0",
+   "exact decimal text parser, matched on main (node115-fp-l1-parse-decimal-43099f0); the harness has a stand-in body"
+  ],
+  ".*to_f64.*": [
+   "0x5c44b40",
+   "rust_decimal 1.36.0 Decimal::to_f64, matched on main (node115-ovf-vendor-5c44b40); the harness has a stand-in body"
+  ]
+ }
+}

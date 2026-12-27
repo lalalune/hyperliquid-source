@@ -33,7 +33,7 @@ use node115_orderbook::{Book, Books, OrderRecord, would_cross};
 use node115_orderbook::matching::CancelError;
 use vaults::deposit::PROTECTED_VAULT_SET_B;
 
-use crate::global_prices::PriceLedger;
+use crate::global_prices::{Opening, PriceLedger};
 use crate::ledgers::{put, take};
 use crate::leverage::Choice;
 use crate::trades::{Live, Trading, Venue, main_dex};
@@ -297,14 +297,14 @@ impl PerpLedger {
         ex.placement_counters = self.counters;
         ex.open_orders.counts = std::mem::take(&mut self.open_orders);
 
-        let mut venue = Venue { ex, live, prices };
+        let mut venue = Venue { ex, live, prices, opening: Opening::default(), hlp_cancel: None };
         let result = operation(&mut venue, self, books);
         let store_result = if result.is_ok() {
             self.trading.as_mut().map_or(Ok(()), |trading| trading.store(&mut venue))
         } else {
             Ok(())
         };
-        let Venue { mut ex, prices, .. } = venue;
+        let Venue { mut ex, prices, hlp_cancel, .. } = venue;
 
         for index in 0..self.markets.len() as u64 {
             if let Some(book) = ex.perp_books.get_mut(&PerpAsset(index)) {
@@ -317,6 +317,7 @@ impl PerpLedger {
         }
         let result = result?;
         store_result?;
+        self.prices.last_hlp_cancel = hlp_cancel.or(self.prices.last_hlp_cancel);
         self.next_order_id = ex.next_order_id;
         self.counters = ex.placement_counters;
         let house = &mut ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?.clearinghouse;
@@ -375,7 +376,7 @@ impl PerpLedger {
     }
 
     /// What the order checks read for `user`. No market here has an account
-    /// gate, and order types have no pending activation.
+    /// gate. [`Opening::apply`] adds the end of a post-only period.
     fn context(&self, user: Address, time_ms: u64) -> Option<OrderContext> {
         let risk = |market| OrderRisk {
             first_tier_leverage: self.first_leverage(market),
@@ -454,7 +455,7 @@ pub(crate) fn place(
     time_ms: u64,
     batch: &Batch,
 ) -> Result<Result<Vec<Result<u64, OrderError>>, u16>, String> {
-    let context = ledger.order_context(user, time_ms)?;
+    let context = venue.opening.apply(ledger.order_context(user, time_ms)?);
     let aliases = AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] };
     let accounts =
         OrderAccounts { aliases: &aliases, perp_users: &[], spot_users: &Default::default() };

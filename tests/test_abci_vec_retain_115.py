@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-node115-abci-vec-retain"
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 EXTENTS = [(0x3D98540, 0x3D98658)]
 ALREADY_REGISTERED = set()
@@ -30,7 +32,7 @@ class AbciVecRetain(unittest.TestCase):
             self.assertTrue(r["comparison"]["relocation_qualified"])
 
     def test_registry_rows(self):
-        rows = dict((w["start"], w) for w in byte_progress.load_registry(ROOT)["windows"]
+        rows = dict((w["start"], unfilled(w, DEPENDENCY_WAVES)) for w in byte_progress.load_registry(ROOT)["windows"]
                     if w["id"].startswith("node115-re008-abci-retain-"))
         recs = [r for r in json.loads((PACKET / "records.json").read_text())["records"]
                 if r["start"] not in ALREADY_REGISTERED]

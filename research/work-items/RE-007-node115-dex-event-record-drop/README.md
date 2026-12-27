@@ -29,6 +29,8 @@ sibling `0x5947550`. This is a decision from the callers, not a proof.
 
 - Sixteen codegen units, and `element` as a module of its own, so that the element drop is compiled apart from the record.
 - `jem.rs` is the allocator stand-in of the [small containers packet](../RE-007-node115-dex-registry-small-containers/).
+  Its size rule is adapted from [tikv-jemallocator](https://github.com/tikv/jemallocator) 0.6.0, MIT OR Apache-2.0
+  ([license](../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/LICENSE-MIT)).
 
 ## Evidence
 
@@ -49,8 +51,11 @@ compares the saved body without a build.
 
 ## Limits
 
-- Operands: the element drop and the drop of the optional rows are equal outside their own fields. Three callees are not: the nested node
-  (196 bytes here, 297 at `0x5a4c4f0`), the event (239 and 238 at `0x5a51250`) and the tree cursor `IntoIter::dying_next` (938 in both,
-  other bytes at `0x51dcf80`). They are the same operations at the same places, but this build does not prove them.
+- Operands: the element drop and the drop of the optional rows are equal outside their own fields. Three callees are not:
+  - the nested node: the copy that the record calls has 196 bytes, `0x5a4c4f0` has 297. The same build holds a second copy of this drop,
+    in the unit of the node's vector, that equals `0x5a4c4f0` outside its fields. So the released fields agree and only the inlining differs.
+  - the event, 239 bytes and 238 at `0x5a51250`: the same tests of the first word and the same releases at the same offsets, but the
+    two arms stand in the other order.
+  - the tree cursor `IntoIter::dying_next`, 938 bytes in both but laid out differently at `0x51dcf80`. The node sizes 496 and 592 agree.
 - The GOT slots lead to `_rjem_sdallocx` and `panic_in_cleanup` in the node.
 - Names and untouched fields are inferred. No gate changes.

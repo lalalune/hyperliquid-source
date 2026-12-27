@@ -4,7 +4,7 @@
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (105,896,032 bytes)
 - Source commit / reference commit: harness copied from this lane's round-3 model of `0x2a1fd20`
-  (independently authored MIT; no reth, alloy or Hyperliquid source), with one change: the table
+  (it follows published reth and alloy source, see "Origin of the source"), with one change: the table
   triple `Table`/`Tables` moves to the separate `ext` crate. Round 5 adds the `ext` feature
   `concrete_arc`, which gives `Table` the layout of `RE-008-node115-three-table-drop`.
 - Claim status: **negative result**. Facts about #115 are observations re-derived from the ELF.
@@ -14,6 +14,22 @@
 - Scope included: the poll `0x2a1fd20..0x2a21c6d` (8,013 B, FDE-bounded), its direct callees and
   the table-triple drop `0x29e4c10`. Scope excluded: matching the poll itself, which stays
   uncompared in the registry.
+
+## Origin of the source
+
+Earlier versions of this packet called the harness independently authored, without reth or alloy source. That claim is withdrawn.
+
+| Harness file | Follows | Equal code lines |
+| --- | --- | ---: |
+| `harness/z_forks/reth-rpc-eth-types/src/fee_history.rs` | reth `crates/rpc/rpc-eth-types/src/fee_history.rs`, `calculate_reward_percentiles_for_block` | 19 of 31 |
+| `harness/evm_rpc/src/reth_rpc_helpers_copied.rs` | reth `crates/rpc/rpc-eth-api/src/helpers/fee.rs`, `fee_history` | 26 of 65 |
+| `harness/src/lib.rs` | type definitions and fee helpers of reth-chainspec, alloy-eips, alloy-consensus, alloy-rpc-types-eth and alloy-hardforks | 93 of 263 |
+
+Compared with reth v2.4.1 (https://github.com/paradigmxyz/reth), alloy 2.5.0 and alloy-hardforks 0.4.12. The counts leave out white space, comments, attributes and very short lines. The node's exact reth revision is not established. How the
+text came into the harness is not recorded.
+reth, alloy and alloy-hardforks are MIT OR Apache-2.0. The MIT texts are in [harness/](harness/LICENSE-reth-MIT) and the adapted parts keep
+those terms. `harness/evm_rpc/src/evm_rpc.rs` and `harness/ext` show no such overlap (1 of 21 and 0 of 36 lines), nor do the models
+in the subfolders. The negative result does not depend on the origin.
 
 ## Question
 

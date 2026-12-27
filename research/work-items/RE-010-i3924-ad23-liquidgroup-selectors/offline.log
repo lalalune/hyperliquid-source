@@ -1,0 +1,27 @@
+RE-010 #3924 Liquidate group selectors, Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+Captured code read statically. Executed only the independent Rust replay.
+Verified three arm-10 callers. Rejected nine router and 43 operand mutations.
+Rechecked 213 selector cases and 426 routed cases against frozen traces.
+Length-only metadata probe changes classifier length from 558 to 565
+central 0x262bc00 to 0x262c27b raw 1617 / 1659 outside 11 RELA fields 1615 / 1615
+Verified symbol bindings, linked operands, full frames and placement of 1659 bytes.
+Unique among 3 same-length FDEs. Independent builds agree.
+Rejected 1659 changed bytes, 77 changed fields, 11 missing fields and default PHI build of 1675 bytes.
+Rust differential 71 cases. Static interpreter mutations 5 detected.
+Direct helper 0x46aac00 sizes 558 558 qualifies True unwind equal
+Direct helper 0x23876e0 sizes 538 538 qualifies True unwind equal
+Direct helper 0x26d59a0 sizes 236 236 qualifies True unwind equal
+Direct helper 0x24722c0 sizes 730 730 qualifies False unwind padding
+Direct helper 0x1680c10 sizes 25 25 qualifies True unwind equal
+Direct helper 0x1680cab sizes 20 20 qualifies True unwind equal
+records.json f8c6158b630db09d9fa0b944c63a1925088450c986d864a033b5814350c82000
+rebuilt.hex b2611245fd143473ca3e371148bf729088426a04220961b3aa23747b20c8ca2a
+action-dispatch-ad23-liquidgroup-selectors.json c3a3703146b51f8d4c71ae06e64c54f2ca972d9f81c31c35b43cf2a7c35e0581

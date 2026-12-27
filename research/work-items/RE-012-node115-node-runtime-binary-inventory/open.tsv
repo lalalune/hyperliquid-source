@@ -12,8 +12,6 @@ start	end	bytes	compare_state	owner_on_main	rule	strength	evidence
 0x2adce40	0x2ae00f8	12984	none		R5a	probable	own lines node/src/gossip_rpc_client.rs:29 node/src/local_abci_state.rs:21 node/src/local_abci_state.rs:32 node/src/local_abci_state.rs:123 and 1 more; its other lines are in l1 net_utils, crates that node uses and that do not use node
 0x2ae7fd0	0x2aeaef0	12064	none		R5a	probable	effects.tsv of RE-001-node115-ownership-rules: own source lines node/src/hl_node.rs:350 node/src/hl_node.rs:352 node/src/hl_node.rs:355; the file also appears in code of other components
 0x2cb37d0	0x2cb64f1	11553	none		R5a	probable	effects.tsv of RE-001-node115-ownership-rules: own source lines node/src/hl_node.rs:350 node/src/hl_node.rs:352 node/src/hl_node.rs:355; the file also appears in code of other components
-0x2ae41e0	0x2ae6d66	11142	none		R5a	probable	own lines node/src/hl_node.rs:165 node/src/hl_node.rs:179 node/src/hl_node.rs:205 node/src/hl_node.rs:206 and 4 more; its other lines are in l1, crates that node uses and that do not use node
-0x2cde430	0x2ce0dd1	10657	none		R5a	probable	own lines node/src/hl_node.rs:165 node/src/hl_node.rs:179 node/src/hl_node.rs:205 node/src/hl_node.rs:206 and 4 more; its other lines are in l1, crates that node uses and that do not use node
 0x5a5e290	0x5a60a43	10163	none		R5a	probable	own lines node/src/gossip_rpc.rs:77 node/src/gossip_rpc.rs:89 node/src/gossip_rpc.rs:107 node/src/node_port.rs:32 and 1 more; its other lines are in base net_utils, crates that node uses and that do not use node
 0x5a6e1e0	0x5a70656	9334	none		R5a	probable	effects.tsv of RE-001-node115-ownership-rules: own source lines node/src/abci_latency_sampler.rs:60 node/src/node.rs:367 node/src/node.rs:410; the file also appears in code of other components
 0x2af45f0	0x2af652a	7994	none		R5a	probable	effects.tsv of RE-001-node115-ownership-rules: own source lines node/src/gossip_config.rs:135 node/src/gossip_config.rs:146 node/src/nv_stream.rs:97; the file also appears in code of other components
@@ -26,17 +24,17 @@ start	end	bytes	compare_state	owner_on_main	rule	strength	evidence
 0x2ae1690	0x2ae27b2	4386	none		R5a	strong	effects.tsv of RE-001-node115-ownership-rules: own source line node/src/utils.rs:66
 0x2b20040	0x2b21056	4118	none		R5a	strong	effects.tsv of RE-001-node115-ownership-rules: own source line node/src/evm_kvs.rs:61
 0x5a34440	0x5a3539f	3935	none		R5a	probable	own lines node/src/abci_latency_sampler.rs:60 node/src/node.rs:652 node/src/node.rs:732; its other lines are in net_utils, crates that node uses and that do not use node
-0x2cc02d0	0x2cc111b	3659	none		R5a	probable	own lines node/src/node_port.rs:45; its other lines are in net_utils, crates that node uses and that do not use node
 0x2ad5980	0x2ad655e	3038	none		R5a	strong	effects.tsv of RE-001-node115-ownership-rules: own source lines node/src/connections.rs:192 node/src/connections.rs:224
 0x2ad6560	0x2ad713e	3038	none		R5a	strong	effects.tsv of RE-001-node115-ownership-rules: own source lines node/src/connections.rs:192 node/src/connections.rs:224
 0x2a64130	0x2a64bd7	2727	extent-mismatch	node-runtime	R5a	probable	own lines node/src/node_port.rs:32; its other lines are in net_utils, crates that node uses and that do not use node
 0x2b905a0	0x2b91042	2722	extent-mismatch	node-runtime	R5a	probable	own lines node/src/node_port.rs:32; its other lines are in net_utils, crates that node uses and that do not use node
-0x5b2a130	0x5b2aa61	2353	none		R5a	strong	effects.tsv of RE-001-node115-ownership-rules: own source line node/src/group_and_seq_sampler.rs:169
 0x1eb4400	0x1eb4cf0	2288	relocation-qualified	foundation/vendored-crates	R1	strong	derive text names FirewallEntry
 0x526af20	0x526b810	2288	relocation-qualified	foundation/vendored-crates	R1	strong	derive text names FirewallEntry
 0x4fcb590	0x4fcbe58	2248	extent-mismatch	node-runtime	R7	weak	nothing in the body shows its owner, so it stays as on main. A type, key set or Location decides it
-0x4ec71b0	0x4ec79f7	2119	none		R5a	probable	effects.tsv of RE-001-node115-ownership-rules: own source lines node/src/artifact.rs:26 node/src/artifact.rs:30 node/src/artifact.rs:77; the file also appears in code of other components
 0x5a62220	0x5a628c8	1704	none		P	probable	effects.tsv of RE-001-node115-ownership-rules: RE-001-node115-open-lead-rulings (strong, reviewed): starts the gossip RPC status and request tasks; lu.rs:215 travels; between 0x5a61e40 (gossip_rpc.rs:62) and 0x5a628d0 (connections.rs:451). RE-001-node115-counter-owne
+0x5961a30	0x5961e32	1026	relocation-qualified	node-runtime/rust-alloc	R2b	probable	registered as a copy of library code (node-runtime/rust-alloc), with a closure of node inlined: own lines node/src/visor_time_lock.rs:233
+0x561b550	0x561b84f	767	relocation-qualified	node-runtime	R7	weak	nothing in the body shows its owner, so it stays as on main. A type, key set or Location decides it
+0x4dfe550	0x4dfe6c6	374	relocation-qualified	node-runtime	R7	weak	nothing in the body shows its owner, so it stays as on main. A type, key set or Location decides it
 0x18724a0	0x18725e1	321	relocation-qualified	foundation/vendored-crates	R1	strong	derive text names FirewallEntry
 0x4846e70	0x4846fb1	321	relocation-qualified	foundation/vendored-crates	R1	strong	derive text names FirewallEntry
 0x250dbf0	0x250dd0f	287	relocation-qualified	foundation/vendored-crates	R1	probable	answers.tsv of RE-001-node115-ownership-rules: newtype variant writer: enum and variant name come from the arguments, the only type it names is the value, a Content newtype "PriorityRate" (12) around a u32; T4 reviewed. The outer enum is not in the body

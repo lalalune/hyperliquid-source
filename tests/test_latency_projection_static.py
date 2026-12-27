@@ -28,7 +28,7 @@ class LatencyProjectionTests(unittest.TestCase):
 
     def mutate(self,va,value=None):
         b=bytearray(self.data);o=self.offset(va);b[o]=b[o]^1 if value is None else value
-        return b
+        return bytes(b)
 
     def test_retained_native_full_fde_and_argument_records(self):
         self.assertEqual(self.report,json.loads((subject.PACKET/'records.json').read_text()))
@@ -53,14 +53,14 @@ class LatencyProjectionTests(unittest.TestCase):
 
     def test_real_cap_and_divisor_counterfactuals(self):
         changed=bytearray(self.data);o=self.offset(0x459718);changed[o:o+8]=struct.pack('<d',120)
-        p=subject.parameters(changed)
+        p=subject.parameters(bytes(changed))
         self.assertEqual(subject.numeric_projection(p,120,0),{'observer_value':120,'record_value':120})
         self.assertEqual(subject.numeric_projection(self.params,120,0)['observer_value'],60)
-        with self.assertRaisesRegex(ValueError,'parameters changed'):subject.analyze(changed)
+        with self.assertRaisesRegex(ValueError,'parameters changed'):subject.analyze(bytes(changed))
         changed=bytearray(self.data);o=self.offset(0x458d50);changed[o:o+8]=struct.pack('<d',1e6)
-        p=subject.parameters(changed)
+        p=subject.parameters(bytes(changed))
         self.assertEqual(subject.numeric_projection(p,1,500000000),{'observer_value':60,'record_value':501})
-        with self.assertRaisesRegex(ValueError,'parameters changed'):subject.analyze(changed)
+        with self.assertRaisesRegex(ValueError,'parameters changed'):subject.analyze(bytes(changed))
 
     def test_actual_guards_signed_normalization_observer_and_record_operands(self):
         for va in [0x51c9aa8,0x51c9acb]:
@@ -79,7 +79,7 @@ class LatencyProjectionTests(unittest.TestCase):
         offsets={struct.unpack_from('<Q',self.data,p)[0]:p for p in range(sec['offset'],sec['offset']+sec['size'],24)}
         for slot in subject.BINDINGS:
             changed=bytearray(self.data);changed[offsets[slot]+16]^=1
-            with self.assertRaisesRegex(ValueError,'relocation changed'):subject.analyze(changed)
+            with self.assertRaisesRegex(ValueError,'relocation changed'):subject.analyze(bytes(changed))
         with self.assertRaisesRegex(ValueError,'source path changed'):subject.analyze(self.mutate(0x44bf3e))
         for slot in [0x64a3618,0x64a3630]:
             with self.assertRaisesRegex(ValueError,'Location changed'):subject.analyze(self.mutate(slot+16))

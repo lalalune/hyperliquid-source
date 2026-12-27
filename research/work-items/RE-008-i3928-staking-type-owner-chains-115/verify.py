@@ -15,9 +15,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path[:0] = [str(ROOT / 'tools'), str(HERE.parent / 'RE-008-i3928-staking-residual-ownership-115')]
+sys.path[:0] = [str(ROOT / 'tools'), str(HERE.parent / 'RE-008-i3928-staking-residual-ownership-115'), str(ROOT / 'tests')]
 import byte_progress  # noqa: E402
 from image115 import Image  # noqa: E402
+from replaced_rows import owner_moved  # noqa: E402
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 PW = 'text:struct PendingWithdrawals with 2 elements'
@@ -77,7 +78,9 @@ def main():
         if not check(img, users, r):
             raise SystemExit('caller evidence missing for ' + r['reader'])
         w = reg[int(r['reader'], 16)]
-        if w['component'] != 'staking' or w['end'] != int(r['reader_end'], 16) or w.get('dependency', '') != r['dependency']:
+        then = {**w, 'dependency': r['dependency'] or None}  # a recorded owner move may have dropped the tag since
+        if w['component'] != 'staking' or w['end'] != int(r['reader_end'], 16) or not (
+                w.get('dependency', '') == r['dependency'] or owner_moved(then, w)):
             raise SystemExit('registry does not show staking for ' + r['reader'])
         total += w['end'] - w['start']
         print('%s %-11s visitor %s thunk %s <- %s  %s %s' % (r['reader'], r['format'], r['visitor'], r['thunk'], r['thunk_caller'], w['id'], r['dependency'] or '-'))

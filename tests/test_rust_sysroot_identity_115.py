@@ -79,12 +79,18 @@ class RustSysrootIdentity115Tests(unittest.TestCase):
                 if w['id'].startswith('node115-sysid-')}
         # Several source builds cover the same FDE. Check this packet's
         # candidate even where the registry counts a different build.
-        shared = [w for w in self.registry['windows']
-                  if w.get('prior_candidate', {}).get('id', '').startswith('node115-sysid-')
-                  and not w['id'].startswith('node115-sysid-')]
+        def sysid_prior(w):
+            # A later relocation fill keeps the row it replaced, so the build of this packet can sit deeper in the chain.
+            p = w.get('prior_candidate')
+            while isinstance(p, dict):
+                if p.get('id', '').startswith('node115-sysid-'):
+                    return {**{k: v for k, v in w.items() if k != 'prior_candidate'}, **p}
+                p = p.get('prior_candidate')
+            return None
+        shared = [w for w in self.registry['windows'] if sysid_prior(w) and not w['id'].startswith('node115-sysid-')]
         self.assertTrue(shared)
         for active in shared:
-            prior = active['prior_candidate']
+            prior = sysid_prior(active)
             self.assertNotIn(active['start'], rows)
             for field in ('start', 'end', 'target_body_sha256'):
                 self.assertEqual(active[field], prior[field])

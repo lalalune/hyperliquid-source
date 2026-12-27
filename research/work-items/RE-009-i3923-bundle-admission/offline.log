@@ -1,0 +1,21 @@
+blocks.tsv: 15 rows, the same
+gate.tsv: 20 rows, the same
+order.tsv: 6 rows, the same
+0x5867680 0xc6 -> 0x36 (the tag of a refused bundle): other rows [2]
+0x5867a9b 0x84 -> 0x85 (the branch on the result of the gate): other rows [1, 2, 3]
+0x5867aeb 0xa2 -> 0xa3 (the tag of an admitted nonce): other rows [1, 2, 3]
+0x3c3d221 0x02 -> 0x01 (the CSigner vote that a signer may send): other rows [5, 6, 7, 8]
+0x3c3d10c 0xdc -> 0xdd (the vote that a signer in the jail may send): other rows [9]
+0x560dcbf 0x40 -> 0x48 (the counter of attempts, ctr.tn): other rows [1, 2, 3]
+0x548ca91 0x86 -> 0x87 (the action that runs first, `noop`): other rows [1, 2, 3, 5]
+
+Single changes to src/hl-node/src/block_actions/bundles.rs, each run with
+`cargo test --offline --lib -- bundles bundle_of_a` (4 tests, all pass without a change):
+
+no gate: bundles_give_the_replies_and_files_of_115, accounts_without_a_row_come_in_... fail
+nonce result not used: bundles_give_the_replies_and_files_of_115 fails
+attempt not counted: bundles_give_the_replies_and_files_of_115 fails
+new nonce set without its place: bundles_give_the_replies_and_files_of_115 fails
+order of the block: bundles_give_the_replies_and_files_of_115, without_a_state_file_... fail
+cancels with the post-only orders: a_bundle_runs_in_the_order_of_115 fails
+every bundle let in, as before: bundles_give_the_replies_and_files_of_115, accounts_without_a_row_come_in_... fail

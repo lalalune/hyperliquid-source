@@ -1,0 +1,50 @@
+{
+ "shard": "seven-risk-01-1226",
+ "source_kind": "Independent Rust 1.95.0 probe",
+ "builds": {
+  "rows": {
+   "manifest": "harness/Cargo.toml",
+   "package": "rows",
+   "units": 2
+  },
+  "positions": {
+   "manifest": "harness/Cargo.toml",
+   "package": "positions",
+   "units": 16
+  }
+ },
+ "cases": [
+  {
+   "address": "0x2321a30",
+   "build": "rows",
+   "symbol": "^_RNvXsa_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtCs[0-9A-Za-z]+_4rows3RowENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneBH_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<Vec<Row> as Clone>::clone for rows of 0x278 bytes with a pair of orders (0x2321a30); the drop functions 0x22ff590 and 0x22ff600 that it calls on unwind have another body in this build",
+   "bindings": {
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RNvXs6_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3mapINtB5_3MapINtNtB7_6cloned6ClonedINtNtNtBb_5slice4iter4IterINtCs[0-9A-Za-z]+_4rows5OrderINtNtBb_6option6OptionINtB1L_3QtyNtB1L_4UnitEEEEENcINtNtNtBb_3ops9try_trait17NeverShortCircuitB1I_E0ENtNtNtB9_6traits18unchecked_iterator17UncheckedIterator14next_uncheckedB1L_(\\.llvm\\.\\d+)?$": "0x296d3c0",
+    "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_5array5GuardINtCs[0-9A-Za-z]+_4rows5OrderINtNtB4_6option6OptionINtB13_3QtyNtB13_4UnitEEEEEB13_(\\.llvm\\.\\d+)?$": "0x22ff600",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtCs[0-9A-Za-z]+_4rows3RowEEB1f_(\\.llvm\\.\\d+)?$": "0x22ff590",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x5b87d90",
+   "build": "positions",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtCs[0-9A-Za-z]+_9positions13AssetPositionEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtB2g_10filter_map9FilterMapINtB13_6L1IteryNtB13_3PosENCNvB13_2it0ENCB3W_s_0EE9from_iterB13_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "Collects the output rows of the positions with a size other than zero: Vec::from_iter over the position map (0x5b87d90)",
+   "bindings": {
+    "^_RINvXCs[0-9A-Za-z]+_9positionsINtB3_6L1IteryNtB3_3PosENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator8find_mapNtB3_3RowQNCNvB3_2it0EB3_(\\.llvm\\.\\d+)?$": "0x54400d0",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_9positions(\\.llvm\\.\\d+)?$": "0x5963a10",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtCs[0-9A-Za-z]+_9positions13AssetPositionEEB1f_(\\.llvm\\.\\d+)?$": "0x5b28850"
+   }
+  }
+ ]
+}

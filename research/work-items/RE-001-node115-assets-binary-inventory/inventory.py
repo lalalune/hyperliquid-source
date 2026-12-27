@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / 'AGENTS.md').is_file())
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE))
-import bodykeys, features, receiver, spec, windows  # noqa: E402,E401
+import bodykeys, features, receiver, spec, state, windows  # noqa: E402,E401
 
 ME = spec.ME
 TYPES = set(spec.TYPES)
@@ -22,7 +22,7 @@ ITEMS = ROOT / 'research/work-items'
 RULES = ITEMS / 'RE-001-node115-ownership-rules'
 UTILITY = re.compile(r'(?:base|global_constants)/|l1/src/(?:qtys|asset)/')  # files whose lines always travel (rule R5a)
 SETTLED = ('reviewed', 'file', 'path', 'payload')  # bases of type-owners.tsv that count as strong (step T4)
-PEER = {'transport', 'bridge', 'fees', 'action-wire'}  # another session owns these; no move to or from them without its yes
+NOW = {ME, 'info-api', 'action-dispatch', 'staking', 'evm-rpc', 'abci', 'vaults'}  # components of one session; every other owner has to agree to a move first
 LIB, CORE = 'foundation/vendored-crates', 'foundation/rust-core'
 DROP = re.compile(r'drop_in_place|drop glue|\bDrop of\b|as Drop')
 MODULE = {'exchange': 'exchange', 'clearinghouse': 'risk', 'spot_clearinghouse': 'risk', 'book': 'orderbook', 'bole': 'l1-shared', 'abci': 'abci', 'vault': 'vaults', 'action': 'action-wire',
@@ -60,8 +60,12 @@ def key_rows():
 
 
 def published():
-    """start -> row of effects.tsv, the answer of the ownership rules for this function."""
-    return {int(r['address'], 16): r for r in table(RULES / 'effects.tsv')}
+    """start -> row of effects.tsv, the answer of the ownership rules for this function. The answers of round three that are not in that table come from their own."""
+    out = {int(r['address'], 16): r | {'from': 'effects.tsv'} for r in table(RULES / 'effects.tsv')}
+    for r in table(RULES / 'answers-round-3.tsv'):
+        if r['answer'] != 'open':
+            out.setdefault(int(r['address'], 16), r | {'evidence': r['reason'], 'from': 'answers-round-3.tsv'})
+    return out
 
 
 class Decider:
@@ -101,6 +105,7 @@ class Decider:
                 raise SystemExit('%#x: keys.tsv says that %s are %s; the body does not show it' % (a, ' '.join(keys), how))
         self.kind, self.byte_names, self.up_cache = {}, {}, {}
         self.receivers = receiver.Receivers(b, b.starts)
+        self.state = state.decided()
         self.core = {a for a in b.starts if self.own(a)}
         self.same = collections.defaultdict(list)
         for r in b.rows:
@@ -170,7 +175,7 @@ class Decider:
     def own(self, a):
         """(rule, strength, how, evidence) when the body itself shows assets, else None."""
         if a not in self.kind:
-            self.kind[a] = self._own(a)
+            self.kind[a] = self._own(a) if a not in self.state else ('R4', 'probable', 'state', self.on_state(a)) if state.OWNER[self.state[a][0]] == ME else None
         return self.kind[a]
 
     def keys_of(self, a, table):
@@ -341,6 +346,8 @@ class Decider:
                 if not self.test(a, n):
                     raise SystemExit('%#x: decisions.tsv needs %s, the binary does not show it' % (a, n))
             return decision, rule, strength, 'by-hand', reason
+        if a in self.state and state.OWNER[self.state[a][0]] != ME:
+            return 'other:' + state.OWNER[self.state[a][0]], 'R4', 'probable', 'state', self.on_state(a) + '; a line of assets in it is inlined'
         if self.own(a):
             return (ME, *self.own(a))
         r = self.ruled.get(a)
@@ -365,7 +372,7 @@ class Decider:
             return 'other:' + to, 'R5a', 'probable' if any(x[0] in self.far for x in self.locs[a]) else 'strong', 'own-line', 'own source line ' + ' '.join('%s:%d' % x for x in sorted(at)[:3])
         if r and r['strength'] != 'weak' and not self.circular(a, r):
             to = r['owner_under_rules']
-            return ('other:' if to != ME else '') + to, r['rule'], r['strength'], 'rules', 'effects.tsv: ' + r['evidence']
+            return ('other:' if to != ME else '') + to, r['rule'], r['strength'], 'rules', r['from'] + ': ' + r['evidence']
         why = 'no type, key or line of its own'
         if r and r['evidence'].startswith('its own line says'):
             why = r['evidence'].split(': ne)')[0] + ')'
@@ -378,6 +385,9 @@ class Decider:
         if name and name != ME:
             return 'other:' + name, 'R7', 'weak', 'owner-on-main', why + '; the owner on main stays'
         return 'undecided', 'R7', 'weak', 'no-evidence', why + ('; the owner on main stays' if name else '; no window') + '. A type, key set, line or receiver decides it'
+
+    def on_state(self, a):
+        return 'works on %s, its argument %s (state.tsv)' % self.state[a]
 
     def test(self, a, need):
         kind, _, v = need.partition(':')
@@ -436,7 +446,7 @@ def goal(r):
 
 def waits(r):
     """The change needs the yes of the session that owns the other side, or that session makes it."""
-    return r['start'] in spec.AGREED or bool({r['owner_on_main'].split('/')[0], goal(r).split('/')[0]} & PEER)
+    return r['start'] in spec.AGREED or not {r['owner_on_main'], goal(r)} <= NOW
 
 
 def moving(r):
@@ -482,13 +492,13 @@ def weak(rows):
 
 
 def moves(rows):
-    """Owner changes that a strong or probable row asks for. now: may be moved; peer: needs the yes of the session that owns the other side."""
+    """Owner changes that a strong or probable row asks for. now: may be moved, both sides belong to one session; peer: needs the yes of the session that owns the other side."""
     return text(['start', 'bytes', 'owner_on_main', 'proposed', 'scope', 'rule', 'strength', 'evidence'],
                 [[r['start'], r['bytes'], r['owner_on_main'], goal(r), 'peer' if waits(r) else 'now', r['rule'], r['strength'], r['evidence']] for r in rows if moving(r)])
 
 
 def differences(rows, ruled):
-    """effects.tsv of the ownership rules against this table: every function that one side gives to assets with a sign and the other does not."""
+    """The answers of the ownership rules against this table: every function that one side gives to assets with a sign and the other does not."""
     out = []
     for r in rows:
         e = ruled.get(int(r['start'], 16))
@@ -502,6 +512,7 @@ def differences(rows, ruled):
 def write():
     reg = windows.Registry()
     b = features.Binary()
+    state.proved(b)
     d = Decider(b, reg.owners())
     rows, now = [], d.table_rows()
     inside = {int(r[0], 16) for r in now}

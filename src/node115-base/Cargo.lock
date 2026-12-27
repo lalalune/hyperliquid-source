@@ -11,6 +11,14 @@ name = "autocfg"
 version = "1.5.1"
 
 [[package]]
+name = "cc"
+version = "1.13.0"
+dependencies = [
+ "find-msvc-tools",
+ "shlex",
+]
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 
@@ -20,6 +28,10 @@ version = "0.4.38"
 dependencies = [
  "num-traits",
 ]
+
+[[package]]
+name = "find-msvc-tools"
+version = "0.1.17"
 
 [[package]]
 name = "futures-core"
@@ -98,6 +110,7 @@ dependencies = [
  "node115-wide-byte-select",
  "parking_lot",
  "rustc-hash",
+ "tikv-jemallocator",
  "tokio",
  "tracing",
 ]
@@ -324,8 +337,28 @@ name = "scopeguard"
 version = "1.2.0"
 
 [[package]]
+name = "shlex"
+version = "2.0.1"
+
+[[package]]
 name = "smallvec"
 version = "1.16.6"
+
+[[package]]
+name = "tikv-jemalloc-sys"
+version = "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+dependencies = [
+ "cc",
+ "libc",
+]
+
+[[package]]
+name = "tikv-jemallocator"
+version = "0.6.0"
+dependencies = [
+ "libc",
+ "tikv-jemalloc-sys",
+]
 
 [[package]]
 name = "tokio"

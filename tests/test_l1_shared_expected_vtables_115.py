@@ -21,7 +21,17 @@ class L1SharedExpectedVtables115(unittest.TestCase):
     def test_replay(self):
         done = subprocess.run([sys.executable, str(PACKET / "vtables.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(done.stdout, (PACKET / "offline.log").read_text().split("\n", 1)[1])
+        # Other packets keep registering data windows, so the last line can only grow.
+        *lines, left_out = done.stdout.splitlines()
+        *recorded, left_out_then = (PACKET / "offline.log").read_text().splitlines()[1:]
+        self.assertEqual(lines, recorded)
+        prefix = "left out, already a data window of another packet: "
+        now, then = (line.removeprefix(prefix).split() for line in (left_out, left_out_then))
+        self.assertTrue(left_out.startswith(prefix) and left_out_then.startswith(prefix))
+        self.assertLessEqual(set(then[1:]), set(now[1:]))
+        self.assertEqual((int(now[0]), int(then[0])), (len(now) - 1, len(then) - 1))
+        own = {r["address"] for r in json.loads((PACKET / "records.json").read_text())["vtables"]}
+        self.assertFalse(own & set(now[1:]))
 
     def test_counts(self):
         records = json.loads((PACKET / "records.json").read_text())

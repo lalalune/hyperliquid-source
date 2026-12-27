@@ -91,7 +91,7 @@ class Places:
 
 
 def references(b, starts, places):
-    """-> data references by address, functions by address, imports, other sections, how each function is reached, count of indirect calls"""
+    """-> data references by address, functions by address, imports, other sections, how each function is reached, (calls and jumps through a pointer, calls alone)"""
     data, code, imports, other, how = (collections.defaultdict(set) for _ in range(5))
     for a in starts:
         for kind, to, _ in decode(b, a):
@@ -106,7 +106,7 @@ def references(b, starts, places):
                 data[s, at].add(a)
             else:
                 other[s].add(a)
-    return data, code, imports, other, how, sum(b.row[a].indirect for a in starts)
+    return data, code, imports, other, how, (sum(b.row[a].indirect for a in starts), sum(pointer_calls(b, a) for a in starts))
 
 
 def what(b, section, va):
@@ -218,11 +218,21 @@ def numbers(rows, unwind, data, calls, fields, extra):
     return out | extra['calls']
 
 
+def pointer_calls(b, a):
+    """Calls (not jumps) of a body whose target is a register or memory that is not rip-relative."""
+    import capstone
+    from capstone import x86 as X
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    return sum(i.group(X.X86_GRP_CALL) and i.operands[0].type != X.X86_OP_IMM and not (i.operands[0].type == X.X86_OP_MEM and i.operands[0].mem.base == X.X86_REG_RIP)
+               for i in md.disasm(b.image.read('.text', a, b.size[a]), a) if i.operands)
+
+
 def extras(found, data):
     d, _, imports, other, _, indirect = found
     bare = {(r[0], int(r[1], 16)) for r in data if not r[5]}
     return {s: len(set().union(*(u for k, u in d.items() if k[0] == s and k in bare))) for s in PARTS} | {
-        'calls': {'imported_symbols': len(imports), 'calls_through_a_pointer': indirect, 'other_places': {k: len(v) for k, v in sorted(other.items())}}}
+        'calls': {'imported_symbols': len(imports), 'calls_through_a_pointer': indirect[1], 'jumps_through_a_pointer': indirect[0] - indirect[1], 'other_places': {k: len(v) for k, v in sorted(other.items())}}}
 
 
 def rows_of(name):

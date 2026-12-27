@@ -40,23 +40,43 @@
       "target_body_sha256": "7c60cee1f3b29d76bc1d72c63f0566bd5b5ddb8fb0b65e36fe5c09cd5a93975c",
       "source_kind": "Compiled twin with shared PC-relative fields placed",
       "source": {
-        "path": "research/work-items/RE-001-node115-copy-followup/linked.bin",
-        "offset": 1046,
-        "length": 369,
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "body_sha256": "264eb7197b5cb7d2202b8638cff051423db1c196edcadc277cf517512380c4b0"
+        "offset": 302249,
+        "length": 369,
+        "body_sha256": "7c60cee1f3b29d76bc1d72c63f0566bd5b5ddb8fb0b65e36fe5c09cd5a93975c"
       },
-      "evidence": "research/work-items/RE-001-node115-copy-followup/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-copy-followup/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
       "component": "foundation",
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-copy-followup-1c5f970",
+        "target": "node115",
+        "start": 29751664,
+        "end": 29752033,
+        "label": "same compiled body as node115-re008-store-release-4f34f60 (0x4f34f60), but 2 of 21 callee/data referents differ: +0x59 0x582c410->0x2337a10, +0x125 0x4f2d5f0->0x1c54340. Concrete type not established",
+        "boundary_basis": "Two complete node #115 FDEs with identical decoded operand layout",
+        "target_body_sha256": "7c60cee1f3b29d76bc1d72c63f0566bd5b5ddb8fb0b65e36fe5c09cd5a93975c",
+        "source_kind": "Compiled twin with shared PC-relative fields placed",
+        "source": {
+          "path": "research/work-items/RE-001-node115-copy-followup/linked.bin",
+          "offset": 1046,
+          "length": 369,
+          "encoding": "binary",
+          "body_sha256": "264eb7197b5cb7d2202b8638cff051423db1c196edcadc277cf517512380c4b0"
+        },
+        "evidence": "research/work-items/RE-001-node115-copy-followup/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-copy-followup/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "component": "foundation",
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-copy-followup-26b5490",
@@ -68,23 +88,43 @@
       "target_body_sha256": "760bd7b770c46fa39a00f90bfc781fc8d228ec3ad2d92486d8519dc3128f66b4",
       "source_kind": "Compiled twin with shared PC-relative fields placed",
       "source": {
-        "path": "research/work-items/RE-001-node115-copy-followup/linked.bin",
-        "offset": 1415,
-        "length": 369,
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "body_sha256": "1070680f2d19d3e9770c7432cab7bbaf1815b42eb1e14e6f63b513c9cd686786"
+        "offset": 648629,
+        "length": 369,
+        "body_sha256": "760bd7b770c46fa39a00f90bfc781fc8d228ec3ad2d92486d8519dc3128f66b4"
       },
-      "evidence": "research/work-items/RE-001-node115-copy-followup/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-copy-followup/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
       "component": "foundation",
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-copy-followup-26b5490",
+        "target": "node115",
+        "start": 40588432,
+        "end": 40588801,
+        "label": "same compiled body as node115-re008-store-release-4f34f60 (0x4f34f60), but 2 of 21 callee/data referents differ: +0x59 0x582c410->0x2337a10, +0x125 0x4f2d5f0->0x26a8b80. Concrete type not established",
+        "boundary_basis": "Two complete node #115 FDEs with identical decoded operand layout",
+        "target_body_sha256": "760bd7b770c46fa39a00f90bfc781fc8d228ec3ad2d92486d8519dc3128f66b4",
+        "source_kind": "Compiled twin with shared PC-relative fields placed",
+        "source": {
+          "path": "research/work-items/RE-001-node115-copy-followup/linked.bin",
+          "offset": 1415,
+          "length": 369,
+          "encoding": "binary",
+          "body_sha256": "1070680f2d19d3e9770c7432cab7bbaf1815b42eb1e14e6f63b513c9cd686786"
+        },
+        "evidence": "research/work-items/RE-001-node115-copy-followup/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-copy-followup/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "component": "foundation",
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-copy-followup-34ae830",
@@ -96,23 +136,43 @@
       "target_body_sha256": "f79e5046233ad2ea92ad7a45a3b8ad0bffd4a91b9a5e0865e7bb221e4873d90e",
       "source_kind": "Compiled twin with shared PC-relative fields placed",
       "source": {
-        "path": "research/work-items/RE-001-node115-copy-followup/linked.bin",
-        "offset": 1784,
-        "length": 369,
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "body_sha256": "459ddc7020ffc0228db4d3e4ef78fe40a19d9bd2850dd4d72da38f4b568a8e1b"
+        "offset": 448998,
+        "length": 369,
+        "body_sha256": "f79e5046233ad2ea92ad7a45a3b8ad0bffd4a91b9a5e0865e7bb221e4873d90e"
       },
-      "evidence": "research/work-items/RE-001-node115-copy-followup/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-copy-followup/records.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "component": "foundation",
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-copy-followup-34ae830",
+        "target": "node115",
+        "start": 55240752,
+        "end": 55241121,
+        "label": "same compiled body as node115-re008-store-release-4f34f60 (0x4f34f60), but 2 of 21 callee/data referents differ: +0x59 0x582c410->0x41d42a0, +0x125 0x4f2d5f0->0x34a38e0. Concrete type not established",
+        "boundary_basis": "Two complete node #115 FDEs with identical decoded operand layout",
+        "target_body_sha256": "f79e5046233ad2ea92ad7a45a3b8ad0bffd4a91b9a5e0865e7bb221e4873d90e",
+        "source_kind": "Compiled twin with shared PC-relative fields placed",
+        "source": {
+          "path": "research/work-items/RE-001-node115-copy-followup/linked.bin",
+          "offset": 1784,
+          "length": 369,
+          "encoding": "binary",
+          "body_sha256": "459ddc7020ffc0228db4d3e4ef78fe40a19d9bd2850dd4d72da38f4b568a8e1b"
+        },
+        "evidence": "research/work-items/RE-001-node115-copy-followup/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-copy-followup/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        },
+        "component": "foundation",
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-copy-followup-36e0740",
@@ -124,23 +184,43 @@
       "target_body_sha256": "082cdb11dc853f45f1b5b93aa88bf12aacc5493ba0206def4d5fbf101fdf4598",
       "source_kind": "Compiled twin with shared PC-relative fields placed",
       "source": {
-        "path": "research/work-items/RE-001-node115-copy-followup/linked.bin",
-        "offset": 2153,
-        "length": 369,
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "body_sha256": "c32d610b0c33f4553918e5cdc129bcaed7bae188d18716e3269c6b4bdffaaaa4"
+        "offset": 484358,
+        "length": 369,
+        "body_sha256": "082cdb11dc853f45f1b5b93aa88bf12aacc5493ba0206def4d5fbf101fdf4598"
       },
-      "evidence": "research/work-items/RE-001-node115-copy-followup/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-copy-followup/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "component": "foundation",
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-copy-followup-36e0740",
+        "target": "node115",
+        "start": 57542464,
+        "end": 57542833,
+        "label": "same compiled body as node115-re008-store-release-4f34f60 (0x4f34f60), but 2 of 21 callee/data referents differ: +0x59 0x582c410->0x41d42a0, +0x125 0x4f2d5f0->0x36ceb70. Concrete type not established",
+        "boundary_basis": "Two complete node #115 FDEs with identical decoded operand layout",
+        "target_body_sha256": "082cdb11dc853f45f1b5b93aa88bf12aacc5493ba0206def4d5fbf101fdf4598",
+        "source_kind": "Compiled twin with shared PC-relative fields placed",
+        "source": {
+          "path": "research/work-items/RE-001-node115-copy-followup/linked.bin",
+          "offset": 2153,
+          "length": 369,
+          "encoding": "binary",
+          "body_sha256": "c32d610b0c33f4553918e5cdc129bcaed7bae188d18716e3269c6b4bdffaaaa4"
+        },
+        "evidence": "research/work-items/RE-001-node115-copy-followup/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-copy-followup/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "component": "foundation",
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-xcopy-16e71a0",
@@ -152,21 +232,41 @@
       "target_body_sha256": "239bedde07c1d4a353744f8c460ad70b2bc2c6ce6f5a23dc12090cbd672979c9",
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
       "boundary_basis": "Complete .text FDE, matched to 369-byte Rust STT_FUNC via registered twin",
-      "evidence": "research/work-items/RE-001-node115-i11355-a/evidence.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
       "source": {
-        "path": "research/work-items/RE-008-i3926-rpc-store-constructor/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 4691,
+        "offset": 119971,
         "length": 369,
-        "body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270"
+        "body_sha256": "239bedde07c1d4a353744f8c460ad70b2bc2c6ce6f5a23dc12090cbd672979c9"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-i11355-a/evidence.json",
-        "pointer": [
-          "relocations"
-        ]
-      },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-xcopy-16e71a0",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Drop glue, strict copy of 0x4f34f60 at 0x16e71a0",
+        "start": 24015264,
+        "end": 24015633,
+        "target_body_sha256": "239bedde07c1d4a353744f8c460ad70b2bc2c6ce6f5a23dc12090cbd672979c9",
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+        "boundary_basis": "Complete .text FDE, matched to 369-byte Rust STT_FUNC via registered twin",
+        "evidence": "research/work-items/RE-001-node115-i11355-a/evidence.json",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-rpc-store-constructor/bodies.bin",
+          "encoding": "binary",
+          "offset": 4691,
+          "length": 369,
+          "body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-i11355-a/evidence.json",
+          "pointer": [
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-xcopy-475ccd0",
@@ -178,21 +278,41 @@
       "target_body_sha256": "c41dd5f3d2a12db4e85dcc7bf8db344f7bba990e170b60f740bba33ed0a777c4",
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
       "boundary_basis": "Complete .text FDE, matched to 369-byte Rust STT_FUNC via registered twin",
-      "evidence": "research/work-items/RE-001-node115-i11355-a/evidence.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-008-i3926-rpc-store-constructor/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 4691,
+        "offset": 119902,
         "length": 369,
-        "body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270"
+        "body_sha256": "c41dd5f3d2a12db4e85dcc7bf8db344f7bba990e170b60f740bba33ed0a777c4"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-i11355-a/evidence.json",
-        "pointer": [
-          "relocations"
-        ]
-      },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-xcopy-475ccd0",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Drop glue, strict copy of 0x4f34f60 at 0x475ccd0",
+        "start": 74829008,
+        "end": 74829377,
+        "target_body_sha256": "c41dd5f3d2a12db4e85dcc7bf8db344f7bba990e170b60f740bba33ed0a777c4",
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+        "boundary_basis": "Complete .text FDE, matched to 369-byte Rust STT_FUNC via registered twin",
+        "evidence": "research/work-items/RE-001-node115-i11355-a/evidence.json",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-rpc-store-constructor/bodies.bin",
+          "encoding": "binary",
+          "offset": 4691,
+          "length": 369,
+          "body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-i11355-a/evidence.json",
+          "pointer": [
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-xcopy-4763890",
@@ -204,21 +324,41 @@
       "target_body_sha256": "d212de851c85064df0f8c14e96f4aaeb687f403b1befe153b3be713a6535e4ea",
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
       "boundary_basis": "Complete .text FDE, matched to 369-byte Rust STT_FUNC via registered twin",
-      "evidence": "research/work-items/RE-001-node115-i11355-a/evidence.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-008-i3926-rpc-store-constructor/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 4691,
+        "offset": 120271,
         "length": 369,
-        "body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270"
+        "body_sha256": "d212de851c85064df0f8c14e96f4aaeb687f403b1befe153b3be713a6535e4ea"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-i11355-a/evidence.json",
-        "pointer": [
-          "relocations"
-        ]
-      },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-xcopy-4763890",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Drop glue, strict copy of 0x4f34f60 at 0x4763890",
+        "start": 74856592,
+        "end": 74856961,
+        "target_body_sha256": "d212de851c85064df0f8c14e96f4aaeb687f403b1befe153b3be713a6535e4ea",
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+        "boundary_basis": "Complete .text FDE, matched to 369-byte Rust STT_FUNC via registered twin",
+        "evidence": "research/work-items/RE-001-node115-i11355-a/evidence.json",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-rpc-store-constructor/bodies.bin",
+          "encoding": "binary",
+          "offset": 4691,
+          "length": 369,
+          "body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-i11355-a/evidence.json",
+          "pointer": [
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-i11390-box-dispatch-155fa60",
@@ -229,21 +369,41 @@
       "end": 22411987,
       "label": "Box dyn FnOnce dispatch with jemalloc cleanup in std thread path",
       "target_body_sha256": "0245fd4c45f38064e928d93112e16c78d8569c85c89d67a99dfe5c4aa983cac1",
-      "evidence": "research/work-items/RE-002-node115-i11390-b/record.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json",
       "source": {
-        "path": "research/work-items/RE-002-node115-i11390-b/dispatch.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 67108,
         "length": 115,
-        "body_sha256": "362459393dddf1b4b896e41a9d7754b56477d84d6a79118f448df486dd456baa"
+        "body_sha256": "0245fd4c45f38064e928d93112e16c78d8569c85c89d67a99dfe5c4aa983cac1"
       },
       "source_kind": "Rust 1.95.0 ThinLTO probe.rs dispatch",
       "boundary_basis": "Complete #115 FDE and post-LTO STT_FUNC",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-i11390-b/record.json",
-        "pointer": [
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-i11390-box-dispatch-155fa60",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 22411872,
+        "end": 22411987,
+        "label": "Box dyn FnOnce dispatch with jemalloc cleanup in std thread path",
+        "target_body_sha256": "0245fd4c45f38064e928d93112e16c78d8569c85c89d67a99dfe5c4aa983cac1",
+        "evidence": "research/work-items/RE-002-node115-i11390-b/record.json",
+        "source": {
+          "path": "research/work-items/RE-002-node115-i11390-b/dispatch.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 115,
+          "body_sha256": "362459393dddf1b4b896e41a9d7754b56477d84d6a79118f448df486dd456baa"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO probe.rs dispatch",
+        "boundary_basis": "Complete #115 FDE and post-LTO STT_FUNC",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-i11390-b/record.json",
+          "pointer": [
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -303,23 +463,43 @@
       "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
       "target_body_sha256": "e061ccee0fbfc69911b244591005f9ecffded4a44befc182d5266dab984c6ed8",
       "source": {
-        "path": "research/work-items/RE-007-node115-i3920-step2-b/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 634,
+        "offset": 339552,
         "length": 1292,
-        "body_sha256": "8611f81350e67222dc4d35b3dbee59efc78273e3dfa1cd5dd407647a782edd4e"
+        "body_sha256": "e061ccee0fbfc69911b244591005f9ecffded4a44befc182d5266dab984c6ed8"
       },
       "boundary_basis": "Complete #115 .text FDE and equal-length rustc 1.95.0 STT_FUNC",
-      "evidence": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
-        "pointer": [
-          "windows",
-          1,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-alloc"
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-i3920-sub-deployers-454e780",
+        "target": "node115",
+        "start": 72673152,
+        "end": 72674444,
+        "label": "alloc VecDeque::retain_mut for nonempty sub-deployer sets (0x454e780)",
+        "component": "foundation",
+        "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+        "target_body_sha256": "e061ccee0fbfc69911b244591005f9ecffded4a44befc182d5266dab984c6ed8",
+        "source": {
+          "path": "research/work-items/RE-007-node115-i3920-step2-b/bodies.bin",
+          "encoding": "binary",
+          "offset": 634,
+          "length": 1292,
+          "body_sha256": "8611f81350e67222dc4d35b3dbee59efc78273e3dfa1cd5dd407647a782edd4e"
+        },
+        "boundary_basis": "Complete #115 .text FDE and equal-length rustc 1.95.0 STT_FUNC",
+        "evidence": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+          "pointer": [
+            "windows",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "boundary_basis": "Complete #115 .text FDE and rustc 1.95.0 ThinLTO STT_FUNC with FDE",

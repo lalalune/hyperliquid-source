@@ -1,0 +1,53 @@
+{
+ "title": "Value of an account in one class of holdings",
+ "source_kind": "Independent Rust, rustc 1.95.0, post-ThinLTO object, 4 codegen units",
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "val_bin",
+   "all_units": 4
+  },
+  "later": {
+   "manifest": "harness/Cargo.toml",
+   "package": "val_later",
+   "all_units": 4
+  }
+ },
+ "bindings": {
+  "^_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow(\\.llvm\\.\\d+)?$": "0x1681de0",
+  "^_Unwind_Resume": "0x63f0a50",
+  "^_ZN111_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter_nested\\.\\.SpecFromIterNested\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter": "0x5b89cf0",
+  "^_ZN4core3ptr50drop_in_place\\$LT\\$val_l1\\.\\.clearinghouses\\.\\.Error\\$GT\\$": "0x44e0810",
+  "^_ZN6val_l114clearinghouses7DEFAULT": "0x64fda80",
+  "^_ZN8val_base14overflow_event": "0x4524e40",
+  "^_ZN8val_base21IndexMap\\$LT\\$K\\$C\\$V\\$GT\\$3get": "0x4716be0",
+  "^_rjem_sdallocx": "0x635de30",
+  "^account$": "0x369a210",
+  "^account_value$": "0x36931e0",
+  "^free_balance$": "0x3c3bf50",
+  "^price$": "0x3bf61d0",
+  "^quote$": "0x434f790",
+  "^spot_total$": "0x3bf4cb0",
+  "^totals$": "0x3beb980"
+ },
+ "cases": [
+  {
+   "address": "0x5575680",
+   "build": "main",
+   "symbol": "11class_value17h",
+   "component": "abci",
+   "label": "Value of an account in one class of holdings: perps, spot, staked, account, vaults"
+  },
+  {
+   "address": "0x5575f60",
+   "build": "later",
+   "symbol": "11class_value17h",
+   "component": "abci",
+   "label": "Value of an account in one class of holdings: perps, spot, staked, account, vaults; second layout"
+  }
+ ]
+}

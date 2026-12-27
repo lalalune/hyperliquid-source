@@ -627,6 +627,8 @@ mod tests {
             ex: Exchange::new(),
             live: Live::default(),
             prices: Default::default(),
+            opening: Default::default(),
+            hlp_cancel: None,
         };
         venue
             .ex

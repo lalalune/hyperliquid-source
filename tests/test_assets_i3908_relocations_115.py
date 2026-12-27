@@ -25,9 +25,10 @@ def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-004-i3908-assets-relocations"
 
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
+from replaced_rows import MOVED, earlier_registry  # noqa: E402
 
 
 def _load_rebuild():
@@ -153,10 +154,15 @@ class AssetsI3908RelocationsTest(unittest.TestCase):
         self.assertFalse(self.mod._witness_matches(owner, candidate, rows, load))
 
     def test_deterministic_rebuild_and_counts(self) -> None:
-        placed, rejected, comp, _delta = self.mod.run_placement(ROOT, ROOT / "research/byte-windows.json")
+        with earlier_registry(ROOT, PACKET.name) as registry:
+            placed, rejected, comp, _delta = self.mod.run_placement(ROOT, registry)
         self.assertEqual(placed, self.placed)
         self.assertEqual(rejected, self.rejected)
-        self.assertEqual(comp["summary"], self.comp["summary"])
+        # One census window that this packet did not change now belongs to info-api.
+        with MOVED.open() as table:
+            self.assertIn("0x2f18e80\tnode115-fp-ser3-assets-2f18e80\tassets\t\tinfo-api\t\t\n", table)
+        total = self.comp["summary"]["total_pre_swarm_assets_windows"]
+        self.assertEqual(comp["summary"], {**self.comp["summary"], "total_pre_swarm_assets_windows": total - 1})
         self.assertEqual(comp["witness_bindings"], self.comp["witness_bindings"])
         self.assertEqual(comp["records"], self.comp["records"])
         s = self.comp["summary"]

@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / 'research/work-items/RE-001-node115-l1map-debug-entries'
 SHARD = ROOT / 'research/byte-windows/fp-foundation.json'
@@ -22,7 +24,9 @@ class L1MapDebugEntries(unittest.TestCase):
 
     def test_registered_window_points_here(self):
         rel = str(HERE.relative_to(ROOT))
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if (w.get('prior_candidate') or w)['source']['path'].startswith(rel)]
+        rows = [w for w in json.loads(SHARD.read_text())['windows'] if w['id'].startswith('node115-l1map-debug-entries-')]
+        mine = packet_rows(ROOT, rows, HERE.name)
+        self.assertTrue(all(w['source']['path'].startswith(rel) for w in mine))
         self.assertEqual([(w['start'], w['end']) for w in mine], [(0x2e36800, 0x2e36951), (0x4e03d60, 0x4e03eb1)])
         self.assertEqual(mine[0]["component"], "foundation")
 

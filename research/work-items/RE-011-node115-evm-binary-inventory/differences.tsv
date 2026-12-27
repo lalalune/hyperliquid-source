@@ -1,4 +1,5 @@
 here	starts	reason
 evm	0x1f16c30 0x3fdede0	the body reads with the visitor of EvmUserState, whose expecting text it holds (features.py); effects.tsv saw no name in it and left the owner on main
-evm	0x2a1dd50 0x42119d0 0x4fb7b60 0x4fb8990	undecided on both sides; main has them under evm, so they are counted as weak
-evm	0x38bf120 0x38e1760 0x38e23a0 0x38e5070 0x38e6d40 0x38e81a0 0x38e93e0 0x433bcf0 0x433dc40 0x434bda0	effects.tsv calls them undecided because they hold no type or Location of the component; the receiver or the handler table named in decisions.tsv makes them probable here
+evm	0x42119d0	undecided on both sides; main has it under evm, so it is counted as weak
+evm	0x38bf120 0x38e06a0 0x38e1760 0x38e23a0 0x38e2e10 0x38e5070 0x38e6d40 0x38e81a0 0x38e93e0 0x433bcf0 0x433dc40 0x434bda0	effects.tsv calls them undecided because they hold no type or Location of the component; the receiver or the handler table named in decisions.tsv makes them probable here
+evm	0x2334200 0x2336d60 0x44ef480	effects.tsv calls them undecided because they have no window; the body holds the whole variant or field set of TransactionWire or SignedAuthorizationWire (keys.tsv), and only evm reaches it

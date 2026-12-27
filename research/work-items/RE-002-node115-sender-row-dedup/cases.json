@@ -1,0 +1,24 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "target": "tx"
+  }
+ },
+ "bindings": {
+  "^_RNvMNtNtNtCs[0-9A-Za-z]+_5tokio4sync4mpsc4listINtB2_2TxINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEE5closeCs[0-9A-Za-z]+_2tx(\\.llvm\\.\\d+)?$": "0x581b8c0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h3f35578ec1ec198eE(\\.llvm\\.\\d+)?$": "0x5a8bd00"
+ },
+ "cases": [
+  {
+   "address": "0x4d5b660",
+   "build": "main",
+   "symbol": "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree17dedup_sorted_iterINtB4_15DedupSortedIterAhj14_.*4next.*$",
+   "label": "DedupSortedIter::next over a vector of 20-byte keys and 16-byte values that hold a tokio bounded Sender [stand-in types]",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

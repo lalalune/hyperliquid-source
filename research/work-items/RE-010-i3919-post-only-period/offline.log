@@ -1,0 +1,51 @@
+$ python3 -B research/work-items/RE-010-i3919-post-only-period/verify.py
+static: 7 functions use the words, 3 encode them, 12 twins
+renew: 65 states, 28 set the end
+cancel: 53 cases in 2 functions, 18 keep the time
+code: 240 states, codes 0/1/2: [75, 60, 105]; orders, TWAP orders, triggered orders, withdraw3 and the slices agree
+repeat: 60 cases, 16 due
+0x54ae096 0x02 -> 0x01: 4 cases change (the chain is at least 2)
+0x54ae207 0x86 -> 0x82: 6 cases change (30 seconds exactly are not enough)
+0x54ae367 0x38 -> 0x37: 19 cases change (200 blocks)
+0x54ae36b 0x72 -> 0xeb: 6 cases change (the sum of the height stops at the largest number)
+0x458cde 0x3e -> 0x3f: 7 cases change (it is 30 seconds)
+0x4593ae 0x5e -> 0x5f: 26 cases change (it is 120 seconds)
+0x55688a8 0x74 -> 0x75: 42 cases change (a cancel by another address keeps no time)
+0x556f394 0x74 -> 0x75: 42 cases change (a cancel by another address keeps no time)
+0x55ff999 0x73 -> 0x77: 21 cases change (the exact time is reached)
+0x55ff9aa 0x73 -> 0x77: 60 cases change (the exact height is reached)
+0x55ff9b6 0x78 -> 0x77: 14 cases change (it is 5,000 blocks)
+0x517beaf 0x02 -> 0x03: 1 cases change (only a limit order can be post-only)
+0x517c709 0x02 -> 0x03: 1 cases change (the same for spot)
+0x5597af3 0x73 -> 0x77: 60 cases change (withdraw3 at the exact height)
+0x5a22514 0x73 -> 0x77: 60 cases change (a triggered order at the exact height)
+exit 0
+
+$ python3 -B research/work-items/RE-010-i3919-post-only-period/mutants.py
+unchanged: 7 passed, 0 failed
+blocks do not set the end: 6 passed, 1 failed
+orders and withdrawals do not ask: 5 passed, 2 failed
+one list of addresses is left out: 6 passed, 1 failed
+withdrawals do not read the height: 6 passed, 1 failed
+modifications do not ask: 6 passed, 1 failed
+the time of the cancel is lost: 5 passed, 2 failed
+the time is not stored: 4 passed, 3 failed
+the age of an update comes from the clock: 6 passed, 1 failed
+without a time the height is not asked: 6 passed, 1 failed
+30 seconds exactly are enough: 5 passed, 2 failed
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- post_only set_global only_the_canonical
+test block_actions::tests::post_only::a_block_sets_the_end_that_the_target_sets ... ok
+test block_actions::tests::set_global::an_old_update_is_not_repeated_while_the_target_is_closed ... ok
+test block_actions::tests::post_only::an_update_is_as_old_as_the_time_of_the_block_says ... ok
+test block_actions::tests::set_global::blocks_repeat_an_old_update_once_trading_is_open ... ok
+test block_actions::tests::post_only::a_block_behind_the_clock_repeats_no_update ... ok
+test block_actions::tests::set_global::an_old_update_is_repeated_once_in_each_period ... ok
+test block_actions::tests::set_global::a_block_that_would_do_more_is_refused ... ok
+test block_actions::tests::set_global::an_edited_action_gives_other_prices ... ok
+test block_actions::tests::post_only::a_pause_of_hlp_makes_blocks_post_only ... ok
+test block_actions::tests::set_global::blocks_set_prices_as_the_target_does ... ok
+test block_actions::tests::post_only::a_cancel_keeps_the_time_that_the_target_keeps ... ok
+test block_actions::tests::post_only::orders_and_withdrawals_wait_as_the_target_does ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 524 filtered out; finished in 22.21s

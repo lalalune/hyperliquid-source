@@ -15,7 +15,7 @@ def _prior(row):
     partial prior has no id/start/end, so packet_row and renamed_row fail
     on every such row instead of stepping back to the packet's row.
     """
-    prior = row["prior_candidate"]
+    prior = packet_files.replaced(row)
     kept = {key: value for key, value in row.items() if key != "prior_candidate"}
     if prior.get("component", row.get("component")) != row.get("component"):
         kept.pop("dependency", None)  # the tag belongs to the new owner

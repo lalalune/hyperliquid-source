@@ -16,6 +16,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 TARGET = ROOT / "artifacts/node/115/hl-node"
 SHARD = ROOT / "research/byte-windows/fde-twins-foundation.json"
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 CANON = 0x14cba20
 SUFFIX = " [FDE twin of 0x14cba20; relocation destinations unverified]"
 OLD = "anyhow object_downcast for timestamp errors (0x14cba20)" + SUFFIX
@@ -69,7 +71,9 @@ def main(write):
     later = vtable_labels(rd)
     names = dict(l.split(" ", 1) for l in (HERE / "typeids.txt").read_text().splitlines() if l.strip())
     doc = json.loads(SHARD.read_text())
-    rows = [w for w in doc["windows"] if w["id"].startswith("node115-fde-twin-") and "object_downcast" in w["label"]
+    # Later packets placed the operands of some twins and named E themselves; their rows keep the row checked here.
+    windows = doc["windows"] if write else as_registered(doc["windows"], "RE-001-node115-foundation-fde-twins")
+    rows = [w for w in windows if w["id"].startswith("node115-fde-twin-") and "object_downcast" in w["label"]
             and w["label"].endswith(SUFFIX)]
     canon = rd(CANON, 33)
     const = CANON + 12 + struct.unpack("<i", canon[8:12])[0]

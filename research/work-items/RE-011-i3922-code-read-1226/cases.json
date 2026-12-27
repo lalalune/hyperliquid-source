@@ -1,0 +1,55 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB[0-9A-Za-z]+_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB[0-9A-Za-z]+_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_ZN7sampler11get_account17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d48970",
+  "^_ZN7sampler8get_code17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d48830",
+  "^_RNvNtCs[0-9A-Za-z]+_9code_read5model6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB[0-9A-Za-z]+_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RNvXs[0-9A-Za-z]*_NtNtCs[0-9A-Za-z]+_4core3fmt3numjNtB[0-9A-Za-z]+_5Debug3fmt(\\.llvm\\.\\d+)?$": "0x2cefac0",
+  "5alloc4sync.*3ArcNtNtCs[0-9A-Za-z]+_13revm_bytecode8bytecode13BytecodeInnerE9drop_slow|_ZN5alloc4sync.*9drop_slow17h[0-9a-f]{16}E": "0x5bde820",
+  "^_rjem_sdallocx$": "0x635de30"
+ },
+ "slots": {
+  "12static_clone": [
+   "0x29f8750",
+   "0x2e22460"
+  ],
+  "13static_to_vec": [
+   "0x161be20"
+  ],
+  "13static_to_mut": [
+   "0x161bd80"
+  ],
+  "16static_is_unique": [
+   "0x29f8770",
+   "0x2e22480"
+  ],
+  "11static_drop": [
+   "0x29f8740",
+   "0x2e22450"
+  ]
+ },
+ "cases": [
+  {
+   "address": "0x2a4c480",
+   "symbol": "^_RNCINvM.*5reads4code",
+   "build": "main",
+   "component": "evm-rpc",
+   "label": "evm-rpc eth_getCode read callback: code hash of the account, then the unpadded code"
+  }
+ ]
+}

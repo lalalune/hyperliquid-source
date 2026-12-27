@@ -27,6 +27,141 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3908-total-rows-234b000",
+   "target": "node115",
+   "component": "assets",
+   "label": "Vec collector: total amount of a user for each token of an L1Map, as a float (0x234b000)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 37007360,
+   "end": 37009245,
+   "target_body_sha256": "fae422db58c63b0cfc745906091a042857eea56a808a1b86a515863946e5069c",
+   "evidence": "research/work-items/RE-004-node115-token-total-rows/census.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "source": {
+    "path": "research/work-items/RE-004-node115-token-total-rows/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1885,
+    "body_sha256": "7e3a28e2e80b770fd167e6fb8ff6635fe29d7c62297837029193fe0b990790bd"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-004-node115-token-total-rows/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-live-ids-5b70590",
+   "target": "node115",
+   "component": "assets",
+   "label": "Vec collector: notes the ids of a ring that have a live market in another list and keeps none (0x5b70590)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 95880592,
+   "end": 95881839,
+   "target_body_sha256": "f4f6a18a1548f6201a43c9c90c6824780832018b31b9d7b61da2db87105d7a63",
+   "evidence": "research/work-items/RE-004-node115-live-market-ids/census.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "source": {
+    "path": "research/work-items/RE-004-node115-live-market-ids/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1247,
+    "body_sha256": "706bfa108e68712739f4b7eeac43461b02b24b7cd606100f554a4a014c799ad0"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-004-node115-live-market-ids/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-live-ids-5b96cd0",
+   "target": "node115",
+   "component": "assets",
+   "label": "Vec collector: notes the ids of a ring that have a live market in another list and keeps none (0x5b96cd0)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 96038096,
+   "end": 96039343,
+   "target_body_sha256": "fa5b1db4c6277e7ab0fe66901d03e1b7479f22f8b5ef5de835f322a583001362",
+   "evidence": "research/work-items/RE-004-node115-live-market-ids/census.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "source": {
+    "path": "research/work-items/RE-004-node115-live-market-ids/bodies.bin",
+    "encoding": "binary",
+    "offset": 1247,
+    "length": 1247,
+    "body_sha256": "706bfa108e68712739f4b7eeac43461b02b24b7cd606100f554a4a014c799ad0"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-004-node115-live-market-ids/census.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-price-rows-2357a10",
+   "target": "node115",
+   "component": "assets",
+   "label": "Vec collector: asset and oracle price as a decimal for each perp of a dex, for a sorted map (0x2357a10)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 37059088,
+   "end": 37059837,
+   "target_body_sha256": "f4e72b8089f2be148f869f547768e6c130af8ca23fec6fb225210bfecf969608",
+   "evidence": "research/work-items/RE-004-node115-oracle-price-rows/census.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "source": {
+    "path": "research/work-items/RE-004-node115-oracle-price-rows/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 749,
+    "body_sha256": "aecf6fe280dfe1f1d77fc7b16802d6fe0c579bdb0689c45b22915f298c9712a2"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-004-node115-oracle-price-rows/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-deployed-tokens-2a918f0",
+   "target": "node115",
+   "component": "assets",
+   "label": "Closure of a Vec collector: one row for a token that an address deployed (names, first balances, markets, fee, gas, totals) (0x2a918f0)",
+   "source_kind": "first-party clean-room rebuild",
+   "start": 44636400,
+   "end": 44640601,
+   "target_body_sha256": "4b858d7e2687993cf369c5518ab73844e8528600ed1c5425bb2e2cb2ba724c03",
+   "evidence": "research/work-items/RE-004-node115-deployed-token-closure/census.json",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "source": {
+    "path": "research/work-items/RE-004-node115-deployed-token-closure/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 4201,
+    "body_sha256": "54d8b8c66c905973cf9daabb327c118e919dd16d39802a7380e89839a0c6c46e"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-004-node115-deployed-token-closure/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }

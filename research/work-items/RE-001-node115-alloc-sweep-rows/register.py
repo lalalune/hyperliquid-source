@@ -13,6 +13,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+from packet_files import unchanged  # noqa: E402
+
 ITEM = "research/work-items/RE-001-node115-alloc-sweep-rows"
 SHARD = "research/byte-windows/dep-rust-alloc-sweep-rows.json"
 SIZES = {"u8": (1, 1), "u32": (4, 4), "u64": (8, 8), "usize": (8, 8), "bool": (1, 1), "()": (0, 1)}
@@ -118,7 +121,7 @@ def main():
         reg["evidence_sha256"].update(digests)
         Path("research/byte-windows.json").write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n")
     reg = json.loads(Path("research/byte-windows.json").read_text())
-    assert Path(SHARD).read_text() == shard, "shard is stale"
+    assert unchanged(SHARD, shard.encode()), "shard is stale"
     assert SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())
     print("windows", len(json.loads(shard)["windows"]), "bytes", sum(w["end"] - w["start"] for w in json.loads(shard)["windows"]), "shard ok")
 

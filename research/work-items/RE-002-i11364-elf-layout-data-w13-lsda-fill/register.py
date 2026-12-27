@@ -29,7 +29,8 @@ names), never copied.
 """
 import argparse
 import bisect
-from collections import Counter
+import csv
+from collections import Counter, defaultdict
 import hashlib
 import importlib.util
 import json
@@ -193,6 +194,19 @@ def verify(row, ctx):
     return text[1:]
 
 
+def recorded_owners(ctx, rows):
+    """Give each function the owner its committed fill has, where a recorded later move explains the difference."""
+    fills = {w['address']: w for w in json.loads((ROOT / SHARD).read_text())['data_windows']}
+    before = defaultdict(set)
+    with (HERE.parent / 'RE-001-node115-function-owners/moved-windows.tsv').open() as moves:
+        for move in csv.DictReader(moves, delimiter='\t'):
+            before[int(move['start_va'], 16)].add((move['old_component'], move['old_dependency'] or None))
+    for va, _, _, start in rows:
+        owner = fills[va]['component'], fills[va].get('dependency')
+        if start in ctx.windows and owner in before[start]:
+            ctx.windows[start] = (ctx.windows[start][0], *owner)
+
+
 def build(ctx, rows):
     kept, left_out = [], Counter()
     for row in rows:
@@ -299,6 +313,7 @@ def main():
         return
     if args.check:
         rows = read_committed()
+        recorded_owners(ctx, rows)
         files, shard = build(ctx, rows)
         summary = json.loads(files['summary.json'])
         unwind.require(summary['fills'] == len(rows) and not summary['left_out'],

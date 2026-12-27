@@ -1,0 +1,33 @@
+component	start	what it does	packet that shows it
+dex-registry	0x4469de0	creation of a perp DEX: DEX limit, collateral and duplicate-name errors, new row of the registry	RE-007-i3920-dex-creation-success
+dex-registry	0x45294a0	reserve deployment gate of a HIP-3 row	RE-007-i3920-reserve-gate
+dex-registry	0x448cad0	setSubDeployers applied to one registry row	RE-010-node115-set-sub-deployers-action
+dex-registry	0x469e2e0	change loop of the sub-deployer table of a row	RE-010-node115-sub-deployer-table-insert
+dex-registry	0x469e170	selector and address membership in the sub-deployer table of a row	RE-010-node115-sub-deployer-table-insert
+dex-registry	0x446af70	Clearinghouses::get_by_name	RE-007-node115-dex-registry-logic-byte-matches
+dex-registry	0x446b070	Clearinghouses::get_mut_by_name	RE-007-node115-dex-registry-logic-byte-matches
+dex-registry	0x446aef0	Clearinghouses::get_by_coin: text before the first colon, then get_by_name	RE-007-node115-dex-registry-clearinghouses-identity
+dex-registry	0x446b170	one live DEX per deployer, over the rows of Clearinghouses	RE-007-node115-dex-registry-clearinghouses-identity
+dex-registry	0x446a860	error texts of the perp DEX name rules	RE-007-node115-dex-registry-clearinghouses-identity
+dex-registry	0x446ab10	perp DEX short-name rule	RE-007-node115-dex-registry-name-rules
+dex-registry	0x446b2f0	Clearinghouses::get	RE-007-node115-dex-registry-logic-byte-matches
+dex-registry	0x446b370	Clearinghouses::get	RE-007-node115-dex-registry-logic-byte-matches
+dex-registry	0x446b3f0	Clearinghouses::get_mut	RE-007-node115-dex-registry-logic-byte-matches
+dex-registry	0x276d060	Clearinghouses::get_by_asset	RE-007-node115-dex-registry-logic-byte-matches
+dex-registry	0x5b00e50	Clearinghouses::get_by_asset	RE-007-node115-dex-registry-logic-byte-matches
+dex-registry	0x5b00ee0	Clearinghouses::get_by_asset	RE-007-node115-dex-registry-logic-byte-matches
+dex-registry	0x4201750	PerpDexs::get	RE-007-node115-dex-registry-logic-byte-matches
+dex-registry	0x42017d0	PerpDexs::get_mut	RE-007-node115-dex-registry-logic-byte-matches
+dex-registry	0x38b3f90	registry slot: register an asset	RE-007-node115-dex-registry-slot-lifecycle
+dex-registry	0x38b4550	registry slot: commit	RE-007-node115-dex-registry-slot-lifecycle
+dex-registry	0x38b4bf0	registry slot: box a new PerpDex and Clearinghouse	RE-007-node115-dex-registry-slot-lifecycle
+dex-registry	0x38b4700	registry slot: apply	RE-007-node115-dex-registry-slot-apply
+dex-registry	0x38b4a40	registry slot: set	RE-007-node115-dex-registry-slot-set
+dex-registry	0x3f10940	PerpDex::push_book	RE-007-node115-dex-registry-register-asset
+dex-registry	0x448c930	asset setting of a registry row	RE-001-i3920-dexreg-asset-settings
+dex-registry	0x448d090	asset setting mode of a registry row	RE-001-i3920-dexreg-asset-settings
+dex-registry	0x449d7f0	asset setting lookup of a registry row	RE-007-node115-dexreg-asset-setting
+dex-registry	0x448d1f0	per-user flag of a registry row	RE-001-i3920-dexreg-user-flags
+dex-registry	0x448d3b0	per-user flag of a registry row	RE-001-i3920-dexreg-user-flags
+dex-registry	0x448cd50	HIP-3 user switch of a registry row	RE-007-i3916-dex-user-switch
+dex-registry	0x4527670	approval lookup and reducing guard over Clearinghouses	RE-007-node115-dex-registry-approval-identity

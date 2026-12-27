@@ -1,0 +1,71 @@
+{
+ "builds": {
+  "chainspec": {
+   "manifest": "harness/Cargo.toml",
+   "package": "chainspec-probe",
+   "target": "probe",
+   "cargo": [
+    "--bin",
+    "probe",
+    "--config",
+    "profile.release.package.chainspec.codegen-units=16"
+   ]
+  },
+  "state": {
+   "manifest": "harness/Cargo.toml",
+   "package": "state-probe",
+   "target": "state-probe",
+   "cargo": [
+    "--bin",
+    "state-probe",
+    "--config",
+    "profile.release.package.state.codegen-units=5"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "address": "0x5bcd9f0",
+   "build": "chainspec",
+   "symbol": "^_ZN9chainspec19make_genesis_header17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "reth-chainspec make_genesis_header: genesis fields, fork-dependent header fields and the state root of the genesis accounts",
+   "bindings": {
+    "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+    "^_ZN10alloy_trie4root8ethereum23state_root_ref_unhashed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bcf8c0",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+   }
+  },
+  {
+   "address": "0x5bcf8c0",
+   "build": "state",
+   "symbol": "^_ZN10alloy_trie4root8ethereum23state_root_ref_unhashed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "alloy-trie 0.9.5 state_root_ref_unhashed over the genesis accounts: hash the addresses, sort, encode each account and build the trie root",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_ZN102_\\$LT\\$core\\.\\.iter\\.\\.adapters\\.\\.map\\.\\.Map\\$LT\\$I\\$C\\$F\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.iterator\\.\\.Iterator\\$GT\\$4fold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bd3ba0",
+    "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+    "^_ZN7genesis113_\\$LT\\$impl\\$u20\\$core\\.\\.convert\\.\\.From\\$LT\\$genesis\\.\\.GenesisAccount\\$GT\\$\\$u20\\$for\\$u20\\$alloy_trie\\.\\.account\\.\\.TrieAccount\\$GT\\$4from17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x144a970",
+    "^_ZN10alloy_trie12hash_builder20HashBuilder\\$LT\\$K\\$GT\\$8add_leaf17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bcc1b0",
+    "^_ZN5alloc7raw_vec20RawVecInner\\$LT\\$A\\$GT\\$7reserve21do_reserve_and_handle17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bd35e0",
+    "^_ZN86_\\$LT\\$alloc\\.\\.vec\\.\\.into_iter\\.\\.IntoIter\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bd5080",
+    "^_ZN10alloy_trie12hash_builder20HashBuilder\\$LT\\$K\\$GT\\$4root17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc6ba0",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_ZN4core3ptr58drop_in_place\\$LT\\$alloy_trie\\.\\.hash_builder\\.\\.HashBuilder\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bd0470",
+    "^_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bd0980",
+    "^_ZN4core5slice4sort8unstable7ipnsort17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bd0a80",
+    "^_ZN4core3ptr135drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$alloy_primitives\\.\\.bits\\.\\.fixed\\.\\.FixedBytes\\$LT\\$32_usize\\$GT\\$\\$C\\$genesis\\.\\.GenesisAccount\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x5bcf080",
+     "0x5bd0410"
+    ],
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  }
+ ]
+}

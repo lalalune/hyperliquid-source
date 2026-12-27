@@ -1,0 +1,77 @@
+$ python3 -B research/work-items/RE-001-i3925-vaults-closing-audit/audit.py
+235 functions audited; 191 are on the current vaults list of 269, 78 of that list are not audited
+{
+ "functions": {
+  "count": 235,
+  "bytes": 355038,
+  "states": {
+   "raw-equal": 235
+  }
+ },
+ "fields": {
+  "count": 0,
+  "functions": 0,
+  "classes": {},
+  "types": {}
+ },
+ "references": {
+  ".data": {
+   "distinct": 6,
+   "compared": 6
+  },
+  ".data.rel.ro": {
+   "distinct": 169,
+   "compared": 169
+  },
+  ".rodata": {
+   "distinct": 429,
+   "compared": 429
+  },
+  "function": {
+   "distinct": 798,
+   "compared": 798
+  },
+  "got-function": {
+   "distinct": 78,
+   "compared": 78
+  },
+  "got-import": {
+   "distinct": 3,
+   "compared": 0
+  },
+  "plt": {
+   "distinct": 1,
+   "compared": 0
+  }
+ },
+ "records": {
+  "location": 82,
+  "str-record": 44,
+  "vtable": 43
+ },
+ "vtables": {
+  "count": 43,
+  "slots": 50,
+  "compared": 50
+ },
+ "unwind": {
+  "verdicts": {
+   "equal": 235
+  },
+  "lsda_functions": 75,
+  "lsda_bytes": 8071
+ }
+}
+CONTROL masks of the replaced row node115-w20-serde-core-17fdca0 at 0x17fdca0: 9 fields accepted unchanged
+CONTROL a mask moved by one byte: rejected (0x17fdca0: bytes differ outside the masks)
+CONTROL a mask removed: rejected (0x17fdca0: bytes differ outside the masks)
+CONTROL a PC32 or PLT32 field relabelled GOTPCREL: rejected (0x17fdca0+26: type 9 reaches .data.rel.ro)
+CONTROL an extent one byte short: rejected (0x17fdca0: not one FDE)
+CONTROL a function dropped from the table: rejected (functions differ)
+CONTROL a call or data destination changed: rejected (references differ)
+CONTROL a vtable size changed: rejected (vtables differ)
+CONTROL a field destination changed: rejected (0x17fdca0+26: archived field differs)
+CONTROL an unwind verdict lost: rejected (0x17fc1c0: unwind verdict lost)
+CONTROL all data windows lost: rejected (a comparison of a destination was lost)
+AUDIT PASS
+exit 0

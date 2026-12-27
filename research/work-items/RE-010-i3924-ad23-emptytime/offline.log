@@ -1,0 +1,44 @@
+$ taskset -c 7 python3 -Bu research/work-items/RE-010-i3924-ad23-emptytime/verify.py --rebuild --shard work/emptytime/shard.json
+Python 3.12.3 Capstone 5.0.7
+Linux #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 target 0x3becda0 0x3bed895
+L1Map SHA-256 92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+running 15 tests
+test cases::classify_extremes_by_sign_and_exponent ... ok
+test cases::clock_and_unsigned_deadline_boundaries ... ok
+test cases::clone_failure_keeps_two_vacant_entries_without_charging ... ok
+test cases::context_exits_before_history_or_selector ... ok
+test cases::fallback_is_dropped_once_and_bypasses_floor ... ok
+test cases::floor_precedes_scale_and_uses_the_second_operand_on_nan ... ok
+test cases::floor_tests_for_one_byte_of_value_one ... ok
+test cases::repeated_bucket_preserves_order_and_saturates_independently ... ok
+test cases::ring_hit_at_64_then_promotion_on_miss ... ok
+test cases::skipped_delay_overwrites_only_the_effective_clock ... ok
+test cases::strict_expiration_creates_the_count_but_skips_queue_and_clone ... ok
+test cases::tree_demotes_only_below_32 ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Two compiler objects agree. Inert tests and two negative builds passed.
+3 incoming calls through 0x64e7e98 557 instructions, 28 verified compiler operands
+Raw 2703/2805. Fixed 2693/2693. Placed 2805/2805. CIE, CFA and LSDA agree.
+Rejected the reordered key materialization and the 0.5 pool with identical text.
+Corruption rejections {'target_bit_flips': 2805, 'object_bit_flips': 2805, 'extent_changes': 4, 'changed_relocation_attributes': 140, 'constant_bytes': 20, 'frame_byte_flips': {'cie': 32, 'cfa': 68, 'lsda': 69}, 'other_frame_fields': 5}
+Additional release build agrees for L1Map 58b0a77b87d5cbdcbfb3f8f8412b5c1dbb7eebf6d69278c8fc775e26cd9a41e4
+Additional release build agrees for L1Map 8d2e146f13540406c2c427dae2e054d438546e941ca7fc513867ba26fe3a3e02
+Supplementary count-entry comparison in a saved object with preflight SHA-256 03e7f3af0ae6fee7b3c8c91353a7215f1916d5af0396eb95c057419ee72816d5
+Count entry 0x3cd0030 object SHA-256 812c355bbf3afd88565623ce1eaed65392b210574796c27058df0cc9a6fb255d target SHA-256 94d95a7647311cac046a31381a18fa21571796bc9c414bf6b1b0ee38266e9d4b
+Count entry 9 relocations, fixed 1029 of 1067 raw 1031 of 1103
+Count entry qualified False unwind differences ['cfa']
+First fixed differences [565, 569, 572, 579, 583, 587, 594, 732, 749, 872, 873, 875]

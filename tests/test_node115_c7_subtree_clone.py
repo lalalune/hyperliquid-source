@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/'research/work-items/RE-010-node115-c7-subtree-clone'
 sys.path.insert(0, str(ROOT/'tools'))
 from byte_progress import load_registry  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 spec = importlib.util.spec_from_file_location('c7_subtree_clone', PACKET/'rebuild.py')
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -49,7 +51,8 @@ class C7SubtreeClone(unittest.TestCase):
         self.assertIn('0x5834f80', [o.get('destination') for o in operands])
 
     def test_registry_row_uses_the_packet(self):
-        rows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
+        # The row as this packet registered it, under any dependency relocation fill wave.
+        rows = {w['start']: unfilled(w, DEPENDENCY_WAVES) for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
             self.assertEqual(row['end'], record['end'])

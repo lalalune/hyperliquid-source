@@ -1,0 +1,5 @@
+#!/bin/sh
+# no Linux linker here: leave a stub so that a build script can go on to its object files
+while [ $# -gt 0 ]; do [ "$1" = -o ] && o=$2; shift; done
+[ -n "$o" ] && printf '#!/bin/sh\nexit 0\n' > "$o" && chmod +x "$o"
+exit 0

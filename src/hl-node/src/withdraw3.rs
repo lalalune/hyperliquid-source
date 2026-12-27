@@ -42,9 +42,16 @@ pub(crate) fn run(
         last_nonce: last_sends.get(&user).copied().unwrap_or(0),
         withdrawable: || usd::withdrawable(house, user),
     };
-    // The time and height from which withdrawals are open are not stored. Their
-    // defaults refuse nothing.
+    let opening = venue.opening;
     let gate = Gate {
+        // Only a time that the block has not reached is given, so `now` can stay zero.
+        open_time: opening.not_before.map_or((0, 0, 0), |at| {
+            let [date, seconds, nanos] = at.words();
+            (date as i32, seconds, nanos)
+        }),
+        open_height: opening.from_height,
+        height: opening.height,
+        base_height: opening.initial_height,
         latched,
         latch_ignored: bridge.oaw,
         bridge_balance: bridge.bal,

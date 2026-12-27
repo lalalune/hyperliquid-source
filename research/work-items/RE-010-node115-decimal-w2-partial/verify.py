@@ -168,6 +168,12 @@ def measure(write: bool) -> dict:
         first, candidate_record = candidate(Path(a))
         second, _ = candidate(Path(b))
     require(first == second, "candidate bodies differ across two offline builds")
+    if not write:
+        # The call fields hold distances inside the probe's own ELF, which move with the build folder; candidate() checked
+        # where they lead. Every other byte must be the recorded one.
+        kept = (HERE / "body.bin").read_bytes()
+        require(masked_equal(first, kept, CANDIDATE_FIELDS), "body.bin drift")
+        first = kept
     require(len(first) != SIZE, "partial candidate unexpectedly reached target extent; re-review required")
     same = sum(x == y for x, y in zip(first, bodies[0]))
     report = {
@@ -198,7 +204,6 @@ def measure(write: bool) -> dict:
         (HERE / "body.bin").write_bytes(blob)
         (HERE / "records.json").write_text(json.dumps(report, indent=2) + "\n")
     else:
-        require((HERE / "body.bin").read_bytes() == blob, "body.bin drift")
         require(json.loads((HERE / "records.json").read_text()) == report, "records.json drift")
     return report
 

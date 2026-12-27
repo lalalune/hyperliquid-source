@@ -12,6 +12,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
 from elf_index import sections
 from fde_extents import fde_extents
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import unfilled  # noqa: E402  (default pattern: relocation-fill packets only, which include the RE-002 i11390 waves)
 
 ELF = ROOT / "artifacts/node/115/hl-node"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -58,7 +60,7 @@ class P07CallframeResultDrop(unittest.TestCase):
 
     def test_windows_compare_with_destinations_and_controls(self):
         for i, r in enumerate(self.doc["records"]):
-            w = self.reg[r["id"]]
+            w = unfilled(self.reg[r["id"]])  # the row before the RE-002 relocation waves filled it
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (r["start"], r["end"], r["component"], r["dependency"]))
             if r["dependency"]:
                 self.assertTrue("stand-in" in w["label"] or "real type" in w["label"], w["label"])

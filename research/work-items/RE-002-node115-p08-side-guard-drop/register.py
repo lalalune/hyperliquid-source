@@ -8,6 +8,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools'))
+from packet_files import unchanged  # noqa: E402
+
 ITEM = 'research/work-items/RE-002-node115-p08-side-guard-drop'
 SHARD = 'research/byte-windows/orderbook-p08-side-guard-drop.json'
 LABELS = {
@@ -60,7 +63,7 @@ def main():
         style = {'indent': 2} if text.startswith('{\n') else {'separators': (',', ':')}
         Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n')
     reg = json.loads(Path('research/byte-windows.json').read_text())
-    assert Path(SHARD).read_text() == shard, 'shard is stale'
+    assert unchanged(SHARD, shard.encode()), 'shard is stale'
     assert SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())
     print('windows', len(windows()), 'shard ok')
 

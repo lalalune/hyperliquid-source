@@ -3,7 +3,10 @@ import copy
 import json
 from pathlib import Path
 import runpy
+import sys
 import unittest
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-revm-wave7-probe-scan"
@@ -35,7 +38,7 @@ class RevmWave7ProbeTests(unittest.TestCase):
 
     def test_registered_rows(self):
         shard = json.loads((ROOT / "research/byte-windows/dep-revm-wave7-probe.json").read_bytes())
-        self.assertEqual(shard["windows"], self.doc["windows"])
+        self.assertEqual([unfilled(w, DEPENDENCY_WAVES) for w in shard["windows"]], self.doc["windows"])
         self.assertEqual([(w["start"], w["component"], w.get("dependency")) for w in shard["windows"]],
                          [(0x4355F50, "foundation", "rust-core")])
 

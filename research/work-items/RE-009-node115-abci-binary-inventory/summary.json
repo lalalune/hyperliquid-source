@@ -1,24 +1,22 @@
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "functions_examined": 2899,
+  "functions_examined": 2860,
   "decisions": {
     "abci": 1741,
     "library": 459,
-    "other:assets": 7,
     "other:foundation": 46,
     "other:foundation/rust-core": 41,
-    "other:foundation/vendored-crates": 217,
+    "other:foundation/vendored-crates": 218,
     "other:l1-shared": 7,
-    "other:staking": 28,
-    "undecided": 353
+    "undecided": 348
   },
   "owned": {
-    "functions": 2083,
-    "bytes": 1123971,
+    "functions": 2080,
+    "bytes": 1122995,
     "states": {
-      "none": 4,
-      "raw-equal": 2060,
-      "relocation-qualified": 18,
+      "none": 2,
+      "raw-equal": 2055,
+      "relocation-qualified": 22,
       "unmatched": 1
     },
     "strength": {
@@ -31,8 +29,8 @@
         "bytes": 493983
       },
       "weak": {
-        "functions": 342,
-        "bytes": 286142
+        "functions": 339,
+        "bytes": 285166
       }
     },
     "rules": {
@@ -41,50 +39,47 @@
       "A3": 150,
       "R1": 121,
       "R5a": 38,
-      "R7": 342
+      "R7": 339
     }
   },
   "registered_under_abci": {
-    "functions": 2392,
-    "bytes": 1094012,
+    "functions": 2357,
+    "bytes": 1079158,
     "states": {
-      "raw-equal": 2391,
+      "raw-equal": 2352,
+      "relocation-qualified": 4,
       "unmatched": 1
     }
   },
   "registered_with_a_library_tag_not_counted": 458,
   "registered_under_abci_not_owned": {
-    "functions": 341,
-    "bytes": 93409,
+    "functions": 307,
+    "bytes": 67133,
     "decisions": {
-      "other:assets": 7,
       "other:foundation": 46,
       "other:foundation/rust-core": 38,
-      "other:foundation/vendored-crates": 217,
-      "other:l1-shared": 5,
-      "other:staking": 28
+      "other:foundation/vendored-crates": 218,
+      "other:l1-shared": 5
     }
   },
   "owned_but_registered_elsewhere": {
-    "functions": 32,
-    "bytes": 123368,
+    "functions": 30,
+    "bytes": 110970,
     "owners": {
       "consensus": 2,
       "evm": 6,
       "foundation": 2,
       "foundation/vendored-crates": 18,
-      "none": 4
+      "none": 2
     }
   },
   "owned_without_a_matching_window": [
     "0x2d23610",
     "0x2d25620",
-    "0x452aab0",
-    "0x5a04e40",
-    "0x5a06600"
+    "0x452aab0"
   ],
   "undecided_and_not_counted": {
-    "functions": 11,
-    "bytes": 91601
+    "functions": 9,
+    "bytes": 87063
   }
 }

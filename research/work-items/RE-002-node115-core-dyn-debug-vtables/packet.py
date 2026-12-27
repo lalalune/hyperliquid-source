@@ -3,7 +3,7 @@
 python3 packet.py          recompute and compare with records.json, offline.log and the shard
 python3 packet.py --write  rewrite them
 """
-import bisect, hashlib, json, re, struct, sys
+import bisect, hashlib, json, re, runpy, struct, sys
 from pathlib import Path
 from elftools.elf.elffile import ELFFile
 
@@ -60,12 +60,15 @@ def probe_vtables():
     return raw, out
 
 
-def registry():
+def registry(moved_back=False):
+    """The code windows and the data ranges; moved_back gives windows the owner they had before later owner moves."""
     reg = json.loads((ROOT / "research/byte-windows.json").read_bytes())
     ws = list(reg["windows"])
     for s in reg["shards"]:
         ws += json.loads((ROOT / s).read_bytes())["windows"]
     ws = sorted((w for w in ws if w.get("target") == "node115"), key=lambda w: w["start"])
+    if moved_back:
+        ws = runpy.run_path(str(HERE.parent / "RE-001-node115-function-owners/moved.py"))["restore"](ws)
     dreg = json.loads((ROOT / "research/data-windows.json").read_bytes())
     ds = list(dreg.get("data_windows", []))
     for s in dreg["shards"]:
@@ -91,7 +94,7 @@ def masked_diff(target, body, mask):
     return [i for i in range(len(body)) if target[i] != body[i] and i not in mask]
 
 
-def compute():
+def compute(moved_back=False):
     blob = TARGET.read_bytes()
     assert sha(blob) == TARGET_SHA, "target digest"
     elf = ELFFile(open(TARGET, "rb"))
@@ -100,7 +103,7 @@ def compute():
     ra, ro, rsz = rr["sh_addr"], rr["sh_offset"], rr["sh_size"]
     dyn = {r["r_offset"]: (r["r_info_type"], r["r_addend"]) for r in elf.get_section_by_name(".rela.dyn").iter_relocations()}
     raw, probes = probe_vtables()
-    ws, ds = registry()
+    ws, ds = registry(moved_back)
     starts, dstarts = [w["start"] for w in ws], [d[0] for d in ds]
 
     def window_at(va):
@@ -171,7 +174,7 @@ def drop_later_windows(found, saved):
 
 
 def render(saved=None):
-    raw, probes, checks, found, rejected, log = compute()
+    raw, probes, checks, found, rejected, log = compute(saved is not None)
     if saved is not None:
         drop_later_windows(found, saved)
     new = [f for f in found if not f["already_registered_as"]]

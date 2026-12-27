@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "seven-exchange-04-1226-5b95910",
+   "component": "exchange",
+   "target": "node115",
+   "start": 96033040,
+   "end": 96034628,
+   "label": "Vec::from_iter of the rows (20-byte address, u64) of a consumed L1Map whose address is in a set (0x5b95910)",
+   "target_body_sha256": "be57336cde53861bf7f9d06041ad2cc10068235aa81da8f032fe644251ee8c31",
+   "source": {
+    "path": "research/work-items/RE-008-i3919-exchange-l1map-kept-rows/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1588,
+    "body_sha256": "7068ccde9462809c6e43f88f486a20ace41ffbdbed1dc3521f0da39a6d733eac"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
+   "evidence": "research/work-items/RE-008-i3919-exchange-l1map-kept-rows/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-008-i3919-exchange-l1map-kept-rows/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  }
+ ]
+}

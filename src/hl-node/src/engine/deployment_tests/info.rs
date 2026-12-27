@@ -2,13 +2,16 @@
 use super::*;
 use crate::http_server::{VaultSummaries, active_asset_data, deployed_dexs, handle_info_request};
 use crate::info_request;
-use crate::perp_deploy::Market;
+use crate::perp_deploy::{Market, margin_tables};
+use clearinghouse::margin_table_registration::{RawMarginTable, RawMarginTier};
+use dex_registry::metadata_reader::{DeployerFeeState, GrowthMode, Stamp};
+use dex_registry::reload::fee_payload;
 use dex_registry::registry::{
     PerpDexSlot,
     asset::{AssetMetadata, AssetRecord},
     funding::{FundingSetting, FundingValues},
     oracle::{Clearinghouse, OracleLane},
-    tables::{IndexedMetadata, MarginTables},
+    tables::IndexedMetadata,
 };
 use dex_registry::schema::{Hip3Schema, Hip3State};
 use dex_registry::sub_deployers::Hip3DeployAction;
@@ -92,7 +95,7 @@ fn slot(pdi: usize, row: &Value, state: Hip3State) -> PerpDexSlot<Market> {
             house: Clearinghouse {
                 metadata: IndexedMetadata {
                     assets: AssetMetadata { pdi: Pdi(pdi), records: records.collect() },
-                    tables: MarginTables::Flat(Default::default()),
+                    tables: margin_tables::seed(0),
                 },
                 oracle: Vec::new(),
                 tracked: None,
@@ -163,10 +166,137 @@ fn the_assets_at_their_cap_are_those_of_node115() {
     }
 }
 
+/// A row of `RE-012-i11361-deployed-dex-meta`, with the margin table of a new DEX.
+fn meta_slot(pdi: usize, row: &Value, state: Hip3State) -> PerpDexSlot<Market> {
+    let number = |value: &Value| value.as_u64().unwrap();
+    let full = serde_json::json!({
+        "name": row["name"], "full": "", "deployer": "01".repeat(20), "updater": null, "fee": null, "subs": [],
+        "assets": [], "caps": [], "limits": [0, 0, 0],
+    });
+    let mut slot = slot(pdi, &full, state);
+    if let DexMetadata::Hip3 { ss, .. } = &mut slot.metadata {
+        *ss = row["star"].as_bool().unwrap().then(|| vec![0x80]);
+    }
+    slot.clearinghouse.collateral = number(&row["collateral"]);
+    slot.clearinghouse.house.tracked = Some(list(&row["halted"]).map(number).collect());
+    slot.clearinghouse.house.metadata.tables = margin_tables::seed(number(&row["collateral"]));
+    slot.clearinghouse.house.metadata.assets.records = list(&row["assets"])
+        .map(|asset| AssetRecord {
+            name: asset[0].as_str().unwrap().into(),
+            key: number(&asset[1]) as u32,
+            flag: number(&asset[2]) as u8,
+            decimals: number(&asset[3]) as u8,
+        })
+        .collect();
+    slot
+}
+
+/// The replies of `RE-012-i11361-deployed-dex-settings`: the deployer has set fees and added tables.
+#[test]
+fn fee_settings_and_added_margin_tables_are_shown_as_node115_does() {
+    use serde_json::json;
+    const TEXT: &str =
+        include_str!("../../../../../research/work-items/RE-012-i11361-deployed-dex-settings/vectors.json");
+    let state = new_state("info-settings");
+    let number = |value: &Value| value.as_u64().unwrap();
+    let vectors: Vec<Value> = serde_json::from_str(TEXT).unwrap();
+    for case in &vectors {
+        let row = json!({"name": "xyz", "star": false, "collateral": 7, "halted": [], "assets": case["assets"]});
+        let mut slot = meta_slot(1, &row, state);
+        for table in list(&case["tables"]) {
+            let tiers = list(&table[1]).map(|tier| RawMarginTier {
+                lower_bound: number(&tier[0]),
+                max_leverage: (number(&tier[1]) as u8).try_into().unwrap(),
+            });
+            let raw = RawMarginTable {
+                description: table[0].as_str().unwrap().into(),
+                margin_tiers: tiers.collect(),
+            };
+            margin_tables::insert(&mut slot.clearinghouse.house.metadata.tables, raw, 7).unwrap();
+        }
+        // The writers of the target ran in this order: with a time everything is new, else only the mode.
+        let mut fees: Vec<(u64, DeployerFeeState)> = Vec::new();
+        for set in list(&case["fees"]) {
+            let (asset, fs) = (10_000 + number(&set[0]), set[1].as_f64().unwrap());
+            let gm = [GrowthMode::Enabled, GrowthMode::Disabled, GrowthMode::Blocked][number(&set[2]) as usize];
+            let old = fees.iter().position(|(held, _)| *held == asset).map(|at| fees.remove(at).1);
+            let time = set[3].as_array().map(|part| Stamp {
+                year: number(&part[0]) as i32,
+                ordinal: number(&part[1]) as u16,
+                secs: number(&part[2]) as u32,
+                nanos: number(&part[3]) as u32,
+            });
+            let fs = if time.is_some() { fs } else { old.map_or(1.0, |old| old.fs) };
+            fees.push((asset, DeployerFeeState { fs, gm, lct: time }));
+        }
+        if let DexMetadata::Hip3 { df, .. } = &mut slot.metadata {
+            *df = fee_payload(fees).unwrap();
+        }
+        assert_eq!(perp_meta_snapshot_json(&deployed_dexs::meta(&slot).unwrap()), case["meta"], "{}", case["case"]);
+        for table in list(&case["margin_tables"]) {
+            let ours = deployed_dexs::margin_table(&slot, number(&table[0]) as u32);
+            assert_eq!(ours.map(|table| table.to_json()).as_deref(), table[1].as_str(), "{table}");
+        }
+    }
+    assert_eq!(vectors.len(), 9);
+}
+
+/// Signed `setDeployerFees`, `insertMarginTable` and `setMarginTableIds`, then the replies of the packet's format.
+#[test]
+fn signed_settings_are_in_the_replies_and_a_restart_keeps_them() {
+    use action_wire::user::nested::perp::DeployerFee;
+    use serde_json::json;
+    let home = Home::new("info-signed-settings");
+    let mut node = home.engine();
+    // `allPerpMetas` needs an asset of Main.
+    node.ledgers.perps.markets.push(crate::perp_ledger::PerpMarket {
+        name: "BTC".into(),
+        sz_decimals: 2,
+        margin_table: 1,
+        oracle_px: 10,
+        mark_px: 10,
+    });
+    let fee = DeployerFee { scale: "2.5", growth_mode: false };
+    let at = START + 20;
+    for (time, bytes) in [
+        (START, register("xyz", "xyz:ONE", true)),
+        (START + 1, append("xyz:TWO", "8", None)),
+        (at, wire(PerpDeploy::SetDeployerFees([("xyz:TWO", fee)].into_iter().collect()))),
+        (at + 1, insert_table("xyz", "two tiers", &[(0, 20), (500_000, 10)])),
+        (at + 2, wire(PerpDeploy::SetMarginTableIds(vec![("xyz:TWO", 51)]))),
+    ] {
+        apply(&mut node, OWNER, time, bytes, Applied);
+    }
+    let changed = chrono::DateTime::from_timestamp_millis(at as i64).unwrap().naive_utc();
+    let changed = changed.format("%Y-%m-%dT%H:%M:%S%.f").to_string();
+    let table = r#"{"description":"two tiers","marginTiers":[{"lowerBound":"0.0","maxLeverage":20},{"lowerBound":"0.5","maxLeverage":10}]}"#;
+    let check = |node: NodeEngine| {
+        let shared = Arc::new(RwLock::new(node));
+        let (status, reply) = ask(&shared, json!({"type": "meta", "dex": "xyz"}));
+        assert_eq!(status, 200, "{reply}");
+        let meta: Value = serde_json::from_str(&reply).unwrap();
+        let [one, two] = [0, 1].map(|at| &meta["universe"][at]);
+        assert_eq!(one["deployerFeeScale"], "1.0");
+        assert!(one.get("lastFeeScaleChangeTime").is_none() && one.get("growthMode").is_none(), "{one}");
+        assert_eq!(two["deployerFeeScale"], "2.5");
+        assert_eq!(two["lastFeeScaleChangeTime"], changed.as_str());
+        assert_eq!((&two["marginTableId"], &two["maxLeverage"]), (&json!(51), &json!(20)));
+        assert_eq!(meta["marginTables"].as_array().unwrap().len(), 2);
+        assert!(reply.contains(&format!("[51,{table}]")), "{reply}");
+        let (status, all) = ask(&shared, json!({"type": "allPerpMetas"}));
+        assert!(status == 200 && all.ends_with(&format!(",{reply}]")), "{all}");
+        let ask_table = |id: u32| ask(&shared, json!({"type": "marginTable", "dex": "xyz", "id": id}));
+        assert_eq!(ask_table(51), (200, table.to_owned()));
+        assert_eq!(ask_table(52), (500, "null".to_owned()));
+        Arc::into_inner(shared).unwrap().into_inner().unwrap()
+    };
+    let node = check(node);
+    check(home.reopen(node));
+}
+
 /// The replies of `RE-012-i11361-deployed-dex-meta`.
 #[test]
 fn meta_and_margin_tables_are_those_of_node115() {
-    use serde_json::json;
     const TEXT: &str = include_str!("../../../../../research/work-items/RE-012-i11361-deployed-dex-meta/vectors.json");
     let vectors: Value = serde_json::from_str(TEXT).unwrap();
     let state = new_state("info-meta");
@@ -174,24 +304,7 @@ fn meta_and_margin_tables_are_those_of_node115() {
     let mut compared = 0;
     for case in list(&vectors["metas"]) {
         for (pdi, row) in list(&case["rows"]).enumerate().skip(1) {
-            let full = json!({
-                "name": row["name"], "full": "", "deployer": "01".repeat(20), "updater": null, "fee": null, "subs": [],
-                "assets": [], "caps": [], "limits": [0, 0, 0],
-            });
-            let mut slot = slot(pdi, &full, state);
-            if let DexMetadata::Hip3 { ss, .. } = &mut slot.metadata {
-                *ss = row["star"].as_bool().unwrap().then(|| vec![0x80]);
-            }
-            slot.clearinghouse.collateral = number(&row["collateral"]);
-            slot.clearinghouse.house.tracked = Some(list(&row["halted"]).map(number).collect());
-            slot.clearinghouse.house.metadata.assets.records = list(&row["assets"])
-                .map(|asset| AssetRecord {
-                    name: asset[0].as_str().unwrap().into(),
-                    key: number(&asset[1]) as u32,
-                    flag: number(&asset[2]) as u8,
-                    decimals: number(&asset[3]) as u8,
-                })
-                .collect();
+            let slot = meta_slot(pdi, row, state);
             let meta = perp_meta_snapshot_json(&deployed_dexs::meta(&slot).unwrap());
             assert_eq!(meta, case["meta"][row["name"].as_str().unwrap()], "{}", case["case"]);
             compared += 1;
@@ -201,8 +314,9 @@ fn meta_and_margin_tables_are_those_of_node115() {
     for state in list(&vectors["states"]).filter(|state| state[2].is_string()) {
         assert_eq!(crate::clearinghouse_state::empty_json(1_738_371_600_500).unwrap(), state[2], "{state}");
     }
+    let new = meta_slot(2, &vectors["metas"][0]["rows"][1], state);
     for table in list(&vectors["tables"]) {
-        let ours = deployed_dexs::margin_table(number(&table[0]) as u32);
+        let ours = deployed_dexs::margin_table(&new, number(&table[0]) as u32);
         assert_eq!(ours.map(|table| table.to_json()).as_deref(), table[1].as_str(), "{table}");
     }
 }

@@ -188,10 +188,10 @@ def main():
                 0x2369600: (0x2d2e980, "assets"), 0x2d32af0: (0x2d2e980, "assets"),
                 0x5a17dd0: (0x5a10db0, "orderbook"), 0x5a18190: (0x5a110a0, "orderbook"),
                 0x5a18550: (0x5a11390, "orderbook"), 0x5a18840: (0x5a11680, "orderbook"),
-                0x3d9b0c0: (0x3bcb6c0, "foundation"),
+                0x3d9b0c0: (0x3bcb6c0, "foundation"), 0x22b45c0: (0x2375e90, "dex-registry/rust-alloc"),
             }.get(a, (None, None))
             w = reg.get(parent, {})
-            if not (parent is not None and w.get("component") == owner and not w.get("dependency")
+            if not (parent is not None and "/".join(filter(None, (w.get("component"), w.get("dependency")))) == owner
                     and w["end"] == END[parent] and parent in callers[a]
                     and sorted(callers[a] - {None, a}) == r["callers"]
                     and (END[a], names(a), strings(a)) == (r["end"], r["names"], r["strings"])):

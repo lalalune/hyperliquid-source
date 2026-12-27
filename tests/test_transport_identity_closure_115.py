@@ -53,7 +53,7 @@ def problems(functions, destinations, measure):
             n for k, n in measure['destinations'].items() if k.startswith('function')):
         out.append('destinations')
     out += ['point ' + p for p, r in measure['points'].items() if r['passes'] == bool(r['open'])]
-    out += ['point %d fails' % p for p in (1, 2, 3, 4, 6, 7) if not measure['points'][str(p)]['passes']]
+    out += ['point %d fails' % p for p in range(1, 8) if not measure['points'][str(p)]['passes']]
     return out
 
 
@@ -91,7 +91,7 @@ class TransportIdentityClosure(unittest.TestCase):
     def test_sources(self):
         predictions, statics = table(PACKET / 'predictions.tsv'), table(PACKET / 'statics.tsv')
         self.assertEqual((len(predictions), [r for r in predictions if r['reason'] == 'open']), (46, []))
-        self.assertEqual([r for r in statics if r['compared'] == 'not matched'], [])
+        self.assertEqual([r for r in statics if r['compared'] != 'raw-equal'], [])
         self.assertEqual((len(statics), len({r['static'] for r in statics})), (44, 7))
 
     def test_reused_rows_have_their_own_bodies(self):
@@ -104,14 +104,17 @@ class TransportIdentityClosure(unittest.TestCase):
             row = registry[int(w['start'], 16)]
             self.assertEqual((row['source']['path'], row['source']['body_sha256'], row['target_body_sha256']), (w['path'], w['body_sha256'], w['body_sha256']))
 
-    def test_open_points_are_called_open(self):
-        """Point 5 fails. The README says so and gives the counts; nothing is settled by leaving it out."""
+    def test_all_seven_points_pass(self):
+        """All seven points pass; limits (provisional list, 3 flag builds, 0x5649680, read positions) remain documented."""
         points, text = self.measure['points'], (PACKET / 'README.md').read_text()
-        self.assertEqual([p for p, r in points.items() if not r['passes']], ['5'])
-        self.assertIn('## Result: point 5 is not met', text)
-        self.assertEqual({k: len(v) for k, v in points['5']['open'].items()},
-                         {'operand to an object whose function is a stand-in in the build': 44, 'panic Location that only a probe compiled': 32})
-        for n in ('32 panic Locations', '44 operands to 7 statics', '0x64f01c0', '0x5649680'):
+        self.assertEqual([p for p, r in points.items() if not r['passes']], [])
+        self.assertEqual(points['5']['open'], {})
+        self.assertIn('## Result: all seven points are met', text)
+        for n in ('0 probe-only panic Locations', '0 stand-in static operands', '0x64f01c0', '0x5649680',
+                  'RE-006-node115-transport-4of4-dec24-source-positions',
+                  'RE-012-i3911-transport-block-in-place-locations',
+                  'RE-006-node115-transport-4of4-dec24-build-mode-cell',
+                  'RE-012-i3911-transport-statics-others'):
             self.assertIn(n, text)
 
     def test_unusual_builds_are_named_in_the_rows(self):
@@ -132,10 +135,8 @@ class TransportIdentityClosure(unittest.TestCase):
     def test_locations(self):
         rows = table(PACKET / 'locations.tsv')
         probed = [r for r in rows if r['compiled'] == 'probe only']
-        self.assertEqual(sorted(r['address'] for r in probed), sorted(self.measure['points']['5']['open']['panic Location that only a probe compiled']))
-        own = [r for r in probed if '/library/' not in r['path']]
-        self.assertEqual((len(rows), len(probed), len(own), sum(int(r['operands']) for r in own)), (137, 32, 32, 115))
-        self.assertEqual(collections.Counter(r['compiled'] for r in rows)['emitted by matched source laid out at the position of #115'], 21)
+        self.assertEqual((len(rows), len(probed)), (137, 0))
+        self.assertEqual(collections.Counter(r['compiled'] for r in rows)['emitted by matched source laid out at the position of #115'], 53)
 
     def test_functions_are_those_of_the_binary_list(self):
         """A function may leave the list by a reviewed owner move; none may join it unmeasured."""

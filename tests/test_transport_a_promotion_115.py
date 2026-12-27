@@ -1,5 +1,6 @@
 """Static controls for the four #115 IP permit tree promotion windows."""
 from pathlib import Path
+import hashlib
 import json
 import sys
 from types import SimpleNamespace
@@ -11,6 +12,8 @@ HERE = ROOT / "research/work-items/RE-012-i3911-a-promotion"
 sys.path.insert(0, str(HERE))
 import verify_promotion as proof
 from byte_progress import compare
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import ReplacedRows
 
 
 class Promotion(unittest.TestCase):
@@ -79,3 +82,24 @@ class Promotion(unittest.TestCase):
                     file = binding["file"].encode()
                     self.assertEqual(file, self.im.read(self.im.relative()[dest], len(file)))
                     self.assertEqual(self.im.location(dest, self.im.relative())[1:], proof.LOCATIONS[dest])
+
+    def test_registered_placements_preserve_the_original_shard(self):
+        path = "research/byte-windows/transport-a-promotion.json"
+        registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        self.assertIn(path, registry["shards"])
+        shard = json.loads((ROOT / path).read_bytes())
+        chain = ReplacedRows(ROOT, registry)
+        source = (HERE / "rebuilt.hex").relative_to(ROOT).as_posix()
+        originals = []
+        for current, record in zip(shard["windows"], self.proof["records"], strict=True):
+            self.assertEqual(current["start"], record["start"])
+            self.assertEqual(current["end"], record["end"])
+            self.assertEqual(current["target_body_sha256"], record["target_body_sha256"])
+            original = chain.pinned(current, lambda row: row["source"]["path"] == source)
+            self.assertEqual(original["source"]["body_sha256"], record["source_body_sha256"])
+            originals.append(original)
+
+        # Keep the original packet's digest as a check on the full pre-placement rows.
+        previous = json.dumps({**shard, "windows": originals}, indent=2) + "\n"
+        self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
+                         "90847d08d198f1565e2549341e158bdc62f8b0c708af29123d0ec128c456146b")

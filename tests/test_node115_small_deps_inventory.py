@@ -23,7 +23,8 @@ class SmallDepsInventory(unittest.TestCase):
         self.assertEqual([r["start"] for r in n["non_padding_gaps"]], ["0x633a4d2"])
         refs = n["data_refs_by_label_crate"]
         closed = sorted(k for k, v in refs.items() if not v["file_backed_uncovered"])
-        self.assertEqual(closed, ["blake3", "blst", "bzip2-sys", "libz-sys", "lz4-sys", "secp256k1-sys", "sha3-asm", "zstd-sys"])
+        # Later data windows may close further crates; none of these may open again.
+        self.assertLessEqual({"blake3", "blst", "bzip2-sys", "libz-sys", "lz4-sys", "secp256k1-sys", "sha3-asm", "zstd-sys"}, set(closed))
         self.assertEqual(refs["bzip2-sys"]["sentinels"], {"0x987ffc": mod.json.loads(mod.SENTINELS.read_text())["sentinels"]["0x987ffc"]})
 
 

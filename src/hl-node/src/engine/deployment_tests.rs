@@ -20,7 +20,7 @@ use std::path::PathBuf;
 
 #[cfg(test)]
 mod info;
-mod l1_votes;
+pub(crate) mod l1_votes;
 mod migration;
 mod oracle;
 

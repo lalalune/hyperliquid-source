@@ -5,6 +5,8 @@ from pathlib import Path
 import struct
 import sys
 import unittest
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -33,7 +35,7 @@ class SpotStreamDrop(unittest.TestCase):
             self.assertEqual(live_row["end"], end)
             dst = node[s+shift:end+shift]
             self.assertEqual(hashlib.sha256(dst).hexdigest(), live_row["target_body_sha256"])
-            row = live_row
+            row = unfilled(live_row, DEPENDENCY_WAVES)
             while row["relocations"]["path"] != str((PACKET / "records.json").relative_to(ROOT)) and "prior_candidate" in row:
                 row = row["prior_candidate"]
             self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])

@@ -42,7 +42,7 @@ class OwnershipRules(unittest.TestCase):
 
     def test_tables_follow_the_rules(self):
         self.assertEqual(self.errors(), [])
-        self.assertEqual(len(self.rows), 13561)
+        self.assertEqual(len(self.rows), 13563)
 
     def test_corrupted_rows_are_found(self):
         self.assertIn('0x2bb7270: a weak row changes an owner', self.errors({'strength': 'weak'}, '0x2bb7270'))
@@ -136,8 +136,34 @@ class OwnershipRules(unittest.TestCase):
         self.assertEqual({o for o, _ in owner('0x2db3010', '0x3cc73d0', '0x4dcd720', '0x3877970', '0x4fea6a0')}, {'foundation'})
         self.assertEqual(owner('0x1885960', '0x2a9f350', '0x2c8c360', '0x18a2700', '0x5637af0'), {('foundation/rust-core', 'R2')})
         self.assertEqual(owner('0x2bef4a0', '0x54cb650', '0x54cb960'), {('vaults', 'R4')})
+        self.assertEqual(owner('0x2bdd3b0', '0x54a45a0', '0x54a4cb0', '0x2bddac0', '0x54a53c0', '0x54a6000', '0x5591200', '0x558f9e0'), {('exchange', 'R4')})
+        self.assertEqual(owner('0x46dba10', '0x3694920'), {('vaults', 'R7')})
         self.assertEqual(owner('0x2bb52a0', '0x2bb7270', '0x2bb98a0', '0x548ebd0', '0x5491190', '0x2c62820', '0x55defd0', '0x55e16d0'), {('l1-shared', 'R5a')})
         self.assertEqual({r['strength'] for r in self.rows if r['rule'] in ('R5', 'R6', 'R7')}, {'weak'})
+
+    def test_corrections_of_26_december(self):
+        def answer(*addresses):
+            return {tuple(self.by[a][k] for k in ('owner_under_rules', 'rule', 'strength', 'lead')) for a in addresses}
+        # User is decided by keys or reader only, a caller is a lead, and a label names no base body.
+        self.assertEqual(answer('0x4228a70', '0x53d4e10', '0x3bcb550', '0x3cec4e0'), {('staking', 'R7', 'weak', 'foundation')})
+        self.assertEqual(answer('0x1833a90', '0x183d900', '0x48159e0'), {('foundation', 'R7', 'weak', 'staking')})
+        self.assertNotIn('0x4228a70', {r['address'] for r in self.groups})
+        # A wrapper of the limited Debug output is only equal if its formatter is.
+        self.assertEqual(answer('0x2600210', '0x5829da0', '0x2600890', '0x41ca800', '0x5829ea0'), {('foundation', 'R3', 'strong', '-')})
+        self.assertEqual(answer('0x2600490', '0x41ca500', '0x58297a0', '0x582a0a0'), {('foundation', 'R3', 'probable', '-')})
+        self.assertEqual(answer('0x41ca200', '0x41ca400', '0x41caa00'), {('abci', 'R7', 'weak', 'foundation')})
+        self.assertFalse([r['address'] for r in self.rows if r['evidence'].startswith('equal body to 0x14ce4e0')])
+        # One answer for one body with other numbers, and a text that names no single type is never strong.
+        self.assertEqual(answer('0x3c6d040', '0x2db3010'), {('foundation', 'R7', 'weak', '-')})
+        self.assertEqual(answer('0x28690c0', '0x3bd0d20', '0x59fe520'), {('assets', 'R1', 'probable', '-')})
+        self.assertEqual(answer('0x2c7cd20', '0x1e9aec0'), {('staking', 'R1', 'probable', '-')})
+        # Not one-key writers, and not drop glue.
+        self.assertEqual(answer('0x282fc30', '0x520cd30'), {('foundation', 'R1', 'strong', '-')})
+        self.assertEqual(answer('0x28b53c0', '0x4d7d8b0'), {('exchange', 'R1', 'probable', '-')})
+        self.assertEqual(answer('0x29f5610'), {('undecided', 'R7', 'weak', '-')})
+        self.assertEqual({r['strength'] for r in self.rows if 'HashHardQuorum' in r['evidence']}, {'strong'})
+        self.assertEqual({r['strength'] for r in self.rows if 'derive text names Side (' in r['evidence']}, {'probable'})
+        self.assertEqual({r['strength'] for r in self.rows if 'its callees reach' in r['evidence']}, {'probable'})
 
     def test_glue_argument_exemption_is_only_the_zeroing_idiom(self):
         # glue_error imports capstone.x86; stub it so the test runs without the target or capstone.

@@ -367,6 +367,12 @@ def controls(node, run_source_mutation=False):
             pass
 
 
+def without_hashes(model):
+    """The record with the compiler's hashes in symbol names blanked: they depend on the folder of the build."""
+    return re.sub(r'(?<=17h)[0-9a-f]{16}(?=E)|(?<=Cs)[0-9A-Za-z]+(?=_)|(?<=anon\.)[0-9a-f]{32}|(?<=\.llvm\.)[0-9]+', '',
+                  json.dumps(model, sort_keys=True))
+
+
 def main():
     args = set(sys.argv[1:])
     node = Node()
@@ -401,7 +407,7 @@ def main():
                 need(f1['body'] == f2['body'], case['address'], 'non-deterministic rebuild')
                 got = compare(node, case, f1)
                 got['source_offset'] = m['source_offset']
-                need(got == m, case['address'], 'rebuild differs from records.json')
+                need(without_hashes(got) == without_hashes(m), case['address'], 'rebuild differs from records.json')
             print(f'REBUILD PASS (deterministic double-build, {len(fs1)} FDEs)')
         else:
             print(f'REPLAY PASS ({len(fs)} FDEs)')

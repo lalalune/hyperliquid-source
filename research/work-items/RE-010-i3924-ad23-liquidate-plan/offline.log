@@ -1,0 +1,28 @@
+RE-010-i3924-ad23-liquidate-plan Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+486 static #115 plan calls from 162 inputs through 3 handlers
+vectors.tsv dddf7a72d409df1e32a9bed38e6fa9e978a9f4402d90b0506f299a33dbb6f778
+0x3ddbe40..0x3ddc57e 322/388 instruction starts visited
+1736/1854 raw, 1722/1722 fixed, 33 relocation operands, CIE, CFA and 22 LSDA spans agree
+rejected all 14832 single-bit changes, truncation, swapped symbol and 3 frame changes
+two independent Rust object builds agree
+rejected codegen trial ring_first 1854 bytes 22 LSDA spans
+rejected codegen trial literal 1848 bytes 20 LSDA spans
+matched 486 Rust plan evaluations
+rejected Rust change explicit_default
+rejected Rust change repeated_asset
+rejected Rust change assets_64
+rejected Rust change empty_group
+rebuilt.hex 16c51d436af35b48fceb913bfb7acfbbd65e1ec53b8caea8a796ce05d09f3f1e
+records.json f08ec42bd9ada1be829ddf751f35f8121fdd18dfe05d169903052a5deff27a12
+action-dispatch-ad23-liquidate-plan.json f6c47f13aeeebb21a8d7a869329bd778f5d1703734c720a9f360cc940099b185
+One additional complete Liquidate FDE with relocation-qualified code and equal unwind.
+Three action handlers remain unmatched. No full-scope gate.

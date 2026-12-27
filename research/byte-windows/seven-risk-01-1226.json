@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "s1226-risk-01-2321a30",
+   "component": "risk",
+   "target": "node115",
+   "start": 36837936,
+   "end": 36838641,
+   "label": "<Vec<Row> as Clone>::clone for rows of 0x278 bytes with a pair of orders (0x2321a30); the drop functions 0x22ff590 and 0x22ff600 that it calls on unwind have another body in this build",
+   "target_body_sha256": "38f5ffd669736b54b344ca1f67de4c7a7e82ea6e8988bb4bddc5d8ae8549a45c",
+   "source": {
+    "path": "research/work-items/RE-007-node115-s1226-risk-row-collects/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 705,
+    "body_sha256": "e79341c46ddfd3b0cd4852b9452ac6eadacf8fc5c1491c17ebbeacb8e0e58aa1"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
+   "evidence": "research/work-items/RE-007-node115-s1226-risk-row-collects/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-s1226-risk-row-collects/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "s1226-risk-01-5b87d90",
+   "component": "risk",
+   "target": "node115",
+   "start": 95976848,
+   "end": 95977814,
+   "label": "Collects the output rows of the positions with a size other than zero: Vec::from_iter over the position map (0x5b87d90)",
+   "target_body_sha256": "2b02ce01ca54b0f5b3ef00e6beaf723ccf163d25d3556430a5b43a7923abbb9e",
+   "source": {
+    "path": "research/work-items/RE-007-node115-s1226-risk-row-collects/bodies.bin",
+    "encoding": "binary",
+    "offset": 705,
+    "length": 966,
+    "body_sha256": "61750b6bc71080361e1dd8590df6b5311efd60849f3f10737f22721d14588c1d"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
+   "evidence": "research/work-items/RE-007-node115-s1226-risk-row-collects/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-s1226-risk-row-collects/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
+  }
+ ]
+}

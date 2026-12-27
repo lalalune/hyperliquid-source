@@ -11,22 +11,42 @@
       "start": 21384416,
       "end": 21384447,
       "target_body_sha256": "a41c8329d18b635804cf76d5ecdd76ac7e1331b4e538fd28071417db4b3ea828",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
       "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3399,
         "length": 31,
-        "body_sha256": "3053226077fa5631ae8ac4dcafe5b56abb2f4cf444ce2a6c2ce2dda0482f49e6"
+        "body_sha256": "a41c8329d18b635804cf76d5ecdd76ac7e1331b4e538fd28071417db4b3ea828"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-tagged-buffer-1464ce0",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "label": "Rust Data buffer drop at 0x1464ce0 (layout representative)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 21384416,
+        "end": 21384447,
+        "target_body_sha256": "a41c8329d18b635804cf76d5ecdd76ac7e1331b4e538fd28071417db4b3ea828",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+        "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 31,
+          "body_sha256": "3053226077fa5631ae8ac4dcafe5b56abb2f4cf444ce2a6c2ce2dda0482f49e6"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -39,22 +59,42 @@
       "start": 24436208,
       "end": 24436235,
       "target_body_sha256": "98d7f042138007d11a602fbe5062b8d38f61843c7ea060c678c91c520fdedfa8",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
       "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 31,
+        "offset": 136114,
         "length": 27,
-        "body_sha256": "ff6288d2ddf7c5c77311857e8b8748ef23a1d658e033c08d54614a0a36cb2803"
+        "body_sha256": "98d7f042138007d11a602fbe5062b8d38f61843c7ea060c678c91c520fdedfa8"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-tagged-buffer-174ddf0",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "label": "Rust Bytes buffer drop at 0x174ddf0 (layout representative)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 24436208,
+        "end": 24436235,
+        "target_body_sha256": "98d7f042138007d11a602fbe5062b8d38f61843c7ea060c678c91c520fdedfa8",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+        "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+          "encoding": "binary",
+          "offset": 31,
+          "length": 27,
+          "body_sha256": "ff6288d2ddf7c5c77311857e8b8748ef23a1d658e033c08d54614a0a36cb2803"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -163,22 +203,42 @@
       "start": 36749360,
       "end": 36749386,
       "target_body_sha256": "02ca2154b376c59203fd8a6ee3d180c72b0ec3037a8797c68645f9b6ea3cdd7d",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
       "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 58,
+        "offset": 460609,
         "length": 26,
-        "body_sha256": "8d27687ddb10c79e176de4efc7debb462ce1646aafe75eb26a85e256b7315d29"
+        "body_sha256": "02ca2154b376c59203fd8a6ee3d180c72b0ec3037a8797c68645f9b6ea3cdd7d"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-tagged-buffer-230c030",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "label": "Rust Offset buffer drop at 0x230c030 (layout representative)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 36749360,
+        "end": 36749386,
+        "target_body_sha256": "02ca2154b376c59203fd8a6ee3d180c72b0ec3037a8797c68645f9b6ea3cdd7d",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+        "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+          "encoding": "binary",
+          "offset": 58,
+          "length": 26,
+          "body_sha256": "8d27687ddb10c79e176de4efc7debb462ce1646aafe75eb26a85e256b7315d29"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -335,22 +395,42 @@
       "start": 46751440,
       "end": 46751467,
       "target_body_sha256": "90b303e73c09422aff2798be50457617961bac6de457d3970dde760fd410e234",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 31,
+        "offset": 70596,
         "length": 27,
-        "body_sha256": "ff6288d2ddf7c5c77311857e8b8748ef23a1d658e033c08d54614a0a36cb2803"
+        "body_sha256": "90b303e73c09422aff2798be50457617961bac6de457d3970dde760fd410e234"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
-        "pointer": [
-          "records",
-          8,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-tagged-buffer-2c95ed0",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "label": "Rust Bytes buffer drop at 0x2c95ed0 (layout representative)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 46751440,
+        "end": 46751467,
+        "target_body_sha256": "90b303e73c09422aff2798be50457617961bac6de457d3970dde760fd410e234",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+        "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+          "encoding": "binary",
+          "offset": 31,
+          "length": 27,
+          "body_sha256": "ff6288d2ddf7c5c77311857e8b8748ef23a1d658e033c08d54614a0a36cb2803"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+          "pointer": [
+            "records",
+            8,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -459,22 +539,42 @@
       "start": 74797024,
       "end": 74797055,
       "target_body_sha256": "bd9b7639ba934c1b7965a4c5e1632c433d1e9a33e40847ba6a7729f0138266bd",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
       "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 118703,
         "length": 31,
-        "body_sha256": "3053226077fa5631ae8ac4dcafe5b56abb2f4cf444ce2a6c2ce2dda0482f49e6"
+        "body_sha256": "bd9b7639ba934c1b7965a4c5e1632c433d1e9a33e40847ba6a7729f0138266bd"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
-        "pointer": [
-          "records",
-          11,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-tagged-buffer-4754fe0",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "label": "Rust Data buffer drop at 0x4754fe0 (layout representative)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 74797024,
+        "end": 74797055,
+        "target_body_sha256": "bd9b7639ba934c1b7965a4c5e1632c433d1e9a33e40847ba6a7729f0138266bd",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+        "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 31,
+          "body_sha256": "3053226077fa5631ae8ac4dcafe5b56abb2f4cf444ce2a6c2ce2dda0482f49e6"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -583,22 +683,42 @@
       "start": 94690672,
       "end": 94690698,
       "target_body_sha256": "456fc67e4f6859ad03192196230936c86817fa83d5cca85ec9ee768e878738c4",
-      "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
       "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 58,
+        "offset": 1127351,
         "length": 26,
-        "body_sha256": "8d27687ddb10c79e176de4efc7debb462ce1646aafe75eb26a85e256b7315d29"
+        "body_sha256": "456fc67e4f6859ad03192196230936c86817fa83d5cca85ec9ee768e878738c4"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
-        "pointer": [
-          "records",
-          14,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-tagged-buffer-5a4dd70",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "label": "Rust Offset buffer drop at 0x5a4dd70 (layout representative)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 94690672,
+        "end": 94690698,
+        "target_body_sha256": "456fc67e4f6859ad03192196230936c86817fa83d5cca85ec9ee768e878738c4",
+        "evidence": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+        "boundary_basis": "Complete FDE, compiler symbol, checked return branches and allocator slot",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/bodies.bin",
+          "encoding": "binary",
+          "offset": 58,
+          "length": 26,
+          "body_sha256": "8d27687ddb10c79e176de4efc7debb462ce1646aafe75eb26a85e256b7315d29"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-buffers/records.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
+        }
       }
     }
   ]

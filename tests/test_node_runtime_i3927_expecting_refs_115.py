@@ -14,9 +14,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET_DIR = REPO_ROOT / "research/work-items/RE-012-i3927-node-runtime-expecting-refs"
-sys.path.insert(0, str(REPO_ROOT / "tools"))
+sys.path[:0] = [str(REPO_ROOT / "tools"), str(REPO_ROOT / "tests")]
 import byte_progress as bp  # noqa: E402
 import verify_packets as vp  # noqa: E402
+from replaced_rows import earlier_registry  # noqa: E402
 
 
 class TestNodeRuntimeI3927ExpectingRefs115(unittest.TestCase):
@@ -30,13 +31,9 @@ class TestNodeRuntimeI3927ExpectingRefs115(unittest.TestCase):
             actual = hashlib.sha256(target.read_bytes()).hexdigest()
             self.assertEqual(actual, want, f"SHA-256 mismatch for {rel}")
 
-        staged_dir = REPO_ROOT / "work/i3927"
-        staged_dir.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile("w", suffix=".json", dir=staged_dir) as tmp:
-            json.dump(bp.load_registry(REPO_ROOT), tmp)
-            tmp.flush()
+        with earlier_registry(REPO_ROOT, PACKET_DIR.name) as registry:
             res = subprocess.run(
-                [sys.executable, "-B", str(PACKET_DIR / "rebuild.py"), "--self-test", "--registry", tmp.name],
+                [sys.executable, "-B", str(PACKET_DIR / "rebuild.py"), "--self-test", "--registry", str(registry)],
                 cwd=str(REPO_ROOT),
                 capture_output=True,
                 text=True,

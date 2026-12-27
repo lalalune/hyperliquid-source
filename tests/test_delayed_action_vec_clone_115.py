@@ -11,6 +11,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 HERE = ROOT / "research/work-items/RE-001-node115-abci-delayed-action-vec-clone"
 ELF = ROOT / "artifacts/node/115/hl-node"
@@ -50,7 +52,7 @@ class DelayedActionVecClone(unittest.TestCase):
         cls.bodies = {b["key"]: b for b in json.loads((HERE / "bodies.json").read_text())["bodies"]}
         cls.blob = (HERE / "bodies.bin").read_bytes()
         reg = load_registry(ROOT)
-        cls.reg = {w["id"]: w for w in reg["windows"]}
+        cls.reg = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in reg["windows"]}
         cls.pinned = reg["evidence_sha256"]
 
     def test_pins(self):

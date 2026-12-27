@@ -1,9 +1,9 @@
 {
-  "owned_functions": 534,
+  "owned_functions": 470,
   "unwind": {
     "call-site-ranges": 1,
-    "equal": 433,
-    "no verdict": 90,
+    "equal": 378,
+    "no verdict": 81,
     "padding": 10
   },
   "unwind_not_equal": {
@@ -16,10 +16,6 @@
       "0x2a45950",
       "0x2a50930",
       "0x2a64130",
-      "0x2aa2510",
-      "0x2aa5eb0",
-      "0x2ac7100",
-      "0x2ac8130",
       "0x2accee0",
       "0x2ad0db0",
       "0x2ad5980",
@@ -29,7 +25,6 @@
       "0x2ae0920",
       "0x2ae1690",
       "0x2ae27c0",
-      "0x2ae41e0",
       "0x2ae6d70",
       "0x2ae7fd0",
       "0x2aeaef0",
@@ -40,21 +35,16 @@
       "0x2b41b70",
       "0x2b67e50",
       "0x2b905a0",
-      "0x2c84ed0",
-      "0x2c8e280",
-      "0x2c90c60",
-      "0x2caa0b0",
-      "0x2cab080",
       "0x2cad9b0",
       "0x2cb2570",
       "0x2cb37d0",
       "0x2cb6500",
       "0x2cc02d0",
       "0x2cc1120",
-      "0x2cde430",
       "0x48d0280",
       "0x49eea80",
       "0x4dbfe90",
+      "0x4dfe550",
       "0x4e4cbb0",
       "0x4ec71b0",
       "0x4facd10",
@@ -70,6 +60,7 @@
       "0x50d96c0",
       "0x50da0e0",
       "0x5443930",
+      "0x561b550",
       "0x56467d0",
       "0x5647da0",
       "0x5648400",
@@ -80,10 +71,10 @@
       "0x595a6b0",
       "0x595ac30",
       "0x595aff0",
+      "0x5961a30",
       "0x59ec200",
       "0x5a34440",
       "0x5a35f50",
-      "0x5a5ae00",
       "0x5a5e290",
       "0x5a60a50",
       "0x5a62220",
@@ -116,83 +107,74 @@
     ]
   },
   ".rodata": {
-    "referenced_addresses": 1381,
-    "in_a_data_window": 1073,
-    "without": 308,
-    "owned_functions_with_one_without": 74
+    "referenced_addresses": 1377,
+    "in_a_data_window": 1081,
+    "without": 296,
+    "owned_functions_with_one_without": 73
   },
   ".data.rel.ro": {
-    "referenced_addresses": 785,
-    "in_a_data_window": 709,
-    "without": 76,
-    "owned_functions_with_one_without": 49
+    "referenced_addresses": 780,
+    "in_a_data_window": 705,
+    "without": 75,
+    "owned_functions_with_one_without": 46
   },
   ".data": {
     "referenced_addresses": 26,
     "in_a_data_window": 17,
     "without": 9,
-    "owned_functions_with_one_without": 19
+    "owned_functions_with_one_without": 17
   },
   "call_targets": {
-    "functions_called_or_jumped_to": 2237,
+    "functions_called_or_jumped_to": 2044,
     "states": {
-      "extent-mismatch": 3,
-      "none": 45,
-      "raw-equal": 1511,
-      "relocation-qualified": 678
+      "extent-mismatch": 2,
+      "none": 36,
+      "raw-equal": 1397,
+      "relocation-qualified": 609
     },
     "without_a_window": [
-      "0x1562670",
-      "0x230bc90",
       "0x25034f0",
       "0x2a9ae10",
       "0x2aa1170",
       "0x2aa59f0",
       "0x2aa7750",
-      "0x2ac07c0",
       "0x2ad7140",
       "0x2adce40",
       "0x2ae1690",
       "0x2ae41e0",
-      "0x2ae7fd0",
-      "0x2aeaef0",
       "0x2af0660",
       "0x2af45f0",
       "0x2b67e50",
       "0x2c85400",
       "0x2c8d400",
-      "0x2ca4090",
       "0x2cad9b0",
-      "0x2cb37d0",
-      "0x2cb6500",
       "0x2cbbbe0",
       "0x2cde430",
       "0x36abb10",
       "0x38d9c60",
       "0x3bec320",
-      "0x4ec71b0",
+      "0x452aab0",
       "0x4fad300",
       "0x4fad710",
       "0x55ea030",
       "0x56471b0",
       "0x59ec200",
-      "0x5a49fd0",
       "0x5a5dbc0",
       "0x5a62220",
       "0x5a63100",
       "0x5a64aa0",
       "0x5a81ed0",
       "0x5a89540",
-      "0x5a8e5b0",
+      "0x5a8cdb0",
       "0x5acfd40",
       "0x5ad0110",
       "0x5b2aa70"
     ]
   },
   "functions_only_taken_by_address": {
-    "functions": 131,
+    "functions": 130,
     "states": {
-      "raw-equal": 108,
+      "raw-equal": 107,
       "relocation-qualified": 23
     },
     "without_a_window": []
@@ -211,20 +193,20 @@
     "pthread_detach",
     "pthread_join"
   ],
-  "calls_through_a_pointer": 1308,
+  "calls_through_a_pointer": 1298,
   "other_places": {
     ".bss": 10
   },
   "unwind_by_the_ledgers_alone": {
     "call-site-ranges": 1,
-    "equal": 392,
-    "no verdict": 127,
+    "equal": 338,
+    "no verdict": 117,
     "padding": 14
   },
   "relocation_fields": {
-    "windows_with_records": 484,
-    "fields": 11481,
-    "on_an_operand": 11481,
+    "windows_with_records": 424,
+    "fields": 10917,
+    "on_an_operand": 10917,
     "windows_with_a_field_elsewhere": [],
     "windows_with_another_destination": []
   }

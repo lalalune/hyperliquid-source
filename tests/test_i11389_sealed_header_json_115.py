@@ -6,6 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-i11389-sealed-header-json-p08"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -50,7 +52,7 @@ class SealedHeaderJson(unittest.TestCase):
         import byte_progress
         rows = [w for w in byte_progress.load_registry(ROOT)["windows"] if w["id"] == self.p.WID]
         self.assertEqual(len(rows), 1)
-        row = dict((a, b) for a, b in rows[0].items() if a != "prior_candidate")
+        row, = packet_rows(ROOT, rows, PACKET.name)
         self.assertEqual(row, self.p.window(self.doc))
 
     def test_caller_is_registered_window(self):

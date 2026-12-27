@@ -1,0 +1,93 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+9b22cafdf838101c76a319c9c5c2bd2fc27fc215acae278c80a0db55d7e58336  src/node115-base/src/listing.rs
+757d4b222b851630c1068a98d48784c634476471aadcf7faa271130dacb7139d  src/node115-base/src/file_age.rs
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  src/node115-base/src/build_mode.rs
+84ced792cf43c8e8d51a05eb1df2c27222af38c654f12f59407e6370c2921903  src/node115-base/src/numeric_paths.rs
+054a3f27c4ec143f3079e9811195a39b34b71e7ebd343d3e14eab777ca436852  research/work-items/RE-009-node115-file-utils/Cargo.lock
+232e23ead9c3b50032d46766105c850007aac70b80380bb80bd23fa80dec112a  research/work-items/RE-001-node115-foundation-time-errors/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+rustfmt check OK
+fresh run7
+    Finished `release` profile [optimized] target(s) in 0.31s
+    Finished `release` profile [optimized] target(s) in 0.25s
+running 6 tests
+test age_excludes_directory_until_fallback ... ok
+test allocation_and_sort_boundaries ... ok
+test empty_and_error_are_empty_sets ... ok
+test nondirectory_skips_the_command ... ok
+test only_lf_separates_paths ... ok
+test regular_paths_follow_links_and_keep_distinct_spellings ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+a8e707ac8d997e3367a131e99ba71aff7459ce2719325a3be2c1302569b7cd72  faprobe.base.base.188cf2a0d6d734b5-cgu.00.rcgu.o.rcgu.o
+bd142333e547b5bed520a92872dea61b4eb44c3ad7ccf6cedf9ae45d4470729f  faprobe.base.base.188cf2a0d6d734b5-cgu.01.rcgu.o.rcgu.o
+bfe3e69a6f8ddad6a105672100967827928e855e3172868322eae18c40265dc2  faprobe.base.base.188cf2a0d6d734b5-cgu.05.rcgu.o.rcgu.o
+d093ce2443e9fea87cdc007167ee2da65c443c4665af8fd637316473e6fccf8a  faprobe.base.base.188cf2a0d6d734b5-cgu.22.rcgu.o.rcgu.o
+0x153fe90 raw 1500/1592, 23 placed, 1592 exact linked bytes, 23 redirects rejected, CIE/FDE/LSDA equal
+0x1501f40 raw 398/432, 9 placed, 432 exact linked bytes, 9 redirects rejected, CIE/FDE/LSDA equal
+0x15b57a0 raw 248/274, 7 placed, 274 exact linked bytes, 7 redirects rejected, CIE/FDE/LSDA equal
+0x150bd10 raw 146/186, 11 placed, 186 exact linked bytes, 11 redirects rejected, CIE/FDE/LSDA equal
+0x1531b10 raw 738/754, 4 placed, 754 exact linked bytes, 4 redirects rejected, CIE/FDE equal
+0x1539340 raw 116/124, 2 placed, 124 exact linked bytes, 2 redirects rejected, CIE/FDE equal
+0x15bf2c0 raw 116/124, 2 placed, 124 exact linked bytes, 2 redirects rejected, CIE/FDE equal
+0x150c590 raw 189/209, 5 placed, 209 exact linked bytes, 5 redirects rejected, CIE/FDE/LSDA equal
+0x459f44 entire .rodata.cst4 equals find, no relocations
+fresh run8
+    Finished `release` profile [optimized] target(s) in 0.05s
+    Finished `release` profile [optimized] target(s) in 0.27s
+running 6 tests
+test age_excludes_directory_until_fallback ... ok
+test allocation_and_sort_boundaries ... ok
+test empty_and_error_are_empty_sets ... ok
+test nondirectory_skips_the_command ... ok
+test only_lf_separates_paths ... ok
+test regular_paths_follow_links_and_keep_distinct_spellings ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+a8e707ac8d997e3367a131e99ba71aff7459ce2719325a3be2c1302569b7cd72  faprobe.base.base.188cf2a0d6d734b5-cgu.00.rcgu.o.rcgu.o
+bd142333e547b5bed520a92872dea61b4eb44c3ad7ccf6cedf9ae45d4470729f  faprobe.base.base.188cf2a0d6d734b5-cgu.01.rcgu.o.rcgu.o
+bfe3e69a6f8ddad6a105672100967827928e855e3172868322eae18c40265dc2  faprobe.base.base.188cf2a0d6d734b5-cgu.05.rcgu.o.rcgu.o
+d093ce2443e9fea87cdc007167ee2da65c443c4665af8fd637316473e6fccf8a  faprobe.base.base.188cf2a0d6d734b5-cgu.22.rcgu.o.rcgu.o
+0x153fe90 raw 1500/1592, 23 placed, 1592 exact linked bytes, 23 redirects rejected, CIE/FDE/LSDA equal
+0x1501f40 raw 398/432, 9 placed, 432 exact linked bytes, 9 redirects rejected, CIE/FDE/LSDA equal
+0x15b57a0 raw 248/274, 7 placed, 274 exact linked bytes, 7 redirects rejected, CIE/FDE/LSDA equal
+0x150bd10 raw 146/186, 11 placed, 186 exact linked bytes, 11 redirects rejected, CIE/FDE/LSDA equal
+0x1531b10 raw 738/754, 4 placed, 754 exact linked bytes, 4 redirects rejected, CIE/FDE equal
+0x1539340 raw 116/124, 2 placed, 124 exact linked bytes, 2 redirects rejected, CIE/FDE equal
+0x15bf2c0 raw 116/124, 2 placed, 124 exact linked bytes, 2 redirects rejected, CIE/FDE equal
+0x150c590 raw 189/209, 5 placed, 209 exact linked bytes, 5 redirects rejected, CIE/FDE/LSDA equal
+0x459f44 entire .rodata.cst4 equals find, no relocations
+archive
+0x153fe90 raw 1500/1592, 23 placed, 1592 exact linked bytes, 23 redirects rejected, CIE/FDE/LSDA equal
+0x1501f40 raw 398/432, 9 placed, 432 exact linked bytes, 9 redirects rejected, CIE/FDE/LSDA equal
+0x15b57a0 raw 248/274, 7 placed, 274 exact linked bytes, 7 redirects rejected, CIE/FDE/LSDA equal
+0x150bd10 raw 146/186, 11 placed, 186 exact linked bytes, 11 redirects rejected, CIE/FDE/LSDA equal
+0x1531b10 raw 738/754, 4 placed, 754 exact linked bytes, 4 redirects rejected, CIE/FDE equal
+0x1539340 raw 116/124, 2 placed, 124 exact linked bytes, 2 redirects rejected, CIE/FDE equal
+0x15bf2c0 raw 116/124, 2 placed, 124 exact linked bytes, 2 redirects rejected, CIE/FDE equal
+0x150c590 raw 189/209, 5 placed, 209 exact linked bytes, 5 redirects rejected, CIE/FDE/LSDA equal
+0x459f44 entire .rodata.cst4 equals find, no relocations
+test_all_complete_bodies (test_foundation_directory_collector_115.DirectoryCollector115.test_all_complete_bodies) ... ok
+test_altered_initial_allocation (test_foundation_directory_collector_115.DirectoryCollector115.test_altered_initial_allocation) ... ok
+test_changed_regular_file_mode (test_foundation_directory_collector_115.DirectoryCollector115.test_changed_regular_file_mode) ... ok
+test_changed_separator (test_foundation_directory_collector_115.DirectoryCollector115.test_changed_separator) ... ok
+test_error_cleanup_abi (test_foundation_directory_collector_115.DirectoryCollector115.test_error_cleanup_abi) ... ok
+test_no_subject_read_during_placement (test_foundation_directory_collector_115.DirectoryCollector115.test_no_subject_read_during_placement) ... ok
+test_predicate_used_for_first_and_later_items (test_foundation_directory_collector_115.DirectoryCollector115.test_predicate_used_for_first_and_later_items) ... ok
+test_reject_redirect_to_another_function_symbol (test_foundation_directory_collector_115.DirectoryCollector115.test_reject_redirect_to_another_function_symbol) ... ok
+test_unwind_and_exception_ranges (test_foundation_directory_collector_115.DirectoryCollector115.test_unwind_and_exception_ranges) ... ok
+test_wrong_command_word (test_foundation_directory_collector_115.DirectoryCollector115.test_wrong_command_word) ... ok
+test_wrong_drop_body (test_foundation_directory_collector_115.DirectoryCollector115.test_wrong_drop_body) ... ok
+test_wrong_location_line (test_foundation_directory_collector_115.DirectoryCollector115.test_wrong_location_line) ... ok
+test_wrong_once_vtable_layout (test_foundation_directory_collector_115.DirectoryCollector115.test_wrong_once_vtable_layout) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.422s
+
+OK

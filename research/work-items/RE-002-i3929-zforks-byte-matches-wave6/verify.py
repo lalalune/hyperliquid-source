@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -27,6 +28,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+from packet_files import unchanged  # noqa: E402
 
 TARGETS = [
     {
@@ -333,7 +335,8 @@ def main(argv: list[str]) -> int:
             raise RuntimeError('Committed bodies.bin differs from live deterministic rebuild')
         if json.loads((HERE / 'records.json').read_text(encoding='utf-8')) != rec_doc:
             raise RuntimeError('Committed records.json differs from live rebuild')
-        if json.loads((ROOT / SHARD_REL).read_text(encoding='utf-8')) != shard_doc:
+        os.chdir(ROOT)
+        if not unchanged(SHARD_REL, json.dumps(shard_doc).encode()):  # a later comparison may replace a row and keeps it
             raise RuntimeError(f'Committed {SHARD_REL} differs from live rebuild')
 
     print(f'ALL CHECKS PASSED: {len(records)}/2 FDEs ({total_b} B, {total_eq}/{total_eq} non-reloc equal), 2x deterministic rebuild, 2/2 byte controls, 2/2 source controls')

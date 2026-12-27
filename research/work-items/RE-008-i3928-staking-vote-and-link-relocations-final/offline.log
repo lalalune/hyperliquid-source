@@ -1,0 +1,54 @@
+$ rebuild.py --check
+check passed: {
+ "windows": 2,
+ "bytes": 4078,
+ "raw_equal_windows": 2,
+ "raw_equal_bytes": 4078,
+ "fields": 60,
+ "placed": 60,
+ "predicted_independently": 16,
+ "read_from_115": 44,
+ "left_open": {},
+ "by_rule": {
+  "got-import": 7,
+  "got-peer-symbol": 1,
+  "got-window-symbol": 7,
+  "plt": 1,
+  "read": 44
+ },
+ "read_fields_also_checked_by": {
+  "body": 1,
+  "nothing else": 43
+ },
+ "by_type": {
+  "GOTPCREL": 22,
+  "PC32": 15,
+  "PLT32": 23
+ },
+ "by_destination": {
+  ".data.rel.ro": 3,
+  ".rodata": 12,
+  "function": 22,
+  "got function": 15,
+  "got import": 7,
+  "plt": 1
+ },
+ "fields_with_addend_other_than_-4": 4
+}
+$ rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 2,
+ "flipped code byte refused": 2,
+ "refuted window left unfilled": 15,
+ "moved destination refused (predicted)": 16,
+ "moved destination refused (function)": 22,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 30,
+ "moved witness refused": 12
+}
+$ operands.py --check
+0x3691520 44 fields: {'predicted': 10, 'read': 34} of the read ones our object is {'equal': 12, 'named': 3, 'not-compared': 3, 'other-type': 8, 'stand-in': 8}
+0x469fe90 16 fields: {'predicted': 6, 'read': 10} of the read ones our object is {'equal': 10}
+  0x3691520 +2744 0x647dc88 Location base/src/l1_map/entry.rs:64:17
+  0x3691520 +2762 0x646eb90 Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs:204:1
+  0x3691520 +2777 0x6468e20 Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/filter.rs:243:17

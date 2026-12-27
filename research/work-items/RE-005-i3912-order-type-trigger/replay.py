@@ -13,6 +13,7 @@ sys.path.insert(0, str(HERE.parent / "RE-010-alt-action-serializers"))
 from byte_progress import compare, digest, loads_evidence, require
 from elf_index import sections
 from fde_extents import eh_frame_records
+from packet_files import replaced
 from rebuild import read_object, short
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -862,13 +863,13 @@ def original_copy(path, ident):
         for window in loads_evidence(shard.read_bytes())["windows"]:
             current = window
             while current:
-                if (current["id"] == ident and not re.search(r"-relocations-(final|wave\d+)/comparison\.json$", current["evidence"])
+                if (current["id"] == ident and not re.search(r"(-relocations-(final|wave\d+)/comparison|-relocation-fields/records)\.json$", current["evidence"])
                         and not current["evidence"].startswith(f"research/work-items/{HERE.name}/")):
                     require(all(current[key] == window[key] for key in
                                 ("target", "start", "end", "target_body_sha256")),
                             "retained copy span differs")
                     found.append(current)
-                current = current.get("prior_candidate")
+                current = replaced(current)
     require(len(found) == 1, "missing or duplicate copy " + ident)
     return found[0]
 

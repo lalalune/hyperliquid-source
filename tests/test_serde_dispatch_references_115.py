@@ -15,6 +15,7 @@ from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 import runpy  # noqa: E402
 vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
+moved_back = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-function-owners/moved.py"))["restore"]  # the same for later moves
 
 
 def digest(data):
@@ -55,6 +56,7 @@ class DispatchReferences(unittest.TestCase):
             w = active[r["id"]]
             while w["evidence"] != str((PACKET / "linked-comparison.json").relative_to(ROOT)):
                 w = w["prior_candidate"]
+            w, = moved_back([w])
             self.assertEqual(w["dependency"], "vendored-crates")
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
             a, b = r["start"], r["end"]
@@ -130,7 +132,7 @@ class DispatchReferences(unittest.TestCase):
             w = rows[record["id"]]
             while w["evidence"] != str(report.relative_to(ROOT)):
                 w = w["prior_candidate"]
-            old = w["prior_candidate"]
+            w, old = moved_back([w, w["prior_candidate"]])
             self.assertEqual(old["evidence"], str((PACKET / "linked-comparison.json").relative_to(ROOT)))
             self.assertEqual(old["source"]["body_sha256"], record["predecessor_sha256"])
             for key in ("id", "start", "end", "target_body_sha256", "dependency", "component"):

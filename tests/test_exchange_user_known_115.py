@@ -8,6 +8,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-i3928-exchange-user-known-115"
 sys.path.insert(0, str(ROOT / "tools"))
@@ -34,7 +36,8 @@ class ExchangeUserKnown(unittest.TestCase):
         self.assertEqual(out.getvalue().count("unmasked one-bit flips rejected"), 3)
 
     def test_registry_rows_equal_the_packet(self):
-        rows = {w["id"]: w for w in byte_progress.load_registry(ROOT)["windows"] if w["id"].startswith(self.mod.PREFIX)}
+        rows = [w for w in byte_progress.load_registry(ROOT)["windows"] if w["id"].startswith(self.mod.PREFIX)]
+        rows = {w["id"]: w for w in packet_rows(ROOT, rows, PACKET.name)}
         self.assertEqual(sorted(rows), sorted(r["id"] for r in self.doc["records"]))
         for r in self.doc["records"]:
             w = rows[r["id"]]

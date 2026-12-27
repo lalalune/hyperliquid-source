@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
 from elf_index import sections
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 PACKET = ROOT / 'research/work-items/RE-004-i3920-schema-box'
 
@@ -33,7 +35,8 @@ class SchemaBox(unittest.TestCase):
             self.assertEqual(live_row["end"], end)
             dst = node[s+shift:end+shift]
             self.assertEqual(hashlib.sha256(dst).hexdigest(), live_row["target_body_sha256"])
-            row = live_row
+            # Unwind any dependency relocation fill wave first; it keeps the replaced row whole.
+            row = unfilled(live_row, DEPENDENCY_WAVES)
             while row["relocations"]["path"] != str((PACKET / "records.json").relative_to(ROOT)) and "prior_candidate" in row:
                 row = row["prior_candidate"]
             self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])

@@ -1,0 +1,13 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x235f5f0 Vec::from_iter over the filtered rows of a nested L1 map: 812 bytes, raw equal 780, outside fields 776/776, 776 byte changes rejected
+  +0x084 0x238ecb0 body equal outside its fields (534 bytes) (next of the B-tree map iterator, 40-byte values)
+  +0x09a 0x292dff0 body equal outside its fields (561 bytes) (the filter closure: the user's row in the nested table)
+  +0x0fa 0x6355830 defined outside the build
+  +0x214 0x238ecb0 body equal outside its fields (534 bytes) (next of the B-tree map iterator, 40-byte values)
+  +0x22e 0x292dff0 body equal outside its fields (561 bytes) (the filter closure: the user's row in the nested table)
+  +0x284 0x231e050 body equal outside its fields (142 bytes) (RawVec growth)
+  +0x300 0x141e264 defined outside the build
+  +0x320 0x635de30 defined outside the build
+  +0x328 0x63f0a50 defined outside the build

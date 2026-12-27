@@ -56,6 +56,28 @@ def test_special_prefix_line():
                    "files[1 3] max score 0.00")
 
 
+def test_af8_unread_on_both_skip_edges():
+    # Either branch to 0x5f6c363 skips the load at 0x5f6c347.
+    for flag, count, groups in (
+        (1, 0, []), (1, 2, [(0, 8), (0, 16)]), (0, 1, [(0, 8)]),
+        (0, 0, []), (0, 0xffffffff, []), (0x101, 2, [(0, 8), (0, 16)]),
+    ):
+        obj = _obj(flag_a90=flag, count=count, max_score=1.5)
+        expected = format_group_report(obj, groups)
+        assert expected.startswith("files") and expected.endswith("] max score 1.50")
+        del obj["af8"]
+        assert format_group_report(obj, groups) == expected
+        obj["af8"] = object()
+        assert format_group_report(obj, groups) == expected
+
+
+def test_af8_still_read_after_both_gates():
+    obj = _obj(flag_a90=0, count=2, af8=2.0, af0=0, arr18=[64], max_score=1.5)
+    assert format_group_report(obj, [(0, 8), (0, 16)]) == (
+        "base level 0 level multiplier 2.00 max bytes base 64 "
+        "files[1 2] max score 1.50")
+
+
 def test_special_gate_requires_flag_zero_count_gt1_nonzero_af8():
     base = dict(flag_a90=0, count=2, af8=2.5, af0=0, arr18=[7])
     # af8 == 0.0: normal path, no prefix.
@@ -207,7 +229,7 @@ def test_native_width_exactness():
                "arr18": [100, 200]}
     for over, groups in (({"flag_a90": True}, []),
                          ({"count": True}, []),
-                         ({"af8": True}, []),
+                         ({**special, "af8": True}, [(0, 8), (8, 16)]),
                          ({"max_score": True}, []),
                          ({"b38": True}, []),
                          ({**special, "af0": True}, [(0, 8), (8, 16)]),
@@ -259,10 +281,10 @@ def test_doubles_outside_double_range_refuse():
     # spelling: refuse it with the model's ValueError instead
     # of float()'s bare OverflowError, and a missing read
     # field refuses instead of a raw KeyError.
-    obj = _obj()
+    obj = _obj(flag_a90=0, count=2)
     del obj["af8"]
     try:
-        format_group_report(obj, [])
+        format_group_report(obj, [(0, 8), (8, 16)])
     except ValueError:
         pass
     else:
@@ -327,7 +349,7 @@ def test_metaclass_eq_lie_cannot_alias_exact_shapes():
         (_obj(count=1), [EvilPair()]),
         (_obj(flag_a90=0, count=2, af8=2.5, af0=0,
               arr18=EvilArr()), [(0, 8), (8, 16)]),
-        (_obj(af8=EvilNum()), []),
+        (_obj(flag_a90=0, count=2, af8=EvilNum()), [(0, 8), (8, 16)]),
         (_obj(max_score=EvilNum()), []),
     ]
     for obj, groups in cases:

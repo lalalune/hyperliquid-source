@@ -1,0 +1,17 @@
+{
+ "cargo": "harness",
+ "cargo_args": ["--features", "hl_l1/apart"],
+ "rustflags": "-Cllvm-args=-import-instr-limit=50 -Awarnings",
+ "cases": [
+  {"address": "0x2761cd0", "symbol": "8attempts8simulate17h"},
+  {"address": "0x2761fe0", "symbol": "8attempts5plain17h"}
+ ],
+ "externs": {
+  "_rjem_sdallocx": ["0x635de30", "allocator symbol"],
+  "memcpy": ["0x64df508", "GOT entry of the imported memcpy"],
+  "_Unwind_Resume": ["0x63f0a50", "PLT entry of _Unwind_Resume"],
+  ".*attempts7allowed17h.*": ["0x451d1c0", "stand-in with the observed signature; role from RE-001-node115-bole-three-attempts-with-caps"],
+  ".*attempts6lookup17h.*": ["0x369a210", "stand-in with the observed signature; role from RE-001-node115-bole-three-attempts-with-caps"],
+  ".*attempts7hold_ok17h.*": ["0x3bf4fa0", "stand-in with the observed signature; role from RE-001-node115-bole-three-attempts-with-caps"]
+ }
+}

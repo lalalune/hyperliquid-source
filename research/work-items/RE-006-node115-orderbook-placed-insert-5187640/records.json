@@ -1,0 +1,358 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "0505ad2eb1d93c8f9f507032069a5e4889453944e4d3f4e007a00ef043b85f72",
+ "records": [
+  {
+   "id": "node115-re006-placed-insert-5187640",
+   "label": "orderbook: clone a placed resting order (OrderCore + user + flag + trigger, 0xe0 B), pass the clone to the book insert, inspect fills/non_user_cancels emptiness on Ok (compiled-out branch), return Option<BookInsertSuccess>, and drop the original two buffers; inner insert callee (15921 B) is a stand-in (0x5187640)",
+   "component": "orderbook",
+   "dependency": null,
+   "start": 85489216,
+   "end": 85490360,
+   "symbol": "wrapper",
+   "source_offset": 0,
+   "source_body_sha256": "0505ad2eb1d93c8f9f507032069a5e4889453944e4d3f4e007a00ef043b85f72",
+   "target_body_sha256": "2145e1f599eb00c2e1545b275395eea15df18f1b3c7a37a50d268a156387b820",
+   "raw_equal_bytes": 1089,
+   "relocation_bytes": 60,
+   "non_relocation_bytes": 1084,
+   "equal_non_relocation_bytes": 1084,
+   "non_relocation_difference_offsets": [],
+   "lsda_va": 3746640,
+   "lsda_bytes": 40,
+   "lsda_sha256": "e304bb9ca2be2e19a8ce016377ca6a73b6f28c9a386cc3ad982e057f99bf935e",
+   "lsda_equal": true,
+   "relocations": [
+    {
+     "offset": 77,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": 105772184,
+     "section": ".got",
+     "got_target": 21095012
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": 105772160,
+     "section": ".got",
+     "got_target": 104159280
+    },
+    {
+     "offset": 213,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got",
+     "got_import": "memcpy"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": 105772184,
+     "section": ".got",
+     "got_target": 21095012
+    },
+    {
+     "offset": 380,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": 105772160,
+     "section": ".got",
+     "got_target": 104159280
+    },
+    {
+     "offset": 441,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got",
+     "got_import": "memcpy"
+    },
+    {
+     "offset": 832,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN9placedins5inner17hd0f4313fde2a7c1dE",
+     "destination": 93379152,
+     "section": ".text",
+     "callee_bytes": 15921,
+     "callee_equal": false
+    },
+    {
+     "offset": 879,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_target": 104193584
+    },
+    {
+     "offset": 983,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_target": 104193584
+    },
+    {
+     "offset": 1012,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_target": 104193584
+    },
+    {
+     "offset": 1105,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_target": 104193584
+    },
+    {
+     "offset": 1113,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr38drop_in_place$LT$placedins..Placed$GT$17h4ec75c8ca7c313d0E",
+     "destination": 85752560,
+     "section": ".text",
+     "callee_bytes": 62,
+     "callee_equal": true
+    },
+    {
+     "offset": 1121,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    },
+    {
+     "offset": 1132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr38drop_in_place$LT$placedins..Placed$GT$17h4ec75c8ca7c313d0E",
+     "destination": 85752560,
+     "section": ".text",
+     "callee_bytes": 62,
+     "callee_equal": true
+    },
+    {
+     "offset": 1140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    }
+   ]
+  },
+  {
+   "id": "node115-re006-placed-insert-5187ac0",
+   "label": "orderbook: clone a placed resting order (OrderCore + user + flag + trigger, 0xe0 B), pass the clone to the book insert, inspect fills/non_user_cancels emptiness on Ok (compiled-out branch), return Option<BookInsertSuccess>, and drop the original two buffers; inner insert callee (15921 B) is a stand-in (0x5187ac0)",
+   "component": "orderbook",
+   "dependency": null,
+   "start": 85490368,
+   "end": 85491512,
+   "symbol": "wrapper",
+   "source_offset": 0,
+   "source_body_sha256": "0505ad2eb1d93c8f9f507032069a5e4889453944e4d3f4e007a00ef043b85f72",
+   "target_body_sha256": "b41daea090bc5d421be95f158096475e0f63d8880d670a996c8d5c612aa564b6",
+   "raw_equal_bytes": 1087,
+   "relocation_bytes": 60,
+   "non_relocation_bytes": 1084,
+   "equal_non_relocation_bytes": 1084,
+   "non_relocation_difference_offsets": [],
+   "lsda_va": 3746680,
+   "lsda_bytes": 40,
+   "lsda_sha256": "e304bb9ca2be2e19a8ce016377ca6a73b6f28c9a386cc3ad982e057f99bf935e",
+   "lsda_equal": true,
+   "relocations": [
+    {
+     "offset": 77,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": 105772184,
+     "section": ".got",
+     "got_target": 21095012
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": 105772160,
+     "section": ".got",
+     "got_target": 104159280
+    },
+    {
+     "offset": 213,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got",
+     "got_import": "memcpy"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": 105772184,
+     "section": ".got",
+     "got_target": 21095012
+    },
+    {
+     "offset": 380,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": 105772160,
+     "section": ".got",
+     "got_target": 104159280
+    },
+    {
+     "offset": 441,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got",
+     "got_import": "memcpy"
+    },
+    {
+     "offset": 832,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN9placedins5inner17hd0f4313fde2a7c1dE",
+     "destination": 93347056,
+     "section": ".text",
+     "callee_bytes": 15921,
+     "callee_equal": false
+    },
+    {
+     "offset": 879,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_target": 104193584
+    },
+    {
+     "offset": 983,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_target": 104193584
+    },
+    {
+     "offset": 1012,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_target": 104193584
+    },
+    {
+     "offset": 1105,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_target": 104193584
+    },
+    {
+     "offset": 1113,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr38drop_in_place$LT$placedins..Placed$GT$17h4ec75c8ca7c313d0E",
+     "destination": 85752560,
+     "section": ".text",
+     "callee_bytes": 62,
+     "callee_equal": true
+    },
+    {
+     "offset": 1121,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    },
+    {
+     "offset": 1132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr38drop_in_place$LT$placedins..Placed$GT$17h4ec75c8ca7c313d0E",
+     "destination": 85752560,
+     "section": ".text",
+     "callee_bytes": 62,
+     "callee_equal": true
+    },
+    {
+     "offset": 1140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    }
+   ]
+  }
+ ]
+}

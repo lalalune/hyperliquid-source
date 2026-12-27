@@ -7,6 +7,9 @@ import sys
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import unfilled  # noqa: E402  (default pattern: relocation-fill packets only, which include the RE-002 i11390 waves)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-011-i3922-alloy-tx-drops"
 DEPENDENCY = {0x1718b60: "rust-core", 0x171ab30: "rust-core"}
@@ -31,7 +34,9 @@ class TestEvmRpcAlloyTxDrops115(unittest.TestCase):
     def test_registry_entries(self):
         records = json.loads((PACKET / "records.json").read_text())["records"]
         shard = json.loads((ROOT / "research/byte-windows/fp-evm-rpc.json").read_text())
-        by_start = {w["start"]: w for w in shard["windows"]
+        # Each row as this packet registered it, before the RE-002 rust-core relocation waves filled its fields from #115.
+        windows = [unfilled(w) for w in shard["windows"]]
+        by_start = {w["start"]: w for w in windows
                     if w["source"]["path"].startswith("research/work-items/" + PACKET.name)}
         self.assertEqual(sorted(by_start), [0x1718b60, 0x171ab30])
         main = json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]

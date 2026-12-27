@@ -60,22 +60,42 @@
       "end": 21539396,
       "target_body_sha256": "2f845cb047641552ba2e342b5ebe53c28fd4100e9c897e5f5326779620b33296",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 576,
+        "offset": 8261,
         "length": 52,
-        "body_sha256": "5ee19d0b80f0ab6ac4c8a6ff165d8c4fc3fda47c41f4ea110e8b6ef414ee50ed"
+        "body_sha256": "2f845cb047641552ba2e342b5ebe53c28fd4100e9c897e5f5326779620b33296"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-148aa10",
+        "label": "same-destination duplicate of node115-structdrop-3d10f10: core (rustc 1.95.0) drop_in_place of a struct with a byte buffer at 0x0 and a buffer of 16-byte rows at 0x18 [layout-equivalent representative hl_sdg_bin::SC; t",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 21539344,
+        "end": 21539396,
+        "target_body_sha256": "2f845cb047641552ba2e342b5ebe53c28fd4100e9c897e5f5326779620b33296",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 576,
+          "length": 52,
+          "body_sha256": "5ee19d0b80f0ab6ac4c8a6ff165d8c4fc3fda47c41f4ea110e8b6ef414ee50ed"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -88,22 +108,42 @@
       "end": 23686468,
       "target_body_sha256": "69d611e634d7924e1bc6929f2febfcba31c5f7a81617281eb15443d29989906a",
       "source": {
-        "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 110,
-        "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
-        "length": 20
+        "offset": 77359,
+        "length": 20,
+        "body_sha256": "69d611e634d7924e1bc6929f2febfcba31c5f7a81617281eb15443d29989906a"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-1696d30",
+        "label": "same-destination duplicate of node115-re008-residual-glue-57d1590: <&String as Debug>::fmt forwarder (57d1590)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 23686448,
+        "end": 23686468,
+        "target_body_sha256": "69d611e634d7924e1bc6929f2febfcba31c5f7a81617281eb15443d29989906a",
+        "source": {
+          "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 110,
+          "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
+          "length": 20
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -116,22 +156,42 @@
       "end": 23714788,
       "target_body_sha256": "7a615be5cafedc9b5c208c07c83cdbe85b69fd5359a5183fc98e9e9d59e22b04",
       "source": {
-        "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 110,
-        "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
-        "length": 20
+        "offset": 79451,
+        "length": 20,
+        "body_sha256": "7a615be5cafedc9b5c208c07c83cdbe85b69fd5359a5183fc98e9e9d59e22b04"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-169dbd0",
+        "label": "same-destination duplicate of node115-re008-residual-glue-57d1590: <&String as Debug>::fmt forwarder (57d1590)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 23714768,
+        "end": 23714788,
+        "target_body_sha256": "7a615be5cafedc9b5c208c07c83cdbe85b69fd5359a5183fc98e9e9d59e22b04",
+        "source": {
+          "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 110,
+          "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
+          "length": 20
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -144,22 +204,42 @@
       "end": 23958788,
       "target_body_sha256": "c42546c4b5930d3c5b468ca268eb71e40b7ed97ee018e91685331c2fc86bfe65",
       "source": {
-        "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 110,
-        "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
-        "length": 20
+        "offset": 84990,
+        "length": 20,
+        "body_sha256": "c42546c4b5930d3c5b468ca268eb71e40b7ed97ee018e91685331c2fc86bfe65"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-16d94f0",
+        "label": "same-destination duplicate of node115-re008-residual-glue-57d1590: <&String as Debug>::fmt forwarder (57d1590)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 23958768,
+        "end": 23958788,
+        "target_body_sha256": "c42546c4b5930d3c5b468ca268eb71e40b7ed97ee018e91685331c2fc86bfe65",
+        "source": {
+          "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 110,
+          "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
+          "length": 20
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -172,22 +252,42 @@
       "end": 24816436,
       "target_body_sha256": "f63d6e6eac457d70a5f7e3bff5591be5e890fa754aa991e19fd8c1bca9534854",
       "source": {
-        "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 110,
-        "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
-        "length": 20
+        "offset": 93303,
+        "length": 20,
+        "body_sha256": "f63d6e6eac457d70a5f7e3bff5591be5e890fa754aa991e19fd8c1bca9534854"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          5,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-17aab20",
+        "label": "same-destination duplicate of node115-re008-residual-glue-57d1590: <&String as Debug>::fmt forwarder (57d1590)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 24816416,
+        "end": 24816436,
+        "target_body_sha256": "f63d6e6eac457d70a5f7e3bff5591be5e890fa754aa991e19fd8c1bca9534854",
+        "source": {
+          "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 110,
+          "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
+          "length": 20
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -274,22 +374,42 @@
       "end": 25845970,
       "target_body_sha256": "39e387503cc69d4a65a4f9c16d7b3eba03b1e0169e7aa9de73de8378160c010f",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 846,
+        "offset": 256474,
         "length": 194,
-        "body_sha256": "165535d584e5bd04369a1684240c9e9a12a82b348224a685fc95d78819f4a1ee"
+        "body_sha256": "39e387503cc69d4a65a4f9c16d7b3eba03b1e0169e7aa9de73de8378160c010f"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          7,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-18a6010",
+        "label": "same-destination duplicate of node115-structdrop-3d10d00: core (rustc 1.95.0) drop_in_place of a struct with two plain words and six optional byte buffers at 0x10, 0x28, 0x40, 0x58, 0x70 and 0x88 [layout-equivalent rep",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 25845776,
+        "end": 25845970,
+        "target_body_sha256": "39e387503cc69d4a65a4f9c16d7b3eba03b1e0169e7aa9de73de8378160c010f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 846,
+          "length": 194,
+          "body_sha256": "165535d584e5bd04369a1684240c9e9a12a82b348224a685fc95d78819f4a1ee"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -350,22 +470,42 @@
       "end": 25855454,
       "target_body_sha256": "b97fb7cafcb6b7be82edd071c0053e39e3f266e909def81586c384c01a9a720c",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 628,
+        "offset": 263390,
         "length": 62,
-        "body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0"
+        "body_sha256": "b97fb7cafcb6b7be82edd071c0053e39e3f266e909def81586c384c01a9a720c"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          9,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-18a85a0",
+        "label": "same-destination duplicate of node115-structdrop-3f437c0: core (rustc 1.95.0) drop_in_place of a struct with a buffer of 8-byte rows at 0x30 and an optional buffer of 32-byte rows at 0x58 [layout-equivalent representat",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 25855392,
+        "end": 25855454,
+        "target_body_sha256": "b97fb7cafcb6b7be82edd071c0053e39e3f266e909def81586c384c01a9a720c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 628,
+          "length": 62,
+          "body_sha256": "2c1273fbd402274e3b6e5bcab85f162aede5b3951e4a0afc115eced2991ca0f0"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            9,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -956,22 +1096,42 @@
       "end": 36769579,
       "target_body_sha256": "48303ae6ca2836c5dd84fbe9b7181a48309b931a9ec54cfdd439ba70198fdfa3",
       "source": {
-        "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 1040,
+        "offset": 470531,
         "length": 139,
-        "body_sha256": "a36ea27c004756030496899a7fe29d8733a5357ef51f3170ee2e67d2717078e2"
+        "body_sha256": "48303ae6ca2836c5dd84fbe9b7181a48309b931a9ec54cfdd439ba70198fdfa3"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          21,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-2310ea0",
+        "label": "same-destination duplicate of node115-structdrop-5956e10: core (rustc 1.95.0) drop_in_place of a struct with two plain words and six optional byte buffers at 0x10, 0x28, 0x40, 0x58, 0x70 and 0x88 [layout-equivalent rep",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 36769440,
+        "end": 36769579,
+        "target_body_sha256": "48303ae6ca2836c5dd84fbe9b7181a48309b931a9ec54cfdd439ba70198fdfa3",
+        "source": {
+          "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 1040,
+          "length": 139,
+          "body_sha256": "a36ea27c004756030496899a7fe29d8733a5357ef51f3170ee2e67d2717078e2"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            21,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1416,22 +1576,42 @@
       "end": 40505284,
       "target_body_sha256": "1d30713f49c8e2dbb457ef48a976c5f3af29a32e348fefa8bd1d00a2c591c096",
       "source": {
-        "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 110,
-        "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
-        "length": 20
+        "offset": 1197526,
+        "length": 20,
+        "body_sha256": "1d30713f49c8e2dbb457ef48a976c5f3af29a32e348fefa8bd1d00a2c591c096"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          31,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-26a0fb0",
+        "label": "same-destination duplicate of node115-re008-residual-glue-57d1590: <&String as Debug>::fmt forwarder (57d1590)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 40505264,
+        "end": 40505284,
+        "target_body_sha256": "1d30713f49c8e2dbb457ef48a976c5f3af29a32e348fefa8bd1d00a2c591c096",
+        "source": {
+          "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 110,
+          "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
+          "length": 20
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            31,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3221,22 +3401,42 @@
       "end": 48855812,
       "target_body_sha256": "282531815c7fb15eedb5d67bd4d9cb3542a10b3ca9c2e91457ff3f4b6e84175c",
       "source": {
-        "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 110,
-        "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
-        "length": 20
+        "offset": 1255796,
+        "length": 20,
+        "body_sha256": "282531815c7fb15eedb5d67bd4d9cb3542a10b3ca9c2e91457ff3f4b6e84175c"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          62,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-2e97af0",
+        "label": "same-destination duplicate of node115-re008-residual-glue-57d1590: <&String as Debug>::fmt forwarder (57d1590)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 48855792,
+        "end": 48855812,
+        "target_body_sha256": "282531815c7fb15eedb5d67bd4d9cb3542a10b3ca9c2e91457ff3f4b6e84175c",
+        "source": {
+          "path": "research/work-items/RE-008-node115-consensus-residual-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 110,
+          "body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
+          "length": 20
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            62,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3345,23 +3545,15 @@
       "end": 50402680,
       "target_body_sha256": "31558c394dfbe6efe12c717d25122783f87965b6d82b7700612d956f2b11f629",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 838856,
+        "offset": 317400,
         "length": 200,
-        "body_sha256": "95d8bca3df5774bdc021adc5baa3699fae3eb65fc60d702b35c3bb727da8fe1f"
+        "body_sha256": "31558c394dfbe6efe12c717d25122783f87965b6d82b7700612d956f2b11f629"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          2882,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "prior_candidate": {
         "id": "node115-fdup-30114b0",
         "label": "same-destination duplicate of node115-upper-l1map-rowdrop-3d11430: core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x3d11430)",
@@ -3372,22 +3564,50 @@
         "end": 50402680,
         "target_body_sha256": "31558c394dfbe6efe12c717d25122783f87965b6d82b7700612d956f2b11f629",
         "source": {
-          "path": "research/work-items/RE-001-node115-upper-l1map-row-drops/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 838856,
           "length": 200,
-          "body_sha256": "d4832d8fdd79004318d1f2340e92f46a01d15fd1c7ffbcda83cb41f79e555572"
+          "body_sha256": "95d8bca3df5774bdc021adc5baa3699fae3eb65fc60d702b35c3bb727da8fe1f"
         },
         "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
         "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            65,
+            2882,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fdup-30114b0",
+          "label": "same-destination duplicate of node115-upper-l1map-rowdrop-3d11430: core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x3d11430)",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 50402480,
+          "end": 50402680,
+          "target_body_sha256": "31558c394dfbe6efe12c717d25122783f87965b6d82b7700612d956f2b11f629",
+          "source": {
+            "path": "research/work-items/RE-001-node115-upper-l1map-row-drops/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 200,
+            "body_sha256": "d4832d8fdd79004318d1f2340e92f46a01d15fd1c7ffbcda83cb41f79e555572"
+          },
+          "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+          "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+          "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+            "pointer": [
+              "records",
+              65,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -3571,23 +3791,15 @@
       "end": 50523960,
       "target_body_sha256": "1f3014568ced09440bfa721e18d475fc0df11c9aae38588fb0343685bd5d27cb",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 872292,
+        "offset": 407741,
         "length": 200,
-        "body_sha256": "78281a06971554333d8d3b196ebdd27ebe45e47649cd346c10010297b7a2ea22"
+        "body_sha256": "1f3014568ced09440bfa721e18d475fc0df11c9aae38588fb0343685bd5d27cb"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          3039,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "prior_candidate": {
         "id": "node115-fdup-302ee70",
         "label": "same-destination duplicate of node115-upper-l1map-rowdrop-3d11430: core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x3d11430)",
@@ -3598,22 +3810,50 @@
         "end": 50523960,
         "target_body_sha256": "1f3014568ced09440bfa721e18d475fc0df11c9aae38588fb0343685bd5d27cb",
         "source": {
-          "path": "research/work-items/RE-001-node115-upper-l1map-row-drops/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 872292,
           "length": 200,
-          "body_sha256": "d4832d8fdd79004318d1f2340e92f46a01d15fd1c7ffbcda83cb41f79e555572"
+          "body_sha256": "78281a06971554333d8d3b196ebdd27ebe45e47649cd346c10010297b7a2ea22"
         },
         "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
         "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            69,
+            3039,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fdup-302ee70",
+          "label": "same-destination duplicate of node115-upper-l1map-rowdrop-3d11430: core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x3d11430)",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 50523760,
+          "end": 50523960,
+          "target_body_sha256": "1f3014568ced09440bfa721e18d475fc0df11c9aae38588fb0343685bd5d27cb",
+          "source": {
+            "path": "research/work-items/RE-001-node115-upper-l1map-row-drops/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 200,
+            "body_sha256": "d4832d8fdd79004318d1f2340e92f46a01d15fd1c7ffbcda83cb41f79e555572"
+          },
+          "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+          "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+          "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+            "pointer": [
+              "records",
+              69,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -3627,23 +3867,15 @@
       "end": 50525661,
       "target_body_sha256": "cd220dfe63c1f2206f84feaecac66951709885ff3d77b5995d215726d62e3e6b",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 872686,
+        "offset": 408842,
         "length": 205,
-        "body_sha256": "7ecc97b766766c380f1efa67c2eec3c57ea4cbc26499e7878b13f3606aa7bed0"
+        "body_sha256": "cd220dfe63c1f2206f84feaecac66951709885ff3d77b5995d215726d62e3e6b"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          3041,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "prior_candidate": {
         "id": "node115-fdup-302f510",
         "label": "same-destination duplicate of node115-structdrop-3d11970: core (rustc 1.95.0) drop_in_place of a struct with byte buffers at 0x0 and 0x18 and an L1Map at 0x30 whose rows need drop (out-of-line VecDeque and BTreeMap dro",
@@ -3654,22 +3886,50 @@
         "end": 50525661,
         "target_body_sha256": "cd220dfe63c1f2206f84feaecac66951709885ff3d77b5995d215726d62e3e6b",
         "source": {
-          "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 58,
+          "offset": 872686,
           "length": 205,
-          "body_sha256": "b9599523d825ee22a171d68b5be8159f452499509394212f9bf7ca7e6816ce98"
+          "body_sha256": "7ecc97b766766c380f1efa67c2eec3c57ea4cbc26499e7878b13f3606aa7bed0"
         },
         "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
         "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            70,
+            3041,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fdup-302f510",
+          "label": "same-destination duplicate of node115-structdrop-3d11970: core (rustc 1.95.0) drop_in_place of a struct with byte buffers at 0x0 and 0x18 and an L1Map at 0x30 whose rows need drop (out-of-line VecDeque and BTreeMap dro",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 50525456,
+          "end": 50525661,
+          "target_body_sha256": "cd220dfe63c1f2206f84feaecac66951709885ff3d77b5995d215726d62e3e6b",
+          "source": {
+            "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+            "encoding": "binary",
+            "offset": 58,
+            "length": 205,
+            "body_sha256": "b9599523d825ee22a171d68b5be8159f452499509394212f9bf7ca7e6816ce98"
+          },
+          "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+          "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+          "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+            "pointer": [
+              "records",
+              70,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -3731,23 +3991,15 @@
       "end": 50543722,
       "target_body_sha256": "3b997b6810a5b4b4f540808fcab73011791126b7620f1f4e663e5f84a86c4475",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 876553,
+        "offset": 421657,
         "length": 58,
-        "body_sha256": "cd6025a44a79bd567928ba22d1038c449db4dbfab3526b12e826f7f41982ee96"
+        "body_sha256": "3b997b6810a5b4b4f540808fcab73011791126b7620f1f4e663e5f84a86c4475"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          3058,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "prior_candidate": {
         "id": "node115-fdup-3033c30",
         "label": "same-destination duplicate of node115-structdrop-3d89540: core (rustc 1.95.0) drop_in_place of a struct with two byte buffers at 0x0 and 0x18 and a BTreeMap at 0x38 (out-of-line BTreeMap drop) [layout-equivalent repres",
@@ -3758,22 +4010,50 @@
         "end": 50543722,
         "target_body_sha256": "3b997b6810a5b4b4f540808fcab73011791126b7620f1f4e663e5f84a86c4475",
         "source": {
-          "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 876553,
           "length": 58,
-          "body_sha256": "36f2eaa65a2cd23a583c72be92799b8bbdcddf5b803642d73d2a78e08ce8b247"
+          "body_sha256": "cd6025a44a79bd567928ba22d1038c449db4dbfab3526b12e826f7f41982ee96"
         },
         "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
         "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            72,
+            3058,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fdup-3033c30",
+          "label": "same-destination duplicate of node115-structdrop-3d89540: core (rustc 1.95.0) drop_in_place of a struct with two byte buffers at 0x0 and 0x18 and a BTreeMap at 0x38 (out-of-line BTreeMap drop) [layout-equivalent repres",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 50543664,
+          "end": 50543722,
+          "target_body_sha256": "3b997b6810a5b4b4f540808fcab73011791126b7620f1f4e663e5f84a86c4475",
+          "source": {
+            "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 58,
+            "body_sha256": "36f2eaa65a2cd23a583c72be92799b8bbdcddf5b803642d73d2a78e08ce8b247"
+          },
+          "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+          "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+          "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+            "pointer": [
+              "records",
+              72,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -3883,23 +4163,15 @@
       "end": 55240141,
       "target_body_sha256": "5082f338ffe2d24e927b13f6714122e4e906e59c750f2e77cfcc0f91fd8a42a8",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 922957,
+        "offset": 448206,
         "length": 205,
-        "body_sha256": "849e0465749f66263e82441585b32d3cb262bcdbe2d32361e7df3b1aefe82060"
+        "body_sha256": "5082f338ffe2d24e927b13f6714122e4e906e59c750f2e77cfcc0f91fd8a42a8"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          3175,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "prior_candidate": {
         "id": "node115-fdup-34ae500",
         "label": "same-destination duplicate of node115-structdrop-3d11970: core (rustc 1.95.0) drop_in_place of a struct with byte buffers at 0x0 and 0x18 and an L1Map at 0x30 whose rows need drop (out-of-line VecDeque and BTreeMap dro",
@@ -3910,22 +4182,50 @@
         "end": 55240141,
         "target_body_sha256": "5082f338ffe2d24e927b13f6714122e4e906e59c750f2e77cfcc0f91fd8a42a8",
         "source": {
-          "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 58,
+          "offset": 922957,
           "length": 205,
-          "body_sha256": "b9599523d825ee22a171d68b5be8159f452499509394212f9bf7ca7e6816ce98"
+          "body_sha256": "849e0465749f66263e82441585b32d3cb262bcdbe2d32361e7df3b1aefe82060"
         },
         "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
         "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            75,
+            3175,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fdup-34ae500",
+          "label": "same-destination duplicate of node115-structdrop-3d11970: core (rustc 1.95.0) drop_in_place of a struct with byte buffers at 0x0 and 0x18 and an L1Map at 0x30 whose rows need drop (out-of-line VecDeque and BTreeMap dro",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 55239936,
+          "end": 55240141,
+          "target_body_sha256": "5082f338ffe2d24e927b13f6714122e4e906e59c750f2e77cfcc0f91fd8a42a8",
+          "source": {
+            "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+            "encoding": "binary",
+            "offset": 58,
+            "length": 205,
+            "body_sha256": "b9599523d825ee22a171d68b5be8159f452499509394212f9bf7ca7e6816ce98"
+          },
+          "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+          "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+          "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+            "pointer": [
+              "records",
+              75,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -3987,23 +4287,15 @@
       "end": 57486312,
       "target_body_sha256": "a7cd914274daf985cc51f4ae733bdf2053ccf13a970c48710f9a1552b67b04d3",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 983019,
+        "offset": 459743,
         "length": 200,
-        "body_sha256": "76ab8ef4fbd46940117027812df73df8a943bb5973d189681c12b367260de513"
+        "body_sha256": "a7cd914274daf985cc51f4ae733bdf2053ccf13a970c48710f9a1552b67b04d3"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          3244,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "prior_candidate": {
         "id": "node115-fdup-36d2b20",
         "label": "same-destination duplicate of node115-upper-l1map-rowdrop-3d11430: core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x3d11430)",
@@ -4014,22 +4306,50 @@
         "end": 57486312,
         "target_body_sha256": "a7cd914274daf985cc51f4ae733bdf2053ccf13a970c48710f9a1552b67b04d3",
         "source": {
-          "path": "research/work-items/RE-001-node115-upper-l1map-row-drops/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 983019,
           "length": 200,
-          "body_sha256": "d4832d8fdd79004318d1f2340e92f46a01d15fd1c7ffbcda83cb41f79e555572"
+          "body_sha256": "76ab8ef4fbd46940117027812df73df8a943bb5973d189681c12b367260de513"
         },
         "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
         "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            77,
+            3244,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fdup-36d2b20",
+          "label": "same-destination duplicate of node115-upper-l1map-rowdrop-3d11430: core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 304-byte rows whose values own nested heap data [stand-in types] (0x3d11430)",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 57486112,
+          "end": 57486312,
+          "target_body_sha256": "a7cd914274daf985cc51f4ae733bdf2053ccf13a970c48710f9a1552b67b04d3",
+          "source": {
+            "path": "research/work-items/RE-001-node115-upper-l1map-row-drops/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 200,
+            "body_sha256": "d4832d8fdd79004318d1f2340e92f46a01d15fd1c7ffbcda83cb41f79e555572"
+          },
+          "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+          "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+          "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+            "pointer": [
+              "records",
+              77,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -4185,23 +4505,15 @@
       "end": 57541021,
       "target_body_sha256": "d64d787f13395ada9d8bd9ef630bdfa525ab4c799c60ccf7f2d05327200a6254",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 997406,
+        "offset": 483224,
         "length": 205,
-        "body_sha256": "9d102ba3d2325be8f685f8d74982ae34e0a8f96775e972508edfb694e2428d32"
+        "body_sha256": "d64d787f13395ada9d8bd9ef630bdfa525ab4c799c60ccf7f2d05327200a6254"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          3300,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "prior_candidate": {
         "id": "node115-fdup-36e00d0",
         "label": "same-destination duplicate of node115-structdrop-3d11970: core (rustc 1.95.0) drop_in_place of a struct with byte buffers at 0x0 and 0x18 and an L1Map at 0x30 whose rows need drop (out-of-line VecDeque and BTreeMap dro",
@@ -4212,22 +4524,50 @@
         "end": 57541021,
         "target_body_sha256": "d64d787f13395ada9d8bd9ef630bdfa525ab4c799c60ccf7f2d05327200a6254",
         "source": {
-          "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 58,
+          "offset": 997406,
           "length": 205,
-          "body_sha256": "b9599523d825ee22a171d68b5be8159f452499509394212f9bf7ca7e6816ce98"
+          "body_sha256": "9d102ba3d2325be8f685f8d74982ae34e0a8f96775e972508edfb694e2428d32"
         },
         "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
         "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            81,
+            3300,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fdup-36e00d0",
+          "label": "same-destination duplicate of node115-structdrop-3d11970: core (rustc 1.95.0) drop_in_place of a struct with byte buffers at 0x0 and 0x18 and an L1Map at 0x30 whose rows need drop (out-of-line VecDeque and BTreeMap dro",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 57540816,
+          "end": 57541021,
+          "target_body_sha256": "d64d787f13395ada9d8bd9ef630bdfa525ab4c799c60ccf7f2d05327200a6254",
+          "source": {
+            "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+            "encoding": "binary",
+            "offset": 58,
+            "length": 205,
+            "body_sha256": "b9599523d825ee22a171d68b5be8159f452499509394212f9bf7ca7e6816ce98"
+          },
+          "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+          "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+          "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+            "pointer": [
+              "records",
+              81,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -4673,23 +5013,15 @@
       "end": 62278605,
       "target_body_sha256": "c11ac3909a4a69aa67402a28796fe4d7fa285d9e16e3ddaa4768759c1a87765b",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 1538501,
+        "offset": 594558,
         "length": 205,
-        "body_sha256": "a6f54746dab2fe8ac794cd5301045a51dbf15e8bc45f6f8af44ad637d86919d2"
+        "body_sha256": "c11ac3909a4a69aa67402a28796fe4d7fa285d9e16e3ddaa4768759c1a87765b"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          3968,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
       "prior_candidate": {
         "id": "node115-fdup-3b64b00",
         "label": "same-destination duplicate of node115-structdrop-3d11970: core (rustc 1.95.0) drop_in_place of a struct with byte buffers at 0x0 and 0x18 and an L1Map at 0x30 whose rows need drop (out-of-line VecDeque and BTreeMap dro",
@@ -4700,22 +5032,50 @@
         "end": 62278605,
         "target_body_sha256": "c11ac3909a4a69aa67402a28796fe4d7fa285d9e16e3ddaa4768759c1a87765b",
         "source": {
-          "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 58,
+          "offset": 1538501,
           "length": 205,
-          "body_sha256": "b9599523d825ee22a171d68b5be8159f452499509394212f9bf7ca7e6816ce98"
+          "body_sha256": "a6f54746dab2fe8ac794cd5301045a51dbf15e8bc45f6f8af44ad637d86919d2"
         },
         "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
         "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            91,
+            3968,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fdup-3b64b00",
+          "label": "same-destination duplicate of node115-structdrop-3d11970: core (rustc 1.95.0) drop_in_place of a struct with byte buffers at 0x0 and 0x18 and an L1Map at 0x30 whose rows need drop (out-of-line VecDeque and BTreeMap dro",
+          "component": "foundation",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 62278400,
+          "end": 62278605,
+          "target_body_sha256": "c11ac3909a4a69aa67402a28796fe4d7fa285d9e16e3ddaa4768759c1a87765b",
+          "source": {
+            "path": "research/work-items/RE-001-node115-upper-struct-drop-glue/bodies.bin",
+            "encoding": "binary",
+            "offset": 58,
+            "length": 205,
+            "body_sha256": "b9599523d825ee22a171d68b5be8159f452499509394212f9bf7ca7e6816ce98"
+          },
+          "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+          "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+          "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+            "pointer": [
+              "records",
+              91,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -7747,22 +8107,42 @@
       "end": 69372125,
       "target_body_sha256": "cb621691c45250953f76d9abecb4a44e7b2d563e3e620f701370a72b03986bac",
       "source": {
-        "path": "research/work-items/RE-008-node115-consensus-referenced-helpers/format.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 491,
-        "body_sha256": "bc3e5db01f1806d8d3b156a2b61ca59160a18d221c9935edf8581322d5827afb",
-        "length": 61
+        "offset": 1078008,
+        "length": 61,
+        "body_sha256": "cb621691c45250953f76d9abecb4a44e7b2d563e3e620f701370a72b03986bac"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          136,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-42288a0",
+        "label": "same-destination duplicate of node115-re008-referenced-292c620: core::fmt 32-byte alternate lowercase display (0x292c620)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 69372064,
+        "end": 69372125,
+        "target_body_sha256": "cb621691c45250953f76d9abecb4a44e7b2d563e3e620f701370a72b03986bac",
+        "source": {
+          "path": "research/work-items/RE-008-node115-consensus-referenced-helpers/format.bin",
+          "encoding": "binary",
+          "offset": 491,
+          "body_sha256": "bc3e5db01f1806d8d3b156a2b61ca59160a18d221c9935edf8581322d5827afb",
+          "length": 61
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            136,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -7775,22 +8155,42 @@
       "end": 69420686,
       "target_body_sha256": "3275c19485aed0743e4a0bdac9f00ec04d9e3b7e553dbbab8aa925b97be2b7c2",
       "source": {
-        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 38,
+        "offset": 1085919,
         "length": 14,
-        "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        "body_sha256": "3275c19485aed0743e4a0bdac9f00ec04d9e3b7e553dbbab8aa925b97be2b7c2"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          137,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-4234680",
+        "label": "same-destination duplicate of node115-i3929-hsf-14c5950: core relocation-qualified match: _ZN4core5error5Error7type_id17hf5b4dc5e98bf6f81E",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 69420672,
+        "end": 69420686,
+        "target_body_sha256": "3275c19485aed0743e4a0bdac9f00ec04d9e3b7e553dbbab8aa925b97be2b7c2",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 38,
+          "length": 14,
+          "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            137,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -8686,22 +9086,42 @@
       "end": 74738206,
       "target_body_sha256": "414f5c0a8546f9080e40af63ea278f6e7e7adb5ec8443c530830de91161db545",
       "source": {
-        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 38,
+        "offset": 107036,
         "length": 14,
-        "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        "body_sha256": "414f5c0a8546f9080e40af63ea278f6e7e7adb5ec8443c530830de91161db545"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          152,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-4746a10",
+        "label": "same-destination duplicate of node115-i3929-hsf-14c5950: core relocation-qualified match: _ZN4core5error5Error7type_id17hf5b4dc5e98bf6f81E",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 74738192,
+        "end": 74738206,
+        "target_body_sha256": "414f5c0a8546f9080e40af63ea278f6e7e7adb5ec8443c530830de91161db545",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 38,
+          "length": 14,
+          "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            152,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -8714,22 +9134,42 @@
       "end": 74929038,
       "target_body_sha256": "b714191fb133262c45f164ea7fed526016ab3219751ef8062c3ede48c87c5373",
       "source": {
-        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 38,
+        "offset": 124132,
         "length": 14,
-        "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        "body_sha256": "b714191fb133262c45f164ea7fed526016ab3219751ef8062c3ede48c87c5373"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          153,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-4775380",
+        "label": "same-destination duplicate of node115-i3929-hsf-14c5950: core relocation-qualified match: _ZN4core5error5Error7type_id17hf5b4dc5e98bf6f81E",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 74929024,
+        "end": 74929038,
+        "target_body_sha256": "b714191fb133262c45f164ea7fed526016ab3219751ef8062c3ede48c87c5373",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 38,
+          "length": 14,
+          "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            153,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -10056,22 +10496,42 @@
       "end": 82191646,
       "target_body_sha256": "ee9f9b1db7030b37884ceb1b9e4bce2d4b4cb82b4f8c310c6b6653f755b61387",
       "source": {
-        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 38,
+        "offset": 389524,
         "length": 14,
-        "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        "body_sha256": "ee9f9b1db7030b37884ceb1b9e4bce2d4b4cb82b4f8c310c6b6653f755b61387"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          173,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-4e62510",
+        "label": "same-destination duplicate of node115-i3929-hsf-14c5ab0: core relocation-qualified match: _ZN4core5error5Error7type_id17hb9bfedf9ba598d73E",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 82191632,
+        "end": 82191646,
+        "target_body_sha256": "ee9f9b1db7030b37884ceb1b9e4bce2d4b4cb82b4f8c310c6b6653f755b61387",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 38,
+          "length": 14,
+          "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            173,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -10084,22 +10544,42 @@
       "end": 82191694,
       "target_body_sha256": "a61430d776188d5492a7f4bc22951056e654342071159b1d220c17ba4a7a9427",
       "source": {
-        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 38,
+        "offset": 389552,
         "length": 14,
-        "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        "body_sha256": "a61430d776188d5492a7f4bc22951056e654342071159b1d220c17ba4a7a9427"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          174,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-4e62540",
+        "label": "same-destination duplicate of node115-i3929-hsf-14c5950: core relocation-qualified match: _ZN4core5error5Error7type_id17hf5b4dc5e98bf6f81E",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 82191680,
+        "end": 82191694,
+        "target_body_sha256": "a61430d776188d5492a7f4bc22951056e654342071159b1d220c17ba4a7a9427",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 38,
+          "length": 14,
+          "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            174,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -10112,22 +10592,42 @@
       "end": 82191774,
       "target_body_sha256": "d224f5501d7d173565b116b88193bd5c7bf3b67b9b068752f75de70a5ae958e6",
       "source": {
-        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 38,
+        "offset": 389622,
         "length": 14,
-        "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        "body_sha256": "d224f5501d7d173565b116b88193bd5c7bf3b67b9b068752f75de70a5ae958e6"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          175,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-4e62590",
+        "label": "same-destination duplicate of node115-i3929-hsf-14c5ae0: core relocation-qualified match: _ZN4core5error5Error7type_id17hd814872a844c0d38E",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 82191760,
+        "end": 82191774,
+        "target_body_sha256": "d224f5501d7d173565b116b88193bd5c7bf3b67b9b068752f75de70a5ae958e6",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 38,
+          "length": 14,
+          "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            175,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -10140,22 +10640,42 @@
       "end": 82191806,
       "target_body_sha256": "7732314cbe842116be3af16a81739b1fb9ad72b3e21110db57d44cbd0e2f2a63",
       "source": {
-        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 38,
+        "offset": 389650,
         "length": 14,
-        "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        "body_sha256": "7732314cbe842116be3af16a81739b1fb9ad72b3e21110db57d44cbd0e2f2a63"
       },
       "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
       "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
-      "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
-        "pointer": [
-          "records",
-          176,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave3/comparison.json",
+      "prior_candidate": {
+        "id": "node115-fdup-4e625b0",
+        "label": "same-destination duplicate of node115-i3929-hsf-14c5a70: core relocation-qualified match: _ZN4core5error5Error7type_id17hd8bc3e0ab3fade3fE",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 82191792,
+        "end": 82191806,
+        "target_body_sha256": "7732314cbe842116be3af16a81739b1fb9ad72b3e21110db57d44cbd0e2f2a63",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 38,
+          "length": 14,
+          "body_sha256": "8f823d924ff4535d47c34b3f2cad34cf41fe0ed592460e6db4721dc382bda5e5"
+        },
+        "source_kind": "compiled source body of the canonical window (identical relocation destinations)",
+        "boundary_basis": "Complete .eh_frame .text FDE; canonical source compares relocation-qualified and every relocation field resolves to the canonical destination",
+        "evidence": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-same-destination-duplicates/windows.json",
+          "pointer": [
+            "records",
+            176,
+            "relocations"
+          ]
+        }
       }
     },
     {

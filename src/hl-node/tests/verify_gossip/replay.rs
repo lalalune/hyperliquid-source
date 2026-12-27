@@ -36,6 +36,8 @@ fn named_replay_compares_the_projected_root_after_the_last_requested_batch() {
     let account = User(sender.address);
     let balances = &mut state.locus.scl.user_states.0;
     balances.push((account, balances[0].1.clone()));
+    // The gate 0x3c3cfc0 refuses a bundle from any other key.
+    state.c_staking.broadcasters.insert(User(broadcaster.address));
     let input = state.encode().unwrap();
     fs::write(&path, &input).unwrap();
     let cache = sidecar().to_string();
@@ -60,7 +62,7 @@ fn named_replay_compares_the_projected_root_after_the_last_requested_batch() {
         .signing_digest(&action.context(ChainSelector::Mainnet), None)
         .unwrap();
     action.signature = wire_sig_to_consensus(&sender.sign_digest_wire(&digest));
-    let bundle = encode_signed_action_bundle(std::slice::from_ref(&action), 101, |digest| {
+    let bundle = encode_signed_action_bundle(std::slice::from_ref(&action), time(54), |digest| {
         wire_sig_to_consensus(&broadcaster.sign_digest_wire(digest))
     })
     .unwrap();
@@ -70,17 +72,26 @@ fn named_replay_compares_the_projected_root_after_the_last_requested_batch() {
     let mut engine = open_from_state_file(ChainName::Mainnet, &reference, &path).unwrap();
     let mut expected = Vec::new();
     for round in [53, 54] {
-        let records = if round == 53 {
-            &[][..]
+        // The bundle has a nonce of its own, so the second block names it.
+        let payload = if round == 53 {
+            encode_payload(time(round), &[]).unwrap()
         } else {
-            std::slice::from_ref(&action)
+            let mut payload = b"HL115CB1".to_vec();
+            payload.extend([0; 16]);
+            payload.extend((time(round) / 1000).to_le_bytes());
+            payload.extend([0; 4 + 32 + 20]);
+            payload.extend(1_u64.to_le_bytes());
+            payload.extend([0; 32]);
+            payload.extend((bundle.len() as u64).to_le_bytes());
+            payload.extend(&bundle);
+            payload
         };
         engine
             .apply_block(NodeBlock {
                 height: round - 39,
                 round,
                 proposer_id: 0,
-                tx_payload: encode_payload(time(round), records).unwrap(),
+                tx_payload: payload,
                 evm_kvs_writes: vec![],
             })
             .unwrap();
@@ -93,7 +104,8 @@ fn named_replay_compares_the_projected_root_after_the_last_requested_batch() {
         );
         if round == 54 {
             assert_eq!(clock.prev_time.seconds, 53);
-            assert_eq!(projected.locus.ctr.vn, state.locus.ctr.vn + 1);
+            // The nonce of the bundle, and that of its action.
+            assert_eq!(projected.locus.ctr.vn, state.locus.ctr.vn + 2);
             assert_eq!(
                 projected.maps.user_to_display_name.as_ref().unwrap()[&account],
                 "reader"

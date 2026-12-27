@@ -23,7 +23,10 @@ class TokenFreezeIdentity115Tests(unittest.TestCase):
     def test_registry_row(self):
         sys.path.insert(0, str(ROOT / "tools"))
         from byte_progress import load_registry
+        from packet_files import as_registered
         reg = load_registry(ROOT)
+        # As this packet registered them; later packets only filled in relocation fields.
+        reg["windows"] = as_registered(reg["windows"], PACKET.name)
         row, = [w for w in reg["windows"] if w["id"] == "node115-i3914-l1-shared-token-freeze-3c4a580"]
         self.assertEqual((row["start"], row["end"]), (0x3c4a580, 0x3c4a730))
         records = json.loads((PACKET / "records.json").read_text())

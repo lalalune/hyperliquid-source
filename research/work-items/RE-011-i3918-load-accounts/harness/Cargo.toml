@@ -1,0 +1,21 @@
+[package]
+name = "load_accounts"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+revm = { version = "=41.0.0", default-features = false, features = ["std", "optional_balance_check", "optional_block_gas_limit", "optional_no_base_fee"] }
+alloy-primitives = { version = "=1.6.1", features = ["rand"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]
+
+[patch.crates-io]
+ruint = { path = "ruint" }

@@ -1,0 +1,14 @@
+start	bytes	window_id	old_owner	new_owner	rule	strength	evidence
+0x2200060	2093	node115-state-sequence-writers-2200060	abci	assets	R1	probable	answers-round-3.tsv: writer: writes both variants Enabled and Disabled; T3
+0x2925930	516	node115-residual-spot-infos-2925930	abci	assets	R1	strong	uses the field names of SpotInfo: deploy_time SideMap
+0x2925b40	764	node115-residual-spot-json-2925b40	abci	assets	R1	strong	uses the field names of SpotInfo: tokens deploy_time
+0x2928d10	693	node115-dcopy-2928d10	abci	assets	R1	strong	uses the field names of Aqav2TokenInfo: tes trs tea erc
+0x2f18e80	281	node115-fp-ser3-assets-2f18e80	assets	info-api	R1	strong	writer of the public answer about a token deployer, called by the row writer of the info server
+0x3c434c0	693	node115-residual-pretty-pairs-3c434c0	abci	assets	R1	strong	uses the field names of SpotInfo: tokens deploy_time
+0x3c438d0	516	node115-residual-spot-infos-3c438d0	abci	assets	R1	strong	uses the field names of SpotInfo: deploy_time SideMap
+0x3c466b0	693	node115-fp-abci-aqav2-token-3c466b0	abci	assets	R1	strong	uses the field names of Aqav2TokenInfo: tes trs tea erc
+0x3c48920	529	node115-fp-action-dispatch-freeze-pair-3c48920	action-dispatch	assets	R4	probable	works on one SpotMeta (rdi) and no other state: inlines its index line and reads it at 0x8 0x10 0x20 0x28
+0x4153a80	2093	node115-state-sequence-writers-4153a80	abci	assets	R1	probable	answers-round-3.tsv: writer: writes both variants Enabled and Disabled; T3
+0x4d77b00	760	node115-fp-abci-high-state-maps-4d77b00	abci	assets	R1	strong	uses the field names of TokenGenesis: existing_token_balances blacklist_users
+0x4d77e00	1083	node115-fp-abci-high-state-maps-4d77e00	abci	assets	R1	strong	uses the field names of TokenGenesis: existing_token_balances blacklist_users
+0x5a2b210	693	node115-dcopy-5a2b210	abci	assets	R1	strong	uses the field names of Aqav2TokenInfo: tes trs tea erc

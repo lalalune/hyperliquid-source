@@ -453,6 +453,11 @@ start	offset	width	kind	symbol	operand	destination	place	covered_by
 0x22a4530	70	4	2		address	0x641ccb0	.data.rel.ro	node115-sysroot-data-641ccb0
 0x22a4530	157	4	2		address	0x5ed6d3	.rodata	node115-i11363-dobj-w1-5ed6d3
 0x22a4530	170	4	4		call	0x17c0c10	function	node115-w20-rmp-serde-a-17c0c10 relocation-qualified
+0x22e6180	176	4	4		call	0x2389af0	function	node115-w20-sysroot-mono-2389af0 raw-equal
+0x22e6180	238	4	4		call	0x23ff510	function	node115-xcopy-23ff510 raw-equal
+0x22e6180	406	4	9		call	0x5962620	function	node115-coll-w12-5962620 raw-equal
+0x22e6180	515	4	9		call	0x635de30	function	node115-native-w3-tls-0320 raw-equal
+0x22e6180	523	4	4		call	_Unwind_Resume	import	import
 0x23bd370	20	4	2		address	0x5eb47c	.rodata	node115-rust-dispatch-5eb47c
 0x23bd4c0	20	4	2		address	0x5eb4a8	.rodata	node115-rust-dispatch-5eb4a8
 0x24202c0	14	4	2		address	0x5ed2ac	.rodata	node115-rust-literal-5ed2ac
@@ -1723,14 +1728,14 @@ start	offset	width	kind	symbol	operand	destination	place	covered_by
 0x5187ac0	1121	4	4	_Unwind_Resume	call	_Unwind_Resume	import	import
 0x5187ac0	1132	4	4	_ZN4core3ptr38drop_in_place$LT$placedins..Placed$GT$17h6e9aaa7728ade7b4E	call	0x51c7af0	function	node115-structdrop-51c7af0 raw-equal
 0x5187ac0	1140	4	4	_Unwind_Resume	call	_Unwind_Resume	import	import
-0x51f8a10	93	4	4	_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h67fa0781223a0088E.llvm.16564110105109883159	call	0x522a880	function	node115-rust-vendor-w7-rust-alloc-522a880 relocation-qualified
-0x51f8a10	109	4	4	_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17hb5ec03c204835c17E	call	0x584e7a0	function	node115-rsc-584e7a0 relocation-qualified
-0x51f8a10	200	4	4	_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h86bdd706e3f27728E	call	0x58563d0	function	node115-rust-vendor-w7-rust-alloc-58563d0 relocation-qualified
-0x51f8a10	297	4	2	anon.01399c85e997ca6830fd48405fbbf82e.7.llvm.16564110105109883159	address	0x64a3eb8	.data.rel.ro	node115-i11363-dobj-w1-64a3eb8
-0x51f8a10	303	4	9	_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed	call	0x1680c10	function	node115-std-1680c10 raw-equal
-0x51f8a10	316	4	4	_ZN4core3ptr38drop_in_place$LT$l1hc..holder..Map$GT$17h341ca3abf674a1beE	call	0x51b20b0	function	node115-w20-unattributed-b-51b20b0 raw-equal
-0x51f8a10	324	4	4	_Unwind_Resume	call	_Unwind_Resume	import	import
-0x51f8a10	330	4	9	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup	call	0x1680cab	function	node115-std-1680cab raw-equal
+0x51f8a10	93	4	4		call	0x522a880	function	node115-rust-vendor-w7-rust-alloc-522a880 relocation-qualified
+0x51f8a10	109	4	4		call	0x584e7a0	function	node115-rsc-584e7a0 relocation-qualified
+0x51f8a10	200	4	4		call	0x58563d0	function	node115-rust-vendor-w7-rust-alloc-58563d0 relocation-qualified
+0x51f8a10	297	4	2		address	0x64a3eb8	.data.rel.ro	node115-i11363-dobj-w1-64a3eb8
+0x51f8a10	303	4	9		call	0x1680c10	function	node115-std-1680c10 raw-equal
+0x51f8a10	316	4	4		call	0x51b20b0	function	node115-w20-unattributed-b-51b20b0 raw-equal
+0x51f8a10	324	4	4		call	_Unwind_Resume	import	import
+0x51f8a10	330	4	9		call	0x1680cab	function	node115-std-1680cab raw-equal
 0x520c170	299	4	4		call	0x5192420	function	node115-fp-ser-orderbook-5192420 raw-equal
 0x520c170	425	4	4		jump	0x518da80	function	node115-aw-trigger-owned-518da80 raw-equal
 0x520c170	486	4	4		call	0x5963a10	function	node115-coll-w12-5963a10 raw-equal
@@ -1857,6 +1862,80 @@ start	offset	width	kind	symbol	operand	destination	place	covered_by
 0x58d5700	646	4	4		call	0x5957f70	function	node115-structdrop-5957f70 relocation-qualified
 0x58d5700	654	4	4		call	0x594a3c0	function	node115-p02-decode-594a3c0 raw-equal
 0x58d5700	673	4	4		call	0x594a3c0	function	node115-p02-decode-594a3c0 raw-equal
+0x5a11d90	85	4	4	_ZN2up6l1_map18L1Map$LT$K$C$V$GT$5entry	call	0x4dc5ad0	function	node115-fp-foundation-map-lookup-4dc5ad0 raw-equal
+0x5a11d90	93	4	4	_ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$10or_default	call	0x4da6d70	function	node115-w20-fp-base-node-forks-foundation-4da6d70 raw-equal
+0x5a11d90	240	4	4	_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by	call	0x57f36b0	function	node115-alt-l1map-rows-57f36b0 raw-equal
+0x5a11d90	415	4	2	vtable:&_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$ 24 8 &_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str &_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char &_ZN4core3fmt5Write9write_fmt	address	0x64b80b8	.data.rel.ro	node115-lib-vtable-64b80b8
+0x5a11d90	440	4	9	_ZN51_$LT$base..Reject$u20$as$u20$core..fmt..Display$GT$3fmt	call	0x41c9b70	function	node115-action-wire-order-error-41c9b70 raw-equal
+0x5a11d90	660	4	4	_ZN2up7tracker12advance_wide	call	0x5a13910	function	node115-alt-twap-step-bodies-5a13910 raw-equal
+0x5a11d90	683	4	4	_ZN2up5slice8describe	call	0x4e4c690	function	node115-action-wire-reply-describe-4e4c690 raw-equal
+0x5a11d90	786	4	4	_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$	call	0x44e0810	function	node115-fp-action-dispatch-error-drop-copy-error_drop-c44e0810-44e0810 relocation-qualified
+0x5a11d90	812	4	4	_ZN2up7tracker14running_record	call	0x5182b60	function	node115-node115-perp-running-twap-record-5182b60 raw-equal
+0x5a11d90	1065	4	9	_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one	call	0x59630a0	function	node115-harness-rematch-05-59630a0 relocation-qualified
+0x5a11d90	1095	4	9	memcpy	call	memcpy	import	import
+0x5a11d90	1126	4	4	_ZN2up5slice11remove_perp	call	0x5a10250	function	node115-i3915-twap-take-5a10250 raw-equal
+0x5a11d90	1252	4	4	_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$	call	0x5a4a6f0	function	node115-xcopy-5a4a6f0 relocation-qualified
+0x5a11d90	1300	4	9	_ZN4base6report	address	0x4524e40	function	node115-fp-foundation-overflow-event-4524e40 raw-equal
+0x5a11d90	1394	4	2	location:l1/src/qtys/mod.rs:831:1	address	0x64bc7e8	.data.rel.ro	node115-assets-site-64bc7e8
+0x5a11d90	1487	4	2	location:l1/src/qtys/mod.rs:833:1	address	0x64bc890	.data.rel.ro	node115-assets-site-64bc890
+0x5a11d90	1569	4	2	location:l1/src/qtys/mod.rs:831:1	address	0x64b0ae0	.data.rel.ro	node115-assets-site-64b0ae0
+0x5a11d90	1577	4	9	_ZN4base6report	call	0x4524e40	function	node115-fp-foundation-overflow-event-4524e40 raw-equal
+0x5a11d90	1603	4	2	location:l1/src/qtys/mod.rs:833:1	address	0x64a12c8	.data.rel.ro	node115-assets-site-64a12c8
+0x5a11d90	1611	4	9	_ZN4base6report	call	0x4524e40	function	node115-fp-foundation-overflow-event-4524e40 raw-equal
+0x5a11d90	1637	4	2	const:6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79	address	0x93a961	.rodata	node115-storage-literal-93a961
+0x5a11d90	1644	4	2	vtable:0 0 1 &_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt	address	0x64b8358	.data.rel.ro	node115-storage-relro-64b8358
+0x5a11d90	1651	4	2	location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs:2916:14	address	0x64b80e8	.data.rel.ro	node115-storage-relro-64b80e8
+0x5a11d90	1667	4	9	_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed	call	0x1680c30	function	node115-std-1680c30 raw-equal
+0x5a11d90	1686	4	2	const:63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565	address	0x7d3212	.rodata	node115-vaults-literal2-7d3212
+0x5a11d90	1693	4	2	vtable:&_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ 112 16 &_ZN53_$LT$up..slice..Fault$u20$as$u20$core..fmt..Debug$GT$3fmt	address	0x648c5f8	.data.rel.ro	node115-bridge-refdata-648c5f8
+0x5a11d90	1700	4	2	location:l1/src/dex_registry/clearinghouses.rs:11:29	address	0x648b990	.data.rel.ro	node115-ob-foreign-location-648b990
+0x5a11d90	1719	4	9	_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed	call	0x1680c30	function	node115-std-1680c30 raw-equal
+0x5a11d90	1737	4	4	_ZN4core3ptr55drop_in_place$LT$up..tracker..Event$LT$86_usize$GT$$GT$	call	0x5947550	function	node115-i3915-book-release-5947550 relocation-qualified
+0x5a11d90	1745	4	9	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup	call	0x1680cab	function	node115-std-1680cab raw-equal
+0x5a11d90	1761	4	4	_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$	call	0x44e0810	function	node115-fp-action-dispatch-error-drop-copy-error_drop-c44e0810-44e0810 relocation-qualified
+0x5a11d90	1769	4	9	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup	call	0x1680cab	function	node115-std-1680cab raw-equal
+0x5a11d90	1798	4	9	_rjem_sdallocx	call	0x635de30	function	node115-native-w3-tls-0320 raw-equal
+0x5a11d90	1806	4	4	_Unwind_Resume	call	_Unwind_Resume	import	import
+0x5a11d90	1827	4	4	_Unwind_Resume	call	_Unwind_Resume	import	import
+0x5a11d90	1840	4	9	_rjem_sdallocx	call	0x635de30	function	node115-native-w3-tls-0320 raw-equal
+0x5a11d90	1848	4	4	_Unwind_Resume	call	_Unwind_Resume	import	import
+0x5a131d0	85	4	4	_ZN2up6l1_map18L1Map$LT$K$C$V$GT$5entry	call	0x4dc5ad0	function	node115-fp-foundation-map-lookup-4dc5ad0 raw-equal
+0x5a131d0	93	4	4	_ZN2up6l1_map5entry18Entry$LT$K$C$V$GT$10or_default	call	0x4da6d70	function	node115-w20-fp-base-node-forks-foundation-4da6d70 raw-equal
+0x5a131d0	240	4	4	_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by	call	0x57f36b0	function	node115-alt-l1map-rows-57f36b0 raw-equal
+0x5a131d0	415	4	2	vtable:&_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$ 24 8 &_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str &_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char &_ZN4core3fmt5Write9write_fmt	address	0x64b80b8	.data.rel.ro	node115-lib-vtable-64b80b8
+0x5a131d0	440	4	9	_ZN51_$LT$base..Reject$u20$as$u20$core..fmt..Display$GT$3fmt	call	0x41c9b70	function	node115-action-wire-order-error-41c9b70 raw-equal
+0x5a131d0	660	4	4	_ZN2up7tracker12advance_perp	call	0x5a145d0	function	node115-alt-twap-step-bodies-5a145d0 raw-equal
+0x5a131d0	683	4	4	_ZN2up5slice8describe	call	0x4e4c690	function	node115-action-wire-reply-describe-4e4c690 raw-equal
+0x5a131d0	786	4	4	_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$	call	0x44e0810	function	node115-fp-action-dispatch-error-drop-copy-error_drop-c44e0810-44e0810 relocation-qualified
+0x5a131d0	812	4	4	_ZN2up7tracker14running_record	call	0x5182b60	function	node115-node115-perp-running-twap-record-5182b60 raw-equal
+0x5a131d0	1065	4	9	_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one	call	0x59630a0	function	node115-harness-rematch-05-59630a0 relocation-qualified
+0x5a131d0	1095	4	9	memcpy	call	memcpy	import	import
+0x5a131d0	1126	4	4	_ZN2up5slice11remove_perp	call	0x5a10250	function	node115-i3915-twap-take-5a10250 raw-equal
+0x5a131d0	1252	4	4	_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$	call	0x5a4a6f0	function	node115-xcopy-5a4a6f0 relocation-qualified
+0x5a131d0	1300	4	9	_ZN4base6report	address	0x4524e40	function	node115-fp-foundation-overflow-event-4524e40 raw-equal
+0x5a131d0	1394	4	2	location:l1/src/qtys/mod.rs:831:1	address	0x64bc7e8	.data.rel.ro	node115-assets-site-64bc7e8
+0x5a131d0	1487	4	2	location:l1/src/qtys/mod.rs:833:1	address	0x64bc890	.data.rel.ro	node115-assets-site-64bc890
+0x5a131d0	1569	4	2	location:l1/src/qtys/mod.rs:831:1	address	0x64b0ae0	.data.rel.ro	node115-assets-site-64b0ae0
+0x5a131d0	1577	4	9	_ZN4base6report	call	0x4524e40	function	node115-fp-foundation-overflow-event-4524e40 raw-equal
+0x5a131d0	1603	4	2	location:l1/src/qtys/mod.rs:833:1	address	0x64a12c8	.data.rel.ro	node115-assets-site-64a12c8
+0x5a131d0	1611	4	9	_ZN4base6report	call	0x4524e40	function	node115-fp-foundation-overflow-event-4524e40 raw-equal
+0x5a131d0	1637	4	2	const:6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79	address	0x93a961	.rodata	node115-storage-literal-93a961
+0x5a131d0	1644	4	2	vtable:0 0 1 &_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt	address	0x64b8358	.data.rel.ro	node115-storage-relro-64b8358
+0x5a131d0	1651	4	2	location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs:2916:14	address	0x64b80e8	.data.rel.ro	node115-storage-relro-64b80e8
+0x5a131d0	1667	4	9	_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed	call	0x1680c30	function	node115-std-1680c30 raw-equal
+0x5a131d0	1686	4	2	const:63616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c7565	address	0x7d3212	.rodata	node115-vaults-literal2-7d3212
+0x5a131d0	1693	4	2	vtable:&_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$ 112 16 &_ZN53_$LT$up..slice..Fault$u20$as$u20$core..fmt..Debug$GT$3fmt	address	0x648c5f8	.data.rel.ro	node115-bridge-refdata-648c5f8
+0x5a131d0	1700	4	2	location:l1/src/dex_registry/clearinghouses.rs:11:29	address	0x648b990	.data.rel.ro	node115-ob-foreign-location-648b990
+0x5a131d0	1719	4	9	_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed	call	0x1680c30	function	node115-std-1680c30 raw-equal
+0x5a131d0	1737	4	4	_ZN4core3ptr55drop_in_place$LT$up..tracker..Event$LT$86_usize$GT$$GT$	call	0x5947550	function	node115-i3915-book-release-5947550 relocation-qualified
+0x5a131d0	1745	4	9	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup	call	0x1680cab	function	node115-std-1680cab raw-equal
+0x5a131d0	1761	4	4	_ZN4core3ptr37drop_in_place$LT$up..slice..Fault$GT$	call	0x44e0810	function	node115-fp-action-dispatch-error-drop-copy-error_drop-c44e0810-44e0810 relocation-qualified
+0x5a131d0	1769	4	9	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup	call	0x1680cab	function	node115-std-1680cab raw-equal
+0x5a131d0	1798	4	9	_rjem_sdallocx	call	0x635de30	function	node115-native-w3-tls-0320 raw-equal
+0x5a131d0	1806	4	4	_Unwind_Resume	call	_Unwind_Resume	import	import
+0x5a131d0	1827	4	4	_Unwind_Resume	call	_Unwind_Resume	import	import
+0x5a131d0	1840	4	9	_rjem_sdallocx	call	0x635de30	function	node115-native-w3-tls-0320 raw-equal
+0x5a131d0	1848	4	4	_Unwind_Resume	call	_Unwind_Resume	import	import
 0x5aafa90	75	4	4		call	0x57cfd20	function	node115-w4-thinlto-vendored-crates-57cfd20 raw-equal
 0x5aafa90	150	4	4		call	0x5963a10	function	node115-coll-w12-5963a10 raw-equal
 0x5aafa90	201	4	4		call	0x5963a10	function	node115-coll-w12-5963a10 raw-equal

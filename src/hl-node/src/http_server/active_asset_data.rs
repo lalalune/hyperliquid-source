@@ -207,7 +207,7 @@ pub(crate) fn created_json(slot: &PerpDexSlot<Market>, user: Address, coin: &str
     if price == 0 || i64::try_from(price).is_err() || record.decimals > 6 {
         return Err("a price of this DEX is not usable".into());
     }
-    let table = super::deployed_dexs::margin_table(record.key).ok_or("a margin table is not stored")?;
+    let table = super::deployed_dexs::margin_table(slot, record.key).ok_or("a margin table is not stored")?;
     // #115 panics for the built-in table 0, which has no tiers.
     let value = table.margin_tiers.first().ok_or("a margin table without tiers")?.max_leverage.min(20).into();
     let zero = || wire_amount(0.0);

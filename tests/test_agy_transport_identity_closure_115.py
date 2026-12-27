@@ -1,4 +1,8 @@
-"""Unit tests and fail-closed controls for RE-006 node #115 transport 4/4 identity-gate closure."""
+"""Unit tests and fail-closed controls for RE-006 node #115 transport identity audit (gate open).
+
+The windows, callees, data and unwind records of the pinned list pass. The gate stays open: the list is not the whole component
+(RE-001-node115-identity-gate-scopes).
+"""
 import hashlib
 import importlib.util
 import json
@@ -27,7 +31,7 @@ class AgyTransportIdentityClosure115Tests(unittest.TestCase):
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
-    def test_progress_json_transport_gate_closed_and_valid(self):
+    def test_progress_json_transport_identity_gate_open_and_valid(self):
         sys.path.insert(0, str(ROOT / "tools"))
         import catalogue
 
@@ -38,7 +42,7 @@ class AgyTransportIdentityClosure115Tests(unittest.TestCase):
         self.assertEqual(total, 92)
         self.assertGreaterEqual(done, 72)
         row = prog["components"]["transport"]
-        self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": True})
+        self.assertEqual(row["gates"], {"mapped": True, "built": True, "behavior": True, "identity": False})
         self.assertEqual(row["total_function_windows"], 238)
         self.assertEqual(row["raw_equal_bodies"], 238)
         self.assertEqual(row["normalized_only_bodies"], 0)

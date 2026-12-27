@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = ["genesis", "chainspec", "state", "state-probe", "sha3-asm"]
+[package]
+name = "chainspec-probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[[bin]]
+name = "probe"
+path = "src/main.rs"
+[dependencies]
+chainspec = { path = "chainspec" }
+genesis = { path = "genesis" }
+alloy-trie = "=0.9.5"
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+lto = "thin"
+overflow-checks = true
+[patch.crates-io]
+sha3-asm = { path = "sha3-asm" }
+tikv-jemalloc-sys = { path = "../../RE-015-i3921-functions-r4a-115/harness/jemalloc-sys" }
+# 0.3.16 encodes a derived list without storing the field lengths first; 0.3.17 does not give the body of 0x5bcf8c0
+alloy-rlp = { path = "../../../../src/hl-node/vendor/alloy-rlp-0.3.16" }
+alloy-rlp-derive = { path = "../../../../src/hl-node/vendor/alloy-rlp-derive-0.3.16" }

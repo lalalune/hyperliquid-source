@@ -1,0 +1,68 @@
+readers	bash $P/readers.sh
+jf-state	bash $P/jfix.sh RE-001-node115-state-json-readers/harness -
+action-de-alt	bash $P/hb.sh RE-010-alt-action-deserializers/harness/Cargo.toml -
+jf-trackers	for f in "" "--features second"; do bash $P/jfix.sh RE-010-alt-trading-state-json-trackers-and-value/harness - $f; done
+jf-structs	for f in "" "--features second"; do bash $P/jfix.sh RE-002-node115-elf-json-struct-readers - $f; done
+json-second-band	bash $P/lt.sh RE-010-i3925-vaults-json-second-band:build.sh work/x
+p12-state	for u in 16 10 24; do bash $P/hb.sh RE-002-node115-trading-state-encoders/harness/Cargo.toml $u; done
+action-ser-alt	bash $P/hb.sh RE-010-alt-action-serializers/harness/Cargo.toml -
+serialize-wave3	bash $P/hb.sh RE-001-node115-first-party-serialize-wave3-census/harness/Cargo.toml -
+serialize-wave5	bash $P/hb.sh RE-001-node115-first-party-serialize-wave5-census/harness/Cargo.toml -
+debug-wave1	mkdir -p $O; rustc --edition=2021 --crate-name fp_debug_w1 -Copt-level=3 -Coverflow-checks=yes -Clto=thin $W/RE-001-node115-first-party-debug-wave1-census/main.rs -o $O/x
+visitor-defaults	bash $P/hb.sh RE-002-node115-serde-core-visitor-defaults-census/harness_main/Cargo.toml -
+subaccount-named	bash $P/hb.sh RE-001-node115-first-party-serialize-wave4-census/harness/Cargo.toml -
+x-serde-visitor-links	bash $P/lt.sh RE-007-alt-serde-visitor-links work/x
+x-first-party-serialize-census	bash $P/hb.sh RE-001-node115-first-party-serialize-census/harness/Cargo.toml -
+x-assets-rmp-serializers-wave3	mkdir -p $O/assets_rmp_serializers_wave31; rustc --edition=2021 --crate-name assets_rmp_serializers_wave3 --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --emit=obj --out-dir $O/assets_rmp_serializers_wave31 $W/RE-004-i3908-assets-rmp-serializers-wave3/assets_rmp_serializers_wave3.rs; mkdir -p $O/assets_rmp_serializers_wave316; rustc --edition=2021 --crate-name assets_rmp_serializers_wave3 --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --emit=obj --out-dir $O/assets_rmp_serializers_wave316 $W/RE-004-i3908-assets-rmp-serializers-wave3/assets_rmp_serializers_wave3.rs
+x-market-quantity-debug	mkdir -p $O/qty1; rustc --edition=2021 --crate-name qty --crate-type bin -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 -Clto=thin --out-dir $O/qty1 $W/RE-001-node115-market-quantity-debug/qty.rs; mkdir -p $O/qty16; rustc --edition=2021 --crate-name qty --crate-type bin -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin --out-dir $O/qty16 $W/RE-001-node115-market-quantity-debug/qty.rs
+x-state-decoders	bash $P/hb.sh RE-008-alt-state-decoders/harness/Cargo.toml -
+x-priv-qty-visitors	bash $P/hb.sh RE-004-node115-priv-qty-visitors/harness/Cargo.toml -
+x-assets-json-struct-readers-wave2a	bash $P/hb.sh RE-004-i3908-assets-json-struct-readers-wave2a/Cargo.toml -
+x-perp-asset-writers	bash $P/hb.sh RE-004-node115-perp-asset-writers/harness/Cargo.toml -
+x-b5-prices-at-precision	bash $P/hb.sh RE-004-i3908-b5-prices-at-precision/harness/Cargo.toml -
+x-action-serializers-rmp0814	bash $P/hb.sh RE-010-i3912-action-serializers-rmp0814/harness/Cargo.toml -
+x-spot-meta-and-px-diff	bash $P/hb.sh RE-004-i3908-spot-meta-and-px-diff/harness/Cargo.toml -
+x-foundation-aqav2-visit-seq	bash $P/hb.sh RE-001-node115-foundation-aqav2-visit-seq/harness/Cargo.toml -
+x-bytes-visit-seq-perpmeta	bash $P/hb.sh RE-001-node115-bytes-visit-seq-perpmeta/harness/Cargo.toml -
+x-first-party-ws-thinlto-wave1-censu	bash $P/hb.sh RE-001-node115-first-party-ws-thinlto-wave1-census/harness/Cargo.toml -
+x-b2-asset-lookups	bash $P/hb.sh RE-004-i3908-b2-asset-lookups/harness/Cargo.toml -
+x-b3-balance-and-spend-values	bash $P/hb.sh RE-004-i3908-b3-balance-and-spend-values/harness/Cargo.toml -
+x-b14-token-users-and-pairs	bash $P/hb.sh RE-004-i3908-b14-token-users-and-pairs/harness/Cargo.toml -
+x-p02c-content-serializers	bash $P/hb.sh RE-004-i3908-p02c-content-serializers/harness/Cargo.toml -
+x-abci-large-structs-wave5	mkdir -p $O/large_structs_wave51; rustc --edition=2021 --crate-name large_structs_wave5 --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --emit=obj --out-dir $O/large_structs_wave51 $W/RE-009-i3923-abci-large-structs-wave5/large_structs_wave5.rs; mkdir -p $O/large_structs_wave516; rustc --edition=2021 --crate-name large_structs_wave5 --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --emit=obj --out-dir $O/large_structs_wave516 $W/RE-009-i3923-abci-large-structs-wave5/large_structs_wave5.rs
+x-abci-high-state-maps	bash $P/hb.sh RE-009-node115-abci-high-state-maps/probe/Cargo.toml -
+x-residual-spot-infos	bash $P/lt.sh RE-001-node115-residual-spot-infos work/x
+x-claim-settlement	mkdir -p $O/native1; rustc --edition=2021 --crate-name native --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --emit=obj --out-dir $O/native1 $W/RE-010-node115-claim-settlement/native.rs; mkdir -p $O/native16; rustc --edition=2021 --crate-name native --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --emit=obj --out-dir $O/native16 $W/RE-010-node115-claim-settlement/native.rs
+x-assets-json-struct-readers-wave2c	bash $P/hb.sh RE-004-i3908-assets-json-struct-readers-wave2c/Cargo.toml -
+x-tick-divisors	mkdir -p $O/ticks1; rustc --edition=2021 --crate-name ticks --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --emit=obj --out-dir $O/ticks1 $W/RE-004-node115-tick-divisors/ticks.rs; mkdir -p $O/ticks16; rustc --edition=2021 --crate-name ticks --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --emit=obj --out-dir $O/ticks16 $W/RE-004-node115-tick-divisors/ticks.rs
+x-b4-order-and-position-values	bash $P/hb.sh RE-004-i3908-b4-order-and-position-values/harness/Cargo.toml -
+x-b8-conversions-and-errors	bash $P/hb.sh RE-004-i3908-b8-conversions-and-errors/harness/Cargo.toml -
+x-b11-spendable-freeze-and-collect	bash $P/hb.sh RE-004-i3908-b11-spendable-freeze-and-collect/harness/Cargo.toml -
+x-b12-event-log-amount-and-collect	bash $P/hb.sh RE-004-i3908-b12-event-log-amount-and-collect/harness/Cargo.toml -
+x-direct-action-serializers	bash $P/hb.sh RE-010-i3912-direct-action-serializers/harness/Cargo.toml -
+x-spot-product-units	bash $P/hb.sh RE-004-i3908-spot-product-units/harness/Cargo.toml -
+x-perp-and-spot-meta-wave2	mkdir -p $O/assets_wave21; rustc --edition=2021 --crate-name assets_wave2 --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --emit=obj --out-dir $O/assets_wave21 $W/RE-004-i3908-perp-and-spot-meta-wave2/assets_wave2.rs; mkdir -p $O/assets_wave216; rustc --edition=2021 --crate-name assets_wave2 --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --emit=obj --out-dir $O/assets_wave216 $W/RE-004-i3908-perp-and-spot-meta-wave2/assets_wave2.rs
+x-token-flag-115	bash $P/lt.sh RE-004-token-flag-115:replay.sh
+x-l1-history-asset	bash $P/lt.sh RE-001-node115-l1-history-asset
+x-l1-settled-fields	bash $P/lt.sh RE-001-node115-l1-settled-fields
+x-paired-response-115	bash $P/lt.sh RE-004-paired-response-115:replay.sh
+x-wei-ref-debug	mkdir -p $O/wei1; rustc --edition=2021 --crate-name wei --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --emit=obj --out-dir $O/wei1 $W/RE-004-node115-wei-ref-debug/harness/wei.rs; mkdir -p $O/wei16; rustc --edition=2021 --crate-name wei --crate-type lib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --emit=obj --out-dir $O/wei16 $W/RE-004-node115-wei-ref-debug/harness/wei.rs
+x-token-info-pretty	bash $P/lt.sh RE-001-node115-token-info-pretty work/x
+x-token-info-shared-fields	bash $P/lt.sh RE-004-node115-token-info-shared-fields work/x
+x-spot-recipient-115	bash $P/lt.sh RE-004-spot-recipient-115:replay.sh
+x-perp-meta-rmp-decoders	bash $P/hb.sh RE-004-node115-perp-meta-rmp-decoders/harness/Cargo.toml -
+x-token-info-pretty-2926800	bash $P/lt.sh RE-001-node115-token-info-pretty-2926800 work/x
+y-assets-token-genesis-ser	CARGO_TARGET_DIR=$PWD/$O/t RUSTFLAGS='-Csymbol-mangling-version=v0' cargo build --release --locked --offline --bin recon --manifest-path src/node115-assets-token-genesis-ser/Cargo.toml
+y-assets-token-genesis-ser-mod	CARGO_TARGET_DIR=$PWD/$O/t RUSTFLAGS='-Csymbol-mangling-version=v0' cargo build --release --locked --offline --bin recon --manifest-path src/node115-assets-token-genesis-ser-mod/Cargo.toml
+y-clearinghouse-pretty	CARGO_TARGET_DIR=$PWD/$O/t RUSTFLAGS='-Csymbol-mangling-version=v0' cargo build --release --locked --offline --bin recon --manifest-path src/node115-risk-user-states-pretty/Cargo.toml
+y-risk-state-codecs	CARGO_TARGET_DIR=$PWD/$O/t RUSTFLAGS='-Csymbol-mangling-version=v0' cargo build --release --locked --offline --bin recon --manifest-path src/node115-risk-state-codecs/Cargo.toml
+y-e1-book	mkdir -p $O; rustc --edition=2021 -Copt-level=3 --crate-name e1_main -Coverflow-checks=yes -Clto=thin $W/RE-006-node115-stream-e1-thinlto-byte-matches/main.rs -o $O/x
+y-e1-fees	mkdir -p $O; s=$W/RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches; rustc --edition=2021 -Copt-level=3 --crate-name e1_stubs --crate-type=rlib $s/stubs.rs -o $O/libe1_stubs.rlib; for k in pic pie; do rustc --edition=2021 -Copt-level=3 --crate-name e1_s19_$k --crate-type=lib -Crelocation-model=$k -Coverflow-checks=yes -Clto=thin --emit=obj --extern e1_stubs=$O/libe1_stubs.rlib $s/lib_$k.rs -o $O/$k.o; done
+y-core-drops	bash $P/lt.sh RE-002-i3929-rust-core-p07-drops work/x
+y-p19	bash $P/hb.sh RE-002-node115-p19-l1map-rmp-encoders/harness/Cargo.toml -
+z-aqav2-rmp	mkdir -p $O; cp -R $W/RE-002-i3929-p12-aqav2-record-rmp $O/p; chmod -R u+w $O/p; rm $O/p/Cargo.lock; /usr/bin/sed -i "" "s#\"\.\./\.\./\.\./src#\"$PWD/src#" $O/p/Cargo.toml; RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=$PWD/$O/t cargo build --release --offline --manifest-path $O/p/Cargo.toml
+z-aqav2-json	mkdir -p $O; cp -R $W/RE-002-i3929-p12-aqav2-record-json $O/p; chmod -R u+w $O/p; rm $O/p/Cargo.lock; /usr/bin/sed -i "" "s#\"\.\./\.\./\.\./src#\"$PWD/src#" $O/p/Cargo.toml; RUSTFLAGS="-Cllvm-args=-import-instr-limit=400" CARGO_TARGET_DIR=$PWD/$O/t cargo build --release --offline --manifest-path $O/p/Cargo.toml
+z-tick-size	mkdir -p $O; cp -R $W/RE-010-node115-tick-size-identity/probe $O/p; rm $O/p/Cargo.lock; CARGO_TARGET_DIR=$PWD/$O/t cargo build --release --offline --config "patch.crates-io.indexmap.path='$PWD/src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0'" --config "patch.crates-io.hashbrown.path='$PWD/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2'" --manifest-path $O/p/Cargo.toml
+z-action-seq	python3 -B $W/RE-002-i3929-rmp-l1map-action-seq/verify.py --build $PWD/$O/b
+z-admission	mkdir -p $O; s=$W/RE-010-node115-dispatch-admission; for c in native typed hasher freeze/boundary freeze/main; do rustc --edition=2021 -O -Coverflow-checks=yes --emit=obj --crate-type=lib $s/$c.rs -o $O/$(basename $c).o; done
+names	bash $P/../names/build.sh

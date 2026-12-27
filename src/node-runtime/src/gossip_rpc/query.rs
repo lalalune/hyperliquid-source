@@ -48,7 +48,7 @@ impl Write for Request {
 type Blocks = Result<Vec<Client>, ClientBlocksError>;
 
 fn exchange(
-    connect: impl FnOnce(Duration) -> io::Result<TcpStream>,
+    mut connect: impl FnMut(Duration) -> io::Result<TcpStream>,
     port: u16,
     first: u64,
     last: u64,
@@ -59,7 +59,16 @@ fn exchange(
         end_height: last,
     };
     let limit = req.response_limit();
-    let socket = connect(remaining(deadline).map_err(rpc_error)?).map_err(rpc_error)?;
+    // INFERRED #115 RE-012-peer-ingress. A failed dial at 0x5a6b1cf
+    // sleeps for two seconds (0x5a6aac5, 0x5a6b33a) and loops through
+    // 0x5a6b16b under the same timer. Never repeat a connected request.
+    let socket = loop {
+        let left = remaining(deadline).map_err(rpc_error)?;
+        if let Ok(socket) = connect(left) {
+            break socket;
+        }
+        std::thread::sleep(remaining(deadline).map_err(rpc_error)?.min(Duration::from_secs(2)));
+    };
     let _ = socket.set_nodelay(true);
     let mut client = Request { socket, deadline };
     write_bincode_frame(&mut client, req, port).map_err(rpc_error)?;
@@ -97,9 +106,10 @@ pub fn query_bootstrap_blocks(
 }
 
 /// The same request on a socket that the caller connects, for a node that has
-/// to be known by its address. The argument is the time left to connect.
+/// to be known by its address. Each dial gets the remaining time and must
+/// use the same local address. Only a failed connection can be retried.
 pub fn query_bootstrap_blocks_with(
-    connect: impl FnOnce(Duration) -> io::Result<TcpStream>,
+    connect: impl FnMut(Duration) -> io::Result<TcpStream>,
     port: u16,
     first: u64,
     last: u64,

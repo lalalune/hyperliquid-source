@@ -110,7 +110,7 @@ use crate::perp_ledger::PerpLedger;
 use crate::{staking_rewards, usd, usdc_check};
 
 #[cfg(test)]
-mod deployment_tests;
+pub(crate) mod deployment_tests;
 
 #[cfg(test)]
 mod user_role_tests;
@@ -2827,6 +2827,7 @@ impl NodeEngine {
                 let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())
                     .map_err(EngineError::BlockActions)?;
                 self.ledgers.epochs.begin_block(block.round);
+                self.ledgers.epochs.fill_jailed_start(&self.ledgers.validators.jailed_signers);
                 let results = plan
                     .run_with_claims(&mut self.ledgers, (block.height, block.round), &mut reward_claims)
                     .and_then(|results| staking_rewards::end_block(&mut self.ledgers, self.chain).map(|()| results));
@@ -2850,6 +2851,7 @@ impl NodeEngine {
             None => {
                 self.upsert_evm_kv_batch(&kv_writes)?;
                 self.ledgers.epochs.begin_block(block.round);
+                self.ledgers.epochs.fill_jailed_start(&self.ledgers.validators.jailed_signers);
                 // The payload has no time, so no reward gets due.
                 let Ledgers { epochs, validators, delegations, l1_validators, .. } = &mut self.ledgers;
                 epochs.end_block_with_members(validators, delegations, &l1_validators.members);

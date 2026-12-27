@@ -4,7 +4,7 @@ ok    2324 decisions are reproduced from the binary, decisions.tsv and the recor
 ok    summary.json follows from inventory.tsv
 ok    open.tsv is the owned functions without an exact or relocation-qualified window
 ok    moves.tsv follows from inventory.tsv
-ok    the decisions of this table still ask for each of the 92 owner moves in moved.tsv
+ok    the decisions of this table still ask for each of the 95 owner moves in moved.tsv
 ok    weak.tsv is the counted functions whose owner nothing in the body shows
 ok    no weak row is decided as vaults
 ok    every undecided function names what would decide it
@@ -22,9 +22,9 @@ ok    control: a caller from another component makes a hand decision fail: 0x369
 ok    control: a key that the body does not have is not found
 ok    control: one changed decision changes the count
 ok    control: a dropped row is noticed
-ok    the two decodes of the 272 owned functions agree on every branch and rip-relative operand
+ok    the two decodes of the 269 owned functions agree on every branch and rip-relative operand
 ok    658 addresses in .rodata, .data.rel.ro, .data are reproduced
-ok    942 called or referenced functions are reproduced
+ok    934 called or referenced functions are reproduced
 ok    measure.json follows from the three tables and the binary
 ok    every recorded data window is registered in this checkout and holds its address
 ok    no unwind verdict of this checkout is worse than the recorded one; each `equal` is proved again from the binary

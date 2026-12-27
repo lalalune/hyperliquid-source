@@ -10,20 +10,152 @@
    "label": "Vec::from_iter over the copied keys of an indexmap map with 20-byte keys and 152-byte buckets, as the first step of a BTreeSet (0x3dcffa0)",
    "target_body_sha256": "00c36a1dacfd4a0853488b9f93a2d1d3ff80a569f1973113fa41304a616f467c",
    "source": {
-    "path": "research/work-items/RE-001-node115-map-keys-to-set/bodies.bin",
+    "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/placed.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 250540,
     "length": 473,
-    "body_sha256": "e2ec3d69bbd89de6132dbd7cd81f42841a1788aedb8204bb6c3d4cafe974138a"
+    "body_sha256": "00c36a1dacfd4a0853488b9f93a2d1d3ff80a569f1973113fa41304a616f467c"
    },
    "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness",
    "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound",
-   "evidence": "research/work-items/RE-001-node115-map-keys-to-set/records.json",
+   "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave2/comparison.json",
+   "dependency": "rust-alloc",
+   "prior_candidate": {
+    "id": "sw1226-solved10-3dcffa0",
+    "component": "foundation",
+    "target": "node115",
+    "start": 64815008,
+    "end": 64815481,
+    "label": "Vec::from_iter over the copied keys of an indexmap map with 20-byte keys and 152-byte buckets, as the first step of a BTreeSet (0x3dcffa0)",
+    "target_body_sha256": "00c36a1dacfd4a0853488b9f93a2d1d3ff80a569f1973113fa41304a616f467c",
+    "source": {
+     "path": "research/work-items/RE-001-node115-map-keys-to-set/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 473,
+     "body_sha256": "e2ec3d69bbd89de6132dbd7cd81f42841a1788aedb8204bb6c3d4cafe974138a"
+    },
+    "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness",
+    "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound",
+    "evidence": "research/work-items/RE-001-node115-map-keys-to-set/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-map-keys-to-set/records.json",
+     "pointer": [
+      "models",
+      0,
+      "fields"
+     ]
+    },
+    "dependency": "rust-alloc"
+   }
+  },
+  {
+   "id": "sw1226-solved10-3dc4670",
+   "component": "foundation",
+   "target": "node115",
+   "start": 64767600,
+   "end": 64768361,
+   "label": "Vec::from_iter over the fallible rows of named outcomes (name and description, 48 bytes) (0x3dc4670)",
+   "target_body_sha256": "fbe10039fbbc0d27c467059fbbbaf6fb462f8aea7bd9751afc7161071ec9c969",
+   "source": {
+    "path": "research/work-items/RE-001-node115-template-row-collects/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 761,
+    "body_sha256": "0cc652564cb9fd198121504426eb2d72addc8ef94e57948f40909b2fdb6b0633"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness",
+   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound (0x37c16f0 by place only, our body of it differs)",
+   "evidence": "research/work-items/RE-001-node115-template-row-collects/records.json",
    "relocations": {
-    "path": "research/work-items/RE-001-node115-map-keys-to-set/records.json",
+    "path": "research/work-items/RE-001-node115-template-row-collects/records.json",
     "pointer": [
      "models",
      0,
+     "fields"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "sw1226-solved10-3d5e3f0",
+   "component": "foundation",
+   "target": "node115",
+   "start": 64349168,
+   "end": 64349504,
+   "label": "in-place Vec::from_iter over the fallible checks of outcome template registrations (0x98-byte rows) (0x3d5e3f0)",
+   "target_body_sha256": "72e381ba5bf922c5df6d1c8ddc4c3c112bbfe62917db7bf2d6bcbe04825289d6",
+   "source": {
+    "path": "research/work-items/RE-001-node115-template-row-collects/bodies.bin",
+    "encoding": "binary",
+    "offset": 761,
+    "length": 336,
+    "body_sha256": "3b916d281e123c51694b96e794dd0c7896560c3cd379ac6166ab8669219aa983"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness",
+   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound (0x3d3ac00 by place only, our body of it differs)",
+   "evidence": "research/work-items/RE-001-node115-template-row-collects/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-template-row-collects/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "sw1226-solved10-3dcee80",
+   "component": "foundation",
+   "target": "node115",
+   "start": 64810624,
+   "end": 64811199,
+   "label": "Vec::from_iter over the rows of a consumed BTreeMap from an address to a tree of addresses and a number (56-byte rows) (0x3dcee80)",
+   "target_body_sha256": "15f549e6f630feef50d1ba914ca8ab1cabb373b2bb6a4e1e6cf5bade22ef2694",
+   "source": {
+    "path": "research/work-items/RE-001-node115-template-row-collects/bodies.bin",
+    "encoding": "binary",
+    "offset": 1097,
+    "length": 575,
+    "body_sha256": "bb6d56875e45460c2fca39a73c2469c4370d627a66306ec5e9d6da2c096f1c33"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness (needs an unrelated function in the crate, see README)",
+   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound (0x3904f30, 0x393c300 and 0x3d82ab0 by place, our bodies of them differ)",
+   "evidence": "research/work-items/RE-001-node115-template-row-collects/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-template-row-collects/records.json",
+    "pointer": [
+     "models",
+     2,
+     "fields"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "sw1226-solved10-3d3a930",
+   "component": "foundation",
+   "target": "node115",
+   "start": 64203056,
+   "end": 64203776,
+   "label": "IntoIter::try_fold of an in-place collect: rows of 0xa0 bytes become rows of 0x60 bytes, two sets of 32- and 20-byte keys are dropped (0x3d3a930)",
+   "target_body_sha256": "21f26070f0a998e0d590ca064e95dea067e4d8e517745358ec029248bd551518",
+   "source": {
+    "path": "research/work-items/RE-001-node115-template-row-collects/bodies.bin",
+    "encoding": "binary",
+    "offset": 1672,
+    "length": 720,
+    "body_sha256": "6109c83b2583d5dc8115ed37b981dd73531670c4673cd591e648c28e4a74acc2"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO object of a project-authored harness (codegen-units 3 for the harness crate)",
+   "boundary_basis": "Complete #115 FDE; unwind program and exception table equal; every relocation field bound (0x3911120 and 0x39094e0 by place, our bodies of them differ)",
+   "evidence": "research/work-items/RE-001-node115-template-row-collects/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-template-row-collects/records.json",
+    "pointer": [
+     "models",
+     3,
      "fields"
     ]
    },

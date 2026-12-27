@@ -1,0 +1,51 @@
+{
+ "builds": [
+  {
+   "name": "slot",
+   "package": "slotread",
+   "units": 1
+  },
+  {
+   "name": "callees",
+   "package": "slotread",
+   "units": 3
+  }
+ ],
+ "cases": [
+  {
+   "address": "0x5441fe0",
+   "build": "slot",
+   "symbol": "$u20$revm_database_interface..Database$GT$7storage17h"
+  },
+  {
+   "address": "0x4ef7a20",
+   "build": "callees",
+   "symbol": "$GT$$GT$11rustc_entry17h",
+   "size": 345
+  },
+  {
+   "address": "0x4ef8600",
+   "build": "callees",
+   "symbol": "_ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h"
+  },
+  {
+   "address": "0x5638ef0",
+   "build": "callees",
+   "symbol": "_ZN4core3ptr59drop_in_place$LT$revm_database..in_memory_db..DbAccount$GT$17h"
+  }
+ ],
+ "externs": {
+  "memcpy": [
+   "0x64df508",
+   "memcpy, GOT slot of the dynamic symbol"
+  ],
+  "_Unwind_Resume": [
+   "0x63f0a50",
+   "_Unwind_Resume"
+  ],
+  "_rjem_sdallocx": [
+   "0x635de30",
+   "jemalloc sdallocx"
+  ]
+ }
+}

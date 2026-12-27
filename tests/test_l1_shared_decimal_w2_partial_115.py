@@ -5,6 +5,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-010-node115-decimal-w2-partial"
 
@@ -30,8 +32,8 @@ class DecimalW2Partial115Test(unittest.TestCase):
         # matched them), never by this partial one.
         for w in shard["windows"]:
             if w["start"] in {0x274B760, 0x57C70C0}:
-                self.assertEqual(w["evidence"],
-                                 "research/work-items/RE-010-node115-decimal-w2-schedules-identity/records.json")
+                w, = packet_rows(ROOT, [w], "RE-010-node115-decimal-w2-schedules-identity")
+                self.assertTrue(w["evidence"].endswith("/records.json"))
         self.assertFalse(any(PKT.name in w.get("evidence", "") for w in shard["windows"]))
 
     def test_manifest_and_dependency_closure(self) -> None:

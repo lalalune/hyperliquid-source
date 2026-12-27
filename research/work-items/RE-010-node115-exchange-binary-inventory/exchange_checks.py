@@ -62,11 +62,13 @@ def inventory():
     need(changed(a, f=g), 'control: without the field sets the decision on %#x changes' % a)
     a = first('shared-rules')
     need(changed(a, r={k: v for k, v in ruled.items() if k != a}), 'control: without the answer of the shared rules the decision on %#x changes' % a)
+    a = first('review')
+    need(X.decide(b, facts, owners, ruled, earlier, leads, {}).get(a) != want[a], 'control: without review.tsv the decision on %#x changes' % a)
     a = first('registered', 'held')
     need(changed(a, o={k: v for k, v in owners.items() if k != a}), 'control: a held function rests on the registry alone: without its window %#x changes' % a)
     need(X.summarize([dict(r, decision='undecided') if r is rows[-1] or r['start'] == '%#x' % first('location') else r for r in rows]) != now,
          'control: leaving one listed function out changes the summary')
-    need(RAN['control'] == 6, 'six controls ran')
+    need(RAN['control'] == 7, 'seven controls ran')
 
 
 def bar():

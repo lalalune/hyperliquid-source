@@ -25,7 +25,10 @@ Question: which source gives `0x5a11d90..0x5a124cc` and `0x5a131d0..0x5a1390c`? 
 
 - `L1Map::entry` holds its body itself. In the earlier packet it was a small wrapper that the callers took in.
 - Eight codegen units for the crate, which puts `entry` and `Entry::or_default` into other units than the slice functions.
+- 819 blank lines in `qtys/mod.rs`, so that the two overflow reports lie at 831:1 and 833:1 as in the node.
 - `base::report`, the texts of the errors and the bodies of the record, event and removal functions are stand-ins.
+- `jem.rs` is an allocator stand-in. Its size rule is adapted from [tikv-jemallocator](https://github.com/tikv/jemallocator) 0.6.0, MIT OR Apache-2.0
+  ([license](../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/LICENSE-MIT)).
 
 ## Owner
 
@@ -51,4 +54,5 @@ The second command needs no compiler.
 - `bodies.bin` holds compiler output. The lines marked `NOT PROVEN` in the log are callees whose bodies here differ from the node's:
   `entry`, `or_default`, the step, the failure text, the running record, the removal, the drops of the failure and of the event, the
   overflow report and the error formatter. They are the same operations at the same places, but this build does not prove them.
+- The build has one drop of the failure. The node has two copies of it here, `0x44e0810` and `0x5a4a6f0`, both 842 bytes.
 - Names and untouched fields are inferred. No gate changes.

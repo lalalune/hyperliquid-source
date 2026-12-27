@@ -23,8 +23,10 @@ node #115 (artifacts/node/115/hl-node, SHA-256 a6e2897c...301):
   5. Unwind & exception-table closure: 238/238 (100.00%) first-party transport windows are
      `equal` and 305/305 (100.00%) pinned transport dependency windows are verified
      (303 equal + 2 padding at 0x477d970/0x4782260, 0 missing) via tools/unwind_registry.py.
-  6. Progress gate consistency: research/progress.json records transport 4/4 (`identity: true`),
+  6. Progress gate consistency: research/progress.json records transport with `identity: false`,
      `total_function_windows == 238`, `raw_equal_bodies == 238`, `normalized_only_bodies == 0`.
+     The gate is open since 2026-12-26: the pinned list is not the whole component
+     (RE-001-node115-identity-gate-scopes).
 
 Scoped strictly to the pinned 238-function first-party denominator and 305-function dependency
 subset so unrelated upstream xcopy/dcopy additions cannot break CI.
@@ -289,7 +291,7 @@ def compute_audit(root: Path = ROOT, img: NodeImage | None = None) -> dict:
     # Pillar 6: research/progress.json consistency
     prog = json.loads((root / "research/progress.json").read_text(encoding="utf-8"))
     tr_prog = prog["components"]["transport"]
-    check(tr_prog["gates"] == {"mapped": True, "built": True, "behavior": True, "identity": True}, f"unexpected transport gates: {tr_prog['gates']}")
+    check(tr_prog["gates"] == {"mapped": True, "built": True, "behavior": True, "identity": False}, f"unexpected transport gates: {tr_prog['gates']}")
     check(tr_prog["total_function_windows"] == 238, f"unexpected total_function_windows: {tr_prog['total_function_windows']}")
     check(tr_prog["raw_equal_bodies"] == 238, f"unexpected raw_equal_bodies: {tr_prog['raw_equal_bodies']}")
     check(tr_prog["normalized_only_bodies"] == 0, f"unexpected normalized_only_bodies: {tr_prog['normalized_only_bodies']}")
@@ -297,7 +299,7 @@ def compute_audit(root: Path = ROOT, img: NodeImage | None = None) -> dict:
     return dict(
         target=dict(path=TARGET_REL, sha256=TARGET_SHA256),
         component="transport",
-        gates=dict(mapped=True, built=True, behavior=True, identity=True),
+        gates=dict(mapped=True, built=True, behavior=True, identity=False),
         pillars=dict(
             denominator=dict(
                 total_function_windows=len(counted_vas),
@@ -386,10 +388,10 @@ def run_self_tests(root: Path = ROOT, img: NodeImage | None = None) -> list:
     check(0xDEADBEEF not in u_map, "ctrl 6 failed")
     results.append("missing_unwind_va_rejected")
 
-    # 7. Tampered progress.json identity gate rejected
+    # 7. progress.json identity gate set back to true rejected
     prog = json.loads((root / "research/progress.json").read_text(encoding="utf-8"))
-    tampered = dict(prog["components"]["transport"]["gates"], identity=False)
-    check(tampered != {"mapped": True, "built": True, "behavior": True, "identity": True}, "ctrl 7 failed")
+    tampered = dict(prog["components"]["transport"]["gates"], identity=True)
+    check(tampered != {"mapped": True, "built": True, "behavior": True, "identity": False}, "ctrl 7 failed")
     results.append("tampered_progress_gate_rejected")
 
     return results
@@ -419,7 +421,7 @@ def main() -> int:
             ctrls = run_self_tests(ROOT, img)
             c_msg = f", {len(ctrls)}/7 controls rejected"
         print(
-            f"TRANSPORT 4/4 CLOSURE PASS: fn={p['denominator']['first_party_raw_equal']}/{p['denominator']['total_function_windows']} "
+            f"TRANSPORT WINDOWS PASS, GATE OPEN: fn={p['denominator']['first_party_raw_equal']}/{p['denominator']['total_function_windows']} "
             f"({p['denominator']['first_party_bytes']} B raw-equal), "
             f"fn_dests={p['call_and_got_closure']['destinations_functions_registered']}/616, "
             f"got={p['call_and_got_closure']['got_slots_accounted']}/{p['call_and_got_closure']['got_slots_total']}, "

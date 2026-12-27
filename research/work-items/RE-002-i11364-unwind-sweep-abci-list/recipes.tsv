@@ -1,0 +1,93 @@
+packet	command
+RE-001-i3906-line-serializer-targets	python3 -B -c "import sys,pathlib,tempfile;sys.path.insert(0,'$p');import build;d=pathlib.Path(tempfile.mkdtemp(dir='work',prefix='unw-line'));build.rebuild(d)"
+RE-001-node115-abci-buffered-response	bash $p/build.sh $W-a
+RE-001-node115-abci-lthash-rmp	python3 -B $p/census.py
+RE-001-node115-abci-meta-rmp	tree RE-001-node115-abci-meta-rmp RE-007-node115-dex-registry-identity-batch-4; sed -i 's|research/work-items/RE-007|work/unwind-tree/RE-007|' work/unwind-tree/RE-001-node115-abci-meta-rmp/build.sh; UNWIND_NOLOCK=1 bash work/unwind-tree/RE-001-node115-abci-meta-rmp/build.sh $W-a
+RE-001-node115-abci-nested-response	bash $p/build.sh $W-a
+RE-001-node115-agent-rmp-sequences	for f in $(sed -n "s/^\([a-z0-9_-]*\) *= *\[.*/\1/p" $p/harness/app/Cargo.toml 2>/dev/null); do bash $p/build.sh $W-$f 12 $f; rm -rf $W-$f; done; bash $p/build.sh $W-x 12
+RE-001-node115-residual-funding-guard	bash $p/build.sh $W-a
+RE-001-node115-residual-oracle-snapshot	bash $p/build.sh $W-a
+RE-001-node115-residual-spot-infos	bash $p/build.sh $W-a
+RE-001-node115-residual-user-evm-rows	bash $p/build.sh $W-a
+RE-002-node115-elf-root-lists	bash $p/build.sh $W/a
+RE-002-node115-elf-root-sets	bash $p/build.sh $W/a
+RE-002-node115-state-rmp-records	here; for n in named split apart; do HLM_TARGET=$PWD/$W-t python3 -B -c "import sys; sys.path.insert(0, '$p'); import verify as v; v.rebuild('$n')"; done
+RE-002-node115-state-sequence-writers	for x in "agents 10" "agents 12" "records 10" "counters 16" "state 6" "state 10" "exchange 6"; do set -- $x; bash $p/build.sh $W-$1-$2 $1 $2; rm -rf $W-$1-$2; done
+RE-002-node115-state-sequence-writers-b	for x in "trade 3" "trade 4" "trade 6" "trade 9" "all 5"; do set -- $x; bash $p/build.sh $W-$1-$2 $1 $2; rm -rf $W-$1-$2; done
+RE-005-i3912-592-neighbors	bash $p/build.sh $W-a
+RE-006-i3911-transport-dec24-slow-engine-constructor	python3 -B $p/verify.py --rebuild
+RE-008-node115-json-second-band	bash $p/rebuild.sh $W-b
+RE-009-abci-account-scan	python3 -Bu $p/verify.py
+RE-009-abci-address-index	python3 -Bu $p/verify.py
+RE-009-abci-filtered-map	python3 -Bu $p/verify.py
+RE-009-abci-oh-row	python3 -Bu $p/verify.py
+RE-009-abci-replay-map	python3 -Bu $p/verify.py
+RE-009-abci-replay-pending	python3 -Bu $p/verify.py
+RE-009-abci-side-visitor	python3 -Bu $p/verify.py
+RE-009-abci-status-drop	python3 -Bu $p/verify.py $W/a
+RE-009-i3910-storage-dec25-state-setup	python3 -B $p/verify.py --rebuild
+RE-009-i3910-storage-exchange-abci-hash-wave3	tree RE-009-i3910-storage-exchange-abci-hash-wave3; cp $HERE/abci_hash_base_crate.rs work/unwind-tree/RE-009-i3910-storage-exchange-abci-hash-wave3/base_crate.rs; python3 -B work/unwind-tree/RE-009-i3910-storage-exchange-abci-hash-wave3/rebuild.py --rebuild
+RE-009-i3923-abci-book-flags-b-37bb4f0	python3 -B $p/verify.py
+RE-009-i3923-abci-dec24-lthash-tables	python3 -B $p/verify.py --rebuild
+RE-009-i3923-abci-dec24-vote-step	python3 -B $p/verify.py --rebuild
+RE-009-i3923-abci-dec25-vote-collector	python3 -B $p/verify.py --rebuild
+RE-009-i3923-abci-dec25-weighted-median	python3 -B $p/verify.py --rebuild
+RE-009-i3923-abci-json-hst	python3 -B $p/rebuild.py $W/a
+RE-009-i3923-abci-json-restore	python3 -B $p/rebuild.py $W-a
+RE-009-i3923-abci-msc-field	python3 -B $p/rebuild.py $W-a
+RE-009-i3923-abci-nonce-set-sequence	python3 -B $p/rebuild.py $W-a
+RE-009-i3923-abci-option-f64-field	bash $p/rebuild.sh $W-a
+RE-009-i3923-abci-priority-tracker-field	python3 -B $p/rebuild.py $W-a
+RE-009-i3923-abci-root-digest	python3 -B $p/digest.py --out $W-a
+RE-009-i3923-abci-ust-sequence	python3 -B $p/rebuild.py $W-a
+RE-009-i3923-hyperliquidity-ensure-orders-115	here; python3 -B $p/verify.py --rebuild
+RE-009-i3923-l1-linked-digest-115	tree RE-009-i3923-l1-linked-digest-115; rm work/unwind-tree/RE-009-i3923-l1-linked-digest-115/harness/Cargo.lock; here; UNWIND_NOLOCK=1 HLM_TARGET=$PWD/$W-t python3 -B work/unwind-tree/RE-009-i3923-l1-linked-digest-115/verify.py --rebuild
+RE-009-i3923-pending-ring-copy-115	python3 -B $p/verify.py --rebuild $W/a
+RE-009-i3923-signer-remap-collectors-115	export HLM_TARGET=$PWD/$W-t; python3 -B -c "import sys; sys.path.insert(0, '$p'); import verify as v; g = v.glob.glob; v.glob.glob = lambda x: [f for f in g(x) if open(f, 'rb').read(4)[1:] == b'ELF']; [print(n, len(v.rebuild(n))) for n in v.builds()]"
+RE-009-i3923-state-restore-height-verify	python3 -B $p/restore.py --out $W-a
+RE-009-i3923-state-save-and-link	python3 -B $p/save_link.py --out $W-a
+RE-009-node115-abci-action-status	here; python3 -B $p/verify.py --rebuild
+RE-009-node115-abci-apply-callers	python3 -B $p/compare.py
+RE-009-node115-abci-batch-fold	python3 -B $p/record.py --out $W/a
+RE-009-node115-abci-catchup-constructor	python3 -B $p/check_constructor.py
+RE-009-node115-abci-checkpoint-fields	python3 -B $p/rebuild.py $W/a
+RE-009-node115-abci-daily-archive	bash $p/build.sh
+RE-009-node115-abci-end-block-history	python3 -B $p/record.py --out $W/a
+RE-009-node115-abci-end-root	python3 -B $p/record.py
+RE-009-node115-abci-exchange-launch	python3 -B $p/check_launch.py --rebuild
+RE-009-node115-abci-execution-edges	python3 -B $p/edges.py --out $W-a; python3 -B $p/signers.py --out $W-b
+RE-009-node115-abci-field-loops	bash $p/run.sh
+RE-009-node115-abci-hash-batch-identity	python3 -B -c "import sys,pathlib;sys.path.insert(0,\"$p\");import check as c;[c.build(pathlib.Path.cwd()/(\"$W-\"+x),x) for x in c.PROBES if x!=\"core\"]"
+RE-009-node115-abci-history-insert-frame	python3 -B $p/matched.py
+RE-009-node115-abci-history-record-entry	python3 -B $p/record.py --out $W/a
+RE-009-node115-abci-hst-visit-seq-variant	bash $p/build.sh $W/a 16
+RE-009-node115-abci-line-count-watch	python3 -B $p/record.py --out $W/a
+RE-009-node115-abci-live-batch-priority	bash $p/run.sh
+RE-009-node115-abci-live-prior	python3 -B $p/measure.py
+RE-009-node115-abci-live-record	bash $p/run.sh
+RE-009-node115-abci-locus-enum-map	python3 -B -c "import sys;sys.path.insert(0,'$p');import replay;replay.build()"
+RE-009-node115-abci-locus-parallel	python3 -B -c "import sys,pathlib,tempfile;sys.path.insert(0,'$p');import build as b;d=pathlib.Path(tempfile.mkdtemp(dir='work',prefix='unw-lp')).resolve();c=b.prepare(d);[b.compile_model(d,c,m) for m in b.MODELS]"
+RE-009-node115-abci-maintenance-identity	python3 -B $p/dispatch.py --out $W/a; python3 -B $p/collector.py --out $W/b
+RE-009-node115-abci-nested-pair	bash $p/run.sh
+RE-009-node115-abci-order-delay	here; python3 -B $p/verify.py --rebuild
+RE-009-node115-abci-record-projection	bash $p/run.sh
+RE-009-node115-abci-rmp-pairs	bash $p/run.sh
+RE-009-node115-abci-root-reducer	bash $p/run.sh
+RE-009-node115-abci-root-thunk-visitors	bash $p/build.sh $W-a
+RE-009-node115-abci-root-triple	bash $p/run.sh
+RE-009-node115-abci-state-decode-thread	python3 -B $p/record.py --out $W/a
+RE-009-node115-abci-state-json-visitors	python3 -B $p/rebuild.py $W-a
+RE-009-node115-abci-support-count	bash $p/run.sh
+RE-009-node115-abci-time-list	bash $p/run.sh
+RE-009-node115-abci-version-resolver	bash $p/run.sh
+RE-009-node115-hash-quorum-json	here; python3 -B $p/verify.py --rebuild
+RE-009-node115-spot-user-state-json-copy	python3 -B $p/verify.py --rebuild
+RE-009-node115-storage-abci-jemalloc-thinlto-byte-matches	python3 -B $p/verify.py --rebuild
+RE-009-node115-storage-abci-logic-wave2-byte-matches	python3 -B $p/verify.py --rebuild
+RE-009-node115-storage-abci-logic-wave3-byte-matches	python3 -B $p/verify.py --rebuild
+RE-010-node115-signature-tracker-json	bash $p/build.sh $PWD/$W/a
+RE-011-node115-evm-raw-tx-arm	python3 -B $p/verify.py --rebuild
+RE-012-node115-quorum-worker-5484670	here; mkdir -p work/locks10; CARGO_TARGET_DIR=$PWD/work/locks10 cargo +1.95.0 build --offline --locked --release -j4 --manifest-path research/work-items/RE-001-node115-foundation-occurrences/Cargo.toml; bash $p/build.sh $W-a selected; bash $p/build.sh $W-b cold; bash $p/build.sh $W-c public; rm -rf work/locks10
+RE-015-node115-periodic-abci-state-path	python3 -B $p/verify.py --build
+RE-015-node115-periodic-abci-statuses-caller	python3 -B $p/verify.py --build
+RE-009-node115-abci-two-maps	bash $p/run.sh

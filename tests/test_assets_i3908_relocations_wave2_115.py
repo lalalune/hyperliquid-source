@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from window_coverage import unqualified  # noqa: E402
+from replaced_rows import earlier_registry  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-004-i3908-assets-relocations-wave2"
@@ -71,10 +72,12 @@ class AssetsI3908RelocationsWave2Test(unittest.TestCase):
         wave2_ids = {r["id"] for r in self.comp_doc["records"]}
         self.assertEqual(wave1_ids & wave2_ids, set())
 
-        _placed, _rejected, _comp, delta, _inputs = self.mod.run_placement(
-            ROOT, self.reg_path, inputs_doc=self.inputs_doc, write_inputs=False
-        )
-        res = self.mod.staged_coverage_check(ROOT, self.reg_path, delta)
+        # Later packets have placed the remaining operands; staged over their rows, these would lose bytes.
+        with earlier_registry(ROOT, PACKET.name) as earlier:
+            _placed, _rejected, _comp, delta, _inputs = self.mod.run_placement(
+                ROOT, earlier, inputs_doc=self.inputs_doc, write_inputs=False
+            )
+            res = self.mod.staged_coverage_check(ROOT, earlier, delta)
         base, staged = res["base"], res["staged"]
         self.assertEqual(staged["windows"], base["windows"])
         self.assertEqual(staged["bytes"], base["bytes"])

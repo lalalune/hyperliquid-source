@@ -4,6 +4,8 @@ import subprocess
 import sys
 import unittest
 
+from replaced_rows import packet_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import load_registry  # noqa: E402
@@ -31,7 +33,8 @@ class InfoApiPerpDexLimitsResultDropTest(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         row = rows[0]
         self.assertEqual((row["end"], row["component"]), (0x29E5194, "info-api"))
-        self.assertEqual(row["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
+        own, = packet_rows(ROOT, rows, PACKET.name)
+        self.assertEqual(own["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
 
 
 if __name__ == "__main__":

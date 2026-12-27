@@ -1,4 +1,4 @@
-//! Independent MIT model of `ChainSpecBuilder::build` in the node #115 private fork
+//! Follows reth's published `ChainSpecBuilder::build` (MIT OR Apache-2.0), for the node #115 private fork
 //! `z_forks/reth-chainspec` (0x5bccf90). The blank lines below are deliberate: they put the
 //! two `expect` calls on the lines and columns of the #115 Location records
 //! (spec.rs:1220:36 at 0x64be3f8 and spec.rs:1222:31 at 0x64be410).
@@ -1230,7 +1230,7 @@ impl ChainSpecBuilder {
     }
 }
 
-// Added by RE-002-i3914-chainspec-blob-params-4309bf0: ChainSpec::blob_params_at_timestamp (0x4309bf0, 915 bytes).
+// Added by RE-002-i3914-chainspec-blob-params-4309bf0: ChainSpec::blob_params_at_timestamp (0x4309bf0, 915 bytes), after reth and alloy.
 
 impl ForkCondition {
     #[inline]
