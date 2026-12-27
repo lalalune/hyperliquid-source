@@ -280,6 +280,16 @@ SIBLING_VTABLES = {
 DEST_SLOT_PATTERN = b'\x24\x78\x02\x00\x00'
 
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    return text.split("\n")
+
+
 def read(data, va, n):
     if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
         raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
@@ -827,7 +837,7 @@ def generate(binary, output):
         lines = []
         for role, (a, b, _) in list(OWNERS.items()) + \
                 list(BOUNDARIES.items()):
-            rows = [l for l in native.splitlines()
+            rows = [l for l in _evidence_lines(native)
                     if f'pc={a:016x}..{b:016x}' in l]
             if len(rows) != 1:
                 raise ValueError('native FDE disagreement')
