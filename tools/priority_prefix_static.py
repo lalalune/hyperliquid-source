@@ -13,6 +13,17 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-003-node115-priority-prefix'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -161,14 +172,14 @@ def generate(binary, output):
         snap.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
         for start, end, slot in OWNERS:
-            matched = [l for l in frames.splitlines() if f'pc={start:016x}..{end:016x}' in l]
+            matched = [l for l in _evidence_lines(frames) if f'pc={start:016x}..{end:016x}' in l]
             if len(matched) != 1:
                 raise ValueError('native priority FDE disagreement')
             lines.extend(matched)
             asm = subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16', f'--start-address={start:#x}',f'--stop-address={end:#x}',str(snap)],text=True)
             ins = decode_export(asm, start, end, read(data,start,end-start)[1])
             observed = {}
-            for line in asm.splitlines():
+            for line in _evidence_lines(asm):
                 if re.match(r'^\s*[0-9a-f]+:', line):
                     at = int(line.split(':',1)[0],16)
                     observed[at-start] = line.split('\t')[-1].split()[0]
