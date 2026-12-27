@@ -124,6 +124,8 @@ class TestMergeCallers(unittest.TestCase):
 
     def test_manifest_hashes(self):
         import hashlib
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-merge-callers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_merge_callers.py', '../../../tests/test_node115_lu_merge_callers_identity.py', '../../../tools/node115_lu_merge_callers.py', 'EVIDENCE.md', 'README.md', 'mc_callA.hex', 'mc_callA.objdump.txt', 'mc_entryB.hex', 'mc_entryB.objdump.txt', 'mc_exitB.hex', 'mc_exitB.objdump.txt', 'mc_lockB.hex', 'mc_lockB.objdump.txt', 'mc_mergeB.hex', 'mc_mergeB.objdump.txt', 'records.json'])
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as _f:
             lines = [l.split() for l in _f.read().splitlines() if l.strip()]
         self.assertEqual(len(lines), 16)
