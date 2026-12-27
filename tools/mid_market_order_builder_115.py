@@ -216,9 +216,9 @@ def decode(read, va):
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
-            rep = True
+            rep, repne = True, False  # last F2/F3 mandatory prefix wins
         elif byte == 0xF2:
-            repne = True
+            repne, rep = True, False
         elif byte != 0x2E:
             break
         pos += 1
@@ -423,10 +423,10 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x70 and (opsize or repne or rep):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
+            return finish("pshufhw" if rep else "pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
         if two == 0xC6 and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -511,7 +511,7 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
-        if (two, opsize) in vector:
+        if (two, opsize) in vector and not rep and not repne:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5F) and repne:
@@ -557,6 +557,9 @@ def decode(read, va):
                               ("x", reg), rm, 8)
             return finish("ucomiss" if two == 0x2E else "comiss",
                           ("x", reg), rm, 4)
+        if two == 0x7E and rep:
+            reg, rm = modrm(True)
+            return finish("movq", ("x", reg), rm, 8)
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
@@ -916,6 +919,11 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pshufhw":
+            source = self.vector(row.b)
+            words = [(source >> (16 * (index + 4))) & 0xFFFF for index in range(4)]
+            high = sum(words[(row.target >> (2 * index)) & 3] << (16 * (index + 4)) for index in range(4))
+            self.xmm[row.a[1]] = source & MASK[8] | high
         elif op == "pshuflw":
             source = self.vector(row.b)
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
