@@ -36,6 +36,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -199,11 +224,11 @@ def arms(data, keys):
             raise ValueError(f'duplicate block {dup:#x} does not load name {index} at {name_va:#x}')
         if read_va(data, dup + 7, len(DUP_TAIL) // 2) != bytes.fromhex(DUP_TAIL):
             raise ValueError(f'duplicate block {dup:#x} does not store length 3')
-        row = {'index': index, 'key': keys[index], 'arm': hex(arm),
-               'duplicate_block': hex(dup), 'name_at': hex(name_va)}
+        row = {'index': index, 'key': keys[index], 'arm': _hex_strict(arm),
+               'duplicate_block': _hex_strict(dup), 'name_at': _hex_strict(name_va)}
         if call is not None:
             branch(data, call, 'e8', 5, decoder)
-            row['decoder'] = hex(decoder)
+            row['decoder'] = _hex_strict(decoder)
         else:
             row['decoder'] = None
         out.append(row)
@@ -216,7 +241,7 @@ def jumps(data):
     out = {}
     for site, (op, length, target) in JUMPS.items():
         branch(data, site, op, length, target)
-        out[hex(site)] = hex(target)
+        out[_hex_strict(site)] = _hex_strict(target)
     return out
 
 
@@ -227,7 +252,7 @@ def leas(data):
             raise ValueError(f'lea at {site:#x} is not to {addr:#x}')
         if text is not None and read_va(data, addr, len(text)) != text.encode():
             raise ValueError(f'string at {addr:#x} is not {text!r}')
-        out[hex(site)] = {'address': hex(addr), 'text': text}
+        out[_hex_strict(site)] = {'address': _hex_strict(addr), 'text': text}
     return out
 
 
@@ -248,7 +273,7 @@ def relocations(data):
     for off, target in RELOCS.items():
         if found.get(off) != target:
             raise ValueError(f'relocation at {off:#x} is not to {target:#x}')
-        out[hex(off)] = hex(target)
+        out[_hex_strict(off)] = _hex_strict(target)
     return out
 
 
@@ -260,8 +285,8 @@ def locus_record(data):
         raise ValueError(f'string at {LOCUS_TEXT_VA:#x} is not {LOCUS_TEXT!r}')
     if NAMES + len(NAME_BLOCK) != LOCUS_TEXT_VA:
         raise ValueError('name block does not end where the Locus text starts')
-    return {'record': hex(LOCUS_RECORD), 'text_at': hex(LOCUS_TEXT_VA),
-            'length': hex(length), 'text': LOCUS_TEXT}
+    return {'record': _hex_strict(LOCUS_RECORD), 'text_at': _hex_strict(LOCUS_TEXT_VA),
+            'length': _hex_strict(length), 'text': LOCUS_TEXT}
 
 
 def holders(data):
@@ -272,7 +297,7 @@ def holders(data):
         i = bisect.bisect_right(starts, site) - 1
         if i < 0 or starts[i] != func or not site < entries[i]['next_index_upper_bound']:
             raise ValueError(f'site {site:#x} is not in function {func:#x}')
-        out[hex(site)] = hex(func)
+        out[_hex_strict(site)] = _hex_strict(func)
     return out
 
 
@@ -283,10 +308,10 @@ def bind(data):
     keys = names(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
-        'struct_visitor': hex(STRUCT),
-        'field_table': hex(FIELD_TABLE),
+        'struct_visitor': _hex_strict(STRUCT),
+        'field_table': _hex_strict(FIELD_TABLE),
         'fields': arms(data, keys),
-        'skip_arm': {'index': 16, 'arm': '0x332ca10', 'calls': hex(SKIP)},
+        'skip_arm': {'index': 16, 'arm': '0x332ca10', 'calls': _hex_strict(SKIP)},
         'locus_expectation': locus_record(data),
         'branches': jumps(data),
         'leas': leas(data),
