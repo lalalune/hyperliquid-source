@@ -38,6 +38,15 @@ def _is_alloc_progbits(section):
             and section['flags'] & _SHF_ALLOC)
 
 
+def _is_executable_image(section):
+    # The loaded code image an entry point or unwind start can name:
+    # alloc PROGBITS carrying the exec flag. A NOTE (or other non-
+    # PROGBITS) section with alloc+exec flags holds no code, exactly
+    # as it cannot answer for .eh_frame/.eh_frame_hdr above.
+    return (_is_alloc_progbits(section)
+            and section['flags'] & _SHF_EXECINSTR)
+
+
 def sections(data):
     # Callers mmap the pinned image; a buffer view of the same bytes is
     # the same input, so normalise exact buffer types before parsing.
@@ -85,7 +94,7 @@ def entry_file_offset(data):
     secs = sections(data)
     entry = struct.unpack_from('<Q', data, 24)[0]
     offsets = {s['offset'] + entry - s['address'] for s in secs
-               if s['type'] != _SHT_NOBITS and s['flags'] & _SHF_ALLOC and s['flags'] & _SHF_EXECINSTR and s['address'] <= entry < s['address'] + s['size']}
+               if _is_executable_image(s) and s['address'] <= entry < s['address'] + s['size']}
     if len(offsets) != 1:
         raise ValueError('ELF entry does not have one unambiguous executable file mapping')
     return offsets.pop()
@@ -118,7 +127,7 @@ def unwind_index(data):
     count = struct.unpack_from('<I', data, off + 8)[0]
     if 12 + count * 8 > header['size']:
         raise ValueError('Unwind table is truncated')
-    executable = [s for s in secs if s['type'] != _SHT_NOBITS and s['flags'] & _SHF_ALLOC and s['flags'] & _SHF_EXECINSTR and s['size']]
+    executable = [s for s in secs if _is_executable_image(s) and s['size']]
     # Rows name their section, so two executable sections sharing a
     # name would make every such row ambiguous about which bytes it
     # measured, exactly as a duplicate .eh_frame would.
