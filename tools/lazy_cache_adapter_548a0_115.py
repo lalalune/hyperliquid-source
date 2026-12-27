@@ -138,6 +138,10 @@ class CacheSlot:
     """The cache slot object S at holder+0x320."""
 
     def __init__(self):
+        # KEY_SIZE is the copied key length: rebound, the
+        # slot held a foreign-sized key.
+        if globals().get("KEY_SIZE") != 25:
+            raise ValueError("KEY_SIZE constant is not pinned")
         self.key = bytearray(KEY_SIZE)
         self.record = None
         self.present = 0
@@ -184,6 +188,12 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     call but claims nothing about what it writes into out. The optional
     allocate(size) hook models success or a throw at 0x61bce89. The
     builder supplies the record object on success."""
+    # Record size/mask are pinned: rebound, a foreign
+    # allocation was built or a live record read null.
+    if globals().get("RECORD_SIZE") != 0x30 or \
+            globals().get("KEY_SIZE") != 25 or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("lazy cache constants are not pinned")
     if slot is None or out is None:
         raise ValueError("null slot or out")
     if type(out) is not Out:
