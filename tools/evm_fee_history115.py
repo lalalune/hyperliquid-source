@@ -12,6 +12,31 @@ import math
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -707,13 +732,13 @@ class Image:
             if len(entry) != 8:
                 raise ValueError('truncated unwind entry')
             body = self.read(start, f['end'] - start, executable=True)
-            rows.append({'role': name, 'start_va': hex(start), 'end_va_exclusive': hex(f['end']),
-                         'file_offset': hex(self.offset(start, len(body))), 'size': len(body),
+            rows.append({'role': name, 'start_va': _hex_strict(start), 'end_va_exclusive': _hex_strict(f['end']),
+                         'file_offset': _hex_strict(self.offset(start, len(body))), 'size': len(body),
                          'body_sha256': hashlib.sha256(body).hexdigest(),
-                         'fde_va': hex(record_va), 'fde_file_offset': hex(self.offset(record_va, len(record))),
-                         'fde_bytes': record.hex(), 'cie_va': hex(cie_va), 'cie_bytes': cie.hex(),
-                         'unwind_index': index['index'], 'unwind_entry_file_offset': hex(entry_off),
-                         'unwind_entry_bytes': entry.hex(), 'lsda_va': None if f['lsda'] is None else hex(f['lsda'])})
+                         'fde_va': _hex_strict(record_va), 'fde_file_offset': _hex_strict(self.offset(record_va, len(record))),
+                         'fde_bytes': record.hex(), 'cie_va': _hex_strict(cie_va), 'cie_bytes': cie.hex(),
+                         'unwind_index': index['index'], 'unwind_entry_file_offset': _hex_strict(entry_off),
+                         'unwind_entry_bytes': entry.hex(), 'lsda_va': None if f['lsda'] is None else _hex_strict(f['lsda'])})
         return rows
 
     def window_rows(self):
@@ -721,9 +746,9 @@ class Image:
         for label, start, expected in WINDOWS:
             raw = self.checked_window(start, expected)
             name, f = self.owner(start, len(raw))
-            out.append({'label': label, 'owner': name, 'fde_start': hex(f['start']),
-                        'va': hex(start), 'end_va_exclusive': hex(start + len(raw)),
-                        'file_offset': hex(self.offset(start, len(raw))), 'bytes': raw.hex()})
+            out.append({'label': label, 'owner': name, 'fde_start': _hex_strict(f['start']),
+                        'va': _hex_strict(start), 'end_va_exclusive': _hex_strict(start + len(raw)),
+                        'file_offset': _hex_strict(self.offset(start, len(raw))), 'bytes': raw.hex()})
         return out
 
     def call_rows(self):
@@ -734,9 +759,9 @@ class Image:
             target = decode_rel32(site, raw)
             if target != expected:
                 raise ValueError('selected call destination differs')
-            rows.append({'label': label, 'owner': owner, 'fde_start': hex(fde['start']),
-                         'site_va': hex(site), 'file_offset': hex(self.offset(site, 5)),
-                         'bytes': raw.hex(), 'target_va': hex(target),
+            rows.append({'label': label, 'owner': owner, 'fde_start': _hex_strict(fde['start']),
+                         'site_va': _hex_strict(site), 'file_offset': _hex_strict(self.offset(site, 5)),
+                         'bytes': raw.hex(), 'target_va': _hex_strict(target),
                          'target_selected': target in self.selected})
         return rows
 
@@ -750,9 +775,9 @@ class Image:
             actual, target = decode_branch(site, raw)
             if actual != condition or not fde['start'] <= target < fde['end']:
                 raise ValueError('branch condition or target differs')
-            rows.append({'label': label, 'owner': owner, 'site_va': hex(site),
-                         'file_offset': hex(self.offset(site, size)), 'bytes': raw.hex(),
-                         'condition': actual, 'taken_va': hex(target), 'fallthrough_va': hex(site + size)})
+            rows.append({'label': label, 'owner': owner, 'site_va': _hex_strict(site),
+                         'file_offset': _hex_strict(self.offset(site, size)), 'bytes': raw.hex(),
+                         'condition': actual, 'taken_va': _hex_strict(target), 'fallthrough_va': _hex_strict(site + size)})
         return rows
 
     def indirect_call_rows(self):
@@ -766,12 +791,12 @@ class Image:
             record = self.relocs[slot]
             if record['addend'] != expected_target:
                 raise ValueError('indirect call relocation addend differs')
-            rows.append({'label': label, 'owner': owner, 'fde_start': hex(fde['start']),
-                         'site_va': hex(site), 'instruction_file_offset': hex(self.offset(site, 6)),
-                         'instruction_bytes': raw.hex(), 'slot_va': hex(slot),
-                         'slot_file_offset': hex(self.offset(slot, 8)), 'slot_bytes': self.read(slot, 8).hex(),
-                         'rela_file_offset': hex(record['file_offset']), 'rela_bytes': record['record'],
-                         'type': 8, 'addend_va': hex(expected_target),
+            rows.append({'label': label, 'owner': owner, 'fde_start': _hex_strict(fde['start']),
+                         'site_va': _hex_strict(site), 'instruction_file_offset': _hex_strict(self.offset(site, 6)),
+                         'instruction_bytes': raw.hex(), 'slot_va': _hex_strict(slot),
+                         'slot_file_offset': _hex_strict(self.offset(slot, 8)), 'slot_bytes': self.read(slot, 8).hex(),
+                         'rela_file_offset': _hex_strict(record['file_offset']), 'rela_bytes': record['record'],
+                         'type': 8, 'addend_va': _hex_strict(expected_target),
                          'target_selected': expected_target in self.selected})
         return rows
 
@@ -816,12 +841,12 @@ class Image:
             name = bytes(self.data[string_off:end]).decode('ascii')
             if name != expected:
                 raise ValueError('external symbol name differs')
-            rows.append({'label': label, 'site_va': hex(site), 'instruction_bytes': ins.hex(),
-                         'slot_va': hex(slot), 'slot_bytes': self.read(slot, 8).hex(),
-                         'rela_file_offset': hex(off), 'rela_bytes': record.hex(), 'type': 6,
-                         'symbol_index': symbol_index, 'symbol_va': hex(symbol_va),
-                         'symbol_file_offset': hex(self.offset(symbol_va, 24)), 'symbol_bytes': symbol.hex(),
-                         'name_file_offset': hex(string_off), 'name': name, 'name_bytes': bytes(self.data[string_off:end]).hex(),
+            rows.append({'label': label, 'site_va': _hex_strict(site), 'instruction_bytes': ins.hex(),
+                         'slot_va': _hex_strict(slot), 'slot_bytes': self.read(slot, 8).hex(),
+                         'rela_file_offset': _hex_strict(off), 'rela_bytes': record.hex(), 'type': 6,
+                         'symbol_index': symbol_index, 'symbol_va': _hex_strict(symbol_va),
+                         'symbol_file_offset': _hex_strict(self.offset(symbol_va, 24)), 'symbol_bytes': symbol.hex(),
+                         'name_file_offset': _hex_strict(string_off), 'name': name, 'name_bytes': bytes(self.data[string_off:end]).hex(),
                          'symbol_info': st_info, 'symbol_other': st_other, 'symbol_section_index': st_shndx,
                          'symbol_value': st_value, 'symbol_size': st_size})
         return rows
@@ -839,10 +864,10 @@ class Image:
                 target = base + delta
                 if not fde['start'] <= target < fde['end']:
                     raise ValueError('state table target outside its FDE')
-                rows.append({'table': label, 'lea_va': hex(lea_site), 'table_va': hex(base),
-                             'index': i, 'entry_va': hex(base + 4*i),
-                             'file_offset': hex(self.offset(base + 4*i, 4)),
-                             'bytes': raw.hex(), 'target_va': hex(target), 'owner_start': hex(owner_start)})
+                rows.append({'table': label, 'lea_va': _hex_strict(lea_site), 'table_va': _hex_strict(base),
+                             'index': i, 'entry_va': _hex_strict(base + 4*i),
+                             'file_offset': _hex_strict(self.offset(base + 4*i, 4)),
+                             'bytes': raw.hex(), 'target_va': _hex_strict(target), 'owner_start': _hex_strict(owner_start)})
         return rows
 
     def relocation_rows(self):
@@ -853,10 +878,10 @@ class Image:
                 raise ValueError('selected relocation addend differs')
             if target not in self.selected:
                 raise ValueError('relocation target lacks selected FDE')
-            rows.append({'label': label, 'slot_va': hex(slot), 'slot_file_offset': hex(self.offset(slot, 8)),
+            rows.append({'label': label, 'slot_va': _hex_strict(slot), 'slot_file_offset': _hex_strict(self.offset(slot, 8)),
                          'slot_bytes': self.read(slot, 8).hex(),
-                         'rela_file_offset': hex(record['file_offset']),
-                         'rela_bytes': record['record'], 'type': 8, 'addend_va': hex(target)})
+                         'rela_file_offset': _hex_strict(record['file_offset']),
+                         'rela_bytes': record['record'], 'type': 8, 'addend_va': _hex_strict(target)})
         return rows
 
     def wire_error_code_rows(self):
@@ -874,8 +899,8 @@ class Image:
                 if raw[0] != 0xbd:
                     raise ValueError('wire error immediate instruction differs')
                 code = struct.unpack_from('<i', raw, 1)[0]
-            rows.append({'class': i, 'table_va': hex(base), 'entry_va': hex(base + 4*i),
-                         'entry_bytes': entry.hex(), 'target_va': hex(target),
+            rows.append({'class': i, 'table_va': _hex_strict(base), 'entry_va': _hex_strict(base + 4*i),
+                         'entry_bytes': entry.hex(), 'target_va': _hex_strict(target),
                          'code_instruction_bytes': raw.hex(), 'code': code})
         if rows[5]['code'] != -32602:
             raise ValueError('invalid-parameter wire code differs')
@@ -890,8 +915,8 @@ class Image:
             if base != expected:
                 raise ValueError('table LEA differs')
             size, align = struct.unpack('<QQ', self.read(base + 8, 16))
-            result.append({'label': label, 'lea_va': hex(site), 'lea_bytes': self.read(site, 7).hex(),
-                           'table_va': hex(base), 'table_file_offset': hex(self.offset(base, 24)),
+            result.append({'label': label, 'lea_va': _hex_strict(site), 'lea_bytes': self.read(site, 7).hex(),
+                           'table_va': _hex_strict(base), 'table_file_offset': _hex_strict(self.offset(base, 24)),
                            'size': size, 'alignment': align, 'table_header_bytes': self.read(base, 24).hex()})
         return result
 
@@ -908,10 +933,10 @@ class Image:
             raw = self.read(address, length)
             if raw != expected:
                 raise ValueError('selected literal differs')
-            rows.append({'label': label, 'lea_va': hex(lea_site), 'lea_bytes': self.read(lea_site, 7).hex(),
-                         'value': raw.decode('ascii'), 'va': hex(address),
-                         'file_offset': hex(self.offset(address, length)), 'length': length,
-                         'length_instruction_va': hex(length_site), 'length_instruction_bytes': raw_len.hex()})
+            rows.append({'label': label, 'lea_va': _hex_strict(lea_site), 'lea_bytes': self.read(lea_site, 7).hex(),
+                         'value': raw.decode('ascii'), 'va': _hex_strict(address),
+                         'file_offset': _hex_strict(self.offset(address, length)), 'length': length,
+                         'length_instruction_va': _hex_strict(length_site), 'length_instruction_bytes': raw_len.hex()})
         # Two overlapping immediate stores construct the missing-argument text.
         a = self.read(0x2d0c1a5, 10, executable=True)
         b = self.read(0x2d0c1b3, 10, executable=True)
@@ -933,16 +958,16 @@ class Image:
         value = self.read(method_va, length)
         if value != b'eth_blockNumber':
             raise ValueError('block-number diagnostic label differs')
-        rows.append({'label': 'block_number_diagnostic', 'lea_va': hex(method_site),
+        rows.append({'label': 'block_number_diagnostic', 'lea_va': _hex_strict(method_site),
                      'lea_bytes': self.read(method_site, 7).hex(), 'value': value.decode('ascii'),
-                     'va': hex(method_va), 'file_offset': hex(self.offset(method_va, length)), 'length': length,
+                     'va': _hex_strict(method_va), 'file_offset': _hex_strict(self.offset(method_va, length)), 'length': length,
                      'length_instruction_va': hex(0x2a21c9e), 'length_instruction_bytes': length_ins.hex()})
         candidate = b'eth_feeHistory'
         candidate_va = 0x6023fc
         if self.read(candidate_va, len(candidate)) != candidate:
             raise ValueError('candidate method literal differs')
         rows.append({'label': 'candidate_method_literal', 'value': candidate.decode('ascii'),
-                     'va': hex(candidate_va), 'file_offset': hex(self.offset(candidate_va, len(candidate))),
+                     'va': _hex_strict(candidate_va), 'file_offset': _hex_strict(self.offset(candidate_va, len(candidate))),
                      'length': len(candidate), 'bytes': candidate.hex(),
                      'note': 'Data occurrence only; no registration edge is asserted.'})
         return rows
@@ -963,10 +988,10 @@ class Image:
             string = self.read(record['addend'], length).decode('ascii')
             if not string.startswith('evm_rpc/src/') or not string.endswith('.rs'):
                 raise ValueError('unexpected diagnostic path')
-            rows.append({'label': label, 'lea_va': hex(site), 'lea_bytes': self.read(site, 7).hex(),
-                         'slot_va': hex(slot), 'slot_file_offset': hex(self.offset(slot, 24)),
+            rows.append({'label': label, 'lea_va': _hex_strict(site), 'lea_bytes': self.read(site, 7).hex(),
+                         'slot_va': _hex_strict(slot), 'slot_file_offset': _hex_strict(self.offset(slot, 24)),
                          'record_bytes': self.read(slot, 24).hex(), 'rela_bytes': record['record'],
-                         'path_va': hex(record['addend']), 'path_file_offset': hex(self.offset(record['addend'], length)),
+                         'path_va': _hex_strict(record['addend']), 'path_file_offset': _hex_strict(self.offset(record['addend'], length)),
                          'path': string, 'length': length, 'line': line, 'column': column})
         return rows
 
@@ -998,10 +1023,10 @@ class Image:
             expected = label.encode('ascii')
             if self.read(name_address, len(expected)) != expected:
                 raise ValueError('serializer name differs')
-            rows.append({'field': label, 'input_offset': hex(raw_load[3]), 'load_va': hex(load),
-                         'load_bytes': raw_load.hex(), 'guard_va': hex(guard), 'guard_bytes': raw_guard.hex(),
-                         'branch_va': hex(branch), 'branch_bytes': raw_branch.hex(),
-                         'skip_condition': condition, 'skip_va': hex(target), 'name_va': hex(name_address)})
+            rows.append({'field': label, 'input_offset': _hex_strict(raw_load[3]), 'load_va': _hex_strict(load),
+                         'load_bytes': raw_load.hex(), 'guard_va': _hex_strict(guard), 'guard_bytes': raw_guard.hex(),
+                         'branch_va': _hex_strict(branch), 'branch_bytes': raw_branch.hex(),
+                         'skip_condition': condition, 'skip_va': _hex_strict(target), 'name_va': _hex_strict(name_address)})
         return rows
 
     def forks(self):
@@ -1024,8 +1049,8 @@ class Image:
                 raise ValueError('unterminated fork path')
             path = raw[first:end].decode('ascii')
             out.append({'prefix': prefix.decode('ascii'), 'first_path': path, 'occurrences': len(offsets),
-                        'first_va': hex(sec['address'] + first),
-                        'first_file_offset': hex(sec['offset'] + first)})
+                        'first_va': _hex_strict(sec['address'] + first),
+                        'first_file_offset': _hex_strict(sec['offset'] + first)})
         return out
 
     def constants(self):
@@ -1062,8 +1087,8 @@ class Image:
             value = struct.unpack('<d', raw)[0]
             if not math.isfinite(value):
                 raise ValueError('non-finite captured constant')
-            doubles.append({'label': label, 'instruction_va': hex(site), 'instruction_bytes': ins.hex(),
-                            'va': hex(target), 'file_offset': hex(self.offset(target, 8)),
+            doubles.append({'label': label, 'instruction_va': _hex_strict(site), 'instruction_bytes': ins.hex(),
+                            'va': _hex_strict(target), 'file_offset': _hex_strict(self.offset(target, 8)),
                             'bytes': raw.hex(), 'binary64': value})
         key_a = self.read(0x2a0656c, 10, executable=True)
         key_b = self.read(0x2a06584, 10, executable=True)
@@ -1083,8 +1108,8 @@ class Image:
         return {'block_count_cap': count_cap, 'percentile_count_cap': percent_cap,
                 'invalid_percentile_tag': invalid_tag[2], 'missing_parameter_error_code': code,
                 'missing_parameter_error_class': error_class,
-                'block_row_stride': ratio_stride, 'typed_key_words': [hex(struct.unpack_from('<Q', key_b, 2)[0]),
-                                                                       hex(struct.unpack_from('<Q', key_a, 2)[0])],
+                'block_row_stride': ratio_stride, 'typed_key_words': [_hex_strict(struct.unpack_from('<Q', key_b, 2)[0]),
+                                                                       _hex_strict(struct.unpack_from('<Q', key_a, 2)[0])],
                 'typed_key_instruction_bytes': [key_b.hex(), key_a.hex()], 'binary64_constants': doubles,
                 'store_key_suffix_width': key_width_ins[3], 'store_key_width_instruction': key_width_ins.hex(),
                 'store_entry_stride': struct.unpack_from('<I', entry_stride_ins, 3)[0],
