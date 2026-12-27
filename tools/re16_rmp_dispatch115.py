@@ -557,7 +557,7 @@ def generate(out):
         json.dump(summary, g, indent=2, sort_keys=True)
         g.write("\n")
     with open(out / "measure.json", "w", newline="\n") as g:
-        json.dump({"cases": n, "negative_controls": neg, "negative_detected": det}, g, indent=2)
+        json.dump({"cases": n, "negative_controls": neg, "negative_detected": det}, g, indent=2, sort_keys=True)
         g.write("\n")
     for f in files.values():
         f.close()
