@@ -11,6 +11,8 @@ PACKET = ROOT / 'research/work-items/RE-003-i11363-elf-data-dec25-w2'
 
 class ElfData11363Dec25W2(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-003-i11363-elf-data-dec25-w2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'builds.tsv', 'cargo_shim.py', 'harvest.py', 'lsda.bin', 'offline.log', 'records.tsv', 'register.py', 'replay.py', 'summary.json'])
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
         self.assertEqual({line.split()[1] for line in lines},
                          {p.name for p in PACKET.iterdir() if p.is_file()} - {'MANIFEST.sha256'})
