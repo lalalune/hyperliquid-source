@@ -14,6 +14,7 @@ class VaultsBehaviorGates115Test(unittest.TestCase):
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in mf.read_text().splitlines() if line.strip()}, {'README.md', 'offline.log', 'verification.json', 'verify.py'})
         for line in mf.read_text().splitlines():
             if not line.strip():
                 continue
