@@ -222,7 +222,7 @@ def verify(rustc,output,*,live_195=False):
                 seconds=round(time.monotonic()-started,3),compiled_source_controls=controls,
                 unset_storage_rejected=True,captured_binary_executed=False,target_code_identity_measured=False,
                 scope='Conditional strict adjacent-u64 invariant under valid ring metadata/storage only. Original providers, layouts, output/error ABI, replay policy and full component recovery remain open.')
-    (output/'rust-validation.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf8',newline='\n')
+    (output/'rust-validation.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n',encoding='utf8',newline='\n')
     lines=['Own compiled Rust, function-relative offsets; not captured target code.']
     lines.extend(f'{i.address-0x100000:#x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)
     (output/'own-rust.capstone.txt').write_text('\n'.join(lines)+'\n',encoding='utf8',newline='\n')
@@ -235,4 +235,4 @@ if __name__=='__main__':
     parser.add_argument('--out-dir',type=Path,required=True)
     parser.add_argument('--live-195',action='store_true',help='use direct Rust 1.95.0 for the separate live replay')
     args=parser.parse_args();record=verify(args.rustc,args.out_dir,live_195=args.live_195)
-    print(json.dumps({k:record[k] for k in ('evaluation_counts','mismatches','own_object_reproducible')}))
+    print(json.dumps({k:record[k] for k in ('evaluation_counts','mismatches','own_object_reproducible')}, sort_keys=True))
