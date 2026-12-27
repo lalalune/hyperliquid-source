@@ -19,6 +19,21 @@ every case with one pure-Python reconstruction.  Allocator, memcpy, memset, pani
 the log vector grow and the raw vector reserve are stubbed at their call targets and every call is recorded.
 Negative controls show that wrong reconstructions, corrupted code bytes and corrupted inputs are detected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -84,7 +99,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes and are never used for VA reads.
         self.mapped = [(s["address"], s["offset"], s["size"], s["name"]) for s in self.secs
                        if s["type"] != 8 and s["address"] and s["size"]]
-        rela = next(s for s in self.secs if s["name"] == ".rela.dyn")
+        rela = _next_required((s for s in self.secs if s["name"] == ".rela.dyn"), 's matching s["name"] == ".rela.dyn"')
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
@@ -93,11 +108,11 @@ class Image:
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
                 self.relative[where] = IMPORT_BASE + 16 * (info >> 32)
                 self.imports[where] = info >> 32
-        self.text = next(s for s in self.secs if s["name"] == ".text")
+        self.text = _next_required((s for s in self.secs if s["name"] == ".text"), 's matching s["name"] == ".text"')
 
     def import_name(self, slot):
         _require_fields(self, "data", "secs", "imports")
-        dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
+        dynsym = _next_required((s for s in self.secs if s["name"] == ".dynsym"), 's matching s["name"] == ".dynsym"')
         if len(self.data) >= 64 and bytes(self.data[:4]) == b"\x7fELF":
             _ds_idx = next((_i for _i, _s in enumerate(self.secs) if _s is dynsym), None)
             if _ds_idx is None:
@@ -111,7 +126,7 @@ class Image:
                 raise ValueError(f"invalid .dynsym sh_link {_sh_link}")
             dynstr = self.secs[_sh_link]
         else:
-            dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
+            dynstr = _next_required((s for s in self.secs if s["name"] == ".dynstr"), 's matching s["name"] == ".dynstr"')
         idx = self.imports[slot]
         if idx < 0 or (idx + 1) * 24 > dynsym["size"]:
             raise ValueError("dynamic symbol index outside .dynsym")
