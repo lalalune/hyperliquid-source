@@ -22,7 +22,20 @@ BOUNDS = [(0x44681e0, 0x4468b62), (0x15028f0, 0x1502b78),
           (0x1500a60, 0x1500b83), (0x1500d20, 0x1500e43)]
 
 
+def _exact_bytes(data):
+    # sections() accepts buffer spellings of the same bytes and
+    # normalises them before parsing; reads here must slice that same
+    # byte string, not the original view -- a cast memoryview slices
+    # in element units, so read(va, 4) would return 8 bytes.
+    if type(data) is memoryview:
+        return data.tobytes()
+    if type(data) is bytearray:
+        return bytes(data)
+    return data
+
+
 def mapping(data):
+    data = _exact_bytes(data)
     secs = sections(data)
 
     def read(va, size):
@@ -76,6 +89,7 @@ def command_projection(data, mode):
 
 
 def analyze(data):
+    data = _exact_bytes(data)
     if capstone.__version__ != '5.0.7':
         raise ValueError('Capstone 5.0.7 required')
     secs, read = mapping(data)
