@@ -20,15 +20,14 @@ export CARGO_HOME="$out/cargo_home"
 export CARGO_TARGET_DIR="$out/target"
 export CARGO_INCREMENTAL=0
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
-export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=true
 export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="-C save-temps --remap-path-prefix=$root=/src"
 
-cargo +1.95.0 build \
+cargo +1.95.0 rustc --bin requests \
   --release \
   --offline \
   --locked \
   --target "$target" \
-  --manifest-path "$here/harness/Cargo.toml"
+  --manifest-path "$here/harness/Cargo.toml" -- -Clinker=true
 
 cp "$out/target/$target/release/deps"/requests-*.rcgu.o "$out/objects/"
 rm -rf "$out/target" "$out/cargo_home"

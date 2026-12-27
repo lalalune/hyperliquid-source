@@ -1,5 +1,8 @@
 """RE-010 #3912: offline tests for the matched MultiSigPayload buffered-content reader (0x20f00b0) in node #115."""
+import copy
 import hashlib
+import importlib.util
+import re
 import json
 import subprocess
 import sys
@@ -60,6 +63,43 @@ class MultiSigPayload20f00b0Test(unittest.TestCase):
         ):
             content = text_file.read_text()
             self.assertNotIn("/Users/", content, f"absolute user path leaked in {text_file.name}")
+
+    def test_cross_checkout_comparison(self) -> None:
+        spec = importlib.util.spec_from_file_location("multisig_20f00b0", PACKET / "verify.py")
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+        resolve = verifier.resolved_record
+        doc = json.loads((PACKET / "records.json").read_bytes())
+        expected = resolve(doc)
+        other = copy.deepcopy(doc)
+        row = other["records"][0]
+        frame = row["unwind"]["frame"]
+        code, table = frame["fde_relocations"]
+        row["symbol"] = frame["symbol"] = code[2] = row["symbol"][:-17] + "0" * 16 + "E"
+        table[2] = "GCC_except_table1234"
+        frame["fde"] = frame["fde"][:8] + "fc4c0000" + frame["fde"][16:]
+        self.assertEqual(resolve(other), expected)
+        table[2] = "unrelated_table"
+        with self.assertRaises(ValueError):
+            resolve(other)
+        table[2] = "GCC_except_table1234"
+        code[2] = "wrong_reader"
+        with self.assertRaises(ValueError):
+            resolve(other)
+        code[2] = row["symbol"]
+        frame["fde"] = frame["fde"][:8] + "01000000" + frame["fde"][16:]
+        with self.assertRaises(ValueError):
+            resolve(other)
+        frame["fde"] = doc["records"][0]["unwind"]["frame"]["fde"]
+        frame["fde"] = frame["fde"][:-2] + "01"
+        self.assertNotEqual(resolve(other), expected)
+        # Breaking a repeated anonymous reference must survive normalization.
+        other = copy.deepcopy(doc)
+        fields = other["records"][0]["relocations"]
+        names = [r["symbol"] for r in fields]
+        alias = next(r for r in fields if "anon." in r["symbol"] and names.count(r["symbol"]) > 1)
+        alias["symbol"] = re.sub(r"anon\.[0-9a-f]{32}\.", "anon." + "0" * 32 + ".", alias["symbol"])
+        self.assertNotEqual(resolve(other), expected)
 
     def test_registry_shard_and_gates(self) -> None:
         reg = json.loads(REGISTRY.read_text())

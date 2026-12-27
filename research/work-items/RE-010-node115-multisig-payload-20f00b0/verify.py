@@ -13,6 +13,7 @@ import argparse
 import copy
 import hashlib
 import json
+import re
 import struct
 import subprocess
 import sys
@@ -728,6 +729,42 @@ def run_controls(target: Target, doc, blob: bytes):
         expect_reject("historical 70-byte open-reader candidate", d, old_body)
 
 
+def resolved_record(doc):
+    """Compare across build roots after checking the actual ELF objects.
+
+    Keep symbol identity within a build, even for anonymous constants. The
+    local numbers and crate hashes change with Cargo's build path.
+    """
+    result = copy.deepcopy(doc)
+    rec, = result["records"]
+    frame = rec["unwind"]["frame"]
+    name = rec["symbol"]
+    code, table = frame["fde_relocations"]
+    if frame["symbol"] != name or code != [8, 2, name, 0]:
+        raise ValueError("FDE does not reference this reader")
+    if table != [17, 2, table[2], 0] or not re.fullmatch(r"GCC_except_table[0-9]+", table[2]):
+        raise ValueError("FDE LSDA reference")
+    fde = bytes.fromhex(frame["fde"])
+    back = int.from_bytes(fde[4:8], "little")
+    if back < len(bytes.fromhex(frame["cie"])) + 4 or back % 4:
+        raise ValueError("invalid CIE displacement")
+    # The ELF reader already followed this pointer to the compared CIE.
+    frame["fde"] = (fde[:4] + bytes(4) + fde[8:]).hex()
+    table[2] = "GCC_except_table"
+    ids = {}
+
+    def local(symbol):
+        stem = re.sub(r"\.llvm\.[0-9]+$", "", symbol)
+        stem = re.sub(r"17h[0-9a-f]{16}E$", "", stem)
+        stem = re.sub(r"anon\.[0-9a-f]{32}\.[0-9]+$", "anon", stem)
+        return [stem, ids.setdefault(symbol, len(ids))]
+
+    rec["symbol"] = frame["symbol"] = code[2] = local(name)
+    for field in rec["relocations"]:
+        field["symbol"] = local(field["symbol"])
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--objects", type=Path, help="verify post-ThinLTO objects from build.sh")
@@ -740,14 +777,14 @@ def main():
     print(f"Linux x86-64 node #115 {TARGET_SHA} {START:#x}..{END:#x} ({SIZE} B)")
 
     if args.objects:
-        built, rodata_syms = load_objects(args.objects)
+        built, rodata_syms = load_objects(args.objects.resolve())
         doc, blob, obj_path, sym_name = build_records(target, built, rodata_syms)
         run_object_eh_controls(obj_path, sym_name, target)
         doc_bytes = (json.dumps(doc, indent=1) + "\n").encode()
         if args.write:
             (PACKET / "bodies.bin").write_bytes(blob)
             (PACKET / "records.json").write_bytes(doc_bytes)
-        if (PACKET / "bodies.bin").read_bytes() != blob or (PACKET / "records.json").read_bytes() != doc_bytes:
+        if (PACKET / "bodies.bin").read_bytes() != blob or resolved_record(json.loads((PACKET / "records.json").read_bytes())) != resolved_record(doc):
             raise SystemExit("objects do not match committed bodies.bin / records.json")
         print(f"objects: verified 1 window ({len(blob)} B, sha256={sha(blob)}) and object-level .eh_frame/LSDA controls")
 
@@ -766,7 +803,7 @@ def main():
                 (PACKET / "records.json").write_bytes((json.dumps(doc1, indent=1) + "\n").encode())
             if (PACKET / "bodies.bin").read_bytes() != blob1:
                 raise SystemExit("rebuild bodies.bin differs from committed bodies.bin")
-            if (PACKET / "records.json").read_bytes() != (json.dumps(doc1, indent=1) + "\n").encode():
+            if resolved_record(json.loads((PACKET / "records.json").read_bytes())) != resolved_record(doc1):
                 raise SystemExit("rebuild records.json differs from committed records.json")
             print(
                 f"rebuild: 2 independent clean offline builds identical "

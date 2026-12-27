@@ -23,7 +23,7 @@ Prior work item [RE-010-node115-action-wire-open-readers](../RE-010-node115-acti
 
 ## Reproduce
 
-Static analysis only. `artifacts/node/115/hl-node` is read strictly as data and never executed; nothing built is run. Offline `rustc 1.95.0 (59807616e 2026-04-14)` (LLVM 22.1.2) targeting `x86_64-unknown-linux-gnu` with `LINKER=true` and vendored crates only (`0` `registry+` entries in `harness/Cargo.lock`).
+Static analysis only. `artifacts/node/115/hl-node` is read strictly as data and never executed; nothing built is run. Offline `rustc 1.95.0 (59807616e 2026-04-14)` (LLVM 22.1.2) targeting `x86_64-unknown-linux-gnu` with `-Clinker=true` on the final binary and vendored crates only (`0` `registry+` entries in `harness/Cargo.lock`).
 
 ```sh
 p=research/work-items/RE-010-node115-multisig-payload-20f00b0
@@ -58,7 +58,7 @@ Verbatim replay output is recorded in [offline.log](offline.log).
 
 - **Independent Rust source**: [harness/](harness/) adapts the clean-room `RE-002-node115-deps-wave-requests` wire-type harness with `#![forbid(unsafe_code)]` on all first-party crates (`harness/src/*.rs`, `harness/u/src/lib.rs`), fixing the swapped `MultiSigPayload` field types (`multi_sig_user: crate::vote::User`, `outer_signer: Address`, `action: Box<crate::Action>`) and adding `DelayedAction` + `boxed_marker` in [harness/src/main.rs](harness/src/main.rs).
 - **Allocator stand-in**: `harness/jem/Cargo.toml` reuses the repo's existing `RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs` so offline cross-compilation works on macOS and Linux with no C toolchain.
-- **Profile and flags**: standard `[profile.release]` (`opt-level = 3`, `overflow-checks = true`, `lto = "thin"`, `codegen-units = 3`), `CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=true`, `CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="-C save-temps --remap-path-prefix=$root=/src"`. Zero `-Z` flags, zero `RUSTC_BOOTSTRAP`, zero `-C llvm-args`, zero inline assembly.
+- **Profile and flags**: standard `[profile.release]` (`opt-level = 3`, `overflow-checks = true`, `lto = "thin"`, `codegen-units = 3`), `-Clinker=true` on the final binary, `CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS="-C save-temps --remap-path-prefix=$root=/src"`. Zero `-Z` flags, zero `RUSTC_BOOTSTRAP`, zero `-C llvm-args`, zero inline assembly.
 - **Two-build determinism**: `verify.py --rebuild` runs [build.sh](build.sh) twice in two independent fresh temporary directories with empty `CARGO_HOME` and asserts identical `bodies.bin`, `records.json`, and `tools/unwind_compare_115.py` (`result equal`).
 - **Negative and corruption controls**:
   - All **`4,166 / 4,166`** exhaustive non-relocation single-byte flips rejected.
@@ -92,3 +92,20 @@ Verbatim replay output is recorded in [offline.log](offline.log).
 4. **No gate change**: `action-wire.gates.identity` remains `false`.
 
 **Next question**: Close the remaining 3 unmatched `action-wire` functions (`0x28cd7a0`, `0x538cd30`, `0x5397b50`, all in `l1/src/action/vote_global.rs:1504`) listed in [RE-010-node115-action-wire-binary-inventory/to-match.tsv](../RE-010-node115-action-wire-binary-inventory/to-match.tsv).
+
+## Native Linux replay for #3912
+
+On Linux x86-64, setting the target linker to true for the entire Cargo invocation
+also skipped linking the host proc-macro2 build script. The script now passes
+`-Clinker=true` to the final requests binary alone. The original macOS cross-build
+log and records are preserved. [Two clean Linux builds](rebuild-linux.log)
+produced identical raw records, including object symbols and unwind bytes.
+
+Across checkouts the compiled Rust names, anonymous data labels and exception
+table number vary. The comparison retains their first-use identities, section
+names, Rust name stems, all addends and all destinations. Only the compiler
+suffixes and local numbering are discarded. After resolving the object's CIE
+and checking the FDE's code and LSDA references, the comparison ignores the
+four-byte distance to that CIE at FDE offsets 4 through 7. The CIE, remaining
+FDE, LSDA and all 4,570 unlinked code bytes must agree. This check does not
+establish the contents of the 14 data.rel.ro references.
