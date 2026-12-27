@@ -16,6 +16,17 @@ Environment overrides (used by the unit tests):
     ~/workspace/hl-wt-calls*/research/work-items directory).
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import bisect
 import glob
 import hashlib
@@ -754,7 +765,7 @@ def main(argv=()):
           any("0xa08(%rsp)" in operands_of(ln) for ln in obj_lines))
     # rbp == 0 branch shape: test %rbp,%rbp then jne to the recorded
     # rejoin within the preceding lines of every bin_table_init site.
-    by_addr = {addr_of(ln): i for i, ln in enumerate(obj_lines)}
+    by_addr = strict_dict_comp(((addr_of(ln)), (i)) for i, ln in (enumerate(obj_lines)))
     for site, rejoin in zip(EXPECTED_SITES, EXPECTED_REJOINS):
         si = by_addr.get(site)
         ok = si is not None
@@ -860,7 +871,7 @@ def main(argv=()):
                    (0x63BD8C0, 0x63BE4CE): 5}
     check("raw-e8 ranking",
           all(cnt[k] == v for k, v in expect_rank.items()),
-          str({hex(k[0]): cnt[k] for k in expect_rank}))
+          str(strict_dict_comp(((hex(k[0])), (cnt[k])) for k in (expect_rank))))
 
     # MANIFEST entries resolve and hash-match; MANIFEST excludes itself.
     entries = _manifest_entries(_decode_text(
