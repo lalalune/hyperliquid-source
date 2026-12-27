@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 '''Static evidence for the Node #115 cold set allocation path.'''
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -35,7 +43,7 @@ def trace_cold_path(target):
     rows = {}
     relocs = _relocations(target)
     for address, encoded in ANCHORS.items():
-        _, blob = read(target, address, len(bytes.fromhex(encoded)))
+        _, blob = read(target, address, len(strict_fromhex(encoded)))
         if blob.hex() != encoded:
             raise ValueError(f'Unexpected bytes at {address:#x}')
         instruction, = decoder.disasm(blob, address)
