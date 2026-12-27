@@ -60,6 +60,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TOOL = Path(__file__).resolve()
 ROOT = TOOL.parents[1]
@@ -1601,7 +1626,7 @@ def _check_packet(packet, hex_path=None, records_path=None):
                  "%s objdump count is not exact" % name)
         calls, jumps, rets = _parse_body(lines, claimed, start, end)
         _require(rets == list(RET_SITES[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         _require(calls == list(CALL_SITES[name]),
                  "%s exhibited call sites are not exact" % name)
         for site, target in DIRECT_CALLS[name]:
@@ -1681,12 +1706,12 @@ def main():
         for site, tgt in DIRECT_CALLS["wait"]:
             off = site - 0x1000
             if data[off] != 0xE8:
-                raise ValueError("no E8 at %s" % hex(site))
+                raise ValueError("no E8 at %s" % _hex_strict(site))
             disp = struct.unpack_from("<i", data, off + 1)[0]
             if site + 5 + disp != tgt:
                 raise ValueError(
                     "E8 at %s targets %s, not %s"
-                    % (hex(site), hex(site + 5 + disp), hex(tgt)))
+                    % (_hex_strict(site), _hex_strict(site + 5 + disp), _hex_strict(tgt)))
         msg = data[0x93FCD4:0x93FCD4 + 28]
         if msg != b"RwLock reader count overflow":
             raise ValueError("overflow message mismatch: %r" % msg)
