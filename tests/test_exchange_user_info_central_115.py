@@ -20,6 +20,7 @@ class ExchangeUserInfoCentralTest(unittest.TestCase):
         cls.blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text().strip())
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['../../../tests/test_exchange_user_info_central_115.py', 'README.md', 'ext.rs', 'main.rs', 'offline.log', 'rebuilt.hex', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
