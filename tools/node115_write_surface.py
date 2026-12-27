@@ -13,6 +13,17 @@ import re
 import struct
 import subprocess
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 PACKET = "RE-001-node115-lu-write-surface"
 BINARY_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -235,7 +246,7 @@ def main():
             for v in o:
                 scan(v, excluded)
 
-    for rp in globmod.glob(os.path.join(root, "research", "work-items", "*", "records.json")):
+    for rp in _sorted_paths(globmod.glob(os.path.join(root, "research", "work-items", "*", "records.json"))):
         if PACKET in rp:
             continue
         try:
