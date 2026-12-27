@@ -25,6 +25,17 @@ Continues #6164. Inside begin_block A (0x54b66b0) this tool binds:
 Field names come from #6095 (Exchange) and #6097 (Locus). The captured binary
 is not executed; objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 from pathlib import Path
@@ -206,7 +217,7 @@ def bind(data, fdes):
             'pmc': 'if pmi set and memcmp(new key, entry key, 20) <= 0 -> pmc := block date-time',
             'per_key': '%s(out, box, &key, ecx 0, r8d 1) for each collected key' % hex(PER_KEY),
         },
-        'call_census': {hex(t): len(direct_calls(data, t)) for t in (RANGE_AFTER, RANGE_REST, PER_KEY)},
+        'call_census': strict_dict_comp(((hex(t)), (len(direct_calls(data, t)))) for t in ((RANGE_AFTER, RANGE_REST, PER_KEY))),
         'gates_changed': False,
     }
 
