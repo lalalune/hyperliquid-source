@@ -371,6 +371,11 @@ def decode(read, va):
         if byte == 0xFF and kind == 4:
             return finish("jmpi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if (byte == 0x0F and opsize and not rep and not repne
+            and window[pos] == 0x5e):
+        pos += 1
+        reg, rm = modrm(vector=True)
+        return finish("divpd", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1098,6 +1103,40 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "divpd":
+            dst = self.xmm[row.a[1]]
+            src = self.vector(row.b)
+            result = 0
+            for index in range(2):
+                shift = 64 * index
+                left_bits = (dst >> shift) & MASK[8]
+                right_bits = (src >> shift) & MASK[8]
+                left = struct.unpack("<d", struct.pack("<Q", left_bits))[0]
+                right = struct.unpack("<d", struct.pack("<Q", right_bits))[0]
+                nan_bits = None
+                for bits in (left_bits, right_bits):
+                    if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                        nan_bits = bits | (1 << 51)
+                        break
+                if nan_bits is not None:
+                    lane_bits = nan_bits
+                elif right == 0:
+                    if left == 0 or left != left:
+                        lane_bits = 0xFFF8000000000000
+                    else:
+                        lane_bits = (0xFFF0000000000000
+                                     if (left < 0) != (right_bits >> 63)
+                                     else 0x7FF0000000000000)
+                else:
+                    value = left / right
+                    if value != value:
+                        lane_bits = 0xFFF8000000000000
+                    else:
+                        lane_bits = struct.unpack(
+                            "<Q", struct.pack("<d", value))[0]
+
+                result |= lane_bits << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
