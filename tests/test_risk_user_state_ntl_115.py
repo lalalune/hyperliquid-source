@@ -56,6 +56,7 @@ class Risk115Test(unittest.TestCase):
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), original)
 
     def test_manifest_matches_files(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['research/work-items/RE-007-node115-risk-user-state-ntl/README.md', 'research/work-items/RE-007-node115-risk-user-state-ntl/bodies.bin', 'research/work-items/RE-007-node115-risk-user-state-ntl/comparison.txt', 'research/work-items/RE-007-node115-risk-user-state-ntl/packet.json', 'research/work-items/RE-007-node115-risk-user-state-ntl/records.json', 'research/work-items/RE-007-node115-risk-user-state-ntl/register.py', 'research/work-items/RE-007-node115-risk-user-state-ntl/target-disassembly.txt', 'research/work-items/RE-007-node115-risk-user-state-ntl/verify.py', 'src/node115-risk-user-state-ntl/Cargo.lock', 'src/node115-risk-user-state-ntl/Cargo.toml', 'src/node115-risk-user-state-ntl/README.md', 'src/node115-risk-user-state-ntl/main.rs', 'src/node115-risk-user-state-ntl/opaque/Cargo.toml', 'src/node115-risk-user-state-ntl/opaque/lib.rs', 'tests/test_risk_user_state_ntl_115.py'])
         rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
