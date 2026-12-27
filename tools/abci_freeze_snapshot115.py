@@ -11,6 +11,25 @@ import sys
 
 import elf_index
 import fde_extents
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -371,7 +390,7 @@ def decode_transfer(raw, site, expected=None):
     require(len(raw) >= size, 'truncated transfer')
     require(0 <= site and site + size <= (1 << 64),
             'transfer site outside u64 address space')
-    delta = struct.unpack_from('<b' if size == 2 else '<i', raw, disp)[0]
+    delta = _unpack_from_strict('<b' if size == 2 else '<i', raw, disp)[0]
     target = site + size + delta
     require(0 <= target < (1 << 64), 'transfer target outside u64 address space')
     require(expected is None or target == expected, 'transfer destination changed')
@@ -397,7 +416,7 @@ def relative_relocations(data, secs):
     require(s['size'] % 24 == 0, 'malformed relocation section')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
-        address, info, addend = struct.unpack_from('<QQq', data, off)
+        address, info, addend = _unpack_from_strict('<QQq', data, off)
         out.setdefault(address, []).append((info & 0xffffffff, info >> 32, addend, off))
     return out
 
@@ -427,7 +446,7 @@ def rel_lea(data, secs, va, prefix):
     require(type(va) is int, 'LEA address must be exact')
     raw = read_va(data, secs, va, len(prefix) + 4, executable=True)
     require_bytes(raw[:len(prefix)], prefix, 'RIP-relative LEA')
-    target = va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
+    target = va + len(raw) + _unpack_from_strict('<i', raw, len(prefix))[0]
     require(0 <= va and va + len(raw) <= (1 << 64) and 0 <= target < (1 << 64),
             'LEA target outside u64 address space')
     return target
@@ -978,7 +997,7 @@ def upper_join_evidence(data, secs, relocs):
         require_bytes(actual, expected, hex(va))
         return actual
     def dword(va, raw, index):
-        return struct.unpack_from('<I', fixed(va, bytes.fromhex(raw)), index)[0]
+        return _unpack_from_strict('<I', fixed(va, bytes.fromhex(raw)), index)[0]
 
     input_base = fixed(0x2b1e11a, bytes.fromhex('488d7148'))[-1]
     first_dst = dword(0x2b1e126, '488dbc2490110000', 4)
@@ -1036,7 +1055,7 @@ def upper_join_evidence(data, secs, relocs):
     sym_offset = sym_index * 24
     require(sym_offset + 24 <= symbols['size'], 'dynamic symbol index outside section')
     sym_file = symbols['offset'] + sym_offset
-    name_offset, info, other, shndx, value, size = struct.unpack_from('<IBBHQQ', data, sym_file)
+    name_offset, info, other, shndx, value, size = _unpack_from_strict('<IBBHQQ', data, sym_file)
     require(name_offset < strings['size'], 'dynamic string outside section')
     string_file = strings['offset'] + name_offset
     string_limit = strings['offset'] + strings['size']
@@ -1068,7 +1087,7 @@ def task_evidence(data, secs, relocs, upper):
         require_bytes(actual, expected, hex(va))
         return actual
     def dword(va, code, index):
-        return struct.unpack_from('<I', fixed(va, bytes.fromhex(code)), index)[0]
+        return _unpack_from_strict('<I', fixed(va, bytes.fromhex(code)), index)[0]
 
     fixed(0x2b3abbb, bytes.fromhex('4989fe'))
     fixed(0x2b3abef, bytes.fromhex('4c89f6'))
