@@ -353,8 +353,10 @@ class Registry:
         return entry, True
 
     def names(self):
-        return [BLOCKS[f]["name"] for f in BLOCK_ORDER
-                if BLOCKS[f]["name"] in self.entries]
+        ordered = [BLOCKS[f]["name"] for f in BLOCK_ORDER
+                   if BLOCKS[f]["name"] in self.entries]
+        return ordered + [name for name in self.entries
+                          if name not in ordered]
 
 
 def register_builtin_comparators(registry, name_cache):
