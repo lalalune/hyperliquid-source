@@ -934,9 +934,9 @@ def exports(data, role):
     return text.replace(str(TARGET), SNAPSHOT, 1)
 
 
-_LINE = re.compile(r'^\s*([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
-_MEM = re.compile(r'\[(\w+)([+-]0x[0-9a-f]+)?\]')
-_MEM_INDEX = re.compile(r'\[(\w+)\+(\w+)\*1\]')
+_LINE = re.compile('^\\s*([0-9a-f]+):\\t[0-9a-f ]+\\t(.*)\\Z', flags=re.ASCII)
+_MEM = re.compile('\\[(\\w+)([+-]0x[0-9a-f]+)?\\]', flags=re.ASCII)
+_MEM_INDEX = re.compile('\\[(\\w+)\\+(\\w+)\\*1\\]', flags=re.ASCII)
 
 
 def classify_accesses(text, regs):
