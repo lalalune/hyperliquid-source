@@ -560,6 +560,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne and window[pos] in (0x08, 0x09, 0x0A, 0x1C, 0x1D, 0x1E):
+            # SSSE3 psign* / pabs* family.
+            third = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            name = {0x08: "psignb", 0x09: "psignw", 0x0A: "psignd",
+                    0x1C: "pabsb", 0x1D: "pabsw", 0x1E: "pabsd"}[third]
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1217,6 +1225,25 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("psignb", "psignw", "psignd",
+                    "pabsb", "pabsw", "pabsd"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            size = {"b": 1, "w": 2, "d": 4}[op[-1]]
+            bits = 8 * size
+            mask = (1 << bits) - 1
+            def signed(value):
+                return value - (1 << bits) if value >> (bits - 1) & 1 else value
+            lanes_out = []
+            for lane in range(16 // size):
+                src = signed((right >> (bits * lane)) & mask)
+                if op.startswith("pabs"):
+                    lanes_out.append(abs(src) & mask)
+                else:
+                    dest = signed((left >> (bits * lane)) & mask)
+                    value = 0 if src == 0 else dest if src > 0 else -dest
+                    lanes_out.append(value & mask)
+            self.xmm[row.a[1]] = sum(
+                lane << (bits * index) for index, lane in enumerate(lanes_out))
         else:
             self.step_vector(row, op)
         return row.next
