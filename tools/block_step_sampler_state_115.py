@@ -24,6 +24,14 @@ sampler. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import json
@@ -138,7 +146,7 @@ def fixed(data, va, expect):
     if type(expect) is not str or not expect or len(expect) % 2 \
             or re.fullmatch(r'[0-9a-f]+', expect) is None:
         raise ValueError('pinned instruction must be exact lowercase hex')
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
@@ -238,7 +246,7 @@ def bind(data, fdes):
     length, line, column = struct.unpack('<QII', read_va(data, LOCATION + 8, 16))
     if (length, line, column) != (len(SOURCE[1]), 169, 10):
         raise ValueError('Location changed')
-    if struct.unpack('<d', bytes.fromhex(FIXED[0x51d0874])[2:])[0] != 15.0:
+    if struct.unpack('<d', strict_fromhex(FIXED[0x51d0874])[2:])[0] != 15.0:
         raise ValueError('interval constant changed')
 
     frame = frame_starts(fdes)
