@@ -737,8 +737,8 @@ def exports(data, role):
     return objdump_range(data, start, end)
 
 
-_LINE = re.compile(r'^\s+([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
-_BRANCH = re.compile(r'^(call|jmp)\s+(.*)$')
+_LINE = re.compile('^\\s+([0-9a-f]+):\\t[0-9a-f ]+\\t(.*)\\Z', flags=re.ASCII)
+_BRANCH = re.compile('^(call|jmp)\\s+(.*)\\Z', flags=re.ASCII)
 
 
 def body_branches(text):
