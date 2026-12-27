@@ -22,6 +22,21 @@ clock calls to the wrapper 0x15494d0. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -176,8 +191,8 @@ def dynamic_symbol_name(data, index):
     if not 0 <= index < (1 << 32):
         raise ValueError('dynamic symbol index must fit the native 32-bit r_sym field')
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = _next_required((s for s in secs if s['name'] == '.dynsym'), "s matching s['name'] == '.dynsym'")
+    dynstr = _next_required((s for s in secs if s['name'] == '.dynstr'), "s matching s['name'] == '.dynstr'")
     name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
     start = dynstr['offset'] + name_off
     return data[start:data.index(b'\0', start)].decode()
@@ -200,7 +215,7 @@ def text(data):
     _require_fields('sections')
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
