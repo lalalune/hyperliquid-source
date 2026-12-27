@@ -14,6 +14,21 @@ No objdump or readelf output is parsed and the binary is never executed. Standar
     python3 tools/vault_amount_helper115.py --out <dir>
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import bisect
 import collections
@@ -2259,15 +2274,15 @@ def structural_controls(image, harness, cases):
         return (case.store2.kind == "deque" and case.store3.kind == "deque" and case.m1[0] > 1 and case.m2[0] > 1 and got[0][0] == "ret"
                 and any(row[0] == "extra" for row in got[1]) and (deque_find(case.store2, ()) is not None)
                 and case.store2.entries[deque_find(case.store2, ())][1] >= 1000)
-    wide = next(case for case in cases if usable(case))
+    wide = _next_required((case for case in cases if usable(case)), 'case matching usable(case)')
     for name, address in (("first map probe", PROBE1), ("second map probe", PROBE2), ("extra term", EXTRA)):
         stripped = Harness(image)
         del stripped.machine.calls[address]
         raises("%s without a model" % name, lambda: stripped.run(wide), Halt)
-    saturating = next(case for case in cases if any(row[0] == "overflow" for row in spec(case)[1]))
-    bounded = next(case for case in cases if spec(case)[0][0] == "panic")
+    saturating = _next_required((case for case in cases if any(row[0] == "overflow" for row in spec(case)[1])), 'case matching any(row[0] == "overflow" for row in spec(case)[1])')
+    bounded = _next_required((case for case in cases if spec(case)[0][0] == "panic"), 'case matching spec(case)[0][0] == "panic"')
     for name, address, subject in (("base conversion", SLOT_BASE, wide), ("third map lookup", SLOT_MAP3, wide), ("overflow event", SLOT_OVERFLOW, saturating),
-                                   ("bounds panic", SLOT_BOUNDS, bounded), ("lazy initialiser", SLOT_INIT, next(case for case in cases if case.flag2))):
+                                   ("bounds panic", SLOT_BOUNDS, bounded), ("lazy initialiser", SLOT_INIT, _next_required((case for case in cases if case.flag2), 'case matching case.flag2'))):
         stripped = Harness(image)
         del stripped.machine.slots[MARK_BASE + address]
         raises("%s without a model" % name, lambda: stripped.run(subject), Halt)
@@ -2288,7 +2303,7 @@ def structural_controls(image, harness, cases):
     wrong_hash = Harness(image)
     original_probe = wrong_hash.machine.calls[PROBE1]
     wrong_hash.machine.calls[PROBE1] = lambda machine: (machine.regs.__setitem__(RSI, machine.regs[RSI] ^ 1), original_probe(machine))
-    hashed = next(case for case in cases if case.m1[0] > 1 and spec(case)[0][0] == "ret")
+    hashed = _next_required((case for case in cases if case.m1[0] > 1 and spec(case)[0][0] == "ret"), 'case matching case.m1[0] > 1 and spec(case)[0][0] == "ret"')
     raises("flipped hash bit is refused by the probe model", lambda: wrong_hash.run(hashed), Halt)
     out.append(("tampered divisor constant", run_case(harness, wide) != spec(wide, frozenset({"divide_128"})), "mismatch"))
     for name, entry, at in (("division multiplier byte edited", FEE, 0x44A96AF), ("first map stride byte edited", MAP1, 0x4716C8C)):
