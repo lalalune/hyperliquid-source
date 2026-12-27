@@ -458,7 +458,7 @@ def decode(body, base):
         start = p
         prefixes = []
         rex = 0
-        while p < len(body) and body[p] in (0x66,0x2e,0xf2,0xf3):
+        while p < len(body) and body[p] in (0x66,0x2e,0x3e,0x26,0x36,0x64,0x65,0x67,0xf2,0xf3):
             prefixes.append(body[p]); p += 1
         if p < len(body) and 0x40 <= body[p] <= 0x4f:
             rex = body[p]; p += 1
@@ -504,8 +504,33 @@ def decode(body, base):
                 row['kind']='j'+CC[op2&15];row['target']=base+p+delta
             elif op2==0x0b:row['kind']='trap'
             elif op2 in (0x10,0x11,0x15,0x28,0x29,0x2e,0x57,0x58,0x59,0x5c,0x5e,0x62,0x6e,0x7e):
+                # Mandatory SSE prefix: the last F2/F3 wins over 66.
+                # F2/F3 forms exist only for 0F 10/11 and the scalar
+                # arithmetic group; on 0F 15/28/29/57/62/2E they are
+                # #UD, as are F2/F3 on 0F 6E and F2 on 0F 7E (F3 0F 7E
+                # is movq).  Widths follow the selected form.
+                mandatory=0
+                for pre in prefixes:
+                    if pre in (0xf2,0xf3):mandatory=pre
+                if not mandatory and 0x66 in prefixes:mandatory=0x66
+                row['mandatory']=mandatory
+                if mandatory in (0xf2,0xf3) and op2 in (0x15,0x28,0x29,0x2e,0x57,0x62,0x6e):
+                    raise ValueError('unsupported mandatory prefix for two-byte opcode '+hex(op2)+' at '+hex(base+start))
+                if mandatory==0xf2 and op2==0x7e:
+                    raise ValueError('unsupported mandatory prefix for two-byte opcode '+hex(op2)+' at '+hex(base+start))
                 row['kind']='sse_'+hex(op2);modrm=True
-                row['width']=64 if 0xf2 in prefixes or op2 in (0x6e,0x7e) else 128
+                if op2 in (0x10,0x11,0x58,0x59,0x5c,0x5e):
+                    row['width']=32 if mandatory==0xf3 else 64 if mandatory==0xf2 else 128
+                elif op2==0x2e:
+                    row['width']=64 if mandatory==0x66 else 32
+                elif op2==0x62:
+                    row['width']=128 if mandatory==0x66 else 64
+                elif op2==0x6e:
+                    row['width']=64 if rex&8 else 32
+                elif op2==0x7e:
+                    row['width']=64 if mandatory==0xf3 or rex&8 else 32
+                else:
+                    row['width']=128
             elif op2==0x1f:row['kind']='nop';modrm=True
             elif op2 in (0xb6,0xb7,0xbe,0xbf):row['kind']='extend';modrm=True;row['source_width']=8 if op2 in (0xb6,0xbe) else 16
             elif op2==0xa3:row['kind']='bt';modrm=True
@@ -547,9 +572,14 @@ def decode(body, base):
                 elif mod==2:disp=4
                 if disp:mem['disp']=int.from_bytes(take(disp),'little',signed=True)
                 row['mem']=mem
-            if row['kind'] in ('sse_0x10','sse_0x11','sse_0x28','sse_0x29','sse_0x57'):
-                row['reg']='xmm'+str(group+(((rex>>2)&1)<<3))
-                if mod==3:row['rm']='xmm'+str(rm+((rex&1)<<3))
+            if row['kind'].startswith('sse_'):
+                # Vector register operands are xmm (mm for the
+                # unprefixed 0F 62/6E/7E forms); only the 66 0F 6E/7E
+                # movd r/m operand is a GPR.
+                vec='mm' if not row.get('mandatory') and row['kind'] in ('sse_0x62','sse_0x6e','sse_0x7e') else 'xmm'
+                row['reg']=vec+str(group+(((rex>>2)&1)<<3))
+                if mod==3 and not (row['kind'] in ('sse_0x6e','sse_0x7e') and row.get('mandatory')!=0xf3):
+                    row['rm']=vec+str(rm+((rex&1)<<3))
             if op in (0x80,0x81,0x83):row['kind']=['add','or','adc','sbb','and','sub','xor','cmp'][group]
             elif op in (0xc6,0xc7):
                 if group:raise ValueError('invalid move group')
