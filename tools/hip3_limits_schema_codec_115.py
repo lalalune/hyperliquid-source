@@ -303,7 +303,7 @@ def decode(image, va):
     elif not two and op in (0x74, 0x75, 0x72, 0x73, 0x76, 0x77, 0xeb):
         rel = sx(imm(1), 8)
         kw.update(op={0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0xeb: 'jmp'}[op])
-        kw['target'] = va + i + rel
+        kw['target'] = (va + i + rel) & 0xFFFF if opsize16 and not w else va + i + rel  # 66h rel8 truncates RIP to 16 bits
     elif two and op in (0x0f84, 0x0f85, 0x0f82, 0x0f83, 0x0f86, 0x0f87):
         if opsize16 and not w:
             # 66h near Jcc takes a rel16 operand, not rel32; reading
