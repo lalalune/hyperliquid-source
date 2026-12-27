@@ -279,6 +279,11 @@ def decode(code, va):
         form["rel"] = struct.unpack_from("<b", code, p)[0]
         p += 1
     elif 0x0f80 <= op <= 0x0f8f or op in (0xe8, 0xe9):
+        # 66h without REX.W (opsize 16 here; REX.W sets it to 64)
+        # makes this a rel16 near branch, not the rel32 form
+        # modelled here (66 0f 84 01 00 is a 5-byte je natively).
+        if opsize == 16:
+            fail(f"opsize16 near branch at {va:#x}")
         form["rel"] = struct.unpack_from("<i", code, p)[0]
         p += 4
     elif 0x0fc8 <= op <= 0x0fcf:
