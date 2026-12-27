@@ -382,6 +382,79 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0xC4 and window[pos] & 0x1F == 0x03 and window[pos + 1] & 0x87 == 0x01 and window[pos + 2] == 0x4B:
+        # AVX VEX.128 variable blend of
+        # packed double-precision floats
+        # (VEX.NDS.128.66.0F3A.W0 4B /r
+        # ib vblendvpd, pp=66, m-mmmm=
+        # 0F3A, W must be 0): dest xmm
+        # is ModRM reg (VEX.R inverted),
+        # first source xmm is VEX.vvvv
+        # (inverted), second source is
+        # r/m (xmm or mem128, VEX.B
+        # inverted), and the mask xmm
+        # index is imm8 bits 7:4 (imm8
+        # bits 3:0 are ignored by the
+        # CPU, verified natively); cc
+        # packs first source in bits 3:0
+        # and mask in bits 7:4.  Only
+        # the VEX.128 form is accepted
+        # here: L=1, W=1 (raises #UD on
+        # the CPU), pp other than 66,
+        # m-mmmm other than 0F3A, opcode
+        # 4A (vblendvps) or other
+        # opcodes, the 2-byte VEX form,
+        # any legacy prefix or REX before
+        # the VEX prefix, and the EVEX
+        # form are all rejected.  Memory
+        # disp8/disp32 are unscaled,
+        # RIP-relative disp32; the
+        # memory source is 16 bytes.
+        op = "vblendvpd"
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~(window[pos + 1] >> 3)) & 15
+        pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("x", reg | vex_r), operand, 16, cc=src1 | ((imm8 >> 4) << 4))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1518,39 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vblendvpd":
+            # AVX VEX.128 variable blend
+            # of packed double-precision
+            # floats (VEX.NDS.128.66.0F3A
+            # .W0 4B /r ib): dest is row.a,
+            # first source xmm index is
+            # cc bits 3:0 (VEX.vvvv),
+            # second source is row.b (xmm
+            # or mem128) and mask xmm
+            # index is cc bits 7:4 (imm8
+            # bits 7:4).  Per 64-bit lane,
+            # the sign bit of the mask
+            # lane selects the second
+            # source lane when set and the
+            # first source lane when
+            # clear; lanes are copied
+            # bit-exact, so a NaN payload
+            # (including an sNaN) is never
+            # quieted.  All sources are
+            # read before dest is written,
+            # so dest may alias any source
+            # or the mask.  Native-verified
+            # incl. high registers, mem128
+            # source, imm8 low nibble
+            # ignored, and W=1 / wrong pp /
+            # wrong m-mmmm raising #UD.
+            left = self.xmm[row.cc & 15]
+            right = self.vector(row.b)
+            mask = self.xmm[(row.cc >> 4) & 15]
+            self.xmm[row.a[1]] = sum(
+                (((right if mask >> (64 * lane + 63) & 1 else left)
+                  >> (64 * lane)) & 0xFFFFFFFFFFFFFFFF) << (64 * lane)
+                for lane in range(2))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
