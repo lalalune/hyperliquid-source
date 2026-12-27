@@ -56,6 +56,7 @@ class BatchWriter(unittest.TestCase):
             V["generate"](self.t)
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/bin/readers.rs', 'harness/src/main.rs', 'offline.log', 'rebuild.py', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             checksum, path = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / path).read_bytes()).hexdigest(), checksum)
