@@ -867,10 +867,27 @@ def byte_sites(image, rows):
             continue
         for v, f in sweep_body(image, r["start"])[1]:
             b = f["bytes"]
-            if b[0] in FLIP:
-                sites.append((r["name"], v, v, FLIP[b[0]]))
-            elif b[0] == 0x0f and 0x80 <= b[1] <= 0x8f:
-                sites.append((r["name"], v, v + 1, b[1] ^ 1))
+            # Legacy prefixes may repeat and appear in any order,
+            # and a REX byte not immediately before the opcode is
+            # ignored; the condition byte sits after that sequence.
+            legacy = (0x66, 0x67, 0x2e, 0x3e, 0x26, 0x36, 0x64,
+                      0x65, 0xf2, 0xf3)
+            i = 0
+            while i < len(b):
+                if b[i] in legacy:
+                    i += 1
+                elif 0x40 <= b[i] <= 0x4f and i + 1 < len(b) \
+                        and b[i + 1] in legacy:
+                    i += 1  # ignored REX
+                else:
+                    break
+            if i < len(b) and 0x40 <= b[i] <= 0x4f:
+                i += 1  # inert REX before a branch opcode
+            if i < len(b) and b[i] in FLIP:
+                sites.append((r["name"], v, v + i, FLIP[b[i]]))
+            elif i + 1 < len(b) and b[i] == 0x0f \
+                    and 0x80 <= b[i + 1] <= 0x8f:
+                sites.append((r["name"], v, v + i + 1, b[i + 1] ^ 1))
     return sites
 
 
