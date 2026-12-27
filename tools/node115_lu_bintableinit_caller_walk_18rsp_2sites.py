@@ -14,6 +14,46 @@ import re
 import struct
 import subprocess
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -314,7 +354,7 @@ def _strict_tuples(lines):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
             addr = _va(int(cont.group(1), 16), "continuation address")
-            nbytes = len(line.split("\t")[1].strip().split(" "))
+            nbytes = len(_ascii_ws_strip(line.split("\t")[1]).split(" "))
             if expect is None or addr != expect:
                 raise ValueError("continuation does not tile: %r" % line)
             expect = addr + nbytes
@@ -352,7 +392,7 @@ def operands_of(line):
     parsed = parse_line(line)
     if parsed is None:
         raise ValueError("not an instruction line: %r" % (line,))
-    return parsed[2].split(" #", 1)[0].strip()
+    return _ascii_ws_strip(parsed[2].split(" #", 1)[0])
 
 
 def _elf_span(data, sec, what):
@@ -494,7 +534,7 @@ def num(v):
     if type(v) is int:
         return _int(v, "range bound", 0, _U64)
     if type(v) is str:
-        text = v.strip()
+        text = _ascii_ws_strip(v)
         if re.fullmatch(r"0x[0-9a-fA-F]+", text) \
                 or re.fullmatch(r"[0-9a-fA-F]+", text):
             return _int(int(text, 16), "range bound", 0, _U64)
@@ -796,7 +836,7 @@ def main(argv=()):
     try:
         gp = subprocess.run(["git", "rev-parse", "HEAD"], cwd=_path(ROOT),
                             capture_output=True, text=True)
-        head = gp.stdout.strip()
+        head = _ascii_ws_strip(gp.stdout)
         if gp.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", head):
             ancestry = subprocess.run(["git", "merge-base", "--is-ancestor", EXPECTED_BASE, head],
                                       cwd=ROOT, capture_output=True)
@@ -891,7 +931,7 @@ def main(argv=()):
               by_addr[block][0] == "lea")
         check("site 0x%x branch is jne to 0x%x" % (site, jt),
               by_addr[br][0] == "jne" and
-              by_addr[br][1].split()[0] == "%x" % jt)
+              _ascii_ws_split(by_addr[br][1])[0] == "%x" % jt)
         # fall-through: the jne's next address is the block
         check("site 0x%x fall-through entry" % site,
               br + 2 == block)
