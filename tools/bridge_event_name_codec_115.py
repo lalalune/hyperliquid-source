@@ -678,6 +678,10 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    # Only the str/bytes visitors in result/tagged form exist; an
+    # unknown kind or form must not silently take the bytes/tagged arm.
+    if kind not in ('str', 'bytes') or form not in ('result', 'tagged'):
+        raise ValueError('recon_visitor kind/form outside the modelled domain')
     tag = classify(text, names)
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
