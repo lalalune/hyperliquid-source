@@ -11,6 +11,31 @@ import sys
 
 import elf_index
 import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -442,7 +467,7 @@ def literal(data, secs, va, length):
 def extract_constants(data, secs):
     def at(va, expected):
         raw = read_va(data, secs, va, len(expected), executable=True)
-        require_bytes(raw, expected, hex(va))
+        require_bytes(raw, expected, _hex_strict(va))
         return raw
     engine = at(0x2d23693, bytes.fromhex('488bbbe8100000'))
     end = at(0x2d25663, bytes.fromhex('83bee810000001'))
@@ -745,7 +770,7 @@ def model_cases(c):
 def extract_map(data, secs):
     def fixed(va, expected):
         actual = read_va(data, secs, va, len(expected), executable=True)
-        require_bytes(actual, expected, hex(va))
+        require_bytes(actual, expected, _hex_strict(va))
         return actual
     outer_insn = fixed(0x22ebdea, bytes.fromhex('ba01000000'))
     inner_insn = fixed(0x2c6bf0a, bytes.fromhex('ba3b000000'))
@@ -810,7 +835,7 @@ def decode_slot_stores(raw):
 def root_capture_evidence(data, secs, relocs, constants):
     def at(va, expected):
         actual = read_va(data, secs, va, len(expected), executable=True)
-        require_bytes(actual, expected, hex(va))
+        require_bytes(actual, expected, _hex_strict(va))
         return actual
 
     at(0x269a1c1, bytes.fromhex('4989f7'))
@@ -906,7 +931,7 @@ def root_capture_evidence(data, secs, relocs, constants):
 def context_mutations(data, secs):
     def fixed(va, expected):
         actual = read_va(data, secs, va, len(expected), executable=True)
-        require_bytes(actual, expected, hex(va))
+        require_bytes(actual, expected, _hex_strict(va))
         return actual
     def store(va, code):
         raw = fixed(va, bytes.fromhex(code))
@@ -935,7 +960,7 @@ def context_mutations(data, secs):
 def collection_evidence(data, secs):
     def at(va, expected):
         raw = read_va(data, secs, va, len(expected), executable=True)
-        require_bytes(raw, expected, hex(va))
+        require_bytes(raw, expected, _hex_strict(va))
         return raw
     # Specific LEA encodings below form 5*x*8 and 3*x*8, respectively.
     at(0x2ccdc0c, bytes.fromhex('488b07'))
@@ -975,7 +1000,7 @@ def upper_join_evidence(data, secs, relocs):
     """Join the selected incoming pointer, constructor, block call, and return slots."""
     def fixed(va, expected):
         actual = read_va(data, secs, va, len(expected), executable=True)
-        require_bytes(actual, expected, hex(va))
+        require_bytes(actual, expected, _hex_strict(va))
         return actual
     def dword(va, raw, index):
         return struct.unpack_from('<I', fixed(va, bytes.fromhex(raw)), index)[0]
@@ -1065,7 +1090,7 @@ def task_evidence(data, secs, relocs, upper):
     """Join one task-construction copy with the relocated upper-dispatch slot."""
     def fixed(va, expected):
         actual = read_va(data, secs, va, len(expected), executable=True)
-        require_bytes(actual, expected, hex(va))
+        require_bytes(actual, expected, _hex_strict(va))
         return actual
     def dword(va, code, index):
         return struct.unpack_from('<I', fixed(va, bytes.fromhex(code)), index)[0]
@@ -1172,17 +1197,17 @@ def old_crosscheck(new_data, old_data):
     new_loc = location(new_data, new_secs, new_relocs, new_loc_va)
     require((old_loc['line'], old_loc['column']) == (107, 37), 'old source anchor changed')
     require((new_loc['line'], new_loc['column']) == (123, 37), 'new source anchor changed')
-    return dict(old_release='94', old_sha256=SHA94, old_outer=hex(old_frames[0]['start']),
-                old_wrapper=hex(old_frames[1]['start']), old_location=old_loc,
+    return dict(old_release='94', old_sha256=SHA94, old_outer=_hex_strict(old_frames[0]['start']),
+                old_wrapper=_hex_strict(old_frames[1]['start']), old_location=old_loc,
                 old_call=dict(va=hex(0x3273862), kind=old_kind, size=old_size,
-                              target=hex(old_target)),
+                              target=_hex_strict(old_target)),
                 new_release='115', new_sha256=SHA115, new_location=new_loc,
                 new_location_lea=hex(0x3c1352f),
                 limitation='Contextual anchors only; no release equivalence inferred.')
 
 
 def hex_or_dash(value):
-    return '-' if value is None else hex(value)
+    return '-' if value is None else _hex_strict(value)
 
 
 def tsv(headers, rows):
@@ -1224,17 +1249,17 @@ def write_evidence(out, e):
     (out / 'functions.tsv').write_text(tsv(
         ['label', 'start_va', 'end_va_exclusive', 'fde_va', 'cie_va', 'lsda_va',
          'file_offset', 'length', 'sha256'],
-        [(r['label'], hex(r['start']), hex(r['end']), hex(r['fde']), hex(r['cie']),
-          hex_or_dash(r['lsda']), hex(r['offset']), r['end']-r['start'], r['sha256'])
+        [(r['label'], _hex_strict(r['start']), _hex_strict(r['end']), _hex_strict(r['fde']), _hex_strict(r['cie']),
+          hex_or_dash(r['lsda']), _hex_strict(r['offset']), r['end']-r['start'], r['sha256'])
          for r in frames]), encoding='utf-8')
     (out / 'windows.tsv').write_text(tsv(
         ['label', 'start_va', 'file_offset', 'owner_fde_start', 'raw_hex', 'sha256'],
-        [(r['label'], hex(r['va']), hex(r['offset']), hex(r['owner']), r['raw'], r['sha256'])
+        [(r['label'], _hex_strict(r['va']), _hex_strict(r['offset']), _hex_strict(r['owner']), r['raw'], r['sha256'])
          for r in e['windows']]), encoding='utf-8')
     (out / 'transfers.tsv').write_text(tsv(
         ['label', 'site_va', 'file_offset', 'owner_fde_start', 'kind', 'target_va_or_slot', 'raw_hex'],
-        [(r['label'], hex(r['va']), hex(r['offset']), hex(r['owner']), r['kind'],
-          hex(r['target']), r['raw']) for r in e['edges']]), encoding='utf-8')
+        [(r['label'], _hex_strict(r['va']), _hex_strict(r['offset']), _hex_strict(r['owner']), r['kind'],
+          _hex_strict(r['target']), r['raw']) for r in e['edges']]), encoding='utf-8')
     (out / 'locations.json').write_text(json_text(e['locations']), encoding='utf-8')
     (out / 'constants.json').write_text(json_text(dict(freeze=e['constants'], maps=e['map_info'],
                                                        context_mutations=e['mutations'])),
@@ -1247,21 +1272,21 @@ def write_evidence(out, e):
     (out / 'collection-cases.json').write_text(json_text(e['collection_models']), encoding='utf-8')
     (out / 'captures.tsv').write_text(tsv(
         ['index', 'instruction_va', 'store_va', 'state_offset', 'stack_offset', 'raw_hex'],
-        [(r['index'], hex(r['site']), hex(r['store_site']), hex(r['state_offset']),
-          hex(r['stack_offset']), r['raw']) for r in e['captures']]), encoding='utf-8')
+        [(r['index'], _hex_strict(r['site']), _hex_strict(r['store_site']), _hex_strict(r['state_offset']),
+          _hex_strict(r['stack_offset']), r['raw']) for r in e['captures']]), encoding='utf-8')
     (out / 'synthetic-cases.tsv').write_text(tsv(
         ['kind', 'tag_u64', 'payload_u64', 'height_u64', 'mode_u64', 'interval_u64',
          'entry_decision', 'end_decision', 'root_visitor_choice', 'field_bytes_hex_or_unresolved'],
-        [(r['kind'], hex(r['tag']), hex(r['target']), hex(r['height']), hex(r['mode']),
-          hex(r['interval']), r['entry'], r['end'], r['root'], r['bytes'])
+        [(r['kind'], _hex_strict(r['tag']), _hex_strict(r['target']), _hex_strict(r['height']), _hex_strict(r['mode']),
+          _hex_strict(r['interval']), r['entry'], r['end'], r['root'], r['bytes'])
          for r in e['cases']]), encoding='utf-8')
     (out / 'change-cases.tsv').write_text(tsv(
         ['old_tag_u64', 'old_payload_u64', 'new_tag_u64', 'new_payload_u64', 'result_byte_hex'],
-        [(hex(r['old_tag']), hex(r['old_value']), hex(r['new_tag']), hex(r['new_value']),
+        [(_hex_strict(r['old_tag']), _hex_strict(r['old_value']), _hex_strict(r['new_tag']), _hex_strict(r['new_value']),
           f"{r['result']:02x}") for r in e['changes']]), encoding='utf-8')
     (out / 'mutation-cases.tsv').write_text(tsv(
         ['context_header_u64', 'count_u64', 'lookup_result_u64', 'selected_stores'],
-        [(hex(r['header']), hex(r['count']), hex(r['lookup']), r['decision'])
+        [(_hex_strict(r['header']), _hex_strict(r['count']), _hex_strict(r['lookup']), r['decision'])
          for r in e['mutation_models']]), encoding='utf-8')
     summary = dict(target_release='115', target_sha256=SHA115,
                    fdes=len(frames), windows=len(e['windows']), transfers=len(e['edges']),
