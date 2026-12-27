@@ -130,6 +130,11 @@ def direct_refs(data, text, target=START):
 
 
 def inspect(data, authenticate=True):
+    # Slot/digest are pinned: rebound, inspect bound
+    # foreign evidence.
+    if globals().get("SLOT") != 0x649f2b8 or \
+            globals().get("SHA") != 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301':
+        raise ValueError("four slot constants are not pinned")
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
@@ -168,8 +173,15 @@ def inspect(data, authenticate=True):
                      'source_slots_back': 4, 'failure_al': 45, 'success_al': 0}}
 
 
+_PINNED_BYTES_LIKE = _bytes_like
+
+
 def model(index, slots):
     """Independent raw-slot model; returns status and updated list without mutation."""
+    # _bytes_like is pinned: rebound, a foreign slot
+    # reader supplied the copy.
+    if globals().get('_bytes_like') is not _PINNED_BYTES_LIKE:
+        raise ValueError('_bytes_like helper is not pinned')
     if type(index) is not int:
         raise ValueError('index must be u64')
     # Index is the qword at [rdi+0x30] (mov rax,[rdi+0x30]):
