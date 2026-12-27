@@ -77,8 +77,13 @@ def new_capacity_for_size(size):
     """
     if type(size) is not int:
         raise ReallocInsertError("size must be an exact integer")
-    if size < 0:
-        raise ReallocInsertError("negative size")
+    # Size is the qword (end - begin) >> 3 register value: read
+    # it at native width, as the identical sibling copy
+    # (qword_insert_grow_115.py) does, so a wide spelling wraps
+    # (2**64 is the empty size 0, 2**64 + MAX_ELEMENTS is the
+    # length-error size) and a negative spelling is its
+    # two's-complement qword.
+    size &= QWORD_MASK
     if size == MAX_ELEMENTS:
         raise LengthError("vector::_M_realloc_insert: size at maximum")
     if size == 0:
@@ -140,8 +145,4 @@ def allocation_bytes(new_capacity_elements):
     """
     if type(new_capacity_elements) is not int:
         raise ReallocInsertError("capacity must be an exact integer")
-    if new_capacity_elements < 0:
-        # A negative capacity otherwise wraps into a huge
-        # allocation byte count no capacity can spell.
-        raise ReallocInsertError("negative capacity")
     return (new_capacity_elements * 8) & QWORD_MASK
