@@ -289,7 +289,11 @@ class StreamingCompress:
         output_pos = 0
         if input_size == 0:
             return 0, 0
+        if len(output) < self.max_output_len:
+            raise ValueError("output buffer smaller than max_output_len")
         if self._in_data is None or input_data is not self._in_data:
+            if input_data is None or not 0 <= input_size <= len(input_data):
+                raise ValueError("input_size past end of input buffer")
             # New input pointer: restock, pos = 0. The same pointer keeps
             # the stored size AND pos (the binary never re-reads size).
             self._in_data = input_data
@@ -371,7 +375,11 @@ class StreamingUncompress:
         _require_fields(self, *type(self).__slots__)
         if input_size == 0:
             return 0, 0
+        if len(output) < self.max_output_len:
+            raise ValueError("output buffer smaller than max_output_len")
         if input_data is not None:
+            if not 0 <= input_size <= len(input_data):
+                raise ValueError("input_size past end of input buffer")
             # Any non-null input REPLACES the buffer, same pointer included.
             self._in_data = input_data
             self._in_size = input_size
