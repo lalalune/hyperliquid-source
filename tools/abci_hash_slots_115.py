@@ -31,6 +31,25 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import fixed, read_va, relative_relocations
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -101,12 +120,12 @@ def builder_pointers(data):
         if code[i:i + 3] == b'\x49\x8d\x87':            # lea rax, [r15+disp32]
             if i + 7 > len(code):
                 raise ValueError(f'truncated builder instruction at {lo + i:#x}')
-            rax = struct.unpack_from('<i', code, i + 3)[0]
+            rax = _unpack_from_strict('<i', code, i + 3)[0]
             i += 7
         elif code[i:i + 4] in (b'\x48\x89\x84\x24', b'\x4c\x89\xbc\x24'):  # mov [rsp+d32], rax/r15
             if i + 8 > len(code):
                 raise ValueError(f'truncated builder instruction at {lo + i:#x}')
-            slot = struct.unpack_from('<i', code, i + 4)[0]
+            slot = _unpack_from_strict('<i', code, i + 4)[0]
             value = rax if code[i] == 0x48 else 0
             index = (slot - POINTER_BASE) // 8
             if value is None or (slot - POINTER_BASE) % 8 or not 0 <= index < 74 \
@@ -147,7 +166,7 @@ def entry_table(data):
         if op == 0x8d and mod == 0 and rm == 5:          # lea reg, [rip+d32]
             if i + 7 > len(code):
                 raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
-            target = lo + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
+            target = lo + i + 7 + _unpack_from_strict('<i', code, i + 3)[0]
             if not 0 <= target <= (1 << 64) - 1:
                 raise ValueError(f'entry-table vtable target outside the address space at {lo + i:#x}')
             regs[reg] = ('vtable', target)
@@ -157,13 +176,13 @@ def entry_table(data):
                 raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
             if 7 in regs:                                # rdi was overwritten, no longer the array
                 raise ValueError(f'entry-table load through a clobbered rdi at {lo + i:#x}')
-            disp = struct.unpack_from('<i' if mod == 2 else '<b', code, i + 3)[0]
+            disp = _unpack_from_strict('<i' if mod == 2 else '<b', code, i + 3)[0]
             regs[reg] = ('pointer', disp)
             i += 7 if mod == 2 else 4
         elif op == 0x89 and rm == 4 and i + 3 < len(code) and code[i + 3] == 0x24 and mod in (1, 2):  # mov [rsp+d], reg
             if i + (8 if mod == 2 else 5) > len(code):
                 raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
-            disp = struct.unpack_from('<i' if mod == 2 else '<b', code, i + 4)[0]
+            disp = _unpack_from_strict('<i' if mod == 2 else '<b', code, i + 4)[0]
             if reg not in regs:
                 raise ValueError(f'entry-table store of an unset register at {lo + i:#x}')
             if disp in stores or disp not in {
