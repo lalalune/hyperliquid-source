@@ -119,7 +119,7 @@ def scaled_add(v40):
     """
     _pinned('SCALE', 0x431BDE82D7B634DB)
     if type(v40) is not int:
-        raise ValueError("v40 must be an exact integer: %r" % (v40,))
+        raise ValueError("v40 must be an exact integer")
     v40 &= (1 << 64) - 1
     if v40 >= 1 << 63:
         v40 -= 1 << 64
