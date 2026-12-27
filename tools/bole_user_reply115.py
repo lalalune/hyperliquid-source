@@ -15,6 +15,21 @@ the bytes show. Standard library only.
     python3 tools/bole_user_reply115.py --out <dir> [--vectors N] [--no-mutants]
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import hashlib
 import json
@@ -1333,7 +1348,7 @@ def edits_for(image, rows, seen):
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.op in ("cmov", "set"):
-            at = next(index for index in range(row.size) if data[index] == 0x0F) + 1
+            at = _next_required((index for index in range(row.size) if data[index] == 0x0F), 'index matching data[index] == 0x0F') + 1
             edits.append((row.va, "condition", {row.va + at: data[at] ^ 1}))
             continue
         if row.imm_at is not None and row.op not in ("call", "jmp"):
@@ -1437,7 +1452,7 @@ def structural_controls(image, harness, cases):
                  "detected" if relative.get(TABLE_SLOT + 0x20) != ENTRY else "MISSED"))
     rows.append(("identification", "table slot of the 0x...0810 neighbour does not hold the body",
                  "detected" if relative.get(TABLE_SLOT - 0x20) != ENTRY else "MISSED"))
-    probe = next(case for case in cases if case.name == "first half: index 1.5")
+    probe = _next_required((case for case in cases if case.name == "first half: index 1.5"), 'case matching case.name == "first half: index 1.5"')
     run = harness.run(probe)
     if judge(run, probe) is not None:
         raise EvidenceError("probe disagrees")
@@ -1457,7 +1472,7 @@ def structural_controls(image, harness, cases):
         return tamper
 
     def drop_one_divide(events, heap, statics, state):
-        at = next(index for index, event in enumerate(events) if event[0] == "div")
+        at = _next_required((index for index, event in enumerate(events) if event[0] == "div"), 'index matching event[0] == "div"')
         if sum(1 for event in events if event[0] == "div") != 2:
             raise EvidenceError("probe should make two divides")
         return events[:at] + events[at + 1:], heap, statics, state
