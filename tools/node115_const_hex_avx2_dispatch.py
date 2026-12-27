@@ -8,6 +8,8 @@ It does not execute the captured node or the reconstructed function.
 """
 
 from __future__ import annotations
+import os
+import sys
 
 import hashlib
 import json
@@ -228,10 +230,26 @@ def generate(target: Path = TARGET, output: Path | None = None) -> dict:
 
 
 if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="regenerate records.json")
-    args = parser.parse_args()
-    out = ROOT / "research/work-items/RE-002-node115-const-hex-avx2-dispatch"
-    report = generate(TARGET, out if args.write else None)
-    print(f"verified {report['avx2_fde']['range']} AVX2 body behind A bit 15")
+    try:
+        import argparse
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--write", action="store_true", help="regenerate records.json")
+        args = parser.parse_args()
+        out = ROOT / "research/work-items/RE-002-node115-const-hex-avx2-dispatch"
+        report = generate(TARGET, out if args.write else None)
+        print(f"verified {report['avx2_fde']['range']} AVX2 body behind A bit 15")
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
