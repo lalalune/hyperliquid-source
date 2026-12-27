@@ -49,7 +49,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     if type(value) is not int:
         raise ValueError("%s is not a qword" % name)
-    return value & MASK64
+    return value & ((1 << 64) - 1)
 
 
 def _exact_keys(name, mapping, allowed):
@@ -73,7 +73,7 @@ def destroy_string(string):
     if ptr == cap_addr:
         return None  # inline arm: the capacity slot is buffer bytes
     cap = _qword("cap", _require(string, "cap"))
-    return (ptr, (cap + 1) & MASK64)
+    return (ptr, (cap + 1) & ((1 << 64) - 1))
 
 
 def destroy_plain_vector(vector):
@@ -83,7 +83,7 @@ def destroy_plain_vector(vector):
     if begin == 0:
         return None  # capacity end unread on the null arm
     cap = _qword("cap", _require(vector, "cap"))
-    return (begin, (cap - begin) & MASK64)
+    return (begin, (cap - begin) & ((1 << 64) - 1))
 
 
 def destroy_loop_vector(vector, step, element_strings):
@@ -128,7 +128,7 @@ def destroy_loop_vector(vector, step, element_strings):
             if delete is not None:
                 deletes.append(delete)
     if begin != 0:
-        deletes.append((begin, (cap - begin) & MASK64))
+        deletes.append((begin, (cap - begin) & ((1 << 64) - 1)))
     return deletes, []
 
 
