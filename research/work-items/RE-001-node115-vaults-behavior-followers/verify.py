@@ -940,7 +940,18 @@ def run_section(image, name, start, end, header, rows_fn, controls, out_path, wr
     }
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['follower_equity_projection: 574 rows, 263/276 insns, 13 controls', 'follower_state_summary: 460 rows, 393/423 insns, 16 controls', 'relationship_equity_helper: 327 rows, 153/154 insns, 13 controls', '   Compiling vaults v0.1.0 (/workspace/workers/vaults-fol/src/vaults)', '    Finished `release` profile [optimized] target(s) in 1.50s', '     Running tests/follower_equity_projection_115.rs (src/vaults/target/release/deps/follower_equity_projection_115-4ec470bb56752a2f)', '', 'running 1 test', 'test follower_equity_projection_matches_interpreted_binary_rows ... ok', '', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '     Running tests/follower_state_summary_115.rs (src/vaults/target/release/deps/follower_state_summary_115-0461d5d130ccc502)', '', 'running 1 test', 'test follower_state_summary_matches_interpreted_binary_rows ... ok', '', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '     Running tests/relationship_equity_helper_115.rs (src/vaults/target/release/deps/relationship_equity_helper_115-a7d5b74fe0bc436c)', '', 'running 1 test', 'test relationship_equity_helper_matches_interpreted_binary_rows ... ok', '', 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     write = parser.parse_args().write
