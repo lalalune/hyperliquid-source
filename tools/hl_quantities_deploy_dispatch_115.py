@@ -379,6 +379,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x12 and window[pos + 1] & 0x7F == 0x7D and window[pos + 2] == 0x08 and window[pos + 3] in (0x1C, 0x1D, 0x1E):
+        # AVX512BW/VL VPABSB (0F38 1C),
+        # VPABSW (1D) and VPABSD (1E),
+        # the unmasked EVEX.128.66.0F38
+        # /r forms (pp=66, m-mmmm=0F38,
+        # EVEX.vvvv=1111 reserved,
+        # EVEX.W ignored natively):
+        # dest xmm is ModRM reg
+        # (EVEX.R inverted; EVEX.R'
+        # must be 1 so dest stays in
+        # xmm0-15, the registers
+        # modelled here) and src is
+        # ModRM r/m (xmm, EVEX.B
+        # inverted, or mem128 with
+        # EVEX.X/B GPR extension,
+        # disp8 scaled by 16).  Only
+        # the unmasked form is
+        # accepted: a writemask
+        # (aaa != 0, with or without
+        # z; no mask registers
+        # modelled), L'L != 00
+        # (ymm/zmm forms), EVEX.R' = 0
+        # (dest xmm16-31), EVEX.X = 0
+        # with a register src (src
+        # xmm16-31), z with aaa=0,
+        # EVEX.b (native #UD for a
+        # register src and for byte/
+        # word memory; the dword
+        # broadcast memory form of
+        # VPABSD executes natively and
+        # is rejected as unmodelled),
+        # EVEX.vvvv != 1111, EVEX.V' = 0,
+        # pp other than 66, m-mmmm
+        # other than 0F38, opcode 1F
+        # (VPABSQ with EVEX.W=1, a
+        # separate variant; #UD with
+        # W=0), a legacy prefix or REX
+        # before the EVEX prefix, and
+        # the legacy SSSE3 / VEX AVX2
+        # forms (native-valid,
+        # unmodelled) are all rejected
+        # (native #UD for z/aaa=0,
+        # EVEX.b register or byte/word
+        # memory, L'L=11, vvvv != 1111,
+        # V' = 0, wrong pp, wrong
+        # m-mmmm, opcode 1F/W=0, and a
+        # legacy prefix or REX).
+        opcode = window[pos + 3]
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            if vex_x:
+                raise EvidenceError("vpabsb/vpabsw/vpabsd src xmm16-31 at %#x" % va)
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish({0x1C: "vpabsb", 0x1D: "vpabsw", 0x1E: "vpabsd"}[opcode], ("x", reg | vex_r), operand, 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1536,49 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpabsb", "vpabsw", "vpabsd"):
+            # AVX512BW/VL VPABSB /
+            # VPABSW / VPABSD,
+            # EVEX.128.66.0F38 1C/1D/1E
+            # /r, unmasked: dest row.a
+            # xmm gets the per-lane
+            # absolute value of src row.b
+            # (xmm or mem128) in 8-bit
+            # (vpabsb), 16-bit (vpabsw)
+            # or 32-bit (vpabsd) signed
+            # lanes; the most negative
+            # lane value maps to itself.
+            # Src is read before dest is
+            # written, so dest may alias
+            # src.  Native-verified incl.
+            # INT_MIN/INT_MAX/-1/0 lanes
+            # at each width, mem128 src,
+            # disp8 scaling by 16, SIB
+            # index, high registers,
+            # aliasing, EVEX.W ignored,
+            # and #UD for EVEX.b register
+            # or byte/word memory, z with
+            # aaa=0, L'L=11, vvvv != 1111,
+            # V' = 0, wrong pp, wrong
+            # m-mmmm, opcode 1F/W=0 and a
+            # legacy prefix or REX before
+            # EVEX; aaa != 0, L'L=01/10,
+            # xmm16-31 forms, the VPABSD
+            # dword broadcast, VPABSQ
+            # (1F/W=1) and the legacy/VEX
+            # forms execute natively and
+            # are rejected at decode as
+            # separate variants.
+            src = self.vector(row.b)
+            bits = {"vpabsb": 8, "vpabsw": 16, "vpabsd": 32}[op]
+            mask = (1 << bits) - 1
+            out = 0
+            for lane in range(128 // bits):
+                value = (src >> (lane * bits)) & mask
+                if value >> (bits - 1):
+                    value = (-value) & mask
+                out |= value << (lane * bits)
+            self.xmm[row.a[1]] = out
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
