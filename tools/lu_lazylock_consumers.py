@@ -28,6 +28,21 @@ every flagged exception; the retained `consumer-windows.txt`
 export is the window evidence each classification rests on, and
 this tool regenerates it byte for byte.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import struct
@@ -323,7 +338,7 @@ def cell_refs_in_body(data, secs, lo, hi):
     """Count RIP-relative references to the LazyLock cell inside
     one body (the inlined ensure blocks each take the cell address
     once, to build the closure environment on the stack)."""
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     start = text['offset'] + (lo - text['address'])
     blob = data[start:start + (hi - lo)]
     count, i, n = 0, 0, len(blob)
@@ -338,7 +353,7 @@ def cell_refs_in_body(data, secs, lo, hi):
 
 def census(data, secs, extents):
     """Whole-.text scan for references to the accessor slot."""
-    text = next(s for s in secs if s['name'] == '.text')
+    text = _next_required((s for s in secs if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, blob = text['address'], data[
         text['offset']:text['offset'] + text['size']]
     hits = []
