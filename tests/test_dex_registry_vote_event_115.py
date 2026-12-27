@@ -35,7 +35,11 @@ class DexRegistryVoteEvent115Tests(unittest.TestCase):
             for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if line.strip()
         ]
-        self.assertGreaterEqual(len(lines), 6)
+        self.assertEqual(len(lines), 13)
+        self.assertEqual(
+            sorted(line.split("  ", 1)[1] for line in lines),
+            ['README.md', 'bodies.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/src/clearinghouses.rs', 'probe/src/main.rs', 'probe/support/Cargo.toml', 'probe/support/src/lib.rs', 'rebuild.py', 'records.json', 'twin_scan.py', 'verify.py'],
+        )
         for line in lines:
             want, rel = line.split("  ", 1)
             target = PACKET / rel
