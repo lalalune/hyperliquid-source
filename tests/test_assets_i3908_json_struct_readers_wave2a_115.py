@@ -11,7 +11,7 @@ PKT = ROOT / "research/work-items/RE-004-i3908-assets-json-struct-readers-wave2a
 class TestAssetsJsonStructReadersWave2a115(unittest.TestCase):
     def test_manifest_and_zero_registry(self) -> None:
         manifest = (PKT / "MANIFEST.sha256").read_text().splitlines()
-        self.assertGreaterEqual(len(manifest), 12)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in manifest if ln.strip()}, {'Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'offline.log', 'records.json', 'src/capture.rs', 'src/first.rs', 'src/main.rs', 'src/second.rs', 'src/stand_ins.rs', 'verify.py'})
         for line in manifest:
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
