@@ -12,7 +12,7 @@ const BLOCKS: &str = include_str!("../../../../../research/work-items/RE-009-i39
 const ORDER: &str = include_str!("../../../../../research/work-items/RE-009-i3923-bundle-admission/order.tsv");
 
 /// A block of the table; `parse` of `bundles115.py` has the format.
-fn block(time_ms: u64, text: &str) -> Plan {
+pub(super) fn block(time_ms: u64, text: &str) -> Plan {
     let (mut bundles, mut actions) = (Vec::new(), Vec::new());
     // The name, and the nonce behind the slash.
     let sent = |text: &str| {

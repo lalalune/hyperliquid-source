@@ -92,6 +92,7 @@ use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
 use crate::state_start::Started;
+use crate::state_start::orders::{Place, TAG_NO_SPOT};
 use crate::sub_accounts::{self, SubAccounts};
 use crate::user_vaults::{self, Vaults};
 use crate::usd;
@@ -829,6 +830,11 @@ fn approval(action: &NamedAction<'_>) -> Option<Step> {
     Some(Step::ApproveBuilder { builder, fee })
 }
 
+/// The 16 addresses of `0x421a520` and `0x421a3c0`.
+fn is_hlp(user: &Address) -> bool {
+    PROTECTED_VAULT_SET_A.contains(user) || PROTECTED_VAULT_SET_B.contains(user)
+}
+
 impl Plan {
     /// Whether a state from a #115 state file has all that these actions need
     /// (`state_start`).
@@ -836,6 +842,7 @@ impl Plan {
         // 0x54838a6 compares the last word when date and seconds agree.
         // Keep the existing stricter policy of refusing a non-advance.
         let start = ledgers.started.as_ref().ok_or("missing state-file clock")?;
+        start.classes()?;
         if (self.time_ms, self.sub_ms_ns) <= (ledgers.replay.time_ms, start.current_ns) {
             return Err("the block time is not after that of the state".into());
         }
@@ -1596,7 +1603,9 @@ impl Planned {
         let result = match self.step {
             Step::Noop => ActionResult::Noop,
             Step::Cancel(rows) if rows.len() > MAX_CANCELS => ActionResult::Rejected(TAG_TOO_LONG),
-            Step::Cancel(rows) if state.started.is_some() => state.cancel_in_file(&signer, rows)?,
+            Step::Cancel(rows) if state.started.is_some() => {
+                state.cancel_in_file(&signer, rows, [clock.date as u32, clock.seconds, clock.nanos])?
+            }
             Step::Cancel(rows) if state.is_frozen(&signer, rows.iter().map(|(asset, _)| *asset)) => {
                 ActionResult::Rejected(FROZEN_TOKEN)
             }
@@ -1605,7 +1614,7 @@ impl Planned {
                     return Err("cancelling an order with these links is not implemented".into());
                 }
                 // `0x5568890..0x55688b9`, whatever becomes of the rows.
-                if PROTECTED_VAULT_SET_A.contains(&signer) || PROTECTED_VAULT_SET_B.contains(&signer) {
+                if is_hlp(&signer) {
                     state.venue.hlp_cancel = Some([clock.date as u32, clock.seconds, clock.nanos]);
                 }
                 ActionResult::Cancelled(
@@ -2057,20 +2066,34 @@ impl State<'_> {
         false
     }
 
-    /// A cancel of orders of the state file. #115 looks up the assets of all rows
-    /// before the first cancel, and only then asks if a token is frozen.
-    fn cancel_in_file(&mut self, user: &Address, rows: Vec<(u32, OrderId)>) -> Result<ActionResult, String> {
+    /// A cancel of orders of the state file. #115 looks up the assets of all rows first. Then it
+    /// asks if a token is frozen (`0x5551140`) and if the account may use the markets
+    /// (`0x5551540`). The rest is in `0x5568930` and `0x556f420`: the time of the last HLP
+    /// cancel, whatever becomes of the rows, and the cancels.
+    fn cancel_in_file(&mut self, user: &Address, rows: Vec<(u32, OrderId)>, now: [u32; 3]) -> Result<ActionResult, String> {
         let owner = self.effective_user(user);
-        let orders = &mut self.started.as_mut().ok_or("no state file")?.orders;
+        let started = self.started.as_mut().ok_or("no state file")?;
+        let classes = started.classes.as_mut().ok_or("no classes of the accounts")?;
+        let orders = &mut started.orders;
         let mut places = Vec::with_capacity(rows.len());
         for (asset, id) in rows {
             match orders.place(asset)? {
+                Ok(Place::Spot(pair)) if classes.is_closed(pair) => return Ok(ActionResult::Rejected(TAG_NO_SPOT)),
                 Ok(place) => places.push((place, id)),
                 Err(tag) => return Ok(ActionResult::Rejected(tag)),
             }
         }
         if places.iter().any(|(place, _)| orders.is_frozen(&owner, *place)) {
             return Ok(ActionResult::Rejected(FROZEN_TOKEN));
+        }
+        // A spot pair has no class.
+        if places.iter().any(|(place, _)| matches!(place, Place::Perp(_))) {
+            if let Err(tag) = classes.admit(user) {
+                return Ok(ActionResult::Rejected(tag));
+            }
+        }
+        if is_hlp(user) {
+            self.venue.hlp_cancel = Some(now);
         }
         let cancelled = places.into_iter().map(|(place, id)| orders.cancel(user, place, id));
         Ok(ActionResult::Cancelled(cancelled.collect::<Result<_, _>>()?))
@@ -2196,6 +2219,7 @@ mod tests {
     mod register_referrer;
     mod set_global;
     mod set_referrer;
+    mod state_clocks;
     mod state_orders;
 
     use super::*;

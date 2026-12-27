@@ -651,6 +651,7 @@ impl Ledgers {
         let epoch_histories = self.epochs.encode_histories();
         let post_only = self.perps.prices.encode_post_only();
         let hlp_cancel = self.perps.prices.encode_hlp_cancel();
+        let classes = Started::encode_classes(self.started.as_ref());
         // No file at all is the state before the first block, which counts every move.
         let last = [
             Outcomes::encode(self.outcomes.as_ref()),
@@ -659,7 +660,7 @@ impl Ledgers {
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
         ];
-        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only, &hlp_cancel]).all(zeros) {
+        if !sections.iter().chain(&last).chain([&halted, &epoch_histories, &post_only, &hlp_cancel, &classes]).all(zeros) {
             sections.push(self.coverage.encode());
             sections.extend(last);
             // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
@@ -669,6 +670,7 @@ impl Ledgers {
             sections.push(epoch_histories);
             sections.push(post_only);
             sections.push(hlp_cancel);
+            sections.push(classes);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -935,6 +937,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.perps.prices.decode_hlp_cancel(input)?;
+        }
+        if !input.is_empty() {
+            Started::decode_classes(out.started.as_mut(), input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {

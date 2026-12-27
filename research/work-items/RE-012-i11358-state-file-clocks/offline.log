@@ -1,0 +1,27 @@
+$ python3 -B research/work-items/RE-012-i11358-state-file-clocks/verify.py
+class.tsv: 39 rows give the same results, words and files
+blocks.tsv: 16 rows give the same results, words and files
+the begin step from its caller gives the same three words in each block
+0x5483a5c 0x86 -> 0x87 (the begin step runs only at the begin of a period of the guard): block 1, begin 16580646/11045/678000000 16138266/0/0 0 -> - 16580646/11045/678000000 16138266/0/0 0
+0x54ba94d 0x02 -> 0x03 (the first chain that has the post-only period): block 5, begin 16580646/11045/928000000 16580646/11196/678000000 219 -> begin 16580646/11045/928000000 16138266/0/0 0
+0x54bac23 0x38 -> 0x37 (the 200 blocks): block 5, begin 16580646/11045/928000000 16580646/11196/678000000 219 -> begin 16580646/11045/928000000 16580646/11196/678000000 220
+0x55689eb 0x75 -> 0x74 (cancel: the first list of HLP addresses): block 5, begin 16580646/11045/928000000 16580646/11196/678000000 219 -> begin 16580646/11076/678000000 16580646/11196/678000000 219
+0x556f4e7 0x75 -> 0x74 (cancelByCloid: the first list of HLP addresses): block 7, - 16580646/11077/228000000 16580646/11197/178000000 220 -> - 16580646/11045/928000000 16580646/11197/178000000 220
+0x5551824 0x02 -> 0x03 (a row without `s`): rows 0xc9, s = v -> refused 0x1a0, s = -
+0x5551849 0x94 -> 0x95 (the class of the account against that of the market): refused 0x1a0, s = s -> rows 0xc9, s = s
+0x45277d0 0x94 -> 0x95 (the class of a DEX with a list): rows 0xc9, s = s -> rows 0xc9, s = v
+0x555182a 0x3d -> 0x3c (the place of `s` in the row): rows 0xc9, s = v -> rows 0xc9, s = -
+
+Single changes to the Rust source, each with the tests of `cargo test --lib -- state_clocks state_orders` that fail:
+block_actions.rs: the period also moves in a block that begins no period of the guard: blocks_write_the_clocks_of_115
+block_actions.rs: one list of HLP addresses is left out: blocks_write_the_clocks_of_115
+block_actions.rs: the time of a cancel without its nanoseconds: blocks_write_the_clocks_of_115, cancels_set_the_class_of_115
+block_actions.rs: a list that is too long goes on: cancels_set_the_class_of_115
+block_actions.rs: the class of an account is not kept: blocks_write_the_clocks_of_115, cancels_set_the_class_of_115
+block_actions.rs: a pair of an outcome is a spot asset: cancels_set_the_class_of_115
+state_start.rs: a DEX with a list gives the class of one without: cancels_set_the_class_of_115
+state_start.rs: an account that is not in the list goes on: cancels_set_the_class_of_115
+state_start.rs: a system address gets a class: blocks_write_the_clocks_of_115, cancels_set_the_class_of_115
+state_start.rs: an account without a value in the list is approved: cancels_set_the_class_of_115
+state_start.rs: the height is not written: blocks_write_the_clocks_of_115
+state_start.rs: the time of the last cancel is not that of the file: blocks_write_the_clocks_of_115, cancels_set_the_class_of_115, cancels_write_the_files_of_115, scheduled_cancels_write_the_files_of_115
