@@ -5,49 +5,50 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-26 04:51 UTC on [`f83eab06cd`](https://github.com/lalalune/hyperliquid-source/commit/f83eab06cdc84e341d35928433ed5d2a0dcfbe5c). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-27 17:02 UTC on [`bc975ea804`](https://github.com/lalalune/hyperliquid-source/commit/bc975ea80457b25a348d38f018234a26c14e4221). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
-- **Acceptance gates: 76/92 (82.61%).** 7/23 components have every gate closed (serialization, storage, transport, fees, vaults, bridge, constants). Gates still open on the others: `identity`.
-- **Byte identity of #115 `.text`: 77,280,800/83,719,936 bytes raw-equal (92.309%)**, +0 bytes since the previous update. Compared bytes: 78,690,807 (93.993%).
-- Unwind starts with a comparison window: 134,262/135,313 (99.22%). Commits on `main` in the last hour: 11.
+- **Acceptance gates: 72/92 (78.26%).** 3/23 components have every gate closed (serialization, storage, constants). Gates still open on the others: `identity`.
+- **Byte identity of #115 `.text`: 77,356,529/83,719,936 bytes raw-equal (92.399%)**, +75,729 bytes since the previous update. Compared bytes: 78,764,050 (94.080%).
+- Unwind starts with a comparison window: 134,317/135,313 (99.26%). Commits on `main` in the last hour: 16.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
 | Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 3/4 | 75% | 4,796,590 | 4,795,080 | 99.97% | 6,501/6,509 |
+| foundation | 3/4 | 75% | 4,787,462 | 4,787,462 | 100.00% | 6,510/6,510 |
 | serialization | 4/4 | 100% | 101,429 | 101,429 | 100.00% | 192/192 |
 | storage | 4/4 | 100% | 111,507 | 111,507 | 100.00% | 130/130 |
-| transport | 4/4 | 100% | 148,917 | 148,917 | 100.00% | 238/238 |
-| consensus | 3/4 | 75% | 368,341 | 368,341 | 100.00% | 749/749 |
-| node-runtime | 3/4 | 75% | 657,111 | 657,111 | 100.00% | 845/845 |
-| abci | 3/4 | 75% | 1,092,979 | 1,092,979 | 100.00% | 2,391/2,391 |
-| action-wire | 3/4 | 75% | 9,023,904 | 9,023,904 | 100.00% | 5,897/5,897 |
-| action-dispatch | 3/4 | 75% | 731,424 | 731,424 | 100.00% | 731/731 |
-| exchange | 3/4 | 75% | 2,276,462 | 2,274,551 | 99.92% | 1,172/1,185 |
-| orderbook | 3/4 | 75% | 2,202,085 | 2,201,373 | 99.97% | 1,679/1,683 |
+| transport | 3/4 | 75% | 148,917 | 148,917 | 100.00% | 238/238 |
+| consensus | 3/4 | 75% | 366,483 | 366,428 | 99.98% | 747/749 |
+| node-runtime | 3/4 | 75% | 666,628 | 666,628 | 100.00% | 851/851 |
+| abci | 3/4 | 75% | 1,069,279 | 1,069,279 | 100.00% | 2,358/2,358 |
+| action-wire | 3/4 | 75% | 9,025,408 | 9,025,408 | 100.00% | 5,899/5,899 |
+| action-dispatch | 3/4 | 75% | 726,232 | 726,232 | 100.00% | 725/725 |
+| exchange | 3/4 | 75% | 2,282,704 | 2,281,317 | 99.94% | 1,173/1,191 |
+| orderbook | 3/4 | 75% | 2,216,855 | 2,215,947 | 99.96% | 1,681/1,688 |
 | risk | 3/4 | 75% | 995,638 | 995,038 | 99.94% | 947/952 |
-| assets | 3/4 | 75% | 1,124,808 | 1,124,808 | 100.00% | 1,031/1,031 |
-| fees | 4/4 | 100% | 728,298 | 728,298 | 100.00% | 486/486 |
-| vaults | 4/4 | 100% | 404,277 | 404,229 | 99.99% | 268/271 |
-| bridge | 4/4 | 100% | 487,350 | 487,350 | 100.00% | 388/388 |
+| assets | 3/4 | 75% | 1,126,456 | 1,126,400 | 100.00% | 1,029/1,030 |
+| fees | 3/4 | 75% | 728,298 | 728,298 | 100.00% | 486/486 |
+| vaults | 3/4 | 75% | 406,465 | 406,465 | 100.00% | 272/272 |
+| bridge | 3/4 | 75% | 487,350 | 487,350 | 100.00% | 388/388 |
 | evm | 3/4 | 75% | 1,067,038 | 1,067,038 | 100.00% | 611/611 |
-| staking | 3/4 | 75% | 1,144,740 | 1,144,740 | 100.00% | 726/726 |
-| dex-registry | 3/4 | 75% | 783,534 | 783,488 | 99.99% | 619/620 |
-| l1-shared | 3/4 | 75% | 1,477,629 | 1,477,629 | 100.00% | 851/851 |
-| info-api | 3/4 | 75% | 396,263 | 396,263 | 100.00% | 663/663 |
+| staking | 3/4 | 75% | 1,234,952 | 1,231,219 | 99.70% | 753/765 |
+| dex-registry | 3/4 | 75% | 782,580 | 782,534 | 99.99% | 617/618 |
+| l1-shared | 3/4 | 75% | 1,492,245 | 1,492,245 | 100.00% | 854/854 |
+| info-api | 3/4 | 75% | 397,227 | 397,162 | 99.98% | 664/665 |
 | evm-rpc | 3/4 | 75% | 271,978 | 271,978 | 100.00% | 192/192 |
 | constants | 4/4 | 100% | 47,317 | 46,516 | 98.31% | 38/58 |
 
 <!-- END SWARM TRACKER -->
 
 <!-- BEGIN SWARM HOURLY AUDIT -->
-### Hourly swarm progress audit (2026-12-27 00:33 UTC)
+### Full-scope progress at 2026-12-27 17:02 UTC
 
-- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`f1794ad58`](https://github.com/lalalune/hyperliquid-source/commit/f1794ad58cc340ece566e6663d1749e153e32ab3) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-27/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-27/history.tsv)
-- **Overall completion:** **71/102 (69.61%, ≈70%)** honest reviewed milestones (23 build + 19 mapping + 19 behavior + 7 identity + 3/9 delivery (RR-05, RR-06, RR-07; +RR-11 conditional) independently verified; **7/23 complete** (`serialization`, `storage`, `transport`, `fees`, `vaults`, `bridge`, `constants`); 0/1 whole-ELF) · **76/92 (82.61%)** gate registry (7/23 identity; 7/23 complete components).
-- **Target `.text` & whole-ELF coverage:** **78,723,125/83,719,936 B (94.03152%, +48,520,659 B)** `.text` compared · **77,315,898 B (92.35064%, +47,579,265 B)** `.text` raw-equal · **93.65%** whole-ELF (`.text` + 20,443,650 B data) · **30,450,645 B (36.37204%, +28,593,036 B)** first-party (27,350/27,394 raw-equal windows; 20 extent mismatches) · **134,271/135,313 (99.22993%)** unwind starts.
-- **Velocity & fleet:** **106** commits on `main` in the last hour (47,499 since baseline `c3d6659cd`) · **52** open issues · **1902** open PRs (37 merged in last hour) · Dec 27 00:08 UTC: 100% local mode on 18-core/48GB Mac (Boat fleet retired; native rustc 1.95.0 + x86_64-unknown-linux-gnu; 4+ local module-closing workers + @verifier + @progress-reporter; 94 GiB free).
+**67/102 milestones (65.69%)** have evidence for their full scope. The [gate register](research/progress.json) accepts **72/92 gates (78.26%)** and **3 of 23 modules** have all four gates. The milestone calculation counts mapping, behavior and identity only where a function total is declared. The modules still missing that total are foundation, risk, assets, l1-shared. The [release scorecard](research/work-items/RE-002-i3929-release-component-lockfile-and-gates-scorecard/scorecard.json) contributes 3/9 delivery milestones. Whole-ELF identity remains open.
+
+The published #115 code catalogue leaves **6,363,407 bytes** outside raw equality. Of those, 4,955,886 have no comparison and 1,407,521 differ in compared windows. The byte counts exclude pending registry changes. The live register takes precedence over older generated gate counts.
+
+[Revision bc975ea804](https://github.com/lalalune/hyperliquid-source/commit/bc975ea80457b25a348d38f018234a26c14e4221) · [Per-module results](research/work-items/RE-001-node115-integration-20261217/hourly/20261227-1702/modules.tsv) · [Inputs and calculations](research/work-items/RE-001-node115-integration-20261217/hourly/20261227-1702/snapshot.json) · [Data sections](research/work-items/RE-001-node115-integration-20261217/hourly/20261227-1702/data-sections.tsv)
 <!-- END SWARM HOURLY AUDIT -->
 
 <!-- BEGIN GENERATED PROGRESS -->

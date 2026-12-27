@@ -94,7 +94,7 @@ def check_tables(rows, travel, types, ruled, answers=()):
             bad.append(f'{t["type"]}: published is not {t["published"]}')
         if t['published'] in ('yes', 'owner'):
             o = owners[t['type']]
-            if o['owner'] != 'component:' + t['owner'] or (o['basis'] == 'reviewed') != (t['strength'] == 'strong' or t['published'] == 'owner'):
+            if o['owner'] != 'component:' + t['owner'] or (o['basis'] in ('reviewed', 'binary')) != (t['strength'] == 'strong' or t['published'] == 'owner'):
                 bad.append(f'{t["type"]}: type-owners.tsv says {o["owner"]} ({o["basis"]})')
             if {t['owner'], t['old_owner']} & PEER:
                 bad.append(f'{t["type"]}: involves a peer component')

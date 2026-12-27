@@ -186,10 +186,15 @@ Add `--discover-gossip` with `try_new_peers` enabled for the
 After a failed greeting, rejected state or incomplete remote transfer,
 the node can ask that configured root for `Peers` on TCP 4002. A rate-limit
 reply skips the lookup. At most four distinct flagged referrals join the
-remaining shuffled queue across all roots. Each goes through fresh state
-and quorum checks. Referrals cannot supply more referrals or change the
-roots used by `--verify-first-batch`. Both discovery and return listeners
-are off by default.
+remaining shuffled queue across all roots. Each state transfer goes through
+fresh state and quorum checks. With `--verify-first-batch` or `--verify-batches`,
+the [live stream](../../research/work-items/RE-012-peer-ingress/live-referrals.md)
+starts at the configured roots after the usual root-only freshness check.
+If a live greeting fails, the node can use that root's filtered startup
+reply once or ask a previously unqueried root for peers. Both phases share
+the four-address limit. Rate-limit replies skip discovery. Referrals
+cannot supply more referrals. Both discovery and return listeners are
+off by default.
 
 Map signatures require a verified policy. Supply `node_artifact_2.json`
 in the working directory or let the public bootstrap fetch the active

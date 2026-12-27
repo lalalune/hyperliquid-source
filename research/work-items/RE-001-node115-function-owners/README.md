@@ -39,7 +39,7 @@ differ (2,576 from the *Sysroot impls* correction and 34 out-of-scope rows remov
 | `owners-patch.tsv` | the rows of `owners.tsv.gz` that the *Sysroot impls* correction changed, in full |
 | `blind.tsv`, `blind-promoted.tsv` | each rule scored on functions registered after the table was built, and the functions that correction moved to proved |
 | `type-owners.tsv` | 533 types named by serde strings, their owner and its basis |
-| `type-rulings.tsv` | seven later corrections of `type-owners.tsv`, with the old answer |
+| `type-rulings.tsv` | 39 later rulings on rows of `type-owners.tsv`, with the old answer |
 | `per-owner.tsv` | functions, bytes and compared share per component, crate, sysroot and native library |
 | `dex-registry-inventory.tsv` | the missing inventory, with class and rule per row |
 | `double-claims.tsv` | functions that two or more inventories list |
@@ -106,12 +106,19 @@ only; it is not an `Action` variant, so it stays `split`.
 ### Rows corrected on 2026-12-25
 
 The rules of [RE-001-node115-ownership-rules](../RE-001-node115-ownership-rules/README.md) contradict some rows of `type-owners.tsv`. Seven are corrected. `type-rulings.tsv` gives the old and the
-new answer and the evidence: `EvmContract`, `MarginMode` and `GrowthMode` are assets, `UniqueKeyState` l1-shared, `Share` exchange, `NodeMetadata` foundation, `Relationships` orderbook. `EvmContract`, `MarginMode`, `Relationships` and
-`NodeMetadata` have two signs and the basis `reviewed`; the other three have one sign and the basis `split`, a lead. More types are decided in `types.tsv` of that packet but keep
+new answer and the evidence: `EvmContract`, `MarginMode` and `GrowthMode` are assets, `UniqueKeyState` l1-shared, `Share` exchange, `NodeMetadata` foundation, `Relationships` orderbook. At that time `EvmContract`, `MarginMode`, `Relationships` and
+`NodeMetadata` had the basis `reviewed` and the other three `split`, a lead; for those of the 285 types below that changed on 2026-12-27. More types are decided in `types.tsv` of that packet but keep
 the old row here, because the other side is transport, bridge, fees or action-wire, or because a landed packet rebuilds its table from the old row. The other tables of this packet (`owners.tsv.gz` and what is counted
 from it) are from before the correction. `owners.py`
 takes it back before it rebuilds them, so its input is the old table, row for row. `owners.py --check` still stopped on 2026-12-25 with "owners.tsv: the rebuilt table differs"; with the same input
 the cause is not this correction, and it was not looked for. No window was moved.
+
+### The basis `reviewed` (2026-12-27)
+
+`reviewed` only means that the registered functions which name the type carry one component. We registered them, so it proves nothing about the owner. 285 of the types with this basis were
+checked against #115 itself (types.tsv of RE-001-node115-ownership-rules): 23 have an owner by two signs or a line of a method, 85 by one sign, 177 by nothing. 34 of the 108 have a
+row in `type-rulings.tsv` now, basis `binary` or `sign`; 7 of them get another owner. The other 74 keep the old row, because landed packets rebuild their tables from it: `AbciStateDe` `AddCrossScaledVlm` `Aqav2DailyInterestRecord` `Aqav2TokenInfo` `BoleAction` `CStaking` `CValidatorStake` `CValidatorStakes` `CValidatorState` `CWithdrawal` `CumFunding` `DailyScaledVlms` `Delegation` `Delegations` `DepositVoteStats` `DestinationAndUsd` `EpochDelegation` `EpochState` `EpochTracker` `EpochValues` `EthEventId` `EvmContract` `EvmEscrowLimits` `ExtraAgent` `FeeSchedule` `FinishedDeposit` `FirewallEntry` `GasAuctionChangeParams` `Half` `HardforkHashTracker` `LevelSummary` `Leverage` `MainAgent` `MarginTierSerde` `NRounds` `NodeMetadata` `OpenOrderTracker` `OraclePx` `OracleSnapshot` `OrderCore` `OutcomeTracker` `Ownership` `ParamsObject` `PerpAssetInfo` `Proposal` `QuestionSpec` `QuorumStatus` `RawRateCurve` `RegisterAssetRequest` `RegisterAssetRequest2` `ScaledAndRawVlm` `SetBole` `SettledOutcomeHistory` `SettledOutcomeSpec` `SettledQuestionSpec` `Signature` `SpotInfo` `SubAccountTracker` `Template` `TemplateRole` `TemplateTracker` `TokenGenesis` `TokenInfo` `TokenSpec` `TrailingStopOrder` `Trigger` `TriggerOrder` `TriggerWireSerde` `UsdcNtlScaleSerde` `UserAndUsd` `UserBalance` `UserTokenLegState` `ValidatorState` `Vote`. The 177 types without evidence keep the owner and the
+basis `reviewed`: a filing, not a finding. 20 more types with this basis belong to another check. No window was moved.
 
 ### Sysroot impls
 
