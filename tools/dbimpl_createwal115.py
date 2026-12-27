@@ -172,6 +172,14 @@ reconstruction; the FileSystem, clock, listeners and
 OptimizeForLogWrite internals are modelled as opaque
 recorded calls, not reimplemented.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import hashlib
 import json
 import os
@@ -500,7 +508,7 @@ def create_wal(state, log_file_num, recycle_log_number,
 
 def make_state(inputs):
     """Build a DBState from a case inputs dict."""
-    fs = FakeFS(files={k: bytes.fromhex(v)
+    fs = FakeFS(files={k: strict_fromhex(v)
                        for k, v in inputs.get("fs_files", {}).items()},
                 script={k: IOStatus.io_error(v) if v else None
                         for k, v in inputs.get("fs_script", {}).items()})
