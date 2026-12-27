@@ -253,7 +253,18 @@ def build(t, frames, root):
                 raw_equal_bytes=ins['raw_equal_bytes']), body+raw
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', "0x49b6ea0 5352 raw 5080 outside fields 5060 LSDA 124 Counter({'function': 32, 'relocated-data': 19, 'got-function': 18, 'jump-table': 3, 'plt-or-data': 1})", "0x4bc9c30 2994 raw 2853 outside fields 2846 LSDA 48 Counter({'function': 15, 'relocated-data': 10, 'got-function': 9, 'jump-table': 2, 'plt-or-data': 1})", '0x51d37f0 raw 603 outside fields 603 extra CFI nops 0', '0x4c8d9d0 raw 2339 outside fields 2339 extra CFI nops 4', "path [['0x4a9291d', 'e85eb50400', '0x4adde80'], ['0x4ade069', 'e852ba3f00', '0x4ed9ac0'], ['0x4ed9bd1', 'e85a00cfff', '0x4bc9c30'], ['0x4bca0f6', 'e8a5cddeff', '0x49b6ea0']]", 'internal direct helpers 17 / 19', '0x57d6550 Address 488d1590f915fbb907000000e9efd7fefe 0x47c3d50 816 821 None', '0x4e36ad0 Time 488d15a13462fbb904000000e97f3c99ff 0x47ca760 730 742 None', "control {'length': 5364, 'sha256': 'a96c2e799b3bc1c857d7ec1ef0e8adce4c8a157757bb80c22c832b46a2d6472e', 'bytes': 'b904000000488dbc24a00000004c89f6488d1500000000e800000000'}"]
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     t = c.Target()
     imports(t)
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
