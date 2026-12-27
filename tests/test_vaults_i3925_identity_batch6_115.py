@@ -67,6 +67,8 @@ class VaultsI3925IdentityBatch6Test(unittest.TestCase):
 
     def test_manifest_hashes_match(self):
         manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-node115-vaults-identity-batch-6/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base/Cargo.toml', 'harness/base/src/lib.rs', 'harness/bin/Cargo.toml', 'harness/bin/src/main.rs', 'harness/eq/Cargo.toml', 'harness/eq/src/lib.rs', 'harness/status/Cargo.toml', 'harness/status/src/lib.rs', 'offline.log', 'windows.json'])
         self.assertGreaterEqual(len(manifest), 9)
         for line in manifest:
             want, rel = line.split('  ', 1)
