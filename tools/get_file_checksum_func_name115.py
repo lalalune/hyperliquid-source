@@ -300,7 +300,8 @@ def gen_cases():
     # mode are vacuous there; the null branch still returns
     # "Unknown".
     edge_values = NAME_VALUES[::5]
-    assert len(edge_values) == 10, len(edge_values)
+    if not (len(edge_values) == 10):
+        raise AssertionError(len(edge_values))
     for gen in GENERATORS:
         for value in edge_values:
             for gen_throws, mode in EDGE_CONDITIONS:
@@ -311,7 +312,8 @@ def gen_cases():
                           "gen_throws": gen_throws}
                 rows.append(("edge", inputs["case_id"], inputs,
                              run_case(inputs)))
-    assert len(rows) == 200, len(rows)
+    if not (len(rows) == 200):
+        raise AssertionError(len(rows))
     # bindings: 25 (generator, name) pairs x 4 invariants.
     bind_pairs = []
     for gen in GENERATORS:
@@ -329,7 +331,8 @@ def gen_cases():
                       "gen_throws": False}
             rows.append(("bindings", inputs["case_id"], inputs,
                          run_case(inputs)))
-    assert len(rows) == 300, len(rows)
+    if not (len(rows) == 300):
+        raise AssertionError(len(rows))
     return rows
 
 
@@ -353,7 +356,8 @@ def verify_cases(path=CASES):
     mismatches = []
     with open(path) as fh:
         header = fh.readline()
-        assert header.startswith("group\tcase_id\t"), header
+        if not (header.startswith("group\tcase_id\t")):
+            raise AssertionError(header)
         for line in fh:
             group, case_id, inputs_json, expected_json = \
                 line.rstrip("\n").split("\t")
