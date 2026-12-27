@@ -291,6 +291,7 @@ def destroy_composite(obj):
         for entry_obj, slot in _check_entries(_field(element, "entries", "element"), name):
             if _qword("slot", slot) != SENTINEL_SLOT:
                 calls.append(("virtual_call", name, entry_obj))
+    delete_ids = set()
     phase2 = []
     for index in range(elem_first_count - 1, -1, -1):
         element = elem_first[index]
@@ -301,6 +302,9 @@ def destroy_composite(obj):
         _check_string(string, name)
         kind, pointer, capacity = string
         if kind == "heap":
+            if pointer in delete_ids:
+                raise DestructorError("delete identity appears twice")
+            delete_ids.add(pointer)
             phase2.append(("delete_string", pointer,
                            (_qword("capacity", capacity) + 1) & MASK64))
     phase3 = []
@@ -312,6 +316,9 @@ def destroy_composite(obj):
         _check_string(string, name)
         kind, pointer, capacity = string
         if kind == "heap":
+            if pointer in delete_ids:
+                raise DestructorError("delete identity appears twice")
+            delete_ids.add(pointer)
             phase3.append(("delete_string", pointer,
                            (_qword("capacity", capacity) + 1) & MASK64))
     phase4 = []
@@ -321,6 +328,9 @@ def destroy_composite(obj):
         if type(pointer) is not str or not pointer:
             raise DestructorError(
                 "pointer token must be a string or None")
+        if pointer in delete_ids:
+            raise DestructorError("delete identity appears twice")
+        delete_ids.add(pointer)
         phase4.append(("destroy", pointer))
         phase4.append(("delete_pointer", pointer,
                        POINTER_DELETE_SIZE))
