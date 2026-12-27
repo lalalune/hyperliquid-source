@@ -14,7 +14,18 @@ def read(va, n):
     if len(b) != n: die("short ELF read")
     return b
 
+EXPECTED_EXCERPTS_OBJDUMP_TXT_EXACT = ['4d498bf: e8 cc 89 b4 ff    call 4892290', '4d498ce: 48 89 03           mov %rax,(%rbx)', '4d498d9: c3                 ret', '4d4993f: e8 4c 89 b4 ff    call 4892290', '4d4994e: 48 89 03           mov %rax,(%rbx)', '4d49959: c3                 ret', '4d499bb: e8 d0 88 b4 ff    call 4892290', '4d499c0: 48 89 d8           mov %rbx,%rax', '4d499c8: c3                 ret', '4d49a2b: e8 60 88 b4 ff    call 4892290', '4d49a30: 48 89 d8           mov %rbx,%rax', '4d49a38: c3                 ret']
+
+def excerpts_objdump_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_EXCERPTS_OBJDUMP_TXT_EXACT else 'excerpts.objdump.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if excerpts_objdump_txt_exact_mismatch(open(_exact_dir / 'excerpts.objdump.txt').read().splitlines()):
+        raise AssertionError('excerpts.objdump.txt exact mismatch')
     if hashlib.sha256(TARGET.read_bytes()).hexdigest() != SHA: die("target digest mismatch")
     rec = json.loads((PACKET/"records.json").read_text())
     if rec["sha256"] != SHA or len(rec["families"]) != 4: die("record mismatch")
