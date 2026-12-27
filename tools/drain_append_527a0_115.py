@@ -91,6 +91,16 @@ def _check_deque_shape(slots, start, finish):
             and (type(chunk) is not list or len(chunk) != CHUNK_SLOTS)
             for chunk in slots):
         raise ValueError("slots must be a list of chunks or None")
+    seen_chunks = set()
+    for chunk in slots:
+        if chunk is None:
+            continue
+        if id(chunk) in seen_chunks:
+            # One chunk allocation in two map slots aliases
+            # two deque ranges: a store at one position
+            # rewrites the other.
+            raise ValueError("deque chunk aliases another map slot")
+        seen_chunks.add(id(chunk))
     for name, pos in (("start", start), ("finish", finish)):
         if type(pos) is not tuple or len(pos) != 2 or any(
                 type(v) is not int for v in pos) or pos[0] < 0 \
