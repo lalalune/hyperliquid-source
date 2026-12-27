@@ -154,6 +154,12 @@ class Image:
         rela = self._section('.rela.plt')
         symtab = self._section('.dynsym')
         strtab = self._section('.dynstr')
+        if rela['type'] != 4 or rela['size'] % 24:
+            fail('invalid .rela.plt section')
+        if symtab['type'] != 11 or symtab['size'] % 24:
+            fail('invalid .dynsym section')
+        if strtab['type'] != 3:
+            fail('invalid .dynstr section')
         slot_name = {}
         for i in range(rela['size'] // 24):
             slot, info, _ = struct.unpack_from('<QQq', self.data, rela['offset'] + 24 * i)
