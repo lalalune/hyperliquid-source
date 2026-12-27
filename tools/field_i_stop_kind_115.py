@@ -29,6 +29,31 @@ from types import MappingProxyType
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import RELATIVE, SHA256, TARGET, fixed, read_va, relative_relocations
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 PACKET = ROOT / 'research/work-items/RE-008-field-i-stop-kind-115'
 
@@ -119,11 +144,11 @@ def bind(data, fdes):
             'outer': '0x47922c0',
             'element0': 'slot 0x64e2580 -> 0x348e980 (call 0x479298d)',
             'element1': 'call 0x47929b2 -> 0x586a170 -> slot 0x64e2590 -> 0x3482410',
-            'bool_table': {hex(m): hex(v) for m, v in arm.items()},
+            'bool_table': {_hex_strict(m): _hex_strict(v) for m, v in arm.items()},
             'missing_element': '0x47929ce cmp al,2',
             'other_markers': 'slot 0x64e2598 -> 0x3493900; expecting 0x38db600 -> "a tuple of size 2"',
         },
-        'sites': [{'site': n, 'function': hex(f), 'test': hex(t), 'arms_on': r} for n, f, t, r in SITES],
+        'sites': [{'site': n, 'function': _hex_strict(f), 'test': _hex_strict(t), 'arms_on': r} for n, f, t, r in SITES],
         'arm_table': samples,
         'gates_changed': False,
     }
