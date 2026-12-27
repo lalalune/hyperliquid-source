@@ -18,6 +18,8 @@ BTREE = ROOT / "src/exchange/tests/data/distribute_funding_btree_115.tsv"
 
 class DistributePacket(unittest.TestCase):
     def test_manifest_and_log(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-node115-begin-block-distribute-funding/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../src/exchange/tests/data/distribute_funding_115.tsv', '../../../src/exchange/tests/data/distribute_funding_btree_115.tsv', '../../../src/exchange/tests/data/distribute_funding_through_115.tsv', '../../../src/exchange/tests/data/distribute_funding_two_115.tsv', '../../../src/exchange/tests/distribute_funding_115.rs', '../../../tests/test_distribute_funding_115.py', 'README.md', 'btree.log', 'btree.py', 'da.py', 'distribute.log', 'distribute.py', 'rust.log', 'static.sh', 'static.txt', 'two.log', 'two.py'])
         rows = [r.split(None, 1) for r in (PKT / "MANIFEST.sha256").read_text().splitlines() if r.strip()]
         for digest, rel in rows:
             self.assertEqual(hashlib.sha256((PKT / rel).resolve().read_bytes()).hexdigest(), digest, rel)
