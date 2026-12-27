@@ -6,6 +6,14 @@ Byte reads only; never executes the binary. ROOT is the worktree root
 verifies a temp copy with a mirrored layout (binary symlinked in).
 Exit 0 only when every check passes; each failure is printed with FAIL.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import glob
 import hashlib
 import json
@@ -484,7 +492,7 @@ def tgt_of(line):
         raise ValueError("call target line is not an instruction: %r"
                          % (line,))
     addr = int(parsed[0], 16)
-    byts = bytes.fromhex(parsed[1].replace(" ", ""))
+    byts = strict_fromhex(parsed[1].replace(" ", ""))
     if len(byts) != 5 or byts[0] != 0xE8:
         return None
     return addr + 5 + struct.unpack("<i", byts[1:5])[0]
@@ -830,7 +838,7 @@ def main(argv=()):
         return target
 
     def call_target(parsed):
-        byts = bytes.fromhex(parsed[1].replace(" ", ""))
+        byts = strict_fromhex(parsed[1].replace(" ", ""))
         if len(byts) != 5 or byts[0] != 0xE8:
             raise ValueError("call is not a direct rel32 call: %r"
                              % (parsed,))
