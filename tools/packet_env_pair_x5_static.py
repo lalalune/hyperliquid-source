@@ -35,6 +35,25 @@ import json
 import struct
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
@@ -119,7 +138,7 @@ def parse_loads(data):
     loads = []
     for i in range(phnum):
         p_type, _flags, offset, vaddr, _paddr, filesz, _memsz, _al = \
-            struct.unpack_from('<IIQQQQQQ', data, phoff + i * phentsize)
+            _unpack_from_strict('<IIQQQQQQ', data, phoff + i * phentsize)
         if p_type == 1:
             loads.append((vaddr, offset, filesz))
     if not loads:
@@ -152,14 +171,14 @@ def sections(data):
     if shoff and (shnum == 0 or shstrndx == 0xffff):
         if shentsize < 64 or shoff + shentsize > len(data):
             raise ValueError('Invalid or unsupported ELF section table')
-        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, shoff)
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = _unpack_from_strict('<IIQQQQIIQQ', data, shoff)
         if shnum == 0:
             shnum = _sh0_size
         if shstrndx == 0xffff:
             shstrndx = _sh0_link
     raw = []
     for i in range(shnum):
-        vals = struct.unpack_from('<IIQQQQIIQQ', data,
+        vals = _unpack_from_strict('<IIQQQQIIQQ', data,
                                   shoff + i * shentsize)
         raw.append(vals)
     str_off, str_size = raw[shstrndx][4], raw[shstrndx][5]
@@ -186,19 +205,19 @@ def fde_extents(data):
     extents = []
     p, end = off, off + size
     while p < end:
-        length = struct.unpack_from('<I', data, p)[0]
+        length = _unpack_from_strict('<I', data, p)[0]
         if length == 0:
             break
         hdr = 4
         if length == 0xffffffff:
-            length = struct.unpack_from('<Q', data, p + 4)[0]
+            length = _unpack_from_strict('<Q', data, p + 4)[0]
             hdr = 12
-        cie = struct.unpack_from('<i', data, p + hdr)[0]
+        cie = _unpack_from_strict('<i', data, p + hdr)[0]
         if cie != 0:
             body = p + hdr + 4
-            val = struct.unpack_from('<i', data, body)[0]
+            val = _unpack_from_strict('<i', data, body)[0]
             begin = (ehva + (body - off)) + val
-            rng = struct.unpack_from('<I', data, body + 4)[0]
+            rng = _unpack_from_strict('<I', data, body + 4)[0]
             extents.append((begin, begin + rng))
         p += hdr + length
     return extents
@@ -209,7 +228,7 @@ def relocations(data):
     off, size = sec['offset'], sec['size']
     out = {}
     for p in range(off, off + size, 24):
-        r_offset, r_info, r_addend = struct.unpack_from('<QQq', data, p)
+        r_offset, r_info, r_addend = _unpack_from_strict('<QQq', data, p)
         if (r_info & 0xffffffff) == 8:  # R_X86_64_RELATIVE
             out[r_offset] = r_addend & 0xffffffffffffffff
     return out
@@ -272,7 +291,7 @@ def direct_branch_hits(data, target):
             j = data.find(needle, idx, limit + 1)
             if j < 0:
                 break
-            rel = struct.unpack_from('<i', data, j + 1)[0]
+            rel = _unpack_from_strict('<i', data, j + 1)[0]
             va = base + (j - off)
             if va + 5 + rel == target:
                 hits.append({'site': hx(va), 'kind': name})
@@ -295,7 +314,7 @@ def stored_copies(data, value):
         phentsize = struct.unpack_from('<H', data, 0x36)[0]
         phnum = struct.unpack_from('<H', data, 0x38)[0]
         for i in range(phnum):
-            p_type, flags, off2, va2 = struct.unpack_from(
+            p_type, flags, off2, va2 = _unpack_from_strict(
                 '<IIQQ', data, phoff + i * phentsize)
             if p_type == 1 and va2 == vaddr and off2 == offset:
                 writable = bool(flags & 2)
