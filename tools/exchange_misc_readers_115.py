@@ -26,6 +26,31 @@ import re
 import struct
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item
@@ -168,28 +193,28 @@ def bind(data, fdes):
         row = {}
         for layout, base in (('A', MISC_A), ('B', MISC_B)):
             sites = census(data, base + off)
-            row[layout] = {'offset': hex(base + off),
-                           'sites': [hex(s) for s in sites],
-                           'functions': sorted({hex(frame(s)) for s in sites if frame(s) is not None})}
+            row[layout] = {'offset': _hex_strict(base + off),
+                           'sites': [_hex_strict(s) for s in sites],
+                           'functions': sorted({_hex_strict(frame(s)) for s in sites if frame(s) is not None})}
         table[name] = row
     for h in GATE_HANDLERS:
-        if hex(h) not in table['tce']['A']['functions'] + table['tce']['B']['functions']:
+        if _hex_strict(h) not in table['tce']['A']['functions'] + table['tce']['B']['functions']:
             raise ValueError('gate handler census changed')
     return {
         'target': RELATIVE, 'sha256': SHA256, 'task': 'RE-008', 'component': 'abci',
-        'exchange_misc': {'A': hex(MISC_A), 'B': hex(MISC_B)},
+        'exchange_misc': {'A': _hex_strict(MISC_A), 'B': _hex_strict(MISC_B)},
         'census': table,
         'aci': 'height % aci at A step 0x5a07f85/0x5a07f9d and B step 0x5a087e5/0x5a087fd (digest cadence, #6023); '
                'also read by 0x59ec200, 0x5443930, 0x5a6c8f0, 0x2d25620 next to freeze-height checks; '
                'stored by dispatchers A 0x539337c / B 0x539e19c',
         'mtpt': 'stored by dispatchers A 0x539247f / B 0x539d29f after a < 0x0ccccccccccccccc check (0x5392468); '
                 'read at 0x5aedd60 / 0x5af2044 and passed on; no compare against 1000 found',
-        'tce_tde': {'handlers': [hex(h) for h in GATE_HANDLERS],
+        'tce_tde': {'handlers': [_hex_strict(h) for h in GATE_HANDLERS],
                     'tce_clear': 'error 0xdd (0x57c9f9c)', 'tde_clear': 'error 0xdc (0x57ca419)',
                     'range': 'u64 arg +0x48 must lie in 5..=10080 (lea -0x2761 / cmp -0x275c), else 0xd1'},
-        'pmc': {'epoch_date': hex(EPOCH_DATE), 'decoded': '1970-01-01 (year<<13 | ordinal<<4 | flags)',
+        'pmc': {'epoch_date': _hex_strict(EPOCH_DATE), 'decoded': '1970-01-01 (year<<13 | ordinal<<4 | flags)',
                 'reset': '0x54bfe3c/0x54bfe47 in begin_block A', 'set_check': '0x54c01a1 xor 0xf6401a',
-                'deadline': 'adds f64 %s s from %s' % (F600[1], hex(F600[0]))},
+                'deadline': 'adds f64 %s s from %s' % (F600[1], _hex_strict(F600[0]))},
         'gates_changed': False,
     }
 
