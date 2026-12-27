@@ -1,0 +1,13 @@
+"""Regression: test_typeid_http_stack_115 must not false-pass on weakened evidence."""
+import unittest
+from pathlib import Path
+
+TARGET = Path(__file__).with_name('test_typeid_http_stack_115.py')
+
+class ExactEvidenceTests(unittest.TestCase):
+    def test_exact_check_required(self):
+        src = TARGET.read_text(encoding="utf-8")
+        self.assertIn("{'README.md', 'offline.log', 'search/axum.rs', 'search/graph.rs', 'types.json', 'units.tsv', 'verify.py'}", src)
+
+if __name__ == "__main__":
+    unittest.main()
