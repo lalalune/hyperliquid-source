@@ -606,6 +606,15 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x70 and rep and not opsize and not repne:
+            # pshufhw: shuffle the high four words by imm8.
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pshufhw", ("x", reg), rm, 16, target=value)
+        if two == 0x12 and rep and not opsize and not repne:
+            # movsldup: duplicate the even single lanes.
+            reg, rm = modrm(True)
+            return finish("movsldup", ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1224,6 +1233,18 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "pshufhw":
+            source = self.vector(row.b)
+            words = [(source >> (64 + 16 * index)) & 0xFFFF
+                     for index in range(4)]
+            high = sum(words[(row.target >> (2 * index)) & 3]
+                       << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = (source & MASK[8]) | high << 64
+        elif op == "movsldup":
+            source = self.vector(row.b)
+            even = [source & MASK[4], (source >> 64) & MASK[4]]
+            self.xmm[row.a[1]] = (even[0] | even[0] << 32
+                                  | even[1] << 64 | even[1] << 96)
         else:
             self.step_vector(row, op)
         return row.next
