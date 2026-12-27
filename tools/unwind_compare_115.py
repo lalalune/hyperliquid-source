@@ -510,7 +510,7 @@ def program_end(tail):
         op, pos = tail[pos], pos + 1
         require(op >= 0x40 or op in CFA_OPERANDS, f'call frame instruction {op:#x}')
         for kind in CFA_OPERANDS[op] if op < 0x40 else 'u' if op >> 6 == 2 else '':
-            if kind.isdigit():
+            if (kind.isascii() and kind.isdigit()):
                 pos += int(kind)
             else:
                 value, pos = (sleb if kind == 's' else uleb)(tail, pos, len(tail))
