@@ -1,11 +1,9 @@
 start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x1828f60	274	foundation/vendored-crates	staking	now	R1	strong	names Vote
-0x1833a90	325	foundation	staking	now	R1	strong	visit_seq of the UserState of CStaking: only its MessagePack reader calls it
 0x1833be0	203	foundation/vendored-crates	staking	now	R1	strong	compares its input with the names of EpochValues: initial_round round_to_val
 0x18379c0	352	foundation/vendored-crates	staking	now	R1	strong	names EpochValues
 0x1837b20	352	foundation/vendored-crates	staking	now	R1	strong	names EpochValues
 0x183d7a0	352	foundation/vendored-crates	staking	now	R1	strong	names ValidatorState
-0x183d900	161	foundation	staking	now	R1	strong	visit_seq of StakingLinkTracker: only its MessagePack reader calls it
 0x183dec0	323	foundation/vendored-crates	staking	now	R1	strong	names EpochDelegation
 0x1841c50	141	foundation	staking	now	R1	strong	field visitor of StakingLinkTracker: it compares its input byte by byte with user_to_staking_link2, and only the reader of StakingLinkTracker calls it
 0x184fbd0	287	foundation/vendored-crates	staking	now	R1	probable	names TotalWithdrawal
@@ -13,7 +11,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x1885960	327	staking	foundation/rust-core	now	R2	strong	drop glue made by the compiler (drop_in_place); RE-001-node115-function-owners gives drop glue to core, whatever the type
 0x18a2700	1236	staking	foundation/rust-core	now	R2	strong	drop glue made by the compiler (drop_in_place); RE-001-node115-function-owners gives drop glue to core, whatever the type
 0x18af700	1974	foundation/vendored-crates	staking	now	R1	strong	uses the names of EpochValues: initial_round round_to_val
-0x19c3eb0	4937	foundation	staking	now	R1	strong	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys
+0x19c3eb0	4937	foundation	staking	now	R1	probable	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys. Probable: UserState is the name of several types, and staking has this one through its holder alone (T3)
 0x1a4a440	4928	foundation/vendored-crates	staking	now	R1	probable	names TotalWithdrawal
 0x1af18e0	6761	foundation/vendored-crates	staking	now	R1	strong	names CWithdrawal
 0x1b34080	5739	foundation/vendored-crates	staking	now	R1	strong	names Delegation
@@ -28,7 +26,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x1e20760	362	foundation/vendored-crates	staking	now	R1	strong	uses the names of VoteChoice: yes no abstain
 0x1e224b0	377	foundation/vendored-crates	staking	now	R1	strong	uses the names of StakingLink: TradingUser StakingUser
 0x1e611e0	1902	foundation/vendored-crates	staking	now	R1	strong	names Vote
-0x1e9aec0	1792	foundation	staking	now	R1	strong	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys
+0x1e9aec0	1792	foundation	staking	now	R1	probable	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys. Probable: UserState is the name of several types, and staking has this one through its holder alone (T3)
 0x1ef83c0	5197	foundation/vendored-crates	staking	now	R1	strong	names ValidatorState
 0x1f175c0	2042	foundation	staking	now	R1	strong	visitor code with the expecting text of StakingLinkTracker
 0x1f31850	3820	foundation/vendored-crates	staking	now	R1	strong	names EpochState
@@ -54,7 +52,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x241c420	394	action-wire	staking	peer	R1	strong	uses the names of ProposalCategory: accelerated constitutional
 0x241dab0	311	action-wire	staking	peer	R1	strong	uses the names of VoteChoice: yes no abstain
 0x241dbf0	311	action-wire	staking	peer	R1	strong	uses the names of VoteChoice: yes no abstain
-0x241ddb0	720	action-wire	staking	peer	R1	strong	JSON reader of VoteChoice: it calls the variant reader with yes, no and abstain, and only the readers of Vote call it. The label on main says MarginMode
+0x241ddb0	720	action-wire	staking	peer	R1	probable	JSON reader of VoteChoice. The two calls of 0x241ddb0 go to 0x1debd70 and 0x1e20760, those of 0x3c33150 to 0x3f7df40 and 0x3fb8000; these compare the name with yes (answer 0), no (1) and abstain (2) and pass a table of three names to the unknown-name error. Only the readers 0x1e611e0 and 0x4086640 of Vote call them. The label on main says MarginMode, which is wrong: that enum has other names. Probable: the names stand one call deeper and not in the body
 0x241e200	17	foundation	staking	now	R1	strong	newtype code that passes the type name CSigner
 0x245a590	936	action-wire	staking	peer	R1	strong	uses the names of ProposalCategory: accelerated constitutional
 0x245b570	247	foundation/vendored-crates	staking	now	R1	strong	uses the names of ProposalCategory: accelerated constitutional
@@ -84,23 +82,21 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x29ac350	222	staking	exchange	now	R1	strong	reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
 0x2a6d260	393	staking	action-wire	peer	R1	probable	variant reader unjailSelf, jailSelf, voteJail of CSignerAction: only decoders of Action reach it; an action payload belongs to action-wire
 0x2a6d3f0	379	staking	action-wire	peer	R1	probable	variant reader unjailSelf, jailSelf, voteJail of CSignerAction: only decoders of Action reach it; an action payload belongs to action-wire
-0x2c7cd20	25	risk	staking	now	R1	strong	expecting text struct UserState passed only by the reader 0x1e9aec0 of the UserState of CStaking and by its visitor methods
+0x2c7cd20	25	risk	staking	now	R1	probable	expecting text struct UserState passed only by the reader 0x1e9aec0 of the UserState of CStaking and by its visitor methods. Probable: several types have this name, and the text alone does not tell which one
 0x2d1fed0	701	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
 0x2d20190	701	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
 0x2ee3cc0	311	action-wire	staking	peer	R1	strong	uses the names of VoteChoice: yes no abstain
 0x2faee50	274	foundation/vendored-crates	staking	now	R1	strong	names Vote
-0x2fb9d30	325	foundation	staking	now	R1	strong	visit_seq of the UserState of CStaking: only its MessagePack reader calls it
 0x2fb9e80	203	foundation/vendored-crates	staking	now	R1	strong	compares its input with the names of EpochValues: initial_round round_to_val
 0x2fbd950	352	foundation/vendored-crates	staking	now	R1	strong	names EpochValues
 0x2fbdab0	352	foundation/vendored-crates	staking	now	R1	strong	names EpochValues
 0x2fc4500	352	foundation/vendored-crates	staking	now	R1	strong	names ValidatorState
-0x2fc4660	161	foundation	staking	now	R1	strong	visit_seq of StakingLinkTracker: only its MessagePack reader calls it
 0x2fc4c20	323	foundation/vendored-crates	staking	now	R1	strong	names EpochDelegation
 0x2fc86d0	141	foundation	staking	now	R1	strong	field visitor of StakingLinkTracker: it compares its input byte by byte with user_to_staking_link2, and only the reader of StakingLinkTracker calls it
 0x2fd6830	287	foundation/vendored-crates	staking	now	R1	probable	names TotalWithdrawal
 0x2ff5010	206	foundation/vendored-crates	staking	now	R1	strong	names StakingLink
 0x30342b0	1974	foundation/vendored-crates	staking	now	R1	strong	uses the names of EpochValues: initial_round round_to_val
-0x306cda0	4937	foundation	staking	now	R1	strong	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys
+0x306cda0	4937	foundation	staking	now	R1	probable	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys. Probable: UserState is the name of several types, and staking has this one through its holder alone (T3)
 0x325f8b0	4928	foundation/vendored-crates	staking	now	R1	probable	names TotalWithdrawal
 0x32c69f0	6761	foundation/vendored-crates	staking	now	R1	strong	names CWithdrawal
 0x33370a0	5739	foundation/vendored-crates	staking	now	R1	strong	names Delegation
@@ -132,7 +128,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x3c316a0	156	action-wire	staking	peer	R1	strong	uses the names of ProposalCategory: accelerated constitutional
 0x3c32f80	311	action-wire	staking	peer	R1	strong	uses the names of VoteChoice: yes no abstain
 0x3c330c0	140	action-wire	staking	peer	R1	strong	uses the names of VoteChoice: yes no abstain
-0x3c33150	720	action-wire	staking	peer	R1	strong	JSON reader of VoteChoice: it calls the variant reader with yes, no and abstain, and only the readers of Vote call it. The label on main says MarginMode
+0x3c33150	720	action-wire	staking	peer	R1	probable	JSON reader of VoteChoice. The two calls of 0x241ddb0 go to 0x1debd70 and 0x1e20760, those of 0x3c33150 to 0x3f7df40 and 0x3fb8000; these compare the name with yes (answer 0), no (1) and abstain (2) and pass a table of three names to the unknown-name error. Only the readers 0x1e611e0 and 0x4086640 of Vote call them. The label on main says MarginMode, which is wrong: that enum has other names. Probable: the names stand one call deeper and not in the body
 0x3c6d100	176	staking	foundation	now	R1	strong	L1Map::iter for one row size: no name, Location or constant of staking. 20 other instances are registered under foundation (base/src/l1_map)
 0x3c6d1b0	176	staking	foundation	now	R1	strong	L1Map::iter for one row size: no name, Location or constant of staking. 20 other instances are registered under foundation (base/src/l1_map)
 0x3c6d260	180	staking	foundation	now	R1	strong	L1Map::iter for one row size: no name, Location or constant of staking. 20 other instances are registered under foundation (base/src/l1_map)
@@ -158,7 +154,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x3fb8000	362	foundation/vendored-crates	staking	now	R1	strong	uses the names of VoteChoice: yes no abstain
 0x3fb82a0	377	foundation/vendored-crates	staking	now	R1	strong	uses the names of StakingLink: TradingUser StakingUser
 0x3fdb350	6463	foundation/vendored-crates	staking	now	R1	strong	names EpochTracker
-0x3ff2540	1913	foundation	staking	now	R1	strong	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys
+0x3ff2540	1913	foundation	staking	now	R1	probable	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys. Probable: UserState is the name of several types, and staking has this one through its holder alone (T3)
 0x4004180	1925	foundation	staking	now	R1	strong	visitor code with the expecting text of CValidatorStake
 0x400b9f0	5317	foundation/vendored-crates	staking	now	R1	strong	names ValidatorState
 0x4010a80	3220	foundation/vendored-crates	staking	now	R1	strong	names EpochValues
@@ -204,12 +200,10 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x4699e80	306	staking	action-wire	peer	R1	probable	field reader {token, technicalStaker, treasuryStaker, treasuryEvmAddress, evmRebalanceContract} of a variant of ValidatorL1VoteAction; an action payload belongs to action-wire (rulings of 2026-12-25)
 0x4699fc0	282	staking	action-wire	peer	R1	probable	field reader {token, technicalStaker, treasuryStaker, treasuryEvmAddress, evmRebalanceContract} of a variant of ValidatorL1VoteAction; an action payload belongs to action-wire (rulings of 2026-12-25)
 0x46d4c00	362	staking	exchange	now	R1	strong	reader or writer of the enum {technical, treasury} = Aqav2Role; type-owners.tsv gives it to exchange, and the rulings of 2026-12-25 (0x299eb60, 0x46937b0) say neither staking nor action-wire
-0x480bcc0	325	foundation	staking	now	R1	strong	visit_seq of the UserState of CStaking: only its MessagePack reader calls it
 0x480be10	203	foundation/vendored-crates	staking	now	R1	strong	compares its input with the names of EpochValues: initial_round round_to_val
 0x480fdd0	352	foundation/vendored-crates	staking	now	R1	strong	names EpochValues
 0x480ff30	352	foundation/vendored-crates	staking	now	R1	strong	names EpochValues
 0x4815880	352	foundation/vendored-crates	staking	now	R1	strong	names ValidatorState
-0x48159e0	161	foundation	staking	now	R1	strong	visit_seq of StakingLinkTracker: only its MessagePack reader calls it
 0x4815fa0	323	foundation/vendored-crates	staking	now	R1	strong	names EpochDelegation
 0x4819950	141	foundation	staking	now	R1	strong	field visitor of StakingLinkTracker: it compares its input byte by byte with user_to_staking_link2, and only the reader of StakingLinkTracker calls it
 0x4827440	287	foundation/vendored-crates	staking	now	R1	probable	names TotalWithdrawal
@@ -217,7 +211,7 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x485a2c0	327	staking	foundation/rust-core	now	R2	strong	drop glue made by the compiler (drop_in_place); RE-001-node115-function-owners gives drop glue to core, whatever the type
 0x4876b70	1236	staking	foundation/rust-core	now	R2	strong	drop glue made by the compiler (drop_in_place); RE-001-node115-function-owners gives drop glue to core, whatever the type
 0x4889880	1974	foundation/vendored-crates	staking	now	R1	strong	uses the names of EpochValues: initial_round round_to_val
-0x4901dd0	4937	foundation	staking	now	R1	strong	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys
+0x4901dd0	4937	foundation	staking	now	R1	probable	reader of the UserState of CStaking (fields b and l; Wei and Time): it passes the expecting text struct UserState, and only the readers of CStaking reach it. The other structs of this name have 2, 4 and 6 fields and other keys. Probable: UserState is the name of several types, and staking has this one through its holder alone (T3)
 0x4927c70	4928	foundation/vendored-crates	staking	now	R1	probable	names TotalWithdrawal
 0x49bf920	6761	foundation/vendored-crates	staking	now	R1	strong	names CWithdrawal
 0x4a9cda0	5739	foundation/vendored-crates	staking	now	R1	strong	names Delegation
@@ -260,3 +254,4 @@ start	bytes	owner_on_main	proposed	scope	rule	strength	evidence
 0x5a02a60	332	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
 0x5a02bb0	701	staking	foundation	now	R1	strong	writer of {t, v}: the fields of LatestValue, whose readers have the same two names; the fields of Delegation are t and w. It is reached from risk_free_rate and from the risk state only. type-owners.tsv gives LatestValue to foundation
 0x5a2fb10	806	staking	transport	peer	R1	strong	writer of NodeIp (disabled_node_ips and other places); type-owners.tsv gives the type to transport
+0x5b06790	316	foundation/vendored-crates	staking	now	R1	probable	writes the names of EpochDelegation: c m e
