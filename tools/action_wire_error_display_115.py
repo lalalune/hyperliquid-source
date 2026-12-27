@@ -155,6 +155,10 @@ def decode(img, va):
         raise Reject('0f %02x at %#x' % (op2, va))
     if op in (0x8b, 0x89, 0x8d, 0x63, 0x01) and w:
         mod, reg, opd, n = modrm(img, p, rex)
+        if op == 0x8d and mod == 3:
+            # LEA r, r/m with mod=3 is #UD natively; the source must
+            # be a memory operand, and ea() cannot resolve a register.
+            raise Reject('lea with a register operand at %#x' % va)
         name = {0x8b: 'mov_ld', 0x89: 'mov_st', 0x8d: 'lea', 0x63: 'movsxd', 0x01: 'add_rr'}[op]
         return dict(op=name, reg=reg, opd=opd, len=p + n - va)
     if op == 0x83 and w:
