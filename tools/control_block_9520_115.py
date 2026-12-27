@@ -61,7 +61,18 @@ def _exact(value, name):
     return value
 
 
+def _pinned():
+    # COUNT_MASK/VTABLE_ADDRESS/BLOCK_SIZE are the count
+    # width, stamped vptr and delete size: rebound, the
+    # count wrapped foreign and the block stamped foreign.
+    if globals().get("COUNT_MASK") != 0xFFFFFFFF or \
+            globals().get("VTABLE_ADDRESS") != 0x64CD880 or \
+            globals().get("BLOCK_SIZE") != 0x10:
+        raise ValueError("control block constants are not pinned")
+
+
 def _count(value):
+    _pinned()
     return _exact(value, "use count") & COUNT_MASK
 
 
