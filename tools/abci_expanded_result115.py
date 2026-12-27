@@ -4,6 +4,14 @@
 The x86 windows are explicitly selected, not a general disassembler. The shared
 ELF and unwind readers are the repository's tools, and no target is executed.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -425,7 +433,7 @@ def select_fdes(data, sec_rows):
 def check_windows(data, sec_rows, specs=WINDOWS):
     rows = []
     for label, va, expected_hex in specs:
-        expected = bytes.fromhex(expected_hex)
+        expected = strict_fromhex(expected_hex)
         off = file_offset(data, sec_rows, va, len(expected), executable=True)
         actual = bytes(data[off:off + len(expected)])
         if actual != expected:
@@ -457,14 +465,14 @@ def decode_transfer(va, raw):
 def covered_by_window(va, size):
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid window range')
-    return any(start <= va and va + size <= start + len(bytes.fromhex(raw))
+    return any(start <= va and va + size <= start + len(strict_fromhex(raw))
                for _, start, raw in WINDOWS)
 
 
 def transfer_rows(data, sec_rows, fdes):
     rows = []
     for va, expected_hex, expected_kind, expected_target in TRANSFERS:
-        size = len(bytes.fromhex(expected_hex))
+        size = len(strict_fromhex(expected_hex))
         if not covered_by_window(va, size):
             raise ValueError('transfer not in pinned window')
         off = file_offset(data, sec_rows, va, size, executable=True)
@@ -625,7 +633,7 @@ def link_unwind(transfers, rows, fdes):
         if role == 'context' or kind not in ('rel', 'slot', 'reg'):
             continue
         # Unconditional jumps do not have call-site semantics here.
-        if bytes.fromhex(raw)[0] == 0xe9:
+        if strict_fromhex(raw)[0] == 0xe9:
             continue
         addr = int(site, 16)
         matches = [r for r in rows if r[0] == role and int(r[3], 16) <= addr < int(r[4], 16)]
