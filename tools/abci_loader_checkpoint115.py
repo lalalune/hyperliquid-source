@@ -4,6 +4,14 @@
 No captured code is executed. The selected instruction forms are fixed byte
 windows, not a general disassembler or a whole-program control-flow analysis.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import csv
 import hashlib
@@ -505,7 +513,7 @@ def checked_instruction(data, secs, address, expected):
 
 
 def offset32(data, secs, address, prefix, at):
-    prefix_bytes = bytes.fromhex(prefix)
+    prefix_bytes = strict_fromhex(prefix)
     if type(at) is not int or at < len(prefix_bytes):
         raise ValueError('operand offset must follow the instruction prefix')
     _, raw = read_va(data, secs, address, at + 4)
@@ -774,7 +782,7 @@ def collect(data):
     literal_rows = []
     for label, va, size, reference in LITERALS:
         ref_off, ref_raw, ref_target = lea_target(data, secs, reference,
-                                                  tuple(bytes.fromhex(x) for x in ('488d05', '488d15', '488d35')))
+                                                  tuple(strict_fromhex(x) for x in ('488d05', '488d15', '488d35')))
         if ref_target != va:
             raise ValueError('literal reference target differs')
         off, raw = read_va(data, secs, va, size)
