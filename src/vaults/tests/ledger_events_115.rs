@@ -524,6 +524,10 @@ fn delta_offsets_are_the_serializers() {
             vault: vault(),
             user: user(),
         }),
+        LedgerDelta::VaultDistribution(VaultDistribution {
+            usdc: 6.25,
+            vault: vault(),
+        }),
         LedgerDelta::VaultLeaderCommission(VaultLeaderCommission {
             usdc: 7.0,
             user: leader(),
@@ -549,6 +553,10 @@ fn delta_offsets_are_the_serializers() {
                     assert_eq!(image[at..at + 20], d.vault)
                 }
                 (LedgerDelta::VaultDeposit(d), "f64", "usdc") => assert_eq!(value, d.usdc),
+                (LedgerDelta::VaultDistribution(d), "address", "vault") => {
+                    assert_eq!(image[at..at + 20], d.vault)
+                }
+                (LedgerDelta::VaultDistribution(d), "f64", "usdc") => assert_eq!(value, d.usdc),
                 (LedgerDelta::VaultWithdraw(w), "address", "vault") => {
                     assert_eq!(image[at..at + 20], w.vault)
                 }
@@ -588,7 +596,7 @@ fn delta_offsets_are_the_serializers() {
         // Nothing past the written fields, and an unknown head is not read as these variants.
         assert!(image[event.written_len()..].iter().all(|&b| b == 0));
         let mut other = image;
-        other[..8].copy_from_slice(&(NICHE + 6).to_le_bytes());
+        other[..8].copy_from_slice(&EMPTY_TAG.to_le_bytes());
         assert_eq!(LedgerDelta::from_image(&other), None);
     }
 }
@@ -1110,4 +1118,33 @@ fn vault_create_flag_domain_is_zero_on_every_entry() {
     // flag) is 0 at every call.
     let new = domain.at("census").at("vault_new");
     assert_eq!(new.at("slot_calls").arr().len(), 3);
+}
+
+#[test]
+fn distribution_rows_match_the_recording_handler() {
+    // At 0x54a5d6e capture r12, the key and vault. At return read the vector
+    // appended by 0x51ca4e0, including the bytes seen by the serializer.
+    let rows = include_str!(
+        "../../../research/work-items/RE-001-i3925-vaults-router-receivers/distribution.tsv"
+    );
+    let mut counts = [0; 3];
+    for line in rows.lines() {
+        let mut fields = line.split('\t');
+        let converted: i64 = fields.next().unwrap().parse().unwrap();
+        let user: Address = hex(fields.next().unwrap()).try_into().unwrap();
+        let vault: Address = hex(fields.next().unwrap()).try_into().unwrap();
+        let expected = hex(fields.next().unwrap());
+        assert_eq!(fields.next(), None);
+        counts[(converted.signum() + 1) as usize] += 1;
+        let event = distribution_event(user, vault, converted);
+        assert_eq!(event.users, [user]);
+        let mut image = [0xa5; DELTA_LEN];
+        event.delta.write_image(&mut image);
+        assert_eq!(image[..0x24], expected);
+        assert_eq!(image[0x24..], [0xa5; DELTA_LEN - 0x24]);
+        assert_eq!(LedgerDelta::from_image(&image), Some(event.delta));
+        image[0] = 4;
+        assert_ne!(LedgerDelta::from_image(&image), Some(event.delta));
+    }
+    assert_eq!(counts, [104, 52, 371]);
 }

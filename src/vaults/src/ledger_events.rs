@@ -23,6 +23,9 @@
 //!   (the packet's `static.flag_domain`), so the 0.0 side models body code #115 never reaches.
 //!   `Vault::new` drops the move core's `vaultDeposit`, so creation records no deposit event.
 //!
+//! - vault distribution (`RE-001-i3925-vaults-router-receivers`): the recording body
+//!   `0x54a53c0` sends one event per converted delta, including zero, for a single address.
+//!
 //! Not modelled: the recorder's writers `0x4e3c5a0` (mode 0) and `0x4e3be20` (timed modes with a
 //! non-zero length), the consumer of the recorded rows, allocation failure and unwinding.
 
@@ -38,6 +41,8 @@ pub const VAULT_CREATE_TAG: u64 = NICHE + 3;
 pub const VAULT_DEPOSIT_TAG: u64 = NICHE + 4;
 /// `vaultWithdraw` (LedgerDelta index 5); also the split body's success head.
 pub const VAULT_WITHDRAW_TAG: u64 = NICHE + 5;
+/// `vaultDistribution` (LedgerDelta index 6), passed to the sink at `0x54a5ddc`.
+pub const VAULT_DISTRIBUTION_TAG: u64 = NICHE + 6;
 /// `vaultLeaderCommission` (LedgerDelta index 7); the split's leader option when present.
 pub const VAULT_LEADER_COMMISSION_TAG: u64 = NICHE + 7;
 /// Head A compares against (`0x5595a67`, `0x5596c2c`) and the split's absent leader option
@@ -120,12 +125,20 @@ impl VaultCreate {
     }
 }
 
-/// The LedgerDelta variants recorded by A and by the create body.
+/// An unsigned amount in whole USDC and the vault whose distribution produced it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct VaultDistribution {
+    pub usdc: f64,
+    pub vault: Address,
+}
+
+/// LedgerDelta variants recorded by vault transfers, creation and distribution.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum LedgerDelta {
     VaultCreate(VaultCreate),
     VaultDeposit(VaultDeposit),
     VaultWithdraw(VaultWithdraw),
+    VaultDistribution(VaultDistribution),
     VaultLeaderCommission(VaultLeaderCommission),
 }
 
@@ -153,6 +166,7 @@ impl LedgerDelta {
             LedgerDelta::VaultCreate(_) => VAULT_CREATE_TAG,
             LedgerDelta::VaultDeposit(_) => VAULT_DEPOSIT_TAG,
             LedgerDelta::VaultWithdraw(_) => VAULT_WITHDRAW_TAG,
+            LedgerDelta::VaultDistribution(_) => VAULT_DISTRIBUTION_TAG,
             LedgerDelta::VaultLeaderCommission(_) => VAULT_LEADER_COMMISSION_TAG,
         }
     }
@@ -176,6 +190,10 @@ impl LedgerDelta {
                 buf[0x18..0x2c].copy_from_slice(&c.vault);
             }
             LedgerDelta::VaultDeposit(d) => {
+                put_f64(buf, 0x08, d.usdc);
+                buf[0x10..0x24].copy_from_slice(&d.vault);
+            }
+            LedgerDelta::VaultDistribution(d) => {
                 put_f64(buf, 0x08, d.usdc);
                 buf[0x10..0x24].copy_from_slice(&d.vault);
             }
@@ -203,7 +221,7 @@ impl LedgerDelta {
         buf
     }
 
-    /// Read one of the four variants back; `None` for any other head.
+    /// Read a supported variant back; `None` for any other head.
     pub fn from_image(buf: &[u8; DELTA_LEN]) -> Option<Self> {
         Some(match head(buf) {
             VAULT_CREATE_TAG => LedgerDelta::VaultCreate(VaultCreate {
@@ -212,6 +230,10 @@ impl LedgerDelta {
                 vault: address_at(buf, 0x18),
             }),
             VAULT_DEPOSIT_TAG => LedgerDelta::VaultDeposit(VaultDeposit {
+                usdc: f64_at(buf, 0x08),
+                vault: address_at(buf, 0x10),
+            }),
+            VAULT_DISTRIBUTION_TAG => LedgerDelta::VaultDistribution(VaultDistribution {
                 usdc: f64_at(buf, 0x08),
                 vault: address_at(buf, 0x10),
             }),
@@ -240,6 +262,19 @@ impl LedgerDelta {
 pub struct LedgerEvent {
     pub users: Vec<Address>,
     pub delta: LedgerDelta,
+}
+
+/// Build one recording event from the signed, price-converted micro-USDC delta
+/// in r12 at `0x54a5d6e`. The address is the current delta key, including the
+/// vault itself for its debit. The sign is absent from the recorded amount.
+pub fn distribution_event(user: Address, vault: Address, converted_usdc: i64) -> LedgerEvent {
+    LedgerEvent {
+        users: vec![user],
+        delta: LedgerDelta::VaultDistribution(VaultDistribution {
+            usdc: converted_usdc.unsigned_abs() as f64 / 1e6,
+            vault,
+        }),
+    }
 }
 
 /// Events A records for a deposit through the move core `0x44ae810` (`r9b = 0`): one

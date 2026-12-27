@@ -64,3 +64,59 @@ python3 -B "$p/verify.py" >work/vault-routers.log
 cmp "$p/offline.log" work/vault-routers.log
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## RE-010 #3925 · Whole distribution calls and the recorded event
+
+The follow-up at caafbe0c21e runs all three router arms through return
+on the [lifecycle scenarios](../RE-010-i3925-vaults-lifecycle-whole-calls/).
+Each arm reproduces the same 14,163 lines read by the Rust action-dispatch
+test, including cash, follower balances, basis, totals, flags and rejections.
+Of 140 distribution attempts, one per arm returns 0x154 before the call
+(amount >= 0xccccccccccccccc), 35 fail in the callee and 104 succeed.
+Inverting the JNE just after Vault::distribute on the first payout changes
+state even though the replies are identical. See [whole.log](whole.log).
+
+The large Exchange layout shifts the suffix at +0x7c0 by 0xb70. The check
+keeps the same live maps, balances and depositors. It carries the extra
+region between distributions, starting with an empty recording vector.
+Only that layout reads the recording clock. Its inline state changes are
+confined to the vector at +0x1008. It appends 527 rows of 0xf8 bytes
+through 0x54a5ddc, slot 0x64ebc18 and the
+[recording sink](../RE-010-node115-vault-ledger-events/) at 0x51fb310.
+For each append the probe checks the one-element users vector, vault,
+delta head, block time and allocation extent.
+
+[distribution.tsv](distribution.tsv) records four tab-separated fields
+in append order. The first three are inputs observed at 0x54a5d6e and
+the last is output read from the appended row after return.
+
+| Field | Source |
+| --- | --- |
+| Signed amount in micro-USDC after price conversion | R12 |
+| Address of the delta entry | 20 bytes at RSP+0x30 |
+| Vault key | 20 bytes at R15 |
+| First 36 bytes of LedgerDelta | row+0x18 through row+0x3b |
+
+The body takes the absolute value, converts to f64 and divides by one
+million. LedgerDelta index 6 is vaultDistribution, confirmed separately
+by serializer 0x53d2ff0. The vault's debit also has a single user, the
+vault itself. The corpus includes 104 negative, 52 zero and 371 positive
+converted amounts. Rust reconstructs these fields from the signed input
+and addresses, checks the round trip, preserves the unwritten tail and
+distinguishes an otherwise identical deposit tag.
+
+This is synthetic offline interpretation with the lifecycle packet's
+memory, allocator, libc and logging models. Import 0x64e1248 is checked
+as clock_gettime and returns a fixed 60 seconds plus 5 nanoseconds for
+CLOCK_REALTIME. Setup and non-distribution actions use the original arm
+set. The Rust event helper starts after conversion, accepts a single
+delta and does not implement a persistent recorder in hl-node. No event
+context hash, unwinding, byte match or new gate is claimed.
+
+```sh
+p=research/work-items/RE-001-i3925-vaults-router-receivers
+python3 -B "$p/whole.py" >work/vault-whole.log
+cmp "$p/whole.log" work/vault-whole.log
+cargo +1.95.0 test --locked --offline --manifest-path src/vaults/Cargo.toml --test ledger_events_115
+cargo +1.95.0 test --locked --offline --manifest-path src/action-dispatch/Cargo.toml --test vault_lifecycle_115
+```
