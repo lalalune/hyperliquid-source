@@ -22,6 +22,14 @@ step stores to box +0x28. This tool binds the store:
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import json
 import re
@@ -113,7 +121,7 @@ def bind(data, fdes):
         raise ValueError('begin_block path changed')
 
     base, code = text(data)
-    runs = [hex(base + m.start()) for m in re.finditer(re.escape(bytes.fromhex(ADVANCE_RUN)), code)]
+    runs = [hex(base + m.start()) for m in re.finditer(re.escape(strict_fromhex(ADVANCE_RUN)), code)]
     if runs != ['0x54838d3', '0x5483fd3']:
         raise ValueError('height advance run census changed')
     layouts = {}
