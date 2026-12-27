@@ -40,6 +40,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -422,7 +441,7 @@ def rela_entries(data):
         blob = data[section['offset']:
                     section['offset'] + section['size']]
         for i in range(0, len(blob) - 23, 24):
-            off, info, addend = struct.unpack_from('<QQq', blob, i)
+            off, info, addend = _unpack_from_strict('<QQq', blob, i)
             entries[off] = (info & 0xFFFFFFFF, info >> 32, addend)
     return entries
 
@@ -437,11 +456,11 @@ def dynsym_name(data, index):
         raise ValueError(f'dynsym index {index} out of range')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
-    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    sh_link = _unpack_from_strict('<I', data, shoff + ds_idx * entsize + 40)[0]
     if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
         raise ValueError(f'invalid .dynsym sh_link {sh_link}')
     st = secs[sh_link]
-    name_off = struct.unpack_from('<I', data, ds['offset'] + 24 * index)[0]
+    name_off = _unpack_from_strict('<I', data, ds['offset'] + 24 * index)[0]
     if name_off >= st['size']:
         raise ValueError(f'dynsym name offset {name_off} outside string table')
     start = st['offset'] + name_off
@@ -503,7 +522,7 @@ def table_entries(data, base, lo, hi, count=4):
     raw = data[offset:offset + 4 * count]
     out = []
     for i in range(count):
-        delta = struct.unpack_from('<i', raw, 4 * i)[0]
+        delta = _unpack_from_strict('<i', raw, 4 * i)[0]
         target = base + delta
         check(lo <= target < hi,
               f'table {hex(base)} entry {i} escapes its body')
