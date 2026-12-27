@@ -405,6 +405,21 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 in (2, 3) and window[pos + 1] & 3 == 1
+            and not window[pos + 1] & 0x84
+            and ((window[pos] & 31 == 2 and window[pos + 2] == 0x13)
+                 or (window[pos] & 31 == 3 and window[pos + 2] == 0x1D))):
+        to_half = window[pos] & 31 == 3
+        rex = ((0 if window[pos] & 0x80 else 4)
+               | (0 if window[pos] & 0x40 else 2)
+               | (0 if window[pos] & 0x20 else 1))
+        pos += 3
+        reg, rm = modrm(vector=True)
+        if to_half:
+            value = immediate(1) & 0xFF
+            return finish("vcvtps2ph", rm, ("x", reg), w=16, target=value)
+        return finish("vcvtph2ps", ("x", reg), rm, w=16)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1213,6 +1228,49 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vcvtph2ps", "vcvtps2ph"):
+            if op == "vcvtph2ps":
+                src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                       else self.memory.read(self.address(row.b), 8))
+                result = 0
+                for index in range(4):
+                    half = (src >> (16 * index)) & 0xFFFF
+                    value = struct.unpack(
+                        "<e", struct.pack("<H", half))[0]
+                    result |= struct.unpack(
+                        "<I", struct.pack("<f", value))[0] << (32 * index)
+                self.xmm[row.a[1]] = result
+            else:
+                src = self.xmm[row.b[1]]
+                result = 0
+                for index in range(4):
+                    value = struct.unpack(
+                        "<f", struct.pack(
+                            "<I", (src >> (32 * index)) & 0xFFFFFFFF))[0]
+                    try:
+                        half = struct.unpack(
+                            "<H", struct.pack("<e", value))[0]
+                    except OverflowError:
+                        half = 0x7C00 if value > 0 else 0xFC00
+                    mode = row.target & 3
+                    if mode and value == value and abs(value) != float("inf"):
+                        approx = struct.unpack(
+                            "<e", struct.pack("<H", half))[0]
+                        step = 0
+                        if mode == 1 and approx > value:
+                            step = -1
+                        elif mode == 2 and approx < value:
+                            step = 1
+                        elif mode == 3 and abs(approx) > abs(value):
+                            step = -1
+                        if step:
+                            magnitude = (half & 0x7FFF) + step
+                            half = (half & 0x8000) | max(0, magnitude)
+                    result |= half << (16 * index)
+                if row.a[0] == "x":
+                    self.xmm[row.a[1]] = result
+                else:
+                    self.memory.write(self.address(row.a), 8, result)
         else:
             self.step_vector(row, op)
         return row.next
