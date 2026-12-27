@@ -13,6 +13,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-ip-permit-state'
@@ -141,8 +166,8 @@ def analyze(data):
         frames={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            frames[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'role':role,'start':hex(a),'end':hex(b),'bytes':b-a,'instructions':101 if role=='step' else 255,'file_offset':hex(off),'sha256':sha,'frames':frames})
+            frames[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'bytes':b-a,'instructions':101 if role=='step' else 255,'file_offset':_hex_strict(off),'sha256':sha,'frames':frames})
     return {'target_sha256':SHA,'owners':owners,'parameters':p,
             'capacity_guard_pass_domain':[0,(1<<61)-1],
             'initial_state_equation':'word=2*capacity; even, <=2^62-2; bit0 clear',
@@ -150,8 +175,8 @@ def analyze(data):
             'local_failure_output_tags':{'odd_gate':0,'empty_gate':1,'provider_zero':'provider byte propagated'},
             'provider_success_output':'owner pointer at+0; dword1 at+8; provider word at+0x10 and dword at+0x18',
             'provider_failure_followup':'after raw output stores, byte CAS at owner+0x10 then opaque call5ce5310 with (owner+0x10,1,owner+0x10), then owner decrement',
-            'relative_bindings':{hex(a):hex(v) for a,v in BINDINGS.items()},
-            'direct_bindings':{hex(a):hex(v) for a,v in DIRECT.items()},
+            'relative_bindings':{_hex_strict(a):_hex_strict(v) for a,v in BINDINGS.items()},
+            'direct_bindings':{_hex_strict(a):_hex_strict(v) for a,v in DIRECT.items()},
             'captured_code_executed':False,
             'limits':'Static constructor initialization prefix and conditional packed-state attempt only. No complete constructor return, IP/key/cache policy, original Rust layout/error ABI, all callers, helper/rollback/unwind closure, concurrency fairness/exclusion guarantee or gate. No post-INC signed-value interpretation of JLE is assumed.'}
 
