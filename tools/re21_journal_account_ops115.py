@@ -13,6 +13,21 @@ touch rules, balance borrow/carry rules, journal tags 2/4/7/0xb, the ERC-20 styl
 collision rule and the exact order of side effects before each failure.  Negative controls show that wrong
 reconstructions, corrupted code bytes and out-of-range inputs are detected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -481,7 +496,7 @@ def read_consts(image):
 
 
 def region(m, at):
-    return next(buf for lo, hi, buf in m.regions if lo == at)
+    return _next_required((buf for lo, hi, buf in m.regions if lo == at), 'buf matching lo == at')
 
 
 def snapshot(m, c, events, blocks):
@@ -647,7 +662,7 @@ def make_world(s, shape):
 def bucket_of(world, addr):
     if type(world) is not dict or type(addr) not in (bytes, bytearray):
         raise ValueError('bucket_of requires exact dict world and exact bytes/bytearray addr')
-    return next((i, b) for i, b in world["slots"].items() if bytes(b[:20]) == addr)
+    return _next_required(((i, b) for i, b in world["slots"].items() if bytes(b[:20]) == addr), '(i, b) matching bytes(b[:20]) == addr')
 
 
 def rand_journal(s, n, tags):
