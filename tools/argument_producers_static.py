@@ -69,6 +69,25 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -3344,7 +3363,7 @@ def _rela_entries(data, secs):
         blob = _section_bytes(data, secs, sec['address'],
                               sec['address'] + sec['size'])
         for off in range(0, len(blob) - 23, 24):
-            r_offset, r_info, r_addend = struct.unpack_from('<QQq', blob, off)
+            r_offset, r_info, r_addend = _unpack_from_strict('<QQq', blob, off)
             entries.append((r_offset, r_info & 0xFFFFFFFF, r_info >> 32,
                             r_addend))
     return entries
@@ -3355,10 +3374,10 @@ def _dynsym_name(data, secs, index):
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
     dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
-    link = struct.unpack_from('<I', data, shoff + dynsym_idx * entsize + 40)[0]
+    link = _unpack_from_strict('<I', data, shoff + dynsym_idx * entsize + 40)[0]
     dynsym = secs[dynsym_idx]
     dynstr = secs[link]
-    st_name = struct.unpack_from(
+    st_name = _unpack_from_strict(
         '<I', data, dynsym['offset'] + index * 24)[0]
     table = _section_bytes(data, secs, dynstr['address'],
                            dynstr['address'] + dynstr['size'])
@@ -3613,7 +3632,7 @@ def _e8_callers(data, secs, ordered, targets):
         j = tbody.find(b'\xe8', pos)
         if j < 0:
             break
-        rel = struct.unpack_from('<i', tbody, j + 1)[0]
+        rel = _unpack_from_strict('<i', tbody, j + 1)[0]
         tgt = tva + j + 5 + rel
         if tgt in want:
             hits[want[tgt]].append((tva + j, fde_of(tva + j)))
@@ -3643,7 +3662,7 @@ def _slot_callers(data, secs, ordered, slots):
         j = tbody.find(b'\xff\x15', pos)
         if j < 0:
             break
-        disp = struct.unpack_from('<i', tbody, j + 2)[0]
+        disp = _unpack_from_strict('<i', tbody, j + 2)[0]
         tgt = tva + j + 6 + disp
         if tgt in want:
             hits[want[tgt]].append((tva + j, fde_of(tva + j)))
