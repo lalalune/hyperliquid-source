@@ -527,6 +527,9 @@ def unique_section(secs, name):
     found = [s for s in secs if s['name'] == name]
     if len(found) != 1 or found[0]['type'] == 8:
         raise ValueError('missing, duplicate or NOBITS section: ' + name)
+    _expected_type = {'.text': 1, '.rodata': 1, '.eh_frame': 1, '.eh_frame_hdr': 1, '.rela.dyn': 4, '.rela.plt': 4, '.dynsym': 11, '.dynstr': 3, '.shstrtab': 3}.get(name)
+    if _expected_type is not None and found[0]['type'] != _expected_type:
+        raise ValueError('section ' + name + ' has wrong ELF type')
     return found[0]
 
 
