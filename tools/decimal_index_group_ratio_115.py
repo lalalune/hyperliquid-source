@@ -177,7 +177,11 @@ def indexed_group_ratio(key_text, bound, groups):
     # sign-extended for the unsigned compare (cmp %rax,%rsi; jae):
     # bits above bit 31 are not part of it, so read it at native
     # width before extending.
-    if index >= (to_i32(bound) & U64_MAX):
+    # The bound is signed: a negative bound admits no index.
+    # Sign-extending it to an unsigned qword made -1 a bound
+    # of 2**64-1 that every index passes, so a large index
+    # crashed in the array guard instead of failing here.
+    if to_i32(bound) < 0 or index >= (to_i32(bound) & U64_MAX):
         # The bound failure also returns before the array is
         # indexed, so the groups guard belongs after it.
         return False, None
