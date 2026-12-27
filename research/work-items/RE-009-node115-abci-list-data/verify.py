@@ -40,6 +40,21 @@ def controls(doc, blob, node, rel):
         raise SystemExit(f'FAIL: control "{label}" was accepted')
     return len(changes)
 
+def validate_results(results, doc, counts):
+    """results.json must be exactly the census of the checked records, kinds/owners/builds included."""
+    checks.require(set(results) == {'target_sha256', 'records', 'bytes', 'pointer_slots', 'kinds', 'owners', 'builds'},
+                   'results keys')
+    checks.require(results['target_sha256'] == doc['target_sha256'], 'results target')
+    checks.require((results['records'], results['bytes'], results['pointer_slots']) ==
+                   (counts['objects'], counts['bytes'], counts['slots']), 'results.json')
+    for name in ('kinds', 'owners', 'builds'):
+        part = results[name]
+        checks.require(all(k.endswith((' objects', ' bytes')) for k in part), f'results {name} keys')
+        checks.require(sum(v for k, v in part.items() if k.endswith(' objects')) == results['records'],
+                       f'results {name} objects')
+        checks.require(sum(v for k, v in part.items() if k.endswith(' bytes')) == results['bytes'],
+                       f'results {name} bytes')
+
 
 def main():
     node = Node()
@@ -47,7 +62,7 @@ def main():
     rel = node.relocations()
     counts = check(doc, blob, node, rel)
     results = json.loads((HERE / 'results.json').read_text())
-    checks.require((results['records'], results['bytes'], results['pointer_slots']) == (counts['objects'], counts['bytes'], counts['slots']), 'results.json')
+    validate_results(results, doc, counts)
     print('OK', json.dumps(counts))
     print('controls refused', controls(doc, blob, node, rel), 'of 6')
 
