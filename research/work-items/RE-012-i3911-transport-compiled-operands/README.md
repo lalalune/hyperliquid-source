@@ -29,6 +29,9 @@ thread-local offsets, which do not count as operands that leave the function.
 
 ## What this does not show
 
+- **"Supported" is not "equal by content"** (note of 2026-12-27). The line *allocator entry point of the same name* counts operands whose symbol the build only
+  declares: 69 of the 493 and 319 of the 3,249. Without them 424 and 2,930 remain, and these are upper bounds too, because the fields inside
+  a callee, such as its own allocator calls, were not compared. Do not cite either pair as a strict count.
 - **Equal code does not choose between copies.** For the 172 fields in the second row, #115 has another function with the same
   code outside its fields. The operand could belong to that other instance.
 - The destination is read from #115 first and then compared. This is support for a read value, not a blind prediction.

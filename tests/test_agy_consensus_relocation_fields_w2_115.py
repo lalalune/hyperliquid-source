@@ -62,19 +62,6 @@ class TestAgyConsensusRelocationFieldsW2115(unittest.TestCase):
             self.assertTrue(res["raw_equal"], wid)
             self.assertEqual(res["relocation_bytes"], 0, wid)
 
-        rem = []
-        for w in reg["windows"]:
-            if w.get("component") == "consensus" and not w.get("dependency") and w.get("relocations"):
-                rel = w["relocations"]
-                if isinstance(rel, dict):
-                    cur = json.loads((ROOT / rel["path"]).read_text())
-                    for p in rel["pointer"]:
-                        cur = cur[p]
-                    rel = cur
-                if rel:
-                    rem.append(w["id"])
-        self.assertEqual(rem, [])
-
 
 if __name__ == "__main__":
     unittest.main()

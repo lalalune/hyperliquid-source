@@ -11,6 +11,7 @@ PACKET = ROOT / 'research/work-items/RE-002-node115-sysroot-generics-census'
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 NODE = ROOT / 'artifacts/node/115/hl-node'
 RUSTC = b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/'
@@ -58,7 +59,9 @@ class SysrootGenericsCensus115Tests(unittest.TestCase):
         records = self.census['records']
         self.assertEqual(sha(self.blob), self.census['bodies']['sha256'])
         self.assertEqual(self.census['summary']['windows'], len(records))
-        rows = {w['start']: w for w in self.registry['windows'] if w['id'].startswith('node115-sg-')}
+        # The dependency waves of 2026-12-27 filled the fields of some of these rows and kept the rows checked here.
+        registered = [unfilled(w, DEPENDENCY_WAVES) for w in self.registry['windows']]
+        rows = {w['start']: w for w in registered if w['id'].startswith('node115-sg-')}
         # Check the input census mask separately from the residual mask.
         path = 'research/work-items/RE-002-node115-collections-peer-relocations/previous.json'
         previous = json.loads((ROOT / path).read_bytes())
@@ -72,7 +75,7 @@ class SysrootGenericsCensus115Tests(unittest.TestCase):
             rows[w['start']] = prior
         # Several source builds cover the same FDE. Check this packet's
         # candidate even where the registry counts a different build.
-        shared = [w for w in self.registry['windows']
+        shared = [w for w in registered
                   if w.get('prior_candidate', {}).get('id', '').startswith('node115-sg-')]
         self.assertEqual(len(shared), 1)
         for active in shared:
