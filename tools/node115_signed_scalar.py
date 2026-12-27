@@ -1,4 +1,15 @@
 """Bind one Node115 signed-scalar family to native bytes; never execute the capture."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -79,7 +90,7 @@ def analyze(blob):
         tables.append({"base": hex(base), "raw": raw.hex(),
                        "destinations": [hex(base + x) for x in struct.unpack("<iiii", raw)]})
     return {"targetSha256": SHA, "coordinate": "linked ELF VA before load bias",
-            "functions": records, "relativeSlots": {hex(k): hex(v) for k, v in SLOTS.items()},
+            "functions": records, "relativeSlots": strict_dict_comp(((hex(k)), (hex(v))) for k, v in (SLOTS.items())),
             "jumpTables": tables, "targetExecuted": False}
 
 
