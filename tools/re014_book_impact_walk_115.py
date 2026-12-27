@@ -15,6 +15,27 @@ caught. No objdump or readelf output is parsed, and the binary is never executed
 """
 
 import argparse
+
+
+def _positive_int(value):
+    """argparse type for count options: a positive integer.
+
+    Bare int() accepted 0 and negative counts, which then
+    silently truncated the generated evidence (range()/slice
+    semantics) while still exiting successfully, or crashed
+    raw on modulo/division by zero. Reject them at parse
+    time with a proper argument error instead.
+    """
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "invalid positive integer: %r" % (value,))
+    if number <= 0:
+        raise argparse.ArgumentTypeError(
+            "must be a positive integer: %r" % (value,))
+    return number
+
 import hashlib
 import json
 import pathlib
@@ -1029,11 +1050,11 @@ def generate(walks, nexts, scales, probe, sample):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True)
-    parser.add_argument("--walks", type=int, default=10400)
-    parser.add_argument("--nexts", type=int, default=1600)
-    parser.add_argument("--scales", type=int, default=2000)
-    parser.add_argument("--probe", type=int, default=250)
-    parser.add_argument("--sample", type=int, default=3)
+    parser.add_argument("--walks", type=_positive_int, default=10400)
+    parser.add_argument("--nexts", type=_positive_int, default=1600)
+    parser.add_argument("--scales", type=_positive_int, default=2000)
+    parser.add_argument("--probe", type=_positive_int, default=250)
+    parser.add_argument("--sample", type=_positive_int, default=3)
     args = parser.parse_args(argv)
     files = generate(args.walks, args.nexts, args.scales, args.probe, args.sample)
     out = pathlib.Path(args.out)
