@@ -4,6 +4,28 @@ import argparse,hashlib,itertools,json,struct
 from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
+
+def _strict_json_loads(text, **kwargs):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    kwargs.setdefault("object_pairs_hook", _no_dup)
+    kwargs.setdefault("parse_constant", _no_const)
+    return json.loads(text, **kwargs)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 PACKET=ROOT/'research/work-items/RE-005-node115-gossip-response-record'
 COMPONENT=ROOT/'src/node115-gossip-response-record'
@@ -163,6 +185,6 @@ def cases():
 def corpus(data):
  p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
 def validate(binary):
- data=Path(binary).read_bytes();need(analyze(data)==json.loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
+ data=Path(binary).read_bytes();need(analyze(data)==_strict_json_loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',type=Path,default=ROOT/'artifacts/node/115/hl-node');a=p.parse_args();print(json.dumps(validate(a.binary),indent=2))
