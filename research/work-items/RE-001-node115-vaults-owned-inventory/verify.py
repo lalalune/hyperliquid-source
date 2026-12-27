@@ -33,7 +33,11 @@ def require(condition, message):
 
 def rows(packet, file="inventory.tsv"):
     with (HERE.parent / packet / file).open() as stream:
-        return list(csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE))
+        reader = csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+        require(reader.fieldnames and len(set(reader.fieldnames)) == len(reader.fieldnames), "duplicate column")
+        out = list(reader)
+        require(all(None not in r and None not in r.values() for r in out), "row width")
+        return out
 
 
 def keyed(items, column):
@@ -43,7 +47,12 @@ def keyed(items, column):
 
 
 def extents(packet):
-    return {int(r["start_va"], 16): int(r["end_va"], 16) for r in rows(packet)}
+    result = {}
+    for r in rows(packet):
+        va = int(r["start_va"], 16)
+        require(va not in result, "duplicate start")
+        result[va] = int(r["end_va"], 16)
+    return result
 
 
 def verify_locations(image, old, patch=None):
@@ -124,8 +133,12 @@ def reconcile(image):
 
 def check_other_windows():
     from byte_progress import load_registry
-    live = {w["id"]: w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"}
-    for r in rows(HERE.name, "registered-elsewhere.tsv"):
+    windows = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"]
+    live = {w["id"]: w for w in windows}
+    require(len(live) == len(windows), "duplicate window id")
+    registered = rows(HERE.name, "registered-elsewhere.tsv")
+    require(len(registered) == 139 and len({r["id"] for r in registered}) == 139, "registered census")
+    for r in registered:
         w = live[r["id"]]
         require((w["start"], w["end"], w["component"]) ==
                 (int(r["start"], 16), int(r["end"], 16), r["component"]), r["id"])
