@@ -394,6 +394,10 @@ class TlsObject:
         self.mark_dropped()
         if discriminant == 2:
             return None
+        # Transition the discriminant to the already-dropped
+        # value: it was never stored, so a second call on this
+        # handle decremented and dropped again.
+        self.discriminant = 2
         self.refcount = (refcount - 1) & ((1 << 64) - 1)
         if self.refcount == 0:
             self.dropped = True
