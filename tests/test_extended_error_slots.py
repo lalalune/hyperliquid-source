@@ -46,6 +46,8 @@ class ExtendedErrorSlotsTest(unittest.TestCase):
         self.assertEqual(self.payload, self.retained)
 
     def test_manifest_matches_packet_files(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-005-node115-extended-error-slots/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'forwarder_30_source.objdump.txt', 'forwarder_48_cause.objdump.txt', 'records.json', 'slot_38_type_id.objdump.txt', 'slot_40_description.objdump.txt', 'slot_50_provide.objdump.txt', 'wrapper_discriminator.objdump.txt'])
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
         self.assertTrue(lines)
         for line in lines:
