@@ -10,6 +10,27 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _int_from_bytes_strict(data, byteorder="big", *, signed=False,
+                           _expected_width=None):
+    """int.from_bytes that refuses a truncated/overlong slice.
+
+    Slicing never raises: raw[offset:offset + width] on a short buffer
+    silently yields fewer than width bytes, and int.from_bytes then
+    returns a plausible smaller value with the missing high bytes
+    treated as absent instead of failing on the truncated field.
+    Reject any bytes-like input whose length differs from the width
+    the slice was meant to read; an expected width of 0 still yields
+    0, and every exact-width input behaves exactly as int.from_bytes.
+    """
+    if _expected_width is not None and isinstance(
+            data, (bytes, bytearray, memoryview)):
+        if len(data) != _expected_width:
+            raise ValueError(
+                "truncated integer field: expected %d byte(s), got %d"
+                % (_expected_width, len(data)))
+    return int.from_bytes(data, byteorder, signed=signed)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -545,7 +566,7 @@ def checked_operands(data, sec_rows):
         raw = read_va(data, sec_rows, va, len(bytes.fromhex(pin)), True)
         if raw.hex() != pin or offset + size > len(raw):
             raise ValueError('changed selected operand: ' + label)
-        value = int.from_bytes(raw[offset:offset + size], 'little')
+        value = _int_from_bytes_strict(raw[offset:offset + size], 'little', _expected_width=(size))
         if value != expected:
             raise ValueError('unexpected operand value: ' + label)
         rows.append((label, hex(va), raw.hex(), offset, size, hex(value)))
@@ -923,7 +944,7 @@ def checked_selector(data, sec_rows, relocations):
     return {'descriptor_va': hex(va), 'key_va': hex(relocations[va][2]),
             'key': key.decode('ascii'), 'key_length': length,
             'key_first_u64': int.from_bytes(first, 'little'),
-            'key_last_u16': int.from_bytes(last[:2], 'little'),
+            'key_last_u16': _int_from_bytes_strict(last[:2], 'little', _expected_width=(2)),
             'matched_suffix': matched.decode('ascii'), 'other_suffix': fallback.decode('ascii'),
             'meaning': 'selected input descriptor; formatter and runtime filesystem are boundaries'}
 
@@ -941,8 +962,8 @@ def select_suffix(key, selector):
         raise ValueError('selector constants must pin the ten-byte key')
     if len(key) != selector['key_length']:
         return selector['other_suffix']
-    difference = ((int.from_bytes(key[:8], 'little') ^ selector['key_first_u64']) |
-                  (int.from_bytes(key[8:10], 'little') ^ selector['key_last_u16']))
+    difference = ((_int_from_bytes_strict(key[:8], 'little', _expected_width=(8)) ^ selector['key_first_u64']) |
+                  (_int_from_bytes_strict(key[8:10], 'little', _expected_width=(2)) ^ selector['key_last_u16']))
     return selector['matched_suffix'] if difference == 0 else selector['other_suffix']
 
 
