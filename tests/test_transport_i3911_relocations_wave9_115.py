@@ -38,6 +38,8 @@ def _find_binary() -> Path | None:
 
 class TestTransportRelocationsWave9(unittest.TestCase):
     def test_manifest_and_hygiene(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i3911-transport-relocations-wave9/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'placed.bin', 'rebuild.py', 'specs.json'])
         mp = PACKET_DIR / "MANIFEST.sha256"
         self.assertTrue(mp.is_file())
         entries = verify_packets.parse_manifest(mp)
