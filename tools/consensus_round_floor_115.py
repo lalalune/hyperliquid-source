@@ -362,6 +362,45 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte in (0xC4, 0xC5) and not opsize and not rep and not repne and not rex:
+        # AVX-512 mask unpack (VEX.L1.0F 4B /r):
+        # kunpckbw (66 prefix pp=01, W=0),
+        # kunpckwd (pp=00, W=0), kunpckdq
+        # (pp=00, W=1, three-byte VEX only).
+        # The VEX L bit is an opcode extension
+        # here and must be set; dest k is the
+        # ModRM reg (R must be set, k0-k7),
+        # src1 k is VEX.vvvv (high bit set,
+        # k0-k7, carried in cc), src2 k is the
+        # ModRM r/m, register form only
+        # (mod=3).  X/B are ignored by the CPU
+        # for this form.  Anything else falls
+        # through to EvidenceError.
+        _vex = window[pos:pos + 4]
+        if byte == 0xC5:
+            _w, _hdr, _op_at = 0, _vex[0], 1
+            _ok = _hdr & 0x80 != 0
+        else:
+            _w = _vex[1] >> 7
+            _hdr, _op_at = _vex[1], 2
+            _ok = _vex[0] & 0x9F == 0x81
+        if _ok and _vex[_op_at] == 0x4B and _hdr & 0x44 == 0x44:
+            _pp = _hdr & 3
+            _op = None
+            if _pp == 1 and not _w:
+                _op = "kunpckbw"
+            elif _pp == 0:
+                _op = "kunpckdq" if _w else "kunpckwd"
+            if _op is not None:
+                _modrm = _vex[_op_at + 1]
+                if _modrm >> 6 != 3:
+                    raise EvidenceError("kunpck register at %#x" % va)
+                pos += _op_at + 2
+                return finish(_op, ("k", (_modrm >> 3) & 7),
+                              ("k", _modrm & 7),
+                              {"kunpckbw": 2, "kunpckwd": 4,
+                               "kunpckdq": 8}[_op],
+                              cc=(~(_hdr >> 3)) & 7)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1470,6 +1509,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("kunpckbw", "kunpckwd", "kunpckdq"):
+            # AVX-512 mask unpack (VEX.L1.0F 4B
+            # /r): dest k (row.a) gets the low
+            # half of src1 k (VEX.vvvv, in cc)
+            # in its high half and the low half
+            # of src2 k (row.b) in its low half:
+            # kunpckbw 8+8 bits, kunpckwd 16+16,
+            # kunpckdq 32+32, zero-extended
+            # above the destination width; high
+            # source bits are ignored.  These
+            # emulators had no k model in some
+            # modules, so Machine carries
+            # self.k[0..7].  Native-verified
+            # against AVX512BW/DQ execution.
+            # Sources are read before dest is
+            # written, so dest may alias either.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = {"kunpckbw": 8, "kunpckwd": 16,
+                     "kunpckdq": 32}[op]
+            half = (1 << bits) - 1
+            self.k[row.a[1]] = ((self.k[row.cc] & half) << bits
+                                | (self.k[row.b[1]] & half))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
