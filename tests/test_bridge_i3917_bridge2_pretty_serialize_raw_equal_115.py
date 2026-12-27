@@ -19,7 +19,7 @@ from verify_packets import parse_manifest, resolved
 class TestBridgeI3917Bridge2PrettySerializeRawEqual115(unittest.TestCase):
     def test_manifest_sha256(self):
         rows = parse_manifest(PACKET / "MANIFEST.sha256")
-        self.assertGreaterEqual(len(rows), 5)
+        self.assertEqual({name.strip() for _, name in rows}, {'README.md', 'comparison.json', 'placed.bin', 'previous.json', 'rebuild.py', 'reserve_candidates.json'})
         for digest, rel in rows:
             target = resolved(ROOT, PACKET, rel)
             self.assertIsNotNone(target, rel)
