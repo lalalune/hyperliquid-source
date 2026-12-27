@@ -22,6 +22,46 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-fee-schedule-gate'
@@ -178,7 +218,7 @@ def parse_loop(data, start, head):
 
 def loop_passes(desc, values):
     """Independent interpretation of a decoded certificate (not a CPU model)."""
-    cc, threshold = desc['exit_when_remaining'].split()
+    cc, threshold = _ascii_ws_split(desc['exit_when_remaining'])
     threshold = int(threshold)
     remaining, i = len(values), 0
     while True:
@@ -226,8 +266,8 @@ def parse_helper(data):
 
 def helper_any(desc, size, values):
     """Independent interpretation of the decoded helper certificate."""
-    exit_cc = desc['exit_if'].split()[1]
-    cont_cc = desc['continue_if'].split()[1]
+    exit_cc = _ascii_ws_split(desc['exit_if'])[1]
+    cont_cc = _ascii_ws_split(desc['continue_if'])[1]
     remaining, i = len(values), 0
     if size < 2:
         if remaining == 0:
@@ -302,8 +342,8 @@ def parse_pairs_and_ranges(data):
 
 def pair_passes(desc, pairs):
     prev_a = prev_b = 0.0
-    fa = desc['first_component_fail_if'].split()[1]
-    sb = desc['second_component_continue_if'].split()[1]
+    fa = _ascii_ws_split(desc['first_component_fail_if'])[1]
+    sb = _ascii_ws_split(desc['second_component_continue_if'])[1]
     for a, b in pairs:
         cf, zf = flags('f64', a, prev_a)
         if taken(fa, cf, zf):
@@ -321,10 +361,10 @@ def pair_passes(desc, pairs):
 
 def range_passes(desc, value):
     cf, zf = flags('f64', 0.0, value)
-    if taken(desc['lower_fail_if'].split()[1], cf, zf):
+    if taken(_ascii_ws_split(desc['lower_fail_if'])[1], cf, zf):
         return False
     cf, zf = flags('f64', value, desc['upper'])
-    return not taken(desc['upper_fail_if'].split()[1], cf, zf)
+    return not taken(_ascii_ws_split(desc['upper_fail_if'])[1], cf, zf)
 
 
 def certificate(data):
@@ -409,7 +449,7 @@ def native_cfg(asm, start, end):
     for line in asm.splitlines():
         m = re.match(r'^\s*([0-9a-f]+):\t(?:[0-9a-f]{2} )+\s*\t(.*)$', line)
         if m:
-            rows.append((int(m[1], 16), m[2].strip()))
+            rows.append((int(m[1], 16), _ascii_ws_strip(m[2])))
     addrs = [a for a, _ in rows]
     succ, text, indirect = {}, dict(rows), []
     for i, (a, ins) in enumerate(rows):
@@ -555,7 +595,7 @@ def generate(binary, output):
             'rsp_0x100_0x10f_stores': sorted(hex(a) for a in x100_w),
             'failure_path_rbx_writes_before_return_copy': sorted(hex(a) for a in rbx_w if WINDOWS['failure'][0] <= a < 0x36a2bfe or ONCE[0] <= a < ONCE[1]),
             'failure_path_branch_targets_forward_in_window': forward_only(text, RANGE_FAIL, 0x36a2bfe),
-            'failure_entry_once_branch': [text[0x36a2ade].split()[0], text[ONCE[1]-5].split()[0]+' '+text[ONCE[1]-5].split()[1]],
+            'failure_entry_once_branch': [_ascii_ws_split(text[0x36a2ade])[0], _ascii_ws_split(text[ONCE[1]-5])[0]+' '+_ascii_ws_split(text[ONCE[1]-5])[1]],
             'indirect_jumps_reachable_from_rdi_copy_before_spill': sorted(hex(a) for a in indirect if a in reach_until(succ, succ[0x36a1c31][0], 0x36a1def)),
             'indirect_jumps_reachable_from_reload_before_pair_load': sorted(hex(a) for a in indirect if a in reach_until(succ, succ[0x36a20ad][0], 0x36a2847)),
             'scope': 'direct-edge GNU decode only; indirect jumps are listed, not followed; memory aliasing through non-RSP pointers is not excluded'}
