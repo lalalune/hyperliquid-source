@@ -51,8 +51,11 @@ def pinned(file, pins):
 
 def symbols(pins):
     # Neither peer holds the trailing-row target bytes.
-    trigger = json.loads(pinned(packet(TRIGGER, "compiled.json"), pins))["records"][0]
-    info = json.loads(pinned(packet(INFO, "census.json"), pins))["records"][0]
+    trigger_rows = json.loads(pinned(packet(TRIGGER, "compiled.json"), pins))["records"]
+    info_rows = json.loads(pinned(packet(INFO, "census.json"), pins))["records"]
+    check(len(trigger_rows) == 1, "trigger records")
+    check(len(info_rows) == 1, "info records")
+    trigger, info = trigger_rows[0], info_rows[0]
     table = {}
     for row in (trigger, info):
         for field in row["relocations"]:
@@ -69,6 +72,7 @@ def symbols(pins):
                    if (peer["start"], role) in table]
         if role not in ("scale", "vector"):
             check(len({value for _, value in choices}) == 1, f"peer disagreement: {role}")
+        check(choices, f"missing peer role {role}")
         addresses[role] = choices[0]
     for role, peer in (("normal", trigger), ("describe", description)):
         addresses[role] = peer["start"], (peer["start"], 4, -4)
@@ -93,7 +97,9 @@ def place(raw, fields, addresses):
 
 def replay(pins):
     raw = pinned(packet(SOURCE, "bodies.bin"), pins)
-    prior = json.loads(pinned(packet(SOURCE, "census.json"), pins))["records"][0]
+    prior_rows = json.loads(pinned(packet(SOURCE, "census.json"), pins))["records"]
+    check(len(prior_rows) == 1, "source records")
+    prior = prior_rows[0]
     check(prior["start"] == START and prior["end"] - START == len(raw) == 1889, "extent")
     check(sha(raw) == prior["source_body_sha256"], "compiler section")
     fields = prior["relocations"]
