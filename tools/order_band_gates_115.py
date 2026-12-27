@@ -520,6 +520,10 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0x7C, 0x7D, 0xD0) and (opsize or repne) and not (opsize and repne) and not rep:
+            reg, rm = modrm(True)
+            name = {(0x7C, True): "haddpd", (0x7C, False): "haddps", (0x7D, True): "hsubpd", (0x7D, False): "hsubps", (0xD0, True): "addsubpd", (0xD0, False): "addsubps"}[(two, opsize)]
+            return finish(name, ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1098,6 +1102,34 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("haddps", "haddpd", "hsubps", "hsubpd", "addsubps", "addsubpd"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            double = op.endswith("pd")
+            size = 8 if double else 4
+            def lane(value, index):
+                raw = (value >> (8 * size * index)) & MASK[size]
+                if double:
+                    return to_float(raw)
+                return struct.unpack("<f", struct.pack("<I", raw))[0]
+            def bits(value):
+                if double:
+                    return to_bits(value)
+                try:
+                    return struct.unpack("<I", struct.pack("<f", value))[0]
+                except OverflowError:
+                    return 0xFF800000 if value < 0 else 0x7F800000
+            out = []
+            if op.startswith("addsub"):
+                for index in range(16 // size):
+                    a, b = lane(left, index), lane(right, index)
+                    out.append(bits(a - b if index % 2 == 0 else a + b))
+            else:
+                for value in (left, right):
+                    for index in range(0, 16 // size, 2):
+                        a, b = lane(value, index), lane(value, index + 1)
+                        out.append(bits(a + b if "add" in op else a - b))
+            self.xmm[row.a[1]] = sum(
+                value << (8 * size * index) for index, value in enumerate(out))
         else:
             self.step_vector(row, op)
         return row.next
