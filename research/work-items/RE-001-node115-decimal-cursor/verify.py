@@ -37,7 +37,19 @@ def check_manifest(packet=PACKET, root=ROOT):
     return len(entries)
 
 
+EXPECTED_README_MD_SHA256 = 'fa3665e82b8afa86e1cb7413b0a903cbc8d95c277c4fce63ef705b768e86aa25'
+
+def readme_md_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_README_MD_SHA256 else 'README.md'
+
+
 def verify():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if readme_md_exact_mismatch(open(_exact_dir / 'README.md', 'rb').read()):
+        raise AssertionError('README.md exact mismatch')
     entries = check_manifest()
     sys.path.insert(0, str(ROOT / 'tools'))
     import node115_decimal_cursor as producer
