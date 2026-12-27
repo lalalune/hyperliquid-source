@@ -472,6 +472,29 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        if (evex_map == 2 and evex_pp == 1 and evex_ll == 2
+                and window[pos] & 0x0C == 0 and window[pos + 2] & 0x08
+                and not window[pos + 2] & 0x97 & ~0x60
+                and evex_op in (0xC8, 0xCA, 0xCC)):
+            dest_ext = ((~(window[pos] >> 7)) & 1) << 3
+            dest_ext |= ((~(window[pos] >> 4)) & 1) << 4
+            src_ext = ((~(window[pos] >> 5)) & 1) << 3
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                rm = ("x", rm[1] + src_ext - ((rex & 1) << 3))
+            stem = {0xC8: "vexp2", 0xCA: "vrcp28", 0xCC: "vrsqrt28"}[evex_op]
+            return finish(stem + ("pd" if evex_w else "ps"),
+                          ("x", reg + dest_ext - ((rex & 4) << 1)), rm, 64)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1300,6 +1323,43 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vexp2ps", "vexp2pd", "vrcp28ps", "vrcp28pd",
+                    "vrsqrt28ps", "vrsqrt28pd"):
+            zmm = getattr(self, "zmm", None)
+            if zmm is None:
+                zmm = self.zmm = [0] * 32
+            if row.b[0] == "x":
+                second = zmm[row.b[1]]
+            else:
+                second = int.from_bytes(
+                    self.memory.bytes_at(self.address(row.b), 64), "little")
+            size = 8 if op.endswith("pd") else 4
+            result = 0
+            for lane in range(64 // size):
+                bits = second >> (8 * size * lane) & MASK[size]
+                value = struct.unpack("<d" if size == 8 else "<f",
+                                      bits.to_bytes(size, "little"))[0]
+                try:
+                    if op.startswith("vexp2"):
+                        out = 2.0 ** value
+                    elif op.startswith("vrcp28"):
+                        out = 1.0 / value
+                    else:
+                        out = 1.0 / math.sqrt(value)
+                except (ValueError, OverflowError, ZeroDivisionError):
+                    out = float("nan")
+                if out != out:
+                    out_bits = 0x7FF8000000000000 if size == 8 else 0x7FC00000
+                elif abs(out) == math.inf:
+                    out_bits = (0xFFF0000000000000 if out < 0 else
+                                0x7FF0000000000000) if size == 8 else (
+                                0xFF800000 if out < 0 else 0x7F800000)
+                else:
+                    out_bits = int.from_bytes(
+                        struct.pack("<d" if size == 8 else "<f", out),
+                        "little")
+                result |= out_bits << (8 * size * lane)
+            zmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
