@@ -81,7 +81,7 @@ masking linked addresses. Another 2.4 MB is not yet assigned to a module or a ma
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **99%** | 486 of 488 | 736 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,902 of 5,918 | 9,240 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,512 of 6,544 | 4,918 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **97%** | 6,513 of 6,544 | 4,918 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **95%** | 856 of 864 | 1,577 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **94%** | 1,051 of 1,068 | 1,227 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **94%** | 753 of 762 | 841 KB |
@@ -107,16 +107,21 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 
 [Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**.
 The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
-has 5,247 functions. After placement, 5,235 match #115, including the
+has 5,247 functions. After placement, 5,236 match #115, including the
 [borrowed-row map](research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/)
-registered under Orderbook. Twelve functions still lack an exact match
-(54,109 bytes). This list includes dependency functions and
+registered under Orderbook. Eleven functions still lack an exact match
+(52,732 bytes). This list includes dependency functions and
 differs from the first-party registry total above.
+
+The [critical-message counter](research/work-items/RE-002-i11364-unwind-sweep-foundation-critical-count/)
+matches all 1,377 code bytes after placement and its full unwind record.
+Changing rustc-hash from 2.1.0 to 2.1.1 changes a single byte in this
+function, the rotation count from 20 to 26.
 
 [Two MessagePack readers](research/work-items/RE-001-i3906-foundation-rmp-key-flow/)
 preserve all 20 key bytes with spare capacity and after vector growth.
 Their unwind records match, but 21 and 19 code bytes still differ outside
-relocations. Both remain among the twelve open functions.
+relocations. Both remain among the eleven open functions.
 
 [Three collectors called by the map constructors](research/work-items/RE-002-i11364-unwind-sweep-foundation-slot-collect/)
 match 2,134 bytes after placement and all three unwind records. They
@@ -150,7 +155,7 @@ resolve the other six padding differences and add 22 comparisons.
 The [alert builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-alerts/)
 add five exact comparisons. [JSON report writers and their callers](research/work-items/RE-002-i11364-unwind-sweep-foundation-reports/)
 add 40 more, including all 40 exception tables. Across the full list,
-4,898 unwind records match exactly and 349 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+4,899 unwind records match exactly and 348 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
 cover 58 data addresses, including literals shared with EVM RPC and the Info API. Another 228
 referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)

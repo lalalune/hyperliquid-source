@@ -4,6 +4,9 @@
 
 use crate::state_guards::{try_bole_amount, BoleAccess, BoleOperation, BoleSimulationMode};
 
+mod update;
+pub use update::ReserveMathError;
+
 const SCALE: u64 = 100_000_000_000_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -212,38 +215,22 @@ impl Deposit {
         let equity = reserve.equity()?;
         let old = leg.shares;
 
-        // 0x2bbf970 uses floor shares for both deposits. Repaying the
-        // final shares rewrites the amount to the rounded-up debt.
-        let (side, requested, repay) = match self {
-            Self::Supply(request) => {
-                let side = &mut reserve.supply;
-                let mint = side.shares(amount, false)?;
-                leg.shares = old.saturating_add(mint);
-                side.total_shares = side.total_shares.saturating_add(mint);
-                if side.wei(side.total_shares, true)? > side.cap
-                    || side.wei(leg.shares, true)? > side.user_cap
-                {
-                    return Err(SettlementError::Cap);
-                }
-                leg.carried = leg.carried.saturating_add(amount);
-                (*side, request, false)
-            }
-            Self::Repay(request) => {
-                let side = &mut reserve.borrow;
-                let burn = side.shares(amount, false)?.min(old);
-                if burn == old {
-                    amount = side.wei(old, true)?;
-                }
-                side.total_shares = side.total_shares.checked_sub(burn).ok_or(Refused)?;
-                if amount == 0 {
-                    return Ok(None);
-                }
-                leg.shares -= burn;
-                leg.carried = convert(leg.carried, leg.shares, old, false)?;
-                (*side, request, true)
-            }
+        let (op, requested) = match self {
+            Self::Supply(request) => (BoleOperation::Supply, request),
+            Self::Repay(request) => (BoleOperation::Repay, request),
         };
-        reserve.cash = reserve.cash.saturating_add(amount);
+        reserve = reserve.apply_capped(op, false, &mut amount, &mut leg.shares, || {})?;
+        if amount == 0 {
+            return Ok(None);
+        }
+        let repay = op == BoleOperation::Repay;
+        let side = if repay {
+            leg.carried = convert(leg.carried, leg.shares, old, false)?;
+            reserve.borrow
+        } else {
+            leg.carried = leg.carried.saturating_add(amount);
+            reserve.supply
+        };
         // Minimum and direction checks (0x36939f0 and 0x36945b0).
         let remaining = side.wei(leg.shares, repay)?;
         if remaining != 0 && remaining < minimum {
@@ -455,40 +442,26 @@ impl SingleTokenAccount {
         }
         let equity = r.equity()?;
         let before = r.balance();
-        // Both outgoing operations round shares up at 0x2bbf970.
-        let (leg, remaining) = match op {
+        let (operation, leg) = match op {
+            Outflow::Borrow => (BoleOperation::Borrow, &mut self.borrow),
+            Outflow::Withdraw => (BoleOperation::Withdraw, &mut self.supply),
+        };
+        let old = leg.shares;
+        r = r.apply_capped(operation, false, &mut amount, &mut leg.shares, || {})?;
+        if amount == 0 {
+            return Ok(None);
+        }
+        let remaining = match op {
             Outflow::Borrow => {
-                let side = &mut r.borrow;
-                let added = side.shares(amount, true)?;
-                side.total_shares = side.total_shares.saturating_add(added);
-                self.borrow.shares = self.borrow.shares.saturating_add(added);
-                let remaining = side.wei(self.borrow.shares, true)?;
-                if side.wei(side.total_shares, true)? > side.cap || remaining > side.user_cap {
-                    return Err(SettlementError::Cap);
-                }
-                self.borrow.carried = self.borrow.carried.saturating_add(amount);
-                (self.borrow, remaining)
+                leg.carried = leg.carried.saturating_add(amount);
+                r.borrow.wei(leg.shares, true)?
             }
             Outflow::Withdraw => {
-                let side = &mut r.supply;
-                let old = self.supply.shares;
-                let removed = side.shares(amount, true)?.min(old);
-                if removed == old {
-                    amount = side.wei(old, false)?;
-                }
-                side.total_shares = side.total_shares.checked_sub(removed).ok_or(Refused)?;
-                if amount == 0 {
-                    return Ok(None);
-                }
-                self.supply.shares -= removed;
-                self.supply.carried = convert(self.supply.carried, self.supply.shares, old, false)?;
-                (self.supply, side.wei(self.supply.shares, false)?)
+                leg.carried = convert(leg.carried, leg.shares, old, false)?;
+                r.supply.wei(leg.shares, false)?
             }
         };
-        r.cash = r
-            .cash
-            .checked_sub(amount)
-            .ok_or(SettlementError::InsufficientCash)?;
+        let leg = *leg;
         if self.check_utilization && !mode.accepts_utilization(r.utilization()?) {
             return Err(SettlementError::Utilization);
         }
