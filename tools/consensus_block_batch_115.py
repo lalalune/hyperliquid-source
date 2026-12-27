@@ -405,6 +405,18 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if byte == 0xC5 and not opsize and not rep and not repne and not rex:
+        vex_v = (~(window[pos] >> 3)) & 15
+        vex_l = (window[pos] >> 2) & 1
+        vex_pp = window[pos] & 3
+        vex_op = window[pos + 1]
+        if not vex_l and vex_op == 0xC6 and vex_pp in (0, 1):
+            rex = 4 if not window[pos] & 0x80 else 0
+            pos += 2
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            name = "vshufpd" if vex_pp else "vshufps"
+            return finish(name, ("x", reg), rm, 16, cc=vex_v, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1213,6 +1225,21 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("vshufps", "vshufpd"):
+            size = 8 if op == "vshufpd" else 4
+            left, right = self.xmm[row.cc], self.vector(row.b)
+            count = 16 // size
+            result = 0
+            for lane in range(count):
+                if lane < count // 2:
+                    source = left
+                    pick = row.target >> (2 * lane) & (count // 2 - 1) if size == 4 else row.target & 1
+                else:
+                    source = right
+                    pick = row.target >> (2 * lane) & (count // 2 - 1) if size == 4 else row.target >> 1 & 1
+                result |= ((source >> (8 * size * pick)) & MASK[size]
+                           ) << (8 * size * lane)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
