@@ -16,6 +16,7 @@ import verify_packets  # noqa: E402
 
 class TestEvmInstructionTableClosure115(unittest.TestCase):
     def test_manifest_complete_and_valid(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bin_bh/Cargo.toml', 'bin_bh/src/main.rs', 'bin_sd/Cargo.toml', 'bin_sd/src/main.rs', 'bodies.bin', 'records.json', 'sg.sh', 'up_bh/Cargo.toml', 'up_bh/src/lib.rs', 'up_sd/Cargo.toml', 'up_sd/src/lib.rs', 'verify.py'])
         manifest = PKT / "MANIFEST.sha256"
         entries = verify_packets.parse_manifest(manifest)
         self.assertGreaterEqual(len(entries), 15)
