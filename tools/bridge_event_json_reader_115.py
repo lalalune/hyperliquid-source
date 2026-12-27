@@ -29,6 +29,21 @@ Only the standard library, the repository's shared ELF/unwind parsers and the
 merged margin-mode, JSON-reader and event-name tools are used.  The capture is
 never executed and no external program is invoked.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -413,13 +428,13 @@ def reader_damage_sites(rows):
     sites = []
     cmp22 = [r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'reg' and r.imm == 0x22]
     quote_cmp = cmp22[-1]
-    mask = next(r for r in rows if r.op == 'movimm' and r.size == 8)
+    mask = _next_required((r for r in rows if r.op == 'movimm' and r.size == 8), "r matching r.op == 'movimm' and r.size == 8")
     sites.append(('mask_drops_tab', mask.va + 2 + 1, (mask.imm >> 8 & 0xff) ^ 0x02))
     sites.append(('mask_drops_space', mask.va + 2 + 4, 0x00))
     sites.append(('quote_compare', quote_cmp.va + quote_cmp.length - 1, 0x23))
-    code_store = next(r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8)
+    code_store = _next_required((r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8), "r matching r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 8")
     sites.append(('code_store_immediate', code_store.va + code_store.length - 8, (code_store.imm & 0xff) ^ 0x01))
-    tag_store = next(r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 1)
+    tag_store = _next_required((r for r in rows if r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 1), "r matching r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 1")
     sites.append(('error_tag_store', tag_store.va + tag_store.length - 1, ERR_TAG ^ 0x01))
     colon = [r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == 0x3a]
     if colon:
@@ -430,9 +445,9 @@ def reader_damage_sites(rows):
 
 def visitor_damage_sites(rows):
     """damage inside the real visitor: length bound, the first literal immediate, the table base"""
-    bound = next(r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == ev.LENGTH_ROWS - 1)
+    bound = _next_required((r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.imm == ev.LENGTH_ROWS - 1), "r matching r.op == 'cmp' and r.ext == 'imm' and r.imm == ev.LENGTH_ROWS - 1")
     sites = [('length_bound', bound.va + bound.length - 1, ev.LENGTH_ROWS - 2)]
-    bias = next(r for r in rows if r.op == 'lea' and not r.rm[5] and r.rm[4] == -ev.LENGTH_BIAS)
+    bias = _next_required((r for r in rows if r.op == 'lea' and not r.rm[5] and r.rm[4] == -ev.LENGTH_BIAS), "r matching r.op == 'lea' and not r.rm[5] and r.rm[4] == -ev.LENGTH_BIAS")
     sites.append(('length_bias', bias.va + bias.length - 1, (-(ev.LENGTH_BIAS + 1)) & 0xff))
     dwords = [r for r in rows if r.op == 'movimm' and r.size == 4 and all(0x20 <= c < 0x7f for c in r.imm.to_bytes(4, 'little'))]
     if dwords:
