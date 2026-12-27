@@ -94,6 +94,17 @@ byte-identical snapshot whose path is replaced by
 ``<authenticated-node115>`` in retained text.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -637,7 +648,7 @@ def stack_summary(insns, head, back):
                     entry["in_loop"] += 1
     return {
         "frame_bytes": frame,
-        "slots": {shx(d): slots[d] for d in sorted(slots)},
+        "slots": strict_dict_comp(((shx(d)), (slots[d])) for d in (sorted(slots))),
         "accesses": sum(v["stores"] + v["loads"] for v in slots.values()),
         "in_loop_accesses": sum(v["in_loop"] for v in slots.values()),
         "working_slots_in_loop": [
@@ -647,7 +658,7 @@ def stack_summary(insns, head, back):
 
 def trace_body(data, secs, insns):
     lo, hi = BODY
-    by_va = {i.va: i for i in insns}
+    by_va = strict_dict_comp(((i.va), (i)) for i in (insns))
     if insns[-1].mnemonic != "ret":
         raise ValueError("traced body does not end in ret")
     if any(i.mnemonic == "call" for i in insns):
@@ -943,7 +954,7 @@ def trace_form_contract(data, secs, insns, body, sha256, insns_n,
 
 
 def dispatcher_analysis(insns):
-    by_va = {i.va: i for i in insns}
+    by_va = strict_dict_comp(((i.va), (i)) for i in (insns))
     slot_load = by_va.get(0x5BBA80D)
     if slot_load is None or slot_load.comment_target() != 0x64DFA60:
         raise ValueError("dispatcher feature-slot load changed")
@@ -1041,7 +1052,7 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
                     f"direct transfer candidate {va:#x} is in no FDE")
             if fde not in dis_cache:
                 _t, dinsns = disassemble(snapshot, fde[0], fde[1])
-                dis_cache[fde] = {i.va: i for i in dinsns}
+                dis_cache[fde] = strict_dict_comp(((i.va), (i)) for i in (dinsns))
             insn = dis_cache[fde].get(va)
             if insn is None or insn.mnemonic != kind:
                 continue
