@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 class AssetsRuleHRetire115(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'check.py', 'offline.log', 'pairs.json', 'retire.py', 'retired.json', 'verdicts.json'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / name.strip()).read_bytes()).hexdigest(), digest, name)
