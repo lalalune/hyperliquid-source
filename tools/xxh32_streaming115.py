@@ -215,6 +215,11 @@ def _u32(data, off):
 
 
 def rol32(value, count):
+    # A 32-bit rotate: counts outside 0..31 (or bool/float
+    # spellings) silently produced a wrong word or crashed raw,
+    # unlike the validated rol64 in the sibling xxh64 tools.
+    if type(value) is not int or type(count) is not int or not 0 <= value <= MASK32 or not 0 <= count <= 31:
+        raise ValueError('rol32 requires exact int value/count with 0 <= value <= 0xFFFFFFFF and 0 <= count <= 31')
     return ((value << count) | (value >> (32 - count))) & MASK32
 
 
