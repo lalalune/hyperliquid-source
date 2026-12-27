@@ -185,6 +185,8 @@ def _mix16b(data, data_off, secret, sec_off, seed):
 
 def _xxh3_128(data, seed, secret=KSECRET):
     """ROCKSDB_XXH3_128bits / _withSeed for len <= 128 (seed 0 / seed)."""
+    if type(data) is memoryview:
+        data = data.tobytes()
     n = len(data)
     seed &= M64
     if n > 128:
