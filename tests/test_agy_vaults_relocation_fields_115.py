@@ -21,7 +21,7 @@ from replaced_rows import ReplacedRows  # noqa: E402
 class VaultsRelocationFieldsTest(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(lines), 6)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'README.md', 'placed.bin', 'pre_promotion.json', 'prior_exact_copy_inputs.json', 'records.json', 'verify.py'})
         for line in lines:
             expected, fname = line.split("  ", 1)
             actual = hashlib.sha256((PKT / fname).read_bytes()).hexdigest()
