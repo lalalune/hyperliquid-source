@@ -13,6 +13,21 @@ the body is edited. No objdump or readelf output is parsed and the binary is nev
 """
 
 
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
+
 import argparse
 import bisect
 import collections
@@ -2237,8 +2252,8 @@ def structural_controls(image, harness, k, cases):
     raises("decoder refuses a window that ends inside the body", lambda: decode_range(image, PREMIUM, image.exact_fde(PREMIUM)[1] - 1), EvidenceError)
     raises("truncated section table", lambda: Image(bytes(image.blob[:48])), Exception)
 
-    wide = next(case for case in cases if len(case.overrides) >= 2 and not case.bad_index and spec_premium(case, k)[0][0] == "ret"
-                and spec_premium(case, k)[0][2] != 0)
+    wide = _next_required((case for case in cases if len(case.overrides) >= 2 and not case.bad_index and spec_premium(case, k)[0][0] == "ret"
+                and spec_premium(case, k)[0][2] != 0), 'case matching len(case.overrides) >= 2 and not case.bad_index and spec_premium(case, k)[0][0] == "ret" and ...')
     stripped = Harness(image)
     del stripped.machine.calls[HASH]
     raises("hash call without a model", lambda: stripped.run(wide), Halt)
