@@ -10,6 +10,7 @@ the real bytes of all six bodies in the shared evaluator, compares the result an
 the touch of the lazy global with an independent Python specification, and
 compares what each helper received and returned with its own Python model.
 """
+import os
 import argparse
 import copy
 import hashlib
@@ -696,4 +697,17 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
