@@ -1,0 +1,42 @@
+$ python3 node_runtime_inventory.py --check
+ok    135313 function extents equal the independent .eh_frame reader of the fees review
+ok    1400 decisions are reproduced from the binary, the published rules and the recorded owners
+ok    all 99 functions with a line of node/src outside consensus/ are in the table
+ok    all 44 functions whose derive text names a type of node-runtime are in the table
+ok    every function of the first function list (RE-012-node115-node-runtime-function-inventory) is in the table
+ok    open.tsv follows from inventory.tsv
+ok    undecided.tsv follows from inventory.tsv
+ok    weak.tsv follows from inventory.tsv
+ok    moves.tsv follows from inventory.tsv
+ok    summary.json follows from inventory.tsv
+ok    no weak row asks for another owner
+ok    every undecided function names what would decide it
+ok    control: one changed decision changes the summary
+ok    control: without Locations no function is decided by an own line
+ok    control: without derive texts 82 decisions change
+ok    control: a line that travels no longer decides 0x564d390
+exit 0
+$ python3 node_runtime_measure.py --check
+ok    2192 addresses in .rodata, .data.rel.ro, .data are reproduced
+ok    2368 called or referenced functions are reproduced
+ok    measure.json follows from the four tables and the binary
+ok    every owned function has an unwind row and a field row
+ok    every recorded data window is registered in this checkout and holds its address
+ok    control: one missing function changes the call table
+ok    control: one missing data window changes the totals
+ok    control: one changed unwind verdict changes the totals
+ok    the unwind totals add up to the owned functions
+ok    control: a field moved by one byte lies on no operand
+exit 0
+$ python3 node_runtime_operands.py --check
+ok    498 windows, 3655 data operands judged again: {"equal": 849, "never compiled": 9, "not recorded in the evidence": 2746, "only a path or line difference": 51}
+ok    control: 525 contents with one changed byte are refused
+reuse: 40 rows that carry the body of another window
+  node-runtime a specific callee agrees                             16
+  node-runtime a specific callee agrees, another differs            14
+  node-runtime a text or constant agrees                            6
+  node-runtime callees differ, no text or specific callee agrees    1
+  node-runtime no witness: only shape                               1
+  node-runtime texts or data differ, none agrees                    2
+controls: the 4 known wrong transport copies are refused
+exit 0
