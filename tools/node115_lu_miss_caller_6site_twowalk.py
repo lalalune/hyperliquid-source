@@ -63,6 +63,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -1803,7 +1828,7 @@ def main():
     rets = [l for l in lines if re.search(r"\tret\s*$", l)]
     check("ret lines 1", len(rets) == 1, str(len(rets)))
     check("ret site 0x63cd044", [addr_of(l) for l in rets] == [0x63CD044],
-          str([hex(addr_of(l)) for l in rets]))
+          str([_hex_strict(addr_of(l)) for l in rets]))
 
     def call_targets(ls):
         out = []
@@ -1817,7 +1842,7 @@ def main():
     indirect = [addr_of(l) for l in calls
                 if re.search(r"\tcall\s+\*", l)]
     check("indirect calls 0", indirect == [],
-          str([hex(a) for a in indirect]))
+          str([_hex_strict(a) for a in indirect]))
     from collections import Counter
     tgt = Counter(t for _, t in ct)
     expect = {0x634EBB0: 1, 0x6352FC0: 1, 0x6363260: 1, 0x63637F0: 1,
@@ -1833,10 +1858,10 @@ def main():
     check("lu-miss sites 6",
           sorted(a for a, t in ct if t == 0x63D9700) ==
           [0x63CD70D, 0x63CD7B3, 0x63CD7F1, 0x63CD831, 0x63CD86A, 0x63CD8FD],
-          str([hex(a) for a, t in ct if t == 0x63D9700]))
+          str([_hex_strict(a) for a, t in ct if t == 0x63D9700]))
     check("second-handler sites 1",
           sorted(a for a, t in ct if t == 0x634EBB0) == [0x63CD27F],
-          str([hex(a) for a, t in ct if t == 0x634EBB0]))
+          str([_hex_strict(a) for a, t in ct if t == 0x634EBB0]))
     check("lock-wait helper called 3 times", tgt.get(0x63BF680, 0) == 3,
           str(tgt.get(0x63BF680, 0)))
     check("trylock plt called 3 times", tgt.get(0x63F17B0, 0) == 3,
@@ -1851,17 +1876,17 @@ def main():
           str(tgt.get(0x63BE4D0, 0)))
     check("0x63bd6c0 helper called once at 0x63cd320",
           sorted(a for a, t in ct if t == 0x63BD6C0) == [0x63CD320],
-          str([hex(a) for a, t in ct if t == 0x63BD6C0]))
+          str([_hex_strict(a) for a, t in ct if t == 0x63BD6C0]))
     check("prev FDE 0x63c9500 called twice",
           sorted(a for a, t in ct if t == 0x63C9500) ==
           [0x63CD20B, 0x63CD24F],
-          str([hex(a) for a, t in ct if t == 0x63C9500]))
+          str([_hex_strict(a) for a, t in ct if t == 0x63C9500]))
     check("#298 window called once at 0x63cd4f5",
           sorted(a for a, t in ct if t == 0x6363260) == [0x63CD4F5],
-          str([hex(a) for a, t in ct if t == 0x6363260]))
+          str([_hex_strict(a) for a, t in ct if t == 0x6363260]))
     check("#300 window called once at 0x63cd130",
           sorted(a for a, t in ct if t == 0x63637F0) == [0x63CD130],
-          str([hex(a) for a, t in ct if t == 0x63637F0]))
+          str([_hex_strict(a) for a, t in ct if t == 0x63637F0]))
     check("#314 window not called", tgt.get(0x63495B0, 0) == 0,
           str(tgt.get(0x63495B0, 0)))
     check("#315 window not called", tgt.get(0x6353A70, 0) == 0,
@@ -1881,7 +1906,7 @@ def main():
     check("#313 window not called", tgt.get(0x63C2F00, 0) == 0,
           str(tgt.get(0x63C2F00, 0)))
     bsr = [addr_of(l) for l in lines if re.search(r"\tbsr\s", l)]
-    check("bsr 0", bsr == [], str([hex(a) for a in bsr]))
+    check("bsr 0", bsr == [], str([_hex_strict(a) for a in bsr]))
     locks = [(addr_of(l), operands_of(l)) for l in lines
              if mnemonic_of(l) == "lock"]
     check("lock lines 2", len(locks) == 2, str(locks))
@@ -2319,14 +2344,14 @@ def main():
         0x63CD62F: "0x2b0(%rbx),%r10", 0x63CD885: "0x2b0(%rbx,%rsi,1),%r10",
     }
     for a, ops in slot_cmps.items():
-        check("slot compare at %s" % hex(a),
+        check("slot compare at %s" % _hex_strict(a),
               "cmp" in by_addr[a] and ops in by_addr[a], by_addr[a])
     rev = [a for a, ops in slot_cmps.items()
            if re.match(r"%r1[01],", ops)]
     check("reversed-operand slot compares exactly 8",
           sorted(rev) == [0x63CD290, 0x63CD378, 0x63CD48B, 0x63CD573,
                           0x63CD750, 0x63CD762, 0x63CD774, 0x63CD781],
-          str([hex(a) for a in sorted(rev)]))
+          str([_hex_strict(a) for a in sorted(rev)]))
     check("scan A1 slot-0 jne 0x63cd486",
           "jne" in by_addr[0x63CD15F] and "63cd486" in by_addr[0x63CD15F])
     check("scan A1 slot-7 jne miss 1 0x63cd6ee",
@@ -2397,8 +2422,8 @@ def main():
                   "mov" in by_addr[rcxa] and "%r13,%rcx" in by_addr[rcxa])
         check("miss %d call 0x63d9700" % n,
               "call" in by_addr[site] and "63d9700" in by_addr[site])
-        check("miss %d rejoin jmp %s" % (n, hex(rejoin)),
-              "jmp" in by_addr[jmpa] and hex(rejoin)[2:] in by_addr[jmpa])
+        check("miss %d rejoin jmp %s" % (n, _hex_strict(rejoin)),
+              "jmp" in by_addr[jmpa] and _hex_strict(rejoin)[2:] in by_addr[jmpa])
     check("miss 1 save r11 0x8 rsp",
           "mov" in by_addr[0x63CD704] and "%r11,0x8(%rsp)" in by_addr[0x63CD704])
     check("miss 1 save rax rsp",
@@ -2511,7 +2536,7 @@ def main():
 
     for _s in [0x63CD70D, 0x63CD7B3, 0x63CD7F1, 0x63CD831, 0x63CD86A,
                0x63CD8FD]:
-        check("entry reaches lu-miss site %s" % hex(_s), reaches(START, _s))
+        check("entry reaches lu-miss site %s" % _hex_strict(_s), reaches(START, _s))
     check("entry reaches ret", reaches(START, 0x63CD044))
 
 
@@ -2579,50 +2604,50 @@ def main():
           rcx_in[0x63CD8FD] == {0x63CD8EE}, str(rcx_in[0x63CD8FD]))
     r13_in = reaching_defs("r13")
     for s in SITES[2:]:
-        check("r13 at %s only def is walk-B key 0x63cd06b" % hex(s),
+        check("r13 at %s only def is walk-B key 0x63cd06b" % _hex_strict(s),
               r13_in[s] == {0x63CD06B}, str(r13_in[s]))
     r15_in = reaching_defs("r15")
     for s in SITES:
-        check("r15 at %s only def is lea 0x1b0 rbx 0x63cce54" % hex(s),
+        check("r15 at %s only def is lea 0x1b0 rbx 0x63cce54" % _hex_strict(s),
               r15_in[s] == {0x63CCE54}, str(r15_in[s]))
     rbx_in = reaching_defs("rbx")
     for s in SITES:
-        check("rbx at %s only def is entry mov rdi rbx 0x63ccd71" % hex(s),
+        check("rbx at %s only def is entry mov rdi rbx 0x63ccd71" % _hex_strict(s),
               rbx_in[s] == {0x63CCD71}, str(rbx_in[s]))
     rdx_in = reaching_defs("rdx")
     rdx_expect = {0x63CD70D: 0x63CD6F8, 0x63CD7B3: 0x63CD79E,
                   0x63CD7F1: 0x63CD7E1, 0x63CD831: 0x63CD821,
                   0x63CD86A: 0x63CD85A, 0x63CD8FD: 0x63CD8F1}
     for s in SITES:
-        check("rdx at %s only def is mov r15 rdx %s" % (hex(s), hex(rdx_expect[s])),
+        check("rdx at %s only def is mov r15 rdx %s" % (_hex_strict(s), _hex_strict(rdx_expect[s])),
               rdx_in[s] == {rdx_expect[s]}, str(rdx_in[s]))
     rdi_in = reaching_defs("rdi")
     rdi_expect = {0x63CD70D: 0x63CD6FB, 0x63CD7B3: 0x63CD7A1,
                   0x63CD7F1: 0x63CD7EA, 0x63CD831: 0x63CD82A,
                   0x63CD86A: 0x63CD863, 0x63CD8FD: 0x63CD8FA}
     for s in SITES:
-        check("rdi at %s only def is mov rbx rdi %s" % (hex(s), hex(rdi_expect[s])),
+        check("rdi at %s only def is mov rbx rdi %s" % (_hex_strict(s), _hex_strict(rdi_expect[s])),
               rdi_in[s] == {rdi_expect[s]}, str(rdi_in[s]))
     rsi_in = reaching_defs("rsi")
     rsi_expect = {0x63CD70D: 0x63CD6EE, 0x63CD7B3: 0x63CD794,
                   0x63CD7F1: 0x63CD7D4, 0x63CD831: 0x63CD814,
                   0x63CD86A: 0x63CD84D, 0x63CD8FD: 0x63CD8E4}
     for s in SITES:
-        check("rsi at %s only def is lea 0x6511a00 %s" % (hex(s), hex(rsi_expect[s])),
+        check("rsi at %s only def is lea 0x6511a00 %s" % (_hex_strict(s), _hex_strict(rsi_expect[s])),
               rsi_in[s] == {rsi_expect[s]}, str(rsi_in[s]))
     r8_in = reaching_defs("r8")
     r8_expect = {0x63CD70D: 0x63CD6FE, 0x63CD7B3: 0x63CD7A4,
                  0x63CD7F1: 0x63CD7E4, 0x63CD831: 0x63CD824,
                  0x63CD86A: 0x63CD85D, 0x63CD8FD: 0x63CD8F4}
     for s in SITES:
-        check("r8 at %s only def is mov 1 r8d %s" % (hex(s), hex(r8_expect[s])),
+        check("r8 at %s only def is mov 1 r8d %s" % (_hex_strict(s), _hex_strict(r8_expect[s])),
               r8_in[s] == {r8_expect[s]}, str(r8_in[s]))
     r9_in = reaching_defs("r9")
     r9_expect = {0x63CD70D: 0x63CD6F5, 0x63CD7B3: 0x63CD79B,
                  0x63CD7F1: 0x63CD7DB, 0x63CD831: 0x63CD81B,
                  0x63CD86A: 0x63CD854, 0x63CD8FD: 0x63CD8EB}
     for s in SITES:
-        check("r9 at %s only def is xor r9d %s" % (hex(s), hex(r9_expect[s])),
+        check("r9 at %s only def is xor r9d %s" % (_hex_strict(s), _hex_strict(r9_expect[s])),
               r9_in[s] == {r9_expect[s]}, str(r9_in[s]))
     rax_in = reaching_defs("rax")
     check("exit rax path-dependent (5 defs reach ret)",
@@ -2643,7 +2668,7 @@ def main():
     check("bss section 0x64ffe40..0x6728924",
           bss[3] == 0x64FFE40 and bss[3] + bss[5] == 0x6728924, str(bss))
     for va in [0x65096C0, 0x6511A00, 0x67277C0, 0x6727A00]:
-        check("address %s inside .bss" % hex(va),
+        check("address %s inside .bss" % _hex_strict(va),
               bss[3] <= va < bss[3] + bss[5])
     check("address 0x64da4b0 inside .data.rel.ro",
           secmap[".data.rel.ro"][3] <= 0x64DA4B0 <
