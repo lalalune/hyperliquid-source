@@ -666,6 +666,13 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 in (2, 3, 7) and window[pos] >> 6 != 3:
+            # Group 15 memory forms: ldmxcsr/stmxcsr move the
+            # MXCSR dword, clflush only invalidates a cache line.
+            kind = (window[pos] >> 3) & 7
+            _, rm = modrm()
+            return finish({2: "ldmxcsr", 3: "stmxcsr",
+                           7: "clflush"}[kind], rm, w=4)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1236,6 +1243,14 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("ldmxcsr", "stmxcsr", "clflush"):
+            if op == "ldmxcsr":
+                self.mxcsr = self.memory.read(
+                    self.address(row.a), 4) & 0xFFFF
+            elif op == "stmxcsr":
+                self.memory.write(self.address(row.a), 4,
+                                  getattr(self, "mxcsr", 0x1F80))
+            # clflush is a cache hint only: no interpreter state.
         else:
             self.step_vector(row, op)
         return row.next
