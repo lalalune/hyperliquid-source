@@ -408,6 +408,9 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xAE and not opsize and not rep and not repne and (window[pos] >> 3) & 7 in (2, 3) and window[pos] >> 6 != 3:
+            reg, rm = modrm()
+            return finish("ldmxcsr" if reg & 7 == 2 else "stmxcsr", rm, w=4)
         if two == 0xC6 and not opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1213,6 +1216,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("ldmxcsr", "stmxcsr"):
+            if op == "ldmxcsr":
+                self.mxcsr = self.memory.read(self.address(row.a), 4) & 0xFFBF
+            else:
+                self.memory.write(self.address(row.a), 4, getattr(self, "mxcsr", 0x1F80))
         else:
             self.step_vector(row, op)
         return row.next
