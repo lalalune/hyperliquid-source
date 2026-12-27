@@ -12,6 +12,31 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-015-node115-flag-group-format'
@@ -81,7 +106,7 @@ def slot_bindings(data):
     for slot,target in expected.items():
         if by_offset.get(slot)!=[(8,target)]:
             raise ValueError('slot binding changed')
-        out[hex(slot)]=hex(target)
+        out[_hex_strict(slot)]=_hex_strict(target)
     return out
 
 
@@ -98,7 +123,7 @@ def vtable_words(data):
             words.append(struct.unpack('<Q',read(data,va,8)[1])[0])
     if words!=VTABLE_WORDS:
         raise ValueError('vtable changed')
-    return [hex(w) for w in words]
+    return [_hex_strict(w) for w in words]
 
 
 def scan_template(stream):
@@ -441,26 +466,26 @@ def consumer_trace(data):
                         'zero':'0x141e466','zero_join':'0x141e469','double':'0x141e46b',
                         'overflow_branch':'0x141e46e','overflow_site':'0x141e50d'},
             'allocation':{'zero_test':'0x141e474','zero_branch':'0x141e477','arg':'0x141e479',
-                          'call':'0x141e47c','slot':hex(SLOT_ALLOC),'null_test':'0x141e482',
+                          'call':'0x141e47c','slot':_hex_strict(SLOT_ALLOC),'null_test':'0x141e482',
                           'null_branch':'0x141e485','fail_kind':'0x141e487','fail_size':'0x141e48c',
-                          'fail_call':'0x141e48f','fail_slot':hex(SLOT_ERR),
+                          'fail_call':'0x141e48f','fail_slot':_hex_strict(SLOT_ERR),
                           'empty_pointer':'0x141e495','empty_capacity':'0x141e49a'},
             'triple':{'capacity_store':'0x141e49d','pointer_store':'0x141e4a1','length_store':'0x141e4a5',
                       'words':['capacity','pointer','0']},
-            'write_call':{'vtable_lea':'0x141e4ad','vtable':hex(VTABLE),'out_lea':'0x141e4b4',
+            'write_call':{'vtable_lea':'0x141e4ad','vtable':_hex_strict(VTABLE),'out_lea':'0x141e4b4',
                           'template_mov':'0x141e4b8','arguments_mov':'0x141e4bb','call':'0x141e4be',
-                          'slot':hex(SLOT_WRITE),'result_test':'0x141e4c4','error_branch':'0x141e4c6'},
+                          'slot':_hex_strict(SLOT_WRITE),'result_test':'0x141e4c4','error_branch':'0x141e4c6'},
             'success_copy':{'third_load':'0x141e4c8','third_store':'0x141e4cc','head_load':'0x141e4d0',
                             'head_store':'0x141e4d4','return':'0x141e4d7'},
-            'panic':{'message_lea':'0x141e4e7','message':hex(PANIC_MSG),'message_len':PANIC_MSG_LEN,
-                     'location_lea':'0x141e4ee','location':hex(PANIC_LOC),'file_lea':'0x141e4f5',
-                     'file':hex(PANIC_FILE),'stack_lea':'0x141e4fc','length_mov':'0x141e500',
-                     'call':'0x141e505','slot':hex(SLOT_PANIC),'trap':'0x141e50b'},
-            'reserve_error':{'kind':'0x141e50d','size':'0x141e50f','call':'0x141e512','slot':hex(SLOT_ERR)},
+            'panic':{'message_lea':'0x141e4e7','message':_hex_strict(PANIC_MSG),'message_len':PANIC_MSG_LEN,
+                     'location_lea':'0x141e4ee','location':_hex_strict(PANIC_LOC),'file_lea':'0x141e4f5',
+                     'file':_hex_strict(PANIC_FILE),'stack_lea':'0x141e4fc','length_mov':'0x141e500',
+                     'call':'0x141e505','slot':_hex_strict(SLOT_PANIC),'trap':'0x141e50b'},
+            'reserve_error':{'kind':'0x141e50d','size':'0x141e50f','call':'0x141e512','slot':_hex_strict(SLOT_ERR)},
             'cleanup_pad':{'save':'0x141e518','word_load':'0x141e51b','word_test':'0x141e51f',
                            'skip':'0x141e522','pointer_load':'0x141e524','zero':'0x141e528',
-                           'call':'0x141e52a','slot':hex(SLOT_DEALLOC),'resume_arg':'0x141e530',
-                           'resume':'0x141e533','resume_target':hex(UNWIND_RESUME)}}
+                           'call':'0x141e52a','slot':_hex_strict(SLOT_DEALLOC),'resume_arg':'0x141e530',
+                           'resume':'0x141e533','resume_target':_hex_strict(UNWIND_RESUME)}}
 
 
 def template_records(data):
@@ -471,7 +496,7 @@ def template_records(data):
         if (consumed,literal,flag,scan_capacity(literal,flag))!=EXPECTED_TEMPLATES[va]:
             raise ValueError('template decode changed')
         raw=window[:consumed]
-        out.append({'va':hex(va),'bytes':consumed,'stream_hex':raw.hex(),
+        out.append({'va':_hex_strict(va),'bytes':consumed,'stream_hex':raw.hex(),
                     'sha256':hashlib.sha256(raw).hexdigest(),
                     'literal_len':literal,'placeholder_at_zero':flag,
                     'initial_capacity':scan_capacity(literal,flag)})
@@ -507,17 +532,17 @@ def analyze(data):
         records={}
         for kind in ['fde','cie']:
             va=fdes[(a,b)][kind];n=struct.unpack('<I',read(data,va,4)[1])[0]+4
-            records[kind]={'va':hex(va),'bytes_hex':read(data,va,n)[1].hex()}
-        owners.append({'role':role,'start':hex(a),'end':hex(b),'file_offset':hex(offset),'bytes':b-a,'sha256':sha,'frames':records})
+            records[kind]={'va':_hex_strict(va),'bytes_hex':read(data,va,n)[1].hex()}
+        owners.append({'role':role,'start':_hex_strict(a),'end':_hex_strict(b),'file_offset':_hex_strict(offset),'bytes':b-a,'sha256':sha,'frames':records})
     return {'target_sha256':SHA,'owners':owners,
             'consumer':consumer_trace(data),
-            'vtable':{'va':hex(VTABLE),'words':words},
+            'vtable':{'va':_hex_strict(VTABLE),'words':words},
             'templates':template_records(data),
             'slot_bindings':bindings,
-            'call_census':{'direct':0,'via_slot_ff15':len(ff15),'via_slot_ff25':[hex(s) for s in ff25],
-                           'distinct_fdes_ff15':distinct,'chain_sites':[hex(s) for s in chain],
+            'call_census':{'direct':0,'via_slot_ff15':len(ff15),'via_slot_ff25':[_hex_strict(s) for s in ff25],
+                           'distinct_fdes_ff15':distinct,'chain_sites':[_hex_strict(s) for s in chain],
                            'chain_fde':'0x15ae430..0x15ae5ae',
-                           'relocation_references':[hex(s) for s in target_hits],
+                           'relocation_references':[_hex_strict(s) for s in target_hits],
                            'address_as_data':0},
             'scan_model':{'rule':'0x00 ends; b<0x80 literal run of b; 0x80 u16-length literal run; '
                                  'b>=0x81 placeholder tag, flag iff literal so far is zero, '
