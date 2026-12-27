@@ -18,6 +18,8 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 class TestVotesAuctionsAndOutcomeMeta115(unittest.TestCase):
     def test_manifest_hashes(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i11361-votes-auctions-and-outcome-meta/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'observations.txt', 'vectors.tsv', 'verify.py'])
         lines = [line.strip() for line in manifest.read_text(encoding="utf-8").splitlines() if line.strip()]
         self.assertEqual(len(lines), 4)
         for line in lines:
