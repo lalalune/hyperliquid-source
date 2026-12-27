@@ -425,6 +425,17 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x38 and window[pos] in (0xC8, 0xC9, 0xCA) and not opsize and not rep and not repne:
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            name = {0xC8: "sha1nexte", 0xC9: "sha1msg1", 0xCA: "sha1msg2"}[three]
+            return finish(name, ("x", reg), rm, 16)
+        if two == 0x3A and window[pos] == 0xCC and not opsize and not rep and not repne:
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("sha1rnds4", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1247,6 +1258,34 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("sha1nexte", "sha1msg1", "sha1msg2", "sha1rnds4"):
+            if True:
+                def rol(value, count):
+                    return ((value << count) | (value >> (32 - count))) & MASK[4]
+                dst = [(self.xmm[row.a[1]] >> (32 * i)) & MASK[4] for i in range(4)]
+                src = [(self.vector(row.b) >> (32 * i)) & MASK[4] for i in range(4)]
+                if op == "sha1nexte":
+                    out = [0, 0, 0, (src[3] + rol(dst[3], 30)) & MASK[4]]
+                elif op == "sha1msg1":
+                    out = [dst[0] ^ src[3], dst[1] ^ src[0], dst[2] ^ src[1], dst[3] ^ src[2]]
+                elif op == "sha1msg2":
+                    out = [rol(dst[i] ^ src[i], 1) for i in range(4)]
+                else:
+                    a, b, c, d = dst[3], dst[2], dst[1], dst[0]
+                    e = 0
+                    mode = row.target & 3
+                    constant = (0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xCA62C1D6)[mode]
+                    for word in (src[3], src[2], src[1], src[0]):
+                        if mode == 0:
+                            f = (b & c) ^ (~b & d)
+                        elif mode == 2:
+                            f = (b & c) ^ (b & d) ^ (c & d)
+                        else:
+                            f = b ^ c ^ d
+                        total = (rol(a, 5) + (f & MASK[4]) + e + constant + word) & MASK[4]
+                        e, d, c, b, a = d, c, rol(b, 30), a, total
+                    out = [d, c, b, a]
+                self.xmm[row.a[1]] = sum(word << (32 * i) for i, word in enumerate(out))
         else:
             self.step_vector(row, op)
         return row.next
