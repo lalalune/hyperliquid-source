@@ -22,6 +22,31 @@ import re
 import struct
 import subprocess
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research", "work-items",
@@ -803,7 +828,7 @@ def main(argv=()):
           str([l for l in lines if "0x10(%rsp)" in l]))
     check("rsi save/restore pair at 0x8 rsp",
           [addr_of(l) for l in lines if "0x8(%rsp)" in l] == [0x63BC5DD, 0x63BC5EA],
-          str([hex(addr_of(l)) for l in lines if "0x8(%rsp)" in l]))
+          str([_hex_strict(addr_of(l)) for l in lines if "0x8(%rsp)" in l]))
     check("no rep stos in window",
           not any("rep stos" in l for l in lines))
 
@@ -821,14 +846,14 @@ def main(argv=()):
     check("block 0x63bc5d8 single je entry", tg == [0x63BC4CE], str(tg))
     check("epilogue rejoin from both early paths",
           sorted(a for a, t in jmps if t == 0x63BC576) == [0x63BC5AF, 0x63BC5CF],
-          str([hex(a) for a, t in jmps if t == 0x63BC576]))
+          str([_hex_strict(a) for a, t in jmps if t == 0x63BC576]))
     check("second-level rejoin from slot-0 hit and lu-miss",
           sorted(a for a, t in jmps if t == 0x63BC50E) == [0x63BC62F, 0x63BC71E],
-          str([hex(a) for a, t in jmps if t == 0x63BC50E]))
+          str([_hex_strict(a) for a, t in jmps if t == 0x63BC50E]))
     check("shared mtf rejoin targets",
           sorted(a for a, t in jmps if t == 0x63BC647) ==
           [0x63BC6A0, 0x63BC6AF, 0x63BC6BE, 0x63BC6CD, 0x63BC6E0, 0x63BC6F5],
-          str([hex(a) for a, t in jmps if t == 0x63BC647]))
+          str([_hex_strict(a) for a, t in jmps if t == 0x63BC647]))
 
     check("canary check mov 0x198 rsp to rax",
           "mov" in by_addr[0x63BC576] and "0x198(%rsp),%rax" in by_addr[0x63BC576])
@@ -957,12 +982,12 @@ def main(argv=()):
              0x63BC6B7, 0x63BC6C6, 0x63BC6D9, 0x63BC6E6]
     check("scan all 8 slot compares are cmp",
           all(mnemonic_of(by_addr[a]) == "cmp" for a in slots),
-          str([(hex(a), mnemonic_of(by_addr[a])) for a in slots
+          str([(_hex_strict(a), mnemonic_of(by_addr[a])) for a in slots
                if mnemonic_of(by_addr[a]) != "cmp"]))
     check("scan reversed-operand slot 6 only",
           [a for a in slots
            if operands_of(by_addr[a]).startswith("%rcx,")] == [0x63BC6D9],
-          str([(hex(a), operands_of(by_addr[a])) for a in slots
+          str([(_hex_strict(a), operands_of(by_addr[a])) for a in slots
                if operands_of(by_addr[a]).startswith("%rcx,")]))
     check("scan slot 7 compares memory directly",
           "cmp" in by_addr[0x63BC6E6] and "0x170(%r15),%rcx" in by_addr[0x63BC6E6])
@@ -1044,13 +1069,13 @@ def main(argv=()):
           [addr_of(l) for l in lines
            if mnemonic_of(l) == "mov" and operands_of(l).endswith("%r14")] ==
           [0x63BC49F, 0x63BC608],
-          str([hex(addr_of(l)) for l in lines
+          str([_hex_strict(addr_of(l)) for l in lines
                if mnemonic_of(l) == "mov" and operands_of(l).endswith("%r14")]))
 
     check("eax writes exact list",
           [addr_of(l) for l in lines if "%eax" in l] ==
           [0x63BC4C9, 0x63BC4E5],
-          str([hex(addr_of(l)) for l in lines if "%eax" in l]))
+          str([_hex_strict(addr_of(l)) for l in lines if "%eax" in l]))
     check("ret site 0x63bc59e is a ret",
           "ret" in by_addr[0x63BC59E])
 
