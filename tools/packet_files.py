@@ -99,7 +99,13 @@ def previous(row, live=None):
 def packet_row(row, packet):
     """The row whose evidence lies in the folder `packet` of research/work-items."""
     live = row
+    seen = set()
     while not row['evidence'].startswith(f'research/work-items/{packet}/'):
+        # A prior_candidate cycle (A replaced B, B replaced A) never
+        # reaches the packet's evidence: refuse it instead of looping.
+        if id(row) in seen:
+            raise ValueError(f"{row.get('id')}: prior_candidate cycle")
+        seen.add(id(row))
         row = previous(row, live)
     return row
 
@@ -116,9 +122,12 @@ def as_registered(rows, packet):
     result = []
     for row in rows:
         older = row
+        seen = set()
         # A row with another id is another packet's own window, not a new version of this one.
         while (not older['evidence'].startswith(prefix) and 'evidence' in older.get('prior_candidate', {})
-               and older['prior_candidate'].get('id') == row['id']):
+               and older['prior_candidate'].get('id') == row['id']
+               and id(older) not in seen):
+            seen.add(id(older))
             older = older['prior_candidate']
         result.append(packet_row(row, packet) if older['evidence'].startswith(prefix) else row)
     return result
@@ -131,9 +140,11 @@ def _own(row):
 def kept(live, expected):
     """True if `live` is the expected row, or a no worse row that keeps it."""
     row = live
+    seen = set()
     while _own(row) != _own(expected):
-        if 'prior_candidate' not in row:
+        if 'prior_candidate' not in row or id(row) in seen:
             return False
+        seen.add(id(row))
         row = previous(row, live)
     return True
 
