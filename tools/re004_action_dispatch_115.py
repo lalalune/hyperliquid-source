@@ -431,6 +431,12 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x3A and opsize and not rep and not repne and window[pos] in (0x08, 0x09, 0x0A, 0x0B):
+            three = window[pos]
+            pos += 1
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish({0x08: "roundps", 0x09: "roundpd", 0x0A: "roundss", 0x0B: "roundsd"}[three], ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
@@ -1247,6 +1253,42 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("roundps", "roundpd", "roundss", "roundsd"):
+            if row.b[0] == "x":
+                right = self.xmm[row.b[1]]
+            elif op in ("roundss", "roundsd"):
+                right = self.memory.read(self.address(row.b), 4 if op == "roundss" else 8)
+            else:
+                right = self.vector(row.b)
+            def rounded(value):
+                if value != value or value in (float("inf"), float("-inf")) or value == 0:
+                    return value
+                mode = row.target & 3
+                if mode == 0:
+                    result = float(round(value))
+                elif mode == 1:
+                    result = float(math.floor(value))
+                elif mode == 2:
+                    result = float(math.ceil(value))
+                else:
+                    result = float(math.trunc(value))
+                return math.copysign(result, value) if result == 0 else result
+            if op in ("roundps", "roundss"):
+                count = 4 if op == "roundps" else 1
+                out = self.xmm[row.a[1]] if op == "roundss" else 0
+                for index in range(count):
+                    value = struct.unpack("<f", struct.pack("<I", (right >> (32 * index)) & MASK[4]))[0]
+                    bits = struct.unpack("<I", struct.pack("<f", rounded(value)))[0]
+                    out = (out & ~(MASK[4] << (32 * index))) | bits << (32 * index)
+                self.xmm[row.a[1]] = out
+            else:
+                count = 2 if op == "roundpd" else 1
+                out = self.xmm[row.a[1]] if op == "roundsd" else 0
+                for index in range(count):
+                    value = struct.unpack("<d", struct.pack("<Q", (right >> (64 * index)) & MASK[8]))[0]
+                    bits = struct.unpack("<Q", struct.pack("<d", rounded(value)))[0]
+                    out = (out & ~(MASK[8] << (64 * index))) | bits << (64 * index)
+                self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
