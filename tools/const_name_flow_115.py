@@ -14,6 +14,27 @@ executed. Standard library only.
 """
 
 import argparse
+
+
+def _positive_int(value):
+    """argparse type for count options: a positive integer.
+
+    Bare int() accepted 0 and negative counts, which then
+    silently truncated the generated evidence (range()/slice
+    semantics) while still exiting successfully, or crashed
+    raw on modulo/division by zero. Reject them at parse
+    time with a proper argument error instead.
+    """
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "invalid positive integer: %r" % (value,))
+    if number <= 0:
+        raise argparse.ArgumentTypeError(
+            "must be a positive integer: %r" % (value,))
+    return number
+
 import bisect
 import fractions
 import hashlib
@@ -2683,8 +2704,8 @@ ROWS_EVERY = dict(plain=5, serde=10, trim=36, missing=3, endcheck=4, quoted=4, s
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--scale", type=int, default=1, help="divide the random case counts")
-    parser.add_argument("--stride", type=int, default=3, help="mutate every Nth return immediate of the plain classifier")
+    parser.add_argument("--scale", type=_positive_int, default=1, help="divide the random case counts")
+    parser.add_argument("--stride", type=_positive_int, default=3, help="mutate every Nth return immediate of the plain classifier")
     args = parser.parse_args(argv)
     image = load_image()
     write_outputs(args.out, render(image, args.scale, ROWS_EVERY, args.stride))
