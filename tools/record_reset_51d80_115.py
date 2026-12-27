@@ -156,6 +156,13 @@ def record_reset(obj, record, build, emit, events):
         raise ValueError("record is missing field ptr_0x08")
     if not callable(build) or not callable(emit):
         raise ValueError("build and emit must be callable")
+    # The emit call's level/format/file are pinned constants:
+    # a rebound or deleted one handed emit a foreign level,
+    # format string or file name. Refuse before build runs.
+    if globals().get("EMIT_LEVEL") != 2 or \
+            globals().get("FORMAT_STRING") != "[%s:755] Ignoring error %s" or \
+            globals().get("FILE_STRING") != "db/db_impl/db_impl.cc":
+        raise ValueError("emit constants are not the pinned values")
     temp = build("temp-slot", record)
     if type(temp) is not TempString or type(temp.inline) is not bool:
         raise ValueError("build must return an exact TempString")
