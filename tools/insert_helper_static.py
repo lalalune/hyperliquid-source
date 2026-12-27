@@ -72,6 +72,17 @@ buffer at +0x10) is freed through the dealloc slot and whose
 sub-record at +0x20 is dropped by 0x4742960 (boundary) before
 returning.  Static evidence only; no captured code is executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -329,14 +340,14 @@ def direct_call_census(data, targets):
     text = next(s for s in secs if s['name'] == '.text')
     raw = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
-    found = {t: [] for t in targets}
+    found = strict_dict_comp(((t), ([])) for t in (targets))
     for i in range(len(raw) - 5):
         if raw[i] == 0xe8:
             disp = struct.unpack_from('<i', raw, i + 1)[0]
             tgt = base + i + 5 + disp
             if tgt in found:
                 found[tgt].append(base + i)
-    return {hex(k): [hex(x) for x in v] for k, v in found.items()}
+    return strict_dict_comp(((hex(k)), ([hex(x) for x in v])) for k, v in (found.items()))
 
 
 def static_block(data):
@@ -381,7 +392,7 @@ def analyze(data):
     if fnv1a_ff_empty() != '0xaf64724c8602eb6e':
         raise ValueError('empty-head hash constant mismatch')
     _, fs, _ = fde_extents(data)
-    fdes = {(f['start'], f['end']): f for f in fs}
+    fdes = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
 
     def frame_records(a, b, sha, role):
         if (a, b) not in fdes:
