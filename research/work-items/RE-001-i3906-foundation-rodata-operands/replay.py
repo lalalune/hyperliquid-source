@@ -215,6 +215,13 @@ def shard(doc):
     result = []
     for r in doc['records']:
         a, n = int(r['address'], 16), r['size']
+        if a == 0x453040:
+            # The EVM RPC list already registers this literal shared with two alert users.
+            existing = ROOT / 'research/data-windows/fp-foundation-evm-rpc-list-data-1226.json'
+            other, = [x for x in json.loads(existing.read_bytes())['data_windows']
+                      if x['address'] == a and x['target'] == 'node115']
+            require(other['size'] == n and other['target_body_sha256'] == r['sha256'], 'shared literal')
+            continue
         table = r['kind'] == 'table'
         result.append(dict(id=f'node115-foundation-linked-rodata-{a:x}', component='foundation',
             target='node115', section='.rodata', address=a, size=n,

@@ -18,7 +18,10 @@ The target supplies placement. Compiler records supply all comparison bytes.
 | Switch tables, 122 signed entries | 14 | 488 |
 | Total | 56 | 1,306 |
 
-Two users share 0x453040. Three loads by 0x15ec360 cover the 43 bytes at
+Two users share 0x453040. The [EVM RPC list](../RE-002-i3922-evm-rpc-list-data-1226/)
+already registers those 16 bytes on main at `3a2ab957b18`. Replay verifies
+the shared extent and digest. The Foundation shard therefore adds 55
+windows and 1,290 bytes. Three loads by 0x15ec360 cover the 43 bytes at
 0x46a374 at offsets 0, 16 and 27. The last two loads overlap by five bytes.
 Replay verifies the source suffixes and coalesces matching ranges. Together
 the 59 sites account for 58 distinct referenced addresses.

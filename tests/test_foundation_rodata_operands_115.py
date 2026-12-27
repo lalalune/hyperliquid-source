@@ -22,6 +22,13 @@ class FoundationOperands(unittest.TestCase):
         self.assertEqual(self.blob, (P / 'placed.bin').read_bytes())
         self.assertEqual(len(self.blob), 1306)
         self.assertEqual(R['shard'](self.doc), json.loads(R['SHARD'].read_bytes()))
+        shard = R['shard'](self.doc)['data_windows']
+        self.assertEqual((len(shard), sum(x['size'] for x in shard)), (55, 1290))
+        self.assertNotIn(0x453040, {x['address'] for x in shard})
+        changed = deepcopy(self.doc)
+        next(x for x in changed['records'] if x['address'] == '0x453040')['sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'shared literal'):
+            R['shard'](changed)
         last = offset = 0
         for row in self.rows:
             addr = int(row['address'], 16)
