@@ -107,7 +107,18 @@ def bind(im, slots, build, name, start, target):
     return links
 
 
+EXPECTED_VALIDATION_TXT_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14)', 'binary: rustc', 'commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860', 'commit-date: 2026-04-14', 'host: x86_64-unknown-linux-gnu', 'release: 1.95.0', 'LLVM version: 22.1.2', 'Build a', '0x14c3c90 33 bytes, 24 raw equal', '0x154f2a0 132 bytes, 96 raw equal', '0x154ea30 133 bytes, 105 raw equal', 'Rejected 12 context mutations, all three opcode mutations and 19 operand redirects.', 'Build b', '0x14c3c90 33 bytes, 24 raw equal', '0x154f2a0 132 bytes, 96 raw equal', '0x154ea30 133 bytes, 105 raw equal', 'Rejected 12 context mutations, all three opcode mutations and 19 operand redirects.', 'Previous liner checks', '0x14c3950 354 bytes, 316 raw equal, 11 operands', '0x14c3ac0 103 bytes, 74 raw equal, 8 operands', '0x1565e50 103 bytes, 75 raw equal, 8 operands', '0x1565ec0 120 bytes, 86 raw equal, 9 operands', '0x1500960 23 bytes, 19 raw equal, 1 operands', '0x156d7e0 9 bytes, 5 raw equal, 1 operands', '0x15b6b70 292 bytes, 256 raw equal, 9 operands', '0x14c48d0 133 bytes, 107 raw equal, 7 operands', '0x1533e80 346 bytes, 300 raw equal, 12 operands', '0x15343d0 205 bytes, 189 raw equal, 4 operands', '0x14c4d00 209 bytes, 189 raw equal, 5 operands', '0x1569f30 209 bytes, 189 raw equal, 5 operands', 'Rejected changed entry opcodes, all redirected operands and changed separators.', '     Running tests/daily_liner.rs (work/foundation-wave20-integrated/test-liner/debug/deps/daily_liner-7d4066bf76a19848)', '', 'running 5 tests', 'test generated_suffix_hashes_the_quoted_name ... ok', 'test registrations_release_only_the_key_they_own ... ok', 'test an_unused_stream_opens_when_replaced_or_dropped ... ok', 'test attempts_publish_time_and_the_two_flags_control_extra_flush ... ok', 'test rotates_in_both_directions_and_removes_only_empty_daily_files ... ok', '', 'test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', 'node115-base 60 passed, 0 failed']
+
+def validation_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_VALIDATION_TXT_EXACT else 'validation.txt'
+
+
 def verify(im, directory):
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if validation_txt_exact_mismatch(open(_exact_dir / 'validation.txt').read().splitlines()):
+        raise AssertionError('validation.txt exact mismatch')
     observations = context(im)
     slots = liner["imports"](im)
     # Compare the three new bodies from one executable build, then check
