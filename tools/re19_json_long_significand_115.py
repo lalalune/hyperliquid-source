@@ -137,6 +137,10 @@ def after_dot(data, cursor, coefficient, scale, positive, env):
     # buffer; a cursor at the end names no dot and crashed raw on
     # the byte after it.
     _exact_state(data, cursor, coefficient, scale, positive, allow_end=False)
+    # The cursor must name the dot itself: any other byte eaten
+    # here invents a fraction (b"15" read as 1.5).
+    if data[cursor] != 0x2E:
+        raise ValueError("cursor must name the dot")
     cursor += 1
     if cursor == len(data):
         return ParseError(5, cursor)
@@ -181,4 +185,9 @@ def finish_long_whole(data, cursor, coefficient, positive, env):
 def finish_long_fraction(data, cursor, coefficient, scale, positive, env):
     """Consume overflowing fractional digits without changing coefficient or scale."""
     _exact_state(data, cursor, coefficient, scale, positive)
+    # The cursor names the first overflowing fractional digit:
+    # at a dot (or the end) nothing is consumed and the
+    # fraction would be left behind a success result.
+    if cursor >= len(data) or not 48 <= data[cursor] <= 57:
+        raise ValueError("cursor must name a fractional digit")
     return after_digits(data, digit_end(data, cursor), coefficient, scale, positive, env)
