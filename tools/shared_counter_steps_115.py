@@ -31,6 +31,17 @@ check the shared counter; the slow engine value (tag 0) holds the shared Arc
 but skips the check. The captured binary is not executed. objdump and
 readelf are not started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -143,7 +154,7 @@ def call_census(data, targets):
     """One scan of .text for E8 rel32 calls landing on any of targets."""
     base, code = text(data)
     want = set(targets)
-    out = {t: [] for t in targets}
+    out = strict_dict_comp(((t), ([])) for t in (targets))
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
@@ -248,7 +259,7 @@ def bind(data, fdes):
             'slow': '0x4fcac10 (byte +0xb40 at 0x4fcac4d) -> 0x59ec200 (0x4fcae48) -> 0x56185e0 (0x59ec2a8) '
                     '-> wrapper A 0x5a04e40 (0x5618630); 0x56185e0 also called from 0x5443930 (0x54439ad)',
         },
-        'callers': {hex(t): [hex(s) for s in census[t]] for t in sorted(CHAINS)},
+        'callers': strict_dict_comp(((hex(t)), ([hex(s) for s in census[t]])) for t in (sorted(CHAINS))),
         'gates_changed': False,
     }
 
