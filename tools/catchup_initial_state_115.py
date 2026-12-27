@@ -37,6 +37,25 @@ from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import read_va, fixed, rip_target, relative_relocations, direct_calls
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -172,8 +191,8 @@ def twin_diff(data):
             raise ValueError(f'shim byte +{i:#x} differs outside a rel32 field')
         p = owner[0]
         end = sites[p]
-        ta = SHIM + end + struct.unpack_from('<i', a, p)[0]
-        tb = TWIN + end + struct.unpack_from('<i', b, p)[0]
+        ta = SHIM + end + _unpack_from_strict('<i', a, p)[0]
+        tb = TWIN + end + _unpack_from_strict('<i', b, p)[0]
         fields[p] = (ta, tb)
     same = sum(1 for ta, tb in fields.values() if ta == tb)
     different = {hex(SHIM + p - 1): [hex(ta), hex(tb)] for p, (ta, tb) in fields.items() if ta != tb}
@@ -194,12 +213,12 @@ def census(data):
     for i in range(len(code)):
         c = code[i]
         if c == 0xe8 and i + 5 <= len(code):
-            t = base + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
+            t = base + i + 5 + _unpack_from_strict('<i', code, i + 1)[0]
             if t in want_calls:
                 want_calls[t].append(base + i)
         elif (c in (0x48, 0x4c) and i + 7 <= len(code)
               and code[i + 1] == 0x8d and code[i + 2] & 0xc7 == 0x05):
-            t = base + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
+            t = base + i + 7 + _unpack_from_strict('<i', code, i + 3)[0]
             if t in want_lea:
                 want_lea[t].append(base + i)
     return ({hex(k): [hex(v) for v in vs] for k, vs in want_calls.items()},
