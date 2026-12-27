@@ -25,6 +25,17 @@ out-of-range inputs run through the same comparison and must all be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -2143,7 +2154,7 @@ def build(data, out):
     check_input(data)
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = dict((r['start'], r) for r in recs)
+    by_start = strict_dict(((r['start'], r) for r in recs))
     derive_stage(image, by_start)
     cover = set()
     bodies = []
