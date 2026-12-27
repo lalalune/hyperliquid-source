@@ -85,6 +85,12 @@ impl Uri {
                 .find(']')
                 .ok_or_else(|| InvalidUri("unterminated IPv6 host".to_string()))?;
             let host = after_open[..close].to_string();
+            // An empty IP-literal (`https://[]/`) is not a host. Without
+            // this, host() returned Some("") and slipped past the
+            // hyper-tls MissingHost gate that rejects `https:///`.
+            if host.is_empty() {
+                return Err(InvalidUri("empty IPv6 host".to_string()));
+            }
             let tail = &after_open[close + 1..];
             let port = if tail.is_empty() {
                 None
@@ -171,6 +177,13 @@ mod tests {
     fn empty_host_after_userinfo_is_rejected() {
         assert!(Uri::parse("https://@/info").is_err());
         assert!(Uri::parse("https://user:pass@/info").is_err());
+    }
+
+    #[test]
+    fn empty_bracketed_host_is_rejected() {
+        assert!(Uri::parse("https://[]/info").is_err());
+        assert!(Uri::parse("https://[]:443/info").is_err());
+        assert!(Uri::parse("https://user@[]/info").is_err());
     }
 
     #[test]
