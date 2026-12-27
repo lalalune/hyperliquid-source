@@ -16,6 +16,25 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from fde_extents import eh_frame_records
 from elf_index import sections
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -88,7 +107,7 @@ class Image:
         need(rela['size'] % 24 == 0 and dynsym['size'] % 24 == 0, 'malformed .rela.dyn/.dynsym')
         self.relative, self.named, self.relocations = {}, {}, {}
         for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
-            where, info, addend = struct.unpack_from('<QQq', data, pos)
+            where, info, addend = _unpack_from_strict('<QQq', data, pos)
             kind, sym = info & 0xffffffff, info >> 32
             need(where not in self.relocations, 'duplicate RELA destination')
             self.relocations[where] = {'slot': hex(where), 'kind': kind, 'symbol_index': sym, 'addend': addend, 'file_offset': pos, 'raw_hex': data[pos:pos+24].hex()}
@@ -96,7 +115,7 @@ class Image:
                 self.relative[where] = addend
             elif kind in (6, 7):
                 need(sym * 24 < dynsym['size'], f'symbol index {sym} out of .dynsym')
-                st_name = struct.unpack_from('<I', data, dynsym['offset'] + 24 * sym)[0]
+                st_name = _unpack_from_strict('<I', data, dynsym['offset'] + 24 * sym)[0]
                 start = dynstr['offset'] + st_name
                 try:
                     name = data[start:data.index(b'\0', start)].decode()
@@ -149,7 +168,7 @@ def frame_bytes(im, va):
     # eh_frame_records reports ELF virtual addresses, independent of file offsets.
     sec = next(s for s in im.secs if s['name'] == '.eh_frame')
     at = im.offset(va, 4)
-    n = struct.unpack_from('<I', im.data, at)[0]
+    n = _unpack_from_strict('<I', im.data, at)[0]
     need(4 <= n < 0xffffffff and at + 4 + n <= sec['offset'] + sec['size'], 'frame bounds')
     return im.data[at:at + 4 + n]
 
@@ -161,7 +180,7 @@ def direct_calls(im, targets):
         off = m.start()
         if off + 5 > len(text):
             continue
-        target = base + off + 5 + struct.unpack_from('<i', text, off + 1)[0]
+        target = base + off + 5 + _unpack_from_strict('<i', text, off + 1)[0]
         if target not in hits:
             continue
         va = base + off; start, end = im.fde_of(va)
@@ -261,7 +280,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
     for slot, (record, _, _, _) in METADATA.items():
         needed_slots.update(record + k for k in range(0, 0x78, 8) if record + k in im.relative)
     for at in range(rela['offset'], rela['offset'] + rela['size'], 24):
-        where, info, addend = struct.unpack_from('<QQq', data, at)
+        where, info, addend = _unpack_from_strict('<QQq', data, at)
         if any(where < slot + 8 and slot < where + 8 for slot in needed_slots):
             relocation_rows.append({'file_offset': at, 'where': hex(where), 'info': info, 'addend': addend,
                                     'raw_hex': data[at:at + 24].hex()})
