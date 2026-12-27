@@ -254,7 +254,7 @@ def span(data, secs, va, size):
         raise ValueError('virtual-address span is not uniquely file-backed')
     sec = found[0]
     offset = sec['offset'] + va - sec['address']
-    if offset + size > len(data):
+    if offset < 0 or offset + size > len(data):
         raise ValueError('span exceeds file')
     return offset, data[offset:offset + size], sec['name']
 
@@ -264,6 +264,8 @@ def relative_relocations(data, secs):
     if len(rs) != 1 or rs[0]['size'] % 24:
         raise ValueError('unexpected dynamic relocation section')
     sec = rs[0]
+    if sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+        raise ValueError('unexpected dynamic relocation section')
     result = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', data, off)
@@ -297,12 +299,15 @@ def imported_relocations(data, secs, wanted):
         if len(strings) != 1:
             raise ValueError('unexpected dynamic symbol sections')
         strings = strings[0]
+    if dyn['offset'] < 0 or dyn['offset'] + dyn['size'] > len(data) or \
+            strings['offset'] < 0 or strings['offset'] + strings['size'] > len(data):
+        raise ValueError('unexpected dynamic symbol sections')
     wanted = set(wanted)
     found = {}
     for section in secs:
         if section['name'] not in ('.rela.dyn','.rela.plt'):
             continue
-        if section['type'] != 4 or section['size'] % 24:
+        if section['type'] != 4 or section['size'] % 24 or section['offset'] < 0 or section['offset'] + section['size'] > len(data):
             raise ValueError('unexpected relocation section')
         for offset in range(section['offset'],section['offset'] + section['size'],24):
             slot,info,addend = struct.unpack_from('<QQq',data,offset)
