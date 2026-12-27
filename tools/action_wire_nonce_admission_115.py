@@ -10,6 +10,7 @@ which carries the insertion position. The binary is never run: a concrete x86-64
 the original bytes of the body and of its four callees (ring search, evict fold, 24-byte ring search,
 B-tree search), and an independent model predicts the record for every case.
 """
+import os
 import bisect
 import hashlib
 import math
@@ -3096,4 +3097,20 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
