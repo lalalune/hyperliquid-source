@@ -83,34 +83,6 @@
    }
   },
   {
-   "id": "node115-s1226-exchange-01-5b70fb0",
-   "component": "foundation",
-   "target": "node115",
-   "start": 95883184,
-   "end": 95884004,
-   "label": "alloc (rustc 1.95.0) <Vec<(String, L1Map<String, String>)> as SpecFromIter<_, GenericShunt<Map<Cloned<slice::Iter<_>>, F>, Result<Infallible, E>>>>::from_iter (0x5b70fb0), called from Result::from_iter 0x50f91b0; Map::try_fold inlined, Cloned::try_fold 0x4fdd470 out of line; F and E are layout stand-ins",
-   "target_body_sha256": "d7fa58e0e9c06686516f964b9bfd2326111cb62e74555bf29719194a7ea9053d",
-   "source": {
-    "path": "research/work-items/RE-010-node115-exchange-checked-rows-5b70fb0/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 820,
-    "body_sha256": "124f99aa734b6c61a870bcffff7b04ff1a4a95fde8a89e2a9c00dc80a2e8759c"
-   },
-   "source_kind": "rustc-1.95.0 sysroot monomorphization",
-   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-   "evidence": "research/work-items/RE-010-node115-exchange-checked-rows-5b70fb0/census.json",
-   "relocations": {
-    "path": "research/work-items/RE-010-node115-exchange-checked-rows-5b70fb0/census.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   },
-   "dependency": "rust-alloc"
-  },
-  {
    "id": "node115-s1226-exchange-01-2c5bac0",
    "component": "exchange",
    "target": "node115",
