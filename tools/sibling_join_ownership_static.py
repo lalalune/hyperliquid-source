@@ -62,6 +62,17 @@ Answers, all static and re-derived by analyze() below:
       0x5cf422b / 0x5cf4c6b), so stored x5 handles are joined
       on some paths and abandoned on others.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import hashlib
 import json
 import re
@@ -376,8 +387,7 @@ SPAWN_OF = {'dispatcher_v1': 'spawn_v1', 'dispatcher_v2': 'spawn_v2',
             'dispatcher_x2b': 'spawn_x2b', 'dispatcher_x2c': 'spawn_x2c',
             'dispatcher_x3': 'spawn_x3', 'dispatcher_x4': 'spawn_x4',
             'dispatcher_x5': 'spawn_x5'}
-CALLER_OF = {v: 'caller_' + k.split('_', 1)[1]
-             for k, v in SPAWN_OF.items()}
+CALLER_OF = strict_dict_comp(((v), ('caller_' + k.split('_', 1)[1])) for k, v in (SPAWN_OF.items()))
 
 DETACH_SLOT = 0x64dfe50
 JOIN_SLOT_USED = 0x64e1590
@@ -526,7 +536,7 @@ def check_pins(data):
                        len(bytes.fromhex(expected))]
             check(got.hex() == expected,
                   f'byte pin mismatch {role} at {va:#x}')
-        records[role] = {hex(va): expected for va, expected in rows}
+        records[role] = strict_dict_comp(((hex(va)), (expected)) for va, expected in (rows))
     return records
 
 
@@ -547,8 +557,7 @@ def rela_entries(data):
 
 
 def relative_map(data):
-    return {off: add for off, rows in rela_entries(data).items()
-            for typ, sym, add in rows if typ == 8}
+    return strict_dict_comp(((off), (add)) for off, rows in (rela_entries(data).items()) for typ, sym, add in (rows) if (typ == 8))
 
 
 def sym_names(data):
@@ -671,8 +680,8 @@ def _e8_census(data, targets):
     sec, tb = _text(data)
     base = sec['address']
     starts = _starts(data)
-    inv = {v: k for k, v in targets.items()}
-    out = {k: [] for k in targets}
+    inv = strict_dict_comp(((v), (k)) for k, v in (targets.items()))
+    out = strict_dict_comp(((k), ([])) for k in (targets))
     for m in re.finditer(rb'\xe8', tb):
         va = base + m.start()
         disp = struct.unpack_from('<i', tb, m.start() + 1)[0]
@@ -684,8 +693,7 @@ def _e8_census(data, targets):
 
 
 def spawn_call_census(data):
-    targets = {role: OWNERS[role][0]
-               for role in OWNERS if role.startswith('spawn_')}
+    targets = strict_dict_comp(((role), (OWNERS[role][0])) for role in (OWNERS) if (role.startswith('spawn_')))
     out = _e8_census(data, targets)
     for role, sites in out.items():
         caller = CALLER_OF[role]
