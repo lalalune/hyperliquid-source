@@ -139,7 +139,7 @@ def two_run_search(f0, f2, f3, keys, key):
     # pass and its __getitem__ could spell record keys other
     # than the stored ones.
     if type(keys) is not list and type(keys) is not tuple:
-        raise ValueError("keys must be an exact list/tuple: %r" % (keys,))
+        raise ValueError("keys must be an exact list/tuple")
     keys = _LazyKeys(keys)
     start = (f2 - f0) & MASK if f2 >= f0 else f2
     # Run A is [start, start + skip) with skip = f0 - start, so it
