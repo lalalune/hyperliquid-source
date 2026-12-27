@@ -479,6 +479,7 @@ impl NodeEngine {
                 epochs,
                 sub_accounts,
                 vaults,
+                triggers,
                 claims,
                 coverage,
                 ..
@@ -501,6 +502,7 @@ impl NodeEngine {
                                 let mut moves = crate::cum_ledger::Moves::new();
                                 let res = vaults.run(
                                     venue,
+                                    triggers,
                                     perps,
                                     spot,
                                     &mut moves,

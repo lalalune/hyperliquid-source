@@ -1038,7 +1038,7 @@ impl Plan {
             referral_links.store(state.venue);
             let results = results?;
             // #115 cancels those of the market. Stored ones do not name it.
-            if triggers.iter().any(|order| state.venue.live.closed.contains(&order.user)) {
+            if state.triggers.iter().any(|order| state.venue.live.closed.contains(&order.user)) {
                 return Err("trigger orders of a closed position are not implemented".into());
             }
             Ok(results)
@@ -1153,7 +1153,7 @@ struct State<'a> {
     perps: &'a PerpLedger,
     venue: &'a mut Venue,
     scheduled_cancels: &'a mut Tracker,
-    triggers: &'a TriggerBook,
+    triggers: &'a mut TriggerBook,
     claims: &'a mut Claims,
     coverage: &'a mut Coverage,
     staking_links: &'a mut BTreeMap<Address, node115_staking::link_staking_state::Link>,
@@ -1671,7 +1671,7 @@ impl Planned {
             }
             Step::Vault(request) => {
                 let spot = &mut *state.staking.spot;
-                match state.vaults.run(state.venue, state.perps, spot, &mut moves, state.chain, signer, state.time_ms, &request)? {
+                match state.vaults.run(state.venue, state.triggers, state.perps, spot, &mut moves, state.chain, signer, state.time_ms, &request)? {
                     Err(tag) => ActionResult::Rejected(tag),
                     Ok(None) => ActionResult::Applied,
                     Ok(Some(address)) => ActionResult::VaultCreated(address),
