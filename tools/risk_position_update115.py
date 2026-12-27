@@ -9,6 +9,17 @@ checks that deliberately wrong rule lists, damaged instruction bytes and bad add
     python3 tools/risk_position_update115.py --out <dir>
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import json
 import bisect
@@ -66,7 +77,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -107,7 +118,7 @@ class Image:
 
     def relative(self):
         if self.relative_map is None:
-            self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
+            self.relative_map = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (self.relocations()) if (kind == 8))
         return self.relative_map
 
     def location(self, slot, relative):
@@ -882,7 +893,7 @@ class Machine:
         for value in reversed(stack):
             self.push(value)
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -2433,7 +2444,7 @@ def render(result):
         "binary": "artifacts/node/115/hl-node", "sha256": SHA256, "entry": "%#x" % ENTRY, "end": "%#x" % result["end"], "bytes": result["end"] - result["start"],
         "instructions": len(rows), "named_cases": len(result["named"]), "grid_cases": result["grid_count"], "vector_cases": result["vector_count"],
         "outcome_counts": {kind: stats.get(kind, 0) for kind in ("ok", "err", "panic", "fault")},
-        "location_reports": {"%#x" % va: stats.get(va, 0) for va in LOCATIONS}, "reached_rows": len(rows) - len(result["unreached"]),
+        "location_reports": strict_dict_comp((("%#x" % va), (stats.get(va, 0))) for va in (LOCATIONS)), "reached_rows": len(rows) - len(result["unreached"]),
         "unreached_rows": len(result["unreached"]), "model_variants": len(result["variants"]), "structural_controls": len(result["structural"]),
     }
     if mutations:
