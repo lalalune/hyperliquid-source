@@ -361,6 +361,68 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 1 and window[pos + 1] & 0x04 and (window[pos + 1] & 0x83) in (0x00, 0x81) and window[pos + 2] == 0x08 and window[pos + 3] == 0xC6:
+        # AVX512F/VL shuffle, 128-bit unmasked
+        # (EVEX.128.0F C6 /r ib: W=0/pp=00
+        # vshufps, W=1/pp=66 vshufpd): dest in
+        # ModRM reg, first source in EVEX.vvvv
+        # (cc low bits), second source in r/m,
+        # imm8 after the operand (cc high bits).
+        # Only aaa=0, z=0, b=0, L'L=00, V'=1
+        # accepted (P2 exactly 0x08); registers
+        # above xmm15 raise EvidenceError (no k
+        # registers).  Disp8 scaled by 16 (m128).
+        op = "vshufpd" if window[pos + 1] & 0x80 else "vshufps"
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        dest = reg | evex_r | evex_rr
+        if dest > 15:
+            raise EvidenceError("vshuf register at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | evex_b | (evex_x << 1))
+            if operand[1] > 15:
+                raise EvidenceError("vshuf register at %#x" % va)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | evex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | evex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | evex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        imm8 = window[pos]
+        pos += 1
+        return finish(op, ("x", dest), operand, 16, cc=vex_v | (imm8 << 8))
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1446,6 +1508,41 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vshufps", "vshufpd"):
+            # AVX512F/VL shuffle, 128-bit unmasked
+            # (EVEX.128.0F C6 /r ib, W=0/pp=00
+            # vshufps / W=1/pp=66 vshufpd, aaa=0):
+            # first source in EVEX.vvvv (cc low
+            # bits), second source r/m (row.b),
+            # imm8 in cc high bits.  vshufps lanes
+            # 0,1 select dwords of the first source
+            # by imm8[1:0], imm8[3:2]; lanes 2,3
+            # select dwords of the second source
+            # by imm8[5:4], imm8[7:6].  vshufpd
+            # lane 0 selects a qword of the first
+            # source by imm8[0], lane 1 a qword of
+            # the second source by imm8[1]; higher
+            # imm8 bits are ignored.  Native-
+            # verified.  Sources are read before
+            # dest is written, so dest may alias
+            # either source.
+            first = self.xmm[row.cc & 15]
+            second = self.vector(row.b) & ((1 << 128) - 1)
+            imm8 = row.cc >> 8
+            if op == "vshufps":
+                picks = ((first, imm8 & 3),
+                         (first, (imm8 >> 2) & 3),
+                         (second, (imm8 >> 4) & 3),
+                         (second, (imm8 >> 6) & 3))
+                value = 0
+                for lane, (src, pick) in enumerate(picks):
+                    element = (src >> (32 * pick)) & 0xFFFFFFFF
+                    value |= element << (32 * lane)
+            else:
+                low = (first >> (64 * (imm8 & 1))) & ((1 << 64) - 1)
+                high = (second >> (64 * ((imm8 >> 1) & 1))) & ((1 << 64) - 1)
+                value = low | (high << 64)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
