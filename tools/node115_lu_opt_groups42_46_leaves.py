@@ -20,6 +20,31 @@ import re
 import struct
 import subprocess
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split on LF only (CRLF/CR normalised), not Unicode breaks.
+
+    str.splitlines() also breaks on VT, FF, FS/GS/RS, NEL and
+    U+2028/U+2029, so evidence text containing those bytes gains
+    phantom lines and line numbers/counts shift. Empty input,
+    trailing-newline and keepends behaviour match splitlines()
+    for ordinary LF/CRLF/CR text; bytes input stays bytes.
+    """
+    nl, cr = (b"\n", b"\r") if isinstance(text, (bytes, bytearray)) else ("\n", "\r")
+    parts, start, i = [], 0, 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.environ.get(
@@ -70,10 +95,10 @@ def strict_lines(path):
 
 
 def objdump_lines(start, end):
-    out = subprocess.run(
+    out = _split_ascii_lines(subprocess.run(
         ["objdump", "-d", "--start-address=%#x" % start,
          "--stop-address=%#x" % end, BINARY],
-        capture_output=True, text=True, check=True).stdout.splitlines()
+        capture_output=True, text=True, check=True).stdout)
     # Strip the path-embedding header lines: blank lines + file-format line.
     return [l for l in out if l.strip() and "file format" not in l]
 
@@ -300,7 +325,7 @@ def main():
         total_strict += e["strict_instructions"]
         regen = objdump_lines(start, end)
         with open(txt_path) as f:
-            stored = [l for l in f.read().splitlines()
+            stored = [l for l in _split_ascii_lines(f.read())
                       if l.strip() and "file format" not in l]
         ok(regen == stored, "%s objdump regeneration differs" % name)
         ok(fde_starts.get(start) == end, "%s FDE end mismatch" % name)
