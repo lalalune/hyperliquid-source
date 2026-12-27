@@ -238,6 +238,23 @@ def decode(read, va):
             return operand
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
+    if byte == 0x62 and not (opsize or rep or repne or rex):
+        evex_p0, evex_p1, evex_p2 = window[pos], window[pos + 1], window[pos + 2]
+        if ((evex_p0 & 3) == 2 and not evex_p0 & 0x0C and evex_p0 & 0x10
+                and evex_p1 & 4 and (evex_p1 & 3) == 1 and not evex_p2 & 0x60
+                and not evex_p2 & 0x10 and evex_p2 & 8
+                and window[pos + 3] == 0x8F and not evex_p1 & 0x80
+                and not evex_p2 & 0x80):
+            evex_v = ((~(evex_p1 >> 3)) & 15) | (((~(evex_p2 >> 3)) & 1) << 4)
+            if evex_v < 16:
+                pos += 4
+                rex = ((0 if evex_p0 & 0x80 else 4) | (0 if evex_p0 & 0x40 else 2)
+                       | (0 if evex_p0 & 0x20 else 1))
+                reg, rm = modrm(True)
+                if reg > 7 or (rm[0] == "x" and rm[1] > 15):
+                    raise EvidenceError("mask/vector register operand at %#x" % va)
+                cc = evex_v | ((evex_p2 & 7) << 4)
+                return finish("vpshufbitqmb", ("k", reg), rm, 16, cc=cc)
     if 0x50 <= byte <= 0x57:
         return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if 0x58 <= byte <= 0x5F:
@@ -1199,6 +1216,21 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "vpshufbitqmb":
+            if not hasattr(self, "kregs"):
+                self.kregs = [0] * 8
+            data = self.xmm[row.cc & 15]
+            indexes = self.vector(row.b)
+            result = 0
+            for i in range(16):
+                index = (indexes >> (8 * i)) & 0x3F
+                lane = (data >> (64 * (i // 8))) & MASK[8]
+                result |= ((lane >> index) & 1) << i
+            aaa = (row.cc >> 4) & 7
+            if aaa:
+                keep = self.kregs[aaa] & 0xFFFF
+                result = (result & keep) | (self.kregs[row.a[1]] & ~keep & 0xFFFF)
+            self.kregs[row.a[1]] = result & 0xFFFF
         else:
             self.step_vector(row, op)
         return row.next
