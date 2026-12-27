@@ -10,6 +10,15 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
+## Shared message release at 0x230bc90
+
+The [376-byte message cleanup](../RE-012-i3927-shared-message-drop/README.md)
+is now registered under consensus. Its runtime caller is 0x2c83b40.
+[Recounting](shared-message.log) the same 8,518 sites leaves 425 counted
+targets, 1,928 other registrations and 10 unregistered targets (58,892
+bytes). Eight of the ten have a registered caller. The following counts
+are earlier snapshots.
+
 ## #3927 refresh for 888 counted functions
 
 On `f7ff93846f2` with the [expanded inventory](../RE-012-node115-node-runtime-function-inventory/),

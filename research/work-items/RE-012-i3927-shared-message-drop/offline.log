@@ -1,0 +1,52 @@
+$ bash research/work-items/RE-012-i3927-shared-message-drop/build.sh --write
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0281f7c60b62c90881c9d819daa86458faee570c66b83bf40c1cdafa113051b6  research/work-items/RE-008-node115-consensus-identity-batch-17/source/messages.rs
+8c2389a54b583ca890836c1b839308dbc05fae57c529303847a53b77f6a59fd1  research/work-items/RE-008-node115-consensus-links-drop-bytes/Cargo.lock
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 44.68s
+Two matching compiler extractions including switch, RELA and unwind records
+RE-012 #3927 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Caller 0x2c83b40, ordinary 0x2c83c40, unwind 0x2c8402f, stride 376
+FDE [0x230bc90,0x230bf97) {'bytes': 775, 'raw_equal_bytes': 711, 'relocation_bytes': 72, 'non_relocation_bytes': 703, 'equal_non_relocation_bytes': 703, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [49, 50, 51, 52, 75, 76, 150, 151, 152, 153, 170, 171, 172, 173, 206, 207, 208, 209, 227, 228, 229, 230, 256, 257, 439, 440, 441, 503, 504, 505, 554, 555, 556, 557, 663, 664, 665, 700, 701, 702, 708, 709, 710, 711, 734, 735, 736, 737, 742, 743, 744, 745, 757, 758, 759, 760, 765, 766, 767, 768, 771, 772, 773, 774], 'non_relocation_difference_offsets': []}
+Switch ['0x230bcce', '0x230bd2a', '0x230bf33', '0x230bcdf', '0x230bd62', '0x230bd77', '0x230bf33', '0x230bd06']
+Unwind rust_eh_personality [[0, 168, 0, 0], [168, 6, 712, 0], [174, 77, 0, 0], [251, 9, 685, 0], [260, 236, 0, 0], [496, 11, 746, 0], [507, 192, 0, 0], [699, 5, 706, 1], [729, 9, 740, 1], [753, 8, 769, 1], [761, 14, 0, 0]]
+0x31 2 .rodata._ZN4core3ptr32drop_in_place$LT$probe..Item$GT$17hc858270ccaab6014E 0x5ea2f0 - -
+0x4b 4 _ZN66_$LT$probe..Separate$LT$T$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h614119e8c3d2f662E 0x2313280 174 443
+0x96 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h286dea338479decbE 0x64e4cb8 - -
+0xaa 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hefe3dab04e40de80E 0x64e4f98 - -
+0xce 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he359e7f5c59c0c62E 0x64e4fa0 - -
+0xe3 4 _ZN66_$LT$probe..Separate$LT$T$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfb2047ce5bb94551E 0x230ace0 60 262
+0x100 4 _ZN66_$LT$probe..Separate$LT$T$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h607163189ae7ebdaE 0x2310be0 1705 200
+0x1b7 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h57f4ab5cb183ebcbE 0x2448aa0 922 938
+0x1f7 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h60963ea71c3c8cf0E 0x2447f90 922 938
+0x22a 9 _rjem_sdallocx 0x64df4a0 - -
+0x297 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h90ea98a83414bc2cE 0x2445350 922 938
+0x2bc 4 _ZN5probe11release_set17h131c4a468758be78E 0x246e3a0 139 139
+0x2c4 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 - -
+0x2de 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he359e7f5c59c0c62E 0x64e4fa0 - -
+0x2e6 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 - -
+0x2f5 4 _ZN4core3ptr60drop_in_place$LT$messages..L1Map$LT$probe..Key$C$u64$GT$$GT$17h92433da10cdae987E 0x22fe120 171 171
+0x2fd 4 _Unwind_Resume 0x63f0a50 - -
+0x303 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 - -
+Placed 775 385b7573e73343f05399c0066be5694ff69433913e2e2032531f738557a7495d
+$ python3 -B tools/run_tests.py --only test_node_runtime_shared_message_drop_115.py
+
+[1/1] test_node_runtime_shared_message_drop_115.py
+test_complete_drop (test_node_runtime_shared_message_drop_115.SharedMessageDrop.test_complete_drop) ... ok
+test_got_and_both_caller_paths (test_node_runtime_shared_message_drop_115.SharedMessageDrop.test_got_and_both_caller_paths) ... ok
+test_switch_and_unwind (test_node_runtime_shared_message_drop_115.SharedMessageDrop.test_switch_and_unwind) ... ok
+test_whole_body_and_all_relocations (test_node_runtime_shared_message_drop_115.SharedMessageDrop.test_whole_body_and_all_relocations) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.335s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
