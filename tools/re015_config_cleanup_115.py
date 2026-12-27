@@ -5,6 +5,7 @@ This is a static collector, not an x86 emulator or a filesystem operation.
 The few instruction forms decoded below are selected after manual inspection;
 unknown encodings, ambiguous addresses and changed witnesses fail closed.
 """
+import os
 
 import argparse
 import csv
@@ -928,4 +929,20 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
