@@ -119,6 +119,11 @@ def scaler_model(flags, lo, mid, hi, mode, digits):
     hi = _exact_word(hi, 'hi', 32)
     if type(mode) is not int:
         raise Error('mode must be an exact integer')
+    # Only mode 2 (half-even) is modelled: another mode fell
+    # into the exact-or-error arm, inventing a rounding rule
+    # the wrappers never call.
+    if mode != 2:
+        raise Error('scaler model covers rounding mode 2 only')
     digits = _exact_digits(digits)
     if flags & 0x7f00ffff or not 0 <= (flags >> 16 & 0xff) <= 28:
         raise Error('decimal outside the canonical domain')
