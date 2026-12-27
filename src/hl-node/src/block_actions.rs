@@ -1718,7 +1718,15 @@ impl Planned {
                     .map_or_else(ActionResult::Rejected, ActionResult::PricesSet)
             }
             Step::SubAccount(request) => {
-                match state.sub_accounts.run(state.venue, state.staking.spot, &mut moves, signer, state.time_ms, &request)? {
+                match state.sub_accounts.run(
+                    state.venue,
+                    state.staking.spot,
+                    state.replay,
+                    &mut moves,
+                    signer,
+                    state.time_ms,
+                    &request,
+                )? {
                     Err(tag) => ActionResult::Rejected(tag),
                     Ok(None) => ActionResult::Applied,
                     Ok(Some(address)) => ActionResult::SubAccountCreated(address),
@@ -2733,6 +2741,42 @@ mod tests {
         ledgers.perps.markets.clear();
         let error = plan(&payload, ChainName::Testnet, &ledgers).unwrap_err();
         assert_eq!(error, "action 3: subAccountTransfer is not implemented");
+    }
+
+    #[test]
+    fn sub_account_creation_checks_ust_before_volume_and_name() {
+        let mut ledgers = traded();
+        let taken = crate::sub_accounts::next_address(AGENT, 0, START);
+        // A row alone is enough, even without a balance or any charged weight.
+        ledgers.replay.ensure_ust_row(taken);
+        assert!(!ledgers.spot.user_states.contains_key(&taken));
+        assert!(!ledgers.perps.balances.contains_key(&taken));
+        assert_eq!(stored(&mut ledgers, AGENT, START, [create("")]), [ActionResult::Rejected(0xe7)]);
+        assert!(ledgers.sub_accounts.of(&AGENT).is_empty());
+        assert_eq!(ledgers.replay.usage[&taken], ExpiryUsage::default());
+
+        // The same collision also stops an otherwise admissible creation.
+        let first = sub_account(0, START);
+        ledgers.replay.ensure_ust_row(first);
+        assert_eq!(stored(&mut ledgers, OWNER, START, [create("a")]), [ActionResult::Rejected(0xe7)]);
+        assert!(ledgers.sub_accounts.of(&OWNER).is_empty());
+        assert!(!ledgers.spot.user_states.contains_key(&first));
+    }
+
+    #[test]
+    fn sub_account_creation_persists_only_the_successful_child_in_ust() {
+        let mut ledgers = traded();
+        let first = sub_account(0, START);
+        let second = sub_account(1, START);
+        assert!(!ledgers.replay.has_ust_row(&first));
+        let results = stored(&mut ledgers, OWNER, START, [create("a"), create("A")]);
+        assert_eq!(results, [ActionResult::SubAccountCreated(first), ActionResult::Rejected(0xe6)]);
+        assert!(ledgers.replay.has_ust_row(&first));
+        assert!(!ledgers.replay.has_ust_row(&second));
+        let restored = Ledgers::decode(ChainName::Testnet, &ledgers.encode()).unwrap();
+        assert_eq!(restored.replay.usage[&first], ExpiryUsage::default());
+        assert!(!restored.replay.has_ust_row(&second));
+        assert!(!restored.replay.rings.contains_key(&first));
     }
 
     #[test]
