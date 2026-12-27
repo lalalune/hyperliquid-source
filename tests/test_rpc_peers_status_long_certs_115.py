@@ -10,6 +10,8 @@ PACKET = ROOT / "research/work-items/RE-012-i11360-rpc-peers-status-long-certs-w
 
 class TestRpcPeersStatusLongCerts115(unittest.TestCase):
     def test_manifest_sha256(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-012-i11360-rpc-peers-status-long-certs-w1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'controls.json', 'fdes.tsv', 'vectors.tsv', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [line.strip() for line in manifest.read_text().splitlines() if line.strip()]
         self.assertGreaterEqual(len(lines), 5)
