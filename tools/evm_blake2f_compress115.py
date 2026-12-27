@@ -363,6 +363,97 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] & 0x07 == 0x07 and window[pos + 2] == 0x08 and window[pos + 3] == 0x7B:
+        # AVX512F VCVTUSI2SD, the
+        # unmasked EVEX scalar form
+        # (EVEX.NDS.LIG.F2.0F.W0/W1
+        # 7B /r, pp=F2, m-mmmm=0F):
+        # dest xmm is the ModRM reg
+        # field (EVEX.R inverted),
+        # first source xmm is in
+        # EVEX.vvvv (inverted, carried
+        # as cc), second source is an
+        # unsigned integer in the r/m
+        # field, a general-purpose
+        # register (EVEX.B inverted;
+        # EVEX.X is ignored with
+        # mod=3, verified natively)
+        # or memory (EVEX.X extends a
+        # SIB index, disp8 scaled by
+        # the operand width).  EVEX.W
+        # selects the source width
+        # (W0 uint32, W1 uint64) and
+        # is carried as the row width.
+        # EVEX.R' must be 1 and
+        # EVEX.V' must be 1 so dest
+        # and first source stay in
+        # xmm0-15, the registers
+        # modelled here.  Only the
+        # plain form is accepted:
+        # L'L other than 00 and EVEX.b
+        # (native-valid rounding/SAE
+        # controls, unmodelled), a
+        # writemask aaa != 0 or z
+        # (native #UD; the assembler
+        # rejects masking for this
+        # instruction), pp other than
+        # F2, m-mmmm other than 0F,
+        # another opcode, a legacy
+        # prefix or REX before the
+        # EVEX prefix, and the VEX
+        # form are all rejected
+        # (native #UD for pp none/66,
+        # m-mmmm 0F38/0F3A, EVEX.b
+        # with a memory operand, z,
+        # aaa != 0, opcode 00, a
+        # prefix before EVEX and the
+        # VEX form; pp=F3 is
+        # VCVTUSI2SS and opcode 2A is
+        # the EVEX VCVTSI2SD, both
+        # different instructions).
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        vex_w = 1 if window[pos + 1] & 0x80 else 0
+        cc = (~(window[pos + 1] >> 3)) & 15
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("r", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * (8 if vex_w else 4)
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish("vcvtusi2sd", ("x", reg | vex_r), operand, 8 if vex_w else 4, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1418,6 +1509,48 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vcvtusi2sd":
+            # AVX512F VCVTUSI2SD
+            # (EVEX.NDS.LIG.F2.0F.W0/W1
+            # 7B /r, unmasked): dest
+            # bits 63:0 are the unsigned
+            # int32 (row width 4, W0) or
+            # int64 (width 8, W1) second
+            # source (row.b, a general-
+            # purpose register or memory
+            # read of exactly that width)
+            # converted to f64 with
+            # round-to-nearest-even
+            # (Python int to float rounds
+            # correctly), and dest bits
+            # 127:64 are copied from the
+            # first source (xmm in cc),
+            # not preserved from the old
+            # dest.  Sources are read
+            # before dest is written, so
+            # dest may alias the first
+            # source.  Native-verified
+            # incl. UINT32/UINT64 maxima,
+            # 2**53 rounding ties, upper
+            # bits from the first source,
+            # disp8 scaling by 4/8, the
+            # 4/8-byte memory source and
+            # #UD for a writemask, z, pp
+            # none/66, m-mmmm 0F38/0F3A,
+            # EVEX.b with a memory
+            # operand and a prefix before
+            # EVEX (L'L other than 00 and
+            # EVEX.b with a register
+            # operand are native-valid
+            # rounding/SAE controls and
+            # are rejected unmodelled;
+            # pp=F3 and opcode 2A are the
+            # different VCVTUSI2SS and
+            # EVEX VCVTSI2SD).
+            source1 = self.xmm[row.cc & 15]
+            value = self.get(row.b, row.width)
+            lane = struct.unpack("<Q", struct.pack("<d", float(value)))[0]
+            self.xmm[row.a[1]] = (source1 >> 64 << 64) | lane
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
