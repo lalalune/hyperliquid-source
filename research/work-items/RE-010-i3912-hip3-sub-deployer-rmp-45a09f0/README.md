@@ -92,3 +92,24 @@ python3 -B -m unittest tests.test_i3912_hip3_sub_deployer_rmp_45a09f0_115 tests.
 producing identical `body.bin` (`caaf267aedb6aaf9da0f8f8b9ef5585118c1d4db213a3cfd1615d2f247ee3993`),
 exact CIE/FDE/LSDA equality, and rejection of all 1,807 non-relocation byte
 flips plus 13 structural, relocation, literal, target, and unwind corruptions.
+
+## Second Linux checkout, PR #50756
+
+On the #115 review build at 83e767c80b6, the original `--rebuild` check
+reported `rebuild differs from committed evidence` after two identical
+builds. The original [record](record.json) and [log](offline.log) remain
+unchanged. The [second log](rebuild-linux.log) includes the complete fresh
+object frame. In this checkout the CIE is 0x24 bytes behind the reference
+instead of 0x58, the writer hash suffix is 2320c0bdbbf6ac00 instead of
+e457338cb56011ad, and the exception table has index 5 instead of 6.
+All 2,003 unlinked code bytes, field records, targets, CIE, call frame
+instructions and LSDA match the original build.
+
+The two fresh builds still have to agree on every raw frame field. Only
+when comparing across checkouts, after resolving the fresh FDE against
+the object's actual CIE, writer and LSDA, the verifier ignores FDE bytes
+4 through 7, the Rust symbol hash suffix and local exception-table number.
+The offsets, relocation kinds, addends and writer identity remain checked.
+The saved and new frames each have to reproduce the #115 unwind records.
+Three more controls change the referenced function, the LSDA addend and
+the CIE displacement. This comparison changes no code or data window.
