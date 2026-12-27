@@ -422,6 +422,24 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex:
+        evex_map = window[pos] & 3
+        evex_w = window[pos + 1] >> 7
+        evex_v = (~(window[pos + 1] >> 3)) & 15
+        evex_pp = window[pos + 1] & 3
+        evex_ll = (window[pos + 2] >> 5) & 3
+        evex_op = window[pos + 3]
+        evex_ok = ((window[pos] & 0x1C) == 0x10 and window[pos + 2] & 0x08
+                   and not window[pos + 2] & 0x97)
+        if (evex_ok and evex_map == 2 and evex_pp == 1 and evex_w
+                and not evex_ll and evex_op in (0xB4, 0xB5)):
+            rex = ((0 if window[pos] & 0x80 else 4)
+                   | (0 if window[pos] & 0x40 else 2)
+                   | (0 if window[pos] & 0x20 else 1))
+            pos += 4
+            reg, rm = modrm(True)
+            name = "vpmadd52luq" if evex_op == 0xB4 else "vpmadd52huq"
+            return finish(name, ("x", reg), rm, 16, cc=evex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1235,6 +1253,18 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vpmadd52luq", "vpmadd52huq"):
+            dest = self.xmm[row.a[1]]
+            first = self.xmm[row.cc]
+            second = self.vector(row.b)
+            result = 0
+            for lane in range(2):
+                acc = (dest >> (64 * lane)) & MASK[8]
+                product = (((first >> (64 * lane)) & ((1 << 52) - 1))
+                           * ((second >> (64 * lane)) & ((1 << 52) - 1)))
+                part = product & ((1 << 52) - 1) if op == "vpmadd52luq" else product >> 52
+                result |= ((acc + part) & MASK[8]) << (64 * lane)
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
