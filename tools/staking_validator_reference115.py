@@ -348,6 +348,40 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte in (0xC4, 0xC5) and not opsize and not rep and not repne and not rex:
+        # AVX-512 mask test (VEX.L0.0F 98/99 /r):
+        # kortest (98) / ktest (99) b/w/d/q:
+        # b pp=01 W=0, w pp=00 W=0, d pp=01
+        # W=1, q pp=00 W=1 (d/q three-byte
+        # VEX only).  VEX.vvvv must be 1111
+        # and L must be clear; src1 k is the
+        # ModRM reg (R must be set, k0-k7),
+        # src2 k is the ModRM r/m, register
+        # form only (mod=3).  X/B are ignored
+        # by the CPU for this form.  Anything
+        # else falls through to EvidenceError.
+        _vex = window[pos:pos + 4]
+        if byte == 0xC5:
+            _w, _hdr, _op_at = 0, _vex[0], 1
+            _ok = _hdr & 0x80 != 0
+        else:
+            _w = _vex[1] >> 7
+            _hdr, _op_at = _vex[1], 2
+            _ok = _vex[0] & 0x9F == 0x81
+        if _ok and _vex[_op_at] in (0x98, 0x99) and _hdr & 0x7C == 0x78:
+            _pp = _hdr & 3
+            if _pp in (0, 1):
+                _sfx = {(0, 1): "b", (0, 0): "w",
+                        (1, 1): "d", (1, 0): "q"}[(_w, _pp)]
+                _op = ("kortest" if _vex[_op_at] == 0x98
+                       else "ktest") + _sfx
+                _modrm = _vex[_op_at + 1]
+                if _modrm >> 6 != 3:
+                    raise EvidenceError("kortest/ktest register at %#x" % va)
+                pos += _op_at + 2
+                return finish(_op, ("k", (_modrm >> 3) & 7),
+                              ("k", _modrm & 7),
+                              {"b": 1, "w": 2, "d": 4, "q": 8}[_sfx])
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1482,6 +1516,37 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("kortestb", "kortestw", "kortestd", "kortestq", "ktestb", "ktestw", "ktestd", "ktestq"):
+            # AVX-512 mask test (VEX.L0.0F 98/99
+            # /r): kortest sets ZF if (src1 OR
+            # src2) is zero within the operand
+            # width and clears CF; ktest sets ZF
+            # if (src1 AND src2) is zero and CF
+            # if ((~src1) AND src2) is zero, all
+            # within the width (b/w/d/q = 8/16/
+            # 32/64 bits, high source bits
+            # ignored).  SF/OF/PF/AF are cleared
+            # (undefined in Intel SDM, cleared in
+            # native execution).  These emulators
+            # had no k model in some modules, so
+            # Machine carries self.k[0..7]; flag
+            # fields cf/zf/sf/of/pf/af already
+            # exist.  Native-verified against
+            # AVX512BW/DQ execution.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = {"b": 8, "w": 16, "d": 32,
+                     "q": 64}[op[-1]]
+            mask = (1 << bits) - 1
+            _a = self.k[row.a[1]] & mask
+            _b = self.k[row.b[1]] & mask
+            if op.startswith("kortest"):
+                self.zf = (_a | _b) == 0
+                self.cf = False
+            else:
+                self.zf = (_a & _b) == 0
+                self.cf = ((~_a) & _b) == 0
+            self.sf = self.of = self.pf = self.af = False
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
