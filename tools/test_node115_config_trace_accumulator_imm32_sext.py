@@ -12,7 +12,8 @@ BASE = 0x1000
 
 def one(code_hex):
     rows = mod.decode(bytes.fromhex(code_hex), BASE)
-    assert len(rows) == 1
+    if not (len(rows) == 1):
+        raise AssertionError('len(rows) == 1')
     return rows[0]
 
 
