@@ -33,6 +33,17 @@ used (the interpreter and decoder come from the merged margin identifier and
 bridge event name packets).  The capture is never executed; no external program
 is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -61,7 +72,7 @@ HOSTS = (
 )
 NAMES = ev.NAMES
 COUNT = len(NAMES)
-VIS = {va: (fam, kind, form) for va, fam, kind, form, _ in ev.VISITORS}
+VIS = strict_dict_comp(((va), ((fam, kind, form))) for va, fam, kind, form, _ in (ev.VISITORS))
 ARMS = {1: 'int8', 4: 'int64', 12: 'string', 13: 'str', 14: 'bytebuf', 15: 'bytes'}
 NICHE_TAG = 0x16
 INT_LIMIT = 5
@@ -461,7 +472,7 @@ def swap_patch(table, targets, k, j):
     """Patch table entry k so that it points where entry j points."""
     new = struct.pack('<i', targets[j] - table)
     pos = table + 4 * k
-    return {pos + i: new[i] for i in range(4)}, pos
+    return strict_dict_comp(((pos + i), (new[i])) for i in (range(4))), pos
 
 
 def check_sha(data):
@@ -496,7 +507,7 @@ def build(data, sample_rows=4100, control_stride=23):
     by_start = mi.fde_index(image)
     functions, insn_rows, table_rows, callee_rows = [], [], [], []
     case_rows, path_counts, damage_rows = [], {}, []
-    flaw_counts = {f: 0 for f in Flaws.ALL}
+    flaw_counts = strict_dict_comp(((f), (0)) for f in (Flaws.ALL))
     total = ok = 0
     all_cases = case_list()
     # every integer and non-name case, plus a thinned set of name cases
