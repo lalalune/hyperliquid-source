@@ -35,6 +35,31 @@ from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections, unwind_index
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -142,7 +167,7 @@ def jumps(data):
     out = {}
     for site, (op, length, target) in JUMPS.items():
         branch(data, site, op, length, target)
-        out[hex(site)] = hex(target)
+        out[_hex_strict(site)] = _hex_strict(target)
     return out
 
 
@@ -160,7 +185,7 @@ def table(data):
         got = TABLE + struct.unpack('<i', read_va(data, TABLE + 4 * index, 4))[0]
         if got != TABLE_ARMS[index]:
             raise ValueError(f'table {TABLE:#x} entry {index} is {got:#x}, not {TABLE_ARMS[index]:#x}')
-        out[str(index)] = hex(got)
+        out[str(index)] = _hex_strict(got)
     lea_to(data, NEXT_TABLE_LEA, TABLE + 4 * TABLE_SIZE)
     return out
 
@@ -177,7 +202,7 @@ def variants(data):
             raise ValueError(f'name length at {len_site:#x} is not {len(name)}')
         if read_va(data, store_site, 8) != b'\x48\xc7\x43\x08' + struct.pack('<I', number):
             raise ValueError(f'variant store at {store_site:#x} is not {number}')
-        out.append({'index': index, 'type_name': name, 'variant': number, 'arm': hex(arm)})
+        out.append({'index': index, 'type_name': name, 'variant': number, 'arm': _hex_strict(arm)})
     return out
 
 
@@ -189,7 +214,7 @@ def holders(data):
         i = bisect.bisect_right(starts, site) - 1
         if i < 0 or starts[i] != func or not site < entries[i]['next_index_upper_bound']:
             raise ValueError(f'site {site:#x} is not in function {func:#x}')
-        out[hex(site)] = hex(func)
+        out[_hex_strict(site)] = _hex_strict(func)
     return out
 
 
@@ -200,17 +225,17 @@ def bind(data):
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
         'item_decoder': {
-            'address': hex(ITEM),
+            'address': _hex_strict(ITEM),
             'accepted': 'MessagePack map with exactly one entry (fixmap, map16, map32)',
             'other_length': 'error tag 4 with the length',
             'other_marker': 'error tag 2 with the marker',
-            'variant_reader': hex(VARIANT),
+            'variant_reader': _hex_strict(VARIANT),
         },
         'variant_reader': {
-            'index_reader': hex(INDEX_READER), 'index_reader_mapped': False,
-            'table': hex(TABLE), 'entries': table(data),
-            'table_end': {'next_table': hex(TABLE + 4 * TABLE_SIZE), 'loaded_by': hex(NEXT_FUNC)},
-            'newtype_reader': hex(NEWTYPE),
+            'index_reader': _hex_strict(INDEX_READER), 'index_reader_mapped': False,
+            'table': _hex_strict(TABLE), 'entries': table(data),
+            'table_end': {'next_table': _hex_strict(TABLE + 4 * TABLE_SIZE), 'loaded_by': _hex_strict(NEXT_FUNC)},
+            'newtype_reader': _hex_strict(NEWTYPE),
             'mapped_variants': variants(data),
             'unmapped_arms': ['0x3bdc7df', '0x3bdc902', '0x3bdc965'],
         },
