@@ -215,7 +215,7 @@ def decode(data, off, va):
         p += 1
     op = data[p]
     p += 1
-    iz = 2 if wide16 else 4
+    iz = 2 if wide16 and not rex & 8 else 4  # REX.W wins over 66h: imm32
 
     def done(end, key, modrm=None, rel=None):
         size = end - off
