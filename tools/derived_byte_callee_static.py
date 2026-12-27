@@ -50,6 +50,16 @@ LIMITS=('Callee behaviour for the derived-byte-selected record only: the entry s
  'or reconstruction gate is claimed.')
 
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    return text.split("\n")
+
+
 def read(data,va,n):
     matches=[s for s in sections(data) if s['type']!=8 and (s.get('flags', 2) & 2) and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
@@ -451,7 +461,7 @@ def generate(binary,output):
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         native=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
         for role,(a,b,_) in OWNERS.items():
-            rows=[l for l in native.splitlines() if f'pc={a:016x}..{b:016x}' in l]
+            rows=[l for l in _evidence_lines(native) if f'pc={a:016x}..{b:016x}' in l]
             if len(rows)!=1:
                 raise ValueError('native derived-byte FDE disagreement')
             lines.extend(rows)
