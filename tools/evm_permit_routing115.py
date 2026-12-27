@@ -22,6 +22,25 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -591,7 +610,7 @@ def decode_relative(raw, site):
         kind, size = ('call_rip_slot' if raw[1] == 0x15 else 'jump_rip_slot'), 6
     else:
         raise ValueError('unsupported or truncated relative call')
-    target = site + size + struct.unpack_from('<i', bytes(raw), size - 4)[0]
+    target = site + size + _unpack_from_strict('<i', bytes(raw), size - 4)[0]
     if not 0 <= target < (1 << 64):
         raise ValueError('relative transfer target outside address space')
     return {'kind': kind, 'target': target, 'bytes': bytes(raw[:size])}
@@ -617,7 +636,7 @@ def decode_table(raw, base, owner_start, owner_end, count):
     _int(count, 'jump-table entry count', 1, U64_MAX)
     if len(raw) != count * 4 or owner_start >= owner_end:
         raise ValueError('invalid jump-table range')
-    destinations = [base + struct.unpack_from('<i', bytes(raw), 4*i)[0]
+    destinations = [base + _unpack_from_strict('<i', bytes(raw), 4*i)[0]
                     for i in range(count)]
     if any(not owner_start <= d < owner_end for d in destinations):
         raise ValueError('jump-table target outside selected FDE')
@@ -632,7 +651,7 @@ def parse_relocations(data, secs):
         raise ValueError('missing or malformed dynamic relocation section')
     out = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
-        slot, info, addend = struct.unpack_from('<QQq', bytes(data), off)
+        slot, info, addend = _unpack_from_strict('<QQq', bytes(data), off)
         if slot in out:
             raise ValueError('duplicate dynamic relocation slot')
         out[slot] = {'slot': slot, 'info': info, 'type': info & 0xffffffff,
@@ -663,7 +682,7 @@ def dynamic_symbol(data, secs, index):
         _entsize = struct.unpack_from('<H', data, 58)[0]
         if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
             raise ValueError('invalid ELF section header table')
-        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        _sh_link = _unpack_from_strict('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
         if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
             raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
         strs = secs[_sh_link]
@@ -674,7 +693,7 @@ def dynamic_symbol(data, secs, index):
             or strs['offset'] + strs['size'] > len(data)):
         raise ValueError('invalid dynamic symbol table')
     start = syms['offset'] + index * 24
-    name, info, other, shndx, value, size = struct.unpack_from(
+    name, info, other, shndx, value, size = _unpack_from_strict(
         '<IBBHQQ', bytes(data), start)
     if name >= strs['size']:
         raise ValueError('dynamic symbol name outside string table')
