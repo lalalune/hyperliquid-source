@@ -277,6 +277,11 @@ def _own_measurements(root, registry, prefix):
     own = {w['id']: w for w in _windows(root, registry) if w['id'].startswith(prefix)}
     result = set()
     for file in sorted((Path(root) / 'research/work-items').glob('*relocations-wave*/comparison.json')):
+        # The glob spelling is inside the tree, but a symlinked
+        # comparison.json (or wave directory) can read a document the
+        # repository does not hold and attest it as an own measurement.
+        if not file.resolve().is_relative_to(Path(root).resolve()):
+            raise ValueError(f'census measurement path escapes repository root: {file}')
         data = file.read_bytes()
         if prefix.encode() not in data:
             continue
