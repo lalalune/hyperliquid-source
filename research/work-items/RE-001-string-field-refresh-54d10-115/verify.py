@@ -28,6 +28,18 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 
+EXPECTED_FRAMES_TXT_EXACT = ['00349924 0000000000000020 00349928 FDE cie=00000000 pc=0000000005d54d10..0000000005d54ee3', '00732e3c 000000000000003c 00002c10 FDE cie=00730230 pc=0000000005d54c30..0000000005d54d06', '00735190 0000000000000038 00004f64 FDE cie=00730230 pc=0000000005d85480..0000000005d878e2']
+
+def frames_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_FRAMES_TXT_EXACT else 'frames.txt'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if frames_txt_exact_mismatch(open(_exact_dir / 'frames.txt').read().splitlines()):
+    raise AssertionError('frames.txt exact mismatch')
+
+
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]
 BIN = ROOT / "work/hl-node-115.bin"
