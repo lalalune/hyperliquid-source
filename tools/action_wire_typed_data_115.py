@@ -28,6 +28,17 @@ reconstructions and corrupted code bytes must be caught.
 Only the standard library and the shared ELF/unwind parsers are used.  The capture is
 never executed.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import hashlib
@@ -1056,7 +1067,7 @@ def render(result, work_name):
     summary = dict(
         work_item=work_name, binary_sha256=EXPECTED_SHA256, functions=len(specs), distinct_action_names=len(names_seen),
         action_names=names_seen, fields_total=sum(len(s['fields']) for s in specs),
-        type_words=dict(('%#x' % k, v) for k, v in sorted(words.items())),
+        type_words=strict_dict((('%#x' % k, v) for k, v in sorted(words.items()))),
         seeds=SEEDS, variants=list(VARIANTS), cases=result['total'], cases_matched=result['matched'],
         per_variant_matched=result['per_variant'], literal_sites=result['lit_total'], literal_sites_matched=result['lit_ok'],
         negative_controls=neg_total, negative_detected=neg_ok,
