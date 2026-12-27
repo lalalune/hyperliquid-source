@@ -12,6 +12,7 @@ PACKET = ROOT / "research/work-items/RE-007-node115-notional-large-sort"
 
 class NotionalLargeSortPacketTests(unittest.TestCase):
     def test_manifest_covers_packet_files(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'records.json', 'verify.py'])
         rows = {}
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
