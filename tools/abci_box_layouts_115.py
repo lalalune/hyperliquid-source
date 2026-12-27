@@ -23,6 +23,17 @@ three callers and from +0x1c58 in 0x5a08720). This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -47,7 +58,7 @@ PAIRS = {
 
 def _ranges(data):
     from elf_index import sections
-    secs = {x['name']: x for x in sections(data)}
+    secs = strict_dict_comp(((x['name']), (x)) for x in (sections(data)))
     if any(n not in secs for n in ('.text', '.rodata')):
         raise ValueError('expected .text and .rodata sections')
     return {n: (secs[n]['address'], secs[n]['address'] + secs[n]['size']) for n in ('.text', '.rodata')}
@@ -227,8 +238,7 @@ def bind(data, fdes):
         }
     if min(shifted) != 0x7c0:
         raise ValueError('lowest shifted offset changed')
-    calls = {hex(t): [hex(v) for v in direct_calls(data, t)]
-             for t in (0x54c9a90, 0x54c9b80, 0x5a07ec0, 0x5a08720, 0x548ce30)}
+    calls = strict_dict_comp(((hex(t)), ([hex(v) for v in direct_calls(data, t)])) for t in ((0x54c9a90, 0x54c9b80, 0x5a07ec0, 0x5a08720, 0x548ce30)))
     if calls[hex(0x54c9a90)] != ['0x538e830'] or calls[hex(0x54c9b80)] != ['0x5399650']:
         raise ValueError('setter call census changed')
     return {
