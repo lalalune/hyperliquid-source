@@ -117,6 +117,8 @@ def validate_inventory(value, source):
         _check(kind, value[field], source, field)
     if value['file_size'] == 0:
         _fail(source, 'file_size is zero')
+    if any(count > value['file_size'] for count in value['sections'].values()):
+        _fail(source, 'a section is larger than file_size')
     for field, kind in _OPTIONAL.items():
         if field in value:
             _check(kind, value[field], source, field)
