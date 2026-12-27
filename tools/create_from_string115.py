@@ -545,6 +545,11 @@ def copy_string(src):
     """Model of the binary's std::string copy (the name string):
     len 0 -> empty SSO; len 1 -> single-byte store; len <= 15 ->
     SSO inline copy; len > 15 -> _M_create + memcpy (heap)."""
+    if type(src) is not bytes:
+        # The copy is over bytes: a text spelling counted
+        # characters against the 15-byte SSO limit, so eight
+        # two-byte characters (16 UTF-8 bytes) reported SSO.
+        raise ValueError('copy_string requires exact bytes')
     n = len(src)
     if n == 0:
         return "sso", b"", False
