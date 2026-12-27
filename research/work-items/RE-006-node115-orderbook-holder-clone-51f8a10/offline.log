@@ -1,0 +1,12 @@
+$ verify.py --objects BUILD
+build reproduces bodies.bin and census.json
+$ verify.py
+0x51f8a10 clone of a 0x80-byte value with an ordered map and a queue: 334 bytes, raw equal 305, outside fields 302/302, 302 byte changes rejected
+  +0x05d 0x522a880 other body: node 993 bytes, build 906
+  +0x06d 0x584e7a0 body equal outside its fields (920 bytes)
+  +0x0c8 0x58563d0 body equal outside its fields (1196 bytes)
+  +0x129 0x64a3eb8 same location [/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46]
+  +0x12f 0x1680c10 body equal outside its fields (25 bytes)
+  +0x13c 0x51b20b0 other body: node 171 bytes, build 43
+  +0x144 0x63f0a50 defined outside the build
+  +0x14a 0x1680cab body equal outside its fields (20 bytes)

@@ -1,0 +1,126 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 85953040,
+   "end": 85953374,
+   "role": "clone of a 0x80-byte value with an ordered map and a queue",
+   "symbol": "_ZN12holder_clone12clone_holder17ha87238d5975c2911E",
+   "source_offset": 0,
+   "source_body_sha256": "b60b2c3e26d326d35991e85ee7a41372051fab45009d97abd318318cd44604f3",
+   "target_body_sha256": "8ebd3df8d641476184d5c489f6a9b04f8b08ef6ed1a832fe957fb54b9d01ddc4",
+   "relocations": [
+    {
+     "offset": 93,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 109,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 200,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 297,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 303,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 316,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 324,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 330,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "referents": [
+    {
+     "offset": "0x5d",
+     "node": "0x522a880",
+     "build": ".text._ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h017354fc2a73ed37E",
+     "check": "other body: node 993 bytes, build 906"
+    },
+    {
+     "offset": "0x6d",
+     "node": "0x584e7a0",
+     "build": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17hce00278df69a166aE",
+     "check": "body equal outside its fields (920 bytes)"
+    },
+    {
+     "offset": "0xc8",
+     "node": "0x58563d0",
+     "build": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17hbd34dd9986b8c3e6E",
+     "check": "body equal outside its fields (1196 bytes)"
+    },
+    {
+     "offset": "0x129",
+     "node": "0x64a3eb8",
+     "build": ".data.rel.ro..Lanon.13afe4f08a383db3c872ec2cf58cc167.9",
+     "location": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46",
+     "check": "same location"
+    },
+    {
+     "offset": "0x12f",
+     "node": "0x1680c10",
+     "build": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "slot": "0x64df830",
+     "check": "body equal outside its fields (25 bytes)"
+    },
+    {
+     "offset": "0x13c",
+     "node": "0x51b20b0",
+     "build": ".text._ZN4core3ptr71drop_in_place$LT$holder_clone..Map$LT$u64$C$holder_clone..Entry$GT$$GT$17h4bd9b5791f9f9f03E",
+     "check": "other body: node 171 bytes, build 43"
+    },
+    {
+     "offset": "0x144",
+     "node": "0x63f0a50",
+     "build": "_Unwind_Resume",
+     "check": "defined outside the build"
+    },
+    {
+     "offset": "0x14a",
+     "node": "0x1680cab",
+     "build": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "check": "body equal outside its fields (20 bytes)"
+    }
+   ],
+   "comparison": {
+    "bytes": 334,
+    "raw_equal_bytes": 305,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 302,
+    "equal_non_relocation_bytes": 302,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}
