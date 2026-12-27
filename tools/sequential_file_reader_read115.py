@@ -240,6 +240,39 @@ upstream.
 
 import hashlib
 import json
+
+def _strict_json_loads(s, **_kw):
+    """json.loads that also rejects duplicate keys, NaN/Infinity and overflow."""
+    def _pairs(pairs):
+        obj = {}
+        for _k, _v in pairs:
+            if _k in obj:
+                raise ValueError("duplicate JSON object key: %r" % (_k,))
+            obj[_k] = _v
+        return obj
+    def _const(name):
+        raise ValueError("non-standard JSON constant: %s" % (name,))
+    def _float(text):
+        _v = float(text)
+        if _v != _v or _v in (float("inf"), float("-inf")):
+            raise ValueError("JSON number out of range: %s" % (text,))
+        return _v
+    _kw.setdefault("object_pairs_hook", _pairs)
+    _kw.setdefault("parse_constant", _const)
+    _kw.setdefault("parse_float", _float)
+    try:
+        return json.loads(s, **_kw)
+    except json.JSONDecodeError:
+        raise
+    except ValueError as _e:
+        _doc = s.decode("utf-8", "replace") if isinstance(s, (bytes, bytearray)) else (s if isinstance(s, str) else "")
+        raise json.JSONDecodeError(str(_e), _doc, 0) from _e
+
+
+def _strict_json_load(fp, **_kw):
+    return _strict_json_loads(fp.read(), **_kw)
+
+
 import random
 import struct
 import subprocess
@@ -1672,8 +1705,8 @@ def _hex_window(addr, size):
 def _replay_binding(row):
     """Verify one binding row against the node #115 binary / pinned
     source / model constants. Returns (ok, detail)."""
-    param = json.loads(row["param"])
-    expected = json.loads(row["expected"])
+    param = _strict_json_loads(row["param"])
+    expected = _strict_json_loads(row["expected"])
     kind = row["scenario"]
     key = param.get("key")
     value = expected.get("value")
@@ -1740,8 +1773,8 @@ def replay_case(row):
     Returns (ok, detail)."""
     if row["group"] == "bindings":
         return _replay_binding(row)
-    param = json.loads(row["param"])
-    expected = json.loads(row["expected"])
+    param = _strict_json_loads(row["param"])
+    expected = _strict_json_loads(row["expected"])
     actual = _run_scenario(param)
     return (actual == expected, "scenario replay")
 
@@ -1758,7 +1791,7 @@ def cases_tsv_rows(cases):
     rows = []
     full_block = {"buffered_path": 0, "direct_path": 0, "sequences": 0}
     for c in cases:
-        param = json.loads(c["param"])
+        param = _strict_json_loads(c["param"])
         skip = False
         if c["group"] in full_block:
             script = (param.get("read_script")
