@@ -23,6 +23,17 @@ import re
 import struct
 import subprocess
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 FAILS = []
 PASSES = [0]
@@ -336,10 +347,10 @@ def main():
         roots = roots.split(":")
     else:
         import glob
-        roots = glob.glob(os.path.expanduser(
-            "~/workspace/hl-wt-calls*/research/work-items/*/records.json"))
-        roots += glob.glob(os.path.join(
-            repo, "research/work-items/*/records.json"))
+        roots = _sorted_paths(glob.glob(os.path.expanduser(
+            "~/workspace/hl-wt-calls*/research/work-items/*/records.json")))
+        roots += _sorted_paths(glob.glob(os.path.join(
+            repo, "research/work-items/*/records.json")))
     seen_slugs = set()
     for path in roots:
         try:
