@@ -1129,7 +1129,10 @@ class Machine:
                     else:
                         self.of = False
                 self.pf = bin(result & 0xFF).count("1") % 2 == 0
-            self.put(row.a, width, result)
+            # A masked count of zero leaves the destination untouched,
+            # including bits 63:32 of a 32-bit register (no zero-extend).
+            if count:
+                self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
