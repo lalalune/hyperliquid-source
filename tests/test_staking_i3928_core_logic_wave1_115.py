@@ -35,6 +35,8 @@ def _sha256(path: Path) -> str:
 
 class StakingCoreLogicWave1Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3928-core-logic-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'adm_logic.rs', 'adm_stubs.rs', 'bodies.bin', 'dh_logic.rs', 'dh_stubs.rs', 'profile_harness/Cargo.lock', 'profile_harness/Cargo.toml', 'profile_harness/base_stub/Cargo.toml', 'profile_harness/base_stub/src/lib.rs', 'profile_harness/l1_stub/Cargo.toml', 'profile_harness/l1_stub/src/lib.rs', 'profile_harness/main_stub/Cargo.toml', 'profile_harness/main_stub/src/main.rs', 'records.json', 'verify.py', 'wq_drain.rs'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
         rows = verify_packets.parse_manifest(manifest)
