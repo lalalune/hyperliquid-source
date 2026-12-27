@@ -50,6 +50,21 @@ Answers, all static and re-derived by analyze() below:
     state 1 marking completion for the join body, which tests
     state bit 0 and returns the pair in rax:rdx.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import re
@@ -428,7 +443,7 @@ def check_pins(data):
 
 def rela_entries(data):
     secs = sections(data)
-    dyn = next(s for s in secs if s['name'] == '.rela.dyn')
+    dyn = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     out = {}
     for i in range(dyn['size'] // 24):
         off, info, add = struct.unpack_from(
@@ -560,7 +575,7 @@ _LEA = re.compile(rb'[\x48\x49\x4c\x4d]\x8d[\x05\x0d\x15\x1d'
 
 
 def _text(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     return sec, data[sec['offset']:sec['offset'] + sec['size']]
 
 
