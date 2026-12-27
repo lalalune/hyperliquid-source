@@ -18,6 +18,7 @@ RECORDS_JSON = PACKET_DIR / "records.json"
 
 class TestOrderbookI3915CoreDropsAndLookup115(unittest.TestCase):
     def test_manifest_sha256_entries(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in MANIFEST.read_text(encoding="utf-8").splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'jem_drops/Cargo.lock', 'jem_drops/Cargo.toml', 'jem_drops/src/bin_a.rs', 'jem_drops/src/bin_b.rs', 'offline.log', 'rebuild.py', 'records.json', 'spot_lookup.rs', 'stubs.rs'})
         self.assertTrue(MANIFEST.is_file(), f"Missing {MANIFEST}")
         lines = [
             ln.strip()
