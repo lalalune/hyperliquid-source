@@ -426,6 +426,18 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0x0F and opsize and not rep and not repne and not rex
+            and window[pos] == 0x38 and window[pos + 1] == 0xCF):
+        pos += 2
+        reg, rm = modrm(vector=True)
+        return finish("gf2p8mulb", ("x", reg), rm, w=16)
+    if (byte == 0x0F and opsize and not rep and not repne and not rex
+            and window[pos] == 0x3A and window[pos + 1] in (0xCE, 0xCF)):
+        name = "gf2p8affineqb" if window[pos + 1] == 0xCE else "gf2p8affineinvqb"
+        pos += 2
+        reg, rm = modrm(vector=True)
+        value = immediate(1) & 0xFF
+        return finish(name, ("x", reg), rm, w=16, target=value)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1257,6 +1269,30 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("gf2p8mulb", "gf2p8affineqb", "gf2p8affineinvqb"):
+            src = (self.xmm[row.b[1]] if row.b[0] == "x"
+                   else self.memory.read(self.address(row.b), 16))
+            if op == "gf2p8mulb":
+                result = 0
+                for shift in range(0, 128, 8):
+                    left = (self.xmm[row.a[1]] >> shift) & 0xFF
+                    right = (src >> shift) & 0xFF
+                    product = 0
+                    for _ in range(8):
+                        if right & 1:
+                            product ^= left
+                        carry = left & 0x80
+                        left = (left << 1) & 0xFF
+                        if carry:
+                            left ^= 0x1B
+                        right >>= 1
+                    result |= product << shift
+                self.xmm[row.a[1]] = result
+            else:
+                ops = getattr(self, "gfni_ops", None)
+                if ops is None:
+                    ops = self.gfni_ops = []
+                ops.append((op, row.a[1], src, row.target))
         else:
             self.step_vector(row, op)
         return row.next
