@@ -286,6 +286,12 @@ def _own_measurements(root, registry, prefix):
             w = own.get(row.get('id')) if isinstance(row, dict) else None
             if w and all(row.get(key) == w[key] for key in ('start', 'end', 'target_body_sha256')):
                 digest = row.get('source_body_sha256', row.get('sha256', row['target_body_sha256']))
+                # The tuple this returns pins a placement by digest, so
+                # a non-digest spelling (a list crashed the set add
+                # with a bare TypeError) is refused, not recognized.
+                if not _is_digest(digest):
+                    raise ValueError(
+                        f'census measurement without a source digest: {w["id"]}')
                 result.add((file, w['id'], w['start'], w['end'], digest))
     return result
 

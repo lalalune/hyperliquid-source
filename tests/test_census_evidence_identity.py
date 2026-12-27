@@ -137,6 +137,25 @@ class CensusIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             owned_repeat_extents(self.root, registry, 'mine-')
 
+    def test_wave_measurement_digest_must_be_a_digest(self):
+        wave = (self.root / 'research/work-items'
+                / 'x-relocations-wave1/comparison.json')
+        wave.parent.mkdir(parents=True)
+        registry = dict(schema_version=1, windows=[window('mine-10', 0x10, 0x20)])
+        row = dict(id='mine-10', start=0x10, end=0x20,
+                   target_body_sha256=DIGEST)
+        for digest in ('not-a-digest', ['x'], None):
+            wave.write_text(json.dumps(
+                {'records': [dict(row, source_body_sha256=digest)]}))
+            with self.subTest(digest=digest):
+                with self.assertRaises(ValueError):
+                    own_placements(self.root, registry, 'mine-')
+        # A real digest still recognizes the measurement.
+        wave.write_text(json.dumps(
+            {'records': [dict(row, source_body_sha256='b' * 64)]}))
+        self.assertEqual(own_placements(self.root, registry, 'mine-'),
+                         {(wave, 'mine-10', 0x10, 0x20, 'b' * 64)})
+
     def test_symlink_inside_root_still_authenticates(self):
         link = self.root / 'research' / 'alias.txt'
         try:
