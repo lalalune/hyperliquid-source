@@ -91,6 +91,10 @@ class VerifyWorkflowSelection(unittest.TestCase):
                 "tools/catalogue.py",
             ),
             ("provenance/artifacts.json", "tools/artifacts.py"),
+            (
+                "provenance/imports.json provenance/sources.json",
+                "tools/verify_imports.py",
+            ),
             ("'research/questions/*.json'", "tools/question_registry.py"),
         ]:
             self.assertIn(
