@@ -357,6 +357,36 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte in (0xC4, 0xC5) and not opsize and not rep and not repne and not rex and window[pos] & 0x80 and window[pos + (0 if byte == 0xC5 else 1)] & 0x04 == 0x04 and window[pos + (0 if byte == 0xC5 else 1)] & 0x03 in (0, 1) and window[pos + (1 if byte == 0xC5 else 2)] == 0x42 and window[pos + (2 if byte == 0xC5 else 3)] >> 6 == 3 and (byte == 0xC5 or (window[pos] == 0xE1 and window[pos + 1] & 0x80)):
+        # AVX512F/BW/DQ mask AND-NOT into k
+        # (VEX.0F 42 /r, bit2 set: pp=66 kandnb,
+        # pp=none kandnw, 2-byte VEX; 3-byte
+        # VEX W=1 pp=66 kandnd, pp=none
+        # kandnq): dest k in ModRM reg
+        # (VEX.R must stay set, else #UD),
+        # source1 k in VEX.vvvv (inverted,
+        # must name k0-k7, in cc), source2 k
+        # in ModRM r/m (register only).
+        # Only VEX bit2 set (the L position,
+        # canonically 1 for k ops) and pp in
+        # (none, 66); the
+        # non-canonical 3-byte VEX W=0 forms
+        # of kandnb/kandnw and cleared
+        # VEX.X/B are separate variants.
+        vex = window[pos] if byte == 0xC5 else window[pos + 1]
+        src1 = (~(vex >> 3)) & 15
+        if src1 > 7:
+            raise EvidenceError("kandn source1 at %#x" % va)
+        pp = vex & 3
+        if byte == 0xC5:
+            op = "kandnb" if pp else "kandnw"
+            mod_rm = window[pos + 2]
+            pos += 3
+        else:
+            op = "kandnd" if pp else "kandnq"
+            mod_rm = window[pos + 3]
+            pos += 4
+        return finish(op, ("k", (mod_rm >> 3) & 7), ("k", mod_rm & 7), 8, cc=src1)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1473,6 +1503,23 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("kandnb", "kandnw", "kandnd", "kandnq"):
+            # AVX512 mask AND-NOT (VEX.0F
+            # 42): dest k = NOT source1 (cc)
+            # AND source2 (row.b), truncated
+            # to 8/16/32/64 bits by form; bits
+            # above the width are zero (no
+            # merging of the old dest).
+            # Machine carries self.k[0..7]
+            # (added if absent).  Sources are
+            # read before dest is written, so
+            # dest may alias either source.
+            # Native-verified.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            bits = {"kandnb": 8, "kandnw": 16, "kandnd": 32, "kandnq": 64}[op]
+            result = ~self.k[row.cc] & self.k[row.b[1]] & ((1 << bits) - 1)
+            self.k[row.a[1]] = result
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
