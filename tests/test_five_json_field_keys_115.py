@@ -16,6 +16,8 @@ from replaced_rows import ReplacedRows  # noqa: E402
 
 class FiveJsonFieldKeys(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-five-json-field-keys/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'comparison.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/gen.py', 'harness/src/main.rs', 'keys.o.xz', 'offline.log', 'placed.bin', 'repair.py', 'windows.tsv'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
