@@ -16,6 +16,7 @@ vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-va
 
 class VaultsModeEnumJsonTests(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'records.json', 'register.py', 'verify.py'])
         lines = (PACKET / 'MANIFEST.sha256').read_text().split(chr(10))
         entries = [l.split(None, 1) for l in lines if l.strip()]
         self.assertGreaterEqual(len(entries), 6)
