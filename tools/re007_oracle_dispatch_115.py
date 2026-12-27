@@ -472,6 +472,11 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if (byte in (0xDF, 0xDB, 0xDD) and not opsize and not rep and not repne
+            and window[pos] >> 6 != 3 and ((window[pos] >> 3) & 7) == 1):
+        fisttp_width = {0xDF: 2, 0xDB: 4, 0xDD: 8}[byte]
+        _, rm = modrm()
+        return finish("fisttp", rm, w=fisttp_width)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1300,6 +1305,19 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "fisttp":
+            stack = getattr(self, "st", [])
+            if not stack:
+                raise Halt("fisttp with empty x87 stack at %#x" % row.va)
+            value = stack[0]
+            bits = 8 * row.width
+            truncated = math.trunc(value) if math.isfinite(value) else None
+            if truncated is None or not -(1 << (bits - 1)) <= truncated < 1 << (bits - 1):
+                stored = 1 << (bits - 1)
+            else:
+                stored = truncated & MASK[row.width]
+            self.memory.write(self.address(row.a), row.width, stored)
+            self.st = stack[1:]
         else:
             self.step_vector(row, op)
         return row.next
