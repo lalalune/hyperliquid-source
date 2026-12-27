@@ -26,6 +26,7 @@ SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 PREFIX = {0x66: "66", 0x67: "67", 0xF0: "lock", 0xF2: "f2", 0xF3: "f3", 0x2E: "cs", 0x36: "ss", 0x3E: "ds", 0x26: "es", 0x64: "fs", 0x65: "gs"}
 LOCKABLE = {"add", "adc", "and", "btc", "btr", "bts", "cmpxchg", "cmpxchg8b", "cmpxchg16b", "dec", "inc", "neg", "not", "or", "sbb", "sub", "xor",
             "xadd", "xchg"}
+NO_MODRM = {*range(0x6C, 0x70), *range(0xA0, 0xA8), *range(0xAA, 0xB0), 0xD7}  # string instructions, absolute moves, xlat
 DECODER = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
 
@@ -56,6 +57,32 @@ def forms(raw, name, text):
     return kinds, found
 
 
+def operand_forms(raw, name, text):
+    """names of the unusual encodings of this instruction's memory operand"""
+    at = 0
+    while raw[at] in PREFIX:
+        at += 1
+    rex = raw[at] if 0x40 <= raw[at] <= 0x4F else 0
+    at += bool(rex)
+    base_bit = rex & 1
+    if raw[at] == 0xC5:
+        at += 2
+    elif raw[at] in (0xC4, 0x62):
+        base_bit, at = not raw[at + 1] & 0x20, at + (3 if raw[at] == 0xC4 else 4)
+    elif raw[at] == 0x0F:
+        at += 2 if raw[at + 1] in (0x38, 0x3A) else 1
+    elif raw[at] in NO_MODRM:
+        return []
+    mod, rm = raw[at + 1] >> 6, raw[at + 1] & 7
+    if mod == 0 and rm == 5 and base_bit:
+        return ["rip-relative operand with rex.b"]
+    if mod == 2 and not name.endswith("nop"):
+        at += 2 + (rm == 4)
+        if -128 <= int.from_bytes(raw[at:at + 4], "little", signed=True) < 128:
+            return ["displacement of four bytes that fits in one"]
+    return []
+
+
 class Census:
     def __init__(self):
         self.names, self.masked, self.prefix_sets, self.shifts = (collections.Counter() for _ in range(4))
@@ -75,11 +102,15 @@ class Census:
                 if "{k" in text:
                     self.masked[name] += 1
                 raw = code[at - size:at]
+                unusual = operand_forms(raw, name, text) if "[" in text else []
+                if name == "xchg" and raw[-1] == 0x90 and size < 4 and raw[-2] & 0xF1 == 0x41:
+                    unusual.append("90 with rex.b")
                 if raw[0] in PREFIX:
-                    kinds, unusual = forms(raw, name, text)
+                    kinds, found = forms(raw, name, text)
                     self.prefix_sets[" ".join(sorted(kinds))] += 1
-                    for form in unusual:
-                        self.forms.setdefault(form, []).append((address, name))
+                    unusual += found
+                for form in unusual:
+                    self.forms.setdefault(form, []).append((address, name))
                 if name in ("shld", "shrd"):
                     self.shifts[name + (" cl" if text.endswith("cl") else " " + str(int(text.rsplit(", ", 1)[1], 0)))] += 1
             if at < len(code):
@@ -112,6 +143,7 @@ def report(data):
             "prefix_sets": dict(sorted(census.prefix_sets.items())),
             "unusual_forms": {form: {"count": len(at), "names": sorted({n for _, n in at}), "first": [hex(a) for a, _ in at[:5]]}
                               for form, at in sorted(census.forms.items())},
+            "sections_ending_in_a_call_or_jump": [s["name"] for s in executable if data[s["offset"] + s["size"] - 5] in (0xE8, 0xE9)],
             "double_shift_counts": dict(sorted(census.shifts.items(), key=lambda t: (t[0][:4], t[0][5:].zfill(3)))),
             "masked": dict(sorted(census.masked.items())), "names": dict(sorted(census.names.items()))}
 

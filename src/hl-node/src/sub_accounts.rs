@@ -21,6 +21,7 @@ use exchange::action_dispatch::set_referrer::Moment;
 use exchange::action_dispatch::sub_accounts::{self as tracker, derive_address};
 use vaults::sub_account::ExistingSubAccount;
 
+use crate::block_actions::ReplayLedger;
 use crate::cum_ledger::{Move, Moves};
 use crate::ledgers::{Ledgers, put, take};
 use crate::trades::{Venue, main_dex};
@@ -107,6 +108,7 @@ impl SubAccounts {
         &mut self,
         venue: &mut Venue,
         spot: &mut SpotClearinghouse,
+        replay: &mut ReplayLedger,
         moves: &mut Moves,
         user: Address,
         now_ms: u64,
@@ -146,7 +148,11 @@ impl SubAccounts {
         let action = ActionView { strings: strings.as_slice(), ..ActionView::inline(&bytes) };
 
         let house = main_dex(&mut venue.ex)?;
-        let exists = house.funding.accounts.contains_key(&account) || spot.user_states.contains_key(&account);
+        // 0x285c8ae checks the derived address in Locus ust before volume.
+        // Keep the balance checks for ledgers that predate replay row tracking.
+        let exists = replay.has_ust_row(&account)
+            || house.funding.accounts.contains_key(&account)
+            || spot.user_states.contains_key(&account);
         let state = TradingState {
             users: [user].into_iter().chain(exists.then_some(account)).map(|who| (who, None)).collect(),
             dexes: vec![DexState::default()],
@@ -172,7 +178,11 @@ impl SubAccounts {
 
         let selector = SelectorState::default();
         let result = usd::handled(&mut accounts, state, action, user, &selector, &context, |gate, result| match result {
-            HandlerResult::SubAccountCreated(address) => Ok(Some(address)),
+            HandlerResult::SubAccountCreated(address) => {
+                // 0x285d0bd inserts the child without charging it for the owner's action.
+                replay.ensure_ust_row(address);
+                Ok(Some(address))
+            }
             HandlerResult::Success => {
                 // `0x2c00c44` and `0x2c00c54`.
                 moves.extend(gate.state.user_value.iter().map(|(&who, &cents)| Move::Cents(who, cents)));
@@ -441,7 +451,15 @@ mod tests {
     ) -> Result<Option<Address>, u16> {
         let ran = perps.with_exchange(&mut Books::new(), |venue, _, _| {
             venue.ex.open_orders.volumes.perpetual = vec![[(OWNER, Volume { scaled: volume, raw: 0 })].into()];
-            let result = subs.run(venue, &mut SpotClearinghouse::default(), &mut Vec::new(), OWNER, NOW, request);
+            let result = subs.run(
+                venue,
+                &mut SpotClearinghouse::default(),
+                &mut ReplayLedger::default(),
+                &mut Vec::new(),
+                OWNER,
+                NOW,
+                request,
+            );
             assert_eq!(venue.ex.open_orders.volumes.aggregate(OWNER).scaled, volume);
             result
         });
