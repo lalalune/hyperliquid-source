@@ -233,6 +233,18 @@ def _is_null_qword(value):
     return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
+def _byte(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFF
+
+
+def _dword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFF
+
+
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Same implementation as tools/registry_create_115.py,
@@ -299,7 +311,7 @@ class Status:
 
     def is_ok(self):
         # The callers test the code byte (cmpb / test %al,%al).
-        return self.code & 0xFF == 0
+        return _byte(self.code, "status code") == 0
 
     def __eq__(self, other):
         return (isinstance(other, Status)
@@ -561,15 +573,15 @@ class SharedControl:
         self.destroyed = False
 
     def acquire(self):
-        self.use_count = (self.use_count + 1) & 0xFFFFFFFF
+        self.use_count = (_dword(self.use_count, "use_count") + 1) & 0xFFFFFFFF
 
     def release(self):
         """0x609aafb..0x609ab2a and 0x5d35070: (1, 1) zeroes both dword counts, then
         disposes and destroys; otherwise the use count drops, and its
         last owner disposes, then drops the weak count and destroys
         the control block when that was the last one."""
-        use = self.use_count & 0xFFFFFFFF
-        weak = self.weak_count & 0xFFFFFFFF
+        use = _dword(self.use_count, "use_count")
+        weak = _dword(self.weak_count, "weak_count")
         if (weak << 32) | use == 0x100000001:
             self.use_count = self.weak_count = 0
             self.disposed = self.destroyed = True
@@ -579,7 +591,7 @@ class SharedControl:
         if use == 1:
             self.disposed = True
             self.obj = None
-            weak = self.weak_count & 0xFFFFFFFF
+            weak = _dword(self.weak_count, "weak_count")
             self.weak_count = (weak - 1) & 0xFFFFFFFF
             if weak == 1:
                 self.destroyed = True
@@ -757,7 +769,7 @@ def find_norm(name, fallback, ctx_map, default_name=DEFAULT_NAME):
 def value_byte03(value):
     """The byte at value+0x03: the top byte of the +0x00 u32,
     which gates find_e70's slot-0x28 call."""
-    return (value.code >> 24) & 0xFF
+    return (_dword(value.code, "value code") >> 24) & 0xFF
 
 
 class TableNode:
@@ -1011,7 +1023,7 @@ def kind_dispatch(out, value, node, found, str_a, str_b,
     0x13/0x15 take the node's slot-0x50; any other kind
     reports Status code 1 'Could not find option: ' +
     str_b. Returns the out Status."""
-    kind = found.kind & 0xFFFFFFFF
+    kind = _dword(found.kind, "kind")
     if kind == 0x16:
         # The recursive call passes the matched record as the
         # descriptor: its +0x00 offset is the i32 at node+0x28
@@ -1065,11 +1077,13 @@ def _resolve_node(desc, base, memory):
     addresses to nodes (or to {'link': addr} records)."""
     if _is_null_qword(base):
         return None
-    off32 = desc.offset & 0xFFFFFFFF
+    if type(base) is not int:
+        raise ValueError("base must be an exact integer")
+    off32 = _dword(desc.offset, "descriptor offset")
     if off32 >= 0x80000000:
         off32 -= 0x100000000
     addr = (base + off32) & MASK64
-    if desc.flags & 0xE00:
+    if _dword(desc.flags, "descriptor flags") & 0xE00:
         target = memory.get(addr)
         if _is_null_qword(target):
             return None
@@ -1093,8 +1107,14 @@ def entry(out, value, delegate, desc, name5, key6, arg7,
     node = _resolve_node(desc, base, memory)
     local = value.copy()
     # 0x609a861: testb $0x1, 0xb1(%r14); 0x609aaa8: cmpb $0x0, 0x4(%r12)
-    b1_set = bool(int(desc.flag_b1) & 1)
-    has_val = (int(value.has_value) & 0xFF) != 0
+    # flag_b1 is the +0xb1 byte (bool spelling documented on Desc);
+    # has_value is the +0x04 u8. int() coercion accepted "1"/1.9
+    # spellings no native byte holds.
+    if type(desc.flag_b1) is bool:
+        b1_set = desc.flag_b1
+    else:
+        b1_set = bool(_byte(desc.flag_b1, "flag_b1") & 1)
+    has_val = _byte(value.has_value, "has_value") != 0
     if b1_set:
         local.has_value = 0
     if not b1_set and has_val:
