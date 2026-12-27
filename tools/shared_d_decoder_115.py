@@ -33,6 +33,17 @@ targets, RIP-relative references, function starts from .eh_frame_hdr, and
 strings. The captured binary is not executed. objdump and readelf are not
 started. Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import bisect
 import json
@@ -211,8 +222,8 @@ def bind(data):
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
     pin_check(data)
-    jumps = {hex(s): jump(data, s, *v) for s, v in JUMPS.items()}
-    slots = {hex(s): slot_call(data, s) for s in SLOT_CALLS}
+    jumps = strict_dict_comp(((hex(s)), (jump(data, s, *v))) for s, v in (JUMPS.items()))
+    slots = strict_dict_comp(((hex(s)), (slot_call(data, s))) for s in (SLOT_CALLS))
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
         'callers': {hex(PERP_VISITOR): ['0x30bd65b', '0x30be31e'],
