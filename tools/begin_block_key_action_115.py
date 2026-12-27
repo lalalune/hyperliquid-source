@@ -20,6 +20,17 @@ tool binds:
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -145,7 +156,7 @@ def bind(data, fdes):
         'component': 'abci',
         'action': {
             'fn': [hex(ACTION), hex(ACTION_END)],
-            'call_sites': {hex(s): {'in': hex(f)} for s, f in sorted(CALL_SITES.items())},
+            'call_sites': strict_dict_comp(((hex(s)), ({'in': hex(f)})) for s, f in (sorted(CALL_SITES.items()))),
             'args': 'rdi out Vec<8-byte>; rsi box; rdx &20-byte key; ecx flag; r8 mode; r9 item',
             'ecx_r8': {'0x54c0345': 'ecx 0, r8 1', '0x5588e32': 'ecx 0, r8 1 or 0 (r9 = r15)',
                        '0x558b7c6': 'ecx 1, r8 = r15', '0x558b9a0': 'ecx 1, r8 = r15'},
