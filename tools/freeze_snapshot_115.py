@@ -273,15 +273,20 @@ def disp32_stores(data, disp):
         # before the opcode to take effect). 66 89 / 66 48 89 word
         # stores carry the same disp32 as the unprefixed forms.
         starts = []
-        for j in (i - 2, i - 3, i - 4):
-            if j < 0:
-                continue
+        for j in range(max(0, i - 8), i - 1):
             k = i - 2
             prefixes = code[j:k]
-            if prefixes not in (b'', b'\x66') and not (
-                    len(prefixes) == 1 and 0x40 <= prefixes[0] <= 0x4f) and not (
-                    len(prefixes) == 2 and prefixes[0] == 0x66
-                    and 0x40 <= prefixes[1] <= 0x4f):
+            # Redundant 66h operand-size prefixes are one
+            # instruction: 66 66 89 / 66 66 48 89 starts at the
+            # first 66, and a REX before the final 66 (48 66 89)
+            # is ignored by the CPU but still part of the form.
+            # The old scan only accepted '', 66, REX or 66+REX, so
+            # it reported the inner start (one prefix late).
+            body = prefixes.lstrip(b'\x66')
+            if body not in (b'',) and not (
+                    len(body) == 1 and 0x40 <= body[0] <= 0x4f) and not (
+                    len(prefixes) == 2 and 0x40 <= prefixes[0] <= 0x4f
+                    and prefixes[1] == 0x66):
                 continue
             op, modrm = code[k], code[k + 1]
             if op in (0x88, 0x89, 0xc6, 0xc7) and modrm >> 6 == 2 and modrm & 7 != 4:
