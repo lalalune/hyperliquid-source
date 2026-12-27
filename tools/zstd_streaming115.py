@@ -142,6 +142,11 @@ class _OutBuf(ctypes.Structure):
 def is_error(code):
     """ZSTD_isError, exactly as the binary implements it at 0x620dd60:
     ``code > (size_t)-120`` (cmp rdi, -0x78; seta)."""
+    # code is a size_t return word: True aliased code 1, inf
+    # classified as an error, NaN as success, and text crashed
+    # raw in the comparison instead of refusing.
+    if type(code) is not int or not 0 <= code < (1 << 64):
+        raise ValueError('code must be an exact u64 int')
     return code > (2 ** 64 - ZSTD_ERROR_MAX_CODE)
 
 
