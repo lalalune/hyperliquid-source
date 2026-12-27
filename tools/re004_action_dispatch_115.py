@@ -382,6 +382,83 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and ((byte == 0xC5 and window[pos] & 0x07 == 0x02 and window[pos + 1] == 0x5C) or (byte == 0xC4 and window[pos] & 0x1F == 0x01 and window[pos + 1] & 0x07 == 0x02 and window[pos + 2] == 0x5C)):
+        # AVX VEX.128 scalar subtract of
+        # single-precision floats
+        # (VEX.128.F3.0F.WIG 5C /r vsubss,
+        # pp=F3; canonical encoding is
+        # the 2-byte VEX C5 form, the
+        # 3-byte VEX C4 form with
+        # m-mmmm=0F is also accepted and
+        # is required for a high r/m xmm
+        # via VEX.B; L=1 is not a valid
+        # vsubss encoding, pp=none is
+        # vsubps, pp=66 vsubpd, pp=F2
+        # vsubsd, m-mmmm 0F38/0F3A, other
+        # opcodes and any legacy prefix
+        # or REX before the VEX prefix
+        # are all rejected; the EVEX form
+        # is a separate encoding):
+        # dest xmm in ModRM reg field
+        # (VEX.R inverted), first source
+        # xmm in VEX.vvvv (inverted),
+        # second source in r/m (VEX.B
+        # inverted in the C4 form, VEX.X
+        # for SIB index).  VEX.W is
+        # ignored (WIG, C4 form), L must
+        # be 0.  Memory disp8/disp32 are
+        # unscaled, RIP-relative disp32;
+        # a memory second source is a
+        # 4-byte scalar operand.
+        op = "vsubss"
+        if byte == 0xC5:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = vex_b = 0
+            cc = (~(window[pos] >> 3)) & 15
+            pos += 2
+        else:
+            vex_r = 0 if window[pos] & 0x80 else 8
+            vex_x = 0 if window[pos] & 0x40 else 8
+            vex_b = 0 if window[pos] & 0x20 else 8
+            cc = (~(window[pos + 1] >> 3)) & 15
+            pos += 3
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index = ((sib >> 3) & 7) | vex_x
+                if index == 4:
+                    index = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0]
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index, scale, disp, rip)
+        return finish(op, ("x", reg | vex_r), operand, 4, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1445,6 +1522,54 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vsubss":
+            # AVX VEX.128 scalar subtract
+            # of single-precision floats
+            # (VEX.128.F3.0F.WIG 5C /r):
+            # dest[31:0] is first source
+            # (xmm in cc) low dword minus
+            # second source (row.b) low
+            # dword, and dest[127:32] is
+            # copied from the first source,
+            # not preserved from the old
+            # destination.  A memory second
+            # source reads 4 bytes only.
+            # A NaN source wins in order
+            # (first, then second) and is
+            # quieted; inf-inf gives the
+            # indefinite QNaN; overflow
+            # gives signed infinity.  Both
+            # sources are read before dest
+            # is written, so dest may alias
+            # either source.  Native-
+            # verified incl. upper bits
+            # from first source over a
+            # sentinel old dest, C4 W=1
+            # (WIG), NaN, inf-inf,
+            # overflow, signed zeros,
+            # aliasing and memory source.
+            source1 = self.xmm[row.cc & 15]
+            left_bits = source1 & 0xFFFFFFFF
+            right_bits = (self.xmm[row.b[1]] & 0xFFFFFFFF
+                          if row.b[0] == "x" else
+                          self.memory.read(self.address(row.b), 4))
+            lane = None
+            for bits in (left_bits, right_bits):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    lane = bits | (1 << 22)
+                    break
+            if lane is None:
+                left = struct.unpack("<f", struct.pack("<I", left_bits))[0]
+                right = struct.unpack("<f", struct.pack("<I", right_bits))[0]
+                value = left - right
+                if value != value:
+                    lane = 0xFFC00000
+                else:
+                    try:
+                        lane = struct.unpack("<I", struct.pack("<f", value))[0]
+                    except OverflowError:
+                        lane = 0xFF800000 if value < 0 else 0x7F800000
+            self.xmm[row.a[1]] = (source1 & (((1 << 128) - 1) ^ 0xFFFFFFFF)) | lane
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
