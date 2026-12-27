@@ -54,6 +54,31 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 SLUG = "RE-001-node115-lu-completion-callers"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1531,13 +1556,13 @@ def _validate_records(rec):
              CELLRES_SHA256, CELLRES_TOTAL, CELLRES_BODY,
              CELLRES_TAIL, CELLRES_FIRST_RET)):
         row = rec[key]
-        _require((row["start"], row["end"]) == (hex(start), hex(end))
+        _require((row["start"], row["end"]) == (_hex_strict(start), _hex_strict(end))
                  and row["total_bytes"] == end - start
                  and row["full_sha256"] == sha
                  and row["total_instructions"] == total
                  and row["body_instructions"] == body_n
                  and row["tail_instructions"] == tail_n
-                 and row["first_ret"] == hex(first_ret),
+                 and row["first_ret"] == _hex_strict(first_ret),
                  "records %s is not exact" % key)
     cen = rec["census"]
     _require(cen["completion_direct_e8_callers"] == ["0x4fb539e"]
@@ -1658,7 +1683,7 @@ def _check_packet(packet):
         _require(jumps == list(JUMPS[name]),
                  "%s exhibited jumps are not exact" % name)
         _require(rets == list(RETS[name]),
-                 "%s ret sites: %s" % (name, [hex(x) for x in rets]))
+                 "%s ret sites: %s" % (name, [_hex_strict(x) for x in rets]))
         for addr_text, byte_text, _mn, operands in rows:
             match = re.search(r"# ([0-9a-f]+) <", operands)
             if match:
@@ -1876,8 +1901,8 @@ def _regen_rows(binary_path, start, stop):
     path = _path(binary_path, "binary path")
     out = subprocess.run(
         ["objdump", "-d", "-M", "intel",
-         "--start-address=%s" % hex(start),
-         "--stop-address=%s" % hex(stop), path],
+         "--start-address=%s" % _hex_strict(start),
+         "--stop-address=%s" % _hex_strict(stop), path],
         capture_output=True, text=True, check=True).stdout
     lines = []
     for ln in out.splitlines():
