@@ -603,6 +603,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSE4.2 signed qword compare; other 66 0F38 forms stay
+            # undecodable here.
+            three = window[pos]
+            if three == 0x37:
+                pos += 1
+                reg, rm = modrm(True)
+                return finish("pcmpgtq", ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1162,6 +1170,22 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op == "pcmpgtq":
+            # Each signed qword lane becomes all ones when the
+            # destination lane is greater than the source lane, and
+            # zero otherwise.
+            source, result = self.vector(row.b), 0
+            for index in range(2):
+                shift = 64 * index
+                left = (self.xmm[row.a[1]] >> shift) & MASK[8]
+                right = (source >> shift) & MASK[8]
+                if left >= 1 << 63:
+                    left -= 1 << 64
+                if right >= 1 << 63:
+                    right -= 1 << 64
+                if left > right:
+                    result |= MASK[8] << shift
+            self.xmm[row.a[1]] = result
         else:
             self.step_vector(row, op)
         return row.next
