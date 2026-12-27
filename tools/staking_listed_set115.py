@@ -340,6 +340,35 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] in (0x7D, 0xFD) and window[pos + 2] == 0x08 and window[pos + 3] == 0x8A:
+        # AVX512F/VL compress-store, 128-bit unmasked
+        # register-dest form only (EVEX.128.66.0F38
+        # 8A: W=0 vcompressps, W=1 vcompresspd):
+        # source xmm in ModRM reg (EVEX.R/R'), dest
+        # xmm in r/m (mod=3 only; the memory-dest
+        # form is not claimed here).  P1 exactly
+        # 0x7D/0xFD also fixes pp=66, EVEX.vvvv=1111
+        # (reserved) and W.  Only aaa=0, z=0, b=0,
+        # L'L=00, V'=1 (P2 exactly 0x08) accepted;
+        # registers above xmm15 raise EvidenceError
+        # (no k registers modelled, so a writemask
+        # form raises too).  With aaa=0 every lane
+        # is selected, so the compress is the
+        # identity copy of the source.
+        op = "vcompressps" if window[pos + 1] == 0x7D else "vcompresspd"
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_x = 0 if window[pos] & 0x40 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        evex_rr = 0 if window[pos] & 0x10 else 16
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        src = reg | evex_r | evex_rr
+        dest = rm | evex_b | (evex_x << 1)
+        if mod != 3 or src > 15 or dest > 15:
+            raise EvidenceError("vcompress register at %#x" % va)
+        return finish(op, ("x", dest), ("x", src), 16)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1444,6 +1473,22 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vcompressps", "vcompresspd"):
+            # AVX512F/VL compress-store, 128-bit
+            # unmasked register-dest (EVEX.128.66.0F38
+            # 8A, W=0 ps / W=1 pd): with aaa=0 every
+            # lane is selected, so all four f32 (ps)
+            # or both f64 (pd) source elements are
+            # packed in order into the dest xmm with
+            # no gaps: an exact bit copy of the
+            # 128-bit source (NaN payloads included).
+            # Native-verified against AVX512F/VL
+            # execution for ps lanes 11111111/22222222/
+            # 33333333/44444444 and pd lanes
+            # 1111111122222222/3333333344444444 over a
+            # sentinel dest.  Source is read before
+            # dest is written, so dest may alias src.
+            self.xmm[row.a[1]] = self.xmm[row.b[1]] & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
