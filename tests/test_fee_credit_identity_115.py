@@ -22,6 +22,8 @@ class FeeCreditIdentity115Tests(unittest.TestCase):
         self.assertIn('swapped bodies rejected', p.stdout)
 
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-fee-credit-identity/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/diag/Cargo.toml', 'harness/diag/src/lib.rs', 'harness/fees/Cargo.toml', 'harness/fees/src/lib.rs', 'verify.py', 'windows.json'])
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
