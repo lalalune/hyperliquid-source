@@ -10,6 +10,8 @@ PACKET_DIR = REPO_ROOT / "research" / "work-items" / "RE-009-i3910-storage-key-b
 
 class TestStorageKeyBuildersWave1(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-009-i3910-storage-key-builders-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'jem_shim.rs', 'key_builders.rs', 'offline.log', 'rebuild.py', 'records.json'])
         manifest = (PACKET_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
         self.assertGreaterEqual(len(manifest), 6)
         for line in manifest:
