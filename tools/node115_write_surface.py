@@ -13,6 +13,25 @@ import re
 import struct
 import subprocess
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 PACKET = "RE-001-node115-lu-write-surface"
 BINARY_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -158,7 +177,7 @@ def main():
     for i in range(len(text) - 5):
         b = text[i]
         if b in (0xE8, 0xE9):
-            rel = struct.unpack_from("<i", text, i + 1)[0]
+            rel = _unpack_from_strict("<i", text, i + 1)[0]
             tgt = TEXT_OFF + i + 0x1000 + 5 + rel
             if tgt in found:
                 found[tgt][0 if b == 0xE8 else 1].append(hex(TEXT_OFF + i + 0x1000))
@@ -178,7 +197,7 @@ def main():
             rela[int(m.group(1), 16)] = int(m.group(2), 16)
 
     def node(va):
-        fl, nf, cnt, cf, hf = struct.unpack_from("<QQQQQ", data, va - 0x2000)
+        fl, nf, cnt, cf, hf = _unpack_from_strict("<QQQQQ", data, va - 0x2000)
         return {"flag": fl, "name": rela.get(va + 8, nf), "count": cnt,
                 "children": rela.get(va + 24, cf), "handler": rela.get(va + 32, hf)}
 
