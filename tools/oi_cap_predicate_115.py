@@ -8,6 +8,17 @@ iterator side effect. Deliberately wrong specifications, corrupted code bytes an
 objdump or readelf output is parsed and the binary is never executed. Standard library only.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import bisect
 import collections
@@ -94,7 +105,7 @@ class Image:
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
         self.mapped = sorted((s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]),
                              key=lambda s: s["address"])
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, fdes = eh_frame_records(blob, self.sections)
         ends = {}
         for row in fdes:
@@ -849,7 +860,7 @@ class Machine:
             self.regs[reg] = value
         self.regs[RSP] = STACK_TOP - 0x100
         self.push(RETURN_SENTINEL)
-        saved = {reg: self.regs[reg] for reg in CALLEE_SAVED}
+        saved = strict_dict_comp(((reg), (self.regs[reg])) for reg in (CALLEE_SAVED))
         top = self.regs[RSP]
         pc = entry
         limit = self.step_limit
@@ -1651,7 +1662,7 @@ class Machine:
 def direct_sites(image, targets):
     """Every E8/E9 rel32 byte pattern in .text that lands on a target."""
     base, text = image.text_bytes()
-    found = {target: [] for target in targets}
+    found = strict_dict_comp(((target), ([])) for target in (targets))
     for opcode in (b"\xe8", b"\xe9"):
         at = text.find(opcode)
         while 0 <= at <= len(text) - 5:
@@ -1936,13 +1947,13 @@ class Harness:
         self.image = image
         self.machine = Machine(image)
         machine = self.machine
-        relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
         self.relative = relative
         table = {SLOT_BOUNDS: self.on_bounds, SLOT_UNWRAP: self.on_unwrap, SLOT_MUL: self.on_mul, SLOT_ADD: self.on_add}
         for slot in table:
             relative.setdefault(slot, slot)
         machine.memory.statics.update(relative)
-        machine.slots = {relative[slot]: hook for slot, hook in table.items()}
+        machine.slots = strict_dict_comp(((relative[slot]), (hook)) for slot, hook in (table.items()))
         self.real = RealExcept()
         self.real.stubs = frozenset(machine.slots)
         machine.real = self.real
@@ -2531,7 +2542,7 @@ def evidence_for(image, state):
     _exact_state(state, "evidence_for")
     if not all(callable(getattr(image, name, None)) for name in ("relocations", "location", "fde", "text_bytes", "offset")) or type(getattr(image, "blob", None)) is not bytes or type(getattr(image, "mapped", None)) not in (list, tuple):
         raise ValueError("evidence_for requires an exact image")
-    relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+    relative = strict_dict_comp(((slot), (addend)) for slot, kind, addend, _ in (image.relocations()) if (kind == 8))
     if relative.get(PREDICATE_SLOT) != PREDICATE:
         raise EvidenceError("predicate slot")
     doubles = {"cap_factor": read_double(image, CAP_FACTOR), "inf": read_double(image, INF_WORD), "clamp_top": read_double(image, CLAMP_TOP), "clamp_low": read_double(image, CLAMP_LOW)}
