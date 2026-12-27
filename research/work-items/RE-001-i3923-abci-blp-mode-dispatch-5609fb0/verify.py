@@ -152,21 +152,33 @@ def check_memcpy_got_witness(data: bytes, secs: dict) -> None:
     rela = secs[".rela.dyn"]
     dynsym = secs[".dynsym"]
     dynstr = secs[".dynstr"]
+    for sec in (rela, dynsym, dynstr):
+        if not (0 <= sec["offset"] and 0 <= sec["size"] and sec["offset"] + sec["size"] <= len(data)):
+            raise ValueError("memcpy GOT witness section outside the binary")
+    if rela["size"] % 24 or dynsym["size"] % 24:
+        raise ValueError("memcpy GOT witness table is not a whole number of entries")
     dynstr_bytes = data[dynstr["offset"]:dynstr["offset"] + dynstr["size"]]
+    hits = []
     for o in range(rela["offset"], rela["offset"] + rela["size"], 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, o)
         if r_offset == MEMCPY_GOT_VA:
-            rtype = r_info & 0xFFFFFFFF
-            sym_idx = r_info >> 32
-            if rtype != MEMCPY_GOT_REL_TYPE or r_addend != 0:
-                raise ValueError(f"GOT 0x{MEMCPY_GOT_VA:x} unexpected rela: type={rtype} addend={r_addend}")
-            st_name = struct.unpack_from("<I", data, dynsym["offset"] + sym_idx * 24)[0]
-            end = dynstr_bytes.index(b"\x00", st_name)
-            sym_name = dynstr_bytes[st_name:end].decode("ascii", "replace")
-            if sym_name != MEMCPY_DYNSYM_NAME:
-                raise ValueError(f"GOT 0x{MEMCPY_GOT_VA:x} resolved to '{sym_name}', expected '{MEMCPY_DYNSYM_NAME}'")
-            return
-    raise ValueError(f"GOT slot 0x{MEMCPY_GOT_VA:x} not found in .rela.dyn")
+            hits.append((r_info, r_addend))
+    if len(hits) != 1:
+        raise ValueError(f"GOT slot 0x{MEMCPY_GOT_VA:x} has {len(hits)} .rela.dyn entries, expected 1")
+    r_info, r_addend = hits[0]
+    rtype = r_info & 0xFFFFFFFF
+    sym_idx = r_info >> 32
+    if rtype != MEMCPY_GOT_REL_TYPE or r_addend != 0:
+        raise ValueError(f"GOT 0x{MEMCPY_GOT_VA:x} unexpected rela: type={rtype} addend={r_addend}")
+    if sym_idx >= dynsym["size"] // 24:
+        raise ValueError(f"GOT 0x{MEMCPY_GOT_VA:x} symbol index {sym_idx} outside .dynsym")
+    st_name = struct.unpack_from("<I", data, dynsym["offset"] + sym_idx * 24)[0]
+    if st_name >= len(dynstr_bytes):
+        raise ValueError(f"GOT 0x{MEMCPY_GOT_VA:x} symbol name outside .dynstr")
+    end = dynstr_bytes.index(b"\x00", st_name)
+    sym_name = dynstr_bytes[st_name:end].decode("ascii", "replace")
+    if sym_name != MEMCPY_DYNSYM_NAME:
+        raise ValueError(f"GOT 0x{MEMCPY_GOT_VA:x} resolved to '{sym_name}', expected '{MEMCPY_DYNSYM_NAME}'")
 
 
 def parse_obj_func(obj_path: Path, name_needle: str):
