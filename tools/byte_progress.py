@@ -1,4 +1,12 @@
 """Count selected compiled-code comparisons, never infer whole-module coverage."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import hashlib
 import json
 import re
@@ -461,7 +469,7 @@ def load_coverage(root, registry_path, components):
         source = evidence(item['source']['path'])
         require(item['source'].get('encoding') in ('binary', 'hex'), 'Unknown excerpt encoding')
         if item['source'].get('encoding') == 'hex':
-            source = bytes.fromhex(source.decode('ascii'))
+            source = strict_fromhex(source.decode('ascii'))
         begin = item['source'].get('offset', 0)
         require(type(begin) is int and begin >= 0, 'Invalid source excerpt offset')
         require(mode != 'extent-mismatch' or 'length' in item['source'],
@@ -531,7 +539,7 @@ def load_coverage(root, registry_path, components):
         source = evidence(item['source']['path'])
         require(item['source'].get('encoding') in ('binary', 'hex'), 'Unknown excerpt encoding')
         if item['source'].get('encoding') == 'hex':
-            source = bytes.fromhex(source.decode('ascii'))
+            source = strict_fromhex(source.decode('ascii'))
         begin = item['source'].get('offset', 0)
         length = item['source'].get('length', size)
         require(type(begin) is int and begin >= 0 and type(length) is int and length == size
