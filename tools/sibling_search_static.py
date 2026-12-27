@@ -1781,7 +1781,7 @@ def _section_bytes(sections_, data, start, end):
     raise PacketError(f'no file-backed section covers {start:#x}..{end:#x}')
 
 
-_LINE = re.compile(r'^\s+([0-9a-f]+):\t([0-9a-f ]+)\t(.*)$')
+_LINE = re.compile('^\\s+([0-9a-f]+):\\t([0-9a-f ]+)\\t(.*)\\Z', flags=re.ASCII)
 
 
 def _decode(sections_, data, start, end):
@@ -1841,7 +1841,7 @@ def _branch_sites(data, secs, target):
     return direct, tail
 
 
-_STORE_RE = re.compile(r'^mov\w*\s+[^,]+,\s*0x[0-9a-f]+\(%rsp\)$')
+_STORE_RE = re.compile('^mov\\w*\\s+[^,]+,\\s*0x[0-9a-f]+\\(%rsp\\)\\Z', flags=re.ASCII)
 
 
 def _slot_reads(rows, slot):
@@ -1864,7 +1864,7 @@ def _consumption_on_hit(rows, site_row, flag_addr, imul_addr):
     exactly the flag==0 (hit) side of the branch."""
     addrs = sorted(rows)
     jcc = addrs[addrs.index(flag_addr) + 1]
-    m = re.match(r'^(j\w+)\s+(0x[0-9a-f]+)$', rows[jcc][1])
+    m = re.match('^(j\\w+)\\s+(0x[0-9a-f]+)\\Z', rows[jcc][1], flags=re.ASCII)
     if not m:
         raise PacketError(f'site {site_row:#x}: no conditional jump after the flag test')
     mnemonic, target = m.group(1), int(m.group(2), 16)
@@ -1908,7 +1908,7 @@ def analyze(data):
     for addr, (_raw, text) in rows.items():
         if text.startswith('call'):
             raise PacketError(f'sibling body is not call-free: call at {addr:#x}')
-        m = re.match(r'^(?:jmp|j\w+)\s+(0x[0-9a-f]+)$', text)
+        m = re.match('^(?:jmp|j\\w+)\\s+(0x[0-9a-f]+)\\Z', text, flags=re.ASCII)
         if m and not (SIBLING_START <= int(m.group(1), 16) < SIBLING_END):
             raise PacketError(f'sibling body branches outside itself at {addr:#x}')
 
