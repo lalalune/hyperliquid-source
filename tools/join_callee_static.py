@@ -44,6 +44,54 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -138,7 +186,7 @@ def _decode(data, secs, start, end):
         match = _LINE_RE.match(line)
         if match:
             rows[int(match.group(1), 16)] = (match.group(2).replace(' ', ''),
-                                             match.group(3).strip())
+                                             _ascii_ws_strip(match.group(3)))
     return rows
 
 
@@ -156,7 +204,7 @@ def _check_pins(rows, pins, what):
 def _check_calls(rows, calls):
     for address, target in calls.items():
         row = rows.get(address)
-        if row is None or row[1].split() != ['call', target]:
+        if row is None or _ascii_ws_split(row[1]) != ['call', target]:
             raise AssertionError(f'call at {address:#x} is not a call to {target}')
 
 
@@ -226,7 +274,7 @@ def analyze(data):
     rows = _decode(data, secs, start, end)
     _check_pins(rows, CALLEE_PINS, 'callee')
     for address in sorted(rows):
-        parts = rows[address][1].split()
+        parts = _ascii_ws_split(rows[address][1])
         if parts and parts[0].startswith('j') and len(parts) == 2 \
                 and parts[1].startswith('0x'):
             if not (start <= int(parts[1], 16) < end):
@@ -348,7 +396,7 @@ def analyze(data):
     if '%rdx,%r13' not in entry_rows[0x2F0F3C4][1]:
         raise AssertionError('consumer phase does not take its handle from rdx')
     got_rows = decoded['caller_0x2f0f3b0_got_call']
-    if got_rows[0x2F0F6C9][1].split() != ['mov', '%r13,%rdi']:
+    if _ascii_ws_split(got_rows[0x2F0F6C9][1]) != ['mov', '%r13,%rdi']:
         raise AssertionError('consumer phase does not pass its element in rdi')
 
     counters = {
