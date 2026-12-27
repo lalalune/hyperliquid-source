@@ -10,6 +10,8 @@ PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-007-i3920
 
 class QtysWrapperTests(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-007-i3920-qtys-result-option-wrapper/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'probe/Cargo.lock', 'probe/Cargo.toml', 'probe/src/err.rs', 'probe/src/main.rs', 'records.json', 'spec.json', 'verify.py'])
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(lines), 9)
         for line in lines:
