@@ -132,8 +132,17 @@ def own_records(prefix, registry=None):
     found = set()
     for row in (registry or load_registry(ROOT))['windows']:
         if row['id'].startswith(prefix):
+            seen = set()
             while row is not None:
-                found.add((row['evidence'], row['start'], row['end']))
+                key = (row['evidence'], row['start'], row['end'])
+                if key in seen:
+                    # A history that revisits a record (a
+                    # prior_candidate reference cycle) never
+                    # reaches None: refuse it instead of looping.
+                    raise ValueError(
+                        f"{row['id']}: prior_candidate history cycles")
+                seen.add(key)
+                found.add(key)
                 row = replaced(row)
     return found
 
