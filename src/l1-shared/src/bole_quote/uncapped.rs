@@ -53,21 +53,39 @@ impl SingleTokenAccount {
         bound: u64,
         supplied: Option<u64>,
     ) -> Result<Option<Change>, Refused> {
+        self.quote_uncapped_with_accrual(reserve, op, bound, supplied, Reserve::settle_pending)
+            .map(|result| result.map(|(change, ())| change))
+    }
+
+    /// At 0x2bb62f7 each attempt accrues on its own updated reserve, after
+    /// the direction and equity checks and before checking funds and bound.
+    /// Supply the 0x36a0200 operation with the original clock on each call.
+    /// An invalid interval leaves this trial reserve unchanged. Only the
+    /// successful attempt returns its accrual result (e.g. the new clock).
+    pub fn quote_uncapped_with_accrual<T>(
+        self,
+        reserve: &Reserve,
+        op: BoleOperation,
+        bound: u64,
+        supplied: Option<u64>,
+        mut accrue: impl FnMut(&mut Reserve) -> T,
+    ) -> Result<Option<(Change, T)>, Refused> {
         try_bole_amount(
             supplied,
             || self.uncapped_maximum(reserve, op, bound),
-            |amount| self.uncapped_attempt(*reserve, op, bound, amount),
+            |amount| self.uncapped_attempt(*reserve, op, bound, amount, &mut accrue),
             |_| true,
         )
     }
 
-    fn uncapped_attempt(
+    fn uncapped_attempt<T>(
         self,
         mut reserve: Reserve,
         op: BoleOperation,
         bound: u64,
         mut amount: u64,
-    ) -> Result<Option<Change>, Refused> {
+        accrue: &mut impl FnMut(&mut Reserve) -> T,
+    ) -> Result<Option<(Change, T)>, Refused> {
         if amount == 0 {
             return Ok(None);
         }
@@ -98,14 +116,18 @@ impl SingleTokenAccount {
         if (reduce && next > prior) || (!reduce && next < prior) || reserve.equity()? < equity {
             return Err(Refused);
         }
-        reserve.finish_same_time(before, amount)?;
+        let accrued = accrue(&mut reserve);
+        reserve.check_movement(before, amount)?;
         if matches!(op, BoleOperation::Supply | BoleOperation::Repay) && amount > bound {
             return Err(Refused);
         }
-        Ok(Some(Change {
-            moved: amount,
-            reserve,
-            leg,
-        }))
+        Ok(Some((
+            Change {
+                moved: amount,
+                reserve,
+                leg,
+            },
+            accrued,
+        )))
     }
 }

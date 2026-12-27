@@ -97,7 +97,7 @@ class Accounting(Quote):
             self.attempts.append(self.regs[cpu.R14])
         return super().step(row)
 
-    def trial(self, op, amount, shares, active, cash, index, bound, cap, user_cap, ltv):
+    def trial(self, op, amount, shares, active, cash, index, bound, cap, user_cap, ltv, *, prepare=None):
         self.visits, self.bases, self.attempts = [], [], []
         self.live, self.alerts = False, 0
         m = self.memory
@@ -115,6 +115,8 @@ class Accounting(Quote):
         side = 64 + 32 * (op & 1)
         m.put_bytes(POOL + 8 + side, struct.pack("<4Q", active, cap, user_cap, index))
         m.put_bytes(POOL + 8 + (side ^ 32), struct.pack("<4Q", 100, 3000, 1000, SCALE))
+        if prepare is not None:
+            prepare(m)
         before = m.bytes_at(USER, CLONE - USER)
         result = self.run(ENTRY, {cpu.RDI: OUTPUT, cpu.RSI: USER, cpu.RDX: INPUT})
         require(result == OUTPUT and before == m.bytes_at(USER, len(before)), "caller input or return")
