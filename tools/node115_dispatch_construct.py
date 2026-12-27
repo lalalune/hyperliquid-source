@@ -27,6 +27,17 @@ import os
 import re
 import struct
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -162,9 +173,9 @@ def collect_claimed(root):
                 walk(v, out, skip)
 
     files = set()
-    for f in glob.glob(os.path.join(
+    for f in _sorted_paths(glob.glob(os.path.join(
             root, "research", "work-items", "**", "records.json"),
-            recursive=True):
+            recursive=True)):
         if os.path.realpath(f).startswith(os.path.realpath(PACKET)):
             continue
         files.add(os.path.realpath(f))
