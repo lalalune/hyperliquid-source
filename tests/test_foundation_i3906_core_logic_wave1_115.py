@@ -19,6 +19,7 @@ import verify_packets  # noqa: E402
 
 class TestFoundationCoreLogicWave1115(unittest.TestCase):
     def test_manifest_integrity(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'records.json', 'verify.py'])
         rows = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertEqual(len(rows), 7)
         for want, rel in rows:
