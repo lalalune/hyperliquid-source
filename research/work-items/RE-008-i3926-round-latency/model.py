@@ -62,6 +62,11 @@ class Retain(x.Machine):
 
 
 def run(image, outer, ballots, storage, now, start, previous, votes, members, count, patches=None):
+    need(outer in ('ring', 'tree') and ballots in ('ring', 'tree')
+         and storage in ('ring', 'tree'), 'layout')
+    need(len(set(members)) == len(members), 'duplicate member')
+    need(len({who for who, _ in votes}) == len(votes), 'duplicate vote')
+    need(count >= 0, 'round count')
     m = Retain(image, patches)
     mem = m.memory
 
@@ -255,6 +260,7 @@ def run(image, outer, ballots, storage, now, start, previous, votes, members, co
             need(mem.bytes_at(pos, 56) == rounds[number], 'retained pair')
             remaining.append(number)
     need(len(remaining) == kept, 'retained keys')
+    need(len(set(remaining)) == len(remaining), 'duplicate retained round')
     # Every removed round owns an independent vote map.
     retired = [(VOTES + j * 512, 368 if ballots == 'tree' else 256) for j in range(count)
                if 7 + j not in remaining and (votes or ballots == 'ring')]
