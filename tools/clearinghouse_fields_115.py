@@ -11,6 +11,17 @@ writes 5 fields of `meta` (+0x0 of the element).
 
 The captured binary is not executed. objdump and readelf are not started.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -158,7 +169,7 @@ def bind(data, fdes=None):
         'clearinghouse': {
             'serializer': hex(CH_SERIALIZER), 'matcher': hex(CH_MATCHER),
             'unknown_index': '0x13 at ' + hex(UNKNOWN_STORE[0]),
-            'name_helpers': {hex(k): hex(v) for k, v in HELPER_CALLS.items()},
+            'name_helpers': strict_dict_comp(((hex(k)), (hex(v))) for k, v in (HELPER_CALLS.items())),
             'fields': clearinghouse,
         },
         'perp_meta': {'serializer': hex(META_SERIALIZER), 'called_at': hex(META_CALL[0]),
