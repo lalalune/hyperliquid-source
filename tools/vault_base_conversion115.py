@@ -12,6 +12,21 @@ displacement of the three bodies is edited. No objdump or readelf output is pars
     python3 tools/vault_base_conversion115.py --out <dir>
 """
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import bisect
 import collections
@@ -2165,7 +2180,7 @@ def structural_controls(image, cases):
             return
         out.append((name, False, "no error"))
 
-    pick = lambda text: next(case for case in cases if case.name == text)
+    pick = lambda text: _next_required((case for case in cases if case.name == text), 'case matching case.name == text')
     raises("wrong image digest", lambda: load_image(BINARY, "0" * 64), EvidenceError)
     raises("mid-function address is not an FDE start", lambda: image.exact_fde(LOOP + 1), EvidenceError)
     raises("address in a NOBITS section has no file bytes", lambda: image.offset(image.named[".bss"]["address"] + 8), EvidenceError)
