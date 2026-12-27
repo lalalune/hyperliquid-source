@@ -606,6 +606,14 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     with random seeds and random chunkings (whole, halves, thirds,
     byte-by-byte, splits at 32/64, random splits).
     """
+    # count is a corpus size and seed an exact int: count=True
+    # silently yielded one case, count=-1 dropped the last case,
+    # a float count crashed raw in the slice, and seed=True
+    # aliased seed 1.
+    if type(count) is not int or count < 0:
+        raise ValueError('count must be a non-negative exact int')
+    if type(seed) is not int:
+        raise ValueError('seed must be an exact int')
     rng = random.Random(seed)
     cases = []
     for idx, length in enumerate(BOUNDARY_LENGTHS):
