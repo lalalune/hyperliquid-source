@@ -13,6 +13,8 @@ SHARD = ROOT / "research/byte-windows/foundation-l1map-insert-wave4.json"
 
 class TestFoundationL1MapInsertWave4(unittest.TestCase):
     def test_manifest_and_zero_registry_lock(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-l1map-insert-wave4/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['Cargo.lock', 'Cargo.toml', 'README.md', 'bodies.bin', 'offline.log', 'rebuild.py', 'records.json', 'rust-toolchain.toml', 'src/l1_map.rs', 'src/main.rs'])
         manifest = (PKT / "MANIFEST.sha256").read_text().splitlines()
         self.assertGreaterEqual(len(manifest), 9)
         for line in manifest:
