@@ -45,6 +45,25 @@ Python from its whole-FDE disassembly.
 
 import hashlib
 import json
+
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
 import re
 import struct
 import subprocess
@@ -257,8 +276,8 @@ def verify_cases(path=CASES):
         for line in fh:
             group, case_id, inputs_json, expected_json = \
                 line.rstrip("\n").split("\t")
-            inputs = json.loads(inputs_json)
-            expected = json.loads(expected_json)
+            inputs = _strict_json_loads(inputs_json)
+            expected = _strict_json_loads(expected_json)
             if case_id not in by_id:
                 mismatches.append((case_id, "unknown case id"))
                 continue
