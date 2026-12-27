@@ -9,6 +9,17 @@ the shared evaluator with every callee replaced by a recorded stub, then compare
 the call trace, the result and the context write with an independent
 specification written from the listing.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import copy
 import hashlib
@@ -1437,7 +1448,7 @@ def body_extent(image, start):
 def init(image):
     global CONV, MESSAGES
     CONV = conv_consts(image)
-    MESSAGES = {name: message(image, name) for name in MSG}
+    MESSAGES = strict_dict_comp(((name), (message(image, name))) for name in (MSG))
 
 
 SPEC_MUTANTS = (
