@@ -29,6 +29,17 @@ abci step 0x2d25620 (#6058). This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -176,7 +187,7 @@ def twin_diff(data):
         tb = TWIN + end + struct.unpack_from('<i', b, p)[0]
         fields[p] = (ta, tb)
     same = sum(1 for ta, tb in fields.values() if ta == tb)
-    different = {hex(SHIM + p - 1): [hex(ta), hex(tb)] for p, (ta, tb) in fields.items() if ta != tb}
+    different = strict_dict_comp(((hex(SHIM + p - 1)), ([hex(ta), hex(tb)])) for p, (ta, tb) in (fields.items()) if (ta != tb))
     return len(diffs), same, different
 
 
@@ -202,8 +213,8 @@ def census(data):
             t = base + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
             if t in want_lea:
                 want_lea[t].append(base + i)
-    return ({hex(k): [hex(v) for v in vs] for k, vs in want_calls.items()},
-            {hex(k): [hex(v) for v in vs] for k, vs in want_lea.items()})
+    return (strict_dict_comp(((hex(k)), ([hex(v) for v in vs])) for k, vs in (want_calls.items())),
+            strict_dict_comp(((hex(k)), ([hex(v) for v in vs])) for k, vs in (want_lea.items())))
 
 
 def bind(data, fdes=None):
