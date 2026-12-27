@@ -28,7 +28,7 @@ def _restore(windows, moved):
                     w['dependency'] = r['old_dependency']
                 if r['old_label']:
                     w['label'] = r['old_label']
-            if w['evidence'].endswith('-relocations-final/comparison.json') and isinstance(w.get('prior_candidate'), dict) and 'id' in w['prior_candidate']:  # the row under a filled row had the same owner
-                w['prior_candidate'], = _restore([w['prior_candidate']], moved)
+        if w.get('evidence', '').endswith('-relocations-final/comparison.json') and isinstance(w.get('prior_candidate'), dict) and 'id' in w['prior_candidate']:  # the row under a filled row had the same owner
+            w['prior_candidate'], = _restore([w['prior_candidate']], moved)
         out.append(w)
     return out
