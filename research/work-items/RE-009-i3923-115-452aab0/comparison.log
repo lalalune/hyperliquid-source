@@ -1,0 +1,79 @@
+RE-009 #3923 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE 0x12aa918 4c00000018d32600900128030904000004d33d09ff410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f03860203af010e38410e30420e28420e20420e18420e10410e08410e70 LSDA 0x33e6fc
+step2-b unplaced 7adb2b0448f81161a78d515ca3b2a06e66a47205855c2f2cf945a71b58b0779d raw_equal False placed_equal False
+prior placed 1093 4a8796a9b8fc24c19972b4876cc5d5ad72fc585a0a527234376745c9fe2b19b5 LSDA ff9b71016c00b5020000b50216c70700cb025300009e030df40700ab03340000df030ddf0700ec03b10100009d050bc90700a80507f40700af0588010000b70606f40700bd06120000cf0619df0700e806500000b8070df40700cc070bd90701e2070aee0701870830bf0801b7080e00007f000000000000
+offsets relative to each start, LSDA half-open [(0, 309, 0, 0), (309, 331, 967, 0), (331, 414, 0, 0), (414, 427, 1012, 0), (427, 479, 0, 0), (479, 492, 991, 0), (492, 669, 0, 0), (669, 680, 969, 0), (680, 687, 1012, 0), (687, 823, 0, 0), (823, 829, 1012, 0), (829, 847, 0, 0), (847, 872, 991, 0), (872, 952, 0, 0), (952, 965, 1012, 0), (972, 983, 985, 1), (994, 1004, 1006, 1), (1031, 1079, 1087, 1), (1079, 1093, 0, 0)]
+0x145 ff15addcfb01 call qword ptr [rip + 0x1fbdcad]
+0x1e7 e854967b01 call 0x5ce42f0
+0x362 ff151849fb01 call qword ptr [rip + 0x1fb4918]
+0x20a e8d1be0000 call 0x4536b90
+0x22a e8f1891eff call 0x37136d0
+0x3e7 e8f4bc0000 call 0x4536b90
+0x43a e8615bec01 call 0x63f0a50
+0x3ee ff151c46fb01 call qword ptr [rip + 0x1fb461c]
+target 1033 cf60e97bab0d2aa5e4a948071e08336a582cec9f214f372f7188c8571b2d50d4 LSDA ff9b6d016600b4020000b40216c20700ca02560000a00306ef0700a603340000da030dda0700e703b201000099050bc40700a40507ef0700ab058d010000b80606ef0700be060f0000cd0619da0700e606610000c7070bd40701dd070ae90701f20709830801fb070e00007f0000000000000000
+offsets relative to each start, LSDA half-open [(0, 308, 0, 0), (308, 330, 962, 0), (330, 416, 0, 0), (416, 422, 1007, 0), (422, 474, 0, 0), (474, 487, 986, 0), (487, 665, 0, 0), (665, 676, 964, 0), (676, 683, 1007, 0), (683, 824, 0, 0), (824, 830, 1007, 0), (830, 845, 0, 0), (845, 870, 986, 0), (870, 967, 0, 0), (967, 978, 980, 1), (989, 999, 1001, 1), (1010, 1019, 1027, 1), (1019, 1033, 0, 0)]
+0x144 ff15aedcfb01 call qword ptr [rip + 0x1fbdcae]
+0x1e2 e859967b01 call 0x5ce42f0
+0x360 ff151a49fb01 call qword ptr [rip + 0x1fb491a]
+0x204 e8d7be0000 call 0x4536b90
+0x222 e8f9891eff call 0x37136d0
+0x3e2 e8f9bc0000 call 0x4536b90
+0x3fe e89d5bec01 call 0x63f0a50
+0x3e9 ff152146fb01 call qword ptr [rip + 0x1fb4621]
+0x452ab61 498d4510 lea rax, [r13 + 0x10]
+0x452ab65 498b4d18 mov rcx, qword ptr [r13 + 0x18]
+0x452ab69 0f57c0 xorps xmm0, xmm0
+0x452ab6c 0f1100 movups xmmword ptr [rax], xmm0
+0x452ab6f 4885c9 test rcx, rcx
+0x452ab72 0f84ad000000 je 0x452ac25
+0x452ab78 488b01 mov rax, qword ptr [rcx]
+0x452ab7b 48894c2410 mov qword ptr [rsp + 0x10], rcx
+0x452ab80 48c70100000000 mov qword ptr [rcx], 0
+0x452ac97 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+0x452ac9c 48837f0800 cmp qword ptr [rdi + 8], 0
+0x452aca1 0f8456010000 je 0x452adfd
+0x452aca7 498b4508 mov rax, qword ptr [r13 + 8]
+0x452acab 48877820 xchg qword ptr [rax + 0x20], rdi
+0x452acaf 4885ff test rdi, rdi
+0x452acb2 7405 je 0x452acb9
+0x452acb4 e8d7be0000 call 0x4536b90
+0x452ae72 eb16 jmp 0x452ae8a
+0x452ae74 4889c3 mov rbx, rax
+0x452ae77 488d7c2420 lea rdi, [rsp + 0x20]
+0x452ae7c ff1556b3fb01 call qword ptr [rip + 0x1fbb356]
+0x452ae82 eb1e jmp 0x452aea2
+0x452ae84 ff153646fb01 call qword ptr [rip + 0x1fb4636]
+0x452ae8a 4889c3 mov rbx, rax
+0x452ae8d 488b7c2410 mov rdi, qword ptr [rsp + 0x10]
+0x452ae92 e8f9bc0000 call 0x4536b90
+0x452ae97 eb12 jmp 0x452aeab
+0x452ae99 ff152146fb01 call qword ptr [rip + 0x1fb4621]
+0x452ae9f 4889c3 mov rbx, rax
+0x452aea2 4889e7 mov rdi, rsp
+0x452aea5 ff1535b3fb01 call qword ptr [rip + 0x1fbb335]
+0x452aeab 4889df mov rdi, rbx
+0x452aeae e89d5bec01 call 0x63f0a50
+rustc 1.95.0 (59807616e 2026-04-14) rustc --target x86_64-unknown-linux-gnu --emit=obj -O --crate-type=lib handoff.rs
+rustc 1.95.0 (59807616e 2026-04-14) rustc --target x86_64-unknown-linux-gnu --emit=obj -O --crate-type=lib handoff.rs
+probe relocation names {29: 'missing_parker', 37: 'remote', 45: 'overflow', 62: 'release', 75: 'spawn', 87: 'release', 95: '_Unwind_Resume', 101: '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'}
+probe 105 22c1379734d2e042299e5a447e3a6546d723a9b728dbf1b22959c912c74403b9 LSDA ff9b1501101b164f0031210000520963015b0e00007f000000000000
+offsets relative to each start, LSDA half-open [(27, 49, 79, 0), (49, 82, 0, 0), (82, 91, 99, 1), (91, 105, 0, 0)]
+0x2b ff1500000000 call qword ptr [rip]
+0x23 ff1500000000 call qword ptr [rip]
+0x1b ff1500000000 call qword ptr [rip]
+0x3c ff1500000000 call qword ptr [rip]
+0x49 ff2500000000 jmp qword ptr [rip]
+0x55 ff1500000000 call qword ptr [rip]
+0x5e e800000000 call 0x452ab13
+0x63 ff1500000000 call qword ptr [rip]
+unplaced text 415653504889f34989fe84d2741d0fb6c283f801740d83f8027516ff15000000000f0bff1500000000eb06ff150000000049871e4885db74094889dfff15000000004883c4085b415eff25000000004989c64889dfff15000000004c89f7e800000000ff1500000000
+rejected trampoline trampoline
+rejected saved slot mov rdi, qword ptr [rsp + 0x10]
+rejected exchange slot xchg qword ptr [rax + 0x20], rdi
+rejected null branch skip null
+rejected nested destination helper
+rejected resume branch resume route
+rejected overflow landing cleanup
+rejected negative filter negative filter
+rejected probe action probe cleanup
+PASS ownership projection only

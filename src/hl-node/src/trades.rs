@@ -256,11 +256,16 @@ impl Trading {
         sub_accounts: &SubAccounts,
         level: impl Fn(&Address) -> f64,
         time_ms: u64,
-    ) -> Result<(), String> {
+        links: &mut ReferralLinks,
+        spots: &crate::spot_trades::SpotTrades,
+    ) -> Result<u64, String> {
         let base = self.base_rates();
         match &mut self.fee_tiers {
-            Some(tiers) => tiers.select(base, users, sub_accounts, level, fee_tiers::day(time_ms)),
-            None => Ok(()),
+            Some(tiers) => {
+                let endings = tiers.select(base, users, sub_accounts, level, fee_tiers::day(time_ms), spots)?;
+                Ok(FeeTiers::settle(endings, links))
+            }
+            None => Ok(0),
         }
     }
 
@@ -293,6 +298,7 @@ impl Trading {
         live.accounts.sub_accounts.default_rates = self.base_rates();
         live.accounts.sub_accounts.settings = self.fee_tiers.as_ref().map_or_else(BTreeMap::new, FeeTiers::settings);
         if let Some(tiers) = &self.fee_tiers {
+            tiers.prepare(&mut live.accounts.fees);
             live.accounts.fees.referral_discount = tiers.referral_discount;
             live.accounts.fees.discounts = tiers.stake.iter().map(|row| [row.bps_of_max_supply_staked, row.discount]).collect();
         }
@@ -354,8 +360,8 @@ pub(crate) fn main_dex(ex: &mut Exchange) -> Result<&mut PerpDexClearinghouse, S
 pub(crate) struct Live {
     /// Does the ledger have [`Trading`]?
     trades: bool,
-    accounts: AccountState,
-    mode: u8,
+    pub(crate) accounts: AccountState,
+    pub(crate) mode: u8,
     /// Entry values of positions by account and market.
     entries: BTreeMap<(Address, u64), u64>,
     /// The volume of each side of each fill, in order.
@@ -460,6 +466,19 @@ impl Live {
         &mut self.accounts.sub_accounts
     }
 
+    pub fn mode(&self) -> u8 {
+        self.mode
+    }
+
+    /// Spot balances are here only while spot orders run.
+    pub fn spot(&mut self) -> &mut clearinghouse::spot_clearinghouse::SpotClearinghouse {
+        &mut self.accounts.rewards.spot
+    }
+
+    pub fn account_state(&mut self) -> &mut AccountState {
+        &mut self.accounts
+    }
+
     /// Both fee credits and registrations change this state during a block.
     pub fn referrals(&mut self) -> &mut referral_code::State {
         &mut self.accounts.referrals
@@ -488,12 +507,10 @@ impl Live {
         if book.is_some_and(|book| orders.iter().any(|order| crate::perp_ledger::links_leave_the_book(book, order))) {
             return Err("trading in a book with these linked orders is not implemented".into());
         }
-        if orders.iter().any(|o| o.builder.is_some()) {
-            return Err("builder fees on orders are not implemented".into());
-        }
         let context = PerpExecutionContext {
             accounts: &mut self.accounts,
             mode: self.mode,
+            // A resting order has its own.
             maker_builders: &BTreeMap::new(),
         };
         let result = ex.execute_perp_limit(request, inputs, context, &mut NoopOverflowSink, |_| {});
@@ -609,7 +626,6 @@ mod tests {
     use node115_orderbook::Books;
     use node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
     use node115_orderbook::relations::link_peers;
-    use node115_orderbook::slab::OrderBuilder;
     use node115_orderbook::tif_name_codec::Tif;
 
     #[test]
@@ -701,9 +717,9 @@ mod tests {
         }
 
         fn place(&mut self, user: Address, order: Order) -> Result<Result<u64, OrderError>, String> {
-            let batch = perp_ledger::batch(&[order], Grouping::Na, false).unwrap();
+            let batch = perp_ledger::batch(&[order], Grouping::Na, None).unwrap();
             let ledger = self.perps.clone();
-            self.run(|venue| perp_ledger::place(venue, &ledger, user, NOW, &batch)).map(|rows| rows.unwrap().remove(0))
+            self.run(|venue| perp_ledger::place(venue, &ledger, user, NOW, &batch, &perp_ledger::BuilderTerms::of(user))).map(|rows| rows.unwrap().remove(0))
         }
 
         fn ok(&mut self, user: Address, order: Order) -> u64 {
@@ -827,9 +843,9 @@ mod tests {
             s.ok(A, order(false, 10_000, 2_000));
             (s.perps.markets[0].oracle_px, s.perps.markets[0].mark_px) = (oracle_px, mark_px);
             s.perps.balances.insert(B, 1_050_000);
-            let batch = perp_ledger::batch(&[ioc(order(true, 10_000, 2_000))], Grouping::Na, false).unwrap();
+            let batch = perp_ledger::batch(&[ioc(order(true, 10_000, 2_000))], Grouping::Na, None).unwrap();
             let ledger = s.perps.clone();
-            let reply = s.run(|venue| perp_ledger::place(venue, &ledger, B, NOW, &batch)).unwrap();
+            let reply = s.run(|venue| perp_ledger::place(venue, &ledger, B, NOW, &batch, &perp_ledger::BuilderTerms::of(B))).unwrap();
             let reply = reply.map(|mut rows| rows.remove(0).map_err(|error| error.status().unwrap()));
             (reply, s.held(B).0)
         };
@@ -1137,32 +1153,27 @@ mod tests {
     }
 
     #[test]
-    fn orders_with_more_than_a_size_refuse_the_block() {
-        let fee = OrderBuilder { recipient: C, fee: 1, shares: vec![] };
-        for (builder, reason) in [(Some(fee), "builder fees"), (None, "these linked orders")] {
-            let mut s = State::new();
-            for oid in [50, 51] {
-                let request = InsertOrderRequest {
-                    oid,
-                    user: A,
-                    side: Side::Ask,
-                    limit_px: Px(10_000),
-                    sz: Sz(1_000),
-                    tif: Tif::Gtc,
-                    reduce_only: false,
-                    timestamp: NOW,
-                    cloid: None,
-                    builder: builder.clone(),
-                };
-                let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
-                s.books.insert_order(0, request, risk, sink).unwrap();
-            }
-            if builder.is_none() {
-                // The peer is not in the book.
-                link_peers(s.books.get_mut(&0).unwrap(), &A, 50, 52);
-            }
-            assert!(s.place(B, order(true, 10_000, 1_000)).unwrap_err().contains(reason));
+    fn orders_with_a_link_out_of_the_book_refuse_the_block() {
+        let mut s = State::new();
+        for oid in [50, 51] {
+            let request = InsertOrderRequest {
+                oid,
+                user: A,
+                side: Side::Ask,
+                limit_px: Px(10_000),
+                sz: Sz(1_000),
+                tif: Tif::Gtc,
+                reduce_only: false,
+                timestamp: NOW,
+                cloid: None,
+                builder: None,
+            };
+            let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
+            s.books.insert_order(0, request, risk, sink).unwrap();
         }
+        // The peer is not in the book.
+        link_peers(s.books.get_mut(&0).unwrap(), &A, 50, 52);
+        assert!(s.place(B, order(true, 10_000, 1_000)).unwrap_err().contains("these linked orders"));
     }
 
     #[test]

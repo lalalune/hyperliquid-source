@@ -1,0 +1,210 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+source input hashes (sha256)
+e30762418937ff06e08f86150950afe2c2f88c43f20f95561feafcf77c497b25  src/hl-node/src/observe.rs
+000c0b40c46463141581cefd02d79c4d6b30c93a920d08a379b0f8b029dfec4d  src/hl-node/src/observe/discovery.rs
+2390f4cfab5d012c408787955d614ba2bb6d1ab6e7d19338f71a82972e035c85  src/hl-node/src/observe/bootstrap.rs
+cf1cbeb1ac9d6f4ff3267ec408440de640f8d54b52acd28ff23335d8ce405a00  src/hl-node/src/observe/bootstrap/tests/handoff.rs
+#115 selected objdump instructions, addresses and bytes unchanged
+ 5a84f2c:	48 8b 72 18          	mov    rsi,QWORD PTR [rdx+0x18]
+ 5a859be:	80 bb a6 02 00 00 01 	cmp    BYTE PTR [rbx+0x2a6],0x1
+ 5a866e9:	e8 f2 53 04 00       	call   5acbae0
+ 5a8671f:	e8 3c 52 d3 ff       	call   57bb960
+ 5a86a77:	e9 8a e8 ff ff       	jmp    5a85306
+ 2adac5f:	80 7b 56 01          	cmp    BYTE PTR [rbx+0x56],0x1
+ 2adacc4:	e8 37 54 00 00       	call   2ae0100
+ 2adba07:	e8 d4 00 ff 02       	call   5acbae0
+ 2adba40:	e8 1b a9 9a ff       	call   2486360
+state-peers.py output matches state-peers-target.txt
+control 0x2ad71ab 0x40 0x41 80 of 80
+control 0x2adac6b 0x50 0x51 40 of 80
+control 0x2adac91 0x1 0x0 40 of 80
+control 0x2adadba 0x4 0x5 10 of 80
+control 0x2adba22 0x0 0x1 4 of 80
+control 0x2adba3c 0x86 0x46 6 of 80
+control 0x2adbc8d 0x14 0x15 10 of 80
+
+Linux offline excerpts on the source build (synthetic checkpoint votes and test validator keys)
+6b7a87a9c25bc91b090a42a9aa71c862b0a88c7ff946ed92f92b6022d3f0a4cb  /bin/hl-node
+b5de5e2c51575694e5426d7a1565382bb608a29aacd485ff4a6d5af75356721b  /bin/test-hl_node
+test observe::bootstrap::tests::handoff::published_snapshot_releases_the_state_socket_before_verifying_a_live_gap ... 127.0.0.82:4001 TCP connected, awaiting state greeting
+127.0.0.82 callback on 4002
+callback accepted between startup and live greeting
+127.0.0.82 answered Peers callback on 4002
+synthetic admission stale {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+127.0.0.82:4001 TCP connected, awaiting state greeting
+127.0.0.82 callback on 4002
+127.0.0.82 answered Peers callback on 4002
+callback accepted between startup and live greeting
+checkpoint freshness: initializing with local abci_state
+127.0.0.82 TCP connected, awaiting live greeting
+127.0.0.82 answered Peers callback on 4002
+127.0.0.82 live greeting accepted
+synthetic admission bad-parent {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+127.0.0.82:4001 TCP connected, awaiting state greeting
+127.0.0.82:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+127.0.0.82 callback on 4002
+127.0.0.82 answered Peers callback on 4002
+127.0.0.82:4001 TCP connected, awaiting state greeting
+127callback accepted between startup and live greeting
+.0.0.82 answered Peers callback on 4002
+checkpoint freshness: initializing with local abci_state
+127.0.0.82 TCP connected, awaiting live greeting
+127.0.0.82 answered Peers callback on 4002
+127.0.0.82 live greeting accepted
+synthetic admission valid {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+127.0.0.82:4001 TCP connected, awaiting state greeting
+127.0.0.82 callback on 4002
+127.0.0.82 answered Peers callback on 4002
+callback accepted between startup and live greeting
+checkpoint freshness: initializing with local abci_state
+127.0.0.82 TCP connected, awaiting live greeting
+127.0.0.82 answered Peers callback on 4002
+127.0.0.82 live greeting accepted
+synthetic admission two {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+{"batch_verified":true,"blocks":1,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":14}
+127.0.0.84:4001 TCP connected, awaiting state greeting
+state request failed: Peer full
+127.0.0.84 Peers: decoded=1 queued=1
+127.0.0.82:4001 TCP connected, awaiting state greeting
+127.0.0.82 callback on 4002
+callback accepted between startup and live greeting
+127.0.0.82 answered Peers callback on 4002
+checkpoint freshness: initializing with local abci_state
+127.0.0.84 TCP connected, awaiting live greeting
+127.0.0.84 Peers: startup referrals queued for live=1
+127.0.0.84 greeting: Peer full
+127.0.0.82 TCP connected, awaiting live greeting
+127.0.0.82 answered Peers callback on 4002
+127.0.0.82 live greeting accepted
+synthetic admission cached {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+{"batch_verified":true,"blocks":1,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":14}
+127.0.0.84:4001 TCP connected, awaiting state greeting
+127.0.0.84 callback on 4002
+127callback accepted between startup and live greeting
+.0.0.84 answered Peers callback on 4002
+checkpoint freshness: initializing with local abci_state
+127.0.0.84 TCP connected, awaiting live greeting
+127.0.0.84 Peers: decoded=1 queued=1
+127.0.0.84 greeting: Peer full
+127.0.0.82 TCP connected, awaiting live greeting
+127.0.0.82 live greeting accepted
+127.0.0.82 answered Peers callback on 4002
+synthetic admission fresh {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+127.0.0.84:4001 TCP connected, awaiting state greeting
+state request failed: Peer full
+127.0.0.84 Peers: decoded=1 queued=1
+127.0.0.82:4001 TCP connected, awaiting state greeting
+127.0.0.82 callback on 4002
+127.callback accepted between startup and live greeting
+0.0.82 answered Peers callback on 4002
+checkpoint freshness: initializing with local abci_state
+127.0.0.84 TCP connected, awaiting live greeting
+127.0.0.84 greeting: Rate limited by peer
+synthetic admission limited {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+127.0.0.84:4001 TCP connected, awaiting state greeting
+state request failed: Peer full
+127.0.0.84 Peers: decoded=1 queued=1
+127.0.0.82:4001 TCP connected, awaiting state greeting
+127.0.0.82 callback on 4002
+callback accepted between startup and live greeting
+checkpoint freshness: initializing with local abci_state
+127.0.0.82 answered Peers callback on 4002
+127.0.0.84 TCP connected, awaiting live greeting
+127.0.0.84 Peers: startup referrals queued for live=1
+127.0.0.84 greeting: Peer full
+127.0.0.82 TCP connected, awaiting live greeting
+127.0.0.82 answered Peers callback on 4002
+127.0.0.82 live greeting accepted
+synthetic admission bad-referral {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+ok
+
+Earlier macOS source build, active Testnet state request, exit 4
+signed release index=1340 hardfork=1634
+signed node-artifact-2 index=16 signers=92
+startup gossip: requested_chain=Testnet roots=2 signed_map_policy=true dry_run=false discovery=off state_limit=268435456 evm_limit=268435456
+peer-1:4001 TCP connected, awaiting state greeting
+peer-1:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-1:4001 TCP connected, awaiting state greeting
+peer-1:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-1:4001 TCP connected, awaiting state greeting
+peer-1:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-1:4001 TCP connected, awaiting state greeting
+peer-1:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-1:4001 TCP connected, awaiting state greeting
+peer-1:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-1:4001 TCP connected, awaiting state greeting
+peer-1:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-1:4001 TCP connected, awaiting state greeting
+peer-1:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-1:4001 TCP connected, awaiting state greeting
+peer-1:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-1:4001 TCP connected, awaiting state greeting
+peer-1:4001 state greeting exchange failed: TcpClient read Resource temporarily unavailable (os error 35)
+state request failed: Timed out connecting to peer
+peer-2:4001 TCP connected, awaiting state greeting
+peer-2:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-2:4001 TCP connected, awaiting state greeting
+peer-2:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-2:4001 TCP connected, awaiting state greeting
+peer-2:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-2:4001 TCP connected, awaiting state greeting
+peer-2:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-2:4001 TCP connected, awaiting state greeting
+peer-2:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-2:4001 TCP connected, awaiting state greeting
+peer-2:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-2:4001 TCP connected, awaiting state greeting
+peer-2:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-2:4001 TCP connected, awaiting state greeting
+peer-2:4001 state greeting exchange failed: TcpClient read failed to fill whole buffer
+peer-2:4001 TCP connected, awaiting state greeting
+peer-2:4001 state greeting exchange failed: TcpClient read Resource temporarily unavailable (os error 35)
+state request failed: Timed out connecting to peer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+Linux x86-64 source build, read-only public Testnet trial
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+6b7a87a9c25bc91b090a42a9aa71c862b0a88c7ff946ed92f92b6022d3f0a4cb  /bin/hl-node
+9976c4b43236781ed425754b7e266179f816e35b4280d9123f7974d2b5909ecc  node_metadata.json
+aa0adbfcca5022490038d84f67af791dd3828e34a39e8478865ee8ea4840b449  node_artifact_2.json
+signed release index=1340 hardfork=1634
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1014256961,"latest_height":830405976,"peer":"peer-2","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+first status exit=0
+read-only gossip: requested_chain=Testnet roots=2 discovery=one-hop verified=false
+peer-1 TCP connected, awaiting live greeting
+peer-1 Peers: decoded=7 queued=4
+peer-1 greeting: Timed out connecting to peer
+peer-3 TCP connected, awaiting live greeting
+peer-3 greeting: Timed out connecting to peer
+peer-2 TCP connected, awaiting live greeting
+peer-2 greeting: Timed out connecting to peer
+peer-4 TCP connected, awaiting live greeting
+peer-4 greeting: Timed out connecting to peer
+peer-5 TCP connected, awaiting live greeting
+peer-5 greeting: Timed out connecting to peer
+peer-6 TCP connected, awaiting live greeting
+peer-6 greeting: Timed out connecting to peer
+gossip observation failed: no eligible peer accepted the live greeting
+live exit=4
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1014257900,"latest_height":830406838,"peer":"peer-2","requested_chain":"Testnet","verified":false}
+gossip observation failed: Peer-only request
+latest exit=4
+signed release index=1340 hardfork=1634
+read-only gossip: requested_chain=Testnet roots=2 discovery=off verified=false
+{"hardfork":[1634,1009650057],"hardfork_height":826096300,"kind":"status","latest_consensus_round":1014257935,"latest_height":830406868,"peer":"peer-2","release_hardfork":1634,"release_index":1340,"requested_chain":"Testnet","verified":false}
+second status exit=0
+guest tests finished
+[  104.026447] reboot: Power down
+
+Offline fixture timeout and process suite result
+thread '<unnamed>' (946) panicked at src/observe/bootstrap.rs:1032:88:
+called `Result::unwrap()` on an `Err` value: Read(Os { code: 11, kind: WouldBlock, message: "Resource temporarily unavailable" })
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 326.37s
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 114.65s
+bootstrap_gossip exit=0

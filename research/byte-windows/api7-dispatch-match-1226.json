@@ -12,20 +12,40 @@
    "source": {
     "path": "research/work-items/RE-010-node115-pending-evm-tx-check/bodies.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 1329,
     "length": 1329,
-    "body_sha256": "0d68068fc37f3bf5ff6fa57a655c13ee2344ccba9bcbd94d2b7c011915baecfa"
+    "body_sha256": "791b03165de065779268ad4a6d9bab7580cb56066965073734a0aa81a158a7e7"
    },
-   "source_kind": "first-party rebuild",
+   "source_kind": "Rust object with target-assisted placement checked against peer callers and compiler tables",
    "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-   "evidence": "research/work-items/RE-010-node115-pending-evm-tx-check/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-010-node115-pending-evm-tx-check/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
+   "evidence": "research/work-items/RE-010-i3924-pending-placement/records.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-api7-dispatch-match-pending-evm-tx-4210fa0",
+    "label": "Raw EVM transaction check against the pending transactions of the sender at 0x4210fa0",
+    "component": "action-dispatch",
+    "target": "node115",
+    "start": 69275552,
+    "end": 69276881,
+    "target_body_sha256": "791b03165de065779268ad4a6d9bab7580cb56066965073734a0aa81a158a7e7",
+    "source": {
+     "path": "research/work-items/RE-010-node115-pending-evm-tx-check/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 1329,
+     "body_sha256": "0d68068fc37f3bf5ff6fa57a655c13ee2344ccba9bcbd94d2b7c011915baecfa"
+    },
+    "source_kind": "first-party rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+    "evidence": "research/work-items/RE-010-node115-pending-evm-tx-check/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-010-node115-pending-evm-tx-check/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
    }
   }
  ]

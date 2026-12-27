@@ -32,6 +32,12 @@ pub(super) fn address(name: &str) -> Address {
         "P" => [0x31; 20],
         "Q" => [0x32; 20],
         "R" => [0x33; 20],
+        // Addresses of HLP, an account with the class `s`, and a system address.
+        "H" => PROTECTED_VAULT_SET_A[0],
+        "J" => PROTECTED_VAULT_SET_B[0],
+        "K" => PROTECTED_VAULT_SET_B[1],
+        "S" => [0x53; 20],
+        "T" => std::array::from_fn(|at| [0x20, 1, 0][if at == 0 { 0 } else if at == 19 { 1 } else { 2 }]),
         // Known to nobody.
         "X" => [0x77; 20],
         _ => panic!("account {name}"),
@@ -65,6 +71,7 @@ pub(super) fn step_of(kind: &str, args: &[&str]) -> Step {
     match kind {
         "cancel" => pairs(OrderId::Numeric),
         "cloid" => pairs(|n| OrderId::Client(u128::from(n).to_be_bytes())),
+        "long" => Step::Cancel(vec![(args[0].parse().unwrap(), OrderId::Numeric(1)); MAX_CANCELS + 1]),
         "noop" | "old" => Step::Noop,
         "name" => Step::DisplayName(args[0].into()),
         "big" => Step::BigBlocks(args[0] == "true"),
@@ -114,10 +121,11 @@ impl Node {
     }
 
     pub fn run(&mut self, plan: Plan) -> Result<Vec<ActionResult>, String> {
-        self.blocks += 1;
         plan.check_started(&self.ledgers)?;
+        self.blocks += 1;
         let ctx = &self.state.locus.ctx;
-        let results = plan.run(&mut self.ledgers, ctx.round + self.blocks)?;
+        let at = (ctx.height + self.blocks, ctx.round + self.blocks);
+        let results = plan.run_with_claims(&mut self.ledgers, at, &mut Vec::new())?;
         self.ledgers = Ledgers::decode(ChainName::Testnet, &self.ledgers.encode()).unwrap();
         Ok(results)
     }

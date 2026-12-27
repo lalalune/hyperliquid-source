@@ -10,6 +10,9 @@ import io
 from pathlib import Path
 
 
+import subprocess
+
+
 import sys
 
 
@@ -200,6 +203,44 @@ class VerifyPacketsTests(unittest.TestCase):
         (self.root / 'research/work-items').rmdir()
         with self.assertRaisesRegex(ValueError, 'Missing packet tree'):
             self.run_all()
+
+
+class UnlistedFileTests(VerifyPacketsTests):
+    """The rule for committed files needs a git checkout; the tests it inherits run in one too."""
+
+    def setUp(self):
+        super().setUp()
+        self.git('init', '-q')
+
+    def git(self, *words):
+        subprocess.run(['git', '-C', str(self.root), *words], check=True, capture_output=True)
+
+    def test_dropped_line_is_refused(self):
+        room = self.packet()
+        rows = [self.entry(room, 'README.md', b'a'), self.entry(room, 'records.json', b'b')]
+        self.manifest(room, ''.join(rows))
+        self.git('add', '-A')
+        self.run_all()
+        (room / 'scratch.txt').write_text('not committed')
+        self.run_all()
+        self.manifest(room, rows[0])
+        with self.assertRaisesRegex(ValueError, 'No manifest lists the committed file .*pkt-94/records.json'):
+            self.run_all()
+        # A line of another packet's manifest pins the file as well.
+        other = self.packet('pkt-other')
+        self.manifest(other, f"{sha(b'b')}  ../pkt-94/records.json\n")
+        self.run_all()
+
+    def test_exceptions_are_by_packet(self):
+        room, bare = self.packet(), self.packet('no-manifest')
+        self.manifest(room, self.entry(room, 'README.md', b'a'))
+        self.entry(room, 'extra.log')
+        self.entry(bare, 'README.md')
+        self.git('add', '-A')
+        with self.assertRaisesRegex(ValueError, 'pkt-94/extra.log'):
+            self.run_all()
+        (self.root / verify_packets.UNLISTED).write_text('# comment\npkt-94\n')
+        self.run_all()
 
 
 class RepositoryPacketCoverageTests(unittest.TestCase):

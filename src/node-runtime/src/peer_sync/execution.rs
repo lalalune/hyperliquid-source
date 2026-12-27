@@ -11,7 +11,7 @@ use node115_nested_certificate_decision::{
     stake::StakeSet,
 };
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, btree_map::Entry},
     future::poll_fn,
     net::Ipv4Addr,
     sync::{Arc, Mutex},
@@ -178,7 +178,14 @@ impl NvExecutionPublisher {
 // Evict the smallest rounds after traversing the entire input slice.
 fn merge<T: Clone>(history: &mut BTreeMap<u64, T>, updates: &[(u64, T)]) {
     for (round, value) in updates {
-        history.entry(*round).or_insert_with(|| value.clone());
+        match history.entry(*round) {
+            // Both occupied arms clone the stored snapshot and immediately release
+            // that copy (0x5acfe48 -> 0x5acff46 and 0x5ad0329 -> 0x5ad01db).
+            Entry::Occupied(stored) => drop(stored.get().clone()),
+            Entry::Vacant(slot) => {
+                slot.insert(value.clone());
+            }
+        }
     }
     while history.len() > 30 {
         history.pop_first();
@@ -243,3 +250,6 @@ impl NvExecution<NvProposers> {
         );
     }
 }
+
+#[cfg(test)]
+mod ownership;

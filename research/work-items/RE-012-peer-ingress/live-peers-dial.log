@@ -1,0 +1,187 @@
+Linux x86-64 #115 static checks and source-built runtime evidence
+live_stream.rs 6e0a976b287c727056324ffd80453acd4603cccd371421d78c4b1e2c626cbf4c
+Selected objdump rows, original addresses and instructions
+GNU objdump (GNU Binutils) 2.47.20260726
+ 5a85a2c:	e8 0f 4c fe ff       	call   5a6a640
+ 5a6a6c6:	48 b8 00 00 00 00 00 	movabs rax,0x4024000000000000
+ 5a6a6cd:	00 24 40
+ 5a6a6d0:	48 89 83 70 04 00 00 	mov    QWORD PTR [rbx+0x470],rax
+ 5a6aa2c:	66 c7 83 66 09 00 00 	mov    WORD PTR [rbx+0x966],0xfa2
+ 5a6aa33:	a2 0f
+ 5a6aac5:	48 b8 00 00 00 00 00 	movabs rax,0x4000000000000000
+ 5a6aacc:	00 00 40
+ 5a6aacf:	48 89 83 40 0a 00 00 	mov    QWORD PTR [rbx+0xa40],rax
+ 5a6b16b:	48 8b 8b 68 0a 00 00 	mov    rcx,QWORD PTR [rbx+0xa68]
+ 5a6b172:	48 8b 83 70 0a 00 00 	mov    rax,QWORD PTR [rbx+0xa70]
+ 5a6b179:	48 39 c1             	cmp    rcx,rax
+ 5a6b17c:	0f 83 14 fb ff ff    	jae    5a6ac96
+ 5a6b182:	48 8d 41 01          	lea    rax,[rcx+0x1]
+ 5a6b186:	48 89 83 68 0a 00 00 	mov    QWORD PTR [rbx+0xa68],rax
+ 5a6b1cf:	e8 bc 89 04 00       	call   5ab3b90
+ 5a6b223:	0f 85 42 01 00 00    	jne    5a6b36b
+ 5a6b229:	4c 89 bb 58 0b 00 00 	mov    QWORD PTR [rbx+0xb58],r15
+ 5a6b333:	48 8b 83 80 0a 00 00 	mov    rax,QWORD PTR [rbx+0xa80]
+ 5a6b33a:	f2 0f 10 40 20       	movsd  xmm0,QWORD PTR [rax+0x20]
+ 5a6b33f:	f2 0f 11 83 78 0b 00 	movsd  QWORD PTR [rbx+0xb78],xmm0
+ 5a6b346:	00
+ 5a6b347:	c6 83 08 0c 00 00 00 	mov    BYTE PTR [rbx+0xc08],0x0
+ 5a6b34e:	e9 9d fd ff ff       	jmp    5a6b0f0
+ 5a6b4b8:	e8 73 63 df ff       	call   5861830
+ 5a6b78c:	e8 ff 8b 04 00       	call   5ab4390
+
+apply-worker-exit verify.py
+control round_check: 6 of 35 cases change
+control closed_queue: 2 of 35 cases change
+control pause_test: 2 of 35 cases change
+control pause_time: 1 of 35 cases change
+control freeze_reached: 4 of 35 cases change
+control freeze_passed: 3 of 35 cases change
+control frozen_state: 3 of 35 cases change
+control round_order: 2 of 35 cases change
+control twin_flag: 1 of 35 cases change
+control twin_mode: 2 of 35 cases change
+control state_round: 8 of 35 cases change
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases=35 constants=12 carry_instructions=19 calls=7 functions=11 controls=11
+live-stream-dialer verify.py --self-test
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows=11 identical=11 row_instructions=13 controls=2
+
+Recheck of the first build, one vCPU and instruction clock, same observer test executable
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+b5de5e2c51575694e5426d7a1565382bb608a29aacd485ff4a6d5af75356721b  /bin/test-hl_node
+
+running 1 test
+test observe::bootstrap::tests::retry_admits_each_root_again_and_never_splices_two_checkpoints ... 127.0.0.1:PORT TCP connected, awaiting state greeting
+state restore failed: Evm Kvs read error: TcpClient read failed to fill whole buffer
+127.0.0.1:PORT TCP connected, awaiting state greeting
+state restore failed: Evm Kvs read error: empty kv batch
+127.0.0.1:PORT TCP connected, awaiting state greeting
+state restore failed: Abci digest mismatch computed=AbciDigest(0xc666bd408c07683b94810cc2a60c6deba77a9bfa88691a81fd1701601cce421d) quorum=AbciDigest(0xfe26488cdc6dba87cf63c7fa8cebc878cda67a7e70c91049e343595fe4989e8c)
+127.0.0.1:PORT TCP connected, awaiting state greeting
+127.0.0.1:PORT TCP connected, awaiting state greeting
+state restore failed: Abci digest mismatch computed=AbciDigest(0xc666bd408c07683b94810cc2a60c6deba77a9bfa88691a81fd1701601cce421d) quorum=AbciDigest(0xfe26488cdc6dba87cf63c7fa8cebc878cda67a7e70c91049e343595fe4989e8c)
+127.0.0.1:PORT TCP connected, awaiting state greeting
+127.0.0.1:PORT TCP connected, awaiting state greeting
+127.0.0.1:PORT TCP connected, awaiting state greeting
+127.0.0.1:PORT TCP connected, awaiting state greeting
+state restore failed: Evm Kvs read error: TcpClient read failed to fill whole buffer
+127.0.0.1:PORT TCP connected, awaiting state greeting
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 5.59s
+
+retry exit=0
+guest tests finished
+[   14.036181] reboot: Power down
+
+Combined source build, Linux x86-64 with instruction clock
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+e98541302b6ad85b2b0a9cdb41d65fc476699ddc1a4a99b7a0d87c0f13bc3ab9  /bin/hl-node
+ec2dae48179ce97653e48273a88c4d8414fd164fe0a18ac9a5fe805c8f1f9773  /bin/test-hl_node-08b84d24e7345232
+d3db80283f985fe3594591ee4724d246f1c6adcd7486a27543d60b7f0c57d131  /bin/test-hl_node-2913ac0459e16597
+199f5040904d71bf912f9ef163d5cb73ed350a8a1423932a19fdbeff33e262a4  /bin/test-live_stream_processes
+69411e1f81931392d1a8dcda67d3b4ef22b948813281c07a0020bf0cb016abdd  /bin/test-sync_gossip
+
+running 4 tests
+test live_stream::tests::discovery_accepts_a_complete_peers_reply ... ok
+test live_stream::tests::discovery_deadline_bounds_a_trickling_reply ... ok
+test live_stream::tests::discovery_retries_only_the_dial_and_keeps_the_original_deadline ... Peers requests=1 attempts=2 elapsed=2.000404498s
+Peers requests=0 attempts=1 elapsed=125.094536ms
+ok
+test live_stream::tests::only_loopback_addresses_are_dialed ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 556 filtered out; finished in 2.75s
+
+discovery exit=0
+
+Referred streams, synthetic block and vote inputs
+synthetic admission stale {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+synthetic admission bad-parent {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+synthetic admission valid {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+synthetic admission two {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+{"batch_verified":true,"blocks":1,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":14}
+127.0.0.84 Peers: startup referrals queued for live=1
+synthetic admission cached {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+{"batch_verified":true,"blocks":1,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":14}
+synthetic admission fresh {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_parent_digest":"0x0000000000000000000000000000000000000000000000000000000000000000","first_round":51,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","network_root_verified":false,"parent_from_qc":false,"peer":"127.0.0.82","requested_chain":"Mainnet","signed_snapshot":true,"verified_height":13}
+synthetic admission limited {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+127.0.0.84 Peers: startup referrals queued for live=1
+synthetic admission bad-referral {"abci_digest":"0xba99512f60da2e17c9d713bc34ea82470827c199f90f1c689b5910dbc517af65","chain":"Mainnet","evm_bytes":55,"executed":false,"height":11,"kind":"startup_checkpoint","l1_hash":"0xbe93e2c3b864baca9d2ec95aa27b964a49e304b388199b3a0ff4744218ef5fcd","release_hardfork":109,"release_index":115,"state_bytes":37471}
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 38.38s
+observer exit=0
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... checkpoint sync: requested_chain=Testnet roots=1 discovery=off dry_run=false
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x328f163a6461fa6fef3e542e01dbeb452eb41d38649d61ba6f77f8136ba6822e","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":2}
+test missing_parent_waits_for_the_same_peers_rpc_listener ... received one round 1 query from 127.132.78.91 after 2.006299252s
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x328f163a6461fa6fef3e542e01dbeb452eb41d38649d61ba6f77f8136ba6822e","network_root_verified":false,"peer":"127.132.78.90","requested_chain":"Testnet","round":2}
+
+Testnet-mode local sync, synthetic validator set
+running 2 tests
+test admitted_receiver_recovers_round_one_from_the_same_reconstructed_peer ... checkpoint sync: requested_chain=Testnet roots=1 discovery=off dry_run=false
+127.0.0.1 TCP connected, awaiting live greeting
+127.0.0.1 callback on 4002
+127.0.0.1 answered Peers callback on 4002
+127.0.0.1 live greeting accepted
+127.0.0.1 callback on 4001
+
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x328f163a6461fa6fef3e542e01dbeb452eb41d38649d61ba6f77f8136ba6822e","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":2}
+ok
+test missing_parent_waits_for_the_same_peers_rpc_listener ... received one round 1 query from 127.132.78.91 after 2.006299252s
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x328f163a6461fa6fef3e542e01dbeb452eb41d38649d61ba6f77f8136ba6822e","network_root_verified":false,"peer":"127.132.78.90","requested_chain":"Testnet","round":2}
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 5.08s
+
+peer sync exit=0
+
+First build, failures during verify_gossip with wall clock
+6b7a87a9c25bc91b090a42a9aa71c862b0a88c7ff946ed92f92b6022d3f0a4cb  /bin/hl-node
+117daa6e2ab558590c7dc062ac72eaab2461cd30556906daf42721047bf22566  /bin/test-verify_gossip
+thread 'post_fork_root_requires_a_valid_first_certificate_and_preserves_explicit_pins' (1579) panicked at tests/verify_gossip.rs:486:23:
+expected connection: Resource temporarily unavailable (os error 11)
+thread 'replay::named_replay_compares_the_projected_root_after_the_last_requested_batch' (1586) panicked at tests/verify_gossip.rs:486:23:
+expected connection: Resource temporarily unavailable (os error 11)
+test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 662.44s
+
+Focused certificate and replay repeats on combined build, one vCPU and instruction clock
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+e98541302b6ad85b2b0a9cdb41d65fc476699ddc1a4a99b7a0d87c0f13bc3ab9  /bin/hl-node
+7078ed0cd2acfb0d88edfd98a14145cd383b45339f182ce1f1e25886297bcbc8  /bin/test-verify_gossip
+
+running 1 test
+test post_fork_root_requires_a_valid_first_certificate_and_preserves_explicit_pins ... reconstructed Mainnet 0xf774bf842a528f82238af21f922f9b07b01aed6d95222c47625f4e02d1745f5c
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":false,"first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"matched_checkpoint_root":"0xf774bf842a528f82238af21f922f9b07b01aed6d95222c47625f4e02d1745f5c","network_root_verified":false,"parent_from_qc":false,"peer":"127.128.87.17","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":false,"first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"matched_checkpoint_root":"0xf774bf842a528f82238af21f922f9b07b01aed6d95222c47625f4e02d1745f5c","network_root_verified":false,"parent_from_qc":true,"peer":"127.128.87.17","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 4.12s
+
+certificate exit=0
+guest tests finished
+[   19.695065] reboot: Power down
+Linux (none) 6.1.0-50-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.176-1 (2026-07-02) x86_64 GNU/Linux
+
+running 1 test
+test replay::named_replay_compares_the_projected_root_after_the_last_requested_batch ... reconstructed Mainnet 0x8126f4d1b01997db293663988ba3735e21ca5ec2f9234e302209fee21efba840
+reconstructed Mainnet 0x8fce116dc0858a8c79afa40bcd326d886fa46492182281e2113a9312a378cbfe
+reconstructed Mainnet 0x9931c40e1e083d70c31d7f0190fdd4b0483c34503df5679654e1be802a120253
+named replay match exit status: 0 {"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"local_abci_root":"0x8fce116dc0858a8c79afa40bcd326d886fa46492182281e2113a9312a378cbfe","matched_checkpoint_root":"0x8126f4d1b01997db293663988ba3735e21ca5ec2f9234e302209fee21efba840","matched_replay_root":false,"network_root_verified":false,"parent_from_qc":true,"peer":"127.128.86.17","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","first_round":54,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x566497f8cfc09434e115766fdc7a990029bb144354c6e84f989ca4ebcd10e13f","last_round":54,"local_abci_root":"0x9931c40e1e083d70c31d7f0190fdd4b0483c34503df5679654e1be802a120253","matched_checkpoint_root":"0x8126f4d1b01997db293663988ba3735e21ca5ec2f9234e302209fee21efba840","matched_replay_root":true,"network_root_verified":false,"parent_from_qc":false,"peer":"127.128.86.17","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":15}
+
+named replay stale exit status: 4 {"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"local_abci_root":"0x8fce116dc0858a8c79afa40bcd326d886fa46492182281e2113a9312a378cbfe","matched_checkpoint_root":"0x8126f4d1b01997db293663988ba3735e21ca5ec2f9234e302209fee21efba840","matched_replay_root":false,"network_root_verified":false,"parent_from_qc":true,"peer":"127.128.86.17","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+
+named replay proof exit status: 4 {"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":true,"execution_scope":"named_checkpoint_subset","first_parent_digest":"0xf95c0db3c58a6e1c6081a888ba6f35cf18f874d9e6b515775b441d5ff32a5239","first_round":53,"frozen":false,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0xb61d55cc0626dd71c9343b4fa5b9cca0bee1efb844eadc95d96898a2365ceb9a","last_round":53,"local_abci_root":"0x8fce116dc0858a8c79afa40bcd326d886fa46492182281e2113a9312a378cbfe","matched_checkpoint_root":"0x8126f4d1b01997db293663988ba3735e21ca5ec2f9234e302209fee21efba840","matched_replay_root":false,"network_root_verified":false,"parent_from_qc":true,"peer":"127.128.86.17","requested_chain":"Mainnet","signed_snapshot":false,"verified_height":14}
+
+admitted replay height=14 root=0x8fce116dc0858a8c79afa40bcd326d886fa46492182281e2113a9312a378cbfe
+admitted replay height=15 root=0x9931c40e1e083d70c31d7f0190fdd4b0483c34503df5679654e1be802a120253
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 8.82s
+
+replay exit=0
+guest tests finished
+[   11.093684] reboot: Power down

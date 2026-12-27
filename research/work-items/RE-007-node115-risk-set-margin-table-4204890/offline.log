@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B verify.py --rebuild --controls
+set_margin_table 0x4204890..0x4204b7c 748 B | rebuilt | live #115
+raw 710/748, non-relocation 704/704 (100.00%), diffs [], 11 bindings, placed SHA-256 0a6c0db0d4c2f6331e3e7efa4a3d2995837db1ceae7e790ec124436467ca4a18
+FDE 0xe890a0, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 6c4b3cfe7be0b4ae6b2ec87096b6165c82dcb36d49ea428c8750930e60ae8b7e
+rejected {'literal_flips': 704, 'operand_flips': 44, 'structural': 9}
+$ python3 -B verify.py --check --controls (live)
+set_margin_table 0x4204890..0x4204b7c 748 B | committed | live #115
+raw 710/748, non-relocation 704/704 (100.00%), diffs [], 11 bindings, placed SHA-256 0a6c0db0d4c2f6331e3e7efa4a3d2995837db1ceae7e790ec124436467ca4a18
+FDE 0xe890a0, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 6c4b3cfe7be0b4ae6b2ec87096b6165c82dcb36d49ea428c8750930e60ae8b7e
+rejected {'literal_flips': 704, 'operand_flips': 44, 'structural': 9}
+$ python3 -B verify.py --check --controls (LFS pointer)
+set_margin_table 0x4204890..0x4204b7c 748 B | committed | digest replay
+raw 710/748, non-relocation 704/704 (100.00%), diffs [], 11 bindings, placed SHA-256 0a6c0db0d4c2f6331e3e7efa4a3d2995837db1ceae7e790ec124436467ca4a18
+FDE 0xe890a0, CIE 0xca6ed8, exact CFA, NO-LSDA, object SHA-256 6c4b3cfe7be0b4ae6b2ec87096b6165c82dcb36d49ea428c8750930e60ae8b7e
+rejected {'literal_flips': 704, 'operand_flips': 44, 'structural': 9}
+$ CARGO_BUILD_JOBS=1 cargo test --offline --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (<repo>/work/cargo/debug/deps/risk_set_margin_table_115-49e56f62c850834d)
+
+running 5 tests
+test tests::hit_preserves_state_and_skips_metadata_and_notification ... ok
+test tests::measured_offsets ... ok
+test tests::invalid_partition_or_index_panics_before_insert ... ok
+test tests::new_table_overrides_metadata_for_both_representations ... ok
+test tests::zero_divisor_notifies_even_when_unchanged ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

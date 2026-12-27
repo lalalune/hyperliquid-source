@@ -73,13 +73,18 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertFalse(row['gates']['identity'])
 
     def test_functions_without_a_body(self):
-        self.assertEqual([r['start'] for r in self.match], ['0x28cd7a0', '0x538cd30', '0x5397b50', '0x20f00b0'])
+        self.assertEqual([r['start'] for r in self.match], ['0x28cd7a0', '0x538cd30', '0x5397b50'])
         gas, = [r for r in self.table if r['start'] == '0x46c6460']
         self.assertEqual((gas['window'], gas['registered_id']), ('raw-equal', 'node115-i3912-gas-auction-json-46c6460'))
         order, = [r for r in self.table if r['start'] == '0x2893980']
         self.assertEqual((order['counted'], order['window'], order['registered_id']),
                          ('yes', 'raw-equal', 'node115-i3912-order-pretty-2893980'))
-        for r in self.match[:3]:
+        for start, name in [('0x20f00b0', 'node115-i3912-multisig-payload-20f00b0'),
+                            ('0x421af50', 'node115-action-wire-oid-or-cloid-rmp-421af50'),
+                            ('0x3bee640', 'node115-i3912-delayed-action-3bee640')]:
+            row, = [r for r in self.table if r['start'] == start]
+            self.assertEqual((row['counted'], row['window'], row['registered_id']), ('yes', 'raw-equal', name))
+        for r in self.match:
             self.assertIn('l1/src/action/vote_global.rs:1504', r['evidence'])
 
     def test_rules_do_not_open_the_registry(self):

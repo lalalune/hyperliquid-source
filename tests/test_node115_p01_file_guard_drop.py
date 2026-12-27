@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
 from elf_index import sections
 from fde_extents import fde_extents
+from packet_files import as_registered
 
 ELF = ROOT / "artifacts/node/115/hl-node"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -42,7 +43,7 @@ class P01FileGuardDrop(unittest.TestCase):
             self.assertEqual(self.reg["evidence_sha256"][rel + "/" + name], sha256((HERE / name).read_bytes()).hexdigest())
 
     def test_windows(self):
-        shard = json.loads(SHARD.read_text())["windows"]
+        shard = as_registered(json.loads(SHARD.read_text())["windows"], HERE.name)
         self.assertEqual(len(shard), len(self.doc["records"]))
         for w, r in zip(shard, self.doc["records"]):
             self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))

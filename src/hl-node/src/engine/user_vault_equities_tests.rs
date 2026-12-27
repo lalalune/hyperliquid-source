@@ -151,22 +151,21 @@ fn restored_user_vault_equities_apply_follower_weight_and_lockup() {
     let expected = format!(r#""perpDexStates":[{{"totalVaultEquity":"0.0","leadingVaults":[{led}]}}]}}"#);
     assert!(web("webData3", 0xaf).ends_with(&expected));
 
-    // An unresolved second vault must not produce a partial array.
-    engine
-        .write()
-        .unwrap()
-        .perps_mut()
-        .trading
-        .as_mut()
-        .unwrap()
-        .hold(
-            [0xc7; 20],
-            0,
-            Held {
-                size: 1,
-                ..Held::default()
-            },
-        );
+    // One long lot at a 10,000 mark adds 0.01 USD for the sole
+    // depositor of c7. The quote price used by webData is 1.5.
+    {
+        let mut state = engine.write().unwrap();
+        let mut perps = state.perps_mut();
+        let choice = crate::leverage::Choice { leverage: 5, is_cross: true, margin_table: 5 };
+        perps.leverages.insert(([0xc7; 20], 0), choice);
+        perps.trading.as_mut().unwrap().hold([0xc7; 20], 0, Held { size: 1, ..Held::default() });
+    }
+    assert_eq!(ask(1).body, first.body.replace(r#""equity":"1.0""#, r#""equity":"1.01""#));
+    assert!(web("webData2", 1).contains(r#""totalVaultEquity":"4.80204""#));
+    assert!(web("webData3", 1).contains(r#""totalVaultEquity":"4.80204""#));
+    engine.write().unwrap().perps_mut().leverages.remove(&([0xc7; 20], 0));
+
+    // A position without leverage must not produce a partial array.
     assert_eq!(ask(1).status_code, 500);
     assert_eq!(ask(2).status_code, 200);
     engine

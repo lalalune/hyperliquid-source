@@ -1,0 +1,140 @@
+{
+  "work_item": "RE-001-node115-btreeset-asset-wire-visit-seq-4820920",
+  "component": "foundation",
+  "dependency": "vendored-crates",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x4820920",
+    "va_end": "0x4820a9c",
+    "file_offset": "0x481f920",
+    "bytes": 380,
+    "body_sha256": "e3f8e06a4bd3a9e2935a83938e9f6be626fe33c2a5c4f2f62676d66446a0a5a3",
+    "fde_index": 90119,
+    "fde_va": "0x12cd3a0",
+    "cie_va": "0x103d604",
+    "lsda": "0x35309c",
+    "lsda_bytes": 36,
+    "lsda_hex": "ff9b21011b5323e3020076dc010000d2020de10200e60208f60201ee020e00007f000000",
+    "cfa_hex": "410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020339010e38410e30420e28420e20420e18420e10410e08410eb001",
+    "direct_call_sites": [
+      "0x49121e8"
+    ],
+    "neighbors_matched": [
+      "0x48207c0..0x482091f",
+      "0x4820aa0..0x4820c0c"
+    ]
+  },
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": {
+      "opt_level": 3,
+      "overflow_checks": true,
+      "lto": "thin",
+      "codegen_units": 16
+    },
+    "forbid_unsafe_code": true,
+    "in_tree_vendored_crates": [
+      "serde 1.0.229",
+      "serde_core 1.0.229",
+      "serde_derive 1.0.229",
+      "rmp-serde 1.3.0",
+      "rmp 0.8.14"
+    ],
+    "symbol": "_ZN207_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..collections..btree..set..BTreeSet$LT$T$GT$$GT$..deserialize..SeqVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h076272a5d4a10b9dE",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "bytes": 380,
+    "body_sha256": "e9214e17dd900a1a3cbb7f983d4f4cbb995a4ffe364192cec8e3dc028a6a6b14",
+    "cfa_hex": "410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020339010e38410e30420e28420e20420e18420e10410e08410eb001",
+    "lsda_hex": "ff9b21011b5323e3020076dc010000d2020de10200e60208f60201ee020e00007f000000",
+    "relocations": [
+      {
+        "offset": 87,
+        "offset_hex": "0x057",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "addend": -4,
+        "target_va": "0x50bf8e0",
+        "symbol": "<AssetWire as Deserialize>::deserialize"
+      },
+      {
+        "offset": 114,
+        "offset_hex": "0x072",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "addend": -4,
+        "target_va": "0x51d1f90",
+        "symbol": "BTreeMap<AssetWire, ()>::insert"
+      },
+      {
+        "offset": 311,
+        "offset_hex": "0x137",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "addend": -4,
+        "target_va": "0x51e83d0",
+        "symbol": "BTreeMap<AssetWire, ()> IntoIter::dying_next"
+      },
+      {
+        "offset": 341,
+        "offset_hex": "0x155",
+        "type": 2,
+        "type_name": "R_X86_64_PC32",
+        "addend": -4,
+        "target_va": "0x649cef8",
+        "symbol": "panic Location serde_core/src/de/value.rs:1096:17"
+      },
+      {
+        "offset": 347,
+        "offset_hex": "0x15b",
+        "type": 9,
+        "type_name": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "target_va": "0x64df520",
+        "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+      },
+      {
+        "offset": 362,
+        "offset_hex": "0x16a",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "addend": -4,
+        "target_va": "0x524e320",
+        "symbol": "BTreeMap<AssetWire, ()>::drop"
+      },
+      {
+        "offset": 370,
+        "offset_hex": "0x172",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "addend": -4,
+        "target_va": "0x63f0a50",
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 376,
+        "offset_hex": "0x178",
+        "type": 9,
+        "type_name": "R_X86_64_GOTPCREL",
+        "addend": -4,
+        "target_va": "0x64df4c0",
+        "symbol": "core::panicking::panic_in_cleanup"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 380,
+    "raw_equal_bytes": 352,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 348,
+    "equal_non_relocation_bytes": 348,
+    "non_reloc_pct": 100.0,
+    "relocation_qualified": true,
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "cfa_equal": true,
+  "lsda_equal": true,
+  "registered_in_byte_windows": false
+}

@@ -319,12 +319,13 @@ def repeats_own_window(row, mine, registered):
     """
     if mine is None or registered is None or registered['id'] != mine['id']:
         return False
-    if row.get('target_body_sha256', registered['target_body_sha256']) != registered['target_body_sha256']:
+    target = registered['target_body_sha256']
+    if row.get('target_body_sha256', row.get('target_sha', target)) != target:
         return False
     body = mine['source_body_sha256']
     if 'id' in row:
         return row['id'] == mine['id'] and row.get('unlinked_sha256') == body
-    return row.get('source_body_sha256') == body
+    return row.get('source_body_sha256', row.get('source_sha')) == body  # the short names are those of RE-011-i3918-block-wire-clones-115
 
 
 def follows_own_window(row, mine, registered):

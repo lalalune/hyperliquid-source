@@ -9,19 +9,21 @@
 //! opaque bytes refuse the block, because going on would give a wrong state. So
 //! does the cancel of an order that [`orders`] does not cover.
 //!
-//! Of the periodic work at the begin of a block, only that on the agents and the
-//! scheduled cancels is done. So a file written by [`write_state`] is the state of
-//! #115 after the same blocks only in the fields that [`uses`] calls advanced. The
-//! named path keeps the nanoseconds of non-leap block timestamps.
+//! Of the periodic work at the begin of a block, only that on the agents, the
+//! scheduled cancels and the end of the post-only period is done. So a file
+//! written by [`write_state`] is the state of #115 after the same blocks only in
+//! the fields that [`uses`] calls advanced. The named path keeps the nanoseconds
+//! of non-leap block timestamps.
 //!
-//! Evidence: `research/work-items/RE-012-i11358-state-file-start` and
-//! `research/work-items/RE-012-i11358-state-file-cancels`.
+//! Evidence: `research/work-items/RE-012-i11358-state-file-start`,
+//! `RE-012-i11358-state-file-cancels` and `RE-012-i11358-state-file-clocks`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::num::NonZeroI32;
 use std::path::{Path, PathBuf};
 
+use action_dispatch::checks::{APPROVAL_REQUIRED, INCOMPATIBLE_USER, is_special_address};
 use action_wire::Address;
 use action_wire::nonce_set::NonceRing;
 use action_wire::replay::{BlockClock, ExpiryUsage};
@@ -32,6 +34,7 @@ use exchange::action_dispatch::vault::Vault;
 use global_constants::ChainName;
 use node115_abci::abci_hash::blake3_hash;
 use node115_abci::state::named_checkpoint_typed::context::Timestamp;
+use node115_abci::state::named_checkpoint_typed::clearing::MainOrHip3;
 use node115_abci::state::named_checkpoint_typed::exchange::{
     ExtraAgent, MainAgent, PendingRemovals, SeqMap,
 };
@@ -44,6 +47,7 @@ use node115_abci::state::state_scalars::{EXCHANGE_SCALARS, Scalar};
 use node115_abci::state::state_times::parse_time;
 use node115_abci::state::state_trackers::MultiSigSigners;
 use node115_abci::state::state_ust::{Abstraction, Flag, Ln, Signed, UstRow};
+pub(crate) use node115_abci::state::state_ust::Side;
 use node115_nonce_key_decode::sequence::pending::Words;
 use node115_nonce_key_decode::sequence::pending::main_agent;
 
@@ -75,7 +79,7 @@ pub enum Use {
 pub fn uses() -> impl Iterator<Item = (&'static str, &'static str, Use)> {
     let exchange = |(index, field): (usize, &'static str)| {
         let what = match index {
-            1 | 2 | 3 | 19 | 21 | 33 | 34 | 35 => Use::Advanced,
+            1 | 2 | 3 | 15 | 16 | 17 | 19 | 21 | 33 | 34 | 35 => Use::Advanced,
             // Of `c_staking`, the broadcasters and the signers.
             6 | 10 | 13 | 38 => Use::Read,
             _ => Use::Kept,
@@ -116,7 +120,42 @@ pub(crate) struct Started {
     /// Keys and accounts that got their first row since, in that order.
     pub new_rings: Vec<Address>,
     pub new_usage: Vec<Address>,
+    /// `None` in a directory that was started before these and the post-only period were kept.
+    pub classes: Option<Classes>,
 }
+
+/// Which markets an account may use, field `s` of its row in `ust`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Classes {
+    /// `true` for `v`. An account without the field has no entry.
+    users: BTreeMap<Address, bool>,
+    /// Spot pairs whose base token belongs to an outcome. No spot asset names them.
+    closed_pairs: BTreeSet<u64>,
+    /// Who may use the markets of the first DEX, if it keeps such a list.
+    approved: Option<BTreeSet<Address>>,
+}
+
+impl Classes {
+    pub fn is_closed(&self, pair: usize) -> bool {
+        self.closed_pairs.contains(&(pair as u64))
+    }
+
+    /// `0x5551540` for markets of the first DEX. They are `v`, or `s` if the DEX has a list of
+    /// approved accounts. The first use sets the field, and then the account keeps to it.
+    pub fn admit(&mut self, user: &Address) -> Result<(), u16> {
+        let class = match &self.approved {
+            None => true,
+            Some(approved) if approved.contains(user) => false,
+            Some(_) => return Err(APPROVAL_REQUIRED),
+        };
+        if *user == [0; 20] || is_special_address(user) || *self.users.entry(*user).or_insert(class) == class {
+            return Ok(());
+        }
+        Err(INCOMPATIBLE_USER)
+    }
+}
+
+type ClassRow = (Vec<(Address, bool)>, (Vec<u64>, Option<Vec<Address>>));
 
 type Row = ([u8; 32], (bool, (Vec<Address>, u64)));
 
@@ -141,6 +180,36 @@ impl Started {
             put(&mut out, (started.new_rings.clone(), started.new_usage.clone()));
         }
         out
+    }
+
+    /// A section of its own at the end. One zero byte for `None`.
+    pub fn encode_classes(started: Option<&Self>) -> Vec<u8> {
+        let row = |classes: &Classes| -> ClassRow {
+            let approved = classes.approved.as_ref().map(|users| users.iter().copied().collect());
+            let users = classes.users.iter().map(|(&user, &v)| (user, v)).collect();
+            (users, (classes.closed_pairs.iter().copied().collect(), approved))
+        };
+        let mut out = Vec::new();
+        put(&mut out, started.and_then(|started| started.classes.as_ref()).map(row));
+        out
+    }
+
+    pub fn decode_classes(started: Option<&mut Self>, input: &mut &[u8]) -> Result<(), String> {
+        let Some((users, (pairs, approved))) = take::<Option<ClassRow>>(input)? else { return Ok(()) };
+        let started = started.ok_or("classes of accounts without a state file")?;
+        started.classes = Some(Classes {
+            users: users.into_iter().collect(),
+            closed_pairs: pairs.into_iter().collect(),
+            approved: approved.map(|users| users.into_iter().collect()),
+        });
+        Ok(())
+    }
+
+    /// Cancels of an older hl-node did not keep all that they change in the state.
+    pub fn classes(&self) -> Result<&Classes, String> {
+        self.classes.as_ref().ok_or_else(|| {
+            "this directory was started without the post-only period; start the file in a fresh directory".into()
+        })
     }
 
     pub fn decode(input: &mut &[u8]) -> Result<Option<Self>, String> {
@@ -176,6 +245,7 @@ impl Started {
             signers: signers.into_iter().collect(),
             new_rings,
             new_usage,
+            classes: None,
         }))
     }
 }
@@ -247,6 +317,11 @@ fn merge<T>(old: &mut SeqMap<T>, mut rows: BTreeMap<Address, T>, order: &[Addres
 fn scalar(state: &NamedCheckpoint, index: usize) -> Scalar {
     let at = EXCHANGE_SCALARS.iter().position(|field| field.index == index).expect("a scalar field");
     state.scalars[at].expect("a complete state")
+}
+
+fn scalar_mut(state: &mut NamedCheckpoint, index: usize) -> &mut Option<Scalar> {
+    let at = EXCHANGE_SCALARS.iter().position(|field| field.index == index).expect("a scalar field");
+    &mut state.scalars[at]
 }
 
 /// The place of `begin_block_logic_guard` among the guards.
@@ -361,6 +436,27 @@ pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledge
     out.spot = SpotClearinghouse::default();
     out.spot.user_states = locus.scl.user_states.0.iter().map(|(user, _)| (user.0, BTreeMap::new())).collect();
 
+    let prices = &mut out.perps.prices;
+    let [last, until] = [state.times[0], state.times[1]].map(|at| {
+        let (date, seconds, nanos) = words!(at.expect("a complete state"));
+        [date as u32, seconds, nanos]
+    });
+    let Scalar::U64(until_height) = scalar(state, 17) else { return Err("post_only_until_height is not a number".into()) };
+    prices.last_hlp_cancel = Some(last);
+    prices.post_only_until = Some((until, until_height));
+
+    let list = locus.cls.0.first().and_then(|house| match &house.moh {
+        MainOrHip3::Main(_) => None,
+        MainOrHip3::Hip3(hip) => hip.star.as_ref(),
+    });
+    let meta = &locus.scl.meta;
+    let of_outcome = |token: u64| meta.outr.utd.contains(&token) || meta.outr.tto.0.iter().any(|&(key, _)| key == token);
+    let classes = Classes {
+        users: locus.ust.rows.iter().filter_map(|(user, row)| Some((user.0, row.s? == Side::V))).collect(),
+        closed_pairs: (0..).zip(&meta.spot_infos).filter(|(_, info)| of_outcome(info.tokens.0)).map(|(pair, _)| pair).collect(),
+        approved: list.map(|list| list.approved.iter().filter(|(_, row)| row.is_some()).map(|(user, _)| user.0).collect()),
+    };
+
     let evm_enabled = scalar(state, 38) == Scalar::Bool(true);
     let orders = Orders::from_state(state);
     let staking = &state.c_staking;
@@ -376,6 +472,7 @@ pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledge
         signers: staking.validator_to_profile.iter().map(|(_, profile)| profile.signer.0).collect(),
         new_rings: Vec::new(),
         new_usage: Vec::new(),
+        classes: Some(classes),
     });
     Ok(out)
 }
@@ -403,6 +500,7 @@ fn new_ust_row() -> Result<UstRow, String> {
 // in-memory checkpoint without creating or reopening a writable store.
 pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, round: u64) -> Result<(), String> {
     let started = out.started.as_ref().ok_or("this state does not come from a state file")?;
+    let classes = started.classes()?;
     let ctx = &mut state.locus.ctx;
     // Each block moves the clock (`check`), and the last two times are kept.
     match height.checked_sub(ctx.height).ok_or("the state is before its start")? {
@@ -439,7 +537,18 @@ pub(crate) fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, ro
     if !usage.is_empty() {
         return Err("a new row of ust without its place".into());
     }
+    for (user, row) in &mut state.locus.ust.rows {
+        row.s = classes.users.get(&user.0).map(|&v| if v { Side::V } else { Side::S });
+    }
     started.orders.update(state)?;
+
+    let prices = &out.perps.prices;
+    let last = prices.last_hlp_cancel.ok_or("no time of the last HLP cancel")?;
+    let (until, until_height) = prices.post_only_until.ok_or("no post-only period")?;
+    for (at, [date, seconds, nanos]) in [last, until].into_iter().enumerate() {
+        state.times[at] = Some(date_time!((date as i32, seconds, nanos)));
+    }
+    *scalar_mut(state, 17) = Some(Scalar::U64(until_height));
 
     let agents = &mut state.agent_tracker;
     let rings = out.replay.rings.iter().map(|(user, ring)| (*user, ring.iter().collect())).collect();
@@ -541,6 +650,7 @@ pub fn open_from_state_file(chain: ChainName, data_dir: &Path, file: &Path) -> R
         if started.digest != digest {
             return Err(format!("{} started from another state file", data_dir.display()));
         }
+        started.classes()?;
         // INFERRED #115. Old, unadvanced local ledgers did not record a
         // fractional starting clock. Do not treat that loss as zero when
         // admitting the first block within the same millisecond.
@@ -645,6 +755,8 @@ mod clock_tests {
         let start = Started {
             digest: [42; 32], evm_enabled: true, evm_users: [[3; 20]].into(),
             previous_ms: 1_735_689_650_077, previous_ns: 0, current_ns: 0,
+            // These are not in this section.
+            classes: None,
             ..ledgers(&state, [42; 32]).unwrap().started.unwrap()
         };
         let row: Row = (start.digest, (true, (vec![[3; 20]], start.previous_ms)));

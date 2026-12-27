@@ -9,6 +9,8 @@ from elftools.elf.elffile import ELFFile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.append(str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SHARD = "research/byte-windows/abci-apply-flag-key.json"
 START, END = 0x150BFF0, 0x150C001
@@ -82,6 +84,7 @@ def verify():
     assert sorted(seen) == sorted(calls), [hex(c) for c in calls]
     print(len(calls), "direct calls, all inside the three wrappers")
     (w,) = json.loads((ROOT / SHARD).read_text())["windows"]
+    w = packet_row(w, HERE.name)  # as this packet registered it
     assert (w["start"], w["end"]) == (START, END) and w["source"]["body_sha256"] == sha(body) and w["target_body_sha256"] == sha(target)
     assert w["component"] == "abci" and w["relocations"]["pointer"] == ["records", 0, "relocations"]
 

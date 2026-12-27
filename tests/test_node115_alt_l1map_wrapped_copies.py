@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/"research/work-items/RE-001-node115-alt-l1map-wrapped-copies"
 sys.path.insert(0, str(ROOT/"tools"))
 from byte_progress import load_registry  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 spec = importlib.util.spec_from_file_location("l1map_wrapped_copies", PACKET/"rebuild.py")
 packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
@@ -55,7 +56,9 @@ class WrappedCopies(unittest.TestCase):
         self.assertTrue(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])))
 
     def test_registry_rows_use_the_packet(self):
-        rows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"}
+        starts = {r["start"] for r in self.report["records"]}
+        rows = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and w["start"] in starts]
+        rows = {w["start"]: w for w in as_registered(rows, PACKET.name)}
         own = 0
         for i, record in enumerate(self.report["records"]):
             row = rows[record["start"]]

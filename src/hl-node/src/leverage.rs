@@ -319,8 +319,8 @@ mod tests {
                 order_type: OrderType::Limit(TimeInForce::Gtc),
                 cloid: None,
             };
-            let batch = perp_ledger::batch(&[order], Grouping::Na, false).unwrap();
-            self.run(|ex, perps| perp_ledger::place(ex, perps, USER, NOW, &batch)).unwrap().remove(0)
+            let batch = perp_ledger::batch(&[order], Grouping::Na, None).unwrap();
+            self.run(|ex, perps| perp_ledger::place(ex, perps, USER, NOW, &batch, &perp_ledger::BuilderTerms::of(USER))).unwrap().remove(0)
         }
 
         fn held(&self) -> u64 {

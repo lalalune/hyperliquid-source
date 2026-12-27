@@ -1,4 +1,5 @@
 """Subset-scoped verification tests for RE-001-node115-agy-vaults-relocation-fields."""
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -12,9 +13,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import byte_progress  # noqa: E402
 sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
-from moved import TABLE, restore  # noqa: E402
+from moved import TABLE, _restore  # noqa: E402
 
-LATER = TABLE.with_name("agreed-vaults-moves.tsv")  # three of these windows left vaults after this packet
 from replaced_rows import ReplacedRows  # noqa: E402
 
 
@@ -47,12 +47,20 @@ class VaultsRelocationFieldsTest(unittest.TestCase):
             by_shard.setdefault(r["shard"], {})[r["id"]] = r
 
         chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_text()))
+        # Restore just the moves out of vaults. Rolling back the entire
+        # ledger also undoes five assignments made before this packet.
+        ids = {r["id"] for r in recs}
+        moves = {}
+        with TABLE.open() as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                if row["window_id"] in ids and row["old_component"] == "vaults":
+                    self.assertNotIn(row["window_id"], moves)
+                    moves[row["window_id"]] = [row]
+        self.assertEqual(len(moves), 13)  # 3 action/bridge, 3 exchange, 7 library
         for shard_rel, wanted in by_shard.items():
             data = json.loads((ROOT / shard_rel).read_text())
             ws = data["windows"] if isinstance(data, dict) else data
-            found = {w["id"]: w for w in restore(ws, LATER) if w.get("id") in wanted}
-            # The three createVault handlers went to exchange on 2026-12-26 (moved-windows.tsv).
-            found = {i: w if w["component"] == "vaults" else restore([w])[0] for i, w in found.items()}
+            found = {w["id"]: w for w in _restore(ws, moves) if w.get("id") in wanted}
             self.assertEqual(set(found), set(wanted), shard_rel)
             for wid, r in wanted.items():
                 # A row that a later packet compiled again keeps this packet's row; the later body must pass the comparison itself.

@@ -15,6 +15,28 @@ if [ "${WRAPPED_USER:-0}" = 1 ]; then
   grep -q 'pub multi_sig_user: Unvalidated<Address>,' "$out/tree/src/$m/src/types.rs"
 fi
 cd "$out/tree/$I/$h/harness"; cp "$here/main.rs" src/main.rs
+# Keep both the zero-size allocation path and the missing-field function address.
+if [ "${MATCH_READER:-0}" = 1 ]; then
+  grep -q 'pub multi_sig_user: Unvalidated<Address>,' "$out/tree/src/$m/src/types.rs"
+  [ "${EXPOSE_MISSING:-0}" = 0 ]
+  sed -i.bak '/^fn main() {/i\
+#[inline(never)]\
+fn boxed_marker<T>() { black_box(Box::new(core::marker::PhantomData::<T>)); }
+  /^fn main() {/a\
+    boxed_marker::<node115_alt_trading_action_deserialize::types::MultiSigPayload>();\
+    black_box(serde::__private229::de::missing_field::<Action, serde_json::Error> as fn(&'\''static str) -> _);
+' src/main.rs
+fi
+# Expose the missing Action specialization separately in the scratch harness.
+if [ "${EXPOSE_MISSING:-0}" = 1 ]; then
+  sed -i.bak '/^fn main() {/a\
+    black_box(missing as fn(_) -> _);' src/main.rs
+  cat >>src/main.rs <<'RS'
+fn missing(key: &'static str) -> serde_json::Result<Action> {
+    serde::__private229::de::missing_field(key)
+}
+RS
+fi
 [ -n "${JSON154:-}" ] || sed -i.bak -e 's#src/node-runtime/vendor/serde_json-1.0.154#src/global-constants/vendor/serde_json-1.0.152#' -e 's/=1\.0\.154/=1.0.152/' Cargo.toml readers/Cargo.toml
 [ -n "${JSON154:-}" ] || sed -i.bak '/^name = "serde_json"$/{n;s/1\.0\.154/1.0.152/;}' Cargo.lock
 rustc +1.95.0 -vV

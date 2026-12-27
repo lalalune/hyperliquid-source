@@ -1,0 +1,270 @@
+{
+  "work_item": "RE-001-node115-bole-legs-usdc-5a090d0-2d27720",
+  "component": "l1",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "targets": [
+    {
+      "name": "primary_5a090d0",
+      "va_start": "0x5a090d0",
+      "va_end": "0x5a09428",
+      "file_offset": "0x5a080d0",
+      "bytes": 856,
+      "body_sha256": "31f21a47108d6f188544974541c345ef1b4259a784e42910a0adb9ddbab56bd9",
+      "fde_index": 116391,
+      "fde_va": "0xfc07a4",
+      "cie_va": "0xca6ed8",
+      "lsda": null,
+      "direct_call_sites": [
+        "0x54b4852",
+        "0x54c0ddb"
+      ],
+      "callers": [
+        {
+          "call_site": "0x54b4852",
+          "va_start": "0x54a9c70",
+          "va_end": "0x54b66a2",
+          "fde_index": 106753
+        },
+        {
+          "call_site": "0x54c0ddb",
+          "va_start": "0x54b66b0",
+          "va_end": "0x54c2ae8",
+          "fde_index": 106754
+        }
+      ],
+      "location_struct_va": "0x64b8010",
+      "location_file_va": "0x435910",
+      "location_file": "l1/src/qtys/mod.rs",
+      "location_line": 833,
+      "location_col": 1
+    },
+    {
+      "name": "twin_2d27720",
+      "va_start": "0x2d27720",
+      "va_end": "0x2d27a78",
+      "file_offset": "0x2d26720",
+      "bytes": 856,
+      "body_sha256": "2e3e51ea9925edc38ae111c2eed527b463dadf3d01e73342a90fdca9752a2a1c",
+      "fde_index": 39952,
+      "fde_va": "0xd91d28",
+      "cie_va": "0xca6ed8",
+      "lsda": null,
+      "direct_call_sites": [
+        "0x2be9260"
+      ],
+      "callers": [
+        {
+          "call_site": "0x2be9260",
+          "va_start": "0x2bdf8f0",
+          "va_end": "0x2beafa1",
+          "fde_index": 37807
+        }
+      ],
+      "location_struct_va": "0x64511f8",
+      "location_file_va": "0x435910",
+      "location_file": "l1/src/qtys/mod.rs",
+      "location_line": 833,
+      "location_col": 1
+    }
+  ],
+  "total_matched_bytes": 1712,
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": {
+      "opt_level": 3,
+      "overflow_checks": true,
+      "lto": "thin",
+      "bole_l1_codegen_units": 1,
+      "bole_base_codegen_units": 256,
+      "bole_map_codegen_units": 256
+    },
+    "rustflags": "-Csymbol-mangling-version=v0 -Csave-temps -Clinker=true",
+    "forbid_unsafe_code_all_crates": true,
+    "external_crates": 0,
+    "symbol": "_RNvCsHASH_7bole_l114bole_legs_usdc",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "bytes": 856,
+    "body_sha256": "634cd7e262520fb11f7a69a568e4dd40e35effa30884380c9922b53628f13d51",
+    "has_lsda": false,
+    "fde_length": 72,
+    "fde_cfa_tail_hex": "410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f038602033f030e38410e30420e28420e20420e18420e10410e080000",
+    "relocations": [
+      {
+        "offset": 162,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RINvMs_NtNtNtCsHASH_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker5ImmutyNtCsHASH_9bole_base7ReserveNtB1i_14LeafOrInternalE11search_treeyEB1D_"
+      },
+      {
+        "offset": 214,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RINvMs3_NtNtCsHASH_5alloc11collections9vec_dequeINtB6_8VecDequeTyNtCsHASH_9bole_base7ReserveEE16binary_search_byNCINvCsHASH_8bole_map6searchyB18_E0EB1a_"
+      },
+      {
+        "offset": 299,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvCsHASH_9bole_spot11wei_to_usdc"
+      },
+      {
+        "offset": 353,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": "anon.HASH.3"
+      },
+      {
+        "offset": 362,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvCsHASH_9bole_qtys14quantity_alert"
+      },
+      {
+        "offset": 565,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RINvMs_NtNtNtCsHASH_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker5ImmutyNtCsHASH_9bole_base7ReserveNtB1i_14LeafOrInternalE11search_treeyEB1D_"
+      },
+      {
+        "offset": 614,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RINvMs3_NtNtCsHASH_5alloc11collections9vec_dequeINtB6_8VecDequeTyNtCsHASH_9bole_base7ReserveEE16binary_search_byNCINvCsHASH_8bole_map6searchyB18_E0EB1a_"
+      },
+      {
+        "offset": 707,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvCsHASH_9bole_spot11wei_to_usdc"
+      },
+      {
+        "offset": 761,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": "anon.HASH.3"
+      },
+      {
+        "offset": 770,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvCsHASH_9bole_qtys14quantity_alert"
+      }
+    ]
+  },
+  "comparison": {
+    "primary_5a090d0": {
+      "bytes": 856,
+      "raw_equal_bytes": 822,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 816,
+      "equal_non_relocation_bytes": 816,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        162,
+        163,
+        164,
+        165,
+        214,
+        215,
+        216,
+        217,
+        299,
+        300,
+        301,
+        353,
+        354,
+        355,
+        362,
+        363,
+        364,
+        565,
+        566,
+        567,
+        568,
+        614,
+        615,
+        616,
+        617,
+        707,
+        708,
+        709,
+        761,
+        762,
+        763,
+        770,
+        771,
+        772
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    "twin_2d27720": {
+      "bytes": 856,
+      "raw_equal_bytes": 818,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 816,
+      "equal_non_relocation_bytes": 816,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        162,
+        163,
+        164,
+        214,
+        215,
+        216,
+        217,
+        299,
+        300,
+        301,
+        302,
+        353,
+        354,
+        355,
+        356,
+        362,
+        363,
+        364,
+        365,
+        565,
+        566,
+        567,
+        614,
+        615,
+        616,
+        617,
+        707,
+        708,
+        709,
+        710,
+        761,
+        762,
+        763,
+        764,
+        770,
+        771,
+        772,
+        773
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  },
+  "relocation_qualified": true,
+  "both_twins_exact": true,
+  "registered_in_byte_windows": false,
+  "controls_rejected_live": 11
+}

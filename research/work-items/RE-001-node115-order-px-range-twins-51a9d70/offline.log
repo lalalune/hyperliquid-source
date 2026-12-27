@@ -1,0 +1,49 @@
+# RE-001-node115-order-px-range-twins-51a9d70 verification transcript
+# Toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo test --offline --locked --manifest-path harness/Cargo.toml
+   Compiling dec v0.1.0 (/tmp/run818_neon/hl_wt/research/work-items/RE-001-node115-order-px-range-twins-51a9d70/harness/dec)
+   Compiling order_px_range_51a9d70 v0.1.0 (/tmp/run818_neon/hl_wt/research/work-items/RE-001-node115-order-px-range-twins-51a9d70/harness/order_px_range_51a9d70)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
+     Running unittests src/lib.rs (/tmp/run818_neon/log_target/debug/deps/dec-07936ea97aeb5578)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/tmp/run818_neon/log_target/debug/deps/order_px_range_51a9d70-b52fe6947acf4a5b)
+
+running 4 tests
+test tests::allows_first_only_for_both_spot_and_perp ... ok
+test tests::enforces_side_directional_bounds_0xd9_and_0xda ... ok
+test tests::rejects_empty_wire_with_0xdb ... ok
+test tests::rejects_overlong_text_with_0x158_pointer ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dec
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ cargo build --release --offline --locked --manifest-path harness/Cargo.toml
+   Compiling dec v0.1.0 (/tmp/run818_neon/hl_wt/research/work-items/RE-001-node115-order-px-range-twins-51a9d70/harness/dec)
+   Compiling order_px_range_51a9d70 v0.1.0 (/tmp/run818_neon/hl_wt/research/work-items/RE-001-node115-order-px-range-twins-51a9d70/harness/order_px_range_51a9d70)
+    Finished `release` profile [optimized] target(s) in 0.22s
+
+$ HL_NODE_115_BIN=... python3 verify.py --rebuild --controls
+[LIVE] VERIFIED RE-001-node115-order-px-range-twins-51a9d70/spot: 0x51a9d70..0x51aa23b (1227 B), non_reloc=1211/1211 (100.00%), raw_equal=1213/1227, relocs=4/4, cfa=exact (36 ops), NO-LSDA, callers=3
+[LIVE] VERIFIED RE-001-node115-order-px-range-twins-51a9d70/perp: 0x51aa240..0x51aa70b (1227 B), non_reloc=1211/1211 (100.00%), raw_equal=1213/1227, relocs=4/4, cfa=exact (36 ops), NO-LSDA, callers=3
+[LIVE] COMBINED RE-001-node115-order-px-range-twins-51a9d70: 2,454/2,454 B, 2,422/2,422 non-reloc (100.00%), 8/8 relocs exact, 36/36 CFA ops exact (x2), NO-LSDA, callers=6, controls_rejected=14
+
+$ HL_NODE_115_BIN=... python3 verify.py --check --controls
+[LIVE] VERIFIED RE-001-node115-order-px-range-twins-51a9d70/spot: 0x51a9d70..0x51aa23b (1227 B), non_reloc=1211/1211 (100.00%), raw_equal=1213/1227, relocs=4/4, cfa=exact (36 ops), NO-LSDA, callers=3
+[LIVE] VERIFIED RE-001-node115-order-px-range-twins-51a9d70/perp: 0x51aa240..0x51aa70b (1227 B), non_reloc=1211/1211 (100.00%), raw_equal=1213/1227, relocs=4/4, cfa=exact (36 ops), NO-LSDA, callers=3
+[LIVE] COMBINED RE-001-node115-order-px-range-twins-51a9d70: 2,454/2,454 B, 2,422/2,422 non-reloc (100.00%), 8/8 relocs exact, 36/36 CFA ops exact (x2), NO-LSDA, callers=6, controls_rejected=14
+
+$ HL_NODE_115_BIN='' python3 verify.py --check --controls
+[OFFLINE] VERIFIED RE-001-node115-order-px-range-twins-51a9d70/spot: 0x51a9d70..0x51aa23b (1227 B), non_reloc=1211/1211 (100.00%), raw_equal=1213/1227, relocs=4/4, cfa=exact (36 ops), NO-LSDA, callers=3
+[OFFLINE] VERIFIED RE-001-node115-order-px-range-twins-51a9d70/perp: 0x51aa240..0x51aa70b (1227 B), non_reloc=1211/1211 (100.00%), raw_equal=1213/1227, relocs=4/4, cfa=exact (36 ops), NO-LSDA, callers=3
+[OFFLINE] COMBINED RE-001-node115-order-px-range-twins-51a9d70: 2,454/2,454 B, 2,422/2,422 non-reloc (100.00%), 8/8 relocs exact, 36/36 CFA ops exact (x2), NO-LSDA, callers=6, controls_rejected=12
