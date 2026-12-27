@@ -4,6 +4,54 @@ import hashlib,itertools,json,struct,subprocess
 import evm_amount_scale as engine
 import numeric_selector_static as native
 from fde_extents import eh_frame_records
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 ROOT=Path(__file__).resolve().parents[1]
 BINARY='artifacts/node/115/hl-node'
 SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -139,7 +187,7 @@ def native_record(data,strict=True):
             require(off<sts,'Dynamic name outside table');stop=data.find(b'\0',st+off,st+sts);require(stop>=0,'Unterminated dynamic name');name=data[st+off:stop].decode('utf8')
         row=dict(kind=info&0xffffffff,symbol_index=index,addend=addend,symbol=name)
         require(row==spec['relocations'][str(slot)],'Parser helper relocation changed');bindings[str(slot)]=row
-    record=dict(target_sha256=SHA256,owner=dict(start=hex(start),end=hex(end),bytes=len(body),instructions=len(instructions),sha256=hashlib.sha256(body).hexdigest(),frames=raw_frames),rip_bindings=rips,direct_calls=calls,relocations=bindings,parser_parameters={k:v for k,v in p.items() if not k.startswith(('lookup_','caller_'))},decimal_pair_table=dict(va='0x46ea12',bytes_hex=table.hex(),sha256=hashlib.sha256(table).hexdigest()),formatter_division_certificates=certificates,original_export=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions],limits='Conditional normal-return raw-byte/value projection. Allocation/copy/compare helpers, native object ABI, lifecycle, caller/context lookup and protocol meaning remain unclosed. No captured execution.')
+    record=dict(target_sha256=SHA256,owner=dict(start=hex(start),end=hex(end),bytes=len(body),instructions=len(instructions),sha256=hashlib.sha256(body).hexdigest(),frames=raw_frames),rip_bindings=rips,direct_calls=calls,relocations=bindings,parser_parameters={k:v for k,v in p.items() if not k.startswith(('lookup_','caller_'))},decimal_pair_table=dict(va='0x46ea12',bytes_hex=table.hex(),sha256=hashlib.sha256(table).hexdigest()),formatter_division_certificates=certificates,original_export=[_ascii_ws_strip(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}', "right") for i in instructions],limits='Conditional normal-return raw-byte/value projection. Allocation/copy/compare helpers, native object ABI, lifecycle, caller/context lookup and protocol meaning remain unclosed. No captured execution.')
     return p,table,record
 
 def verify(rustc,output):
@@ -185,7 +233,7 @@ def verify(rustc,output):
     result=dict(target_sha256=SHA256,native=original,source_sha256={n:hashlib.sha256((CRATE/n).read_bytes()).hexdigest() for n in ('Cargo.toml','Cargo.lock','src/lib.rs')},checker_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),native_model_sha256=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest(),shared_engine_sha256=hashlib.sha256(Path(engine.__file__).read_bytes()).hexdigest(),compiler_version=version,compiler_sha256=hashlib.sha256(rustc.read_bytes()).hexdigest(),compiler_flags=flags,raw_corpus_cases=len(cases),alignments=8,evaluations=evaluations,mismatches=0,frozen_expected_sha256=FROZEN_EXPECTED_SHA256,own_code_bytes=len(body),own_code_instructions=len(instructions),own_code_sha256=hashlib.sha256(body).hexdigest(),own_objects_reproducible=True,compiled_source_controls=source_controls,native_operand_controls=native_controls,captured_executed=False,target_code_identity_measured=False,limits='New enum and synthetic probe ABI only. CopySource borrows the input bytes; it does not reproduce native allocation/ownership. Native numeric/copied-byte policy assumes normal opaque helpers. Callers, namespace lookup, full ABI and component gates remain open.')
     (output/'rust-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8',newline='\n')
     (output/'original.capstone.txt').write_text('\n'.join(original['original_export'])+'\n',encoding='utf8',newline='\n')
-    (output/'own-rust.capstone.txt').write_text('\n'.join(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in instructions)+'\n',encoding='utf8',newline='\n')
+    (output/'own-rust.capstone.txt').write_text('\n'.join(_ascii_ws_strip(f'{i.address-0x100000:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}', "right") for i in instructions)+'\n',encoding='utf8',newline='\n')
     return result
 
 if __name__=='__main__':
