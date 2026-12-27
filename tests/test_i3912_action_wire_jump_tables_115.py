@@ -1,4 +1,5 @@
 """#3912 data coverage, anchored by archived Rust PC32 table entries."""
+import hashlib
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,6 +11,24 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / 'research/work-items/RE-010-i3912-action-wire-jump-tables'
 SHARD = ROOT / 'research/data-windows/fp-action-wire-jump-tables.json'
+
+
+def manifest_entries(text):
+    """Parse MANIFEST.sha256 lines into {name: digest}, refusing a
+    duplicate name, a malformed line, or a name escaping the packet."""
+    entries = {}
+    for line in text.splitlines():
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        digest, sep, name = line.partition("  ")
+        if not sep or len(digest) != 64 or not name:
+            raise ValueError(f"malformed MANIFEST line: {line!r}")
+        if name.startswith("/") or ".." in name.split("/"):
+            raise ValueError(f"MANIFEST name escapes the packet: {name!r}")
+        if name in entries:
+            raise ValueError(f"duplicate MANIFEST entry: {name!r}")
+        entries[name] = digest
+    return entries
 
 
 class ActionWireJumpTables(unittest.TestCase):
@@ -42,3 +61,12 @@ class ActionWireJumpTables(unittest.TestCase):
             self.assertEqual([w['address'] + delta - row['user'] for delta, in struct.iter_unpack('<i', data)], row['entries'])
             at += len(data)
         self.assertEqual(at, len(raw))
+
+    def test_manifest(self):
+        entries = manifest_entries((P / "MANIFEST.sha256").read_text(encoding="utf-8"))
+        files = {p.relative_to(P).as_posix() for p in P.rglob("*")
+                 if p.is_file() and p.name != "MANIFEST.sha256"
+                 and "__pycache__" not in p.parts}
+        self.assertEqual(set(entries), files)
+        for name, digest in entries.items():
+            self.assertEqual(hashlib.sha256((P / name).read_bytes()).hexdigest(), digest, name)
