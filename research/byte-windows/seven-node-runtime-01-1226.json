@@ -37,22 +37,42 @@
    "end": 90290255,
    "target_body_sha256": "df1c7d124b20fcfc10ce4bbfb05ef3f8e6d01b5ada7676f90580bbe5136d1ecb",
    "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-1226-peers/bodies.bin",
+    "path": "research/work-items/RE-012-i3927-owner-filter-placement/linked.bin",
     "encoding": "binary",
-    "offset": 374,
+    "offset": 0,
     "length": 767,
-    "body_sha256": "610d2190ae4e8b6e04011116f3e5ffb801987e3b46c294c684b72c116b64d2b9"
+    "body_sha256": "df1c7d124b20fcfc10ce4bbfb05ef3f8e6d01b5ada7676f90580bbe5136d1ecb"
    },
-   "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+   "source_kind": "Rust 1.95.0 owner filter with peer, registered helper, GOT and measured map-search binding",
    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-1226-peers/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-1226-peers/records.json",
-    "pointer": [
-     "models",
-     1,
-     "fields"
-    ]
+   "evidence": "research/work-items/RE-012-i3927-owner-filter-placement/records.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "s1226-node-runtime-01-561b550",
+    "label": "closure: owner whose hash vote signature recovers to the signer registered for it [stand-in callees: rmp_blake3, signature recovery, the error drop] (0x561b550)",
+    "component": "node-runtime",
+    "target": "node115",
+    "start": 90289488,
+    "end": 90290255,
+    "target_body_sha256": "df1c7d124b20fcfc10ce4bbfb05ef3f8e6d01b5ada7676f90580bbe5136d1ecb",
+    "source": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-1226-peers/bodies.bin",
+     "encoding": "binary",
+     "offset": 374,
+     "length": 767,
+     "body_sha256": "610d2190ae4e8b6e04011116f3e5ffb801987e3b46c294c684b72c116b64d2b9"
+    },
+    "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+    "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+    "evidence": "research/work-items/RE-012-i3927-node-runtime-1226-peers/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-012-i3927-node-runtime-1226-peers/records.json",
+     "pointer": [
+      "models",
+      1,
+      "fields"
+     ]
+    }
    }
   },
   {
