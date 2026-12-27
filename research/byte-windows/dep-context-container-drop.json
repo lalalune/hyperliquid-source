@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-context-container-drop-563a360",
+      "label": "core::ptr::drop_in_place for a context container with shared parameters, local message and frame stack, layout model (0x563a360)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 90415968,
+      "end": 90416422,
+      "target_body_sha256": "0ecc188a5ba13da7266159bb01be0eb15eb9e8a05dc1179d84226cff0bc7693d",
+      "source": {
+        "path": "research/work-items/RE-002-node115-context-container-drop/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 454,
+        "body_sha256": "0ecc188a5ba13da7266159bb01be0eb15eb9e8a05dc1179d84226cff0bc7693d"
+      },
+      "source_kind": "Rust 1.95.0 context container drop, layout-equivalent types, ThinLTO, observed ELF placement",
+      "boundary_basis": "Complete node #115 .text FDE and full STT_FUNC with matching unwind and exception data, 21 verified RELA fields",
+      "evidence": "research/work-items/RE-002-node115-context-container-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-context-container-drop/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
