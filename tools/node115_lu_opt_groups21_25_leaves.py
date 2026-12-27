@@ -15,6 +15,46 @@ import re
 import struct
 import subprocess
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 SLUG = "RE-001-node115-lu-opt-groups21-25-leaves"
 BASE = "05bc2de303c05525b71e7e257426e741bc66a390"
@@ -98,7 +138,7 @@ def parse_sections():
     r = run(["readelf", "-S", "--wide", BINARY])
     secs = {}
     for line in r.stdout.splitlines():
-        parts = line.split()
+        parts = _ascii_ws_split(line)
         if len(parts) >= 6 and parts[0].startswith("["):
             try:
                 secs[parts[1]] = (int(parts[3], 16), int(parts[4], 16), int(parts[5], 16))
@@ -334,7 +374,7 @@ def main():
         # value-load triple.
         lines = objdump_lines(s, e)
         for (mn, sub) in LOAD_CHECKS[name]:
-            found = any((mn in l.split("\t")[-1].split()[0] if "\t" in l else False) and sub in l
+            found = any((mn in _ascii_ws_split(l.split("\t")[-1])[0] if "\t" in l else False) and sub in l
                         for _, _, l in lines)
             if not found:
                 fail("%s missing load %s %s" % (name, mn, sub))
@@ -355,7 +395,7 @@ def main():
         bad_jumps = []
         calls = []
         for a, m, l in lines:
-            parts = l.split("\t")[-1].split()
+            parts = _ascii_ws_split(l.split("\t")[-1])
             if not parts:
                 continue
             mn = parts[0]
@@ -465,11 +505,11 @@ def main():
         fail("cannot read MANIFEST: %s" % e)
         man_lines = []
     for line in man_lines:
-        parts = line.split(None, 1)
+        parts = _ascii_ws_split(line, 1)
         if len(parts) != 2:
             fail("bad MANIFEST line: %r" % line)
             continue
-        want_hash, relpath = parts[0], parts[1].strip()
+        want_hash, relpath = parts[0], _ascii_ws_strip(parts[1])
         fpath = os.path.normpath(os.path.join(PACKET_DIR, relpath))
         if not os.path.isfile(fpath):
             fail("MANIFEST missing file %s" % relpath)
