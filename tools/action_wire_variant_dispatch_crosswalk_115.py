@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """Verify the #115 Action serializer-tag to method-dispatch crosswalk."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 from pathlib import Path
 import csv
 import hashlib
@@ -53,7 +64,7 @@ class Image:
         self.data = data
         self.sections = sections(data)
         self.file_sections = [s for s in self.sections if s["type"] != 8 and s["address"] and s["size"]]
-        self.named = {s["name"]: s for s in self.sections}
+        self.named = strict_dict_comp(((s["name"]), (s)) for s in (self.sections))
         _, records = eh_frame_records(data, self.sections)
         self.fdes = {}
         for row in records:
