@@ -14,6 +14,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -292,8 +317,8 @@ class Image:
         body_hash = hashlib.sha256(self.read(start, end - start)).hexdigest()
         if body_hash != expected_hash:
             raise ValueError('selected FDE body hash mismatch')
-        return [role, hex(start), hex(end), end - start, hex(off), sec['name'],
-                hex(f['fde']), hex(f['cie']), '' if f['lsda'] is None else hex(f['lsda']),
+        return [role, _hex_strict(start), _hex_strict(end), end - start, _hex_strict(off), sec['name'],
+                _hex_strict(f['fde']), _hex_strict(f['cie']), '' if f['lsda'] is None else _hex_strict(f['lsda']),
                 row['index'], body_hash]
 
     def containing_function(self, site, length=1):
@@ -316,7 +341,7 @@ class Image:
         if target != expected_target or self.containing_function(target) != owner:
             raise ValueError('branch target mismatch or outside FDE')
         _, off = locate(self.secs, site, n)
-        return [owner, role, hex(site), hex(off), raw.hex(), hex(site + n), hex(target)]
+        return [owner, role, _hex_strict(site), _hex_strict(off), raw.hex(), _hex_strict(site + n), _hex_strict(target)]
 
     def transfer(self, role, site, form, expected):
         n = 5 if form == 'direct' else 6 if form == 'slot' else 0
@@ -337,10 +362,10 @@ class Image:
             if slot_va != expected or slot_va not in SLOT_EXPECTED:
                 raise ValueError('indirect call slot mismatch')
             rp, dest = self.relative(slot_va, SLOT_EXPECTED[slot_va])
-            slot, relocation = hex(slot_va), hex(rp)
+            slot, relocation = _hex_strict(slot_va), _hex_strict(rp)
         owner = self.containing_function(site, n)
         _, off = locate(self.secs, site, n)
-        return [owner, role, hex(site), hex(off), raw.hex(), form, slot, relocation, hex(dest)]
+        return [owner, role, _hex_strict(site), _hex_strict(off), raw.hex(), form, slot, relocation, _hex_strict(dest)]
 
     def witness(self, label, site, expected_hex):
         expected = bytes.fromhex(expected_hex)
@@ -349,7 +374,7 @@ class Image:
             raise ValueError('selected instruction bytes mismatch')
         owner = self.containing_function(site, len(expected))
         _, off = locate(self.secs, site, len(expected))
-        return [owner, label, hex(site), hex(off), actual.hex()]
+        return [owner, label, _hex_strict(site), _hex_strict(off), actual.hex()]
 
     def reference(self, label, site, prefix_hex, expected_target):
         prefix = bytes.fromhex(prefix_hex)
@@ -366,7 +391,7 @@ class Image:
         self.read(target, 1)
         owner = self.containing_function(site, 7)
         _, off = locate(self.secs, site, 7)
-        return [owner, label, hex(site), hex(off), raw.hex(), hex(target)]
+        return [owner, label, _hex_strict(site), _hex_strict(off), raw.hex(), _hex_strict(target)]
 
     def exception_sites(self, spec):
         """Decode only the selected LSDA call-site tables, leaving actions opaque."""
@@ -412,14 +437,14 @@ class Image:
             if landing_va is not None and not start <= landing_va < end:
                 raise ValueError('LSDA landing outside FDE')
             previous_end = finish
-            rows.append([role, hex(lsda), hex(sec['address'] + row_off - sec['offset']),
-                         bytes(self.data[row_off:pos]).hex(), hex(begin), hex(finish),
-                         '' if landing_va is None else hex(landing_va), action])
+            rows.append([role, _hex_strict(lsda), _hex_strict(sec['address'] + row_off - sec['offset']),
+                         bytes(self.data[row_off:pos]).hex(), _hex_strict(begin), _hex_strict(finish),
+                         '' if landing_va is None else _hex_strict(landing_va), action])
         if pos != table_end:
             raise ValueError('LSDA call-site table length mismatch')
-        header = [role, hex(lsda), hex(offset), hex(lp_encoding), hex(type_encoding),
-                  hex(sec['address'] + table_start - sec['offset']), length,
-                  '' if type_base is None else hex(sec['address'] + type_base - sec['offset']), len(rows)]
+        header = [role, _hex_strict(lsda), _hex_strict(offset), _hex_strict(lp_encoding), _hex_strict(type_encoding),
+                  _hex_strict(sec['address'] + table_start - sec['offset']), length,
+                  '' if type_base is None else _hex_strict(sec['address'] + type_base - sec['offset']), len(rows)]
         return header, rows
 
 
@@ -477,7 +502,7 @@ def slices(image):
         if raw != expected:
             raise ValueError('literal bytes mismatch')
         sec, off = locate(image.secs, va, len(raw))
-        rows.append([name, hex(va), hex(off), sec['name'], len(raw), raw.hex()])
+        rows.append([name, _hex_strict(va), _hex_strict(off), sec['name'], len(raw), raw.hex()])
     return rows
 
 
@@ -488,7 +513,7 @@ def name_descriptor(image, slot, table_base, expected_target):
         raise ValueError('name descriptor mismatch')
     if slot < table_base or (slot - table_base) % 16:
         raise ValueError('invalid name index')
-    return [hex(table_base), hex(slot), hex(rp), hex(text_va), length, (slot - table_base) // 16, image.read(text_va, length).hex()]
+    return [_hex_strict(table_base), _hex_strict(slot), _hex_strict(rp), _hex_strict(text_va), length, (slot - table_base) // 16, image.read(text_va, length).hex()]
 
 
 def slice_descriptor(image, label, slot, expected):
@@ -498,7 +523,7 @@ def slice_descriptor(image, label, slot, expected):
     raw = image.read(text_va, length)
     if pointer_bytes != bytes(8) or raw != expected:
         raise ValueError('slice descriptor mismatch')
-    return [label, hex(slot), hex(relocation), hex(text_va), length, raw.hex()]
+    return [label, _hex_strict(slot), _hex_strict(relocation), _hex_strict(text_va), length, raw.hex()]
 
 
 def location_descriptor(image, label, slot):
@@ -521,12 +546,12 @@ def tracker_template(image):
         token = raw[pos]
         pos += 1
         if token == 0:
-            rows.append(['terminator', hex(start + at), 0, ''])
+            rows.append(['terminator', _hex_strict(start + at), 0, ''])
             break
         if token == 0xc0:
-            rows.append(['argument', hex(start + at), 0, ''])
+            rows.append(['argument', _hex_strict(start + at), 0, ''])
         elif 0 < token < 0x80 and pos + token <= len(raw):
-            rows.append(['literal', hex(start + at), token, raw[pos:pos + token].hex()])
+            rows.append(['literal', _hex_strict(start + at), token, raw[pos:pos + token].hex()])
             pos += token
         else:
             raise ValueError('unsupported or truncated template token')
@@ -604,7 +629,7 @@ def collect(image):
     for slot in sorted(SLOT_EXPECTED):
         p, target = image.relative(slot, SLOT_EXPECTED[slot])
         sec, off = locate(image.secs, slot, 8)
-        relocs.append([hex(slot), sec['name'], hex(off), hex(p), hex(target)])
+        relocs.append([_hex_strict(slot), sec['name'], _hex_strict(off), _hex_strict(p), _hex_strict(target)])
     names = [name_descriptor(image, 0x63f8998, 0x63f8788, 0x464716),
              name_descriptor(image, 0x6410ef8, 0x6410ce8, 0x481e30)]
     labels = [slice_descriptor(image, 'ack', 0x63fbf70, b'bug_alert_ack'),
@@ -616,7 +641,7 @@ def collect(image):
     for label, site, size in WINDOWS:
         owner = image.containing_function(site, size)
         _, off = locate(image.secs, site, size)
-        windows.append([owner, label, hex(site), hex(off), size, image.read(site, size).hex()])
+        windows.append([owner, label, _hex_strict(site), _hex_strict(off), size, image.read(site, size).hex()])
     # Values are finite probes of the exact comparison, not node executions.
     target = image.read(0x1504369, 8) + image.read(0x150437c, 1)
     probes = [('exact', target), ('shorter', target[:-1]), ('longer', target + bytes([0]))]
@@ -639,7 +664,7 @@ def collect(image):
         ('loaded_neighbor', True, 2, sentinel + 1, sentinel - 1, 0),
         ('write_result_unused_for_regular', True, 0, 0, 0, 1),
     ]
-    routes = [[label, int(regular), tag, hex(word), hex(path), hex(wr),
+    routes = [[label, int(regular), tag, _hex_strict(word), _hex_strict(path), _hex_strict(wr),
                tracker_route(image, regular, tag, word, path, wr)]
               for label, regular, tag, word, path, wr in route_inputs]
     return {
@@ -676,7 +701,7 @@ def compare_historical(image, data):
     ]:
         if old_read(old_va, len(raw)) != raw or image.read(new_va, len(raw)) != raw:
             raise ValueError('cross-release template mismatch')
-        anchors.append({'label': label, 'old_va': hex(old_va), 'new_va': hex(new_va), 'bytes': raw.hex()})
+        anchors.append({'label': label, 'old_va': _hex_strict(old_va), 'new_va': _hex_strict(new_va), 'bytes': raw.hex()})
     for site, target in ((0x164f840, 0x1fc0ec), (0x164fbae, 0x1ef5f5)):
         raw = old_read(site, 7)
         if raw[:3] != b'\x48\x8d\x35' or site + 7 + struct.unpack('<i', raw[3:])[0] != target:
@@ -701,7 +726,7 @@ def compare_historical(image, data):
     return {'old_sha256': OLD_TARGET, 'target_sha256': TARGET, 'templates': anchors,
             'historical_refs': ['0x164f840', '0x164fbae'],
             'target_refs': ['0x17780f3', '0x177840e'],
-            'name': {'old_table_base': '0x5668288', 'old_slot': hex(old_slot),
+            'name': {'old_table_base': '0x5668288', 'old_slot': _hex_strict(old_slot),
                      'old_index': (old_slot - 0x5668288) // 16,
                      'old_text_va': '0x2180ff', 'new_index': name_descriptor(image, 0x6410ef8, 0x6410ce8, 0x481e30)[5]},
             'default_bytes_old': old_read(0x164fc56, 3).hex(), 'default_bytes_new': image.read(0x177845c, 3).hex()}
