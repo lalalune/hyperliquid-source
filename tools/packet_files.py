@@ -154,4 +154,22 @@ def unchanged(file, data):
     if any(row['id'] not in rows for row in expected['windows']):
         # A replacement can be registered in the shard of its own packet.
         rows = {row['id']: row for row in load_registry(ROOT)['windows']}
-    return all(row['id'] in rows and kept(rows[row['id']], row) for row in expected['windows'])
+    if not all(row['id'] in rows and kept(rows[row['id']], row) for row in expected['windows']):
+        return False
+    # A shard can also carry data_windows (byte_progress materializes
+    # them from shards); ignoring them let a packet's generated data
+    # rows be dropped or rewritten while the shard still verified as
+    # unchanged. Extra live data rows are other packets' additions,
+    # like extra windows; the packet's own rows must survive, owner
+    # corrections aside.
+    live_data = {row['id']: row for row in live.get('data_windows', [])}
+    if len(live_data) != len(live.get('data_windows', [])):
+        return False
+    expected_data = expected.get('data_windows', [])
+    if any(row['id'] not in live_data for row in expected_data):
+        live_data = {**{row['id']: row
+                         for row in load_registry(ROOT).get('data_windows', [])},
+                     **live_data}
+    return all(row['id'] in live_data
+               and _own(live_data[row['id']]) == _own(row)
+               for row in expected_data)
