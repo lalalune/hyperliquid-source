@@ -154,6 +154,14 @@ def verify():
     blob = (HERE / "probe.bin").read_bytes()
     if digest(blob) != doc["probe_sha256"]:
         raise ValueError("probe.bin digest")
+    target = json.loads((HERE / "target.json").read_text())
+    keys = ("address", "file", "line", "column", "name_address", "target_body_sha256")
+    if doc["target_sha256"] != SHA or target["target_sha256"] != SHA:
+        raise ValueError("target digest")
+    if [{k: r[k] for k in keys} for r in doc["records"]] != [{k: r[k] for k in keys} for r in target["records"]]:
+        raise ValueError("records are not exactly target.json")
+    if len(blob) != 24 * doc["probe_records"] or any(not 0 <= r["source_offset"] <= len(blob) - 24 for r in doc["records"]):
+        raise ValueError("probe.bin length")
     equal = 0
     for r in doc["records"]:
         va, name = int(r["address"], 16), int(r["name_address"], 16)
@@ -164,6 +172,8 @@ def verify():
             raise ValueError("name " + r["address"])
         if body[:8] != bytes(8) or target[:8] != bytes(8) or digest(target) != r["target_body_sha256"]:
             raise ValueError("record " + r["address"])
+        if digest(body) != r["source_body_sha256"] or body != target:
+            raise ValueError("probe body " + r["address"])
         equal += body == target
         print(r["address"], 24, "B raw_equal", body == target, r["file"], r["line"], r["column"])
     print(equal, "of", len(doc["records"]), "records raw-equal,", 24 * len(doc["records"]), "B")
