@@ -21,6 +21,21 @@ This tool:
    free-iff-owned rule and that wrong reconstructions and corrupted images are
    rejected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -816,7 +831,7 @@ def generate(out_dir):
             for pc in set(m.trace):
                 executed[pc] = executed.get(pc, 0) + 1
             if kind == 'exact':
-                store = next(pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16)
+                store = _next_required((pc for pc in reversed(m.trace) if cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16), "pc matching cache[pc].op == 'mov' and cache[pc].a[0] == 'm' and cache[pc].w == 16")
                 stores.setdefault(store, []).append(s)
                 arm = m.trace[m.trace.index(insns[10].va) + 1]
                 word = cache[store].b[1]
@@ -893,7 +908,7 @@ def generate(out_dir):
     summary['image_mutants'] = image_mutants(data, img, names_ref)
     shapes = {}
     for c in summary['copies']:
-        shapes.setdefault(c['form'], set()).add(next(r.split('\t')[6] for r in copy_rows[1:] if r.startswith(c['label'] + '\t')))
+        shapes.setdefault(c['form'], set()).add(_next_required((r.split('\t')[6] for r in copy_rows[1:] if r.startswith(c['label'] + '\t')), "r.split('\\t')[6] matching r.startswith(c['label'] + '\\t')"))
     summary['same_shape_within_form'] = {f: len(v) == 1 for f, v in sorted(shapes.items())}
     rs = ['// Reconstructed from node #115 bytes by tools/re010_action_variant_bytes_115.py.',
           '// serde variant identifier visitor for the internally tagged `Action` enum,',
@@ -939,7 +954,7 @@ def image_mutants(data, base, names):
         end = fde_end(data, start)
         insns = coverage_sweep(base, start, end)
         _, fdes = eh_frame_records(data)
-        sites = base.call_sites(next(f['lsda'] for f in fdes if f['start'] == start), start)
+        sites = base.call_sites(_next_required((f['lsda'] for f in fdes if f['start'] == start), "f['lsda'] matching f['start'] == start"), start)
         for ins in image_mutant_sites(insns):
             buf = bytearray(data)
             site = ins.va + ins.size - 1 if ins.op == 'cmp' else ins.va + ins.size - 1
