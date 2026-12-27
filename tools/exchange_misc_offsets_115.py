@@ -20,6 +20,17 @@ Stage 90 (open PR #6098) typed Exchange field `msc` (index 58) as
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import struct
@@ -270,7 +281,7 @@ def bind(data, fdes):
         if frame(fdes, va) != fn:
             raise ValueError(f'panic site {va:#x} moved')
         sites.append({'function': hex(fn), 'stop_byte_instruction': hex(va), 'site': label, 'arms_on': rule,
-                      'arms_for_byte': {str(b): arm(rule, b) for b in (0, 1, 2)}})
+                      'arms_for_byte': strict_dict_comp(((str(b)), (arm(rule, b))) for b in ((0, 1, 2)))})
 
     return {
         'target': RELATIVE,
