@@ -11,6 +11,31 @@ import sys
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -506,7 +531,7 @@ def as_hex(value):
         return ''
     if type(value) is not int or value < 0:
         raise ValueError('hex value must be an exact non-negative int')
-    return hex(value)
+    return _hex_strict(value)
 
 
 def validate_historical(data):
@@ -535,13 +560,13 @@ def validate_historical(data):
     _, call_off = mapping(secs, 0x3272785, 6, True)
     _, reference_off = mapping(secs, 0x3273856, 7, True)
     return {'artifact_sha256': HISTORICAL_TARGET, 'release': 94,
-            'location_va': hex(slot), 'location_file_offset': hex(location_off),
+            'location_va': _hex_strict(slot), 'location_file_offset': _hex_strict(location_off),
             'line': line, 'column': column, 'file_name_length': size,
             'name_suffix': 'l1/src/abci/state.rs',
-            'location_reference_va': hex(0x3273856), 'location_reference_file_offset': hex(reference_off),
+            'location_reference_va': hex(0x3273856), 'location_reference_file_offset': _hex_strict(reference_off),
             'comparison_va': hex(0x3273871), 'comparison_hex': read(0x3273871, 4).hex(),
-            'call_va': hex(0x3272785), 'call_file_offset': hex(call_off),
-            'relocation_slot_va': hex(0x57755a8), 'relocation_addend': hex(old_callee)}
+            'call_va': hex(0x3272785), 'call_file_offset': _hex_strict(call_off),
+            'relocation_slot_va': hex(0x57755a8), 'relocation_addend': _hex_strict(old_callee)}
 
 
 def rip_target(read, site, opcode):
@@ -781,13 +806,13 @@ def generate(data):
         sec, off = mapping(secs, address, fde['end'] - address, True)
         body = read(address, fde['end'] - address)
         selected.append((label, scope, fde))
-        fde_rows.append((label, scope, hex(address), hex(fde['end']), hex(fde['fde']),
-                         indexed['index'], sec['name'], hex(off), len(body),
+        fde_rows.append((label, scope, _hex_strict(address), _hex_strict(fde['end']), _hex_strict(fde['fde']),
+                         indexed['index'], sec['name'], _hex_strict(off), len(body),
                          hashlib.sha256(body).hexdigest(), as_hex(fde['lsda'])))
         entries = parse_lsda(data, secs, fde)
         lsda_by_start[address] = entries
         for off, begin, end, landing, action, raw in entries:
-            unwind_rows.append((label, hex(fde['lsda']), hex(off), hex(begin), hex(end),
+            unwind_rows.append((label, _hex_strict(fde['lsda']), _hex_strict(off), _hex_strict(begin), _hex_strict(end),
                                 as_hex(landing), action, raw.hex()))
 
     def owner(site, length):
@@ -804,17 +829,17 @@ def generate(data):
         func, scope, _ = owner(start, end - start)
         sec, off = mapping(secs, start, end - start, True)
         raw = read(start, end - start)
-        window_rows.append((label, func, scope, hex(start), hex(end), sec['name'], hex(off), raw.hex()))
+        window_rows.append((label, func, scope, _hex_strict(start), _hex_strict(end), sec['name'], _hex_strict(off), raw.hex()))
 
     transfers, callsites = [], []
     for label, site, expected_op, expected_target in TRANSFERS:
         op, target, raw = checked_transfer(read, site, expected_op, expected_target)
         func, scope, fde = owner(site, len(raw))
         sec, off = mapping(secs, site, len(raw), True)
-        transfers.append((label, func, scope, hex(site), hex(off), op, hex(target), raw.hex()))
+        transfers.append((label, func, scope, _hex_strict(site), _hex_strict(off), op, _hex_strict(target), raw.hex()))
         if op == 'call':
             match = callsite_witness(lsda_by_start[fde['start']], site, len(raw))
-            callsites.append((label, func, hex(site), hex(target),
+            callsites.append((label, func, _hex_strict(site), _hex_strict(target),
                               as_hex(match[1]) if match else '', as_hex(match[2]) if match else '',
                               as_hex(match[3]) if match else '', str(match[4]) if match else '',
                               'covered' if match else ('no_lsda' if fde['lsda'] is None else 'no_entry')))
@@ -826,8 +851,8 @@ def generate(data):
         if expected is not None and addend != expected:
             raise ValueError('relocation addend differs: ' + label)
         sec, slot_off = mapping(secs, slot, 8)
-        reloc_rows.append((label, scope, hex(slot), sec['name'], hex(slot_off),
-                           hex(rel_off), 'R_X86_64_RELATIVE', hex(addend),
+        reloc_rows.append((label, scope, _hex_strict(slot), sec['name'], _hex_strict(slot_off),
+                           hex(rel_off), 'R_X86_64_RELATIVE', _hex_strict(addend),
                            read_va(data, secs, slot, 8).hex()))
 
     rip_specs = [
@@ -843,7 +868,7 @@ def generate(data):
         if dest != expected:
             raise ValueError('RIP-relative target differs: ' + label)
         func, scope, _ = owner(site, len(raw))
-        rip_rows.append((label, func, scope, hex(site), hex(dest), raw.hex()))
+        rip_rows.append((label, func, scope, _hex_strict(site), _hex_strict(dest), raw.hex()))
 
     literal_specs = [
         ('task_name', 0x5a6ce51, '488d3d', 0x5a6ce5f, 'be', b'node slow abci_state driver'),
@@ -860,8 +885,8 @@ def generate(data):
         if raw != expected:
             raise ValueError('selected literal differs: ' + label)
         sec, off = mapping(secs, literal_va, length)
-        literal_rows.append((label, hex(ref_site), ref_raw.hex(), hex(length_site), length_raw.hex(),
-                             hex(literal_va), sec['name'], hex(off), length, raw.hex(), raw.decode('ascii')))
+        literal_rows.append((label, _hex_strict(ref_site), ref_raw.hex(), _hex_strict(length_site), length_raw.hex(),
+                             _hex_strict(literal_va), sec['name'], _hex_strict(off), length, raw.hex(), raw.decode('ascii')))
 
     field_specs = [
         ('parent_owner_slot', 0x2cb8863, '488bb3', '<I'),
@@ -938,7 +963,7 @@ def generate(data):
         value, raw = immediate(read, site, bytes.fromhex(opcode), fmt)
         func, scope, _ = owner(site, len(raw))
         fields[name] = value
-        field_rows.append((name, func, scope, hex(site), fmt, hex(value), raw.hex()))
+        field_rows.append((name, func, scope, _hex_strict(site), fmt, _hex_strict(value), raw.hex()))
 
     patterns = [
         ('constructor_owner_argument', 0x5a6cbde, '4989f6'),
@@ -974,16 +999,16 @@ def generate(data):
     for name, site, encoded in patterns:
         raw = require_bytes(read, site, bytes.fromhex(encoded))
         func, scope, _ = owner(site, len(raw))
-        pattern_rows.append((name, func, scope, hex(site), raw.hex()))
+        pattern_rows.append((name, func, scope, _hex_strict(site), raw.hex()))
 
     # The second copy's source is the retained r15 set to copy 1's destination.
     fields['parent_copy_source_2'] = fields['parent_copy_destination_1']
     parent_projection = project_parent_owner(fields)
-    parent_projection_rows = [(i, hex(pos), hex(src), hex(dst), hex(size), hex(out))
+    parent_projection_rows = [(i, _hex_strict(pos), _hex_strict(src), _hex_strict(dst), _hex_strict(size), _hex_strict(out))
                               for i, pos, src, dst, size, out in parent_projection]
 
     copies = selected_copies(read)
-    copy_rows = [(name, hex(v[3]), hex(v[4]), hex(v[0]), hex(v[1]), v[2],
+    copy_rows = [(name, _hex_strict(v[3]), _hex_strict(v[4]), _hex_strict(v[0]), _hex_strict(v[1]), v[2],
                   v[5].hex(), v[6].hex()) for name, v in copies.items()]
     projections = []
     for name, offset, width, suffix in [
@@ -993,7 +1018,7 @@ def generate(data):
     ]:
         out = track_projection(copies, fields['gate_result_stack'], fields['wrapper_result_stack'],
                                fields['callback_result_stack'], offset, width, suffix)
-        projections.append((name, hex(offset), width, hex(out)))
+        projections.append((name, _hex_strict(offset), width, _hex_strict(out)))
     if [row[3] for row in projections] != ['0x0', '0x8', '0x18']:
         raise ValueError('selected 40-byte record layout differs')
 
@@ -1011,7 +1036,7 @@ def generate(data):
         value, raw = immediate(read, site, bytes.fromhex(opcode), fmt)
         _, off = mapping(secs, site, len(raw), True)
         context[name] = value
-        context_rows.append((name, 'previously mapped boundary', hex(site), hex(off), hex(value), raw.hex()))
+        context_rows.append((name, 'previously mapped boundary', _hex_strict(site), _hex_strict(off), _hex_strict(value), raw.hex()))
     callback_input_offset, forwarded_input_offset, owner_state_slot = check_apply_projection(fields, context)
     root_mode = fields['root_wrapper_dispatch_base'] + fields['root_dispatch_mode_offset']
     apply_mode = fields['apply_wrapper_dispatch_base'] + fields['apply_dispatch_mode_offset']
@@ -1040,7 +1065,7 @@ def generate(data):
     write_capture_in_closure, write_input_offset = check_write_capture(fields)
     write_rows = check_write_projection(copies, fields['callback_apply_result_stack'],
                                         fields['callback_write_input_stack'])
-    write_projection_rows = [(name, hex(src), width, hex(dst)) for name, src, width, dst in write_rows]
+    write_projection_rows = [(name, _hex_strict(src), width, _hex_strict(dst)) for name, src, width, dst in write_rows]
 
     location = read_va(data, secs, 0x64767a8, 24)
     pointer, name_length, line, column = struct.unpack('<QQII', location)
@@ -1054,49 +1079,49 @@ def generate(data):
     sec, loc_off = mapping(secs, 0x64767a8, 24)
     location_record = {
         'component_id': 'abci', 'artifact_sha256': TARGET, 'scope': 'existing context only',
-        'location_va': hex(0x64767a8), 'location_file_offset': hex(loc_off),
-        'location_raw_hex': location.hex(), 'name_va': hex(name_va), 'name': name.decode('ascii'),
+        'location_va': hex(0x64767a8), 'location_file_offset': _hex_strict(loc_off),
+        'location_raw_hex': location.hex(), 'name_va': _hex_strict(name_va), 'name': name.decode('ascii'),
         'line': line, 'column': column, 'reference_va': hex(0x3c1352f),
         'comparison_va': hex(0x3c1353b), 'comparison_hex': read(0x3c1353b, 4).hex(),
     }
     flow = [
-        ('parent_owner_slot', hex(fields['parent_owner_slot']), 'context'),
-        ('constructor_source_stack', hex(fields['constructor_copy_source_stack']), 'selected'),
-        ('constructor_saved_pointer_stack', hex(fields['constructor_capture_stack']), 'selected'),
-        ('constructor_copy_bytes', hex(fields['constructor_copy_length']), 'selected'),
-        ('closure_pointer_offset', hex(capture_in_closure), 'derived from selected copy'),
-        ('callback_pointer_offset', hex(fields['callback_owner_slot']), 'selected'),
-        ('owner_body_adjustment', hex(fields['callback_owner_body']), 'selected'),
-        ('owner_compact_pointer_offset', hex(fields['gate_compact_pointer_slot']), 'selected'),
-        ('state_height_offsets', hex(fields['gate_height_first']) + ',' + hex(fields['gate_height_second']), 'selected'),
-        ('result_height_offset', hex(fields['state_result_height_slot']), 'selected'),
-        ('result_mixed_digest_offsets', hex(fields['state_result_mixed_first']) + ',' + hex(fields['state_result_mixed_second']), 'selected'),
-        ('result_raw_digest_offsets', hex(fields['state_result_root_first']) + ',' + hex(fields['state_result_root_second']), 'selected'),
-        ('task_descriptor_size', hex(size), 'selected data'),
-        ('task_descriptor_alignment', hex(alignment), 'selected data'),
-        ('apply_callback_owner_input_offset', hex(callback_input_offset), 'selected stack projection'),
-        ('apply_forwarded_owner_input_offset', hex(forwarded_input_offset), 'selected stack projection'),
-        ('existing_owner_context_offset', hex(context['existing_owner_context']), 'existing boundary context'),
-        ('existing_context_state_slot_offset', hex(context['existing_context_state_slot']), 'existing boundary context'),
-        ('existing_owner_state_slot_sum', hex(owner_state_slot), 'derived context'),
-        ('shared_direct_mode_byte_offset', hex(root_mode), 'selected'),
-        ('parent_write_owner_slot', hex(fields['parent_write_owner_slot']), 'context'),
-        ('write_closure_pointer_offset', hex(write_capture_in_closure), 'selected stack projection'),
+        ('parent_owner_slot', _hex_strict(fields['parent_owner_slot']), 'context'),
+        ('constructor_source_stack', _hex_strict(fields['constructor_copy_source_stack']), 'selected'),
+        ('constructor_saved_pointer_stack', _hex_strict(fields['constructor_capture_stack']), 'selected'),
+        ('constructor_copy_bytes', _hex_strict(fields['constructor_copy_length']), 'selected'),
+        ('closure_pointer_offset', _hex_strict(capture_in_closure), 'derived from selected copy'),
+        ('callback_pointer_offset', _hex_strict(fields['callback_owner_slot']), 'selected'),
+        ('owner_body_adjustment', _hex_strict(fields['callback_owner_body']), 'selected'),
+        ('owner_compact_pointer_offset', _hex_strict(fields['gate_compact_pointer_slot']), 'selected'),
+        ('state_height_offsets', _hex_strict(fields['gate_height_first']) + ',' + _hex_strict(fields['gate_height_second']), 'selected'),
+        ('result_height_offset', _hex_strict(fields['state_result_height_slot']), 'selected'),
+        ('result_mixed_digest_offsets', _hex_strict(fields['state_result_mixed_first']) + ',' + _hex_strict(fields['state_result_mixed_second']), 'selected'),
+        ('result_raw_digest_offsets', _hex_strict(fields['state_result_root_first']) + ',' + _hex_strict(fields['state_result_root_second']), 'selected'),
+        ('task_descriptor_size', _hex_strict(size), 'selected data'),
+        ('task_descriptor_alignment', _hex_strict(alignment), 'selected data'),
+        ('apply_callback_owner_input_offset', _hex_strict(callback_input_offset), 'selected stack projection'),
+        ('apply_forwarded_owner_input_offset', _hex_strict(forwarded_input_offset), 'selected stack projection'),
+        ('existing_owner_context_offset', _hex_strict(context['existing_owner_context']), 'existing boundary context'),
+        ('existing_context_state_slot_offset', _hex_strict(context['existing_context_state_slot']), 'existing boundary context'),
+        ('existing_owner_state_slot_sum', _hex_strict(owner_state_slot), 'derived context'),
+        ('shared_direct_mode_byte_offset', _hex_strict(root_mode), 'selected'),
+        ('parent_write_owner_slot', _hex_strict(fields['parent_write_owner_slot']), 'context'),
+        ('write_closure_pointer_offset', _hex_strict(write_capture_in_closure), 'selected stack projection'),
         ('write_body_adjustment', hex(fields['callback_write_body_adjustment']), 'selected'),
-        ('write_body_input_offset', hex(write_input_offset), 'selected stack projection'),
-        ('write_owner_destination_offset', hex(fields['write_owner_destination']), 'selected'),
-        ('write_mode_from_allocation_offset', hex(fields['callback_write_dispatch_base'] + fields['write_dispatch_mode_offset']), 'selected'),
-        ('work_queue_slots_per_block', hex(work_slots), 'selected'),
-        ('work_queue_record_stride', hex(work_stride), 'selected'),
-        ('work_queue_bitmap_offset', hex(fields['work_queue_bitmap_slot']), 'selected'),
-        ('queue_slots_per_block', hex(slots), 'decoded index mask'),
-        ('queue_record_stride', hex(stride), 'decoded SIB factors'),
-        ('queue_group_metadata_offset', hex(fields['queue_block_group_slot']), 'selected'),
-        ('queue_bitmap_offset', hex(fields['queue_block_bitmap_slot']), 'selected'),
-        ('queue_block_allocation_bytes', hex(fields['queue_block_allocation_size']), 'selected'),
+        ('write_body_input_offset', _hex_strict(write_input_offset), 'selected stack projection'),
+        ('write_owner_destination_offset', _hex_strict(fields['write_owner_destination']), 'selected'),
+        ('write_mode_from_allocation_offset', _hex_strict(fields['callback_write_dispatch_base'] + fields['write_dispatch_mode_offset']), 'selected'),
+        ('work_queue_slots_per_block', _hex_strict(work_slots), 'selected'),
+        ('work_queue_record_stride', _hex_strict(work_stride), 'selected'),
+        ('work_queue_bitmap_offset', _hex_strict(fields['work_queue_bitmap_slot']), 'selected'),
+        ('queue_slots_per_block', _hex_strict(slots), 'decoded index mask'),
+        ('queue_record_stride', _hex_strict(stride), 'decoded SIB factors'),
+        ('queue_group_metadata_offset', _hex_strict(fields['queue_block_group_slot']), 'selected'),
+        ('queue_bitmap_offset', _hex_strict(fields['queue_block_bitmap_slot']), 'selected'),
+        ('queue_block_allocation_bytes', _hex_strict(fields['queue_block_allocation_size']), 'selected'),
     ]
-    capture_rows = [(i, hex(site), hex(stack), hex(state)) for i, site, stack, state in captures]
-    store_rows = [(i, hex(site), hex(offset)) for i, site, offset in stores]
+    capture_rows = [(i, _hex_strict(site), _hex_strict(stack), _hex_strict(state)) for i, site, stack, state in captures]
+    store_rows = [(i, _hex_strict(site), _hex_strict(offset)) for i, site, offset in stores]
     summary = {
         'artifact_sha256': TARGET, 'component_id': 'abci',
         'coordinate_system': 'ELF link-time virtual address and file offset',
