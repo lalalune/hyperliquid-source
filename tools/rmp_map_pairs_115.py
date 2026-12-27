@@ -14,6 +14,27 @@ rmp leaf writers on generated cases, with faults injected at any leaf call, and 
 record, the ordered leaf/stub call list, the deferred-state records and frees.  The binary is never executed.
 """
 import argparse
+
+
+def _positive_int(value):
+    """argparse type for count options: a positive integer.
+
+    Bare int() accepted 0 and negative counts, which then
+    silently truncated the generated evidence (range()/slice
+    semantics) while still exiting successfully, or crashed
+    raw on modulo/division by zero. Reject them at parse
+    time with a proper argument error instead.
+    """
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            "invalid positive integer: %r" % (value,))
+    if number <= 0:
+        raise argparse.ArgumentTypeError(
+            "must be a positive integer: %r" % (value,))
+    return number
+
 import hashlib
 import json
 import pathlib
@@ -1962,7 +1983,7 @@ def main(argv=None):
             raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True, type=pathlib.Path)
-    ap.add_argument("--cases", type=int, default=CASES)
+    ap.add_argument("--cases", type=_positive_int, default=CASES)
     args = ap.parse_args(argv)
     try:
         s = generate(args.out, args.cases)
