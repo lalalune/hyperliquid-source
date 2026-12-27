@@ -281,6 +281,7 @@ def relocations(data):
     sec = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
     require(sec is not None, 'missing.rela.dyn section')
     require(sec['size'] % 24 == 0, 'truncated.rela.dyn section')
+    require(0 <= sec['offset'] and sec['offset'] + sec['size'] <= len(data), 'truncated.rela.dyn section')
     out = {}
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
         r_off, r_info, r_add = struct.unpack_from('<QQq', data, off)
@@ -484,6 +485,8 @@ def text_census(data):
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text')
     tb = data[text['offset']:text['offset'] + text['size']]
+    if len(tb) != text['size']:
+        raise ValueError('.text section is truncated')
     tbase = text['address']
     _, rows, _ = fde_extents(data)
     rows.sort(key=lambda r: r['start'])
