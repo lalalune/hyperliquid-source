@@ -121,3 +121,28 @@ class RoundInsert(unittest.TestCase):
             self.assertEqual(row["source"]["body_sha256"], rec["after"])
             self.assertEqual(row["prior_candidate"]["source"]["body_sha256"], rec["before"])
             self.assertNotIn("relocations", row)
+
+    def test_local_claim(self):
+        record = json.loads((PKT / "local.json").read_bytes())
+        raw = (PKT / "local.bin").read_bytes()
+        native, linked = self.target.body(v.START, 5216), self.target.frame(v.START)["sites"]
+        compare = lambda body, fields, sites: v.check_local(native, linked, body, fields, sites)
+        self.assertEqual(compare(raw, record["fields"], record["sites"]), record)
+        self.assertEqual((record["cleanup_size"], record["non_relocation_bytes"]), (81, 228))
+        for off, diagnostic in ((0x13fe+1, "suffix mismatch"), (0x133f-17, "stack differences")):
+            bad = bytearray(raw)
+            bad[off] ^= 1
+            with self.assertRaisesRegex(ValueError, diagnostic):
+                compare(bad, record["fields"], record["sites"])
+        with self.assertRaisesRegex(ValueError, "suffix coverage"):
+            compare(raw, record["fields"][:-1], record["sites"])
+
+    def test_local_landing_pad(self):
+        record = json.loads((PKT / "local.json").read_bytes())
+        raw = (PKT / "local.bin").read_bytes()
+        for site in record["sites"]:
+            if site[2]:
+                site[2] += 1
+        with self.assertRaisesRegex(ValueError, "local pad alignment"):
+            v.check_local(self.target.body(v.START, 5216), self.target.frame(v.START)["sites"],
+                          raw, record["fields"], record["sites"])

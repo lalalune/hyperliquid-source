@@ -239,6 +239,46 @@ def replay_cleanup(target, body, fields, drops):
     return dict(gap=gap, definitions=drops, records=rows), bytes(merged)
 
 
+def check_local(native, linked, body, fields, sites):
+    """End-relative diagnostic only. Neither body is trimmed for the registry."""
+    delta = len(native) - len(body)
+    require(len(native) == 5216 and len(body) == 5199 and delta == 17, "local extent")
+    left, right = landing_pads(native, linked), landing_pads(body, sites)
+    require(len(left["groups"]) == 39 and left["groups"] == right["groups"], "local call grouping")
+    require(len(left["pads"]) == 12 and min(left["pads"]) == 0x140f and
+            left["pads"] == [pc + delta for pc in right["pads"]], "local pad alignment")
+    start = 0x1340
+    code = disasm(body)
+    require(len(code) == 1056 and any(i.address == start-delta for i in code), "local instructions")
+    decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    decoder.detail = True
+    ends = {i.address + i.size: i for i in decoder.disasm(body, 0)}
+    covered = set()
+    for offset, kind, addend, symbol in fields:
+        if offset + delta < start:
+            continue
+        ins = ends.get(offset + 4)
+        require(ins and addend == -4 and symbol and body[offset:offset+4] == bytes(4), "suffix field")
+        if kind == 4:
+            require(ins.bytes[0] == 0xe8 and ins.size == 5, "suffix direct call")
+        else:
+            require(kind in (2, 9) and ins.address + ins.disp_offset == offset and
+                    ins.disp_size == 4 and any(o.type == capstone.x86.X86_OP_MEM and
+                    o.mem.base == capstone.x86.X86_REG_RIP for o in ins.operands), "suffix operand")
+        covered.update(range(offset, offset+4))
+    require(len(fields) == 43 and len(covered) == 60, "suffix coverage")
+    require(all(body[i] == native[i+delta] for i in range(start-delta, len(body)) if i not in covered),
+            "suffix mismatch")
+    # Compare the preceding block separately, including every displacement.
+    differences = [i for i in range(0x1255, start) if body[i-delta] != native[i]]
+    require(differences == [0x12fd, 0x1302, 0x1307, 0x130c, 0x1311, 0x1316,
+                            0x131f, 0x1324, 0x1329, 0x132e, 0x133f] and
+            all(native[i] - body[i-delta] == 16 for i in differences), "stack differences")
+    return dict(sha256=sha(body), fields=fields, sites=sites, stack_differences=differences,
+                source_start=start-delta, target_start=start, suffix_size=len(native)-start,
+                non_relocation_bytes=len(native)-start-len(covered), cleanup_size=len(native)-min(left["pads"]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rebuild", action="store_true")
@@ -255,7 +295,17 @@ def main():
         control = dict(size=len(baseline), sha256=sha(baseline))
     else:
         fields, control = saved["fields"], saved["control"]
+    local = json.loads((HERE / "local.json").read_bytes())
+    alternate = (HERE / "local.bin").read_bytes()
+    if args.rebuild:
+        rebuilt_body, refs, sites = build.rebuild_local(ROOT)
+        require(rebuilt_body == alternate and refs == local["fields"] and
+                json.loads(json.dumps(sites)) == local["sites"], "local rebuild")
     target = uc.load_target()
+    result = check_local(target.body(START, 5216), target.frame(START)["sites"],
+                         alternate, local["fields"], local["sites"])
+    require(result == local, "local evidence")
+    print("local claim: 5199 vs 5216, 12 pads aligned, 228/228 outside suffix fields")
     data, placed = report(target, body, fields, helpers, control)
     evidence, code = replay_cleanup(target, body, fields, drops)
     require(evidence == cleanup_record and code == (HERE / "cleanup.bin").read_bytes(), "cleanup replay")

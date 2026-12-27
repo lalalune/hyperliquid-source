@@ -10,7 +10,7 @@ import tempfile
 import unwind_compare_115 as uc
 
 
-def adapt(cwd, sibling):
+def adapt(cwd, sibling, control):
     replace = sibling["replace"]
     app, base = cwd / "src/main.rs", cwd / "base/src/lib.rs"
     text, lib = sibling["traversal"](app.read_text(), base.read_text(), False)
@@ -36,7 +36,14 @@ type HashSignatures = Tracker<u64, Claim, Address, Address, Signature, Share>;""
                      ("q: &base::Stakes", "q: &Roster"),
                      ("Agreed<Digest, Address, Signature, Digest>", "Agreed<Address, Address, Signature, Claim>")]:
         driver = replace(driver, old, new)
-    app.write_text(text[:at] + driver)
+    text = text[:at] + driver
+    if control != "tuple":
+        text = replace(text, "type Claim = (Digest, u64, u64);", """#[derive(Clone, Copy, PartialEq, Eq, Ord, PartialOrd)]
+pub struct Claim((Digest, u64, u64));""")
+    if control == "local":
+        text = replace(text, "        let known = match signer.clone()",
+                       "        let d = d.clone();\n        let known = match signer.clone()")
+    app.write_text(text)
     base.write_text(lib)
 
 
@@ -55,12 +62,12 @@ def extract(obj, section, pos, size):
     return body, fields
 
 
-def compile_case(root, trees=()):
+def compile_case(root, trees=(), control="tuple"):
     sibling = runpy.run_path(str(root / "research/work-items/RE-001-i3914-digest-vote-pair-115/build.py"))
     with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
         cwd = Path(tmp) / "harness"
         shutil.copytree(sibling["SOURCE"], cwd)
-        adapt(cwd, sibling)
+        adapt(cwd, sibling, control)
         flags = "-C save-temps -C symbol-mangling-version=v0"
         for name in trees:
             flags += f" -Cllvm-args=-force-attribute={name}:noinline"
@@ -84,6 +91,9 @@ def compile_case(root, trees=()):
         body, fields = extract(*driver)
         if not trees:
             return body, iters
+        if control == "local":
+            frame = driver[0].frame(driver[1], driver[2])
+            return body, fields, frame["sites"]
         helpers = {}
         for _, kind, _, label in fields:
             name = label.removeprefix(".text.")
@@ -112,3 +122,11 @@ def rebuild(root):
     if first != compile_case(root, trees):
         raise ValueError("clean builds disagree")
     return (*first, control)
+
+
+def rebuild_local(root):
+    _, trees = compile_case(root, control="local")
+    first = compile_case(root, trees, "local")
+    if first != compile_case(root, trees, "local"):
+        raise ValueError("local claim builds disagree")
+    return first

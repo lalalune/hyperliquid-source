@@ -77,6 +77,31 @@ predecessors, without the three measured fields:
 Both placements depend on linked evidence. The registered rows and
 coverage totals are unchanged.
 
+## Local claim experiment
+
+The [alternate build](local.bin) wraps the same three claim fields in
+a single tuple struct and clones the incoming claim into a local in
+add_one before membership testing. The explicit clone is intentional.
+Although the concrete type is Copy, the source form affects code generation.
+These two changes are tested together. The original 5,250-byte build
+remains registered as the control.
+
+The alternate function is 5,199 bytes (1,056 instructions), 17 shorter
+than the 5,216-byte target. Both have 39 calls. In the [exception-table
+comparison](local.json), all 12 corresponding landing pads are 17 bytes
+earlier in the alternate build. The per-call pad groups and actions agree.
+
+| Region | Node offsets | Alternate offsets | Observation |
+| --- | --- | --- | --- |
+| History preparation | 0x1255..0x1340 | 0x1244..0x132f | Eleven differing bytes, each 16 lower in Rust |
+| From collector call through end | 0x1340..0x1460 | 0x132f..0x144f | All 228 bytes outside 15 relocation fields agree |
+| Cleanup within that suffix | 0x140f..0x1460 | 0x13fe..0x144f | Same 81-byte extent, including the formerly longer register restore path |
+
+The two regions are compared from their ends. No padding, truncation or
+branch patch is applied. This locates the remaining length difference
+before the first landing pad. It does not establish a full match or
+resolve the independent call destinations. No byte credit is requested.
+
 ## Reproduce
 
 Linux x86-64, Rust 1.95.0, Python 3.12, Capstone 5.0.7, pyelftools 0.33,
