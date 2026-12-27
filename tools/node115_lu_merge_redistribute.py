@@ -2332,7 +2332,7 @@ def verify(root, packet_dir, binary_path):
                    "got_sites": 0},
         "borrow": "caller-supplied only; helpers validate, never choose",
         "merge_survivor": "left node kept, right node freed",
-    }))
+    }, sort_keys=True))
 
 
 def main():
