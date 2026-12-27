@@ -24,6 +24,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import unicodedata
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -115,7 +116,12 @@ def shard_registry(root=ROOT, registry_rel='research/byte-windows.json',
     def plan_shard(filename, rows):
         _require(len(filename.encode('utf-8')) <= 255,
                  f'planned byte shard filename is too long: {filename}')
-        folded = filename.casefold()
+        # Identity is the normalized name, not the spelling: composed
+        # and decomposed spellings of one component (cafe\u0301 beside
+        # caf\u00e9) plan two filenames that are one file on a
+        # normalization-insensitive filesystem, so the second shard
+        # overwrote the first while the index listed both.
+        folded = unicodedata.normalize('NFC', filename).casefold()
         _require(folded not in planned_names,
                  f'two byte registry groups plan the same shard file: {filename}')
         payload = json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':')) + '\n'
