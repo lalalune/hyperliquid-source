@@ -15,6 +15,17 @@ recording contract stub (the callee's role is fixed by a role table for each cop
 call list with normalized arguments (struct offsets, stack copies, name texts, header counts), the 24-byte result
 record, the callee-saved registers and the untouched inputs. The binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1201,8 +1212,8 @@ ROLES = (
     ("if_opt_excess_blob_gas", "inner", 0x233acc0, None),
     ("if_opt_tail", "inner", 0x2339fb0, None),
 )
-ROLE_KIND = {r: k for r, k, _, _ in ROLES}
-FAMILY_ROLE = {"a": {r: a for r, _, a, _ in ROLES}, "b": {r: b for r, _, _, b in ROLES if b is not None}}
+ROLE_KIND = strict_dict_comp(((r), (k)) for r, k, _, _ in (ROLES))
+FAMILY_ROLE = {"a": strict_dict_comp(((r), (a)) for r, _, a, _ in (ROLES)), "b": strict_dict_comp(((r), (b)) for r, _, _, b in (ROLES) if (b is not None))}
 ROLE_OF = {}
 for _fam, _tab in FAMILY_ROLE.items():
     for _r, _va in _tab.items():
@@ -1641,7 +1652,7 @@ def all_cases(per_body=PER_BODY):
 # ---------------------------------------------------------------- static checks (from ELF bytes)
 def extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in BODIES:
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -1721,7 +1732,7 @@ def body_row(image, ext, va):
 
 
 def statics_of(image, ext):
-    return {va: body_row(image, ext, va) for va in sorted(BODIES)}
+    return strict_dict_comp(((va), (body_row(image, ext, va))) for va in (sorted(BODIES)))
 
 
 # ---------------------------------------------------------------- evaluation and controls
@@ -1820,8 +1831,8 @@ INLINE_ROLES = (
 )
 for _r, _k, _a, _b in INLINE_ROLES:
     ROLE_KIND[_r] = _k
-INLINE_ROLE = {"a": {r: a for r, _, a, _ in INLINE_ROLES}, "b": {r: b for r, _, _, b in INLINE_ROLES}}
-INLINE_ROLE_OF = {va: (f, r) for f, t in INLINE_ROLE.items() for r, va in t.items()}
+INLINE_ROLE = {"a": strict_dict_comp(((r), (a)) for r, _, a, _ in (INLINE_ROLES)), "b": strict_dict_comp(((r), (b)) for r, _, _, b in (INLINE_ROLES))}
+INLINE_ROLE_OF = strict_dict_comp(((va), ((f, r))) for f, t in (INLINE_ROLE.items()) for r, va in (t.items()))
 VFLAG_AT = 0x1b
 VEC_AT = 0x7180_0000_0000
 BUF_AT = 0x7200_0000_0000
@@ -2190,7 +2201,7 @@ def generate(out, per_body=PER_BODY):
     if ibad:
         c, why = ibad[0]
         fail(f"{len(ibad)} inline mismatches; first {c['body']:#x}/{c['k']}: {why}")
-    istatics = {va: inline_row(image, ext, va) for va in sorted(INLINE_BODIES)}
+    istatics = strict_dict_comp(((va), (inline_row(image, ext, va))) for va in (sorted(INLINE_BODIES)))
     reached = reached | im.seen
     ctl += inline_controls(image, ext, icases, inline_sites(image, ext))
     missed = [r["control"] for r in ctl if not r["detected"]]
