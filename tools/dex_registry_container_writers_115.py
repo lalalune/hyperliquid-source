@@ -25,6 +25,17 @@ comparison and must all be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict construction: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1563,7 +1574,7 @@ def build(data, out):
     check_input(data)
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = dict((r['start'], r) for r in recs)
+    by_start = strict_dict(((r['start'], r) for r in recs))
     derive_copies(image, by_start)
     cover = set()
     bodies, ins_rows, fun_rows = [], [], []
@@ -1660,7 +1671,7 @@ def build(data, out):
         control_rows.append(('out of range input', name, ok, why))
     detected = sum(r[2] for r in control_rows)
     summary = dict(
-        cases=total, case_families=dict(('%s/%s' % k, v) for k, v in sorted(counts.items())),
+        cases=total, case_families=strict_dict((('%s/%s' % k, v) for k, v in sorted(counts.items()))),
         negative_controls=len(control_rows), negative_detected=detected, mismatches=mism,
         interpreted_steps=steps_total, all_cases_sha256=digest.hexdigest(),
         bodies=len(bodies), instructions=len(ins_rows), executed_instructions=len(cover),
