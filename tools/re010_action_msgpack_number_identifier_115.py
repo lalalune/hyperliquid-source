@@ -26,6 +26,21 @@ N = 92 copy. This tool:
 5. proves full instruction coverage and that wrong reconstructions and
    corrupted images are rejected.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -939,17 +954,17 @@ def image_mutants(img, copy):
     def at(ins, k):
         return img.off(ins.va) + k
 
-    first_ja = next(i for i in d if i.op == 'j' and i.a == 7)
-    cmp20 = next(i for i in d if i.op == 'cmp' and i.b == ('i', 0x20))
-    test = next(i for i in d if i.op == 'test')
+    first_ja = _next_required((i for i in d if i.op == 'j' and i.a == 7), "i matching i.op == 'j' and i.a == 7")
+    cmp20 = _next_required((i for i in d if i.op == 'cmp' and i.b == ('i', 0x20)), "i matching i.op == 'cmp' and i.b == ('i', 0x20)")
+    test = _next_required((i for i in d if i.op == 'test'), "i matching i.op == 'test'")
     bsw = [i for i in d if i.op == 'bswap']
-    rol = next(i for i in d if i.op == 'rol')
-    small_tag = [next(i for i in copy.funcs[copy.by_role[r]] if i.op == 'mov' and i.w == 8 and i.b[0] == 'i')
+    rol = _next_required((i for i in d if i.op == 'rol'), "i matching i.op == 'rol'")
+    small_tag = [_next_required((i for i in copy.funcs[copy.by_role[r]] if i.op == 'mov' and i.w == 8 and i.b[0] == 'i'), "i matching i.op == 'mov' and i.w == 8 and i.b[0] == 'i'")
                  for r in ('visit_i8', 'visit_f64', 'visit_unit', 'visit_bool')]
-    sxi = next(i for i in copy.funcs[copy.by_role['visit_i8']] if i.op == 'movsx')
-    eof_tag = next(i for i in d if i.op == 'mov' and i.w == 8 and i.b == ('i', 1))
-    pass_tag = next(i for i in d if i.op == 'mov' and i.w == 8 and i.b == ('i', 2))
-    cvt = next(i for i in copy.funcs[copy.by_role['visit_f32']] if i.op == 'cvtss2sd')
+    sxi = _next_required((i for i in copy.funcs[copy.by_role['visit_i8']] if i.op == 'movsx'), "i matching i.op == 'movsx'")
+    eof_tag = _next_required((i for i in d if i.op == 'mov' and i.w == 8 and i.b == ('i', 1)), "i matching i.op == 'mov' and i.w == 8 and i.b == ('i', 1)")
+    pass_tag = _next_required((i for i in d if i.op == 'mov' and i.w == 8 and i.b == ('i', 2)), "i matching i.op == 'mov' and i.w == 8 and i.b == ('i', 2)")
+    cvt = _next_required((i for i in copy.funcs[copy.by_role['visit_f32']] if i.op == 'cvtss2sd'), "i matching i.op == 'cvtss2sd'")
     tab0 = img.off(copy.marker_va + 4 * (0xcc - MARKER_LO))
     tab1 = img.off(copy.marker_va + 4 * (0xd0 - MARKER_LO))
     idx0 = img.off(copy.index_va + 4 * 1)
