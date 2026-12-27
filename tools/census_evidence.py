@@ -118,7 +118,7 @@ def _check_row(row, where):
     if not isinstance(row.get('id'), str) or not row['id']:
         raise ValueError(f'census registry row without an id: {where}')
     if (type(row.get('start')) is not int or type(row.get('end')) is not int
-            or not 0 <= row['start'] < row['end']):
+            or not 0 <= row['start'] < row['end'] <= 1 << 64):
         raise ValueError(f'census registry row with an invalid extent: {row["id"]}')
     if 'target' in row and (not isinstance(row['target'], str) or not row['target']):
         raise ValueError(f'census registry row with an invalid target: {row["id"]}')
