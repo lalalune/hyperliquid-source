@@ -1,6 +1,21 @@
 #!/usr/bin/env python3
 """Trace the selected #115 process-entry and checkpoint-result connection."""
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import csv
 import hashlib
@@ -585,7 +600,7 @@ def verify_location(data, secs, relocs):
     loc = 0x64767a8
     record = read_va(data, secs, loc, 24)
     length, line, column = struct.unpack_from('<QII', record, 8)
-    pointer = next(int(r['addend'], 16) for r in relocs if r['label'] == 'source_location_path')
+    pointer = _next_required((int(r['addend'], 16) for r in relocs if r['label'] == 'source_location_path'), "int(r['addend'], 16) matching r['label'] == 'source_location_path'")
     path = read_va(data, secs, pointer, length)
     require(path == b'l1/src/abci/state.rs' and (line, column) == (123, 37), 'Location record mismatch')
     return {'record_va': hex(loc), 'record_file_offset': hex(file_offset(data, secs, loc, 24)),
@@ -665,7 +680,7 @@ def generate(data):
     fields, field_rows = extract_fields(data, secs)
     proj = projection(fields)
     funcs = selected_fdes(data, secs, table, fdes)
-    fde = next(f for f in fdes if f['start'] == 0x5c99970)
+    fde = _next_required((f for f in fdes if f['start'] == 0x5c99970), "f matching f['start'] == 0x5c99970")
     exception = [dict(row, scope='context') for row in lsda_rows(data, secs, fde)]
     covering = [r for r in exception if int(r['start_va'], 16) <= 0x5c99e21 < int(r['end_va_exclusive'], 16)]
     require(len(covering) == 1 and covering[0]['landing_va'] == '0x5c99f54', 'runtime call LSDA mismatch')
