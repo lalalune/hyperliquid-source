@@ -80,6 +80,21 @@ static or its getter occurs in the artifact: the only naming
 evidence is the module path `base/src/build_mode.rs` and the
 assertion's local name `arg`.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import struct
@@ -434,7 +449,7 @@ def rip_ref_census(data, secs):
     retained sites are then byte-verified by the pin set / README.
     """
     import numpy as np
-    text = next(s for s in secs if s.get('name') == '.text')
+    text = _next_required((s for s in secs if s.get('name') == '.text'), "s matching s.get('name') == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     base_va = text['address']
     hits = {t: [] for t in CENSUS_TARGETS}
