@@ -17,7 +17,19 @@ HELPER = 0x3699410
 CALL_VA = 0x54B2724
 
 
+EXPECTED_CALLER_OBJDUMP_TXT_SHA256 = '93b4ebfdcf3a340eb4e1039cb630e7be155b104096899402421ff29afba50ede'
+
+def caller_objdump_txt_exact_mismatch(value):
+    import hashlib
+    return None if hashlib.sha256(value).hexdigest() == EXPECTED_CALLER_OBJDUMP_TXT_SHA256 else 'caller.objdump.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if caller_objdump_txt_exact_mismatch(open(_exact_dir / 'caller.objdump.txt', 'rb').read()):
+        raise AssertionError('caller.objdump.txt exact mismatch')
     data = TARGET.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     assert digest == EXPECTED_SHA256, f"target digest mismatch: {digest}"
