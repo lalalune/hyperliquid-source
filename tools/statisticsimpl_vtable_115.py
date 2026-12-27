@@ -597,8 +597,8 @@ class StatisticsImpl:
 
     def __init__(self, shard_bits=3, delegate=None, enabled=3):
         self.enabled = enabled & 0xFF  # +0x20 byte; ctor writes 3
-        self.shard_bits = shard_bits  # +0x68 u8
-        self.shards = [Shard() for _ in range(1 << shard_bits)]
+        self.shard_bits = shard_bits & 0xFF  # +0x68 u8
+        self.shards = [Shard() for _ in range(1 << self.shard_bits)]
         self.delegate = None if _is_null_qword(delegate) else delegate  # +0x28 shared_ptr, None if null
         self.lock_depth = 0          # model lock accounting only
         self.lock_acquisitions = 0
@@ -829,9 +829,13 @@ class StatisticsImpl:
         out = Status(0)
         self._lock()
         try:
-            for ticker_id in range(TICKER_COUNT):
+            # The physical store is one slot wider than the valid
+            # id range on both sides, and the ungated writers
+            # (set_ticker, record_histogram) can land in that
+            # extra slot, so reset clears the full capacity.
+            for ticker_id in range(TICKER_CAPACITY):
                 self._set_core(ticker_id, 0)
-            for hist_id in range(HISTOGRAM_COUNT):
+            for hist_id in range(HISTOGRAM_CAPACITY):
                 for shard in self.shards:
                     shard.histograms[hist_id].locked_init()
         finally:
