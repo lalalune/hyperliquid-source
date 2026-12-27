@@ -117,6 +117,7 @@ class TestActionLogicByteMatches115(unittest.TestCase):
             )
 
     def test_manifest_and_packet_hygiene(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'jem_serde/Cargo.lock', 'jem_serde/Cargo.toml', 'jem_serde/src/main.rs', 'licenses.json', 'records.json', 'std_logic/e2b_lib.rs', 'std_logic/main.rs', 'verify.py'})
         proc = subprocess.run(
             ["sha256sum", "-c", "MANIFEST.sha256"],
             cwd=PACKET_DIR,
