@@ -25,6 +25,21 @@ at least 2 and a minute value is at least 6. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import json
@@ -186,7 +201,7 @@ def call_census(data, fdes, lo, hi):
     if type(data) is not bytes or type(fdes) not in (list, tuple) or type(lo) is not int or type(hi) is not int:
         raise ValueError('call_census requires exact bytes data, list/tuple fdes and int lo/hi')
     starts = {f['start'] for f in fdes}
-    plt = next(s for s in sections(data) if s['name'] == '.plt')
+    plt = _next_required((s for s in sections(data) if s['name'] == '.plt'), "s matching s['name'] == '.plt'")
     code = read_va(data, lo, hi - lo)
     out = []
     for m in re.finditer(rb'\xe8|\xff\x15', code):
@@ -204,7 +219,7 @@ def call_census(data, fdes, lo, hi):
 def direct_calls(data, target):
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('direct_calls requires exact bytes data and int target')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     return [base + m.start() for m in re.finditer(rb'\xe8', code)
             if m.start() + 5 <= len(code)
