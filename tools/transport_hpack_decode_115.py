@@ -643,6 +643,14 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x38 and opsize and not rep and not repne:
+            # SSSE3 packed absolute value; other 66 0F38 forms stay undecodable.
+            three = window[pos]
+            pos += 1
+            if three in (0x1c, 0x1d, 0x1e):
+                reg, rm = modrm(True)
+                return finish({28: "pabsb", 29: "pabsw", 30: "pabsd"}[three], ("x", reg), rm, 16)
+            raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1262,6 +1270,19 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("pabsb", "pabsw", "pabsd"):
+            # The most negative lane maps to itself (abs(-128) is the
+            # byte 0x80), matching the Intel SDM result.
+            size = {"pabsb": 1, "pabsw": 2, "pabsd": 4}[op]
+            source = self.vector(row.b)
+            lanes = []
+            for shift in range(0, 128, 8 * size):
+                lane = (source >> shift) & MASK[size]
+                if lane & SIGN[size]:
+                    lane = (1 << (8 * size)) - lane
+                lanes.append(lane)
+            self.xmm[row.a[1]] = sum(lane << shift for lane, shift in
+                                     zip(lanes, range(0, 128, 8 * size)))
         else:
             self.step_vector(row, op)
         return row.next
