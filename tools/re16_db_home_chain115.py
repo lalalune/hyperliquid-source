@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+import math
 import struct
 import sys
 
@@ -221,7 +222,7 @@ def decode(code, va):
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
-                0x0f6e, 0x0f7e, 0x30, 0x32, 0x0f60, 0x0f76, 0x0faf, 0x0f6c, 0x0ffb, 0x0fa5, 0x0fad, 0x0fa3, 0x0fbd, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
+                0x0f6e, 0x0f7e, 0x30, 0x32, 0x0f60, 0x0f76, 0x0faf, 0x0f6c, 0x0ffb, 0x0fa5, 0x0fad, 0x0fa3, 0x0fbd, 0x0feb, 0x0f51, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
     elif op in (0x0f70, 0x0fc6, 0x0fa4, 0x0fac, 0x0fba):
         p = modrm(p)
@@ -1044,6 +1045,46 @@ class Machine:
                 fail(f"unsupported 0f50 form at {va:#x}")
             v = self.xmm[f["rm"][1]]
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)
+        elif op == 0x0f51:  # sqrtps / sqrtpd (66) / sqrtss (f3) / sqrtsd (f2)
+            def sqrt_lane(bits, size):
+                if size == 8:
+                    if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                        return bits | (1 << 51)  # quiet a signalling NaN
+                    number = struct.unpack("<d", struct.pack("<Q", bits))[0]
+                    if number < 0:
+                        return 0xFFF8000000000000
+                    return struct.unpack(
+                        "<Q", struct.pack("<d", math.sqrt(number)))[0]
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return bits | (1 << 22)
+                number = struct.unpack("<f", struct.pack("<I", bits))[0]
+                if number < 0:
+                    return 0xFFC00000
+                return struct.unpack(
+                    "<I", struct.pack("<f", math.sqrt(number)))[0]
+            rm = f["rm"]
+            if f["rep"] or f.get("f2"):  # scalar: only the low lane changes
+                size = 8 if f.get("f2") else 4
+                low = (1 << (8 * size)) - 1
+                src = (self.xmm[rm[1]] & low if rm[0] == "r"
+                       else self.load(self.ea(rm, f, va), size))
+                self.xmm[f["reg"]] = ((self.xmm[f["reg"]] & ~low)
+                                      | sqrt_lane(src, size))
+            else:
+                if rm[0] == "r":
+                    src = self.xmm[rm[1]]
+                else:
+                    at = self.ea(rm, f, va)
+                    if at % 16:  # legacy-SSE m128 operands need alignment
+                        fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                    src = self.load(at, 16)
+                if f["p66"]:  # sqrtpd
+                    self.xmm[f["reg"]] = (sqrt_lane(src & ((1 << 64) - 1), 8)
+                                          | sqrt_lane(src >> 64, 8) << 64)
+                else:  # sqrtps
+                    self.xmm[f["reg"]] = sum(
+                        sqrt_lane((src >> (32 * lane)) & 0xFFFFFFFF, 4)
+                        << (32 * lane) for lane in range(4))
         elif op == 0xcc:
             fail(f"int3 reached at {va:#x}")
         else:
