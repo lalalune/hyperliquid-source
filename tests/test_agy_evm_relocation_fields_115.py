@@ -12,6 +12,7 @@ PKT = ROOT / "research/work-items/RE-011-node115-agy-evm-relocation-fields"
 
 class AgyEvmRelocationFields115Tests(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'placed.bin', 'pre_promotion.json', 'prior_exact_copy_inputs.json', 'records.json', 'verify.py'])
         lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
