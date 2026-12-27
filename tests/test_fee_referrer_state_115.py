@@ -11,6 +11,8 @@ PACKET = ROOT / "research/work-items/RE-004-node115-fee-referrer-state"
 
 class FeeReferrerStateTests(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-004-node115-fee-referrer-state/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'harness/a/Cargo.lock', 'harness/a/Cargo.toml', 'harness/a/src/lib.rs', 'harness/b/Cargo.lock', 'harness/b/Cargo.toml', 'harness/b/src/lib.rs', 'harness/c/Cargo.lock', 'harness/c/Cargo.toml', 'harness/c/src/lib.rs', 'negative.sh', 'offline.log', 'plan.json', 'select.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
