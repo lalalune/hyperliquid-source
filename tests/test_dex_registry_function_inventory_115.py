@@ -7,6 +7,7 @@ PKT = ROOT / "research/work-items/RE-007-node115-dex-registry-function-inventory
 
 class DexRegistryFunctionInventory115Test(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'inventory.json', 'offline.log', 'verify.py'])
         lines = [l.split(None, 1) for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
         for digest, rel in lines:
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
