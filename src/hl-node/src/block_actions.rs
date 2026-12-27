@@ -33,6 +33,7 @@ use action_wire::user::{
 };
 use action_wire::{ActionContext, Address};
 use exchange::action_dispatch::order_batch::Batch;
+use exchange::clock::ExchangeTime;
 use exchange::global_actions::markets_at_cap;
 use exchange::hard_policy::HardPolicy;
 use exchange::trading::OrderError;
@@ -94,6 +95,7 @@ use crate::sub_accounts::{self, SubAccounts};
 use crate::user_vaults::{self, Vaults};
 use crate::usd;
 use crate::withdraw3;
+use vaults::deposit::{PROTECTED_VAULT_SET_A, PROTECTED_VAULT_SET_B};
 use crate::withdrawal_votes;
 use crate::validator_set_votes;
 use crate::validators;
@@ -881,9 +883,16 @@ impl Plan {
             && advance(&mut ledgers.perps.oi_caps.cancel_guard, ledgers.replay.time_ms);
         let now_ms = ledgers.replay.time_ms;
         let block_time = perp_ledger::exchange_time(now_ms).ok_or("block time out of range")?;
+        let argument = perp_ledger::exchange_time(self.time_ms).ok_or("block time out of range")?;
+        let words = [clock.date as u32, clock.seconds, clock.nanos];
+        let precise = ExchangeTime::from_words(words).ok_or("block time out of range")?;
+        if new_bucket || ledgers.begin_block.bucket_millis == 0 {
+            ledgers.perps.prices.renew_post_only(self.chain as u8, precise, height);
+        }
+        let opening = ledgers.perps.prices.opening(precise, height, ledgers.hardfork.height);
         let refresh_prices = (new_bucket || ledgers.begin_block.bucket_millis == 0)
             && !ledgers.perps.markets.is_empty()
-            && ledgers.perps.prices.refresh_is_due(block_time, height, ledgers.hardfork.height);
+            && ledgers.perps.prices.refresh_is_due(block_time, argument, opening);
         if new_bucket || ledgers.begin_block.bucket_millis == 0 {
             select_fees(ledgers, chain_to_staking_chain(self.chain), previous_ms)?;
             if let Some(deployment) = &mut ledgers.deployment {
@@ -957,6 +966,7 @@ impl Plan {
             || !ledgers.twaps.meta.is_empty();
         let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, l1_votes, l1_to_evm, outcomes, started, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
+            venue.opening = opening;
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
                 let decimals: Vec<_> = perps.markets.iter().map(|market| market.sz_decimals).collect();
@@ -1589,6 +1599,10 @@ impl Planned {
                 if rows.iter().any(|&(asset, id)| state.has_unsupported_links(&signer, asset, id)) {
                     return Err("cancelling an order with these links is not implemented".into());
                 }
+                // `0x5568890..0x55688b9`, whatever becomes of the rows.
+                if PROTECTED_VAULT_SET_A.contains(&signer) || PROTECTED_VAULT_SET_B.contains(&signer) {
+                    state.venue.hlp_cancel = Some([clock.date as u32, clock.seconds, clock.nanos]);
+                }
                 ActionResult::Cancelled(
                     rows.into_iter()
                         .map(|(asset, id)| state.cancel(&signer, asset, id))
@@ -2172,6 +2186,7 @@ mod tests {
     mod halt_market;
     mod link_staking;
     mod linked_trades;
+    mod post_only;
     mod register_referrer;
     mod set_global;
     mod set_referrer;

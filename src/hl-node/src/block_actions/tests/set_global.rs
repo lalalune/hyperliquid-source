@@ -223,7 +223,8 @@ fn an_old_update_is_not_repeated_while_the_target_is_closed() {
         prices.stale_after = Some(10.0);
         prices.refresh_guard = BucketGuard::new(1_000);
         prices.post_only_until = Some((clock(f[1]), number(f[3])));
-        let is_due = prices.refresh_is_due(ExchangeTime::from_words(clock(f[0])).unwrap(), number(f[2]), number(f[4]));
+        let now = ExchangeTime::from_words(clock(f[0])).unwrap();
+        let is_due = prices.refresh_is_due(now, now, prices.opening(now, number(f[2]), number(f[4])));
         assert_eq!(is_due, f[5] == "open", "{row}");
         assert_eq!(prices.refresh_guard.last_bucket != 0, is_due, "{row}");
         seen[usize::from(is_due)] += 1;

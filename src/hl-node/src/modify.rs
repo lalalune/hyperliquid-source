@@ -139,7 +139,7 @@ fn replace(
     row: &[u8; 56],
     always: bool,
 ) -> Result<Result<u64, OrderError>, String> {
-    let context = ledger.order_context(user, time_ms)?;
+    let context = venue.opening.apply(ledger.order_context(user, time_ms)?);
     let mut order = match venue.prepare_perp_order(row, &context) {
         Ok(order) => order,
         Err(error) => return Ok(Err(error)),

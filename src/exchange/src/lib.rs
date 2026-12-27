@@ -76,6 +76,7 @@ pub mod perp_trigger_store;
 pub mod placement;
 pub mod placement_accounts;
 pub mod placement_gate;
+pub mod post_only;
 pub mod priority;
 pub mod priority_debit;
 pub mod question_settlement;
