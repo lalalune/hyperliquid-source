@@ -11,6 +11,8 @@ a true gate only for a packet that covers the entire scope. This packet matches 
 on the list is an error of the inventory, but it does not open a gate, because the list still covers the scope. The closed gates need the same correction of their lists:
 storage counts 24 of 130 functions that are published for foundation (14,813 bytes), serialization 9 of 192 (1,050 bytes). For neither does a published
 strong or probable answer lie outside the list. Whether those lists are complete beyond the published answers was not tested here.
+A function that is not matched, whose owner is undecided and that has the component as its lead keeps the gate open too, until it is decided or matched.
+Otherwise a later ruling would open the gate again.
 
 | | transport | fees | bridge |
 | --- | ---: | ---: | ---: |
