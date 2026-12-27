@@ -584,8 +584,15 @@ def unwrap_chain(slot98_chain):
     level in the chain is the unwrap (None for an empty chain).
     """
     for fn in slot98_chain[:10]:
+        # Slot addresses are qwords loaded from the vtable, like the
+        # pointer compares in configure_option/wrapped_object above:
+        # bits above bit 63 never reach the compare against the
+        # unwrap address, and the tail-jump target is the qword.
+        if type(fn) is int:
+            fn &= MASK64
         if fn != SLOT98_UNWRAP_SCW:
             return fn
     if not slot98_chain:
         return None
-    return slot98_chain[min(len(slot98_chain), 10) - 1]
+    last = slot98_chain[min(len(slot98_chain), 10) - 1]
+    return last & MASK64 if type(last) is int else last
