@@ -40,6 +40,37 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -399,7 +430,7 @@ def frame_lines(data):
     wanted = []
     for start, end, _ in OWNERS.values():
         needle = (f'pc={int(start, 16):016x}..{int(end, 16):016x}')
-        wanted += [ln for ln in text.splitlines() if needle in ln]
+        wanted += [ln for ln in _split_ascii_lines(text) if needle in ln]
     check(len(wanted) == len(OWNERS), 'owner frame lines missing')
     return [line + '\n' for line in wanted]
 
@@ -552,7 +583,7 @@ def gate_census(data):
     def put(table, off, va):
         table.setdefault(off, []).append(va)
 
-    for ln in text.splitlines():
+    for ln in _split_ascii_lines(text):
         m = _LINE.match(ln)
         if not m:
             continue
@@ -595,7 +626,7 @@ def norm_stream(data, role):
          str(TARGET)],
         check=True, capture_output=True, text=True).stdout
     lines = []
-    for ln in text.splitlines():
+    for ln in _split_ascii_lines(text):
         m = re.match(r'^\s*[0-9a-f]+:\t(.*)$', ln)
         if not m:
             continue
