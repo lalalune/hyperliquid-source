@@ -236,7 +236,8 @@ def crc32c_combine(crc1, crc2, n, table):
     position i multiplies the state by table entry i (advance by
     32 * 2**i zero bits). The result is crc2 xored with the advanced crc1.
     """
-    if type(crc1) is not int or type(crc2) is not int:
+    if type(crc1) is not int or type(crc2) is not int or not (
+            0 <= crc1 <= 0xFFFFFFFF and 0 <= crc2 <= 0xFFFFFFFF):
         raise ValueError('crc1/crc2 must be exact u32 ints')
     if type(n) is not int:
         raise ValueError('len must be a usize')
@@ -265,7 +266,8 @@ def crc32c_combine_reference(crc1, crc2, n):
     all, aliasing n = 0 -- and n = 1 << 64 looped 8 * 2**64 times
     instead of wrapping to 0 as the combine does.
     """
-    if type(crc1) is not int or type(crc2) is not int or type(n) is not int:
+    if type(crc1) is not int or type(crc2) is not int or type(n) is not int or not (
+            0 <= crc1 <= 0xFFFFFFFF and 0 <= crc2 <= 0xFFFFFFFF):
         raise ValueError('crc1/crc2/len must be exact ints')
     return (crc2 ^ advance(crc1 & 0xFFFFFFFF,
                             n & ((1 << 64) - 1))) & 0xFFFFFFFF
