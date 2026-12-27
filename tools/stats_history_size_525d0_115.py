@@ -112,7 +112,14 @@ class Entry:
         # Re-read exact: a capacity mutated after construction
         # must not alias 1 through a bool/float spelling. The SSO
         # arm above never reads capacity at all.
-        return ((_exact(self.capacity, "capacity") + HEAP_FIXED)
+        capacity = self.capacity
+        # The constructor refuses a negative heap capacity; a
+        # capacity mutated negative afterwards was masked to a
+        # qword here, so -40 contributed 0 and -1 contributed
+        # 39 to the estimate instead of refusing.
+        if type(capacity) is not int or capacity < 0:
+            raise ValueError("heap capacity must be a non-negative int")
+        return ((_exact(capacity, "capacity") + HEAP_FIXED)
                 & MASK64)
 
 
