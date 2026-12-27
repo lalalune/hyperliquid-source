@@ -117,6 +117,8 @@ class TestCalleeEvidence(unittest.TestCase):
         self.assertEqual(hits, [])
 
     def test_manifest_coverage(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-callee/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['../../../tests/test_node115_lu_callee.py', '../../../tests/test_node115_lu_callee_identity.py', '../../../tools/node115_lu_callee.py', 'EVIDENCE.md', 'README.md', 'base_gate.hex', 'base_gate.objdump.txt', 'callee_mode.hex', 'callee_mode.objdump.txt', 'callee_stats.hex', 'callee_stats.objdump.txt', 'callee_tail.hex', 'callee_tail.objdump.txt', 'loop_call.hex', 'loop_call.objdump.txt', 'records.json'])
         out = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"],
                              cwd=PACKET, capture_output=True,
                              text=True).stdout
