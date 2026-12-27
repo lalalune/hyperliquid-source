@@ -91,8 +91,8 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 949 of 989 | 1,134 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 611 of 641 | 1,252 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **83%** | 618 of 663 | 946 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,676 of 1,741 | 2,669 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,181 of 1,347 | 3,418 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,677 of 1,742 | 2,670 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **67%** | 1,185 of 1,349 | 3,419 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **59%** | 747 of 781 | 623 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **54%** | 849 of 929 | 1,231 KB |
 
