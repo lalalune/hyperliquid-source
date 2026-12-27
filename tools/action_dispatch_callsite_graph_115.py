@@ -63,6 +63,8 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
         raise EvidenceError("expected one file-backed .text section")
     text = texts[0]
     data = binary[text["offset"]:text["offset"] + text["size"]]
+    if len(data) != text["size"]:
+        raise ValueError(".text section is truncated")
     found: dict[int, list[tuple[int, bytes]]] = {address: [] for address in FOCAL.values()}
     for offset, opcode in enumerate(data[:-4]):
         if opcode != 0xE8:
