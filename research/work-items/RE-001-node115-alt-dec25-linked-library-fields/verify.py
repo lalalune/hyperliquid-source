@@ -238,7 +238,18 @@ def verify(self_test=False, sources=False):
     return result, controls(meta, image, document, linked) if self_test else None
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['1493 windows, 1270630 bytes, 7190 fields placed, 0 wrong destinations', 'raw-equal bytes 1183060 -> 1210732 (+27672), 148 windows now raw-equal', 'compiled bodies present in their packets: 1493, regenerated since: 0', 'rejected: C allocator name (1)', 'rejected: changed code byte (1493)', 'rejected: destination moved by 8 bytes (7190)', 'rejected: unknown symbol (1)', 'rejected: window moved by 16 bytes (1493)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ('self-test', 'sources', 'write'):
         parser.add_argument('--' + name, action='store_true')
