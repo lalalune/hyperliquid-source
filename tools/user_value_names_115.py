@@ -185,6 +185,12 @@ def pair_names(data, rel):
 
 def windows(names, seq):
     """Slots where `seq` appears as consecutive (ptr, len) pairs, in any order of its members."""
+    seq = list(seq)
+    # An empty name sequence matches every slot vacuously: the
+    # scan would report each relocated pair as a window holding
+    # the (absent) names, evidence for a table that is not there.
+    if not seq:
+        raise ValueError('windows requires a non-empty name sequence')
     want = sorted(seq)
     hits = []
     for va in names:
