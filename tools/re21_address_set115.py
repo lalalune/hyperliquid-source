@@ -7,6 +7,21 @@ programs. All addresses are linked ELF virtual addresses before load bias.
 
 from __future__ import annotations
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import csv
 import hashlib
@@ -313,7 +328,7 @@ def collect_functions(image):
         raise ValueError("selected FDE missing or duplicated")
     records = []
     for start, role, expected in FUNCTIONS:
-        row = next(x for x in chosen if x["start"] == start)
+        row = _next_required((x for x in chosen if x["start"] == start), 'x matching x["start"] == start')
         if by_index.get(start) != row["fde"] or row["cie"] not in cies or row["end"] <= start:
             raise ValueError("selected FDE/index mismatch")
         size = row["end"] - start
@@ -526,7 +541,7 @@ def collect_bridge(image, reloc_rows):
                        "size": length, "source_bytes": part.hex()})
     if bytes(assembled) != record or len(covered) != len(record):
         raise ValueError("bridge copies do not reconstruct the source record")
-    callback = next(row[3] for row in reloc_rows if row[0] == record_va + callback_offset)
+    callback = _next_required((row[3] for row in reloc_rows if row[0] == record_va + callback_offset), 'row[3] matching row[0] == record_va + callback_offset')
     call, call_target = branch(image, 0x5C1894B, "e8")
     _, reserve_slot = rip(image, 0x5C18B87, "ff15")
     _, growth_target = branch(image, 0x5C18533, "0f86")
@@ -698,8 +713,8 @@ def generate(data, out):
                        image.read(start, end - start).hex()))
 
     # The secret pointer is a relocation to mutable NOBITS, not seed bytes.
-    secret_slot = next(row[0] for row in relocs if row[0] == 0x64DFA78)
-    secret_va = next(row[3] for row in relocs if row[0] == secret_slot)
+    secret_slot = _next_required((row[0] for row in relocs if row[0] == 0x64DFA78), 'row[0] matching row[0] == 0x64DFA78')
+    secret_va = _next_required((row[3] for row in relocs if row[0] == secret_slot), 'row[3] matching row[0] == secret_slot')
     secret_section, _ = image.locate(secret_va, 8, file_backed=False)
     if secret_section["type"] != 8:
         raise ValueError("expected secret state to be NOBITS")
