@@ -4,6 +4,17 @@
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -338,7 +349,7 @@ def bind_host(data, fdes):
         'fde': {'start_va': hex(HOST_START), 'end_va': hex(HOST_END)},
         'tag_jump_table_va': hex(HOST_TABLE),
         'table_entries_6_7_outside_fde': host_outside,
-        'tag_constants': {str(k): v for k, v in sorted(constants.items())},
+        'tag_constants': strict_dict_comp(((str(k)), (v)) for k, v in (sorted(constants.items()))),
         'tag0': {
             'arm_va': hex(TAG0_ARM),
             'global_got_va': hex(TAG0_GLOBAL_GOT),
