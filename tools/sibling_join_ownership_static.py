@@ -62,6 +62,21 @@ Answers, all static and re-derived by analyze() below:
       0x5cf422b / 0x5cf4c6b), so stored x5 handles are joined
       on some paths and abandoned on others.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import re
@@ -553,8 +568,8 @@ def relative_map(data):
 
 def sym_names(data):
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = _next_required((s for s in secs if s['name'] == '.dynsym'), "s matching s['name'] == '.dynsym'")
+    dynstr = _next_required((s for s in secs if s['name'] == '.dynstr'), "s matching s['name'] == '.dynstr'")
     table = data[dynstr['offset']:dynstr['offset'] + dynstr['size']]
 
     def name(idx):
@@ -620,7 +635,7 @@ def slots(data):
 
 
 def _text(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     return sec, data[sec['offset']:sec['offset'] + sec['size']]
 
 
