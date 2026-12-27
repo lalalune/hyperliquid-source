@@ -379,6 +379,113 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x1F == 0x11 and window[pos + 1] == 0xFD and window[pos + 2] == 0x08 and window[pos + 3] in (0x10, 0x11):
+        # AVX512VL VMOVUPD, the
+        # unmasked EVEX.128 forms
+        # (EVEX.128.66.0F.W1 10 /r
+        # load, EVEX.128.66.0F.W1
+        # 11 /r store; pp=66,
+        # m-mmmm=0F, W=1, EVEX.vvvv
+        # must be 1111 and EVEX.V'
+        # must be 1): the ModRM reg
+        # xmm (EVEX.R inverted;
+        # EVEX.R' must be 1 so it
+        # stays in xmm0-15, the
+        # registers modelled here)
+        # is the load destination /
+        # store source, and ModRM
+        # r/m (xmm, EVEX.B inverted,
+        # or mem128 with EVEX.X/B
+        # GPR extension, disp8
+        # scaled by 16) is the load
+        # source / store
+        # destination; row.a is
+        # always the destination,
+        # row.b the source and cc
+        # is 0 for load, 1 for
+        # store.  A register r/m
+        # with EVEX.X = 0 would be
+        # xmm16-31 and is rejected,
+        # as are a writemask
+        # (aaa != 0, no mask
+        # registers modelled), z,
+        # EVEX.b, L'L != 00 (the
+        # ymm/zmm forms), EVEX.R' = 0
+        # or EVEX.X = 0 with a
+        # register r/m (xmm16-31),
+        # EVEX.vvvv other than 1111,
+        # EVEX.V' = 0, W=0, pp other
+        # than 66, m-mmmm other than
+        # 0F, another opcode, a
+        # legacy prefix or REX
+        # before the EVEX prefix,
+        # and the VEX form.  Opcode
+        # 10/11 with another pp or
+        # m-mmmm is a different
+        # instruction (for example
+        # pp=F2 is vmovsd), not
+        # vmovupd.  Native #UD was
+        # verified for EVEX.b
+        # (register and memory, load
+        # and store), EVEX.vvvv other
+        # than 1111, EVEX.V' = 0,
+        # W=0, pp=none, z with
+        # aaa=0, and a legacy prefix
+        # or REX before EVEX; the
+        # writemasked, ymm/zmm,
+        # xmm16-31 and VEX forms are
+        # valid native forms outside
+        # this unmasked EVEX.128
+        # scope.
+        op = "vmovupd"
+        store = window[pos + 3] == 0x11
+        vex_r = 0 if window[pos] & 0x80 else 8
+        vex_x = 0 if window[pos] & 0x40 else 8
+        vex_b = 0 if window[pos] & 0x20 else 8
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        if mod == 3 and vex_x:
+            raise EvidenceError(
+                "vmovupd r/m xmm16-31 at %#x" % va)
+        operand = None
+        if mod == 3:
+            operand = ("x", rm | vex_b)
+        else:
+            base, index_gpr, scale, rip = None, None, 1, False
+            if rm == 4:
+                sib = window[pos]
+                pos += 1
+                scale = 1 << (sib >> 6)
+                index_gpr = ((sib >> 3) & 7) | vex_x
+                if index_gpr == 4:
+                    index_gpr = None
+                base = (sib & 7) | vex_b
+                if sib & 7 == 5 and mod == 0:
+                    base = None
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                    operand = ("m", base, index_gpr, scale, disp, False)
+            elif rm == 5 and mod == 0:
+                rip = True
+            else:
+                base = rm | vex_b
+            if operand is None:
+                disp = 0
+                if mod == 1:
+                    disp = struct.unpack_from("<b", window, pos)[0] * 16
+                    pos += 1
+                elif mod == 2 or rip:
+                    if rip:
+                        rip_at = pos
+                    disp = struct.unpack_from("<i", window, pos)[0]
+                    pos += 4
+                operand = ("m", base, index_gpr, scale, disp, rip)
+        reg_op = ("x", reg | vex_r)
+        if store:
+            return finish(op, operand, reg_op, 16, cc=1)
+        return finish(op, reg_op, operand, 16, cc=0)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1463,6 +1570,50 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vmovupd":
+            # AVX512VL VMOVUPD
+            # (EVEX.128.66.0F.W1 10 /r
+            # load, 11 /r store,
+            # unmasked): row.a is the
+            # destination (xmm for the
+            # load, xmm or mem128 for
+            # the store, cc=1) and
+            # row.b is the source (xmm
+            # or mem128 for the load,
+            # xmm for the store).  The
+            # full 128 bits are copied
+            # unchanged; the source is
+            # read before the
+            # destination is written,
+            # so they may alias.
+            # Native-verified incl.
+            # load and store between
+            # xmm registers, mem128 in
+            # both directions, disp8
+            # scaling by 16, a SIB
+            # address in both
+            # directions, high
+            # registers, aliasing, and
+            # #UD for EVEX.b (register
+            # and memory, load and
+            # store), EVEX.vvvv other
+            # than 1111, EVEX.V' = 0,
+            # W=0, pp=none, z with
+            # aaa=0, and a legacy
+            # prefix or REX before
+            # EVEX.  Opcode 10/11 with
+            # another pp or m-mmmm is a
+            # different instruction
+            # (pp=F2 is vmovsd), and
+            # the writemasked, ymm/zmm,
+            # xmm16-31 and VEX forms
+            # are valid native forms
+            # outside this scope.
+            value = self.vector(row.b) & ((1 << 128) - 1)
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = value
+            else:
+                self.memory.write(self.address(row.a), 16, value)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
