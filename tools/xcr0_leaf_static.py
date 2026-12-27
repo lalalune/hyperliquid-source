@@ -12,6 +12,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-002-node115-xcr0-leaf'
@@ -88,9 +107,9 @@ def consumer_trace(data):
     start,end,_=OWNERS['consumer_refresh']
     _,body=read(data,start,end-start)
     def rip_target(va,insn_len,disp_at):
-        return va+insn_len+struct.unpack_from('<i',body,disp_at-start)[0]
+        return va+insn_len+_unpack_from_strict('<i',body,disp_at-start)[0]
     def rip_target8(va):
-        return va+2+struct.unpack_from('<b',body,va+1-start)[0]
+        return va+2+_unpack_from_strict('<b',body,va+1-start)[0]
     # The sole call and the result move RAX -> R14.
     _pin(body,start,CALL_SITE,'e8','call opcode')
     if rip_target(CALL_SITE,5,CALL_SITE+1)!=LEAF:
@@ -146,7 +165,7 @@ def call_census(data):
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
     while index!=-1:
-        if base+index+5+struct.unpack_from('<i',body,index+1)[0]==LEAF:
+        if base+index+5+_unpack_from_strict('<i',body,index+1)[0]==LEAF:
             sites.append(base+index)
         index=body.find(b'\xe8',index+1)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
