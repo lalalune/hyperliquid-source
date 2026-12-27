@@ -426,6 +426,15 @@ def decode(read, va):
     if byte in (0x86, 0x87):
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), 1 if byte == 0x86 else width)
+    if (byte == 0xC4 and not opsize and not rep and not repne and not rex
+            and window[pos] & 31 == 2 and window[pos + 2] == 0x5E
+            and window[pos + 3] >> 6 == 3):
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        pp = window[pos + 1] & 3
+        pos += 3
+        reg, rm = modrm()
+        name = ("tdpbuud", "tdpbusd", "tdpbsud", "tdpbssd")[pp]
+        return finish(name, ("x", reg), rm, w=16, target=vex_v)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1257,6 +1266,11 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("tdpbssd", "tdpbsud", "tdpbusd", "tdpbuud"):
+            ops = getattr(self, "amx_ops", None)
+            if ops is None:
+                ops = self.amx_ops = []
+            ops.append((op, row.a[1], row.b[1], row.target))
         else:
             self.step_vector(row, op)
         return row.next
