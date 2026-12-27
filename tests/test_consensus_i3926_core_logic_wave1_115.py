@@ -24,6 +24,8 @@ def load_verify_module():
 
 class ConsensusCoreLogicWave1Test(unittest.TestCase):
     def test_manifest_and_forbid_unsafe(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-008-i3926-core-logic-wave1/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'consensus_harness/Cargo.lock', 'consensus_harness/Cargo.toml', 'consensus_harness/base_stub/Cargo.toml', 'consensus_harness/base_stub/src/lib.rs', 'consensus_harness/l1_stub/Cargo.toml', 'consensus_harness/l1_stub/src/lib.rs', 'consensus_harness/main_stub/Cargo.toml', 'consensus_harness/main_stub/src/main.rs', 'records.json', 'verify.py'])
         manifest = PACKET_DIR / "MANIFEST.sha256"
         lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
         self.assertEqual(len(lines), 12)
