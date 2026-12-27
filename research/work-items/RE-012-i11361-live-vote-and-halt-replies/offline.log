@@ -1,0 +1,35 @@
+Runs on macOS arm64 with rustc/cargo 1.95.0 and Python 3.14.6 with capstone 5.0.7 and numpy 2.3.5. hl-node does not build
+there unmodified: cpufeatures 0.3.1 does not find libc. A rustc wrapper outside the repository gave it the one function it
+needs. No file of the repository was changed for that.
+
+$ python3 -B research/work-items/RE-012-i11361-live-vote-and-halt-replies/halts.py | cmp - halts.txt
+same
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- deployment_tests web_data --test-threads=2
+(the lines about halts, and the result)
+test engine::deployment_tests::info::halted_markets_of_main_are_delisted_as_by_node115 ... ok
+test engine::deployment_tests::l1_votes::a_halted_market_of_the_main_dex_is_delisted_in_the_replies ... ok
+test engine::deployment_tests::a_new_asset_is_halted_until_the_deployer_resumes_it ... ok
+test engine::deployment_tests::l1_votes::a_vote_halts_a_market_of_the_main_dex ... ok
+test engine::deployment_tests::l1_votes::the_third_validator_halts_a_market_and_disables_a_dex ... ok
+test engine::deployment_tests::signed_create_append_halt_disable_and_disk_reload ... ok
+test http_server::web_data::tests::halted_markets_are_marked_as_by_0x2b7d0a0 ... ok
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 518 filtered out; finished in 29.22s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test meta --test refused_writer_replies -- --test-threads=2
+test main_builtin_meta_and_unsupported_scopes ... ok
+test all_perp_metas_projects_only_the_loaded_main_ledger ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test a_custom_margin_table_is_not_reported_as_absent ... ok
+test every_writer_of_the_unserved_stores_is_refused ... ok
+test borrow_lend_replies_match_the_node_115_records_without_reserves ... ok
+test replies_match_the_node_115_records_of_untouched_state ... ok
+test perp_annotation_refuses_the_coins_that_node_115_refuses ... ok
+test the_class_setter_callers_write_no_class ... ok
+test unknown_dexs_and_absent_margin_tables_take_the_error_reply ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+$ bash research/work-items/RE-012-i11361-live-vote-and-halt-replies/controls.sh
+no market of Main is delisted: rejected by 3 tests
+the market after the halted one is delisted: rejected by 3 tests
+the markets that are not halted are delisted: rejected by 3 tests

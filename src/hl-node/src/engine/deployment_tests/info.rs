@@ -321,6 +321,42 @@ fn meta_and_margin_tables_are_those_of_node115() {
     }
 }
 
+/// The replies of `RE-012-i11361-live-vote-and-halt-replies` about Main with a halted set.
+#[test]
+fn halted_markets_of_main_are_delisted_as_by_node115() {
+    use serde_json::json;
+    const TEXT: &str =
+        include_str!("../../../../../research/work-items/RE-012-i11361-live-vote-and-halt-replies/halts.json");
+    let vectors: Vec<Value> = serde_json::from_str(TEXT).unwrap();
+    let home = Home::new("info-halts");
+    let node = Arc::new(RwLock::new(home.engine()));
+    let number = |value: &Value| value.as_u64().unwrap();
+    for case in &vectors {
+        let markets = list(&case["markets"]).map(|row| crate::perp_ledger::PerpMarket {
+            name: row[0].as_str().unwrap().into(),
+            sz_decimals: number(&row[3]) as u8,
+            margin_table: number(&row[1]) as u32,
+            oracle_px: 10,
+            mark_px: 10,
+        });
+        let mut perps = crate::perp_ledger::PerpLedger::default();
+        perps.markets.extend(markets);
+        perps.halted.extend(list(&case["halted"]).map(number));
+        node.write().unwrap().ledgers.perps = perps;
+        let (meta, all) = (case["meta"].as_str().unwrap(), case["all"].as_str().unwrap());
+        assert_eq!(ask(&node, json!({"type": "meta"})), (200, meta.to_owned()), "{}", case["case"]);
+        let reply = ask(&node, json!({"type": "allPerpMetas"}));
+        if list(&case["dexes"]).next().is_none() {
+            assert_eq!(reply, (200, all.to_owned()), "{}", case["case"]);
+        } else {
+            // Without the created DEX, whose row is compared elsewhere.
+            assert_eq!(reply, (200, format!("[{meta}]")), "{}", case["case"]);
+            assert!(all.starts_with(&format!("[{meta},")), "{}", case["case"]);
+        }
+    }
+    assert_eq!(vectors.len(), 10);
+}
+
 /// The replies of `RE-012-i11361-active-asset-data` about created DEXes: xyz and abc of `CREATED` there.
 /// #115 has no reply for a price of 0 and for a table without tiers.
 #[test]

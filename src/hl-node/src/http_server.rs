@@ -632,16 +632,17 @@ fn main_capped_perps(perps: &crate::perp_ledger::PerpLedger) -> Option<BTreeSet<
 }
 
 fn main_perp_meta_snapshot(perps: &crate::perp_ledger::PerpLedger) -> PerpMetaSnapshot {
-    let universe = perps
-        .markets
-        .iter()
-        .map(|market| PerpMetaEntry {
+    // The row builder looks the global ID up in the halted set at +0x4c8 (0x2f18559), for Main as
+    // for the other DEXes. See RE-012-i11361-live-vote-and-halt-replies.
+    let universe = (0..)
+        .zip(&perps.markets)
+        .map(|(asset, market)| PerpMetaEntry {
             name: market.name.clone(),
             sz_decimals: market.sz_decimals,
             max_leverage: market.margin_table as u8,
             margin_table_id: market.margin_table,
             only_isolated: false,
-            is_delisted: false,
+            is_delisted: perps.halted.contains(&asset),
             ..PerpMetaEntry::default()
         })
         .collect();
@@ -810,7 +811,7 @@ pub(crate) fn handle_info_request(
             }
         }
         // The local ledger has only Main/USDC markets and cannot represent a
-        // custom table description or the optional asset flags. The row builder
+        // custom table description or a margin mode. The row builder
         // at 0x2f18430 takes maxLeverage from the zero-bound tier, without the
         // separate default-leverage clamp at 0x420adb0.
         InfoRequest::Meta { dex } if dex.is_empty() && has_builtin_main_meta(eng.perps()) => {

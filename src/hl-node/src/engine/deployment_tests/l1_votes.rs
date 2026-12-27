@@ -3,6 +3,7 @@
 //! For the outcomes less stake decides.
 use super::*;
 use crate::epochs::EpochTracker;
+use crate::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use crate::l1_votes::{Counters, L1Votes, Outcomes};
 use crate::spot_token_deployment::SpotTokenInputs;
 use action_dispatch::l1_vote::VoteKey;
@@ -17,6 +18,8 @@ use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
 use node115_staking::delegation::ActiveValidatorStake;
 use node115_staking::jailing::JailingTime;
 use node115_staking::validator_lifecycle::{RegisteredValidator, ValidatorProfileInput};
+use std::net::Ipv4Addr;
+use std::sync::{Arc, RwLock};
 
 const HOUR: u64 = 3_600_000;
 const DAY: u64 = 24 * HOUR;
@@ -92,6 +95,21 @@ fn poll(node: &mut NodeEngine, ms: u64, bytes: &[u8]) -> [ActionResult; 3] {
         let [reply] = send(node, ms + i, &[action(ms + i, bytes)]).unwrap().try_into().unwrap();
         reply
     })
+}
+
+/// The replies of `/info` over HTTP. The node comes back for the next block.
+fn served<const N: usize>(node: NodeEngine, requests: [&str; N]) -> (NodeEngine, [String; N]) {
+    let node = Arc::new(RwLock::new(node));
+    let config =
+        HttpServerConfig { bind_addr: (Ipv4Addr::LOCALHOST, 0).into(), serve_info: true, serve_evm_rpc: false };
+    let server = LocalHttpServer::start(Arc::clone(&node), config).unwrap();
+    let replies = requests.map(|request| {
+        let reply = http_post(server.local_addr(), "/info", request).unwrap();
+        assert_eq!(reply.status_code, 200, "{request}: {}", reply.body);
+        reply.body
+    });
+    server.stop();
+    (Arc::into_inner(node).unwrap().into_inner().unwrap(), replies)
 }
 
 fn engine(home: &Home) -> NodeEngine {
@@ -417,6 +435,39 @@ fn a_vote_halts_a_market_of_the_main_dex() {
     assert_eq!(node.ledgers.perps.halted, [0].into());
     let node = home.reopen(node);
     assert_eq!(node.ledgers.perps.halted, [0].into());
+}
+
+/// `meta`, `allPerpMetas` and the `meta` of `webData2` before the vote that decides, after it and after
+/// a restart (RE-012-i11361-live-vote-and-halt-replies).
+#[test]
+fn a_halted_market_of_the_main_dex_is_delisted_in_the_replies() {
+    let home = Home::new("l1-halt-replies");
+    let mut node = engine(&home);
+    list_btc(&mut node);
+    let eth = crate::perp_ledger::PerpMarket { name: "ETH".into(), ..node.ledgers.perps.markets[0].clone() };
+    node.ledgers.perps.markets.push(eth);
+    let check = |node: NodeEngine, flag: &str| {
+        let user = r#"{"type":"webData2","user":"0x0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e"}"#;
+        let requests = [r#"{"type":"meta"}"#, r#"{"type":"allPerpMetas"}"#, user, r#"{"type":"meta","dex":"xyz"}"#];
+        let (node, [meta, all, web, created]) = served(node, requests);
+        let row = |name, flag| format!(r#"{{"szDecimals":2,"name":"{name}","maxLeverage":1,"marginTableId":1{flag}}}"#);
+        let want = format!(r#"{{"universe":[{},{}],"collateralToken":0}}"#, row("BTC", ""), row("ETH", flag));
+        assert_eq!(meta, want);
+        // The created DEX has the IDs 10000 and 10001, and no halted market.
+        assert!(!created.contains("isDelisted"), "{created}");
+        assert_eq!(all, format!("[{want},{created}]"));
+        assert!(web.contains(&format!(r#""meta":{want},"assetCtxs":[],"#)), "{web}");
+        node
+    };
+    let (bytes, ms) = (vote(Vote::D("ETH")), START + 10);
+    let mut node = check(node, "");
+    install(&mut node, ms, &bytes);
+    for i in 0..3 {
+        assert_eq!(send(&mut node, ms + i, &[action(ms + i, &bytes)]).unwrap(), [Applied]);
+        node = check(node, if i < 2 { "" } else { r#","isDelisted":true"# });
+    }
+    let node = check(home.reopen(node), r#","isDelisted":true"#);
+    assert_eq!(node.ledgers.perps.halted, [1].into());
 }
 
 #[test]
