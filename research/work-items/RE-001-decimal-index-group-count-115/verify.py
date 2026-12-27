@@ -61,7 +61,18 @@ def fail(message):
     return 1
 
 
+EXPECTED_RELOCATIONS_TXT_EXACT = ["RELA scan for node #115's decimal-index group-count formatter 0x5eeb9c0", 'and its decimal parser 0x61d0df0 (see census.py for the scanner).', '', 'Scanned ranges: .rela.dyn at file offset 0x6be8, length 0x163cc8, and', '.rela.plt at file offset 0x16a8b0, length 0x1a10, 24 bytes per entry,', 'RELATIVE addend in the third qword of each entry.', '', 'Result: no RELATIVE addend equals 0x5eeb9c0 or 0x61d0df0.', 'No vtable/data slot for these windows is claimed; the caller has no', 'direct callers file-wide (virtual-getter shape) and the parser is', 'reached only through direct calls, as pinned by the census.']
+
+def relocations_txt_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_RELOCATIONS_TXT_EXACT else 'relocations.txt'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if relocations_txt_exact_mismatch(open(_exact_dir / 'relocations.txt').read().splitlines()):
+        raise AssertionError('relocations.txt exact mismatch')
     data = BINARY.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("work binary digest mismatch")
