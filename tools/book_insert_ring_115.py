@@ -597,6 +597,11 @@ def decode(read, va):
                               8 if wide else 4,
                               cc=1 if three == 0xF0 else width)
             raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xB8 and rep and not repne:
+            # POPCNT needs the F3 prefix; the bare form is JMPE and
+            # stays undecodable here.
+            reg, rm = modrm()
+            return finish("popcnt", ("r", reg), rm, width)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1172,6 +1177,13 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "popcnt":
+            source = self.get(row.b, width)
+            self.put(row.a, width, bin(source).count("1"))
+            # ZF reflects a zero source; CF/OF/SF/PF are cleared
+            # (AF is undefined and not modelled here).
+            self.cf = self.of = self.sf = self.pf = False
+            self.zf = source == 0
         else:
             self.step_vector(row, op)
         return row.next
