@@ -60,6 +60,13 @@ def _text(value, name):
 def dispatch_full(verification, flags, type_, opts_plus04, opts_plus28,
                   rec_d9_bit0, rec_d9_bit7):
     """Full dispatch including the record+0xd9 bit tests."""
+    # TYPE_21/TYPE_22/FLAGS_SKIP_BIT route the entry:
+    # rebound, a skipped entry emitted through a foreign
+    # block.
+    if globals().get("TYPE_21") != 21 or \
+            globals().get("TYPE_22") != 22 or \
+            globals().get("FLAGS_SKIP_BIT") != 0x2000:
+        raise ValueError("dispatch constants are not pinned")
     # Validate each field only on the arm that reads it, so a
     # skipped entry's unread fields stay unread.
     if _dword(verification, "verification") in (4, 5):
