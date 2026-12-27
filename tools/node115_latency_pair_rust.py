@@ -7,6 +7,24 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import latency_projection_static as native
 import gas_auction_price as generic
+
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
 class Memory(generic.Memory):
  def allowed(self,a,n,write=False):
   if generic.STACK_TOP-0x100+0x48<=a and a+n<=generic.STACK_TOP-0x100+0x50:return
@@ -60,7 +78,7 @@ import capstone
 def oracle(binary=native.TARGET):
  blob=Path(binary).read_bytes()
  if len(blob)!=105896032 or hashlib.sha256(blob).hexdigest()!=native.SHA:raise ValueError('pinned node115 identity mismatch')
- record=native.analyze(blob);assert record==json.loads((native.PACKET/'records.json').read_text());image=generic.Image(blob);engine=Engine(image)
+ record=native.analyze(blob);assert record==_strict_json_loads((native.PACKET/'records.json').read_text());image=generic.Image(blob);engine=Engine(image)
  swords=[-(1<<63),-(1<<63)+1,-(1<<53)-1,-121,-61,-60,-2,-1,0,1,2,59,60,61,119,120,(1<<53)-1,1<<53,(1<<53)+1,(1<<63)-2,(1<<63)-1]
  nwords=[-(1<<31),-1000000001,-1000000000,-1,0,1,999999999,1000000000,1000000001,(1<<31)-1]
  pairs={(s,n) for s in swords for n in nwords};state=0x1151a7
@@ -100,12 +118,12 @@ def sha(raw):return hashlib.sha256(raw).hexdigest()
 def build(binary,rustc,output):
  import subprocess
  output=Path(output);need(not output.exists(),'output must be new')
- result=oracle(binary);freeze=json.loads((PACKET/'FREEZE.json').read_text())
+ result=oracle(binary);freeze=_strict_json_loads((PACKET/'FREEZE.json').read_text())
  need(sha(result['inputs'])==freeze['input_sha256'] and sha(result['expected'])==freeze['expected_sha256'],'frozen expectations differ before compiler')
- need(result['record']==json.loads((PACKET/'native-records.json').read_text()),'owner record differs')
- need(json.loads(json.dumps(result['controls']))==json.loads((PACKET/'native-controls.json').read_text()),'native controls differ')
- need(result['selected_instructions']==json.loads((PACKET/'selected-instructions.json').read_text()),'selected instruction rows differ')
- need(result['conversions']==json.loads((PACKET/'conversion-bindings.json').read_text()),'conversion widths differ')
+ need(result['record']==_strict_json_loads((PACKET/'native-records.json').read_text()),'owner record differs')
+ need(_strict_json_loads(json.dumps(result['controls']))==_strict_json_loads((PACKET/'native-controls.json').read_text()),'native controls differ')
+ need(result['selected_instructions']==_strict_json_loads((PACKET/'selected-instructions.json').read_text()),'selected instruction rows differ')
+ need(result['conversions']==_strict_json_loads((PACKET/'conversion-bindings.json').read_text()),'conversion widths differ')
  need((COMPONENT/'target-smoke.tsv').read_bytes()==(PACKET/'target-smoke.tsv').read_bytes(),'smoke fixture differs')
  version=subprocess.check_output([str(rustc),'-Vv'],text=True);need(version.startswith('rustc 1.94.1 ('),'pinned Rust1.94.1 required')
  source=(COMPONENT/'lib.rs').read_text();mutations=[('divisor','1_000_000_000.0','1_000_000.0'),('cap','value.min(60.0)','value.min(120.0)'),('correction','wide < 0','wide < -1'),('saved-value','saved_value: value,','saved_value: value.min(60.0),')]
