@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3926-round-predicate-57d4af0",
+      "component": "consensus",
+      "target": "node115",
+      "start": 92097264,
+      "end": 92099964,
+      "label": "Round latency retention in ring storage (1953 fixed bytes differ)",
+      "boundary_basis": "Whole predicate symbol and node FDE, unequal code and unwind",
+      "target_body_sha256": "a1c54e960a8123c156a688f914dd8f2a53d8782ab2a17cc5ea4075f1ccde1b69",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-round-predicate/object.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2700,
+        "body_sha256": "304de458370f188b7377b1b5856a1350081ccfd55a5342ab11e9078fd1c7489a"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO unlinked retain closure",
+      "evidence": "research/work-items/RE-008-i3926-round-predicate/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-round-predicate/records.json",
+        "pointer": [
+          "compiler",
+          "fields"
+        ]
+      }
+    }
+  ]
+}
