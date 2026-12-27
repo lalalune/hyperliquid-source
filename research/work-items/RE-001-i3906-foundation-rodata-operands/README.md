@@ -20,8 +20,11 @@ The target supplies placement. Compiler records supply all comparison bytes.
 
 Two users share 0x453040. The [EVM RPC list](../RE-002-i3922-evm-rpc-list-data-1226/)
 already registers those 16 bytes on main at `3a2ab957b18`. Replay verifies
-the shared extent and digest. The Foundation shard therefore adds 55
-windows and 1,290 bytes. Three loads by 0x15ec360 cover the 43 bytes at
+the shared extent and digest. At 0x4598a0 the 0.32 constant loaded by
+0x4da7e20 also occurs as the final eight bytes of the [Info API
+struct](../RE-015-node115-agy-infoapi-data-closure/) at 0x459898 on
+`adeb079f570`. Replay checks the full struct digest and the f64 slice.
+The Foundation shard adds 54 windows and 1,282 bytes. Three loads by 0x15ec360 cover the 43 bytes at
 0x46a374 at offsets 0, 16 and 27. The last two loads overlap by five bytes.
 Replay verifies the source suffixes and coalesces matching ranges. Together
 the 59 sites account for 58 distinct referenced addresses.
