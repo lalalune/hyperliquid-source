@@ -2,7 +2,7 @@
 //! This projection covers an unchanged reserve clock. The caller resolves
 //! the token and passes the rounded minimum in wei for deposits (0x4217e60).
 
-use crate::state_guards::{try_bole_amount, BoleSimulationMode};
+use crate::state_guards::{try_bole_amount, BoleAccess, BoleOperation, BoleSimulationMode};
 
 const SCALE: u64 = 100_000_000_000_000;
 
@@ -378,6 +378,34 @@ impl SingleTokenAccount {
             |amount| self.attempt(*reserve, op, mode, minimum, amount),
             |_| true,
         )
+    }
+
+    /// In-place outflow at 0x55defd0 with a resolved reserve. The caller
+    /// supplies the override when present. Denied, empty and refused
+    /// quotes all leave the account and reserve unchanged and return zero.
+    pub fn simulate_same_time(
+        &mut self,
+        reserve: &mut Reserve,
+        op: Outflow,
+        mode: BoleSimulationMode,
+        access: BoleAccess,
+    ) -> u64 {
+        let operation = match op {
+            Outflow::Borrow => BoleOperation::Borrow,
+            Outflow::Withdraw => BoleOperation::Withdraw,
+        };
+        if !access.can_simulate(operation) {
+            return 0;
+        }
+        let Ok(Some(change)) = self.quote_same_time(reserve, op, mode) else {
+            return 0;
+        };
+        match op {
+            Outflow::Borrow => self.borrow = change.leg,
+            Outflow::Withdraw => self.supply = change.leg,
+        }
+        *reserve = change.reserve;
+        change.moved
     }
 
     fn attempt(

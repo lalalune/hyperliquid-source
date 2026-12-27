@@ -97,9 +97,9 @@ fn compare_deposit_quotes() {
 }
 
 #[test]
-fn single_token_outflows_match_three_node_paths() {
+fn single_token_outflows_match_quotes_and_in_place_simulation() {
     use l1_shared::bole_quote::{Outflow, SingleTokenAccount};
-    use l1_shared::state_guards::BoleSimulationMode;
+    use l1_shared::state_guards::{BoleAccess, BoleSimulationMode};
     let data = include_str!("../../../research/work-items/RE-001-i3914-bole-quote-115/outflow.txt");
     assert_eq!(data.lines().skip(1).count(), 504);
     for row in data.lines().skip(1) {
@@ -177,6 +177,33 @@ fn single_token_outflows_match_three_node_paths() {
                 )
             }
         };
+        for (enabled, blocked) in [(false, false), (true, true), (true, false)] {
+            let access = BoleAccess {
+                block_borrow: false,
+                require_supply_liquidity: false,
+                enabled,
+                block_borrow_and_withdraw: blocked,
+            };
+            let (mut account, mut reserve) = (a, r);
+            let moved = account.simulate_same_time(&mut reserve, op, mode, access);
+            let (mut expected, mut pool) = (a, r);
+            let mut amount = 0;
+            if enabled && !blocked && n(16) < 2 {
+                let words: Vec<u64> = f[17].split(',').map(|w| w.parse().unwrap()).collect();
+                let (leg, side) = match op {
+                    Outflow::Borrow => (&mut expected.borrow, &mut pool.borrow),
+                    Outflow::Withdraw => (&mut expected.supply, &mut pool.supply),
+                };
+                amount = words[0];
+                leg.shares = words[1];
+                leg.carried = words[2];
+                side.total_shares = words[3];
+                pool.cash = words[4];
+                pool.realized_fees = words[5];
+                pool.pending_fees = words[6];
+            }
+            assert_eq!((moved, account, reserve), (amount, expected, pool), "{row}");
+        }
         assert_eq!((tag, state), (n(16), f[17].to_owned()), "{row}");
     }
 }

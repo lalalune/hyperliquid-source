@@ -209,3 +209,38 @@ decimal counts, a supplied reserve and equal timestamps. Portfolio-wide
 aggregation, interest over elapsed time and the enclosing exchange
 check remain open. The selected margin is sufficient for these two
 modes. No general account classifier or identity credit follows.
+
+## In-place outflows at 0x55defd0
+
+[inline.py](inline.py) interprets the 9978-byte FDE ending at 0x55e16ca
+with six captured pointers and operation 0 or 3. It compares each of
+the 504 one-token cases to the result and reserve update arguments of
+0x2c62820. Both mode bytes are direct fixtures. The [caller study](../RE-001-i3914-bole-levels-115/)
+limits what can be inferred about their use. The in-place variant calls
+0x5493080 for valuation and passes the policy record to 0x5a0b300.
+
+There are four runs per case. The override container has capacity one,
+either empty or holding the token. In the latter run the backing reserve
+has zero cash while the override retains the fixture balance. The user
+at capture +0x20 either owns a one-position allocation or starts with
+word 0x8000000000000001 and a pointer to a separate user. The latter
+path reads through the pointer at 0x55df00e and skips the old allocation
+release at 0x55e144b. The original borrowed user stays unchanged.
+
+On success 0x55e155e..0x55e1595 writes the 56-byte user into the capture's
+destination. The call to 0x4dd2ca0 at 0x55e15ab inserts or replaces the
+184-byte keyed reserve. The harness follows that call and both insertion
+helpers, 0x57eb7c0 and 0x5816410. It checks the full row, container
+header, user and 40-byte cloned position, and the moved amount returned
+in RAX. The base reserve stays unchanged. No-op and refused results
+return zero with unchanged destinations and no retained clone. The
+allocation hooks check release of the old position only on owned success.
+
+Run `python3 -B "$q/inline.py"` and the same Rust test. [inline.log](inline.log)
+records 1216 commits, 644 no-ops and 156 refusals. Twelve further
+disabled or blocked calls bypass all tracked helpers. Changing the
+access branch, the user store or the returned register independently
+breaks the comparison. The Rust method simulates the state changes for
+an already selected reserve and account. Container allocation, tree
+storage, inflow checks, elapsed time and multiple positions remain
+outside that implementation. This replay gives no byte identity credit.
