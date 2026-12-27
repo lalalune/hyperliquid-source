@@ -94,6 +94,17 @@ never references it); the two are connected by the shared
 encoding and the shared drop body, and the method's tag-0
 arm dereferences statics of exactly the 0x6400488 layout.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -358,7 +369,7 @@ def slot_records(data, rel):
 
 def body_map(data):
     _, rows, _ = fde_extents(data)
-    return {f['start']: f for f in rows}
+    return strict_dict_comp(((f['start']), (f)) for f in (rows))
 
 
 def bodies(data, fdes):
@@ -764,7 +775,7 @@ def decode_export(asm, start, end, blob):
             total += len(m.group(2).split())
     require(total == len(blob), 'objdump byte total mismatch')
     for va in PIN_STARTS.get(
-            {v: k for k, v in BODIES.items()}[start], []):
+            strict_dict_comp(((v), (k)) for k, v in (BODIES.items()))[start], []):
         require(va in starts,
                 f'objdump export misses pin site {va:#x}')
 
