@@ -377,6 +377,8 @@ class IdentityTest(unittest.TestCase):
         with open(os.path.join(
                 PACKET, "bintableinit_caller_walk_4sites.hex"), "rb") as fh:
             self.assertEqual(len(fh.read()), 2228)
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-lu-bintableinit-caller-4sites-walk/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['../../../tests/test_node115_lu_bintableinit_caller_walk_4sites.py', '../../../tests/test_node115_lu_bintableinit_caller_walk_4sites_identity.py', '../../../tools/node115_lu_bintableinit_caller_walk_4sites.py', 'EVIDENCE.md', 'README.md', 'bintableinit_caller_walk_4sites.hex', 'bintableinit_caller_walk_4sites.objdump.txt', 'records.json'])
         with open(os.path.join(PACKET, "MANIFEST.sha256"), "rb") as fh:
             entries = mod._manifest_entries(
                 mod._decode_text(fh.read(), "MANIFEST.sha256"),
