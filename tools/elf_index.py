@@ -238,7 +238,7 @@ def target_for(release):
     # A release label is one canonical path component, never a
     # traversal or respelling that names a different artifact tree.
     if (type(release) is not str or not release.isascii()
-            or not release.isdigit() or str(int(release)) != release):
+            or not (release.isascii() and release.isdigit()) or str(int(release)) != release):
         raise ValueError(f'Unknown release: {release!r}')
     return (f'artifacts/node/{release}/hl-node',
             f'research/imported/hl-node-{release}.inventory.json',
