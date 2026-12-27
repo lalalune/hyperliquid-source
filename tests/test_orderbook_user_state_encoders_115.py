@@ -14,6 +14,8 @@ WANT = {0x59160A0: 1417, 0x5916810: 834, 0x5916B60: 1560, 0x5917360: 834, 0x5917
 
 class BookUserStateEncoders115Test(unittest.TestCase):
     def test_manifest(self) -> None:
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-006-i3915-book-user-state-encoders/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'cases.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/k/Cargo.toml', 'harness/k/src/lib.rs', 'harness/l/Cargo.toml', 'harness/l/src/lib.rs', 'offline.log', 'records.json', 'verify.py'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
