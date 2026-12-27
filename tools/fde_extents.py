@@ -14,6 +14,25 @@ from elf_index import expected_unwind_count, sections, unwind_index
 # Same one validated inventory reader as elf_index/reproduce; this module
 # used to carry its own weaker copy (see elf_index).
 from reproduce import load_inventory  # noqa: E402,F401  (re-exported)
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,7 +81,7 @@ def sleb(data, pos, end):
 def sdata4(data, pos, end):
     if pos + 4 > end:
         raise ValueError('Truncated encoded pointer')
-    return struct.unpack_from('<i', data, pos)[0], pos + 4
+    return _unpack_from_strict('<i', data, pos)[0], pos + 4
 
 
 def pcrel(data, pos, end, base_va, offset_base):
@@ -145,7 +164,7 @@ def eh_frame_records(data, secs=None):
     while pos < limit:
         if pos + 4 > limit:
             raise ValueError('Truncated .eh_frame length')
-        length = struct.unpack_from('<I', data, pos)[0]
+        length = _unpack_from_strict('<I', data, pos)[0]
         if length == 0:
             terminated = True
             if any(data[pos + 4:limit]):
@@ -156,7 +175,7 @@ def eh_frame_records(data, secs=None):
         body, end = pos + 8, pos + 4 + length
         if length < 4 or end > limit:
             raise ValueError(f'.eh_frame record outside section at {va + pos - base:#x}')
-        cie_delta = struct.unpack_from('<I', data, pos + 4)[0]
+        cie_delta = _unpack_from_strict('<I', data, pos + 4)[0]
         if cie_delta == 0:
             cie = parse_cie(data, pos, body, end, va, base)
             cies[cie['va']] = cie
@@ -203,7 +222,7 @@ def fde_extents(data):
     cies, fdes = eh_frame_records(data, secs)
     frame = next(s for s in secs if s['name'] == '.eh_frame')
     header = next(s for s in secs if s['name'] == '.eh_frame_hdr')
-    frame_ptr = header['address'] + 4 + struct.unpack_from('<i', data, header['offset'] + 4)[0]
+    frame_ptr = header['address'] + 4 + _unpack_from_strict('<i', data, header['offset'] + 4)[0]
     if frame_ptr != frame['address']:
         raise ValueError('.eh_frame_hdr eh_frame_ptr does not name .eh_frame')
     # SHT_NOBITS sections have no file contents, so an executable one cannot
