@@ -18,6 +18,7 @@ The tool runs the real code bytes of each body in the shared concrete evaluator
 (tools/decimal_scaled_u64.py) with every callee replaced by a recording stub, and
 compares the recorded call log and return value with an independent Python model.
 """
+import os
 from pathlib import Path
 import hashlib
 import json
@@ -804,4 +805,20 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    try:
+        sys.exit(main(sys.argv))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
