@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from replaced_rows import packet_rows
-
 import hashlib
 import importlib.util
 import json
@@ -28,6 +26,7 @@ class ReplicaBucketLookupTests(unittest.TestCase):
         cls.computed = verify.analyze()
 
     def test_manifest(self) -> None:
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/app/Cargo.toml', 'harness/app/src/main.rs', 'harness/secrets/Cargo.toml', 'harness/secrets/src/lib.rs', 'offline.log', 'ours.bin', 'ours.json', 'records.json', 'verify.py'})
         lines = [x for x in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines() if x.strip()]
         self.assertGreaterEqual(len(lines), 8)
         for line in lines:
@@ -66,7 +65,6 @@ class ReplicaBucketLookupTests(unittest.TestCase):
         shard = json.loads((ROOT / "research/byte-windows/fp-foundation.json").read_text(encoding="utf-8"))
         hits = [w for w in shard["windows"] if w["id"] == WINDOW_ID]
         self.assertEqual(len(hits), 1)
-        hits = packet_rows(ROOT, hits, "RE-015-node115-replica-bucket-lookup")
         self.assertEqual(hits[0]["component"], "foundation")
         self.assertEqual((hits[0]["start"], hits[0]["end"]), (verify.FN_VA, verify.FN_END))
         self.assertEqual(hits[0]["target_body_sha256"], self.rec["function"]["node_sha256"])
