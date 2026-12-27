@@ -36,6 +36,37 @@ import json
 import pathlib
 import struct
 import sys
+def _split_ascii_lines(text, keepends=False):
+    """Split text into lines on \n only (\r\n/\r normalised).
+
+    Unlike str.splitlines(), form feed, vertical tab, \x1c-\x1e,
+    NEL and U+2028/U+2029 inside a line do not start a new line,
+    so line numbers/counts stay aligned with the original bytes.
+    Trailing-newline, empty-input and keepends behaviour match
+    splitlines() for ordinary \n/\r\n/\r text.
+    """
+    if isinstance(text, bytes):
+        nl, cr = b"\n", b"\r"
+    else:
+        nl, cr = "\n", "\r"
+    parts = []
+    start = 0
+    i = 0
+    while i < len(text):
+        ch = text[i:i + 1]
+        if ch == nl or ch == cr:
+            end = i + 1
+            if ch == cr and text[end:end + 1] == nl:
+                end += 1
+            parts.append(text[start:end] if keepends
+                         else text[start:i])
+            i = start = end
+        else:
+            i += 1
+    if start < len(text):
+        parts.append(text[start:])
+    return parts
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -3966,7 +3997,7 @@ def family_generate(key, out):
 
 
 def control_counts(path):
-    rows = path.read_text().splitlines()[1:]
+    rows = _split_ascii_lines(path.read_text())[1:]
     detected = sum(1 for r in rows if r.split("\t")[2] in ("detected", "1", "True"))
     return len(rows), detected
 
@@ -3987,7 +4018,7 @@ def generate(out, full=False, parallel=True):
         (out / f"{k}-summary.json").unlink()
         cases = out / f"{k}-cases.tsv"
         text = cases.read_bytes()
-        lines = text.decode().splitlines()
+        lines = _split_ascii_lines(text.decode())
         rows = lines[1:]
         if any(r.rsplit("\t", 1)[-1] != "yes" for r in rows):
             fail(f"family {k}: a case row is not a match")
