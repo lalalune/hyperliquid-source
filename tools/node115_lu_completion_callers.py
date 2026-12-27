@@ -54,6 +54,25 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 SLUG = "RE-001-node115-lu-completion-callers"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -727,7 +746,7 @@ def _elf_sections(data):
         off = e_shoff + index * 64
         if off + 64 > len(data):
             raise ValueError("ELF section header %d is truncated" % index)
-        return struct.unpack_from("<IIQQQQIIQQ", data, off)
+        return _unpack_from_strict("<IIQQQQIIQQ", data, off)
 
     first = header(0)
     if e_shnum == 0:
@@ -859,7 +878,7 @@ def _parse_eh_frame(data, base_va):
     while pos < n:
         if pos + 4 > n:
             raise ValueError(".eh_frame record header is truncated")
-        length = struct.unpack_from("<I", data, pos)[0]
+        length = _unpack_from_strict("<I", data, pos)[0]
         if length == 0:
             if any(data[pos:n]):
                 raise ValueError(".eh_frame terminator has trailing bytes")
@@ -869,7 +888,7 @@ def _parse_eh_frame(data, base_va):
         if length < 4 or pos + 4 + length > n:
             raise ValueError(".eh_frame record escapes the section")
         rec_end = pos + 4 + length
-        cie_id = struct.unpack_from("<I", data, pos + 4)[0]
+        cie_id = _unpack_from_strict("<I", data, pos + 4)[0]
         if cie_id == 0:
             body = pos + 8
             if body >= rec_end:
@@ -942,8 +961,8 @@ def _parse_eh_frame(data, base_va):
             if pos + 16 > rec_end:
                 raise ValueError("FDE record is truncated")
             field = pos + 8
-            loc = struct.unpack_from("<i", data, field)[0] + field + base_va
-            rng = struct.unpack_from("<I", data, field + 4)[0]
+            loc = _unpack_from_strict("<i", data, field)[0] + field + base_va
+            rng = _unpack_from_strict("<I", data, field + 4)[0]
             _range_pair(loc, loc + rng, "FDE range")
             fdes.append((loc, loc + rng))
         pos = rec_end
@@ -1026,7 +1045,7 @@ def _rela_entries(data):
     _nm, _typ, _addr, off, size, entsize = sections[".rela.dyn"]
     if entsize != 24 or size % entsize:
         raise ValueError(".rela.dyn entry identity is not exact")
-    return [struct.unpack_from("<QQq", data, off + i * entsize)
+    return [_unpack_from_strict("<QQq", data, off + i * entsize)
             for i in range(size // entsize)]
 
 
@@ -1856,7 +1875,7 @@ def _rel32_census_scan(text_bytes, text_va, opcode, target):
     found = {}
     for i in range(max(len(text_bytes) - 4, 0)):
         if text_bytes[i] == opcode:
-            rel = struct.unpack_from("<i", text_bytes, i + 1)[0]
+            rel = _unpack_from_strict("<i", text_bytes, i + 1)[0]
             va = text_va + i
             if va + 5 + rel == target:
                 found[va] = text_bytes[i:i + 5].hex()
@@ -1985,7 +2004,7 @@ def verify(root, packet_dir, binary_path):
                                      "call site")
                 if image[off:off + 5].hex() != hexbytes:
                     fail(f"call bytes at {site:#x} mismatch")
-                rel = struct.unpack_from("<i", image, off + 1)[0]
+                rel = _unpack_from_strict("<i", image, off + 1)[0]
                 if site + 5 + rel != target:
                     fail(f"call at {site:#x} targets "
                          f"{site + 5 + rel:#x}")
@@ -2047,7 +2066,7 @@ def verify(root, packet_dir, binary_path):
             fail("panic message mismatch")
         loc_off = _mapped_offset(sections, 0x649CC08, 24, 0x2000,
                                  "panic Location")
-        _q0, ln, line_no, col_no = struct.unpack_from(
+        _q0, ln, line_no, col_no = _unpack_from_strict(
             "<QQII", image, loc_off)
         _info, addend = rows.get(0x649CC08, (None, None))
         if addend != 0x4402CD or (ln, line_no, col_no) != (24, 64, 17):
