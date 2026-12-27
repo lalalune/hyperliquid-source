@@ -18,6 +18,8 @@ class TestP06L1MapReaders(unittest.TestCase):
         self.assertIn("verified", proc.stdout)
 
     def test_manifest_lockfile_and_shard(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-p06-l1map-readers/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'census.json', 'census.py', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/b/Cargo.toml', 'harness/b/src/main.rs', 'harness/l/Cargo.toml', 'harness/l/src/combos.rs', 'harness/l/src/combos2.rs', 'harness/l/src/ids.rs', 'harness/l/src/l1.rs', 'harness/l/src/lib.rs', 'offline.log', 'plan.json'])
         for line in (PKT / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
