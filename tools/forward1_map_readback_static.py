@@ -73,6 +73,19 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import ROOT
@@ -527,7 +540,7 @@ _LINE = re.compile(r'^\s+([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
 
 def text_instructions(text):
     result = []
-    for line in text.splitlines():
+    for line in _evidence_lines(text):
         match = _LINE.match(line)
         if match:
             result.append((int(match.group(1), 16), match.group(2)))
@@ -1042,7 +1055,7 @@ def generate(binary, output):
               list(OWNERS.values()) + list(BOUNDARIES.values())]
     lines = [
         line.replace(str(binary), '<authenticated-node115>')
-        for line in raw.splitlines()
+        for line in _evidence_lines(raw)
         if any(f'pc={start:016x}..{end:016x}' in line
                for start, end in ranges)
     ]
