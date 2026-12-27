@@ -480,6 +480,14 @@ def decode(read, va):
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
+        if two == 0x38 and window[pos] == 0x2A and opsize and not rep and not repne:
+            # SSE4.1 MOVNTDQA (66 0F 38 2A): aligned 16-byte load, memory
+            # source only
+            pos += 1
+            reg, rm = modrm(True)
+            if rm[0] != "m":
+                raise EvidenceError("movntdqa register operand at %#x" % va)
+            return finish("movntdqa", ("x", reg), rm, 16)
         if two == 0xC5 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 7
@@ -1791,6 +1799,8 @@ class Machine:
         elif op == "movmskpd":
             value = self.xmm[row.b[1]]
             self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "movntdqa":
+            self.xmm[row.a[1]] = self.vector(row.b)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
