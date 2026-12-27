@@ -1,10 +1,46 @@
-# RE-010 #3912 · Two readers that are not matched yet: 0x20f00b0 and 0x46c6460
+# RE-010 #3912 · Reader comparisons: 0x20f00b0 and 0x46c6460
 
 Component `action-wire`. Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses. The node is read as data and
 never run; nothing that is built is run. rustc 1.95.0, no added passes, no flags for code generation, no edited library.
 
-**Neither function is a match. No window is registered, no owner is changed and nothing here counts for a gate.** The packet keeps the
+## Same-build comparison at 0x20f00b0
+
+The [three-unit result](../RE-010-node115-multisig-payload-20f00b0/README.md)
+reproduced the reader and its cleanup order. This follow-up tests whether the
+four-unit action harness can reproduce that result together with the
+74-byte missing-field routine. The earlier failures below remain controls.
+
+In the scratch crate, use the wrapped user model, retain a zero-size boxed
+marker as in #53443 and take the address of Serde's specialized
+`missing_field::<Action, serde_json::Error>` directly. Two clean builds under
+`work/ms4/directfresh` and an incremental build under `work/ms3/base` gave
+the [same comparison](multisig/matched.log). The complete 4,570-byte
+unlinked reader equals the three-unit object, including all 101 relocation
+slots. Its 4,166 fixed bytes and unwind agree with #115. The comparison
+ignores trailing CFI padding and compares the LSDA. It maps only the
+historical *reference keys* +4430 and +4448 to +4476 and +4494. No code
+or exception handlers are rearranged.
+
+The verifier follows symbols in the new objects before checking their bodies
+against the saved helpers. It separately checks the replacement at 0x2bd6070.
+**20 of 21** direct helper bodies agree outside relocation fields in this
+build. The drop at 0x2c97a00 still compiles to 5,009 bytes against 4,192.
+The previous wrapper with the same marker gives a matching parent but only
+71 bytes at 0x2bd6070, rejected as `missing helper shape`. A build in the
+shorter directory `work/ms4/replay20` produced no 4,570-byte candidate.
+The build remains sensitive to its environment. These observations do not
+identify the original crate layout or prove every helper or data target.
+
+```sh
+p=research/work-items/RE-010-node115-action-wire-open-readers/multisig
+WRAPPED_USER=1 MATCH_READER=1 bash "$p/build.sh" work/ms4/directfresh
+python3 -B "$p/matched.py" --objects work/ms4/directfresh/objects
+```
+
+## Original open candidates
+
+**Neither original candidate is a match. No window is registered, no owner is changed and nothing here counts for a gate.** The packet keeps the
 nearest compiled body of each, its true distance, and what was tried.
 
 | Node function | Bytes, node / built | Bytes that differ outside the relocation fields | Unwind record |
