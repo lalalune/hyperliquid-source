@@ -427,7 +427,7 @@ def decode_location(image, va):
 def ceil_div100(fee, mut=()):
     if type(fee) is not int or type(mut) is not tuple:
         raise ValueError("ceil div100 requires exact int fee and tuple mut")
-    q, r = divmod(fee, 100)
+    q, r = divmod(fee & U64, 100)
     if "floor" in mut:
         return q
     if "always_up" in mut:
@@ -999,6 +999,7 @@ def rate_spec(x, mult, mut=()):
     """Scale a charge by the f64 multiplier with the same saturation steps as the body."""
     if type(x) is not int or type(mult) is not float or type(mut) is not tuple:
         raise ValueError("rate spec requires exact int x, float mult and tuple mut")
+    x &= U64  # x arrives in rsi
     if x > (RATE_SPLIT + 1 if "split_off" in mut else RATE_SPLIT):
         return x
     signed = x - (1 << 64) if x >> 63 else x
@@ -1049,6 +1050,7 @@ def rate_run(image, x, mult):
 def rowget_spec(length, base, idx, mut=()):
     if type(length) is not int or type(base) is not int or type(idx) is not int or type(mut) is not tuple:
         raise ValueError("rowget spec requires exact int length/base/idx and tuple mut")
+    length, base, idx = length & U64, base & U64, idx & U64
     if idx > length if "idx_gt" in mut else idx >= length:
         return "panic_row"
     return (base + idx * (0x511 if "stride" in mut else ROW_STRIDE)) & U64
@@ -1088,6 +1090,7 @@ def usdc_run(image, block):
 def usdc_spec(block):
     if type(block) is not int:
         raise ValueError("usdc spec requires exact int block")
+    block &= U64  # the allocation block pointer is a qword
     if block == 0:
         return "alloc_error"
     return ([("alloc", 4)], 4, block, 4, b"USDC")
