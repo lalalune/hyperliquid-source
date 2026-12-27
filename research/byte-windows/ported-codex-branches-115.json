@@ -1500,6 +1500,106 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3924-trailing-stop-extent-285d440",
+      "label": "trailing-stop handler (central) with unmatched Rust extent",
+      "start": 42325056,
+      "end": 42328323,
+      "component": "action-dispatch",
+      "target": "node115",
+      "target_body_sha256": "702fa148dd6448a5836326efecfaedc62a48436d938276b95606da20abe77912",
+      "comparison_mode": "extent-mismatch",
+      "source_kind": "Rust 1.95.0, unlinked handler model with opaque calls",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-handler-layouts/objects.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 3359,
+        "body_sha256": "1ca781f850267ff333972a9ce45a1edc35a2b2072856cea5c44f3776426cebf8"
+      },
+      "evidence": "research/work-items/RE-010-i3924-handler-layouts/records.json",
+      "boundary_basis": "Complete node #115 FDE and complete Rust function symbol, unequal lengths"
+    },
+    {
+      "id": "node115-i3924-trailing-stop-extent-514a080",
+      "label": "trailing-stop handler (timed) with unmatched Rust extent",
+      "start": 85237888,
+      "end": 85240903,
+      "component": "action-dispatch",
+      "target": "node115",
+      "target_body_sha256": "8e2e22e1a61b0c39d424c4d3b0c9005e6f5eda722c3106278dc8afcce5afc141",
+      "comparison_mode": "extent-mismatch",
+      "source_kind": "Rust 1.95.0, unlinked handler model with opaque calls",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-handler-layouts/objects.bin",
+        "encoding": "binary",
+        "offset": 3359,
+        "length": 3097,
+        "body_sha256": "bb4a8f6bee221da16279ca7cc4d6ce70b09a933c0aee2ad1ea509ae675ced35d"
+      },
+      "evidence": "research/work-items/RE-010-i3924-handler-layouts/records.json",
+      "boundary_basis": "Complete node #115 FDE and complete Rust function symbol, unequal lengths"
+    },
+    {
+      "id": "node115-i3924-trailing-stop-extent-514ac50",
+      "label": "trailing-stop handler (recording) with unmatched Rust extent",
+      "start": 85240912,
+      "end": 85243927,
+      "component": "action-dispatch",
+      "target": "node115",
+      "target_body_sha256": "bda8ccd34a8ef3b788562628209270f29408f927fc78880e6de11eebc952bcec",
+      "comparison_mode": "extent-mismatch",
+      "source_kind": "Rust 1.95.0, unlinked handler model with opaque calls",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-handler-layouts/objects.bin",
+        "encoding": "binary",
+        "offset": 6456,
+        "length": 3097,
+        "body_sha256": "06c1a2be9bca4ebea854a8cd70b1ff87a3cd45e534c02d4b1773377f9ee82431"
+      },
+      "evidence": "research/work-items/RE-010-i3924-handler-layouts/records.json",
+      "boundary_basis": "Complete node #115 FDE and complete Rust function symbol, unequal lengths"
+    },
+    {
+      "id": "node115-i3924-liquidation-extent-523e710",
+      "label": "liquidation handler (timed) with unmatched Rust extent",
+      "start": 86238992,
+      "end": 86243180,
+      "component": "action-dispatch",
+      "target": "node115",
+      "target_body_sha256": "3f0c7c18b3609b5a52b841a299a3c2be1684d5db20b23d4b4fcc11ed8b2046b0",
+      "comparison_mode": "extent-mismatch",
+      "source_kind": "Rust 1.95.0, unlinked handler model with opaque calls",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-handler-layouts/objects.bin",
+        "encoding": "binary",
+        "offset": 9553,
+        "length": 4176,
+        "body_sha256": "5493c85dc2b24eb534e2840a55a626127968eed307b850fa8272c96da7460ffe"
+      },
+      "evidence": "research/work-items/RE-010-i3924-handler-layouts/records.json",
+      "boundary_basis": "Complete node #115 FDE and complete Rust function symbol, unequal lengths"
+    },
+    {
+      "id": "node115-i3924-liquidation-extent-523d6b0",
+      "label": "liquidation handler (recording) with unmatched Rust extent",
+      "start": 86234800,
+      "end": 86238988,
+      "component": "action-dispatch",
+      "target": "node115",
+      "target_body_sha256": "4543f071a10912ff364bebd0c96be73ff4d644c94d98407171ec76674e268109",
+      "comparison_mode": "extent-mismatch",
+      "source_kind": "Rust 1.95.0, unlinked handler model with opaque calls",
+      "source": {
+        "path": "research/work-items/RE-010-i3924-handler-layouts/objects.bin",
+        "encoding": "binary",
+        "offset": 13729,
+        "length": 4176,
+        "body_sha256": "e7914372b8c955df2c0e7d76b482c7fbea417e986095dffedc2aa99bef963256"
+      },
+      "evidence": "research/work-items/RE-010-i3924-handler-layouts/records.json",
+      "boundary_basis": "Complete node #115 FDE and complete Rust function symbol, unequal lengths"
     }
   ]
 }
