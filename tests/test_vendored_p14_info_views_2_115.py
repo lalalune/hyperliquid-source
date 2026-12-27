@@ -12,6 +12,8 @@ PACKET = ROOT / "research/work-items/RE-002-node115-part-vendored-crates-14-info
 
 class InfoViews2(unittest.TestCase):
     def test_manifest(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-node115-part-vendored-crates-14-info-views-2/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'offline.log', 'packet.py', 'plan.json', 'records.json', 'views.Cargo.toml', 'views.rs'])
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
