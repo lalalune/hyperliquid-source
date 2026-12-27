@@ -398,10 +398,15 @@ class ObjectRegistry:
 def encryption_library():
     """The 'encryption' ObjectLibrary as registered by 0x5ff88c0."""
     lib = ObjectLibrary("encryption")
+    # ROT13 is the BlockCipher creator; CTR and 1://test are the
+    # EncryptionProvider creators (their creators build provider
+    # objects), so each entry registers under its own type name.
     lib.entries[TYPE_BLOCK_CIPHER] = [
+        FactoryEntry("ROT13", [(":", 3)], 0x5FF7120, 0x5FEFAB0),
+    ]
+    lib.entries[TYPE_ENCRYPTION_PROVIDER] = [
         FactoryEntry("CTR", [("://test", 2)], 0x5FF6D60, 0x5FEFA50),
         FactoryEntry("1://test", [], 0x5FF6A00, 0x5FEFA80),
-        FactoryEntry("ROT13", [(":", 3)], 0x5FF7120, 0x5FEFAB0),
     ]
     return lib
 
@@ -461,8 +466,12 @@ def dispatch(registry, name, out_slot, invokers,
                 out_slot)
     raw_slot = [None]
     message_slot = [""]  # 0x5ffa074: size 0 before the call
-    raw = invokers[_field(record, "invoker")](record, name, raw_slot,
-                                              message_slot)
+    try:
+        invoker = invokers[_field(record, "invoker")]
+    except KeyError:
+        raise ValueError("unknown invoker: %#x"
+                         % _field(record, "invoker")) from None
+    raw = invoker(record, name, raw_slot, message_slot)
     # 0x5ffa0cd..0x5ffa0e2: manager op 3 runs on the null path as well,
     # which rejoins at 0x5ffa0af (from 0x5ffa3a2 and 0x5ffa3de).
     record.destroy()
