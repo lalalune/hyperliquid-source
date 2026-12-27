@@ -14,6 +14,17 @@ sdallocx are contract stubs. It compares the written bytes, the Vec<u8> capacity
 event list (hdr/str/element calls with compound state, growth steps, buffer allocation and release). The binary is
 never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import itertools
 import argparse
 import hashlib
@@ -1146,7 +1157,7 @@ REAL_CALLEES = (HDR_B, STR_B, STR_A, TEND_B, TEND_A, END_B, RESERVE)
 
 def extents(image):
     _, ordered, _ = fde_extents.fde_extents(image.data)
-    ext = {f["start"]: f["end"] for f in ordered}
+    ext = strict_dict_comp(((f["start"]), (f["end"])) for f in (ordered))
     for va in list(ROLES) + list(REAL_CALLEES):
         if va not in ext:
             fail(f"no FDE starts at {va:#x}")
@@ -1782,7 +1793,7 @@ def generate(out, per=None):
     (out / "controls.tsv").write_text("\n".join(lines) + "\n")
     detected = sum(1 for _, _, h in ctrl if h is not None)
     summary = {"binary_sha256": SHA256, "cases": ncases, "mismatches": 0, "outputs_sha256": digest.hexdigest(),
-               "case_kinds": {f"{r}/{k}": v for (r, k), v in sorted(kinds.items())},
+               "case_kinds": strict_dict_comp(((f"{r}/{k}"), (v)) for (r, k), v in (sorted(kinds.items()))),
                "controls": len(ctrl), "controls_detected": detected, "equivalent_byte_flips_skipped": equivalent,
                "real_functions": [f"{v:#x}" for v in list(ROLES) + list(REAL_CALLEES)],
                "contract_stubs": ["finish_grow 0x231dc90", "memcpy", "malloc", "sdallocx"]}
