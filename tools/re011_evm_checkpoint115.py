@@ -8,6 +8,25 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -600,7 +619,7 @@ class Image:
             raise ValueError('invalid relocation section')
         rows = {}
         for p in range(s['offset'], s['offset'] + s['size'], 24):
-            slot, info, addend = struct.unpack_from('<QQq', self.data, p)
+            slot, info, addend = _unpack_from_strict('<QQq', self.data, p)
             if (info & 0xffffffff) == RELATIVE:
                 if info >> 32 or slot in rows:
                     raise ValueError('ambiguous relative relocation')
@@ -964,9 +983,9 @@ def build(image):
             'left_first_eight_hex': bytes(left[:8]).hex(),
             'right_first_eight_hex': bytes(right[:8]).hex(),
             'sum_first_eight_hex': merged[:8].hex(),
-            'left_tail_counters': list(struct.unpack_from('<QQ', left, payload_size)),
-            'right_tail_counters': list(struct.unpack_from('<QQ', right, payload_size)),
-            'sum_tail_counters': list(struct.unpack_from('<QQ', merged, payload_size)),
+            'left_tail_counters': list(_unpack_from_strict('<QQ', left, payload_size)),
+            'right_tail_counters': list(_unpack_from_strict('<QQ', right, payload_size)),
+            'sum_tail_counters': list(_unpack_from_strict('<QQ', merged, payload_size)),
         },
         'accepted_rows_to_full_batches_and_tail': [
             {'rows': n, 'full_batches': chunk_plan(n, batch_size)[0],
