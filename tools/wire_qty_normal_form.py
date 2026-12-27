@@ -13,6 +13,17 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-wire-qty-normal-form'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -340,14 +351,14 @@ def generate(binary,output):
     with tempfile.TemporaryDirectory() as directory:
         snapshot=Path(directory)/'node115.elf';snapshot.write_bytes(data)
         frames=subprocess.check_output(['readelf','-wf',str(snapshot)],text=True)
-        rows=[l for l in frames.splitlines() if f'pc={START:016x}..{END:016x}' in l]
+        rows=[l for l in _evidence_lines(frames) if f'pc={START:016x}..{END:016x}' in l]
         frame_len=len(bytes.fromhex(report['frames']['fde']['bytes_hex']))-4
         if len(rows)!=1 or re.fullmatch(
                 rf'[0-9a-f]{{8}} {frame_len:016x} [0-9a-f]{{8}} FDE '
                 rf'cie=[0-9a-f]{{8}} pc={START:016x}\.\.{END:016x}',rows[0]) is None:
             raise ValueError('native WireQty FDE disagreement')
         asm=subprocess.check_output(['objdump','-d','-M','intel','--insn-width=16',f'--start-address={START:#x}',f'--stop-address={END:#x}',str(snapshot)],text=True)
-        if f'{snapshot}:     file format elf64-x86-64' not in asm.splitlines():
+        if f'{snapshot}:     file format elf64-x86-64' not in _evidence_lines(asm):
             raise ValueError('native disassembly does not name the snapshot')
         ins=decode_export(asm,START,END,read(data,START,END-START)[1])
         required={a for a,_,s,_,_ in HIGH}|{s for a,_,s,_,_ in HIGH}|set(FLAGS)|set(TEST_BRANCHES)|{0x41c584f,0x41c585f,0x41c5870,0x41c5a92,0x41c5a96,0x41c5a9e,0x41c5aa2,0x41c5aeb,0x41c5b4a}
