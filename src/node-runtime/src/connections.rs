@@ -199,7 +199,12 @@ impl GossipListener<'_> {
         verify_peer: impl FnOnce(Ipv4Addr) -> bool,
         now: Instant,
     ) -> Result<TcpGreeting, ConnectionRejectReason> {
-        self.check_greeting(stream, verify_peer, now)
+        self.check_greeting(
+            stream,
+            |ip| verify_peer(ip).then_some(()).ok_or_else(String::new),
+            now,
+            None,
+        )
     }
 
     /// Resolve admission and send one #115 ABCI stream greeting. The
@@ -229,10 +234,33 @@ impl GossipListener<'_> {
         admitted: impl FnOnce(&TcpGreeting),
         now: Instant,
     ) -> Result<Result<GossipSession, ConnectionRejectReason>, TcpError> {
+        self.serve_gossip_greeting_logged(
+            stream,
+            |ip| verify_peer(ip).then_some(()).ok_or_else(String::new),
+            state,
+            replica_live,
+            admitted,
+            now,
+            None,
+        )
+    }
+
+    /// Keep the result of the initial dial-back for the listener's error row.
+    /// The accept loop has already recorded the peer before scheduling this handler.
+    pub fn serve_gossip_greeting_logged(
+        &mut self,
+        stream: &mut FramedTcpStream,
+        verify_peer: impl FnOnce(Ipv4Addr) -> Result<(), String>,
+        state: impl FnOnce() -> GossipSnapshot,
+        replica_live: impl FnOnce() -> [u64; 3],
+        admitted: impl FnOnce(&TcpGreeting),
+        now: Instant,
+        log: Option<&GossipConnectionLog>,
+    ) -> Result<Result<GossipSession, ConnectionRejectReason>, TcpError> {
         use ConnectionRejectReason::{NoQuorumYet, PeerLimit};
         use PeerRejectReason::{AbciStateRateLimited, MaxPeersReached, NotValidatorOrSentry};
 
-        let request = match self.check_greeting(stream, verify_peer, now) {
+        let request = match self.check_greeting(stream, verify_peer, now, log) {
             Ok(request) => request,
             Err(reason) => {
                 // 0x2ad1c80 and 0x2ad1d8f. The other failures close silently.
@@ -286,27 +314,66 @@ impl GossipListener<'_> {
     fn check_greeting(
         &mut self,
         stream: &mut FramedTcpStream,
-        verify_peer: impl FnOnce(Ipv4Addr) -> bool,
+        verify_peer: impl FnOnce(Ipv4Addr) -> Result<(), String>,
         now: Instant,
+        log: Option<&GossipConnectionLog>,
     ) -> Result<TcpGreeting, ConnectionRejectReason> {
         let IpAddr::V4(peer) = stream.peer_addr().ip() else {
             return Err(ConnectionRejectReason::FailedToVerifyPeer);
         };
-        let greeting: TcpGreeting = stream
-            .recv_limited_bincode(1_000)
-            .map_err(|_| ConnectionRejectReason::CouldNotReadGreeting)?;
-        let Some(has_quorum) = self.registry(|connections, _| connections.has_quorum) else {
+        let greeting: TcpGreeting = stream.recv_limited_bincode(1_000).map_err(|error| {
+            if let Some(log) = log {
+                log.record_read_error(peer, &error);
+            }
+            ConnectionRejectReason::CouldNotReadGreeting
+        })?;
+        // 0x2ad1760 precedes the selector test, quorum lookup and dial-back.
+        if let Some(log) = log {
+            log.record_greeting(peer, &greeting, utc_now);
+        }
+        let Some((has_quorum, peers)) = self.registry(|c, _| (c.has_quorum, c.len())) else {
             return Ok(greeting);
         };
         if greeting.send_abci && !has_quorum {
-            return Err(ConnectionRejectReason::NoQuorumYet);
+            let reason = ConnectionRejectReason::NoQuorumYet;
+            if let Some(log) = log {
+                log.record_rejection(peer, reason.as_str(), Some(peers));
+            }
+            return Err(reason);
         }
-        if !verify_peer(peer) {
+        if let Err(error) = verify_peer(peer) {
+            if let Some(log) = log {
+                log.record_verify_error(peer, &error);
+            }
             return Err(ConnectionRejectReason::FailedToVerifyPeer);
         }
         let request_ms = greeting.send_abci.then(|| unix_millis(&utc_now()));
-        self.registry(|connections, policy| connections.acquire(peer, policy, request_ms, now))
-            .expect("registered listener")?;
+        // Snapshot distinct IPs with the decision. Release the registry before writing.
+        let result = self
+            .registry(|connections, policy| {
+                connections
+                    .acquire(peer, policy, request_ms, now)
+                    .map_err(|reason| (reason, connections.len()))
+            })
+            .expect("registered listener");
+        if let Err((reason, peers)) = result {
+            if let Some(log) = log {
+                match reason {
+                    ConnectionRejectReason::PeerLimit(
+                        PeerRejectReason::MaxPeersReached | PeerRejectReason::NotValidatorOrSentry,
+                    ) => {
+                        let label = format!("rejecting gossip stream because {reason}");
+                        log.record_rejection(peer, &label, Some(peers));
+                    }
+                    ConnectionRejectReason::PeerLimit(PeerRejectReason::AbciStateRateLimited)
+                    | ConnectionRejectReason::PeerAlreadyConnected => {
+                        log.record_rejection(peer, reason.as_str(), None);
+                    }
+                    _ => {}
+                }
+            }
+            return Err(reason);
+        }
         Ok(greeting)
     }
 }
