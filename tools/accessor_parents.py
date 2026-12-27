@@ -267,6 +267,8 @@ def read(data: bytes, va: int, size: int) -> bytes:
     offsets = _mapped_offsets(data, va, size)
     require(len(offsets) == 1, f'unmapped or ambiguous read at {hx(va)}')
     offset = offsets.pop()
+    require(offset + size <= len(data),
+            f'read at {hx(va)} extends past end of file')
     return data[offset:offset + size]
 
 
