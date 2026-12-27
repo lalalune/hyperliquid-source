@@ -200,6 +200,15 @@ def decode_field5(data):
             i += j + 1
         else:
             raise ValueError(f'unexpected instruction at {start + i:#x}')
+        # The window is the pinned argument set-up: an
+        # instruction starting inside it but extending past its
+        # end read its operand bytes (e.g. a lea disp32) from
+        # outside the window and still supplied a field
+        # argument, so a truncated set-up decoded as complete.
+        if start + i > end:
+            raise ValueError(
+                f'instruction at {start + i:#x} crosses the '
+                'Position Debug window end')
     args = [regs['rcx'], regs['r8'], regs['r9']] + stack[::-1]
     if regs['rsi'][0] != 'const' or regs['rdx'][0] != 'imm' or len(args) != 20:
         raise ValueError('Position Debug arguments changed')
