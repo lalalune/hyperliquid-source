@@ -11,6 +11,31 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -560,7 +585,7 @@ def run(out_dir):
                 stats['zero'] += 1
         total += n
         classes[name] = n
-        lines.append('\t'.join(map(str, (name, hex(entry), kind, n, stats['ok'], stats['panic'], stats['err'], stats['zero'], stats['max']))))
+        lines.append('\t'.join(map(str, (name, _hex_strict(entry), kind, n, stats['ok'], stats['panic'], stats['err'], stats['zero'], stats['max']))))
     # twin bodies must agree with each other case by case
     detected = 0
     controls = 0
@@ -637,7 +662,7 @@ def sample_row(name, n, kind, case, got, steps):
         inputs = 'asset=%d' % case['asset']
     tag, value = (None, None) if got == 'panic' else got
     return '%s\t%d\t%08x:%08x:%08x:%08x\t%s\t%s\t%s\t%d\n' % (
-        name, n, flags, hi, mid, lo, inputs, 'panic' if got == 'panic' else hex(tag),
+        name, n, flags, hi, mid, lo, inputs, 'panic' if got == 'panic' else _hex_strict(tag),
         '-' if value is None else value, steps)
 
 
