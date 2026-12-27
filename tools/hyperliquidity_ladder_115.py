@@ -235,6 +235,27 @@ class Machine(cpu.Machine):
             else:  # PANDN: (not dest) and src, dest is first operand
                 self.xmm[reg] = bytes((~a & 0xFF) & b for a, b in zip(dest, src))
             return
+        if two == 0xE6:
+            # F3 0F E6 /r CVTDQ2PD xmm1, xmm2/m64: the low two
+            # signed dwords widen to packed doubles; the source
+            # upper qword does not participate and the m64 form
+            # needs no 16-byte alignment.  The 66h form is
+            # CVTTPD2DQ and the F2 form CVTPD2DQ (double-to-int,
+            # the reverse direction): refuse every non-F3
+            # mandatory prefix, F0 lock and 67h, instead of
+            # running them as this form.  EFLAGS are untouched.
+            if mand != 0xF3 or bad_prefix:
+                cpu.fail(f"mandatory-prefix {mand:#x} form of 0f e6 not modelled at {here:#x}")
+            operand = self.operand(insn)
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+                low = None if src is None else src[:8]
+            else:
+                value = self.load(self.address(operand), 8)
+                low = None if value is None else struct.pack("<Q", value)
+            self.xmm[reg] = None if low is None else struct.pack(
+                "<dd", *(float(v) for v in struct.unpack("<2i", low)))
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
 
