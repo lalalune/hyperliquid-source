@@ -68,7 +68,7 @@ def _is_null_pointer(value):
     # so arms that never read arg5 stay unread.
     # Decimal/Fraction/complex spellings alias the same way.
     if isinstance(value, numbers.Number) and type(value) is not int:
-        raise ValueError("arg5 is not a pointer value: %r" % (value,))
+        raise ValueError("arg5 is not a pointer value")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
