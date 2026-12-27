@@ -109,7 +109,18 @@ def describe(x):
     return s + ":" + ("equal" if x.get("callee_equal") else ("differs" if "callee_equal" in x else "external"))
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ python3 verify.py --build --write', 'two builds equal', '0x2e04380 116 B raw equal 88 relocation fields 7, 88 single-byte controls rejected outside them; callees +0xf:0x2e02d90:external +0x29:0x5a8c0f0(GOT 0x64e76f8):external +0x38:0x2df7710:external +0x5a:0x5a8c0f0(GOT 0x64e76f8):external +0x62:0x2df7710:external +0x6a:0x63f0a50:external +0x70:0x1680cab(GOT 0x64df4c0):external', 'windows 1 bytes 116 raw equal 88', '$ python3 verify.py', '0x2e04380 116 B raw equal 88 relocation fields 7, 88 single-byte controls rejected outside them; callees +0xf:0x2e02d90:external +0x29:0x5a8c0f0(GOT 0x64e76f8):external +0x38:0x2df7710:external +0x5a:0x5a8c0f0(GOT 0x64e76f8):external +0x62:0x2df7710:external +0x6a:0x63f0a50:external +0x70:0x1680cab(GOT 0x64df4c0):external', 'windows 1 bytes 116 raw equal 88']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--write", action="store_true")
