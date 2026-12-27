@@ -24,7 +24,7 @@ def decode(blob):
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
     code = list(md.disasm(blob, 0))
-    require(sum(i.size for i in code) == len(blob), "incomplete decode")
+    require(code and sum(i.size for i in code) == len(blob), "incomplete decode")
     return code
 
 
@@ -33,6 +33,10 @@ def boundaries(code):
 
 
 def sites(code, rows):
+    require(len({tuple(r) for r in rows}) == len(rows)
+            and all(p >= 0 and n > 0 and act in (0, 1)
+                    and not (lp and p <= lp < p + n) for p, n, lp, act in rows),
+            "degenerate sites")
     ix = boundaries(code)
     return [(ix[p], ix[p+n], ix[lp] if lp else None, action) for p, n, lp, action in rows]
 
