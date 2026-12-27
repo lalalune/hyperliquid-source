@@ -4,6 +4,8 @@
 Static parsing only: this does not execute or emulate captured instructions.
 The two caller FDEs are context exports, not whole-function reconstructions.
 """
+import os
+import sys
 import argparse
 import hashlib
 import json
@@ -342,9 +344,25 @@ def export(args):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--target', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
-    p.add_argument('--out', type=Path, required=True)
-    p.add_argument('--objdump', type=Path, required=True)
-    p.add_argument('--llvm-objdump', type=Path, required=True)
-    export(p.parse_args())
+    try:
+        p = argparse.ArgumentParser(description=__doc__)
+        p.add_argument('--target', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
+        p.add_argument('--out', type=Path, required=True)
+        p.add_argument('--objdump', type=Path, required=True)
+        p.add_argument('--llvm-objdump', type=Path, required=True)
+        export(p.parse_args())
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`):
+        # point stdout at /dev/null so the shutdown
+        # flush cannot raise again, then exit 141
+        # (128 + SIGPIPE) with no traceback. Output
+        # was truncated, so this is not success (0),
+        # but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull,
+                                  os.O_WRONLY)
+            os.dup2(_devnull_fd,
+                    sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
