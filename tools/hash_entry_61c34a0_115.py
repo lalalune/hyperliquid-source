@@ -47,6 +47,11 @@ def hash_entry(data, seed):
     # value, and a str/list payload crashed with TypeError in the
     # word/tail reads instead of being refused. Genuine bytes-like
     # payloads (bytes, bytearray, byte memoryview) hash as before.
+    # The multiplier is the pinned 0xc6a4a793: a rebound MULT
+    # silently re-mixed every word/tail (0 collapsed them).
+    if type(globals().get("MULT")) is not int or \
+            globals().get("MULT") != 0xC6A4A793:
+        raise ValueError("MULT constant is not the pinned value")
     if type(seed) is not int:
         raise ValueError("seed must be an exact integer")
     if isinstance(data, memoryview):
