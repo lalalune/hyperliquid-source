@@ -91,6 +91,17 @@ import tempfile
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SIZE = 105896032
@@ -730,7 +741,7 @@ def _refuse_output_alias(binary, output, names):
     output = Path(output)
     candidates = [output / name for name in names]
     try:
-        candidates += [entry for entry in output.iterdir()
+        candidates += [entry for entry in _sorted_paths(output.iterdir())
                        if entry.name != binary.name]
     except OSError:
         pass
