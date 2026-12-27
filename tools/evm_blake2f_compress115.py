@@ -637,6 +637,9 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x58: "addps", 0x59: "mulps", 0x5C: "subps", 0x5D: "minps", 0x5E: "divps", 0x5F: "maxps"}[two], ("x", reg), rm, 16)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1220,6 +1223,30 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("addps", "mulps", "subps", "divps", "minps", "maxps"):
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            out = 0
+            for lane in range(4):
+                a = struct.unpack("<f", struct.pack("<I", (left >> (32 * lane)) & MASK[4]))[0]
+                b = struct.unpack("<f", struct.pack("<I", (right >> (32 * lane)) & MASK[4]))[0]
+                if op == "addps":
+                    value = a + b
+                elif op == "mulps":
+                    value = a * b
+                elif op == "subps":
+                    value = a - b
+                elif op == "divps":
+                    value = a / b if b else float("nan") if a == 0 or a != a else float("-inf") if (a < 0) != (math.copysign(1.0, b) < 0) else float("inf")
+                elif op == "minps":
+                    value = a if a < b else b
+                else:
+                    value = a if a > b else b
+                try:
+                    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+                except OverflowError:
+                    bits = 0xFF800000 if value < 0 else 0x7F800000
+                out |= bits << (32 * lane)
+            self.xmm[row.a[1]] = out
         else:
             self.step_vector(row, op)
         return row.next
