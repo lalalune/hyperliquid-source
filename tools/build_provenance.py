@@ -466,7 +466,7 @@ def main():
             # Byte-exact: a text comparison would translate CRLF back to LF
             # and certify a record whose bytes drifted (e.g. a Windows
             # text-mode rewrite) as matching.
-            if not path.exists() or path.read_bytes() != text.encode('utf-8'):
+            if not path.is_file() or path.read_bytes() != text.encode('utf-8'):
                 stale.append(str(path.relative_to(ROOT)))
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
