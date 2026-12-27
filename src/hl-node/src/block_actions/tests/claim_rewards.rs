@@ -49,6 +49,7 @@ fn run(
         chain: ChainName::Testnet,
         time_ms: TIME,
         sub_ms_ns: 0,
+        bundles: Vec::new(),
         actions: vec![action],
     }
     .run_with_claims(ledgers, (1, 1), events)

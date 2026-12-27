@@ -243,7 +243,7 @@ fn blocks_repeat_an_old_update_once_trading_is_open() {
     ledgers.perps.prices.post_only_until = Some((time(50), 9));
     let mut block = |second: u64, height: u64| {
         ledgers = stored(&ledgers);
-        let plan = Plan { chain: ChainName::Testnet, time_ms: DAY + 1_000 * second, sub_ms_ns: 0, actions: vec![] };
+        let plan = Plan { chain: ChainName::Testnet, time_ms: DAY + 1_000 * second, sub_ms_ns: 0, bundles: Vec::new(), actions: vec![] };
         plan.run(&mut ledgers, height).unwrap();
         ledgers.perps.prices.refresh_guard.last_bucket != 0
     };
