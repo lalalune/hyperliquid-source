@@ -189,9 +189,9 @@ def bind(data, fdes):
                 end = _exact_field(f, 'end')
                 if type(end) is not int:
                     raise ValueError('reached fde end must be an exact int')
-                if end == hi:
-                    found = True
-                    break
+                if found or end != hi:
+                    raise ValueError(f'FDE {lo:#x} changed')
+                found = True
         if not found:
             raise ValueError(f'FDE {lo:#x} changed')
 
