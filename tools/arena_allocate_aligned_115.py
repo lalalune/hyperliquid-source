@@ -203,6 +203,12 @@ class Arena115:
         remaining = _u64(_slot(self, "remaining"), "remaining")
         if remaining < needed:
             return self.slow_allocate(size, consume=1)
+        # The bump span [ptr, ptr+needed) must lie inside the
+        # address space: near the top it wrapped (size+pad itself
+        # can wrap first), parking the cursor at a low address
+        # and handing out a span that crosses 2**64.
+        if size > MASK64 - pad or ptr > MASK64 - (size + pad):
+            raise ValueError("bump allocation span wraps the address space")
         self.cursor = _u64(ptr + needed)
         self.remaining = _u64(remaining - needed)
         return _u64(ptr + pad)
