@@ -189,14 +189,17 @@ def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
+    last_rep = 0  # last F2/F3 prefix seen (0xF2/0xF3), for string ops
     while True:
         byte = window[pos]
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
             rep = True
+            last_rep = 0xF3
         elif byte == 0xF2:
             repne = True
+            last_rep = 0xF2
         elif byte == 0xF0:
             pass
         elif byte != 0x2E:
@@ -441,10 +444,13 @@ def decode(read, va):
         name = {0xA4: "movs", 0xA5: "movs", 0xA6: "cmps", 0xA7: "cmps",
                 0xAA: "stos", 0xAB: "stos", 0xAC: "lods", 0xAD: "lods",
                 0xAE: "scas", 0xAF: "scas"}[byte]
-        if repne and name not in ("cmps", "scas"):
-            raise EvidenceError("repne string opcode at %#x" % va)
+        # Hardware: F2 and F3 both repeat MOVS/STOS/LODS; for CMPS/SCAS
+        # the last of the two prefixes selects REPE (F3) vs REPNE (F2).
         # target carries the repeat mode: 0 none, 1 rep/repe, 2 repne.
-        repeat = 2 if repne else 1 if rep else 0
+        if name in ("cmps", "scas"):
+            repeat = 2 if last_rep == 0xF2 else 1 if last_rep == 0xF3 else 0
+        else:
+            repeat = 1 if last_rep else 0
         return finish(name, w=1 if not byte & 1 else width, target=repeat)
     if byte in (0xA0, 0xA1, 0xA2, 0xA3):
         # moffs64: the address is a full 64-bit immediate (no 0x67
