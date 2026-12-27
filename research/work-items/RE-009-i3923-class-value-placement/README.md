@@ -55,3 +55,37 @@ contained five extent mismatches. Two have since been superseded by
 the current apply-block bodies, which retain the older records under
 prior_candidate. The catchup layout and both collectors remain
 extent mismatches. Restoring those three rows gives them no byte credit.
+
+## Timed and untimed block application
+
+The unlinked objects from RE-009-node115-apply-block have 110 and 116
+four-byte fields. Comparing exact compiler symbols, relocation kinds
+and addends gives 104 common fields in each direction. For each one,
+recover the address S from the other layout and emit S + A − P. Repeated
+occurrences in a peer must agree. GOT references use the slot address.
+
+The five layout-specific calls to begin, execute actions, end, commit
+and save a mismatch report use the previously recorded PAIRS map from
+RE-009-i3923-apply-block-pair-115. The same packet's FIXED map supplies
+the two reply collectors and four timing calls. The two timed cleanup
+calls use registered core windows at 0x5a4f110 and 0x5a3d400. Their
+roles are inferred. The latter is a layout-equivalent representative.
+These 18 fields are target-assisted bindings, not independent predictions.
+The 208 common fields use the peer only. None of these assignments
+establishes equivalence of the callees or an independent executable.
+
+| Start | Size | Before | After | Gain |
+| --- | ---: | ---: | ---: | ---: |
+| 0x5a04e40 | 6,072 | 5,707 | 6,072 | 365 |
+| 0x5a06600 | 6,326 | 5,944 | 6,326 | 382 |
+
+Each active row retains the unlinked compiler body under prior_candidate,
+and the older extent mismatch one level deeper. The verification below
+uses the stored objects. Rebuilding those objects separately requires
+the original harness's pinned Cargo dependencies.
+
+```sh
+python3 -B research/work-items/RE-009-node115-apply-block/verify.py --controls
+python3 -B research/work-items/RE-009-i3923-class-value-placement/block_link.py
+python3 -B tools/run_tests.py tests --only tests/test_abci_block_placement_115.py
+```

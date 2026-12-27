@@ -330,7 +330,10 @@ class ApplyBlockPair(unittest.TestCase):
                 self.assertEqual((row["start"], row["end"]), (rec["start"], rec["end"]))
                 self.assertEqual(row["source"]["length"], rec["end"] - rec["start"])
                 self.assertNotEqual(row.get("comparison_mode"), "extent-mismatch")
-                row = row["prior_candidate"]
+                # The first prior candidate is the unplaced full-length build.
+                self.assertTrue(row["prior_candidate"]["relocations"])
+                self.assertEqual(row["prior_candidate"]["source"]["length"], rec["end"] - rec["start"])
+                row = row["prior_candidate"]["prior_candidate"]
             self.assertEqual(row["comparison_mode"], "extent-mismatch")
             self.assertEqual(row["source"]["length"], rec["compiler"]["size"])
             self.assertEqual(row["source"]["body_sha256"], rec["compiler"]["sha256"])
