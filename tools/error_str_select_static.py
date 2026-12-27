@@ -9,6 +9,17 @@ RIP-relative LEAs. Its address is taken exactly once, as a RELATIVE relocation
 into a .data.rel.ro dispatch table, so this is an observed method-slot leaf;
 no original Rust type, trait or error enum identity is claimed here.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -118,7 +129,7 @@ def analyze(data):
 
     # 6. FDE/CIE extents and raw bytes.
     _, fs, _ = fde_extents(data)
-    frames = {(f['start'], f['end']): f for f in fs}
+    frames = strict_dict_comp((((f['start'], f['end'])), (f)) for f in (fs))
     if (a, b) not in frames:
         raise ValueError('error-str-select FDE extent changed')
     frame = frames[a, b]
