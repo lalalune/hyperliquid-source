@@ -174,6 +174,7 @@ enum Step {
     BigBlocks(bool),
     DisplayName(String),
     ClaimRewards,
+    StartFeeTrial([String; 4]),
     LinkStakingUser { user: Address, is_finalize: bool },
     DisableTradingUser(Address),
     RegisterReferrer(String),
@@ -659,6 +660,16 @@ fn plan_step(action: &[u8], body: &NamedAction<'_>, chain: ChainName, ledgers: &
                 Some(UserAction::LinkStakingUser { user, is_finalize, .. }) => Step::LinkStakingUser { user, is_finalize },
                 _ => return Err(refuse("malformed")),
             },
+            ("startFeeTrial", _) if ledgers.perps.trading.as_ref().is_some_and(|t| t.fee_tiers.is_some()) => {
+                match body.l1_action() {
+                    Some(L1Action::StartFeeTrial {
+                        perp_cross_base_rate, perp_add_base_rate, spot_cross_base_rate, spot_add_base_rate,
+                    }) => Step::StartFeeTrial([
+                        perp_cross_base_rate, perp_add_base_rate, spot_cross_base_rate, spot_add_base_rate,
+                    ].map(str::to_owned)),
+                    _ => return Err(refuse("malformed fee trial")),
+                }
+            }
             ("claimRewards", _) => match body.l1_action() {
                 Some(L1Action::ClaimRewards {}) => Step::ClaimRewards,
                 _ => return Err(refuse("malformed")),
@@ -787,7 +798,7 @@ fn plan_step(action: &[u8], body: &NamedAction<'_>, chain: ChainName, ledgers: &
                 cancels.iter().map(|c| (c.asset, OrderId::Client(c.cloid))).collect(),
             ),
             (_, Some(OrderAction::Order { orders, grouping, builder }))
-                if !ledgers.perps.markets.is_empty() =>
+                if !ledgers.perps.markets.is_empty() || orders.first().is_some_and(|o| SPOT_ASSETS.contains(&o.asset)) =>
             {
                 Step::Order(
                     perp_ledger::batch(&orders, grouping, builder)
@@ -1321,9 +1332,6 @@ fn select_fees(ledgers: &mut Ledgers, chain: StakingChain, previous_ms: u64) -> 
     if !fee_tiers::is_due(chain, previous_ms, now_ms) {
         return Ok(());
     }
-    if trading.fee_tiers.is_some() && ledgers.spot_trades.count_for_fees(fee_tiers::day(now_ms)) {
-        return Err("fees from the volume of spot trades are not implemented".into());
-    }
     let supply = native_token(&ledgers.spot).and_then(|token| ledgers.spot.token_to_max_supply.get(&token)).copied();
     let level = |user: &Address| {
         // 0x54c3538..0x54c3769. A completed link counts the staking
@@ -1336,7 +1344,15 @@ fn select_fees(ledgers: &mut Ledgers, chain: StakingChain, previous_ms: u64) -> 
         fee_tiers::stake_level(chain, delegation::delegated(&ledgers.delegations, source), supply)
     };
     let users = ledgers.perps.balances.keys().chain(ledgers.spot.user_states.keys()).copied().collect();
-    trading.select_fees(&users, &ledgers.sub_accounts, level, now_ms)
+    let carry = trading.select_fees(
+        &users, &ledgers.sub_accounts, level, now_ms, &mut ledgers.referral_links, &ledgers.spot_trades,
+    )?;
+    // 0x54c85ab..0x54c85e5, after the last batch.
+    if carry != 0 {
+        let total = ledgers.spot.token_fees_collected.entry(0).or_default();
+        *total = total.saturating_add(carry);
+    }
+    Ok(())
 }
 
 const DAY_MS: u64 = 86_400_000;
@@ -1539,6 +1555,7 @@ impl Planned {
             | Step::SubAccountSpotSend(_)
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
+            | Step::StartFeeTrial(_)
             | Step::ClaimRewards
             | Step::LinkStakingUser { .. }
             | Step::DisableTradingUser(_)
@@ -1910,6 +1927,10 @@ impl Planned {
                 let users = &mut state.settings.big_block_users;
                 if on { users.insert(signer) } else { users.remove(&signer) };
                 ActionResult::Applied
+            }
+            Step::StartFeeTrial(rates) => {
+                crate::fee_tiers::start_trial(&mut state.venue.live, state.sub_accounts, signer, state.time_ms, rates)?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::ClaimRewards => claim_rewards::apply(state, signer)?,
             Step::RegisterReferrer(code) => {
@@ -2296,6 +2317,7 @@ mod tests {
     mod cap_markets_vote;
     mod claim_rewards;
     mod disable_trader;
+    mod fee_service;
     mod hard_policy;
     mod halt_market;
     mod link_staking;

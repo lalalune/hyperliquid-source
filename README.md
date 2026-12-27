@@ -107,8 +107,10 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 
 [Foundation](docs/COMPONENTS.md#foundation) has passed **3 of 4 gates**.
 The [provisional list](research/work-items/RE-001-node115-foundation-binary-inventory/)
-has 5,247 functions. After placement, 5,234 match #115 and 13 still lack
-comparisons (54,889 bytes). This list includes dependency functions and
+has 5,247 functions. After placement, 5,235 match #115, including the
+[borrowed-row map](research/work-items/RE-002-i11364-unwind-sweep-foundation-ref-rows/)
+registered under Orderbook. Twelve functions still lack comparisons
+(54,109 bytes). This list includes dependency functions and
 differs from the first-party registry total above.
 
 The [BugAlertAck JSON reader](research/work-items/RE-001-i3906-bug-alert-reader/)
@@ -129,8 +131,11 @@ add 42 exact unwind comparisons and resolve both padding differences
 from the [earlier map builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-maps/).
 [New map and blocking builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-padding/)
 resolve the other six padding differences and add 22 comparisons.
-Across the full list, 4,852 unwind records match exactly and 395 lack a
-verdict. Another 286 referenced data addresses lack a registered comparison.
+The [alert builds](research/work-items/RE-002-i11364-unwind-sweep-foundation-alerts/)
+add five exact comparisons. Across the full list, 4,858 unwind records match
+exactly and 389 lack a verdict. [Compiler literals and switch tables](research/work-items/RE-001-i3906-foundation-rodata-operands/)
+cover 58 data addresses, including one shared with EVM RPC. Another 228
+referenced addresses lack a registered comparison.
 [Identity remains open](https://github.com/lalalune/hyperliquid-source/issues/3906)
 pending full function ownership, code, data, callee and unwind comparisons
 and independent review.
@@ -171,7 +176,7 @@ The [tracker above](#live-completion-tracker) shows current gate counts. The tab
 | Order books and matching | 1,185 functions, mostly serializers; core matching has no comparison window | Local order books for replay |
 | Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
 | Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
-| [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates |
+| [Fees and volume](docs/COMPONENTS.md#fees) | [488 of 488 bodies match after placement](research/work-items/RE-004-node115-agy-fees-identity-closure/), including 486 first-party functions and two library writers | [Offline checks](research/work-items/RE-004-i3913-fees-review-boundaries/) cover tier selection, 14-day rollover, fill volume, fee credits and maker rebates. [Local block replay](research/work-items/RE-004-i3913-node-fees/) applies a supplied schedule, combines spot and perpetual volume and settles fee trials |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | [272 bodies match after placement (406,465 bytes)](research/work-items/RE-001-node115-agy-vaults-identity-closure/). [Three distribution callers remain unmatched](research/work-items/RE-001-i3925-vaults-router-receivers/) and [five ownership assignments are provisional](research/work-items/RE-001-node115-vaults-owned-inventory/). | [Creation and ledger events](research/work-items/RE-010-i3925-vaults-create-receivers/), subaccount actions, trading, partial position closes and [withdrawals that cancel stored trigger children](research/work-items/RE-010-i3925-vaults-stored-child/). [Surviving trigger peers are unlinked](research/work-items/RE-010-i3925-vaults-trigger-peer/). Nested vaults and trigger children with client IDs remain unsupported. |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | [424 of 424 counted bodies and 388 of 388 first-party windows](research/work-items/RE-011-node115-agy-bridge-identity-closure/) match #115 after placement | [Signed deposit and withdrawal votes across validator changes and checkpoint restores](research/work-items/RE-011-i3917-bridge-block-epoch/), `withdraw3` |
 | HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |

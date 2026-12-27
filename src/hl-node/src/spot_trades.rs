@@ -11,7 +11,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use action_wire::Address;
 use action_wire::user::orders::{Builder, Grouping, Order};
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
-use chrono::{Datelike, NaiveDate};
 use exchange::action_dispatch::aliases::AliasTable;
 use exchange::action_dispatch::checks::Market;
 use exchange::action_dispatch::order_batch::Batch;
@@ -23,8 +22,6 @@ use exchange::spot_orders::SpotOrderState;
 use exchange::trading::{OrderContext, OrderError};
 use node115_assets::Px;
 use node115_assets::qtys::NoopOverflowSink;
-use node115_daycount_date::node115_date_from_ce_days;
-use node115_fees::selection::WINDOW_DAYS;
 use node115_orderbook::{Book, BookKind, Books};
 
 use crate::ledgers::{put, take};
@@ -45,12 +42,6 @@ const TAG_SPOT_OFF: u16 = 0x108;
 
 /// Two volumes in units of 0.01 USD: with and without the factor of the quote token.
 type Sums = (u64, u64);
-/// 1970-01-01 in days of the common era.
-const UNIX_DAY: i32 = 719_163;
-
-fn native_date(date: NaiveDate) -> u32 {
-    node115_date_from_ce_days(date.num_days_from_ce()) as u32
-}
 
 /// Stored in a section of its own.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -84,12 +75,6 @@ impl SpotTrades {
             days: take::<Vec<((Address, u32), Sums)>>(input)?.into_iter().collect(),
             totals: take::<Vec<(u32, Sums)>>(input)?.into_iter().collect(),
         })
-    }
-
-    /// Whether there are trades in the days that the fees of `today` or the reply `userFees` count.
-    pub(crate) fn count_for_fees(&self, today: i32) -> bool {
-        let first = NaiveDate::from_num_days_from_ce_opt(today.saturating_sub(WINDOW_DAYS as i32) + UNIX_DAY);
-        self.totals.keys().any(|&date| first.is_none_or(|first| date >= native_date(first)))
     }
 
     /// Put the volumes where the actions of a block read them.
