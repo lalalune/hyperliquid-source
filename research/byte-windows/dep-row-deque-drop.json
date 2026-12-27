@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-row-deque-drop-2501790",
+      "label": "Rust alloc VecDeque drop over 32-byte batches containing vectors of 632-byte rows (0x2501790)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 38803344,
+      "end": 38804103,
+      "target_body_sha256": "79866019b704040db25af3637b13c1191b8746e583ab2e54bb30f70515f96428",
+      "source": {
+        "path": "research/work-items/RE-002-node115-row-deque-drop/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 759,
+        "body_sha256": "79866019b704040db25af3637b13c1191b8746e583ab2e54bb30f70515f96428"
+      },
+      "source_kind": "Rust 1.95.0 VecDeque destructor, layout-equivalent row and buffer types, ThinLTO, observed GOT placement",
+      "boundary_basis": "Complete node #115 .text FDE and full STT_FUNC with matching unwind and exception data, two GOTPCREL fields bound to one verified slot",
+      "evidence": "research/work-items/RE-002-node115-row-deque-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-row-deque-drop/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

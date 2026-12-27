@@ -1,0 +1,103 @@
+{
+  "rustc": "1.95.0",
+  "target": "x86_64-unknown-linux-gnu",
+  "records": [
+    {
+      "start": 38803344,
+      "end": 38804103,
+      "bytes": 759,
+      "source_offset": 0,
+      "source_length": 759,
+      "source_body_sha256": "79866019b704040db25af3637b13c1191b8746e583ab2e54bb30f70515f96428",
+      "target_body_sha256": "79866019b704040db25af3637b13c1191b8746e583ab2e54bb30f70515f96428",
+      "raw_equal_bytes": 759,
+      "unlinked_path": "bodies.bin",
+      "unlinked_sha256": "4e03f8e4cbe740e3ec68e0c4119d0ac3acce9e2b82936fc6b1dd4e738dfd175a",
+      "unlinked_raw_equal_bytes": 751,
+      "non_relocation_bytes": 751,
+      "relocations": [
+        {
+          "offset": 143,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_va": 105772192,
+          "resolved_va": 104193584,
+          "displacement": 66968701
+        },
+        {
+          "offset": 470,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_va": 105772192,
+          "resolved_va": 104193584,
+          "displacement": 66968374
+        }
+      ],
+      "callers": [
+        46002265,
+        46731588
+      ],
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfa": "004e0e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386020390010e38410e30420e28420e20420e18420e10410e08c3cccdcecfc6410e70830786028c068d058e048f030000",
+      "lsda": null,
+      "registration": true
+    },
+    {
+      "start": 38290128,
+      "end": 38290507,
+      "bytes": 379,
+      "source_offset": 759,
+      "source_length": 379,
+      "source_body_sha256": "2bffc70169386f47b791f5adbc6ab33f48c7cf52e593ad4f368a9ec91bf55b54",
+      "target_body_sha256": "2bffc70169386f47b791f5adbc6ab33f48c7cf52e593ad4f368a9ec91bf55b54",
+      "raw_equal_bytes": 379,
+      "unlinked_path": "tree.bin",
+      "unlinked_sha256": "c104d78ea4e7d9d5bf38ea861b1f5ed6593c7eedf442b75a6116c784cf786f2c",
+      "unlinked_raw_equal_bytes": 367,
+      "non_relocation_bytes": 367,
+      "relocations": [
+        {
+          "offset": 28,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "10dying_next",
+          "target_va": 38015504,
+          "resolved_va": 38015504,
+          "displacement": -274656
+        },
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target_va": 105772192,
+          "resolved_va": 104193584,
+          "displacement": 67482001
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "10dying_next",
+          "target_va": 38015504,
+          "resolved_va": 38015504,
+          "displacement": -274719
+        }
+      ],
+      "callers": [
+        46731627
+      ],
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfa": "00410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020362010e38410e30420e28420e20420e18420e10410e08000000",
+      "lsda": null,
+      "registration": false
+    }
+  ]
+}
