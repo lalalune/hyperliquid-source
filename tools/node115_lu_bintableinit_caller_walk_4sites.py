@@ -12,6 +12,17 @@ import os
 import re
 import struct
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 SLUG = "RE-001-node115-lu-bintableinit-caller-4sites-walk"
 EXPECTED_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -933,7 +944,7 @@ def main(argv=None):
     check("disjointness", not overlap, "overlaps: %r" % (overlap[:3],))
 
     # --- slug collision ---
-    others = [p for p in glob.glob(os.path.join(work_items, SLUG))
+    others = [p for p in _sorted_paths(glob.glob(os.path.join(work_items, SLUG)))
               if p != packet]
     check("slug no collision", others == [], "others: %r" % (others,))
 
