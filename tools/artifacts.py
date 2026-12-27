@@ -12,6 +12,54 @@ import sys
 import tempfile
 import unicodedata
 import urllib.request
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) \
+        else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        ws = b" \t\r\n"
+        empty = b""
+    else:
+        ws = " \t\r\n"
+        empty = ""
+    parts = []
+    i, n = 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j])
+        i = j
+    return parts
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -263,8 +311,8 @@ def gpg_path(path):
     converter = Path(executable).with_name('cygpath.exe') if executable else None
     if converter is None or not converter.is_file():
         return str(path)
-    return subprocess.check_output(
-        [str(converter), '-u', '-a', str(path)], text=True, encoding='utf-8').strip()
+    return _ascii_ws_strip(subprocess.check_output(
+        [str(converter), '-u', '-a', str(path)], text=True, encoding='utf-8'))
 
 
 def verify_signatures(root, manifest):
@@ -282,16 +330,16 @@ def verify_signatures(root, manifest):
                 result = subprocess.run(base + ['--status-fd', '1', '--verify', gpg_path(_contained_path(root, signature)), gpg_path(binary)],
                                         check=True, capture_output=True, text=True, encoding='utf-8')
             except subprocess.CalledProcessError as error:
-                lines = [line for line in (error.stderr or '').strip().splitlines() if line.strip()]
+                lines = [line for line in _ascii_ws_strip(error.stderr or '').splitlines() if _ascii_ws_strip(line)]
                 detail = next((line for line in lines if 'BADSIG' in line or 'BAD signature' in line),
                               lines[0] if lines else f'gpg exited {error.returncode}')
                 raise ValueError(f'GPG verification failed: {relative}: {detail}') from None
-            valid = [line.split() for line in result.stdout.splitlines()
+            valid = [_ascii_ws_split(line) for line in result.stdout.splitlines()
                      if line.startswith('[GNUPG:] VALIDSIG ')]
             if not any(row[2] == fingerprint or row[-1] == fingerprint for row in valid):
                 raise ValueError(f'Expected signing fingerprint not found: {relative}')
             for line in result.stdout.splitlines():
-                fields = line.split()
+                fields = _ascii_ws_split(line)
                 if len(fields) > 1 and fields[0] == '[GNUPG:]' and fields[1] in {
                         'REVKEYSIG', 'EXPKEYSIG', 'KEYEXPIRED', 'SIGEXPIRED'}:
                     raise ValueError(f'Signature is not currently valid: {relative}: {line}')
