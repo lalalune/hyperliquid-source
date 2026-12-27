@@ -18,6 +18,25 @@ import math
 import pathlib
 import struct
 import sys
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -330,8 +349,8 @@ def spec(case, layout, m=frozenset()):
         if kind == "none" or not tree_find(layout.shape, token, case.store[1]):
             return message(0xF1, first)
         at = layout.where[token]
-    fields = struct.unpack_from("<4Q", layout.data, at - HEAP_BASE)
-    rec = dict(zip(("a", "ia", "b", "ib", "mn", "mx", "kr", "k"), (struct.unpack_from("<Q", layout.data, at - HEAP_BASE + offset)[0]
+    fields = _unpack_from_strict("<4Q", layout.data, at - HEAP_BASE)
+    rec = dict(zip(("a", "ia", "b", "ib", "mn", "mx", "kr", "k"), (_unpack_from_strict("<Q", layout.data, at - HEAP_BASE + offset)[0]
                                                                   for offset in (0x40, 0x58, 0x60, 0x78, 0x80, 0x88, 0x90, 0x98))))
     borrowed_product, supplied_product = rec["a"] * rec["ia"], rec["b"] * rec["ib"]
     borrowed = div(borrowed_product, E14)
@@ -652,7 +671,7 @@ def compare(harness, case, m=frozenset()):
 
 def digest_row(harness, case):
     layout, before, after, events, divides, panicked = harness.run(case)
-    words = struct.unpack_from("<5Q", after, OUT - HEAP_BASE)
+    words = _unpack_from_strict("<5Q", after, OUT - HEAP_BASE)
     if panicked:
         form = "panic"
     elif words[0] == 0:
@@ -1029,8 +1048,8 @@ def rust_vectors(harnesses, count=600):
         kinds = {event[0] for event in events}
         if panicked or at is None or "fmt_a" in kinds or not kinds & {"bytes", "fmt_b"}:
             continue
-        fields = [struct.unpack_from("<Q", before, at - HEAP_BASE)[0] & 0xFFFFFFFF]
-        fields += [struct.unpack_from("<Q", before, at - HEAP_BASE + offset)[0] for offset in (8, 0x10, 0x18, 0x40, 0x58, 0x60, 0x78, 0x80, 0x88, 0x90, 0x98)]
+        fields = [_unpack_from_strict("<Q", before, at - HEAP_BASE)[0] & 0xFFFFFFFF]
+        fields += [_unpack_from_strict("<Q", before, at - HEAP_BASE + offset)[0] for offset in (8, 0x10, 0x18, 0x40, 0x58, 0x60, 0x78, 0x80, 0x88, 0x90, 0x98)]
         if "fmt_b" in kinds:
             result = ["refused"]
         else:
