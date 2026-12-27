@@ -22,6 +22,17 @@ their libc contract; panic helpers are boundaries named by the message text they
 programs, the binary is never executed) and compares every case with one pure-Python reconstruction.
 Negative controls show that wrong reconstructions, corrupted code bytes and bad inputs are detected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1784,7 +1795,7 @@ def dv_static_evidence(image):
     out = {"binary_sha256": SHA256, "functions": funcs, "opcode_table_slots": opcode_slots(image, DV_HANDLERS),
            "checked_bytes": checks, "min_test_constant": {"va": f"{DV_MIN_CONST:#x}",
                                                           "bytes": image.read(DV_MIN_CONST, 16).hex()},
-           "libc_imports": {f"{k:#x}": v for k, v in sorted(LIBC.items())},
+           "libc_imports": strict_dict_comp(((f"{k:#x}"), (v)) for k, v in (sorted(LIBC.items()))),
            "reciprocal_table": dv_recip_table(image),
            "interpreter_offsets": {"stack_ptr": f"{I_STACK_PTR:#x}", "stack_len": f"{I_STACK_LEN:#x}"},
            "results": {"ok": R_OK, "underflow": R_UNDERFLOW}}
@@ -2184,7 +2195,7 @@ def md_static_evidence(image):
            "checked_bytes": checks, "panic_helpers": md_panic_rows(image),
            "got_slots": {f"{MD_MULMOD_SLOT:#x}": f"{MD_MULMOD_CORE:#x}", f"{MD_REDUCE5_SLOT:#x}": f"{MD_REDUCE5:#x}",
                          f"{DIVREM_SLOT:#x}": f"{DIVREM:#x}"},
-           "libc_imports": {f"{k:#x}": v for k, v in sorted(LIBC.items())},
+           "libc_imports": strict_dict_comp(((f"{k:#x}"), (v)) for k, v in (sorted(LIBC.items()))),
            "interpreter_offsets": {"stack_ptr": f"{I_STACK_PTR:#x}", "stack_len": f"{I_STACK_LEN:#x}"},
            "results": {"ok": R_OK, "underflow": R_UNDERFLOW}}
     return out, decoded, rows
