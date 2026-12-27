@@ -14,6 +14,17 @@ import re
 import struct
 import subprocess
 import sys
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -1042,8 +1053,8 @@ def main(argv=()):
     # ---- disjointness ----------------------------------------------------
     priors = []
     skipped = []
-    own_tree = glob.glob(os.path.join(
-        ROOT, "research", "work-items", "*", "records.json"))
+    own_tree = _sorted_paths(glob.glob(os.path.join(
+        ROOT, "research", "work-items", "*", "records.json")))
     prior_trees = prior_corpus.paths(ROOT, os.path.join('*', 'records.json'))
     for path in own_tree + prior_trees:
         try:
@@ -1079,7 +1090,7 @@ def main(argv=()):
     # vacuously passed, and once merged it always finds its own slug in
     # the committed tree.)
     work_items = os.path.join(ROOT, "research", "work-items")
-    slug_dirs = ([name for name in os.listdir(work_items) if name == SLUG]
+    slug_dirs = ([name for name in _sorted_paths(os.listdir(work_items)) if name == SLUG]
                  if os.path.isdir(work_items) else [])
     check("slug packet present exactly once",
           slug_dirs == [SLUG] and os.path.isdir(PACKET))
