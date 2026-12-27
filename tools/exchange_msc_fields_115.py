@@ -171,6 +171,11 @@ def bind(data, fdes):
 
 
 def _exact_evidence(value, _active=()):
+    # Depth is bounded: acyclic evidence nested thousands
+    # deep recursed into a raw RecursionError instead of
+    # this refusal. Real packets nest a few levels.
+    if len(_active) > 100:
+        raise ValueError('render requires evidence nested at most 100 deep')
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int key, float/NaN, bytes, subclass) would
