@@ -37,6 +37,46 @@ import re
 import struct
 import subprocess
 import sys
+def _ascii_ws_strip(text, side="both"):
+    """Strip only ASCII space/tab/CR/LF, not Unicode whitespace.
+
+    Bare str.strip() also removes NBSP, em-space, NEL, U+2028 and
+    U+001C-1F, silently normalising a padded evidence field.
+    Unicode-space padding now survives to fail strict validation.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    if side == "left":
+        return text.lstrip(ws)
+    if side == "right":
+        return text.rstrip(ws)
+    return text.strip(ws)
+
+
+def _ascii_ws_split(text, maxsplit=-1):
+    """Split on runs of ASCII space/tab/CR/LF only.
+
+    Bare str.split() also splits on NBSP, em-space, NEL, U+2028
+    and U+001C-1F, so a Unicode-space separator silently parses
+    as two fields. It now stays glued to its field and fails
+    downstream validation. ASCII behaviour (including maxsplit)
+    matches str.split() exactly.
+    """
+    ws = b" \t\r\n" if isinstance(text, (bytes, bytearray)) else " \t\r\n"
+    parts, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i:i + 1] in ws:
+            i += 1
+        if i >= n:
+            break
+        if 0 <= maxsplit <= len(parts):
+            parts.append(text[i:])
+            return parts
+        j = i
+        while j < n and text[j:j + 1] not in ws:
+            j += 1
+        parts.append(text[i:j]); i = j
+    return parts
+
 
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-fixed-340"
 NAME = "lockwait_caller_1site_resolver_fixed_340"
@@ -794,8 +834,8 @@ def dst_reg(line):
     if not ops:
         return None
     # Strip any objdump comment ("# ...").
-    ops = ops.split("#")[0].strip()
-    parts = [p.strip() for p in ops.split(",")]
+    ops = _ascii_ws_strip(ops.split("#")[0])
+    parts = [_ascii_ws_strip(p) for p in ops.split(",")]
     if not parts or any(not p for p in parts):
         raise ValueError("malformed operands: %r" % line)
     last = parts[-1]
@@ -1547,7 +1587,7 @@ def main(argv=()):
     # Instruction spot checks: (address, mnemonic, operand substring).
     # Exhaustive: every strict line of the exhibit.
     for _a, _m, _op in EXPECT:
-        check(("expect %s %s %s" % (hex(_a), _m, _op)).rstrip(),
+        check(_ascii_ws_strip("expect %s %s %s" % (hex(_a), _m, _op), "right"),
               _a in by_addr and mnemonic_of(by_addr[_a]) == _m
               and _op in operands_of(by_addr[_a]),
               by_addr.get(_a, "MISSING"))
