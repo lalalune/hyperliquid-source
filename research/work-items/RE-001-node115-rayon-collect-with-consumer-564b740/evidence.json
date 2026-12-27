@@ -1,0 +1,360 @@
+{
+  "work_item": "RE-001-node115-rayon-collect-with-consumer-564b740",
+  "component": "node",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x564b740",
+    "va_end": "0x564b8fe",
+    "file_offset": "0x564a740",
+    "bytes": 446,
+    "body_sha256": "eb7f756f6e975b421c82600a5bee1a778c9c1e2790ab3c7f39f439a61a231d34",
+    "fde_index": 108202,
+    "fde_va": "0x1367474",
+    "cie_va": "0x103d604",
+    "lsda": "0x3bac04",
+    "lsda_active_bytes": 44,
+    "lsda_aligned_bytes": 48,
+    "lsda_active_hex": "ff9b29012200f5010000f501198603009e0228a50300eb0219930300890327b80301b0030e00007f00000000",
+    "lsda_hex": "ff9b29012200f5010000f501198603009e0228a50300eb0219930300890327b80301b0030e00007f0000000000000000",
+    "direct_call_sites": [
+      "0x5618a14"
+    ],
+    "caller": {
+      "va_start": "0x5618990",
+      "va_end": "0x5618a86",
+      "fde_index": 107535
+    },
+    "with_producer_callee": {
+      "va_start": "0x5b5c2d0",
+      "va_end": "0x5b5c37b",
+      "fde_index": 119729
+    },
+    "twin_va": "0x564bc00",
+    "rodata_cap_va": "0x93ed0f",
+    "rodata_cap_hex": "617373657274696f6e206661696c65643a207665632e63617061636974792829202d207374617274203e3d206c656e",
+    "rodata_fmt_va": "0x44e728",
+    "rodata_fmt_hex": "09657870656374656420c01720746f74616c207772697465732c2062757420676f7420c0"
+  },
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": {
+      "opt_level": 3,
+      "overflow_checks": true,
+      "lto": "thin",
+      "codegen_units": 16
+    },
+    "forbid_unsafe_code_app_and_ext": true,
+    "external_crates": 0,
+    "symbol": "_RINvCsHASH_3ext21collect_with_consumerNtB2_5Row90NCNvCsHASH_35rayon_collect_with_consumer_564b74011run_collects_0EBW_",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "bytes": 446,
+    "body_sha256": "3528e09958ec15220ac19d0ffa1c4e490c378ea581c8fe03c02f688f478a05a3",
+    "has_lsda": true,
+    "lsda_active_hex": "ff9b29012200f5010000f501198603009e0228a50300eb0219930300890327b80301b0030e00007f00000000",
+    "lsda_hex": "ff9b29012200f5010000f501198603009e0228a50300eb0219930300890327b80301b0030e00007f0000000000000000",
+    "lsda_equal": true,
+    "rodata_cap_hex": "617373657274696f6e206661696c65643a207665632e63617061636974792829202d207374617274203e3d206c656e",
+    "rodata_cap_equal": true,
+    "rodata_fmt_hex": "09657870656374656420c01720746f74616c207772697465732c2062757420676f7420c0",
+    "rodata_fmt_equal": true,
+    "relocations": [
+      {
+        "offset": 201,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 266,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RINvNvMs2_NtCsHASH_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsHASH_35rayon_collect_with_consumer_564b740"
+      },
+      {
+        "offset": 289,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 295,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtNtCsHASH_4core9panicking11panic_const24panic_const_sub_overflow"
+      },
+      {
+        "offset": 304,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 311,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 322,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsHASH_4core9panicking5panic"
+      },
+      {
+        "offset": 339,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvXsi_NtNtNtCsHASH_4core3fmt3num3impjNtB9_7Display3fmt"
+      },
+      {
+        "offset": 366,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".Lanon.HASH.0"
+      },
+      {
+        "offset": 373,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 384,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsHASH_4core9panicking9panic_fmt"
+      },
+      {
+        "offset": 397,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 415,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 428,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 436,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 442,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_RNvNtCsHASH_4core9panicking16panic_in_cleanup"
+      }
+    ]
+  },
+  "operands": [
+    {
+      "offset": 201,
+      "kind": 4,
+      "role": "vec_into_iter_with_producer",
+      "slot_or_va": "0x5b5c2d0",
+      "resolved_target": "0x5b5c2d0"
+    },
+    {
+      "offset": 266,
+      "kind": 4,
+      "role": "raw_vec_reserve",
+      "slot_or_va": "0x5963a10",
+      "resolved_target": "0x5963a10"
+    },
+    {
+      "offset": 289,
+      "kind": 2,
+      "role": "loc_sub_overflow",
+      "slot_or_va": "0x64bcb18",
+      "resolved_target": "0x430879"
+    },
+    {
+      "offset": 295,
+      "kind": 9,
+      "role": "got_panic_const_sub_overflow",
+      "slot_or_va": "0x64df848",
+      "resolved_target": "0x1681e40"
+    },
+    {
+      "offset": 304,
+      "kind": 2,
+      "role": "rodata_str_capacity_assert",
+      "slot_or_va": "0x93ed0f",
+      "resolved_target": "0x93ed0f"
+    },
+    {
+      "offset": 311,
+      "kind": 2,
+      "role": "loc_capacity_assert",
+      "slot_or_va": "0x64bcb30",
+      "resolved_target": "0x430879"
+    },
+    {
+      "offset": 322,
+      "kind": 9,
+      "role": "got_panic",
+      "slot_or_va": "0x64df730",
+      "resolved_target": "0x1680e60"
+    },
+    {
+      "offset": 339,
+      "kind": 9,
+      "role": "got_usize_display_fmt",
+      "slot_or_va": "0x64df6c8",
+      "resolved_target": "0x1689420"
+    },
+    {
+      "offset": 366,
+      "kind": 2,
+      "role": "rodata_fmt_expected_writes",
+      "slot_or_va": "0x44e728",
+      "resolved_target": "0x44e728"
+    },
+    {
+      "offset": 373,
+      "kind": 2,
+      "role": "loc_expected_writes",
+      "slot_or_va": "0x64ab210",
+      "resolved_target": "0x44da63"
+    },
+    {
+      "offset": 384,
+      "kind": 9,
+      "role": "got_panic_fmt",
+      "slot_or_va": "0x64df6b8",
+      "resolved_target": "0x1680e80"
+    },
+    {
+      "offset": 397,
+      "kind": 4,
+      "role": "drop_in_place_closure_1",
+      "slot_or_va": "0x563ab60",
+      "resolved_target": "0x563ab60"
+    },
+    {
+      "offset": 415,
+      "kind": 4,
+      "role": "drop_in_place_collect_result",
+      "slot_or_va": "0x5b6d0b0",
+      "resolved_target": "0x5b6d0b0"
+    },
+    {
+      "offset": 428,
+      "kind": 4,
+      "role": "drop_in_place_closure_2",
+      "slot_or_va": "0x563ab60",
+      "resolved_target": "0x563ab60"
+    },
+    {
+      "offset": 436,
+      "kind": 4,
+      "role": "unwind_resume_plt",
+      "slot_or_va": "0x63f0a50",
+      "resolved_target": "0x63f0a50"
+    },
+    {
+      "offset": 442,
+      "kind": 9,
+      "role": "got_panic_in_cleanup",
+      "slot_or_va": "0x64df4c0",
+      "resolved_target": "0x1680cab"
+    }
+  ],
+  "comparison": {
+    "bytes": 446,
+    "raw_equal_bytes": 394,
+    "relocation_bytes": 64,
+    "non_relocation_bytes": 382,
+    "equal_non_relocation_bytes": 382,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      201,
+      202,
+      203,
+      266,
+      267,
+      268,
+      289,
+      290,
+      291,
+      295,
+      296,
+      297,
+      304,
+      305,
+      306,
+      307,
+      311,
+      312,
+      313,
+      322,
+      323,
+      324,
+      339,
+      340,
+      341,
+      366,
+      367,
+      368,
+      369,
+      373,
+      374,
+      375,
+      384,
+      385,
+      386,
+      397,
+      398,
+      399,
+      400,
+      415,
+      416,
+      417,
+      428,
+      429,
+      430,
+      431,
+      436,
+      437,
+      438,
+      442,
+      443,
+      444
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "lsda_equal": true,
+  "rodata_cap_equal": true,
+  "rodata_fmt_equal": true,
+  "registered_in_byte_windows": false
+}
