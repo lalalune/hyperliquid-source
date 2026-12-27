@@ -200,9 +200,12 @@ Observed in #115 (static disassembly):
   sample_writes +0x3f8, write lock +0x6a8, data +0x6b0, exchange record pointer at data+0x450). Closure environment:
   a 32-byte request by value at +0 (its cleanup drop is 0x4f32fa0, a Vec of Vecs) and the lock pointer at +0x20.
 - Write path: writer stamp swap, exclusive lock, Instant timing, then the operation 0x56186c0(sret, &{request,
-  &mut data}) (registered abci label: ABCI apply flag and lazy argument-cache guard). Its 0xa8-byte result is
-  dropped at once except the Vec at +0x18: a Vec of 0x168-byte items (item drops 0x5b1d0f0 at +0, 0x5b232a0 at
-  +0xf0), 0x4f33990 at +0x30, then two byte Vecs behind one capacity niche at +0x78 (neg/jo/jae).
+  &mut data}) (registered abci label: ABCI apply flag and lazy argument-cache guard).
+  The [timed return check](../RE-012-i3927-freeze-return-115/) finds stores through +0xf8.
+  The 0xa8-byte Applied in this experiment models only a prefix. The ABCI model uses 0x100 bytes.
+  The writer retains the vector at +0x18 (0x38-byte reply bundles). It drops the first vector
+  of 0x168-byte items (item drops 0x5b1d0f0 at +0, 0x5b232a0 at +0xf0), calls 0x4f33990 on
+  +0x30 and handles the two allocations behind the capacity niche at +0x78 (neg/jo/jae).
 - Then, on the exchange record: height (+0x28); if scheduled_freeze_height (+0x1c58/+0x1c60) is Some, the base
   LazyLock at 0x64f01c0 is forced and the flag is freeze == height; the record pointer is reloaded; x18, height,
   the DateTime at +0x60 and +0x39d8 are read; if the option is Some, assert freeze_height >= height (message
