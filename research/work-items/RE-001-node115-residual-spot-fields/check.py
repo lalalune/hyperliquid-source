@@ -23,6 +23,7 @@ MD.detail = True
 
 
 def body(t, a):
+    assert type(a) is int and a in t.fde and type(t.fde[a]) is int and t.fde[a] > a
     return t.read(a, t.fde[a]-a)
 
 
@@ -63,7 +64,9 @@ def inspect(t, root):
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     ledger = ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv"
     with ledger.open() as f:
-        scope = {r[0]: r for r in csv.reader(f, delimiter="\t") if not r[-1]}
+        rows = [r for r in csv.reader(f, delimiter="\t") if r and not r[-1]]
+        scope = {r[0]: r for r in rows}
+        assert len(scope) == len(rows), "duplicate ledger row"
     blob, records, helpers = b"", [], {}
     for a, (key, literal, collect, stride) in ROWS.items():
         raw = body(t, a)
@@ -125,8 +128,10 @@ def register(doc, files):
     pins = {str(p): sha(b) for p, b in files.items()}
     existing = load()["windows"]
     windows = []
+    assert len({r["start"] for r in doc["records"]}) == len(doc["records"]), "duplicate record"
     for i, r in enumerate(doc["records"]):
         a, end = r["start"], r["end"]
+        assert type(a) is int and type(end) is int and end > a, "record extent"
         label, _, _, _ = ROWS[a]
         key = f"node115-residual-spot-fields-{a:x}"
         for w in existing:
