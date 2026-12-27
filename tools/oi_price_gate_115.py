@@ -416,6 +416,20 @@ def decode(read, va):
         if byte == 0xFF and kind == 6:
             return finish("pushi", rm, w=8)
         raise EvidenceError("unsupported group 5 opcode at %#x" % va)
+    if byte in (0xC4, 0xC5) and not opsize and not rep and not repne and not rex:
+        if (byte == 0xC5 and window[pos] == 0xF9 and window[pos + 1] == 0x98
+                and window[pos + 2] >> 6 == 3):
+            pos += 2
+            reg, rm = modrm()
+            return finish("kortestb", ("k", reg & 7), ("k", rm[1] & 7), w=1)
+        if (byte == 0xC4 and window[pos] == 0xE1
+                and window[pos + 1] in (0xF8, 0xF9)
+                and window[pos + 2] == 0x98 and window[pos + 3] >> 6 == 3):
+            name = "kortestd" if window[pos + 1] == 0xF9 else "kortestq"
+            pos += 3
+            reg, rm = modrm()
+            return finish(name, ("k", reg & 7), ("k", rm[1] & 7),
+                          w=4 if name == "kortestd" else 8)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1243,6 +1257,16 @@ class Machine:
                 self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
             else:
                 self.put(row.a, width, self.get(row.b, width))
+        elif op in ("kortestb", "kortestd", "kortestq"):
+            masks = getattr(self, "k", None)
+            if masks is None:
+                masks = self.k = [0] * 8
+            mask = MASK[width]
+            left = masks[row.a[1]] & mask
+            right = masks[row.b[1]] & mask
+            self.zf = (left | right) == 0
+            self.cf = (left & right) == 0
+            self.sf = self.of = self.pf = False
         else:
             self.step_vector(row, op)
         return row.next
