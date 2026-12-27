@@ -24,6 +24,7 @@ class SignerLists(unittest.TestCase):
         cls.pool = (PACKET / 'bodies.bin').read_bytes()
 
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'bodies.bin', 'census.json', 'harness/.gitignore', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/base_stub/Cargo.toml', 'harness/base_stub/src/lib.rs', 'harness/l1/Cargo.toml', 'harness/l1/src/lib.rs', 'harness/main_stub/Cargo.toml', 'harness/main_stub/src/main.rs', 'plan.json', 'replay.py'})
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
