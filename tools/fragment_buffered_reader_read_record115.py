@@ -196,6 +196,39 @@ import ctypes
 import ctypes.util
 import hashlib
 import json
+
+def _strict_json_loads(s, **_kw):
+    """json.loads that also rejects duplicate keys, NaN/Infinity and overflow."""
+    def _pairs(pairs):
+        obj = {}
+        for _k, _v in pairs:
+            if _k in obj:
+                raise ValueError("duplicate JSON object key: %r" % (_k,))
+            obj[_k] = _v
+        return obj
+    def _const(name):
+        raise ValueError("non-standard JSON constant: %s" % (name,))
+    def _float(text):
+        _v = float(text)
+        if _v != _v or _v in (float("inf"), float("-inf")):
+            raise ValueError("JSON number out of range: %s" % (text,))
+        return _v
+    _kw.setdefault("object_pairs_hook", _pairs)
+    _kw.setdefault("parse_constant", _const)
+    _kw.setdefault("parse_float", _float)
+    try:
+        return json.loads(s, **_kw)
+    except json.JSONDecodeError:
+        raise
+    except ValueError as _e:
+        _doc = s.decode("utf-8", "replace") if isinstance(s, (bytes, bytearray)) else (s if isinstance(s, str) else "")
+        raise json.JSONDecodeError(str(_e), _doc, 0) from _e
+
+
+def _strict_json_load(fp, **_kw):
+    return _strict_json_loads(fp.read(), **_kw)
+
+
 import random
 import struct
 import subprocess
@@ -1162,7 +1195,7 @@ def _read_census():
     _require_fields('ROOT', 'json')
     global _CENSUS_CACHE
     if _CENSUS_CACHE is None:
-        _CENSUS_CACHE = json.load(open(
+        _CENSUS_CACHE = _strict_json_load(open(
             ROOT / "research" / "work-items" / "RE-002-node115-vendor-census"
             / "census.json"))["records"]
     return _CENSUS_CACHE
@@ -1364,8 +1397,8 @@ def replay_case(case):
     (ok, detail)."""
     _require_fields('_replay_binding', '_run_scenario', 'json')
     group = case["group"]
-    param = json.loads(case["param"])
-    expected = json.loads(case["expected"])
+    param = _strict_json_loads(case["param"])
+    expected = _strict_json_loads(case["expected"])
     if group in ("dispatch", "assembly", "compression"):
         actual = _run_scenario(param)
         if actual != expected:
