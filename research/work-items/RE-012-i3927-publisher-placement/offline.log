@@ -1,0 +1,60 @@
+RE-012 #3927 publisher placement in Linux x86-64 node #115
+3a82ee0ef0e67031819a96a950fed502cd33c8e6
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10
+python3 -B research/work-items/RE-012-i3927-publisher-placement/verify.py --rebuild
+RE-012 #3927 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Capstone 5.0.7 two clean builds
+0x4dfe550..0x4dfe6c6 raw 334/374 -> 374/374, no masks
+68 0x455ee0 - 487965fb 487965fb
+81 0x458e48 - a3a865fb a3a865fb
+94 0x64e1020 0x1548bb0 6e2a6e01 6e2a6e01
+161 0x64df508 memcpy 130f6e01 130f6e01
+298 0x64e72b8 0x5a8da20 3a8c6e01 3a8c6e01
+326 0x64e6f20 0x5a8ca60 86886e01 86886e01
+348 0x64e7240 0x5a8b840 908b6e01 908b6e01
+356 0x4de6f50 - 9888feff 9888feff
+364 0x63f0a50 - 90235f01 90235f01
+370 0x64df4c0 0x1680cab fa0d6e01 fa0d6e01
+FDE, unwind program and exception table agree. SHA-256 140e56f4f76d49026202d50ddc0e62eaf603aea59d87d187f294b8aca3621e85
+python3 -B tools/run_tests.py --only test_node_runtime_publisher_placement_115.py test_node_runtime_owner_filter_115.py test_node_runtime_1226_peers_115.py
+
+[1/3] test_node_runtime_1226_peers_115.py
+test_no_registry_dependency (test_node_runtime_1226_peers_115.NodeRuntimePeers.test_no_registry_dependency) ... ok
+test_replay_and_controls (test_node_runtime_1226_peers_115.NodeRuntimePeers.test_replay_and_controls) ... ok
+test_shard (test_node_runtime_1226_peers_115.NodeRuntimePeers.test_shard) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.610s
+
+OK
+
+[2/3] test_node_runtime_owner_filter_115.py
+test_missing_or_wrong_kind (test_node_runtime_owner_filter_115.OwnerFilter.test_missing_or_wrong_kind) ... ok
+test_no_filter_bytes (test_node_runtime_owner_filter_115.OwnerFilter.test_no_filter_bytes) ... ok
+test_nonzero_placeholder (test_node_runtime_owner_filter_115.OwnerFilter.test_nonzero_placeholder) ... ok
+test_other_matching_search (test_node_runtime_owner_filter_115.OwnerFilter.test_other_matching_search) ... ok
+test_redirect_each_operand (test_node_runtime_owner_filter_115.OwnerFilter.test_redirect_each_operand) ... ok
+test_replay (test_node_runtime_owner_filter_115.OwnerFilter.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.238s
+
+OK
+
+[3/3] test_node_runtime_publisher_placement_115.py
+test_arc_permutations (test_node_runtime_publisher_placement_115.PublisherPlacement.test_arc_permutations) ... ok
+test_constant_aliases_and_normal_sender (test_node_runtime_publisher_placement_115.PublisherPlacement.test_constant_aliases_and_normal_sender) ... ok
+test_overlap_and_bad_addend (test_node_runtime_publisher_placement_115.PublisherPlacement.test_overlap_and_bad_addend) ... ok
+test_redirect_each_operand (test_node_runtime_publisher_placement_115.PublisherPlacement.test_redirect_each_operand) ... ok
+test_replay (test_node_runtime_publisher_placement_115.PublisherPlacement.test_replay) ... ok
+test_resolve_without_comparison_body (test_node_runtime_publisher_placement_115.PublisherPlacement.test_resolve_without_comparison_body) ... ok
+test_wrong_landing_pad (test_node_runtime_publisher_placement_115.PublisherPlacement.test_wrong_landing_pad) ... ok
+test_wrong_stack_slot (test_node_runtime_publisher_placement_115.PublisherPlacement.test_wrong_stack_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.745s
+
+OK
+
+Isolated unittest discovery: 3 files attempted; 0 failed.
