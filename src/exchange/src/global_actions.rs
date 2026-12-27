@@ -128,6 +128,8 @@ impl OutcomeConstants {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct GlobalSettings {
     pub outcome_constants: OutcomeConstants,
+    /// xx merges token flags into the set at owner +0x3d0.
+    pub xx: BTreeSet<u64>,
     /// Register token, perp deployment, spot pair, in begin-block address order.
     pub deploy_auctions: [Option<DeployAuction>; 3],
     /// N updates each period independently at +0xdf8 and +0xf00.
@@ -207,6 +209,28 @@ fn reject(status: u16) -> GlobalActionError {
         status,
         detail: None,
     }
+}
+
+/// #3912. The ww and xx arms first collect checked token rows at 0x28faf90.
+/// Reserved keys are checked only after the entire collection succeeds.
+fn check_token_flags(
+    rows: &[(u64, bool)],
+    token_count: u64,
+    special_token: Option<u64>,
+) -> Result<(), GlobalActionError> {
+    if rows.len() > 10 {
+        return Err(reject(0x158));
+    }
+    if let Some(&(token, _)) = rows.iter().find(|&&(key, _)| key >= token_count) {
+        return Err(GlobalActionError::Rejected {
+            status: 0xfa,
+            detail: Some(token),
+        });
+    }
+    if rows.iter().any(|&(key, _)| key == 0 || Some(key) == special_token) {
+        return Err(reject(0xfa));
+    }
+    Ok(())
 }
 
 fn checked(value: u64) -> Result<u64, GlobalActionError> {
@@ -499,6 +523,16 @@ impl Exchange {
                     });
                 }
                 settings.nnn = v;
+            }
+            V::xx(ref rows) => {
+                check_token_flags(
+                    rows,
+                    self.spot_meta.tokens.len() as u64,
+                    self.end_state.special_token,
+                )?;
+                for &(token, present) in rows {
+                    membership(&mut settings.xx, token, present);
+                }
             }
             V::W(token) => {
                 if token >= self.spot_meta.tokens.len() as u64 {
