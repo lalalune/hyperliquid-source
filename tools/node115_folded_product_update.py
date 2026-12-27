@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Regenerate the node #115 folded-product update evidence without execution."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -170,7 +185,7 @@ def inspect(data):
     matches = [f for f in fdes if f['start'] == START]
     if matches != [FDE]:
         raise ValueError('unexpected FDE')
-    frame = next(x for x in secs if x['name'] == '.eh_frame')
+    frame = _next_required((x for x in secs if x['name'] == '.eh_frame'), "x matching x['name'] == '.eh_frame'")
     def frame_bytes(va, n):
         off = frame['offset'] + va - frame['address']
         return data[off:off+n]
