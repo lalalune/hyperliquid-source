@@ -83,6 +83,8 @@ class FoundationHybridMapDebug4d9a780Test(unittest.TestCase):
                          "735e3e589b557c99765916df974ac35921045bbcafaa1dc7f3b46fa068e2f78d")
 
     def test_manifest_hashes_match(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-i3906-foundation-hybrid-map-debug-4d9a780/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip() and not line.strip().startswith("#")), ['README.md', 'body.hex', 'evidence.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'verify.py'])
         lines = [
             ln for ln in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if ln.strip() and not ln.strip().startswith("#")
