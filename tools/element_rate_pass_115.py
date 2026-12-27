@@ -89,6 +89,10 @@ def _exact_int(value, field):
 
 
 def _u64(value, field="value"):
+    # MASK64 is the qword wrap: rebound, rate fields
+    # wrapped at a foreign width.
+    if globals().get("MASK64") != (1 << 64) - 1:
+        raise ElementRatePassError("MASK64 constant is not pinned")
     return _exact_int(value, field) & MASK64
 
 
