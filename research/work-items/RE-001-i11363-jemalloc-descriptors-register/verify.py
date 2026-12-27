@@ -93,7 +93,18 @@ def run_controls(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> list[
     return out
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['# Command: python3 research/work-items/RE-001-i11363-jemalloc-descriptors-register/verify.py', 'VERIFIED jemalloc descriptors: 81 objects, 18,736 B raw-equal, 939 R_X86_64_RELATIVE relocations', '  control-1 flipped descriptor byte: rejected (descriptor compare_data failed)', '  control-2 dropped relocation: rejected (Data window must record every dynamic relocation in its extent)', '  control-3 wrong addend: rejected (Data relocation differs from the authenticated .rela.dyn entry)', '# Toolchains:', 'gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0', 'Python 3.12.3']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main() -> int:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     target_bytes = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     compiled_bytes = (PACKET / "compiled.bin").read_bytes()
     doc = json.loads((PACKET / "records.json").read_text())
