@@ -200,6 +200,13 @@ def _validate_section(data, section, name):
         raise ValueError(name + ' address and offset are not page-congruent')
     if section['offset'] < 0 or section['offset'] + section['size'] > len(data):
         raise ValueError(name + ' extent overruns the target file')
+    # sh_addralign is not just a power of two: ELF requires sh_addr
+    # congruent to 0 modulo it, and the span must not wrap the
+    # 64-bit address space (elf_index.sections() refuses both).
+    if section['va'] % align:
+        raise ValueError(name + ' address is not aligned to its sh_addralign')
+    if section['va'] + section['size'] > 1 << 64:
+        raise ValueError(name + ' span wraps the address space')
     return section
 
 
