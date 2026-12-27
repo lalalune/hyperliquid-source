@@ -29,6 +29,16 @@ maintain the historical `StakeRow + 0x30` (`l1_validators.members`) and
   `StakeRow + 0x30`, inserts `(round, row)` into `S+0xdd0` via `0x3cdba10`, and
   evicts oldest rows via `0x3ceb5a0` while `len > n_keep`.
 
+## A state without jailed rows
+
+`0x420b900` has one caller, `0x3c12946`, and `0x420bba0` has one, `0x3c3fb29`. Every hardfork therefore starts with a row
+at its first round (`S+0xef8` = `S+0x30`), before the first block can add one. `hl-node` can hold a state without the
+history: files from before the section existed, and states that were set up by hand. `nv_state` reads the live set at the
+first round for these. The first block then wrote its own row, which ended this reading, and a restarted node found no
+row for the first round: `ProposerLookup(MissingHistory)`. `EpochTracker::fill_jailed_start` now writes the row of the
+first round before the actions of that block. The set of an older file is the one at that block, not at the hardfork,
+which nothing in the file records.
+
 ## Verification
 
 - `python3 -B research/work-items/RE-012-i11360-nv-state-histories-w1/verify.py --self-test`
