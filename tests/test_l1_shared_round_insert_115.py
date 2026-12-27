@@ -121,3 +121,58 @@ class RoundInsert(unittest.TestCase):
             self.assertEqual(row["source"]["body_sha256"], rec["after"])
             self.assertEqual(row["prior_candidate"]["source"]["body_sha256"], rec["before"])
             self.assertNotIn("relocations", row)
+
+    def test_local_claim(self):
+        record = json.loads((PKT / "local.json").read_bytes())
+        raw = (PKT / "local.bin").read_bytes()
+        native, linked = self.target.body(v.START, 5216), self.target.frame(v.START)["sites"]
+        compare = lambda body, fields, sites: v.check_local(native, linked, body, fields, sites)
+        self.assertEqual(compare(raw, record["fields"], record["sites"]), record)
+        self.assertEqual((record["cleanup_size"], record["non_relocation_bytes"]), (81, 228))
+        for off, diagnostic in ((0x13fe+1, "suffix mismatch"), (0x133f-17, "stack differences")):
+            bad = bytearray(raw)
+            bad[off] ^= 1
+            with self.assertRaisesRegex(ValueError, diagnostic):
+                compare(bad, record["fields"], record["sites"])
+        with self.assertRaisesRegex(ValueError, "suffix coverage"):
+            compare(raw, record["fields"][:-1], record["sites"])
+
+    def test_local_landing_pad(self):
+        record = json.loads((PKT / "local.json").read_bytes())
+        raw = (PKT / "local.bin").read_bytes()
+        for site in record["sites"]:
+            if site[2]:
+                site[2] += 1
+        with self.assertRaisesRegex(ValueError, "local pad alignment"):
+            v.check_local(self.target.body(v.START, 5216), self.target.frame(v.START)["sites"],
+                          raw, record["fields"], record["sites"])
+
+    def test_borrowed_claim(self):
+        result = json.loads((PKT / "borrow.json").read_bytes())
+        raw = (PKT / "borrow.bin").read_bytes()
+        replay = v.compare_borrow(self.target.body(v.START, 5216), self.target.frame(v.START)["sites"],
+                                    raw, result["fields"], result["sites"])
+        self.assertEqual(replay, result)
+        self.assertEqual(result["equal_instructions"] + result["jumps"] + len(result["operands"]), 1018)
+        self.assertEqual(sum(size for _, size in result["node_nops"]) -
+                         sum(size for _, size in result["compiler_nops"]), 23)
+        self.assertEqual(5216-len(raw), 23 + 27)
+
+    def test_borrowed_claim_corruption(self):
+        result = json.loads((PKT / "borrow.json").read_bytes())
+        raw = (PKT / "borrow.bin").read_bytes()
+        native = self.target.body(v.START, 5216)
+        linked = self.target.frame(v.START)["sites"]
+        for offset, reason in ((0x144, "signer or schedule block"), (0x121f, "signer or schedule block"),
+                               (0x88e, "signer or schedule block"), (0x60, "branch destination"),
+                               (0x0d, "fixed bytes")):
+            bad = bytearray(raw)
+            bad[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, reason):
+                v.compare_borrow(native, linked, bad, result["fields"], result["sites"])
+        sites = copy.deepcopy(result["sites"])
+        for site in sites:
+            if site[2]:
+                site[2] += 1
+        with self.assertRaisesRegex(ValueError, "borrow landing pads"):
+            v.compare_borrow(native, linked, raw, result["fields"], sites)

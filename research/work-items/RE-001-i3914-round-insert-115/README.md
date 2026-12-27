@@ -77,6 +77,73 @@ predecessors, without the three measured fields:
 Both placements depend on linked evidence. The registered rows and
 coverage totals are unchanged.
 
+## Local claim experiment
+
+The [alternate build](local.bin) wraps the same three claim fields in
+a single tuple struct and clones the incoming claim into a local in
+add_one before membership testing. The explicit clone is intentional.
+Although the concrete type is Copy, the source form affects code generation.
+These two changes are tested together. The original 5,250-byte build
+remains registered as the control.
+
+The alternate function is 5,199 bytes (1,056 instructions), 17 shorter
+than the 5,216-byte target. Both have 39 calls. In the [exception-table
+comparison](local.json), all 12 corresponding landing pads are 17 bytes
+earlier in the alternate build. The per-call pad groups and actions agree.
+
+| Region | Node offsets | Alternate offsets | Observation |
+| --- | --- | --- | --- |
+| History preparation | 0x1255..0x1340 | 0x1244..0x132f | Eleven differing bytes, each 16 lower in Rust |
+| From collector call through end | 0x1340..0x1460 | 0x132f..0x144f | All 228 bytes outside 15 relocation fields agree |
+| Cleanup within that suffix | 0x140f..0x1460 | 0x13fe..0x144f | Same 81-byte extent, including the formerly longer register restore path |
+
+The two regions are compared from their ends. No padding, truncation or
+branch patch is applied. This locates the remaining length difference
+before the first landing pad. It does not establish a full match or
+resolve the independent call destinations. No byte credit is requested.
+
+## Borrowed claim experiment
+
+A second source variation keeps an owned claim for the result and passes
+a reference to the same claim for the map entry. The private helper copies
+the height locally before the membership check. Only the Rust source
+changes. These are code generation hypotheses, not recovered declarations.
+
+The two builds of [borrow.bin](borrow.bin) give a 5,166-byte section.
+It is 50 bytes **shorter** than #115. Its value is that the
+[comparison](borrow.json) accounts for the entire difference in terms
+of specific instruction choices. The 5,199-byte experiment remains
+closer in length. Neither earns byte credit.
+
+| Check | Node #115 | Rust |
+| --- | ---: | ---: |
+| Complete instructions | 1,062 | 1,051 |
+| Decoded NOPs | 35 (275 bytes) | 31 (252 bytes) |
+| Two signer checks | 9 instructions (34 bytes) | 2 jumps (7 bytes) |
+| Other instructions | 1,018 | 1,018 |
+
+* At +0x143, Rust jumps to +0x185 to load the tag and compare it
+  with 3. The node repeats those operations in place. Both reach
+  +0x197 on equality and +0x18e otherwise.
+* At +0x121e, Rust jumps to +0x180 to reload the map pointer and
+  perform the same test. The node repeats both at +0x123e. The verifier
+  checks the two branch polarities and all of these offsets directly.
+* Rust increments r14 before shifting eax and storing rax. The node
+  increments r14 after that store. Both then test r15, overwriting
+  the arithmetic flags. The comparison pairs the increment across the
+  other two instructions and rejects branches into the sequence. This
+  is an instruction correspondence, without a claim about faults.
+* Among the 1,018 pairs, 816 have identical bytes. All 159 other local
+  branches have the same opcode and width and reach paired instructions.
+  The other 43 have identical prefixes up to the compiler's final
+  four-byte relocation field. All 39 call-site groups and 12 nonzero
+  landing pads also correspond. The check does not claim identical
+  callees, unwind bytes or runtime behavior.
+
+The 27 extra signer-test bytes and 23 extra NOP bytes account for
+the size difference. No code is inserted or deleted from either file.
+The verifier checks these regions separately from the ordered pairs.
+
 ## Reproduce
 
 Linux x86-64, Rust 1.95.0, Python 3.12, Capstone 5.0.7, pyelftools 0.33,
