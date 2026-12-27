@@ -5,6 +5,17 @@ This is a static extractor, not a disassembler, emulator, or node execution.
 The finite instruction sites and ranges were selected during manual analysis.
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import argparse
 import csv
 import hashlib
@@ -389,7 +400,7 @@ class Image:
         summary, extents, _ = fde_extents(data)
         require(summary['unwind_start_differs_from_fde_start'] == 0,
                 'unwind index and FDE starts disagree')
-        by_start = {row['start']: row for row in extents}
+        by_start = strict_dict_comp(((row['start']), (row)) for row in (extents))
         self.functions = {}
         for role, start, end, expected_hash in FUNCTIONS:
             row = by_start.get(start)
