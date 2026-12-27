@@ -42,6 +42,17 @@ bit-by-bit reference on 2400 deterministic cases. The model is
 address-agnostic: alignment only selects which loop processes which bytes,
 so it does not change the result. The node binary is never executed.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -228,9 +239,9 @@ def crc32c_bitwise(crc, data):
 
 
 def table_hashes(data, secs):
-    return {name: hashlib.sha256(
+    return strict_dict_comp(((name), (hashlib.sha256(
         data[file_offset(secs, va, 1024):file_offset(secs, va, 1024) + 1024]
-    ).hexdigest() for name, va in TABLES}
+    ).hexdigest())) for name, va in (TABLES))
 
 
 def window_hashes(data, secs):
@@ -349,7 +360,7 @@ def generate(data, dest):
         'function': {'start': f'{FUNCTION_START:#x}', 'end': f'{FUNCTION_END:#x}',
                      'body_sha256': checked['body_hash'],
                      'fde': [f'{FUNCTION_START:#x}', f'{FUNCTION_END:#x}']},
-        'tables': {name: checked['table_hashes'][name] for name, _ in TABLES},
+        'tables': strict_dict_comp(((name), (checked['table_hashes'][name])) for name, _ in (TABLES)),
         'check_value': {'input': '313233343536373839', 'crc_in': '0x00000000',
                         'crc_out': f"{crc32c_extend(0, b'123456789', tables):#010x}",
                         'expected': '0xe3069283'},
