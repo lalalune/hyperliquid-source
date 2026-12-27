@@ -23,6 +23,17 @@ insert 0x537b870 skips a new (height, digest) record when a count is above
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import json
 import re
@@ -147,7 +158,7 @@ def call_census(data, targets):
         raise ValueError('call census requires exact bytes data and list/tuple of exact int targets')
     base, code = text(data)
     want = set(targets)
-    out = {t: [] for t in targets}
+    out = strict_dict_comp(((t), ([])) for t in (targets))
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
