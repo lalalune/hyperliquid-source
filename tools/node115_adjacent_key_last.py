@@ -17,6 +17,17 @@ import sys
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _evidence_lines(text):
+    """Split evidence/disassembly text on newline only.
+
+    _evidence_lines(str) also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character shifts
+    every later line number / row match in the evidence census.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        return bytes(text).split(b"\n")
+    return text.split("\n")
+
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = 'adjacent-key-last'
 NAME = 'node115_adjacent_key_last'
@@ -690,7 +701,7 @@ def verify_packet(packet=PACKET):
     require({p.name for p in packet.iterdir()} == set(PACKET_FILES) | {'MANIFEST.sha256'}, 'Packet file whitelist mismatch')
     require(not packet.is_symlink(), 'Symlink packet rejected')
     seen = set()
-    for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
+    for line in (packet / 'MANIFEST.sha256')._evidence_lines(read_text()):
         fields = line.split('  ')
         require(len(fields) == 2, 'Malformed manifest row')
         sha, name = fields
