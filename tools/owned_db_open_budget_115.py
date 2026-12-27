@@ -7,6 +7,21 @@ fixed immediates to relocated RocksDB option setters. A clear flag bit selects
 tool authenticates the capture and checks those bytes. It does not execute the
 capture or open a database.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import hashlib
 import json
 import struct
@@ -144,7 +159,7 @@ def read_va(data, rows, va, size):
 def _relatives(data, rows):
     if type(data) is not bytes or type(rows) is not list:
         raise ValueError('_relatives requires exact bytes data and list rows')
-    section = next(row for row in rows if row["name"] == ".rela.dyn")
+    section = _next_required((row for row in rows if row["name"] == ".rela.dyn"), 'row matching row["name"] == ".rela.dyn"')
     if section["size"] % 24:
         raise ValueError("truncated relocation section")
     found = {}
@@ -160,7 +175,7 @@ def _relatives(data, rows):
 def _text(data, rows):
     if type(data) is not bytes or type(rows) is not list:
         raise ValueError('_text requires exact bytes data and list rows')
-    section = next(row for row in rows if row["name"] == ".text")
+    section = _next_required((row for row in rows if row["name"] == ".text"), 'row matching row["name"] == ".text"')
     return data[section["offset"]:section["offset"] + section["size"]], section["address"]
 
 
@@ -242,13 +257,13 @@ def inspect(data, *, authenticated=True):
     callers = _direct_calls(text, base, START)
     if callers != [0x37BF00C]:
         raise ValueError("direct call changed")
-    home_raw = next(raw for va, raw, _message in ANCHORS if va == 0x452470C)
+    home_raw = _next_required((raw for va, raw, _message in ANCHORS if va == 0x452470C), 'raw matching va == 0x452470C')
     home = 0x452470C + 5 + struct.unpack_from("<i", bytes.fromhex(home_raw), 1)[0]
     opened = 0x4524882 + 5 + struct.unpack_from("<i", bytes.fromhex("e889a483ff"), 1)[0]
     if home != 0x44699C0 or opened != 0x3D5ED10:
         raise ValueError("open call changed")
     entry = _fde(data, rows, START)
-    caller = next(row for row in unwind_index(data)[1] if row["start"] <= 0x37BF00C < row["next_index_upper_bound"])
+    caller = _next_required((row for row in unwind_index(data)[1] if row["start"] <= 0x37BF00C < row["next_index_upper_bound"]), 'row matching row["start"] <= 0x37BF00C < row["next_index_upper_bound"]')
     return {
         "artifact": "node115",
         "sha256": TARGET_SHA,
