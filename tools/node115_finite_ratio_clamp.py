@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Static #115 finite-ratio certificate; Python 3.10+ stdlib, no target execution."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import bisect
 import hashlib
@@ -80,7 +88,7 @@ FIXED = {
     'a801': ('test', 'al, 0x1'),
     '4883f801': ('cmp', 'rax, 0x1'),
 }
-FIXED_BYTES = [(bytes.fromhex(k), *v) for k, v in FIXED.items()]
+FIXED_BYTES = [(strict_fromhex(k), *v) for k, v in FIXED.items()]
 
 
 def decode(code, start):
