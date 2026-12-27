@@ -7,6 +7,24 @@ from pathlib import Path
 import struct
 from elf_index import sections
 from fde_extents import eh_frame_records
+
+def _strict_json_loads(text):
+    """json.loads that refuses duplicate keys and non-finite constants.
+
+    Plain json.loads silently keeps the last duplicate key and accepts
+    NaN/Infinity, so a drifted/tampered case row could verify against
+    values that are not the ones written first in the row.
+    """
+    def _no_dup(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate JSON key: %r" % (k,))
+            out[k] = v
+        return out
+    def _no_const(name):
+        raise ValueError("non-finite JSON constant: %s" % name)
+    return json.loads(text, object_pairs_hook=_no_dup, parse_constant=_no_const)
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-012-node115-cli-command-factory'
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -202,7 +220,7 @@ def main():
     parser.add_argument('--artifact', type=Path, default=ROOT / 'artifacts/node/115/hl-node')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    spec = json.loads((PACKET / 'spec.json').read_text(encoding='utf8'))
+    spec = _strict_json_loads((PACKET / 'spec.json').read_text(encoding='utf8'))
     record = collect(args.artifact.read_bytes(), spec)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'records.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf8', newline=chr(10))
