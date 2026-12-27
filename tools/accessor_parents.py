@@ -275,6 +275,13 @@ def relocations(data: bytes) -> dict:
     require(sec['type'] == _SHT_RELA and bool(sec['flags'] & _SHF_ALLOC),
             '.rela.dyn is not an allocated SHT_RELA section')
     require(sec['size'] % 24 == 0, '.rela.dyn has a truncated record')
+    # A section header may declare more record bytes than the file
+    # holds: slicing then silently yields fewer records (or a short
+    # tail that crashes in struct), so the declared extent itself
+    # must lie inside the file before any record is read.
+    require(0 <= sec['offset'] and 0 <= sec['size']
+            and sec['offset'] + sec['size'] <= len(data),
+            '.rela.dyn extends past the end of the file')
     out = {"map": {}}
     allocated = [(s['address'], s['address'] + s['size'])
                  for s in sections(data) if s['flags'] & _SHF_ALLOC]
