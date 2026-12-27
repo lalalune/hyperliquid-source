@@ -40,6 +40,10 @@ class InstructionFormCensus(unittest.TestCase):
         counted = census.Census()
         counted.add(0, bytes.fromhex("90" "4190" "4990" "664190" "4890" "4191"))
         self.assertEqual([at for at, _ in counted.forms["90 with rex.b"]], [1, 3, 5])
+        counted.add(0, bytes.fromhex("0f6fc1" "660f6fc1" "0fd7c1" "660fd7c1"))
+        self.assertEqual([at for at, _ in counted.forms["mmx register"]], [0, 7])
+        counted.add(0, bytes.fromhex("8dc1"))  # lea with a register source
+        self.assertEqual(counted.undecoded[:1], [0])
         self.assertEqual(census.forms(bytes.fromhex("f001c8"), "lock add", "eax, ecx")[1], ["lock without a lockable memory destination"])
         self.assertEqual(census.forms(bytes.fromhex("f00108"), "lock add", "dword ptr [rax], ecx")[1], [])
 

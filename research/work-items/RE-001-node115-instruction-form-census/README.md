@@ -23,6 +23,8 @@ PLT). It compares the result with `census.json`; `--write` writes that file.
 | the same legacy prefix twice, padding aside | 18, all `66 66 66 64 48 8b 04 25`, the linker's thread-pointer load |
 | REX.B (`49`, `4d`) or its VEX and EVEX counterparts on a rip-relative operand | 0 |
 | `90` with REX.B, an exchange with r8 | 0 |
+| an MMX register, for example `0f 6f`, `0f 7f`, `0f 74`, `0f db`, `0f ef` or `0f d7` without 66 | 0 |
+| LEA with a register as its source (does not decode) | 0 |
 | a displacement of four bytes that would fit in one, padding aside | 39: 31 thread-local accesses, whose displacement the linker filled in, five AVX-512 moves, three decoded constants |
 | SHLD or SHRD by a constant of 32 to 63 | 513, for example 302 times `shrd` by 52 |
 | AVX-512 with a mask register | 24: `vmovdqa32`, `vmovdqu32`, `vpaddd`, `vpblendmd` |

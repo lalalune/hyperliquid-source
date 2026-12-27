@@ -158,6 +158,58 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-witness1227-42044d0",
+   "component": "risk",
+   "target": "node115",
+   "start": 69223632,
+   "end": 69224578,
+   "label": "position book: change the size of one position by a signed amount, insert it when absent, report the old and new state [stand-in callees: entry lookup, default leverage, count and leverage notices] (0x42044d0)",
+   "target_body_sha256": "3beb23a2fbe2e408cb707ebccdcfc22e7c7fcdc0d4aecc2bd5f20e52a3448ebc",
+   "source": {
+    "path": "research/work-items/RE-007-node115-risk-adjust-size-42044d0/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 946,
+    "body_sha256": "22e978448b977dc2ca9328e2ae5b903abfbbf41dce813d471a982150b9e75ba7"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe, optimized PIC library, overflow checks, 16 codegen units, unplaced object",
+   "boundary_basis": "Complete #115 FDE, equal CFA program, no exception table, every relocation bound to one #115 address",
+   "evidence": "research/work-items/RE-007-node115-risk-adjust-size-42044d0/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-risk-adjust-size-42044d0/evidence.json",
+    "pointer": [
+     "object",
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-witness1227-44889f0",
+   "component": "risk",
+   "target": "node115",
+   "start": 71862768,
+   "end": 71863803,
+   "label": "perpetual fill: closed PnL and the direction text (Open Long .. Long > Short) (0x44889f0)",
+   "target_body_sha256": "1a102abb38c8287803afe9fe302596949d41a52317a7ac1a23c6a60ce8db1ba0",
+   "source": {
+    "path": "research/work-items/RE-001-node115-fill-closed-pnl-dir-44889f0/body.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 1035,
+    "body_sha256": "e7b0f843279c5da45a613c566ee308cdb1540c6ce69d2822cd46ad966267786b"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe, release profile, overflow checks, ThinLTO, unplaced object",
+   "boundary_basis": "Complete #115 FDE, equal CFA program, no exception table, every relocation bound to one #115 address",
+   "evidence": "research/work-items/RE-001-node115-fill-closed-pnl-dir-44889f0/evidence.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-fill-closed-pnl-dir-44889f0/evidence.json",
+    "pointer": [
+     "compiled",
+     "relocations"
+    ]
+   }
   }
  ]
 }

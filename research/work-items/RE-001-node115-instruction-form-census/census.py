@@ -11,6 +11,7 @@ Static only: the binary is read as data and never run.
 import collections
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -27,6 +28,7 @@ PREFIX = {0x66: "66", 0x67: "67", 0xF0: "lock", 0xF2: "f2", 0xF3: "f3", 0x2E: "c
 LOCKABLE = {"add", "adc", "and", "btc", "btr", "bts", "cmpxchg", "cmpxchg8b", "cmpxchg16b", "dec", "inc", "neg", "not", "or", "sbb", "sub", "xor",
             "xadd", "xchg"}
 NO_MODRM = {*range(0x6C, 0x70), *range(0xA0, 0xA8), *range(0xAA, 0xB0), 0xD7}  # string instructions, absolute moves, xlat
+MMX = re.compile(r"(?<![xyz])mm[0-7]")
 DECODER = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
 
@@ -105,6 +107,8 @@ class Census:
                 unusual = operand_forms(raw, name, text) if "[" in text else []
                 if name == "xchg" and raw[-1] == 0x90 and size < 4 and raw[-2] & 0xF1 == 0x41:
                     unusual.append("90 with rex.b")
+                if "mm" in text and MMX.search(text):
+                    unusual.append("mmx register")
                 if raw[0] in PREFIX:
                     kinds, found = forms(raw, name, text)
                     self.prefix_sets[" ".join(sorted(kinds))] += 1
