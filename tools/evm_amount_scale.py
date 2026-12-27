@@ -411,12 +411,23 @@ class Machine:
         self.store(rsp, size, value)
 
     def i_pop(self, ops):
-        idx = ops[0][1]
+        # pop r16 (66 58+rd) loads 2 bytes, moves RSP by 2 and
+        # preserves the destination's upper 48 bits; pop r64
+        # loads 8 and moves RSP by 8. The operand size the
+        # decoder recorded decides, as it already does for push.
+        idx, size = ops[0][1], ops[0][2]
         rsp = self.regs[RSP]
         lo = rsp - RAM_BASE
-        self.regs[idx] = int.from_bytes(self.ram[lo:lo + 8], 'little')
-        self.known[idx] = sum(0xff << (8 * i) for i in range(8) if self.valid[lo + i])
-        self.regs[RSP] = rsp + 8
+        value = int.from_bytes(self.ram[lo:lo + size], 'little')
+        known = sum(0xff << (8 * i) for i in range(size) if self.valid[lo + i])
+        self.regs[RSP] = rsp + size
+        if size == 8:
+            self.regs[idx] = value
+            self.known[idx] = known
+        else:
+            mask = (1 << (size * 8)) - 1
+            self.regs[idx] = (self.regs[idx] & ~mask) | value
+            self.known[idx] = (self.known[idx] & ~mask) | known
 
     # integer arithmetic
 
