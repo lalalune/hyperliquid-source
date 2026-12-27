@@ -34,15 +34,21 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 851 | 669,199 | 848 (848 raw-equal), 661,502 B |
+| A registered | 852 | 669,853 | 849 (849 raw-equal), 662,156 B |
 | B own-location | 15 | 140,287 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 3 | 21,102 | 0 |
 | C private callee | 1 | 1,710 | 0 |
 | C own-type-serde | 0 | 0 | 0 |
-| **Counted** | **885** | **1,060,808** | **848** |
+| **Counted** | **886** | **1,061,462** | **849** |
 | library, only node-runtime callers | 0 | 0 | not counted |
 | open | 2 | 41,567 | not counted |
+
+The [peer work destructor](../RE-012-i3927-peer-work-drop/README.md)
+at 0x5a49fd0 adds 654 bytes to both the counted and compared totals.
+The own-location stream calls it twice. Its additional peer-task caller
+had kept it out of the private-callee set. The 37 outstanding functions
+are unchanged. See [the refreshed checks](refresh.log).
 
 The #3927 refresh on `8b933abf8a7` with the three new node-runtime windows
 adds two cancellation paths, [0x2ac07c0](../RE-012-i3927-two-await-drop/README.md)

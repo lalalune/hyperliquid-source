@@ -13,10 +13,13 @@
 ## #3927 refresh on 2026-12-26
 
 The [updated inventory](../RE-012-node115-node-runtime-function-inventory/)
-counts 885 functions. Capstone and GNU objdump agree on 2,362 distinct
-targets across 8,508 call, jump and address-taking sites. Of these, 424
-are counted functions and 1,926 have other registered windows. The
-[12 remaining targets](targets.tsv) span 60,321 bytes. Nine are reachable
+counts 886 functions. Capstone and GNU objdump agree on 2,362 distinct
+targets across 8,514 call, jump and address-taking sites. Of these, 425
+are counted functions and 1,925 have other registered windows. The
+[peer work destructor](../RE-012-i3927-peer-work-drop/README.md)
+at 0x5a49fd0 is now counted. The current registry no longer lists
+0x452aab0, previously an ABCI window. The
+[12 remaining targets](targets.tsv) span 60,700 bytes. Nine are reachable
 from a caller with a registered window. Registration alone does not show
 that a callee matches. [Both corruption controls](offline.log) were detected.
 
