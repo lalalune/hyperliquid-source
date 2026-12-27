@@ -1,6 +1,51 @@
 #!/usr/bin/env python3
 """Node115 response scalar record: static branch relation, never capture execution."""
 import argparse,hashlib,itertools,json,struct
+
+def _strict_json_unique_object(pairs):
+    """Object hook refusing duplicate keys (plain json.loads
+    silently keeps the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(
+                f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse the non-standard NaN/Infinity constants that
+    plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite
+    numbers, so corrupted or hand-edited evidence cannot pass
+    a check its bytes should fail. Hook errors are re-raised
+    as json.JSONDecodeError so existing except clauses keep
+    working; normal documents parse identically."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
 from pathlib import Path
 from elf_index import sections
 from fde_extents import eh_frame_records
@@ -163,6 +208,6 @@ def cases():
 def corpus(data):
  p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
 def validate(binary):
- data=Path(binary).read_bytes();need(analyze(data)==json.loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
+ data=Path(binary).read_bytes();need(analyze(data)==_strict_json_loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',type=Path,default=ROOT/'artifacts/node/115/hl-node');a=p.parse_args();print(json.dumps(validate(a.binary),indent=2))
