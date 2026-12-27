@@ -395,6 +395,17 @@ def decode(read, va):
     if byte == 0x87:
         reg, rm = modrm()
         return finish("xchg", rm, ("r", reg), width)
+    if byte == 0xC4 and not rex and not opsize and not rep and not repne:
+        vex2, vex3 = window[pos], window[pos + 1]
+        opcode = window[pos + 2]
+        if vex2 & 31 == 2 and vex3 & 3 == 1 and opcode in (0x98, 0xA8, 0xB8):
+            pos += 3
+            vvvv = (~vex3 >> 3) & 15
+            rex = (4 if not vex2 & 0x80 else 0) | (2 if not vex2 & 0x40 else 0) | (1 if not vex2 & 0x20 else 0)
+            reg, rm = modrm(True)
+            name = {0x98: "vfmadd132", 0xA8: "vfmadd213", 0xB8: "vfmadd231"}[opcode]
+            name += "pd" if vex3 & 0x80 else "ps"
+            return finish(name, ("x", reg), rm, 32 if vex3 & 4 else 16, cc=vvvv)
     if byte == 0x0F:
         two = window[pos]
         pos += 1
@@ -1224,6 +1235,50 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op in ("vfmadd132ps", "vfmadd132pd", "vfmadd213ps", "vfmadd213pd",
+                    "vfmadd231ps", "vfmadd231pd"):
+            if not hasattr(self, "ymm"):
+                self.ymm = list(self.xmm)
+            def vget(operand, size):
+                if operand[0] == "x":
+                    return (self.ymm[operand[1]] if size == 32 else self.xmm[operand[1]]) & ((1 << (8 * size)) - 1)
+                return int.from_bytes(self.memory.bytes_at(self.address(operand), size), "little")
+            def vput(operand, size, value):
+                value &= (1 << (8 * size)) - 1
+                if operand[0] == "x":
+                    self.ymm[operand[1]] = value
+                    self.xmm[operand[1]] = value & ((1 << 128) - 1)
+                else:
+                    self.memory.write(self.address(operand), size, value)
+            from fractions import Fraction
+            lane = 4 if op.endswith("ps") else 2
+            count = width // lane
+            dst, src1, src2 = vget(row.a, width), vget(("x", row.cc), width), vget(row.b, width)
+            out = 0
+            for index in range(count):
+                shift = 8 * lane * index
+                mask = (1 << (8 * lane)) - 1
+                bits = [(value >> shift) & mask for value in (dst, src1, src2)]
+                if lane == 4:
+                    vals = [struct.unpack("<f", struct.pack("<I", b))[0] for b in bits]
+                else:
+                    vals = [struct.unpack("<d", struct.pack("<Q", b))[0] for b in bits]
+                if op[6:9] == "132":
+                    mul_a, mul_b, add = vals[0], vals[2], vals[1]
+                elif op[6:9] == "213":
+                    mul_a, mul_b, add = vals[1], vals[0], vals[2]
+                else:
+                    mul_a, mul_b, add = vals[1], vals[2], vals[0]
+                if all(math.isfinite(v) for v in (mul_a, mul_b, add)):
+                    result = float(Fraction(mul_a) * Fraction(mul_b) + Fraction(add))
+                else:
+                    result = mul_a * mul_b + add
+                if lane == 4:
+                    value = struct.unpack("<I", struct.pack("<f", result))[0]
+                else:
+                    value = struct.unpack("<Q", struct.pack("<d", result))[0]
+                out |= value << shift
+            vput(row.a, width, out)
         else:
             self.step_vector(row, op)
         return row.next
