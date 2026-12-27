@@ -80,7 +80,7 @@ def destroy_node(node):
     size = dispose_string(node["b"])
     if size is not None:
         ops.append(("free_string", "b", size))
-    ops.append(("free_node", NODE_SIZE))
+    ops.append(("free_node", 0x68))  # pinned node size
     return ops
 
 
