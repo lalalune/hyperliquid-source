@@ -113,6 +113,12 @@ registered under Orderbook. Twelve functions still lack comparisons
 (54,109 bytes). This list includes dependency functions and
 differs from the first-party registry total above.
 
+[Three collectors called by the map constructors](research/work-items/RE-002-i11364-unwind-sweep-foundation-slot-collect/)
+match 2,134 bytes after placement and all three unwind records. They
+preserve original slot indices or project spot balances with and without
+holds. These dependency functions fall outside the provisional list.
+The spot diagnostic source location still differs.
+
 The [BugAlertAck JSON reader](research/work-items/RE-001-i3906-bug-alert-reader/)
 matches all 2,643 code bytes after placement. Its compiler source paths
 still differ. The [relocation comparison](research/work-items/RE-001-i3906-listed-relocations/)
