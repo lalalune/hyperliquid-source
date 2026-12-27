@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """RE-001: node115 snapshot-associated raw selectors and dispatch, static only."""
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -37,7 +45,7 @@ def read(data,va,n):
 def parameters(data,a):
     if type(a) is not int or a not in MAINS:raise ValueError('outside measured selector bodies')
     for site,raw in [(a+0x1f,'48f7d8'),(a+0x22,'0f'),(a+0x478,'4883f8'),(a+0x43b,'48837c2440')]:
-        value=bytes.fromhex(raw)
+        value=strict_fromhex(raw)
         if read(data,site,len(value))[1]!=value:raise ValueError('selector opcode changed')
     return {'condition':read(data,a+0x23,1)[1][0],
             'threshold':struct.unpack('<b',read(data,a+0x47b,1)[1])[0]&U64,
@@ -62,7 +70,7 @@ def local_route(p,word,count):
 
 def exit_helper_parameters(data):
     for va,raw in [(0x2308124,'0fb707'),(0x2308127,'3d'),(0x230815c,'3d'),(0x2308163,'05'),(0x2308168,'83f8')]:
-        b=bytes.fromhex(raw)
+        b=strict_fromhex(raw)
         if read(data,va,len(b))[1]!=b:raise ValueError('exit helper opcode changed')
     return {'lower':struct.unpack('<I',read(data,0x2308128,4)[1])[0],
             'upper':struct.unpack('<I',read(data,0x230815d,4)[1])[0],
@@ -102,7 +110,7 @@ def analyze(data):
         for off,raw in [(0x14,'4585c0'),(0x1d,'41bc01000000'),(0x23,'48b80000000000000080'),
                         (0x2d,'48ffc0'),(0x4e,'807f1a00'),(0x8d,'4531e4'),
                         (0x90,'48b80000000000000080'),(0x9a,'48ffc0')]:
-            b=bytes.fromhex(raw)
+            b=strict_fromhex(raw)
             if read(data,a+off,len(b))[1]!=b:raise ValueError('wrapper selector/normalization changed')
     s=next(s for s in sections(data) if s['name']=='.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[s['offset']:s['offset']+s['size']])}
@@ -117,7 +125,7 @@ def analyze(data):
             site=int(site);code=read(data,site,5)[1]
             if code[0]!=0xe8 or site+5+struct.unpack_from('<i',code,1)[0]!=target:raise ValueError('snapshot direct call changed')
         for site,r in o['rip_bindings'].items():
-            site=int(site);prefix=bytes.fromhex(r['prefix']);code=read(data,site,len(prefix)+4)[1]
+            site=int(site);prefix=strict_fromhex(r['prefix']);code=read(data,site,len(prefix)+4)[1]
             if code[:len(prefix)]!=prefix or site+len(code)+struct.unpack_from('<i',code,len(prefix))[0]!=r['target']:raise ValueError('snapshot RIP binding changed')
     _,fs,_=fde_extents(data);frames={(f['start'],f['end']):f for f in fs};owners=[]
     for o in spec['owners']:
