@@ -15,6 +15,8 @@ import verify_packets  # noqa: E402
 
 class TestFoundationClosure115(unittest.TestCase):
     def test_manifest_and_summary(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-001-node115-foundation-closure/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'records.json', 'verify.py'])
         entries = verify_packets.parse_manifest(PACKET / "MANIFEST.sha256")
         self.assertEqual(len(entries), 3)
         for expected_sha, rel in entries:
