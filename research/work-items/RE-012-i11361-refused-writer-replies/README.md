@@ -35,6 +35,9 @@ created, and the #115 reply over the untouched store is the correct one.
 | Token annotations | `0x3c4a260` | `spotDeploy`: `0x2c543a0` and two copies |
 
 `hl-node` refuses each of these nine actions (`every_writer_of_the_unserved_stores_is_refused`).
+That has changed for `validatorL1Vote`: blocks run it when the ledger has a vote tracker, and `validatorL1Votes`
+then lists its votes ([live votes and halts](../RE-012-i11361-live-vote-and-halt-replies/README.md)). Without a tracker the
+vote is still refused and the reply is the one here.
 
 ## Replies
 

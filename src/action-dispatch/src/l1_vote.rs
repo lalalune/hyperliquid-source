@@ -856,8 +856,9 @@ pub struct SubDeployerKey {
     pub allowed: bool,
 }
 
-/// A text-to-text L1Map as its entries in key order. Its compare 0x3d1af20 is
-/// not interpreted: the entry-wise order is assumed, not derived.
+/// A text-to-text L1Map as its entries in key order. The tracker orders maps
+/// entry by entry (0x3d1af20), for the eight maps, each in both forms, of
+/// research/work-items/RE-012-i11361-live-vote-and-halt-replies.
 pub type VoteTextMap = Vec<(VoteText, VoteText)>;
 
 /// `TemplateInstance`: id, then the keyword map (0x4505080).
@@ -921,9 +922,10 @@ pub struct TemplateKey {
 /// The O payload (`OutcomeDeployOperation`), kinds in declaration order
 /// 0..=12. Kind k has the word i64::MIN + k, except kind 8, which is dataful
 /// (its first word is the template id's capacity) and is ranked as 8 (`mov
-/// $0x8` / `cmovns` at 0x452b200). Kinds 3, 9, 10 and 11 reach compares
-/// that are not interpreted once their leading fields are equal (see the
-/// types above); every other field order is interpreted.
+/// $0x8` / `cmovns` at 0x452b200). Once their leading fields are equal, kind 3
+/// reaches a compare that is not interpreted, and kinds 9, 10 and 11 one that is
+/// interpreted for a few maps (see the types above); every other field order is
+/// interpreted.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum OutcomeKey {
     RegisterTokensAndStandaloneOutcome(OutcomeArgsKey),

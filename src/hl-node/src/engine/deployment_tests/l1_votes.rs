@@ -2,11 +2,12 @@
 //! equal stake. The third vote decides, and only then does the state change.
 //! For the outcomes less stake decides.
 use super::*;
+use crate::engine::format_hex_20;
 use crate::epochs::EpochTracker;
 use crate::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use crate::l1_votes::{Counters, L1Votes, Outcomes};
 use crate::spot_token_deployment::SpotTokenInputs;
-use action_dispatch::l1_vote::VoteKey;
+use action_dispatch::l1_vote::{TrackedVote, TrackerTime, VoteKey, VoteRound};
 use action_wire::user::nested::outcome::{
     AssociateNamedOutcome, EvmRebalance, KeywordHint, OutcomeDescription, OutcomeOperation, OutcomeTemplate, Question,
     StandaloneOutcome, TemplateGroup, TemplateRole, ValidatorL1Vote as Vote,
@@ -54,15 +55,22 @@ fn install(node: &mut NodeEngine, ms: u64, bytes: &[u8]) {
 }
 
 fn install_with(node: &mut NodeEngine, ms: u64, bytes: &[u8], stakes: [u64; 3]) {
-    let curve = &verification_primitives().curve;
+    install_keys(node, (ms..).zip(stakes).map(|(at, stake)| (signer(at, bytes), stake)));
+}
+
+/// The key that the signature of an action at `ms` recovers to.
+fn signer(ms: u64, bytes: &[u8]) -> Address {
+    action(ms, bytes).recover_named_signer(ChainSelector::Testnet, &verification_primitives().curve).unwrap()
+}
+
+fn install_keys(node: &mut NodeEngine, keys: impl Iterator<Item = (Address, u64)>) {
     let (validators, delegations) = (&mut node.ledgers.validators, &mut node.ledgers.delegations);
     validators.permissionless = true;
     validators.validators.clear();
     delegations.active_stakes.clear();
-    for (i, stake) in (0..).zip(stakes) {
-        let key = action(ms + i, bytes).recover_named_signer(ChainSelector::Testnet, curve).unwrap();
+    for (i, (key, stake)) in (0..).zip(keys) {
         let profile = ValidatorProfileInput {
-            node_ip: [8, 8, 8, i as u8],
+            node_ip: [8, 8, 8, i],
             name: "name".into(),
             description: String::new(),
             commission_bps: 500,
@@ -296,6 +304,135 @@ fn votes_register_templates_and_describe_outcomes() {
     let outcomes = node.ledgers.outcomes.as_ref().unwrap();
     assert_eq!(outcomes.description(7), Some(&b"new"[..]));
     assert_eq!(outcomes.templates().map(|template| &template.id[..]).collect::<Vec<_>>(), [&b"high"[..], b"low", b"one", b"q"]);
+}
+
+const VOTE_REPLIES: [&str; 2] = [r#"{"type":"validatorL1Votes"}"#, r#"{"type":"outcomeTemplates"}"#];
+
+/// A row of `validatorL1Votes`.
+fn listed(expires_ms: u64, action: &str, voters: Option<&[Address]>, done: bool) -> String {
+    let voters = voters.map(|voters| {
+        let mut voters: Vec<_> = voters.iter().map(format_hex_20).collect();
+        voters.sort();
+        voters
+    });
+    let voters = serde_json::to_string(&voters).unwrap();
+    format!(r#"{{"expireTime":{expires_ms},"action":{action},"votes":{voters},"quorumReached":{done}}}"#)
+}
+
+/// `validatorL1Votes` after each vote, and `outcomeTemplates` after the one that decides
+/// (RE-012-i11361-live-vote-and-halt-replies).
+#[test]
+fn the_replies_list_the_votes_and_templates_of_signed_blocks() {
+    let home = Home::new("l1-vote-replies");
+    let mut node = engine(&home);
+    *node.outcomes_mut() = Some(Outcomes::new(false, [].into(), [].into(), vec![]));
+    let check = |node: NodeEngine, votes: &[String], templates: &str| {
+        let (node, replies) = served(node, VOTE_REPLIES);
+        assert_eq!(replies, [format!("[{}]", votes.join(",")), format!("[{templates}]")]);
+        node
+    };
+    let mut node = check(node, &[], "");
+
+    let template = vote(Vote::O(OutcomeOperation::RegisterTemplate(OutcomeTemplate {
+        id: "price",
+        role: TemplateRole::StandaloneOutcome { side_names: ("Yes", "No") },
+        name_and_description: ("Above {price}", "At {date}"),
+        keyword_to_hint: vec![("price", KeywordHint::UDecimal), ("date", KeywordHint::Date)],
+    })));
+    let start = r#""id":"price","role":{"standaloneOutcome":{"sideNames":["Yes","No"]}},"#;
+    let keywords = r#"[["date","date"],["price","uDecimal"]]"#;
+    let texts = r#""nameAndDescription":["Above {price}","At {date}"],"keywordToHint":"#;
+    let voted = format!(r#"{{"O":{{"registerTemplate":{{{start}{texts}{keywords}}}}}}}"#);
+    let stored = format!(r#"{{{start}"name":"Above {{price}}","description":"At {{date}}","keywords":{keywords}}}"#);
+    let ms = START + 10;
+    install_with(&mut node, ms, &template, STAKES);
+    let voters = [0, 1, 2].map(|i| signer(ms + i, &template));
+    let row = |count: usize| listed(ms + 7 * DAY, &voted, Some(&voters[..count]), count > 1);
+    for i in 0..3 {
+        assert_eq!(send(&mut node, ms + i, &[action(ms + i, &template)]).unwrap(), [Applied]);
+        let count = i as usize + 1;
+        node = check(node, &[row(count)], if count > 1 { &stored } else { "" });
+    }
+
+    // Two votes of one block expire together. The reply has the order of the keys, not of the block.
+    let at = START + 20;
+    let (name, user) = (vote(Vote::C("ABC", OTHER)), vote(Vote::Q(OTHER, true)));
+    let keys = [signer(at, &name), signer(at, &user)];
+    install_keys(&mut node, keys.into_iter().chain([OWNER]).map(|key| (key, 100)));
+    assert_eq!(send(&mut node, at, &[action(at, &name), action(at, &user)]).unwrap(), [Applied, Applied]);
+    let other = format_hex_20(&OTHER);
+    let rows = [
+        row(3),
+        listed(at + 7 * DAY, &format!(r#"{{"Q":["{other}",true]}}"#), Some(&keys[1..]), false),
+        listed(at + 7 * DAY, &format!(r#"{{"C":["ABC","{other}"]}}"#), Some(&keys[..1]), false),
+    ];
+    let node = check(node, &rows, &stored);
+    check(home.reopen(node), &rows, &stored);
+}
+
+/// A validator without stake whose profile names a protected key without a profile may open a vote
+/// (RE-010-node115-vote-tracker-live-signers), but it has no weight there. The vote then has no round,
+/// or one with only a signer.
+#[test]
+fn a_voter_without_stake_is_not_listed() {
+    use l1_shared::chain_ext::{ChainKind, chain_wrapper_addresses};
+    let home = Home::new("l1-no-stake");
+    let mut node = engine(&home);
+    let at = START + 10;
+    let (coin, user) = (vote(Vote::D("BTC")), vote(Vote::Q(OTHER, true)));
+    let keys = [signer(at, &coin), signer(at, &user)];
+    install_keys(&mut node, keys.into_iter().chain([OWNER]).map(|key| (key, 100)));
+    for (key, protected) in keys.into_iter().zip(chain_wrapper_addresses(ChainKind::Testnet).unwrap()) {
+        node.ledgers.delegations.active_stakes.remove(&key);
+        node.ledgers.validators.validators.get_mut(&key).unwrap().profile.signer = *protected;
+    }
+    node.ledgers.l1_validators.members.insert(keys[1]);
+    assert_eq!(send(&mut node, at, &[action(at, &coin), action(at, &user)]).unwrap(), [Applied, Applied]);
+    let user = format!(r#"{{"Q":["{}",true]}}"#, format_hex_20(&OTHER));
+    let want = [
+        listed(at + 7 * DAY, r#"{"D":"BTC"}"#, None, false),
+        listed(at + 7 * DAY, &user, Some(&[]), false),
+    ];
+    let (_, [votes, _]) = served(home.reopen(node), VOTE_REPLIES);
+    assert_eq!(votes, format!("[{}]", want.join(",")));
+}
+
+/// No block gives a time before 1970 or a part of a millisecond. A checkpoint can have them.
+#[test]
+fn a_checkpoint_shows_votes_that_no_block_makes() {
+    let home = Home::new("l1-seeded-votes");
+    let mut node = engine(&home);
+    let mut votes = L1Votes::new(0.0, true, BucketGuard::new(HOUR));
+    let round = |validators: &[Address], signers: &[Address]| {
+        Some(VoteRound {
+            pending: true,
+            validators: validators.iter().copied().collect(),
+            signers: signers.iter().copied().collect(),
+        })
+    };
+    let rows = [
+        ("a", None, (719_163, 0, 3_000_000), false),
+        ("b", round(&[], &[OTHER]), (719_163, 0, 2_999_999), false),
+        ("c", round(&[OWNER], &[OWNER, OTHER]), (719_163, 0, 2_000_000), true),
+        ("d", None, (719_162, 86_399, 999_999_999), true),
+        ("e", None, (1, 0, 0), false),
+    ];
+    for (coin, round, (days, secs, nanos), finished) in rows {
+        let expires = TrackerTime { days, secs, nanos };
+        let vote =
+            TrackedVote { weights: [(OWNER, 1)].into(), fraction: 0.5, expires, finished, signer_fraction: 0.0, round };
+        votes.tracker_mut().tracked.insert(VoteKey::D(coin.into()), vote);
+    }
+    *node.l1_votes_mut() = Some(votes);
+    let want = [
+        listed(0, r#"{"D":"d"}"#, None, true),
+        listed(0, r#"{"D":"e"}"#, None, false),
+        listed(2, r#"{"D":"b"}"#, Some(&[]), false),
+        listed(2, r#"{"D":"c"}"#, Some(&[OWNER]), true),
+        listed(3, r#"{"D":"a"}"#, None, false),
+    ];
+    let (_, [votes, _]) = served(home.reopen(node), VOTE_REPLIES);
+    assert_eq!(votes, format!("[{}]", want.join(",")));
 }
 
 #[test]

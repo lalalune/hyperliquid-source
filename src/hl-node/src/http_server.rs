@@ -38,6 +38,7 @@ mod simulation_run_tests;
 mod simulation_params_tests;
 mod state_overrides;
 mod state_params;
+mod vote_replies;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Read, Write};
@@ -753,6 +754,16 @@ pub(crate) fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, &reason),
             }
         }
+        // `0x2a59830` -> `0x2ef9dd0`.
+        InfoRequest::ValidatorL1Votes => match vote_replies::votes_json(eng.l1_votes()) {
+            Ok(json) => json,
+            Err(reason) => return unanswered(wire_name, reason),
+        },
+        // `0x2a588d0` -> `0x2ef49f0`.
+        InfoRequest::OutcomeTemplates => match vote_replies::templates_json(eng.outcomes()) {
+            Ok(json) => json,
+            Err(reason) => return unanswered(wire_name, reason),
+        },
         // `0x2b7c760` -> writer `0x2f06da0`. A special status needs a post-only deadline,
         // which this engine does not have.
         InfoRequest::ExchangeStatus => exchange_status_json(None, eng.exchange_time_ms()),
