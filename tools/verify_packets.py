@@ -110,12 +110,21 @@ def entry_key(relative):
     if type(relative) is not str:
         raise ValueError(f'Invalid manifest entry path: {relative!r}')
     if (relative.startswith('/') or '\\' in relative or ':' in relative
-            or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative)):
+            or any(ch in '<>"|?*' or ord(ch) < 0x20 or ord(ch) == 0x7f
+                   for ch in relative)):
         raise ValueError(f'Invalid manifest entry path: {relative!r}')
+    # A reserved device name ('CON', 'bin/com1.log') or a character
+    # Windows forbids in file names names a regular file on POSIX but
+    # a device, or nothing, on a Windows checkout -- the same
+    # platform-only alias artifacts.canonical_manifest_path refuses.
+    reserved = {'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'} | {
+        f'{prefix}{digit}' for prefix in ('COM', 'LPT')
+        for digit in '123456789'}
     for segment in relative.split('/'):
         if segment in ('', '.', '..'):
             continue  # '//' and a trailing '/' collapse in the key below.
-        if segment != segment.strip() or segment.endswith('.'):
+        if (segment != segment.strip() or segment.endswith('.')
+                or segment.split('.')[0].rstrip(' .').upper() in reserved):
             raise ValueError(f'Invalid manifest entry path: {relative!r}')
     return unicodedata.normalize('NFC', os.path.normpath(relative))
 
