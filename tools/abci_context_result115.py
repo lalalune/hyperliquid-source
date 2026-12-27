@@ -2,6 +2,21 @@
 # SPDX-License-Identifier: MIT
 """Reproduce selected node 115 ABCI owner and result-flow evidence from ELF bytes."""
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import csv
 import hashlib
@@ -691,7 +706,7 @@ def analyze(data):
             ('field_one', 0x4d6d777, 'field_one_length', 0x916931),
             ('field_two', 0x4d6d7a4, 'field_two_length', 0x91693b),
             ('field_three', 0x4d6d7ca, 'field_three_length', 0x9160f9)):
-        if rip_lea(read, lea) != expected_va or operands[length_label] != next(x[2] for x in LITERALS if x[0] == label):
+        if rip_lea(read, lea) != expected_va or operands[length_label] != _next_required((x[2] for x in LITERALS if x[0] == label), 'x[2] matching x[0] == label'):
             raise ValueError('literal reference mismatch: ' + label)
 
     descriptor = 0x64471a0
