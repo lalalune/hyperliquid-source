@@ -13,6 +13,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class AbciFunctionInventory115Test(unittest.TestCase):
     def test_manifest(self) -> None:
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PKT / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'checks.py', 'inventory.py', 'inventory.tsv', 'offline.log', 'refresh.log', 'summary.json', 'verify.py'])
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
