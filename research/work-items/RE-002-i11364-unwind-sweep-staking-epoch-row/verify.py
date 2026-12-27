@@ -13,6 +13,8 @@ last.HERE, last.SOURCES = HERE, {'cme': 'RE-001-i3929-pretty-cme-row/probe.rs'}
 
 
 def main():
+    if sys.argv[1:] not in ([], ['--write']):
+        raise SystemExit(__doc__)
     target, rows = last.uc.load_target(), last.compiled()
     text = last.table(rows, target)
     if '--write' in sys.argv:
