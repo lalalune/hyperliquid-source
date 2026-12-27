@@ -12,6 +12,25 @@ from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
+def _unpack_from_strict(fmt, buffer, offset=0):
+    """struct.unpack_from with a non-negative offset.
+
+    A negative offset does not raise: struct counts it back from the
+    end of the buffer, so a computed offset that underflows on
+    malformed input silently reads tail bytes and yields plausible
+    wrong values instead of failing. Reject negative (and bool)
+    offsets; every non-negative offset behaves exactly as
+    struct.unpack_from.
+    """
+    import struct
+
+    if isinstance(offset, bool) or not isinstance(offset, int):
+        raise TypeError("unpack offset must be an int, not %r" % type(offset).__name__)
+    if offset < 0:
+        raise ValueError("unpack offset must be non-negative, got %d" % offset)
+    return struct.unpack_from(fmt, buffer, offset)
+
+
 
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-003-node115-priority-prefix'
@@ -58,7 +77,7 @@ def numeric_certificate(prefix):
     gates = []
     for shift_offset, threshold_offset in [(0x62, 0x65), (0xb5, 0xb8)]:
         shift = prefix[shift_offset]
-        threshold = struct.unpack_from('<I', prefix, threshold_offset)[0]
+        threshold = _unpack_from_strict('<I', prefix, threshold_offset)[0]
         accepted = []
         for value in range(256):
             # CVTSI2SD of these zero-extended u8s is exact binary64.
