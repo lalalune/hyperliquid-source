@@ -13,6 +13,21 @@ them (grand_a path), and the seven FDEs that hold the twelve
 indirect call sites into the grand_b_caller FDE (grand_b path),
 without executing the captured code.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -299,7 +314,7 @@ def va_of_offset(data, off):
 
 def relocations(data):
     """All .rela.dyn entries as (slot, type, addend, addend file offset)."""
-    sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
+    sec = _next_required((s for s in sections(data) if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     out = []
     for i, (off, info, add) in enumerate(
             struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']])):
@@ -335,7 +350,7 @@ def tag_byte(tag):
 def call_census(data, targets):
     """Every direct call/jump site in .text for each target VA, with the
     containing FDE for each site. targets maps role -> VA."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     _summary, extents, _records = fde_extents(data)
@@ -370,7 +385,7 @@ def rip_relative_refs(data, target):
     qword ptr [rip+disp32] (ff 15 / ff 25) and REX.W mov/lea with a
     RIP-relative ModRM. Sites are raw byte-pattern hits; callers must
     validate kept sites as native instruction starts."""
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     found = []
@@ -426,7 +441,7 @@ def analyze(data):
         raise ValueError('expected pinned node115')
     _summary, extents, _records = fde_extents(data)
     by_start = {e['start']: e for e in extents}
-    text_sec = next(s for s in sections(data) if s['name'] == '.text')
+    text_sec = _next_required((s for s in sections(data) if s['name'] == '.text'), "s matching s['name'] == '.text'")
     owners = {}
     bodies = {}
     for role, (start, end) in OWNERS.items():
@@ -918,7 +933,7 @@ def generate(binary, output):
         raise ValueError('expected pinned node115')
     result = analyze(data)
     readelf = executable('readelf', ['-wf', str(binary)], marker='FDE').splitlines()
-    eh = next(s for s in sections(data) if s['name'] == '.eh_frame')
+    eh = _next_required((s for s in sections(data) if s['name'] == '.eh_frame'), "s matching s['name'] == '.eh_frame'")
 
     def record(line):
         off, size = int(line.split()[0], 16), int(line.split()[1], 16)
