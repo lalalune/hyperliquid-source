@@ -15,6 +15,18 @@ sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
 
+EXPECTED_OFFLINE_LOG_EXACT = ['start bytes raw non_field layout capacities skip_targets fields offset', '0x22fe8a0 135 111 111 Six 0,24,48,72,96,120 24,45,66,87,108,133 20,41,62,83,104,129 0', '0x29e2640 117 101 101 Wide 64,88,112,136 29,58,83,115 25,54,79,111 135', '0x29e7300 117 101 101 Wide 64,88,112,136 29,58,83,115 25,54,79,111 135', '0x29eeca0 117 101 101 Wide 64,88,112,136 29,58,83,115 25,54,79,111 135', '0x29ef4c0 85 73 73 Triple 0,24,48 32,57,83 28,53,79 252', '0x2f02a40 117 101 101 Wide 64,88,112,136 29,58,83,115 25,54,79,111 135', '0x3d11360 90 74 74 Four 0,32,64,88 24,45,66,88 20,41,62,84 337', '0x3d16950 118 98 98 Five 16,48,80,104,160 25,46,67,88,116 21,42,63,84,112 427', '0x3ddd9f0 90 74 74 Four 0,32,64,88 24,45,66,88 20,41,62,84 337', '0x3f419a0 90 74 74 Four 0,32,64,88 24,45,66,88 20,41,62,84 337', '0x46ee6d0 90 74 74 Four 0,32,64,88 24,45,66,88 20,41,62,84 337', '0x487a8d0 90 74 74 Four 0,32,64,88 24,45,66,88 20,41,62,84 337', '0x4e51f90 90 74 74 Four 0,32,64,88 24,45,66,88 20,41,62,84 337', '0x51c4100 70 58 58 Compact 32,56,80 25,46,68 21,42,64 545', '0x56316d0 70 61 58 Spaced 16,40,80 25,46,68 21,42,64 615', '0x563ccc0 90 78 74 Four 0,32,64,88 24,45,66,88 20,41,62,84 337', '0x5b257c0 90 78 74 Four 0,32,64,88 24,45,66,88 20,41,62,84 337']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
+
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 extract = runpy.run_path(str(here.parents[1] / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-buffer-chains.json")
