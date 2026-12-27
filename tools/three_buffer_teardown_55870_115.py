@@ -25,7 +25,7 @@ def _pointer(name, value):
     """
     if type(value) is not int:
         raise ValueError("%s must be a qword pointer" % name)
-    return value & MASK64
+    return value & ((1 << 64) - 1)  # pinned qword width
 
 
 def teardown(buf_a, buf_b, buf_c, ref48):
@@ -55,7 +55,8 @@ def teardown(buf_a, buf_b, buf_c, ref48):
             continue
         end = _pointer("buffer %s end" % name, end)
         buffers.append((name, begin, end))
-    frees = [("sized_delete", name, begin, (end - begin) & MASK64)
+    frees = [("sized_delete", name, begin,
+              (end - begin) & ((1 << 64) - 1))
              for name, begin, end in buffers]
     if ref48 is not None:
         ref48 = _pointer("ref48", ref48)
