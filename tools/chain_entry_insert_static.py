@@ -401,8 +401,12 @@ def read(data, va, n):
     if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
         raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
     for sec in sections(data):
-        if sec['type'] != 8 and (sec.get('flags', 2) & 2) and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
-            return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]
+        # SHT_NULL (0) and SHT_NOBITS (8) have no file bytes; the span
+        # must also lie inside data, not just inside the claimed size.
+        if sec['type'] not in (0, 8) and (sec.get('flags', 2) & 2) and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
+            off = sec['offset'] + va - sec['address']
+            if off + n <= len(data):
+                return data[off:off + n]
     raise ValueError(f'unmapped read {va:#x}+{n}')
 
 
@@ -411,9 +415,12 @@ def relocations(data):
     (slot, type, sym index, addend, addend file offset)."""
     out = []
     for name in ('.rela.dyn', '.rela.plt'):
-        sec = next((s for s in sections(data) if s['name'] == name), None)
+        sec = next((s for s in sections(data)
+                    if s['name'] == name and s['type'] not in (0, 8)), None)
         if sec is None:
             continue
+        if sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
+            raise ValueError(f'truncated {name} section')
         for i, (off, info, add) in enumerate(
                 struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']])):
             out.append({'slot': off, 'type': info & 0xffffffff, 'sym': info >> 32,
@@ -423,11 +430,24 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
-    sym = next(s for s in sections(data) if s['name'] == '.dynsym')
-    strs = next(s for s in sections(data) if s['name'] == '.dynstr')
+    sym = next((s for s in sections(data)
+                if s['name'] == '.dynsym' and s['type'] not in (0, 8)), None)
+    strs = next((s for s in sections(data)
+                 if s['name'] == '.dynstr' and s['type'] not in (0, 8)), None)
+    if sym is None or strs is None:
+        raise ValueError('missing .dynsym/.dynstr section')
+    if type(index) is not int or index < 0 or (index + 1) * 24 > sym['size'] \
+            or sym['offset'] + (index + 1) * 24 > len(data):
+        raise ValueError(f'dynsym index {index} out of range')
     st_name = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
+    if st_name >= strs['size']:
+        raise ValueError(f'dynsym name offset {st_name} outside string table')
     start = strs['offset'] + st_name
-    return data[start:data.index(b'\0', start)].decode()
+    limit = min(strs['offset'] + strs['size'], len(data))
+    end = data.find(b'\0', start, limit)
+    if end < 0:
+        raise ValueError('unterminated dynamic symbol name in string table')
+    return data[start:end].decode()
 
 
 def _pin(body, base, va, hexbytes, what):
@@ -484,6 +504,8 @@ def body_call_census(body, base, targets):
     for opcode in (b'\xe8', b'\xe9'):
         idx = body.find(opcode)
         while idx != -1:
+            if idx + 5 > len(body):
+                break
             site = base + idx
             tgt = site + 5 + struct.unpack_from('<i', body, idx + 1)[0]
             if tgt in by_va:
@@ -499,6 +521,8 @@ def body_slot_census(body, base, slots):
     for opcode in (b'\xff\x15', b'\xff\x25'):
         idx = body.find(opcode)
         while idx != -1:
+            if idx + 6 > len(body):
+                break
             site = base + idx
             if site + 6 + struct.unpack_from('<i', body, idx + 2)[0] in by_slot:
                 by_slot[site + 6 + struct.unpack_from('<i', body, idx + 2)[0]].append(site)
@@ -510,9 +534,9 @@ def body_lea_targets(body, base):
     """Find-based census of RIP-relative lea targets inside one
     body: REX and non-REX forms with ModRM mod=00 rm=101."""
     hits = []
-    for i in range(len(body) - 7):
+    for i in range(max(0, len(body) - 5)):
         b0 = body[i]
-        if 0x40 <= b0 <= 0x4f and body[i + 1] == 0x8d and (body[i + 2] & 0xc7) == 0x05:
+        if i + 7 <= len(body) and 0x40 <= b0 <= 0x4f and body[i + 1] == 0x8d and (body[i + 2] & 0xc7) == 0x05:
             hits.append((base + i, base + i + 7 + struct.unpack_from('<i', body, i + 3)[0]))
         elif b0 == 0x8d and (body[i + 1] & 0xc7) == 0x05:
             hits.append((base + i, base + i + 6 + struct.unpack_from('<i', body, i + 2)[0]))
@@ -520,13 +544,18 @@ def body_lea_targets(body, base):
 
 
 def slot_census(data, slot, owner):
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = next((s for s in sections(data)
+                 if s['name'] == '.text' and s['type'] not in (0, 8)), None)
+    if text is None:
+        raise ValueError('missing file-backed .text section')
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     found = []
     for opcode in (b'\xff\x15', b'\xff\x25'):
         idx = blob.find(opcode)
         while idx != -1:
+            if idx + 6 > len(blob):
+                break
             site = base + idx
             if site + 6 + struct.unpack_from('<i', blob, idx + 2)[0] == slot:
                 fde = owner(site)
