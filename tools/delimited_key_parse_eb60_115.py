@@ -79,7 +79,7 @@ def _parse_prefix_number(prefix):
     digits_start = i
     value = 0
     overflow = False
-    while i < len(cstr) and cstr[i].isdigit() and cstr[i] in "0123456789":
+    while i < len(cstr) and (cstr[i].isascii() and cstr[i].isdigit()) and cstr[i] in "0123456789":
         digit = ord(cstr[i]) - ord("0")
         if not overflow:
             if value > (MASK64 - digit) // 10:
