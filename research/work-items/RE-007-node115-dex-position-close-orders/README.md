@@ -19,15 +19,19 @@ Question: which source gives `0x5b845f0` and its copy `0x5b90e10`? Neither had a
   and side. This packet uses its source, so both callees are compared here, too.
 - An order has 32 bytes; the side at `+0x18` is 2 when there is none. The first vector has room for four.
 - The order passes one more adapter that returns it unchanged. Without it (`filter_map` only) LLVM copies the order in one piece and
-  the body has 426 bytes. With it the 24 bytes, the side and the seven bytes behind it are copied apart, as in the node. `map`,
-  `inspect`, `filter` and `take_while` that change nothing all give the same 603 bytes, so the original adapter is not known.
+  the body has 430 bytes with two codegen units (426 with one). With it the 24 bytes, the side and the seven bytes behind it are
+  copied apart, as in the node. Only `map` gives the 603 bytes: an idle `inspect` gives 430, `filter` 426 and `take_while` 623 in the
+  same place. What the original closure is called, or whether it is written as `map`, is not known.
 
 ## Build devices, not claims about the node
 
-- Two codegen units. The collectors, the closure and `find_map` share one; their callers are in the other, next to `company`, which only
+- Two codegen units; with one the collector has 599 bytes, with 3, 4 or 16 it has 1,854 or more.
+  The collectors, the closure and `find_map` share one; their callers are in the other, next to `company`, which only
   adds size. The node shows the same split: one caller, yet not inlined, and the result pointer is returned in RAX.
 - `first` takes the address of `find_map`, so that it stays a function. `grow` makes the growth step serve three layouts.
 - `jem.rs` is the allocator stand-in of the [small containers packet](../RE-007-node115-dex-registry-small-containers/).
+  Its size rule is adapted from [tikv-jemallocator](https://github.com/tikv/jemallocator) 0.6.0, MIT OR Apache-2.0
+  ([license](../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/LICENSE-MIT)).
 
 ## Evidence
 
@@ -49,7 +53,8 @@ reproduced. The second one compares the saved bodies without a build.
 ## Limits
 
 - Operands: `find_map` is equal outside its own fields. The growth step is `RawVecInner::reserve::do_reserve_and_handle` in both, but its body in
-  this build has another length than `0x5963a10`; the call is therefore not proved by its bytes. The three GOT slots lead to
+  this build has 117 bytes, because the smallest capacity (four) is a constant here; `0x5963a10` has 142. The unspecialized function that
+  the [market rows build](../RE-008-node115-dex-market-rows-collect/) makes has 142 bytes and equals `0x5963a10` outside its fields. The three GOT slots lead to
   `_rjem_malloc`, `handle_error` and `_rjem_sdallocx` in the node.
 - The component follows the [owner table](../RE-001-node115-function-owners/), a lead because of the only callers. The code is library
   code (`alloc`), registered as such. Ownership is not proved.

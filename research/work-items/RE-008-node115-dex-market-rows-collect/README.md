@@ -26,6 +26,8 @@ Question: which source gives `0x3db7110..0x3db7409`? It had no comparison window
 
 - Sixteen codegen units, and `users`, which gives the row type, its drop and the growth step other callers.
 - `jem.rs` is the allocator stand-in of the [small containers packet](../RE-007-node115-dex-registry-small-containers/).
+  Its size rule is adapted from [tikv-jemallocator](https://github.com/tikv/jemallocator) 0.6.0, MIT OR Apache-2.0
+  ([license](../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/LICENSE-MIT)).
 
 ## Evidence
 
