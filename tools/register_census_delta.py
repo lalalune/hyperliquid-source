@@ -34,7 +34,7 @@ from byte_windows_io import _load_registry_file, _shard_paths, _unique_object
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = "research/byte-windows.json"
-DIGEST = re.compile(r"^[0-9a-f]{64}$")
+DIGEST = re.compile(r"^[0-9a-f]{64}\Z")
 
 
 def sha(data):
