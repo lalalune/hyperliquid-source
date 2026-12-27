@@ -51,7 +51,11 @@ def punctuation(image):
     for ref in peer["relocations"]:
         if ref["kind"] == 2:
             p = ref["offset"]
-            check(ref["addend"] == -4 and ref["width"] == 4, "peer PC32")
+            check(type(p) is int and 0 <= p <= len(raw) - 4
+                  and type(ref["addend"]) is int and ref["addend"] == -4
+                  and type(ref["width"]) is int and ref["width"] == 4
+                  and isinstance(ref["symbol"], str) and ref["symbol"]
+                  and ref["symbol"] not in result, "peer PC32")
             destination = base + p + 4 + struct.unpack_from("<i", raw, p)[0]
             check(result.setdefault(ref["symbol"], destination) == destination, "inconsistent peer")
     return result
@@ -116,10 +120,14 @@ def link(raw, fields, resolve):
     log = []
     end = 0
     for pos, kind, addend, name in fields:
-        check(kind in (2, 4, 9) and addend == -4 and pos >= end and raw[pos:pos+4] == bytes(4),
+        check(type(pos) is int and type(kind) is int and kind in (2, 4, 9)
+              and type(addend) is int and addend == -4 and isinstance(name, str) and name
+              and pos >= end and raw[pos:pos+4] == bytes(4),
               "invalid relocation")
         dest, reason = resolve(kind, name)
-        struct.pack_into("<i", out, pos, dest + addend - (START + pos))
+        value = dest + addend - (START + pos) if type(dest) is int else None
+        check(value is not None and -2**31 <= value < 2**31, "relocation destination")
+        struct.pack_into("<i", out, pos, value)
         log.append(dict(offset=pos, kind=kind, destination=hex(dest), basis=reason))
         end = pos + 4
     return bytes(out), log
@@ -137,6 +145,7 @@ def calculate(image):
 
 
 if __name__ == "__main__":
+    check(not sys.argv[1:], "usage: verify.py")
     linked, record = calculate(uc.load_target())
     check(linked == (HERE / "linked.bin").read_bytes() and record == read(HERE / "records.json"), "replay")
     print("Transaction pair: 23 predicted fields, 875 -> 965 / 965 raw equal")
