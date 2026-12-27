@@ -1443,7 +1443,7 @@ def analyse(data):
     direct_helper_calls = direct_call_census(data, secs, HELPER[0])
     direct_selector_calls = direct_call_census(data, secs, SELECTOR[0])
 
-    with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+    with tempfile.TemporaryDirectory(dir=ROOT, ignore_cleanup_errors=True) as directory:
         snapshot = Path(directory) / "node115.elf"
         snapshot.write_bytes(data)
         ranges, frame_lines = readelf_frames(snapshot)
