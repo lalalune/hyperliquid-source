@@ -93,7 +93,17 @@ def compile_case(root, trees=()):
                     raise ValueError("ambiguous helper")
                 raw, refs = extract(*definitions[name][0])
                 helpers[name] = dict(body=raw.hex(), fields=refs)
-        return body, fields, helpers
+        drops = {}
+        for _, kind, _, label in fields:
+            name = label.removeprefix(".text.")
+            if kind == 4 and "13drop_in_place" in name:
+                definition, = [d for d in definitions[name] if d[0] is driver[0]]
+                raw, refs = extract(*definition)
+                drops[name] = dict(body=raw.hex(), fields=refs)
+        import json
+        frame = driver[0].frame(driver[1], driver[2])
+        drops["sites"] = json.loads(json.dumps(frame["sites"]))
+        return body, fields, helpers, drops
 
 
 def rebuild(root):
