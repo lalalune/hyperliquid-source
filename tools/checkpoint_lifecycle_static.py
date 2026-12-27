@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
 """Digest-bound node115 checkpoint command preparation; never executes the target."""
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import hashlib
 import json
@@ -82,7 +97,7 @@ def analyze(data):
     names = [s['name'] for s in secs]
     if names.count('.rela.dyn') != 1:
         raise ValueError('ambiguous relocation section')
-    section = next(s for s in secs if s['name'] == '.rela.dyn')
+    section = _next_required((s for s in secs if s['name'] == '.rela.dyn'), "s matching s['name'] == '.rela.dyn'")
     relocs = {}
     for address, info, addend in struct.iter_unpack('<QQq', data[section['offset']:section['offset'] + section['size']]):
         if address in relocs:
