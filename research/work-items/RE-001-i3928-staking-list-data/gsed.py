@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""The few forms of GNU sed that the build scripts of recipes.tsv use, for a host without it: [-i] [-e] SCRIPT... FILE with `[/re/[,$]]` and d, a, i or s."""
+from pathlib import Path
+import re
+import sys
+
+
+def pattern(text):
+    """A basic regular expression as Python writes it."""
+    return re.sub(r'\\?[|+?(){}]', lambda m: m[0][1:] if len(m[0]) == 2 else '\\' + m[0], text)
+
+
+def parse(script):
+    at = re.match(r'(?:/((?:[^/\\]|\\.)*)/(,\$)?)?\s*(?:([ai])\\?(.*)|(d)|s(.)(.*))$', script, re.S)
+    if not at:
+        raise SystemExit('sed form not known: ' + script)
+    where = re.compile(pattern(at[1].replace('\\/', '/'))) if at[1] is not None else None
+    if at[3]:
+        return where, bool(at[2]), at[3], at[4]
+    if at[5]:
+        return where, bool(at[2]), 'd', None
+    old, new, flags = re.split(r'(?<!\\)' + re.escape(at[6]), at[7])
+    return where, bool(at[2]), 's', (re.compile(pattern(old)), new.replace('\\' + at[6], at[6]), 'g' in flags)
+
+
+def run(scripts, text):
+    out, on = [], set()
+    for line in text.splitlines(True):
+        before, after, dead = [], [], False
+        for k, (where, rest, command, extra) in enumerate(scripts):
+            hit = where is None or k in on or where.search(line.rstrip('\n'))
+            if not hit or dead:
+                continue
+            if rest:
+                on.add(k)
+            if command == 'd':
+                dead = True
+            elif command == 's':
+                line = extra[0].sub(lambda m: extra[1], line, count=0 if extra[2] else 1)
+            else:
+                (before if command == 'i' else after).append(extra + '\n')
+        out += before + ([] if dead else [line]) + after
+    return ''.join(out)
+
+
+def main(argv):
+    inplace, scripts, files = False, [], []
+    while argv:
+        a = argv.pop(0)
+        if a == '-i':
+            inplace = True
+        elif a == '-e':
+            scripts.append(argv.pop(0))
+        elif not scripts:
+            scripts.append(a)
+        else:
+            files.append(a)
+    parsed = [parse(s) for s in scripts]
+    for f in files:
+        text = run(parsed, Path(f).read_text())
+        if inplace:
+            Path(f).write_text(text)
+        else:
+            sys.stdout.write(text)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
