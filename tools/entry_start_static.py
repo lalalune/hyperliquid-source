@@ -147,7 +147,15 @@ def anchors_ok(data, anchors):
 
 def relocations(data):
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
-    return {o: (i, v) for o, i, v in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']])}
+    out = {}
+    for o, i, v in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']]):
+        # A second record for one slot silently shadowed the first in
+        # the dict comprehension, so a conflicting earlier record
+        # beside the genuine later one still certified the slot.
+        if o in out:
+            raise ValueError('duplicate relocation slot')
+        out[o] = (i, v)
+    return out
 
 
 def dynsym_name(data, index):
