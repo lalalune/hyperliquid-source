@@ -35,6 +35,8 @@ def _load_verifier():
 
 class TestI11389PartialDropsAndU8De115(unittest.TestCase):
     def test_manifest_digests(self):
+        import pathlib
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (pathlib.Path(__file__).resolve().parents[1] / 'research/work-items/RE-002-i11389-partial-drops-and-u8-de/MANIFEST.sha256').read_text(encoding="utf-8").split("\n") if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'records.json', 'verify.py'])
         manifest = PACKET / "MANIFEST.sha256"
         lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 8)
