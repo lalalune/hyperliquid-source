@@ -624,7 +624,7 @@ def _line_slot(line):
     assert section in ('slot .init_array', 'slot .fini_array',
                        'frame .init_array', 'frame .fini_array'), \
         'excerpt line names no array slot: ' + line
-    assert index.isdigit() and str(int(index)) == index, \
+    assert (index.isascii() and index.isdigit()) and str(int(index)) == index, \
         'excerpt line index is not canonical: ' + line
     return section, int(index)
 
