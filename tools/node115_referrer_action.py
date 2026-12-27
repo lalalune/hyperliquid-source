@@ -11,6 +11,31 @@ import json
 from pathlib import Path
 import struct
 import sys
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
@@ -730,8 +755,8 @@ def collect_constants(data, secs):
         raw = instr(data, secs, address, prefix, len(prefix) + width)
         value = int.from_bytes(raw[-width:], 'little')
         values[label] = value
-        rows.append((label, hex(address), hex(file_offset(secs, address, len(raw))),
-                     raw.hex(), str(value), hex(value)))
+        rows.append((label, _hex_strict(address), _hex_strict(file_offset(secs, address, len(raw))),
+                     raw.hex(), str(value), _hex_strict(value)))
     if not (values['parser_tag_sequence'] == values['parser_tag_map'] == values['clone_tag'] ==
             values['parent_forwarded_tag'] == values['apply_bias'] + values['serializer_ordinal']):
         raise ValueError('Selected tag, ordinal and bias disagree')
@@ -765,8 +790,8 @@ def literal_rows(data, secs, relocations):
         value = read_va(data, secs, target, size)
         if value != expected:
             raise ValueError('Unexpected literal')
-        rows.append((label, hex(site), raw.hex(), hex(target),
-                     hex(file_offset(secs, target, size)), str(size), value.decode('ascii')))
+        rows.append((label, _hex_strict(site), raw.hex(), _hex_strict(target),
+                     _hex_strict(file_offset(secs, target, size)), str(size), value.decode('ascii')))
     info, addend, _ = relocations[0x6422778]
     if info != 8 or addend != 0x5d5dcb:
         raise ValueError('Unexpected variant-description relocation')
@@ -775,8 +800,8 @@ def literal_rows(data, secs, relocations):
     if size != len(expected) or read_va(data, secs, addend, size) != expected:
         raise ValueError('Variant-description pointer/length mismatch')
     raw = relative_lea(data, secs, 0x1df5ae2, 0x6422778)
-    rows.append(('sequence_error_description', hex(0x1df5ae2), raw.hex(), hex(addend),
-                 hex(file_offset(secs, addend, size)), str(size), expected.decode('ascii')))
+    rows.append(('sequence_error_description', hex(0x1df5ae2), raw.hex(), _hex_strict(addend),
+                 _hex_strict(file_offset(secs, addend, size)), str(size), expected.decode('ascii')))
     return rows
 
 
@@ -798,9 +823,9 @@ def collect(data):
         fde = fdes[role]
         end = fde['end']
         raw = read_va(data, secs, start, end - start)
-        fn_rows.append((role, hex(start), hex(end), hex(file_offset(secs, start, len(raw))),
-                        hex(fde['fde']), hex(file_offset(secs, fde['fde'], 1)),
-                        hex(fde['cie']), hex(fde['lsda']) if fde['lsda'] else '',
+        fn_rows.append((role, _hex_strict(start), _hex_strict(end), _hex_strict(file_offset(secs, start, len(raw))),
+                        _hex_strict(fde['fde']), _hex_strict(file_offset(secs, fde['fde'], 1)),
+                        _hex_strict(fde['cie']), _hex_strict(fde['lsda']) if fde['lsda'] else '',
                         str(len(raw)), hashlib.sha256(raw).hexdigest()))
     window_rows = []
     for label, start, end, digest_window in WINDOWS:
@@ -808,8 +833,8 @@ def collect(data):
         if len(owners) != 1:
             raise ValueError('Window is not inside one selected FDE')
         raw = pinned_window(data, secs, start, end, digest_window)
-        window_rows.append((label, owners[0], hex(start), hex(end),
-                            hex(file_offset(secs, start, len(raw))), raw.hex(), digest_window))
+        window_rows.append((label, owners[0], _hex_strict(start), _hex_strict(end),
+                            _hex_strict(file_offset(secs, start, len(raw))), raw.hex(), digest_window))
     branch_rows = []
     for address, raw_hex, expected in BRANCHES:
         raw = read_va(data, secs, address, len(bytes.fromhex(raw_hex)))
@@ -818,8 +843,8 @@ def collect(data):
                   and address + len(raw) <= fdes[role]['end']]
         if len(owners) != 1 or not fdes[owners[0]]['start'] <= dest < fdes[owners[0]]['end']:
             raise ValueError('Selected branch leaves its recorded FDE')
-        branch_rows.append((owners[0], hex(address), hex(file_offset(secs, address, len(raw))),
-                            raw.hex(), hex(dest)))
+        branch_rows.append((owners[0], _hex_strict(address), _hex_strict(file_offset(secs, address, len(raw))),
+                            raw.hex(), _hex_strict(dest)))
     values, constants = collect_constants(data, secs)
     model_constants = {
         'apply_max_code_bytes': 100,
@@ -854,9 +879,9 @@ def collect(data):
         entry, raw, dest = signed_table_target(data, secs, expected_table, index, fde['start'], fde['end'])
         if dest != expected_arm:
             raise ValueError('Selected table arm differs')
-        switches.append((label, hex(lea), lea_raw.hex(), hex(expected_table),
-                         str(index), hex(tag), hex(entry), hex(file_offset(secs, entry, 4)),
-                         raw.hex(), hex(dest), hex(fde['start']), hex(fde['end'])))
+        switches.append((label, _hex_strict(lea), lea_raw.hex(), _hex_strict(expected_table),
+                         str(index), _hex_strict(tag), _hex_strict(entry), _hex_strict(file_offset(secs, entry, 4)),
+                         raw.hex(), _hex_strict(dest), _hex_strict(fde['start']), _hex_strict(fde['end'])))
     name_rows = []
     matcher = fdes['variant_key_matcher']
     for character, expected in ((ord('J'), 0x22), (ord('K'), 0x23), (ord('L'), 0x24)):
@@ -864,8 +889,8 @@ def collect(data):
             data, secs, character, matcher['start'], matcher['end'])
         if ordinal != expected:
             raise ValueError('One-byte name maps to unexpected ordinal')
-        name_rows.append((chr(character), hex(character), str(m_index), hex(entry),
-                          hex(file_offset(secs, entry, 4)), raw.hex(), hex(dest), str(ordinal)))
+        name_rows.append((chr(character), _hex_strict(character), str(m_index), _hex_strict(entry),
+                          _hex_strict(file_offset(secs, entry, 4)), raw.hex(), _hex_strict(dest), str(ordinal)))
     if name_rows[1][-1] != str(index):
         raise ValueError('Selected name and action ordinal disagree')
     rela_sections = [s for s in secs if s['name'] == '.rela.dyn']
@@ -887,8 +912,8 @@ def collect(data):
             if info != 8 or addend != expected:
                 raise ValueError('Selected RELATIVE relocation differs')
             symbol = ''
-        reloc_rows.append((hex(slot), hex(file_offset(secs, slot, 8)), hex(offset),
-                           hex(info), hex(addend), symbol))
+        reloc_rows.append((_hex_strict(slot), _hex_strict(file_offset(secs, slot, 8)), _hex_strict(offset),
+                           _hex_strict(info), _hex_strict(addend), symbol))
     lit_rows = literal_rows(data, secs, reloc)
     edge_rows = []
     direct = (
@@ -913,24 +938,24 @@ def collect(data):
         raw = relative_call(data, secs, site, dest)
         if dest not in {f['start'] for f in fdes.values()}:
             raise ValueError('Selected call does not target recorded FDE')
-        edge_rows.append((label, 'rel32', hex(site), hex(file_offset(secs, site, len(raw))),
-                          raw.hex(), '', hex(dest), ''))
+        edge_rows.append((label, 'rel32', _hex_strict(site), _hex_strict(file_offset(secs, site, len(raw))),
+                          raw.hex(), '', _hex_strict(dest), ''))
     for label, site in (('apply_to_core', 0x28d243d), ('wrapper_to_core', 0x285c771)):
         raw = instr(data, secs, site, b'\xff\x15', 6)
         slot = site + 6 + struct.unpack_from('<i', raw, 2)[0]
         if slot != 0x64e6a38:
             raise ValueError('Unexpected core call slot')
-        edge_rows.append((label, 'rip_indirect_relative', hex(site),
-                          hex(file_offset(secs, site, len(raw))), raw.hex(), hex(slot),
-                          hex(reloc[slot][1]), ''))
+        edge_rows.append((label, 'rip_indirect_relative', _hex_strict(site),
+                          _hex_strict(file_offset(secs, site, len(raw))), raw.hex(), _hex_strict(slot),
+                          _hex_strict(reloc[slot][1]), ''))
     site = 0x28a9d54
     raw = instr(data, secs, site, b'\xff\x15', 6)
     slot = site + 6 + struct.unpack_from('<i', raw, 2)[0]
     if slot != 0x64e0160 or reloc[slot][1] != fdes['vote_predicate_second']['start']:
         raise ValueError('Unexpected second predicate relocation')
-    edge_rows.append(('vote_predicate_second', 'rip_indirect_relative', hex(site),
-                      hex(file_offset(secs, site, len(raw))), raw.hex(), hex(slot),
-                      hex(reloc[slot][1]), ''))
+    edge_rows.append(('vote_predicate_second', 'rip_indirect_relative', _hex_strict(site),
+                      _hex_strict(file_offset(secs, site, len(raw))), raw.hex(), _hex_strict(slot),
+                      _hex_strict(reloc[slot][1]), ''))
     for label, site in (('parent_copy_input', 0x2bf026d),
                         ('parent_copy_to_gate', 0x2bf0301),
                         ('parent_copy_return_a', 0x2bf0419),
@@ -941,8 +966,8 @@ def collect(data):
         slot = site + 6 + struct.unpack_from('<i', raw, 2)[0]
         if slot != 0x64df508:
             raise ValueError('Unexpected dynamic copy import slot')
-        edge_rows.append((label, 'rip_indirect_import', hex(site),
-                          hex(file_offset(secs, site, len(raw))), raw.hex(), hex(slot),
+        edge_rows.append((label, 'rip_indirect_import', _hex_strict(site),
+                          _hex_strict(file_offset(secs, site, len(raw))), raw.hex(), _hex_strict(slot),
                           '', 'memcpy'))
     # The vtable's function pointer and the visitor's description pointer are
     # static relocations; the dynamic transfer of the parsed object is separate.
@@ -963,7 +988,7 @@ def collect(data):
                     (values['parent_special_a'], values['parent_special_b']) else 'vote-gate')
         if path != expected:
             raise ValueError('Selected parent input gate disagrees with model')
-        gate_rows.append((hex(input_tag), input_tag - values['parent_input_bias'], path))
+        gate_rows.append((_hex_strict(input_tag), input_tag - values['parent_input_bias'], path))
     if parent_input_gate(data, secs, tag) != 'vote-gate':
         raise ValueError('Selected input tag does not enter vote-gate helper')
     admission_rows = []
@@ -974,7 +999,7 @@ def collect(data):
         expected = ('reject', rejection_status) if status != success_status and not flag else ('continue', None)
         if actual != expected:
             raise ValueError('Parent admission branch sequence disagrees with model')
-        admission_rows.append((hex(status), flag, actual[0], '' if actual[1] is None else hex(actual[1])))
+        admission_rows.append((_hex_strict(status), flag, actual[0], '' if actual[1] is None else _hex_strict(actual[1])))
     vote_gate_rows = []
     marker = values['vote_result_marker']
     for flag, predicate, copied_tag in itertools.product((0, 1), (0, 1), (tag, marker)):
@@ -983,7 +1008,7 @@ def collect(data):
                     else 'continue-scan')
         if actual != expected:
             raise ValueError('Selected vote-result branch sequence disagrees with model')
-        vote_gate_rows.append((flag, predicate, hex(copied_tag), actual))
+        vote_gate_rows.append((flag, predicate, _hex_strict(copied_tag), actual))
     predicate_rows = []
     for first, second in itertools.product((0, 1), repeat=2):
         result = predicate_short_circuit(data, secs, first, second)
@@ -1004,7 +1029,7 @@ def collect(data):
             raise ValueError('Instruction-level gate and decision model disagree')
         reason, status, forwarded = actual
         arm_rows.append((str(length), str(flag), str(value), reason,
-                         '' if status is None else hex(status),
+                         '' if status is None else _hex_strict(status),
                          '' if forwarded is None else str(forwarded)))
     wrapper_rows = []
     wrapper_limit = values['wrapper_first_rejected_length']
@@ -1016,7 +1041,7 @@ def collect(data):
         if actual != expected:
             raise ValueError('Wrapper instruction gate disagrees with its model')
         reason, status, mode, word = actual
-        wrapper_rows.append((length, reason, '' if status is None else hex(status),
+        wrapper_rows.append((length, reason, '' if status is None else _hex_strict(status),
                              '' if mode is None else mode, '' if word is None else word))
     parser_rows = []
     for n in range(5):
@@ -1030,7 +1055,7 @@ def collect(data):
             (0, threshold - 1, threshold, MAX_U64), (False, True), ('absent', 'same', 'other')):
         status, result = selected_core_model(mode, length, user_found, total, profile, code_owner)
         core_rows.append((mode, length, int(user_found), total, int(profile), code_owner,
-                          hex(status), result))
+                          _hex_strict(status), result))
     mode1_rows = []
     for length, profile, code_owner in itertools.product(
             (0, maximum, maximum + 1), (False, True), ('absent', 'same', 'other')):
@@ -1038,7 +1063,7 @@ def collect(data):
         expected = selected_core_model(1, length, False, 0, profile, code_owner)
         if actual != expected:
             raise ValueError('Selected mode-1 instruction decisions disagree with the model')
-        mode1_rows.append((length, int(profile), code_owner, hex(actual[0]), actual[1]))
+        mode1_rows.append((length, int(profile), code_owner, _hex_strict(actual[0]), actual[1]))
     representation_rows = []
     sentinel = values['representation_sentinel']
     rebuild = values['profile_rebuild_below']
@@ -1049,7 +1074,7 @@ def collect(data):
         expected = first_word == sentinel and count < rebuild
         if actual != expected:
             raise ValueError('Selected representation guard disagrees with the model')
-        representation_rows.append((role, hex(first_word), count, int(actual)))
+        representation_rows.append((role, _hex_strict(first_word), count, int(actual)))
     sum_rows = []
     for words in ((), (0,), (threshold - 1,), (threshold,), (MAX_U64,),
                   (MAX_U64, 0), (MAX_U64, 1), (MAX_U64 - 1, 2, 1)):
