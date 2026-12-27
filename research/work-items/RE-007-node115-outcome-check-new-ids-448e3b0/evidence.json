@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-007-node115-outcome-check-new-ids-448e3b0",
+  "component": "exchange",
+  "credit": "first-party",
+  "relocation_qualified": true,
+  "cfa_equal": true,
+  "lsda_equal": true,
+  "registered_in_byte_windows": false,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x448e3b0",
+    "va_end": "0x448e648",
+    "start_dec": 71885744,
+    "end_dec": 71886408,
+    "file_offset": "0x448d3b0",
+    "bytes": 664,
+    "fde_index": 114994,
+    "fde_va": "0x12a583c",
+    "cie_va": "0x103d604",
+    "lsda": "0x33b3c4",
+    "lsda_bytes": 36,
+    "direct_callers": [
+      "0x448dac6",
+      "0x448ec45"
+    ],
+    "body_sha256": "9376ea05f5c6ac594d7f87e2bf0491a1d9c9b19627cc4896403c45adc24c2e45",
+    "body_hex": "554157415641554154534881ecb80000004989f54989fe48c74424200000000048c7442430000000004885c90f84e10100004889d3488d04ca48894424484d8b7d00498b45084889442410498b451048894424404c8d25054234fc4c897c24504c89f848f7d8488b2b713548837c2410007441488d7c2470488b742410488b5424404889e9e8e60913ff807c2470007523e9d9010000662e0f1f8400000000004c89ef4889eee8b5e00c004885c00f84bb01000048895c2458488b5c24204885db0f84c90000004c896c24384c89742408488b44242848894424184c8b6d0848896c24604c8b7510440fb763624c8964246841c1e40349c7c7ffffffff0f1f004d85e4745b4a8b44fb10488b7008488b50104c89f54829d5490f42d64c89efff157b160502489885c0480f45e84885ed0f98c10f9fc028c849ffc74983c4f83c0174bd0fb6c03dff0000007418e9ae00000066666666662e0f1f8400000000004c8b7c2468488b4424184883e801488b6c2460727848894424184a8b5cfb68e964ffffff6666662e0f1f84000000000031db48896c2470488d442420488944247848899c248000000048c7842488000000000000004c89bc2490000000488dbc2498000000488d742470e8c1f327ff488b5c24584c8b7c24504883c308483b5c24480f8578feffffe9890000004c8b7424084c8d25674034fc4c8b6c2438eb92b81b0000004c8b7424084c8d254f4034fceb2a31c04903451848c7c1ffffffff480f43c8480f43c84881f9102700007636b80e0000004c8d253e4034fc6641c70691014d89660849894610488d7c2420e8db124aff4881c4b80000005b415c415d415e415f5dc36641c706a201ebdcb81b000000ebc7488b442430eb984889c3488d7c2420e8a6124aff4889dfe80e24f601ff15780e0502",
+    "cfa_hex": "410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f038602034b020e38410e30420e28420e20420e18420e10410e08410ef0010000",
+    "lsda_hex": "ff9b1d011773dc02fd0400cf03b101000080050a9205018a050e00007f00000000000000"
+  },
+  "build": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": "release",
+    "opt_level": 3,
+    "overflow_checks": true,
+    "lto": "thin",
+    "codegen_units": 16,
+    "rustflags": "-Csymbol-mangling-version=v0 -Csave-temps",
+    "forbid_unsafe_code": true,
+    "layout_py": false,
+    "ir_edits": false
+  },
+  "compiled": {
+    "symbol": "outcome_check_new_ids::tpl::check_new_ids",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "6db16adf29268975633fdd453ce40a1a6645b8e03b0a0998306e04ee0151392f",
+    "cfa_hex": "410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f038602034b020e38410e30420e28420e20420e18420e10410e08410ef0010000",
+    "lsda_hex": "ff9b1d011773dc02fd0400cf03b101000080050a9205018a050e00007f00000000000000",
+    "relocations": [
+      {
+        "offset": 87,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.df033eb7ed2406d6db959d57a6a788d4.0",
+        "data_hex": "74656d706c61746520616c726561647920726567697374657265646c696d697420657863656564656478696e76616c69642074656d706c6174652069646e616d"
+      },
+      {
+        "offset": 134,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvMs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker5ImmutNtNtBb_6string6StringNtNtCsbHEDVRzEft1_21outcome_check_new_ids3tpl8TemplateNtB1i_14LeafOrInternalE11search_treeB1A_EB1Z_",
+        "demangled": "<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, alloc::string::String, outcome_check_new_ids::tpl::Template, alloc::collections::btree::node::marker::LeafOrInternal>>::search_tree::<alloc::string::String>",
+        "data_hex": ""
+      },
+      {
+        "offset": 167,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtNtBa_6string6StringNtNtCsbHEDVRzEft1_21outcome_check_new_ids3tpl8TemplateEE16binary_search_byNCINvCsaecWe1MoG9X_10l1_map_ext12contains_keyB17_B1s_E0EB1w_",
+        "demangled": "<alloc::collections::vec_deque::VecDeque<(alloc::string::String, outcome_check_new_ids::tpl::Template)>>::binary_search_by::<l1_map_ext::contains_key<alloc::string::String, outcome_check_new_ids::tpl::Template>::{closure#0}>",
+        "data_hex": ""
+      },
+      {
+        "offset": 289,
+        "type": 9,
+        "addend": -4,
+        "raw_sym": "memcmp",
+        "demangled": "memcmp",
+        "data_hex": ""
+      },
+      {
+        "offset": 459,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RNvMs6_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_11VacantEntryRNtNtBd_6string6StringNtNtB9_7set_val9SetValZSTE12insert_entryCsbHEDVRzEft1_21outcome_check_new_ids",
+        "demangled": "<alloc::collections::btree::map::entry::VacantEntry<&alloc::string::String, alloc::collections::btree::set_val::SetValZST>>::insert_entry",
+        "data_hex": ""
+      },
+      {
+        "offset": 501,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.df033eb7ed2406d6db959d57a6a788d4.0",
+        "data_hex": "74656d706c61746520616c726561647920726567697374657265646c696d697420657863656564656478696e76616c69642074656d706c6174652069646e616d"
+      },
+      {
+        "offset": 525,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.df033eb7ed2406d6db959d57a6a788d4.0",
+        "data_hex": "74656d706c61746520616c726561647920726567697374657265646c696d697420657863656564656478696e76616c69642074656d706c6174652069646e616d"
+      },
+      {
+        "offset": 569,
+        "type": 2,
+        "addend": -4,
+        "raw_sym": "",
+        "demangled": "data:.rodata..Lanon.df033eb7ed2406d6db959d57a6a788d4.1",
+        "data_hex": "6c696d697420657863656564656478696e76616c69642074656d706c6174652069646e616d6520746f6f206c6f6e676e616d6564206f7574636f6d652074656d"
+      },
+      {
+        "offset": 593,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapRNtNtB8_6string6StringNtNtB4_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCsbHEDVRzEft1_21outcome_check_new_ids",
+        "demangled": "<alloc::collections::btree::map::BTreeMap<&alloc::string::String, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop",
+        "data_hex": ""
+      },
+      {
+        "offset": 646,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapRNtNtB8_6string6StringNtNtB4_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCsbHEDVRzEft1_21outcome_check_new_ids",
+        "demangled": "<alloc::collections::btree::map::BTreeMap<&alloc::string::String, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop",
+        "data_hex": ""
+      },
+      {
+        "offset": 654,
+        "type": 4,
+        "addend": -4,
+        "raw_sym": "_Unwind_Resume",
+        "demangled": "_Unwind_Resume",
+        "data_hex": ""
+      },
+      {
+        "offset": 660,
+        "type": 9,
+        "addend": -4,
+        "raw_sym": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+        "demangled": "core::panicking::panic_in_cleanup",
+        "data_hex": ""
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 664,
+    "raw_equal_bytes": 617,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 616,
+    "equal_non_relocation_bytes": 616,
+    "relocation_qualified": true,
+    "non_relocation_difference_offsets": [],
+    "cfa_equal": true,
+    "lsda_equal": true
+  }
+}
