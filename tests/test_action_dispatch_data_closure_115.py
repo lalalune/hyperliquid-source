@@ -12,6 +12,7 @@ PACKET = ROOT / "research" / "work-items" / "RE-002-node115-action-dispatch-data
 
 class ActionDispatchDataClosureTest(unittest.TestCase):
     def test_manifest(self):
+        self.assertEqual({line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()}, {'README.md', 'data.py', 'jumptables.py', 'datacmp.py', 'projection.tsv', 'data-projection.tsv', 'data-refs.tsv', 'data-summary.json', 'jump-tables.tsv', 'data-compared.tsv', 'offline.log', '../../../tests/test_action_dispatch_data_closure_115.py'})
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
