@@ -613,7 +613,18 @@ def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
     return res, len(direct_e8), len(rejected)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3922-evm-rpc-eip1559-tx-ser-2989880/harness/Cargo.toml', '', 'running 5 tests', 'test tests::begin_map_result_uses_two_word_tagged_representation ... ok', 'test tests::borrowed_tx_and_borrowed_signature_niche_paths_succeed ... ok', 'test tests::owned_tx_and_owned_signature_paths_succeed ... ok', 'test tests::rpc_signature_duplicates_parity_into_y_parity_and_v ... ok', 'test tests::tx_and_envelope_layouts_match_observed_offsets ... ok', '', 'test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s', '', '', '$ python3 -B research/work-items/RE-001-i3922-evm-rpc-eip1559-tx-ser-2989880/verify.py --check --controls --rebuild', 'OK: 0x2989880..0x2989ac6 (582 B) verified against a6e2897cd051... (raw_equal=494/582, non_reloc=494/494, relocation_qualified=True, 22/22 external witnesses [10 .rodata keys + 12 direct E8 calls], 1 direct caller 0x22da2a3 in FDE 17216)', 'OK: 7/7 single-byte tamper controls rejected:', '  - prologue_sub_rsp_0x78: Byte mismatch in prologue and begin_map call opcode at +0x0..+0x10', '  - begin_map_call_disp: Witness disp at +0x10 (insn +0xf, direct call 0x260fbd0 (node115-harness-units-b-260fbd0, begin_map)) resolved to 0x260fbd1, expected 0x260fbd0', '  - cow_tx_cap_niche_offset_0x78: Byte mismatch in begin_map check, Cow<TxEip1559> niche at +0x78, chainId lea at +0x14..+0x48', "  - rodata_maxfee_disp: Witness disp at +0xcb (insn +0xc8, .rodata JSON key 'maxFeePerGas' (len 12)) resolved to 0x6018e7, expected 0x6018e8", "  - rodata_maxprio_disp: Witness disp at +0xf8 (insn +0xf5, .rodata JSON key 'maxPriorityFeePerGas' (len 20)) resolved to 0x6018f5, expected 0x6018f4", "  - hash_callee_disp: Witness disp at +0x23a (insn +0x239, direct call 0x2595d80 (node115-i3922-server-macro-2595d80, 'hash')) resolved to 0x2595d81, expected 0x2595d80", '  - compiled_sig_niche_tag_2: relocation_qualified dropped to False (equal_non_reloc=493/494)']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main() -> None:
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     ap = argparse.ArgumentParser()
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--check", action="store_true")
