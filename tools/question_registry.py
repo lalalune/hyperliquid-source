@@ -576,7 +576,16 @@ def validate_reservations(data, known_question_ids, now=None):
             superseded.add(sup)
             prior_grant = by_rev[sup][0]
             if prior_grant["owner"] != grant["owner"]:
-                required_links = set(prior_grant["prior_work"]) | {prior_grant["handoff_url"]}
+                # Every handoff in the superseded chain, not only the
+                # immediate grant's: a same-owner renewal may carry no
+                # prior_work, and its predecessor's handoff would
+                # otherwise drop out at the next reassignment.
+                required_links = set()
+                ancestor = prior_grant
+                while ancestor is not None:
+                    required_links |= set(ancestor["prior_work"]) | {ancestor["handoff_url"]}
+                    ancestor = by_rev[ancestor["supersedes"]][0] \
+                        if ancestor["supersedes"] in by_rev else None
                 if not required_links.issubset(set(grant["prior_work"])):
                     raise ValueError(
                         f"{qid}: reassignment from @{prior_grant['owner']} to @{grant['owner']} "
@@ -663,9 +672,16 @@ def grant_reservation(ledger, *, question_id, definition_revision, owner, grante
             raise ValueError(f"{question_id}: supersedes unknown revision {supersedes}")
         if supersedes in superseded:
             raise ValueError(f"{question_id}: revision {supersedes} is already superseded")
-        for link in [*prior["prior_work"], prior["handoff_url"]]:
-            if link not in prior_work:
-                prior_work.append(link)
+        # Carry the whole superseded chain's links, matching the
+        # validator: the immediate grant alone may not name the
+        # handoffs of the grants it superseded.
+        by_rev = {g["reservation_revision"]: g for g in q_grants}
+        ancestor = prior
+        while ancestor is not None:
+            for link in [*ancestor["prior_work"], ancestor["handoff_url"]]:
+                if link not in prior_work:
+                    prior_work.append(link)
+            ancestor = by_rev.get(ancestor["supersedes"])
     next_rev = max((g["reservation_revision"] for g in q_grants), default=0) + 1
     grant = {
         "question_id": question_id,
