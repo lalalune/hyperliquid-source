@@ -117,6 +117,12 @@ def validate_inventory(value, source):
         _check(kind, value[field], source, field)
     if value['file_size'] == 0:
         _fail(source, 'file_size is zero')
+    # debug_sections is collected from the section table, so a name
+    # with no section entry is not one the writer could have emitted.
+    stray = [name for name in value['debug_sections']
+             if name not in value['sections']]
+    if stray:
+        _fail(source, f'debug_sections names no section: {stray[0]!r}')
     for field, kind in _OPTIONAL.items():
         if field in value:
             _check(kind, value[field], source, field)
