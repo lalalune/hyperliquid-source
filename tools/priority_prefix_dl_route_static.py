@@ -27,6 +27,21 @@ This checker establishes, against the pinned capture only:
    decoder (offset +0x1066), behind a shared .got gate function, pinned
    here with its argument setup.
 """
+
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
 import argparse
 import bisect
 import hashlib
@@ -139,7 +154,7 @@ def read(data,va,n):
 
 
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_next_required((s for s in sections(data) if s['name']=='.rela.dyn'), "s matching s['name']=='.rela.dyn'")
     return {a:(i&0xffffffff,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
 
 
@@ -150,7 +165,7 @@ def branch_census(data,targets):
     RIP-relative references (ff 15/ff 25 and REX.W lea/mov with a
     RIP-relative ModRM). Returns {target: {kind: [site VAs]}}.
     """
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_next_required((s for s in sections(data) if s['name']=='.text'), "s matching s['name']=='.text'")
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     found={t:{k:[] for k in ('e8','e9','eb','jcc','rip')} for t in targets}
     def scan_op(op,kind,size,disp_at,extra=0):
@@ -351,7 +366,7 @@ def analyze(data):
     hits={t:[a for a,(ty,v) in rela.items() if v==t] for t in starts}
     if any(hits.values()):
         raise ValueError('dl route relocation reference appeared')
-    eh=next(s for s in sections(data) if s['name']=='.eh_frame')
+    eh=_next_required((s for s in sections(data) if s['name']=='.eh_frame'), "s matching s['name']=='.eh_frame'")
     raw={}
     for t in starts:
         q=data.count(struct.pack('<Q',t))
