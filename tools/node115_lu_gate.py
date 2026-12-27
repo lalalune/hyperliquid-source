@@ -49,6 +49,17 @@ Usage: python3 tools/node115_lu_gate.py
 (exit 0 = all pass)
 """
 
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
+
 import hashlib
 import json
 import os
@@ -83,8 +94,7 @@ EXHIBIT_CALLS = {0x63b8627: 0x63f17b0, 0x63b868c: 0x636b370, 0x63b86bc: 0x63ba60
 EXHIBIT_JUMPS = {0x63b862e: 0x63b8710, 0x63b8643: 0x63b8654, 0x63b8686: 0x63b8790, 0x63b8697: 0x63b8800, 0x63b8749: 0x63b8800, 0x63b879b: 0x63b8800, 0x63b8816: 0x63b86e6}
 NEIGHBOURS = {'driver (#234)': (0x63b8d90, 0x63b8fd1)}
 EXCERPTS = [('gt_entry', 0x63b85f0, 0x63b8661, 26), ('gt_main', 0x63b8667, 0x63b869d, 10), ('gt_post', 0x63b869d, 0x63b86e6, 12), ('gt_setup', 0x63b8728, 0x63b874f, 9), ('gt_drain', 0x63b8790, 0x63b87e3, 15), ('gt_fail', 0x63b8800, 0x63b881b, 6)]
-EXHIBITS = {name: (start, stop, stop - start, strict)
-            for name, start, stop, strict in EXCERPTS}
+EXHIBITS = strict_dict_comp(((name), ((start, stop, stop - start, strict))) for name, start, stop, strict in (EXCERPTS))
 KEY_BYTES = [(0x63b85f0, 'f30f1efa'), (0x63b8709, 'c3'), (0x63b8820, 'f30f1efa'), (0x63b865c, '41c6042400'), (0x63b8800, '41c6042401'), (0x63b86c4, '488183e000000000002000'), (0x63b86cf, '4881abe800000000002000'), (0x63b87c1, '48c783e000000000000000'), (0x63b87cc, '48c783e800000000000000'), (0x63b8673, 'baf8000000'), (0x63b872d, 'ba00002000')]
 KEY_CALLS = [(0x63b868c, 0xe8, 0x636b370, 'allocator, main path'), (0x63b86bc, 0xe8, 0x63ba600, 'consume, main path'), (0x63b873e, 0xe8, 0x63c2130, 'resolver, setup path'), (0x63b8763, 0xe8, 0x636b370, 'allocator, setup path'), (0x63b8790, 0xe8, 0x636b370, 'allocator, drain path'), (0x63b87b9, 0xe8, 0x63ba600, 'consume, drain path'), (0x63b87f8, 0xe8, 0x63c2450, 'release, setup path'), (0x63b8bdc, 0xe8, 0x63b85f0, 'single-shot caller call'), (0x63b8ec2, 0xe8, 0x63b85f0, 'driver caller call')]
 CENSUS = {0x63b85f0: ([0x63b8bdc, 0x63b8ec2], [])}
@@ -714,12 +724,12 @@ def _validate_tables():
         raise ValueError("EXCERPTS byte total is not exact")
     if sum(strict for _n,_a,_b,strict in EXCERPTS) != 78:
         raise ValueError("EXCERPTS strict total is not exact")
-    if {name:(start,stop) for name,start,stop,_s in EXCERPTS} != {name:(start,stop) for name,start,stop,_s in [('gt_entry', 0x63b85f0, 0x63b8661, 26), ('gt_main', 0x63b8667, 0x63b869d, 10), ('gt_post', 0x63b869d, 0x63b86e6, 12), ('gt_setup', 0x63b8728, 0x63b874f, 9), ('gt_drain', 0x63b8790, 0x63b87e3, 15), ('gt_fail', 0x63b8800, 0x63b881b, 6)]}:
+    if strict_dict_comp(((name), ((start,stop))) for name,start,stop,_s in (EXCERPTS)) != {name:(start,stop) for name,start,stop,_s in [('gt_entry', 0x63b85f0, 0x63b8661, 26), ('gt_main', 0x63b8667, 0x63b869d, 10), ('gt_post', 0x63b869d, 0x63b86e6, 12), ('gt_setup', 0x63b8728, 0x63b874f, 9), ('gt_drain', 0x63b8790, 0x63b87e3, 15), ('gt_fail', 0x63b8800, 0x63b881b, 6)]}:
         raise ValueError("EXCERPTS ranges are not the claimed exhibits")
     spans=sorted((start,stop) for _n,start,stop,_s in EXCERPTS)
     for (a0,a1),(b0,_b1) in zip(spans, spans[1:]):
         if a1 > b0: raise ValueError("exhibits overlap")
-    if EXHIBITS != {name:(start,stop,stop-start,strict) for name,start,stop,strict in EXCERPTS}:
+    if EXHIBITS != strict_dict_comp(((name), ((start,stop,stop-start,strict))) for name,start,stop,strict in (EXCERPTS)):
         raise ValueError("EXHIBITS table is not exact")
     if (type(KEY_BYTES) is not list or len(KEY_BYTES) != 11 or any(
             type(row) is not tuple or len(row) != 2 for row in KEY_BYTES)):
