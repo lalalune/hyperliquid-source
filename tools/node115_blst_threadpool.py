@@ -4,6 +4,51 @@ import argparse
 import bisect
 import hashlib
 import json
+
+def _strict_json_unique_object(pairs):
+    """Object hook refusing duplicate keys (plain json.loads
+    silently keeps the last value for a repeated key)."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(
+                f"duplicate JSON object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _strict_json_reject_constant(name):
+    """Refuse the non-standard NaN/Infinity constants that
+    plain json.loads accepts."""
+    raise ValueError(f"non-finite JSON constant: {name}")
+
+
+def _strict_json_finite_float(text):
+    """Refuse float literals that overflow to inf (1e999)."""
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"non-finite JSON number: {text}")
+    return value
+
+
+def _strict_json_loads(text):
+    """json.loads refusing duplicate keys and non-finite
+    numbers, so corrupted or hand-edited evidence cannot pass
+    a check its bytes should fail. Hook errors are re-raised
+    as json.JSONDecodeError so existing except clauses keep
+    working; normal documents parse identically."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_strict_json_unique_object,
+            parse_constant=_strict_json_reject_constant,
+            parse_float=_strict_json_finite_float,
+        )
+    except json.JSONDecodeError:
+        raise
+    except ValueError as exc:
+        doc = text if isinstance(text, str) else ""
+        raise json.JSONDecodeError(str(exc), doc, 0) from exc
 import os
 from pathlib import Path
 import re
@@ -169,7 +214,7 @@ def exception_sites(image, frame, starts):
 
 
 def spec():
-    value = json.loads((PACKET / 'spec.json').read_text(), object_pairs_hook=unique)
+    value = json.loads((PACKET / 'spec.json').read_text(), object_pairs_hook=unique, parse_constant=_strict_json_reject_constant, parse_float=_strict_json_finite_float)
     require(value['schema'] == 1 and value['target_sha256'] == SHA256
             and value['target_bytes'] == 105896032, 'spec identity changed')
     return value
@@ -439,7 +484,7 @@ def main():
     args = parser.parse_args()
     report = export(args.binary, args.output) if args.output else analyze(args.binary.read_bytes())
     if args.check:
-        expected = json.loads((PACKET / 'static/records.json').read_text(), object_pairs_hook=unique)
+        expected = json.loads((PACKET / 'static/records.json').read_text(), object_pairs_hook=unique, parse_constant=_strict_json_reject_constant, parse_float=_strict_json_finite_float)
         require(report == expected, 'committed static evidence differs')
     print(json.dumps({'primary_bytes': report['primary_bytes'], 'bodies': len(report['bodies']),
         'total_bytes': sum(r['bytes'] for r in report['bodies']),
