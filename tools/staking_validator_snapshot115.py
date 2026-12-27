@@ -345,23 +345,34 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
-    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x1F == 0x13 and window[pos + 1] & 0x07 == 0x05 and window[pos + 2] == 0x08 and window[pos + 3] == 0x03:
-        # AVX512F/VL packed align (EVEX.128.66.0F3A 03 /r ib,
-        # W=0 valignd, W=1 valignq): SRC1 in EVEX.vvvv (carried
-        # in cc, as for the VEX forms), imm8 in target.  Only
-        # the unmasked 128-bit form is modelled: L'L=00, b=0,
-        # aaa=0 (no writemask), z=0, and R'/V' set so the
-        # destination and SRC1 stay in xmm0-15; anything else
-        # falls through to EvidenceError.
-        vex_v = (~(window[pos + 1] >> 3)) & 15
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x13 == 0x13 and window[pos + 1] & 0x07 == 0x05 and not window[pos + 2] & 0x97 and window[pos + 2] & 8 and window[pos + 2] >> 5 & 3 != 3 and window[pos + 3] == 0x03 and not (window[pos + 4] >> 6 == 3 and not window[pos] & 0x40):
+        # VALIGN EVEX forms (EVEX.66.0F3A.03 /r ib:
+        # W0 valignd, W1 valignq).  Destination is
+        # ModRM.reg, SRC1 is EVEX.vvvv (carried in
+        # cc low nibble, L'L above it like vpshufb),
+        # SRC2 is r/m and the imm8 element count is
+        # carried in target.  Only the unmasked
+        # form is modelled: mm=0F3A, pp=66, U=1,
+        # b=0, aaa=0, z=0, R' and V' set (X set for
+        # a register r/m) so vector registers stay
+        # in xmm0-15; anything else falls through
+        # to EvidenceError.  A memory SRC2 uses the
+        # EVEX compressed disp8 scaled by 16<<L'L,
+        # applied below.
+        ll = window[pos + 2] >> 5 & 3
         op = "valignq" if window[pos + 1] & 0x80 else "valignd"
+        cc = (~(window[pos + 1] >> 3) & 15) | ll << 4
         rex = ((4 if not window[pos] & 0x80 else 0)
                | (2 if not window[pos] & 0x40 else 0)
                | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
         pos += 4
         reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            rm = rm[:4] + (rm[4] << (4 + ll),) + rm[5:]
         value = immediate(1) & 0xFF
-        return finish(op, ("x", reg), rm, 16, cc=vex_v, target=value)
+        return finish(op, ("x", reg), rm, 16, cc=cc,
+                      target=value)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1510,21 +1521,44 @@ class Machine:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
         elif op in ("valignd", "valignq"):
-            # AVX512F/VL packed align, 128-bit
-            # (EVEX.128.66.0F3A 03 /r ib, W=0 valignd,
-            # W=1 valignq): concatenate SRC1 (EVEX.vvvv,
-            # row.cc) above SRC2 (the r/m operand), shift
-            # the 256-bit result right by imm8 elements
-            # (dword count imm8[1:0], qword count
-            # imm8[0]) and keep the low 128 bits.
-            first = self.xmm[row.cc]
-            second = self.vector(row.b)
-            if op == "valignd":
-                shift = (row.target & 3) * 32
+            # VALIGN, 128-bit forms: concatenate SRC1
+            # (xmm index in row.cc low nibble) above
+            # SRC2 in r/m row.b and shift right by
+            # imm8 (row.target) elements, count taken
+            # from imm8[1:0] for valignd dwords and
+            # imm8[0] for valignq qwords.  Wider
+            # encodings (L'L in row.cc bits 5:4
+            # nonzero) have a ymm/zmm destination
+            # this emulator does not model, so
+            # execution halts instead of silently
+            # pretending success.
+            if row.cc >> 4:
+                raise Halt("%s at %#x" % (op, row.va))
+            if row.b[0] == "x":
+                src2 = self.xmm[row.b[1]]
             else:
-                shift = (row.target & 1) * 64
-            value = ((first << 128 | second) >> shift) & ((1 << 128) - 1)
-            self.xmm[row.a[1]] = value
+                src2 = self.memory.read(self.address(row.b), 16)
+            src1 = self.xmm[row.cc & 15]
+            if op == "valignd":
+                lanes = ([(src2 >> (32 * i)) & 0xFFFFFFFF
+                          for i in range(4)]
+                         + [(src1 >> (32 * i)) & 0xFFFFFFFF
+                            for i in range(4)])
+                count = row.target & 3
+                self.xmm[row.a[1]] = sum(
+                    lanes[count + i] << (32 * i)
+                    for i in range(4))
+            else:
+                lanes = ([(src2 >> (64 * i))
+                          & 0xFFFFFFFFFFFFFFFF
+                          for i in range(2)]
+                         + [(src1 >> (64 * i))
+                            & 0xFFFFFFFFFFFFFFFF
+                            for i in range(2)])
+                count = row.target & 1
+                self.xmm[row.a[1]] = sum(
+                    lanes[count + i] << (64 * i)
+                    for i in range(2))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
