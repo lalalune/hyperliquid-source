@@ -606,6 +606,22 @@ def decode(read, va):
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", rm, ("x", reg), 8)
+        if two == 0x3A and opsize and not rep and not repne:
+            # SSE4.1 insertps/extractps with imm8 lane select; other
+            # 66 0F3A forms stay undecodable here. Extractps writes a
+            # register/memory dword, so its rm is not an xmm operand.
+            three = window[pos]
+            if three in (0x17, 0x21):
+                pos += 1
+                reg, rm = modrm(True)
+                value = immediate(1) & 0xFF
+                if three == 0x17:
+                    if rm[0] == "x":
+                        rm = ("r", rm[1])
+                    return finish("extractps", rm, ("x", reg), 4,
+                                  target=value)
+                return finish("insertps", ("x", reg), rm, 16,
+                              target=value)
         if 0x40 <= two <= 0x4F:
             reg, rm = modrm()
             return finish("cmov", ("r", reg), rm, width, cc=two & 15)
@@ -1224,6 +1240,27 @@ class Machine:
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+        elif op == "insertps":
+            # imm8: bits 7:6 source lane (xmm source), bits 5:4 dest
+            # lane, bits 3:0 zero mask applied after the insert. A
+            # memory source is the single dword at the address.
+            if row.b[0] == "x":
+                lane = (self.xmm[row.b[1]] >> (32 * (row.target >> 6))) \
+                    & MASK[4]
+            else:
+                lane = self.memory.read(self.address(row.b), 4)
+            dest_lane = (row.target >> 4) & 3
+            result = (self.xmm[row.a[1]] & ~(MASK[4] << (32 * dest_lane))) \
+                | lane << (32 * dest_lane)
+            for index in range(4):
+                if row.target >> index & 1:
+                    result &= ~(MASK[4] << (32 * index))
+            self.xmm[row.a[1]] = result
+        elif op == "extractps":
+            # imm8 bits 1:0 pick the source lane; the dword goes to
+            # the register (zero-extended) or memory destination.
+            lane = (self.xmm[row.b[1]] >> (32 * (row.target & 3))) & MASK[4]
+            self.put(row.a, 4, lane)
         else:
             self.step_vector(row, op)
         return row.next
