@@ -1278,8 +1278,8 @@ def _hex_cell(value, label, allow_empty=False):
 
 def _dec_cell(value, label):
     require(type(value) is str and value and value.isascii()
-            and (value.isdigit()
-                 or (value[0] == '-' and value[1:].isdigit())),
+            and ((value.isascii() and value.isdigit())
+                 or (value[0] == '-' and (value[1:].isascii() and value[1:].isdigit()))),
             label + ' is not a canonical decimal')
     number = int(value)
     require(str(number) == value, label + ' is not a canonical decimal')
