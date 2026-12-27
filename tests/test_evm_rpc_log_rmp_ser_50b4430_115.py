@@ -93,7 +93,7 @@ class EvmRpcLogRmpSer50b4430Test(unittest.TestCase):
             ln for ln in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
             if ln.strip() and not ln.strip().startswith("#")
         ]
-        self.assertGreaterEqual(len(lines), 9)
+        self.assertEqual({ln.split(None, 1)[1].strip().lstrip('*') for ln in lines if ln.strip()}, {'README.md', 'body.hex', 'evidence.json', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/lib.rs', 'harness/src/main.rs', 'offline.log', 'verify.py'})
         for line in lines:
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
