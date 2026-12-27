@@ -31,6 +31,31 @@ from pathlib import Path
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
+def _hex_strict(value):
+    """hex() for addresses/offsets/sizes, refusing negative and bool values.
+
+    Built-in hex() happily formats a negative int as '-0x...' and a
+    bool as '0x1'. The values formatted in this tool are addresses,
+    offsets, slots and sizes computed from parsed input, so a value
+    that underflows below zero (or a bool leaking in from a parsed
+    flag) silently produces plausible-looking wrong evidence instead
+    of failing. Reject bool and negative values; every non-negative
+    int (including __index__ types) formats exactly as hex().
+    """
+    import operator
+
+    if isinstance(value, bool):
+        raise TypeError("hex value must be an int, not bool")
+    try:
+        ivalue = operator.index(value)
+    except TypeError:
+        raise TypeError(
+            "hex value must be an int, not %r" % type(value).__name__) from None
+    if ivalue < 0:
+        raise ValueError("hex value must be non-negative, got %d" % ivalue)
+    return hex(ivalue)
+
+
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -309,7 +334,7 @@ def bind(data, fdes):
             raise ValueError(f'field helper at {call_va:#x} changed')
         if not SERIALIZE[0] <= call_va < SERIALIZE[1]:
             raise ValueError('field outside the serializer')
-        fields.append({'name': name.decode(), 'record_offset': hex(offset), 'helper': hex(helper),
+        fields.append({'name': name.decode(), 'record_offset': _hex_strict(offset), 'helper': _hex_strict(helper),
                        'kind': KIND[helper]})
     if [f['name'] for f in fields] != [f[3].decode() for f in FIELDS]:
         raise ValueError('field order changed')
@@ -320,7 +345,7 @@ def bind(data, fdes):
     flag_offset = struct.unpack('<I', bytes.fromhex(FLAG_FIELD['add'][1])[3:])[0]
     if RECORD_BASE + flag_offset != FLAG_FRAME:
         raise ValueError('flag offset does not match the observer store')
-    fields.append({'name': 'is_subsampled', 'record_offset': hex(flag_offset), 'helper': hex(BOOL_FIELD[0]),
+    fields.append({'name': 'is_subsampled', 'record_offset': _hex_strict(flag_offset), 'helper': _hex_strict(BOOL_FIELD[0]),
                    'kind': 'bool (true/false)'})
 
     write_callers = direct_callers(data, WRITE[0])
@@ -334,42 +359,42 @@ def bind(data, fdes):
         'sha256': SHA256,
         'task': 'RE-008',
         'component': 'abci',
-        'observer': {'flag_store': hex(FLAG_STORE) + ' mov byte [rsp+0x17c], r15b',
-                     'record_argument': hex(RECORD_ARG) + ' lea rdx, [rsp+0xd8]',
-                     'write_call': hex(WRITE_CALL),
-                     'flag_record_offset': hex(FLAG_FRAME - RECORD_BASE)},
+        'observer': {'flag_store': _hex_strict(FLAG_STORE) + ' mov byte [rsp+0x17c], r15b',
+                     'record_argument': _hex_strict(RECORD_ARG) + ' lea rdx, [rsp+0xd8]',
+                     'write_call': _hex_strict(WRITE_CALL),
+                     'flag_record_offset': _hex_strict(FLAG_FRAME - RECORD_BASE)},
         'write': {
-            'fde': [hex(v) for v in WRITE], 'direct_callers': len(write_callers),
-            'buffer_capacity': 0x80, 'serializer': hex(SERIALIZE[0]),
-            'line_end': '0x0a appended after the serializer', 'line_write': hex(LINE_WRITE[0]),
+            'fde': [_hex_strict(v) for v in WRITE], 'direct_callers': len(write_callers),
+            'buffer_capacity': 0x80, 'serializer': _hex_strict(SERIALIZE[0]),
+            'line_end': '0x0a appended after the serializer', 'line_write': _hex_strict(LINE_WRITE[0]),
             'serialize_error': 'error box (0x28 bytes) dropped; code 1 drops an io::Error via %s; '
-                               'nothing is written' % hex(ERROR_IO_DROP),
+                               'nothing is written' % _hex_strict(ERROR_IO_DROP),
         },
         'serializer': {
-            'fde': [hex(v) for v in SERIALIZE], 'direct_callers': len(serialize_callers),
+            'fde': [_hex_strict(v) for v in SERIALIZE], 'direct_callers': len(serialize_callers),
             'open': '{', 'close': '}', 'fields': fields,
             'line_inferred': 'one compact JSON object per line',
         },
         'value_helpers': {
-            'u64': hex(U64[0]) + ' -> ' + hex(ITOA),
-            'f64': hex(F64[0]) + ': |x| >= 0x7ff0000000000000 -> null, else slot ' + hex(RYU_SLOT),
-            'option_f64': hex(OPT_F64[0]) + ': tag 1 = Some (value at +0x8), same finiteness check',
-            'option_u64': hex(OPT_U64[0]) + ': tag 1 = Some (value at +0x8) -> ' + hex(ITOA) + ', else null',
-            'bool': hex(BOOL_FIELD[0]) + ' -> ' + hex(BOOL_WRITE[0]) + ': true / false',
-            'time': hex(TIME[0]) + ' -> ' + hex(TIME_STR[0]) + ': quoted, Display ' + hex(TIME_DISPLAY),
+            'u64': _hex_strict(U64[0]) + ' -> ' + _hex_strict(ITOA),
+            'f64': _hex_strict(F64[0]) + ': |x| >= 0x7ff0000000000000 -> null, else slot ' + _hex_strict(RYU_SLOT),
+            'option_f64': _hex_strict(OPT_F64[0]) + ': tag 1 = Some (value at +0x8), same finiteness check',
+            'option_u64': _hex_strict(OPT_U64[0]) + ': tag 1 = Some (value at +0x8) -> ' + _hex_strict(ITOA) + ', else null',
+            'bool': _hex_strict(BOOL_FIELD[0]) + ' -> ' + _hex_strict(BOOL_WRITE[0]) + ': true / false',
+            'time': _hex_strict(TIME[0]) + ' -> ' + _hex_strict(TIME_STR[0]) + ': quoted, Display ' + _hex_strict(TIME_DISPLAY),
         },
         'liner': {
-            'buffer': hex(BUFFER[0]) + ' (lazy open: mode 0o666, append, create)',
-            'write': {'fde': [hex(v) for v in LINE_WRITE],
+            'buffer': _hex_strict(BUFFER[0]) + ' (lazy open: mode 0o666, append, create)',
+            'write': {'fde': [_hex_strict(v) for v in LINE_WRITE],
                       'fast_path': 'memcpy when len < spare capacity',
-                      'slow_path': 'slot %s -> %s; an io::Error is dropped' % (hex(COLD_WRITE_SLOT), hex(COLD_WRITE))},
-            'flush_gate': {'fde': [hex(v) for v in FLUSH_GATE], 'state': 'liner +0x38',
+                      'slow_path': 'slot %s -> %s; an io::Error is dropped' % (_hex_strict(COLD_WRITE_SLOT), _hex_strict(COLD_WRITE))},
+            'flush_gate': {'fde': [_hex_strict(v) for v in FLUSH_GATE], 'state': 'liner +0x38',
                            'interval': 'f64 at +0x38, copied at open from %s (%s at rest)'
-                                       % (hex(INTERVAL_GLOBAL), interval_raw.hex()),
+                                       % (_hex_strict(INTERVAL_GLOBAL), interval_raw.hex()),
                            'flush_when': 'stored date (+0x40) is 0, or the record time is later than '
-                                         'stored + interval (fallback deadline %s)' % hex(FALLBACK_DEADLINE),
-                           'flush': hex(FLUSH_BUF) + '; an io::Error is dropped'},
-            'explicit_flush': {'fde': [hex(v) for v in FLUSH], 'flush': hex(FLUSH_BUF),
+                                         'stored + interval (fallback deadline %s)' % _hex_strict(FALLBACK_DEADLINE),
+                           'flush': _hex_strict(FLUSH_BUF) + '; an io::Error is dropped'},
+            'explicit_flush': {'fde': [_hex_strict(v) for v in FLUSH], 'flush': _hex_strict(FLUSH_BUF),
                                'error': 'dropped'},
         },
         'gates_changed': False,
