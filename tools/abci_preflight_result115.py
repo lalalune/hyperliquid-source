@@ -1,6 +1,21 @@
 #!/usr/bin/env python3
 """Extract selected node-115 block/precheck/result evidence without execution."""
 
+
+def _next_required(iterator, description):
+    """Return the first item of ``iterator`` or raise a descriptive error.
+
+    A bare ``next(...)`` lookup raises an empty StopIteration when the
+    required entry is absent (and, inside a generator, PEP 479 turns
+    that into a misleading RuntimeError). Naming the lookup makes a
+    missing section/symbol/row diagnosable from the traceback alone.
+    """
+    try:
+        return next(iterator)
+    except StopIteration:
+        raise ValueError(f"missing required {description}") from None
+
+
 import argparse
 import csv
 import hashlib
@@ -1129,7 +1144,7 @@ def generate(data, out):
         label, site, raw_hex, _, kind = spec
         if kind not in ('call', 'slot_call'):
             continue
-        owner = next(f for f in by_start.values() if f['start'] <= site < f['end'])
+        owner = _next_required((f for f in by_start.values() if f['start'] <= site < f['end']), "f matching f['start'] <= site < f['end']")
         rows = [row for row in lsda_by_function.get(owner['start'], [])
                 if row[0] <= site and site + len(bytes.fromhex(raw_hex)) <= row[1]]
         if len(rows) > 1:
