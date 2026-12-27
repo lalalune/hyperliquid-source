@@ -58,6 +58,7 @@ guard through slot 0x64df4c0 (body 0x1680cab, bound to the string
 both loops and calls nothing per record, so its frame needed no
 personality and carries no LSDA.
 """
+import sys
 import hashlib
 import json
 import os
@@ -797,4 +798,17 @@ def generate(binary, output):
 
 
 if __name__ == '__main__':
-    print(json.dumps(analyze(TARGET.read_bytes()), indent=2))
+    try:
+        print(json.dumps(analyze(TARGET.read_bytes()), indent=2))
+    except BrokenPipeError:
+        # Downstream closed the pipe (e.g. `| head`): point
+        # stdout at /dev/null so the shutdown flush cannot
+        # raise again, then exit 141 (128 + SIGPIPE) with
+        # no traceback. Output was truncated, so this is
+        # not success (0), but it is not a crash either.
+        try:
+            _devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(_devnull_fd, sys.stdout.fileno())
+        except OSError:
+            pass
+        raise SystemExit(141)
