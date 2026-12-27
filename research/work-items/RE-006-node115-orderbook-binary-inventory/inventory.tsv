@@ -204,9 +204,9 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x22bf3b0	0x22bfda5	2549	library	R2	weak	orderbook/rust-alloc on main; no sign in the body	outside		orderbook/rust-alloc	relocation-qualified	node115-slab-oid-sets-22bf3b0
 0x22e56a0	0x22e5c8e	1518	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-neighbour-layout-variants-22e56a0
 0x22e5c90	0x22e617a	1258	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-fp-orderbook-p03-twap-validate-22e5c90
-0x22e6180	0x22e638f	527	other:exchange	R6	weak	outcome settlement path	outside			none	
+0x22e6180	0x22e638f	527	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	relocation-qualified	node115-s1226-orderbook-01-22e6180
 0x22e7590	0x22e761a	138	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-w20-fp-l1-orderbook-22e7590
-0x22e8390	0x22ea24d	7869	undecided	R7	weak	no window; uses 0x23ff510; lines l1/src/books.rs:14 l1/src/books.rs:19 l1/src/spot_meta.rs:590	outside			none	
+0x22e8390	0x22ea24d	7869	undecided	R7	weak	no window; uses 0x22e6180 0x23ff510; lines l1/src/books.rs:14 l1/src/books.rs:19 l1/src/spot_meta.rs:590	outside			none	
 0x22eea60	0x22eef84	1316	orderbook	R5a	probable	own source line l1/src/book/book/mod.rs:1148 l1/src/book/book/mod.rs:1149	inside		orderbook	raw-equal	node115-re006-obfde-22eea60
 0x22eef90	0x22ef4b4	1316	orderbook	R5a	probable	own source line l1/src/book/book/mod.rs:1148 l1/src/book/book/mod.rs:1149	inside		orderbook	raw-equal	node115-re006-obfde-22eef90
 0x22efa60	0x22efec0	1120	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	spot-side-record-22efa60
@@ -217,8 +217,8 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x22f2160	0x22f229e	318	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-fp-w7-orderbook-22f2160
 0x22f22a0	0x22f2466	454	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-evremap-22f22a0
 0x22f2470	0x22f2801	913	other:exchange	R6	weak	outcome split plan	outside			none	
-0x22f4120	0x22f4164	68	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-crossed-book-22f4120
-0x22f4ee0	0x22f4f24	68	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-crossed-book-22f4ee0
+0x22f4120	0x22f4164	68	other:assets	R1	probable	Debug body of SideMap: writes SideMap(Bid =>	inside		orderbook	raw-equal	node115-re006-crossed-book-22f4120
+0x22f4ee0	0x22f4f24	68	other:assets	R1	probable	Debug body of SideMap: writes SideMap(Bid =>	inside		orderbook	raw-equal	node115-re006-crossed-book-22f4ee0
 0x22f5f50	0x22f5fe7	151	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-obfde-22f5f50
 0x22f5ff0	0x22f6087	151	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-obfde-22f5ff0
 0x22f6370	0x22f65fa	650	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obbest-22f6370
@@ -229,21 +229,21 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x22fb890	0x22fbcc6	1078	library	R2	weak	orderbook/rust-core on main; no sign in the body	mixed		orderbook/rust-core	relocation-qualified	node115-serde-exchange-book-drop-22fb890
 0x2308300	0x230836b	107	library	R2	weak	orderbook/rust-core on main; no sign in the body	outside		orderbook/rust-core	relocation-qualified	node115-re006-evfold-2308300
 0x2315540	0x2315976	1078	library	R2	weak	orderbook/rust-core on main; no sign in the body	mixed		orderbook/rust-core	relocation-qualified	node115-serde-exchange-book-drop-2315540
-0x2316890	0x23168ba	42	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-2316890
+0x2316890	0x23168ba	42	other:assets	R1	probable	Debug body of Side: writes Bid Ask	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-2316890
 0x23171a0	0x23172a9	265	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-i3915-w2-orderbook-23171a0
 0x2319400	0x231988c	1164	library	R2	weak	orderbook/rust-alloc on main; no sign in the body	outside		orderbook/rust-alloc	raw-equal	node115-alloc-book-trigger-collect-2319400
 0x23211e0	0x232155c	892	lead	R6	weak	payload rewrite inside the registered retain closure over book events	outside			none	
 0x2321a30	0x2321cf1	705	lead	R6	weak	vector clone of perpetual book event records	outside			none	
 0x2322cb0	0x2322f7c	716	lead	R6	weak	vector clone of spot book event records	outside			none	
 0x23233c0	0x2323681	705	other:foundation/rust-alloc	P	strong	effects.tsv of the ownership rules: RE-001-node115-open-lead-rulings (strong, library-generic): monomorphization of alloc code over a first-party element type: inside a run of registered alloc windows on both sides; <Vec<T> as Clone>::clone run, raw_vec::h	outside			none	
-0x2323be0	0x2323c91	177	orderbook	R1	strong	passes the type name Half	inside		orderbook	raw-equal	node115-fp-w4-2323be0
-0x2323ca0	0x2323d51	177	orderbook	R1	strong	passes the type name Half	inside		orderbook	raw-equal	node115-fp-w4-2323ca0
+0x2323be0	0x2323c91	177	orderbook	R1	strong	passes the type name Half	outside		orderbook	raw-equal	node115-fp-w4-2323be0
+0x2323ca0	0x2323d51	177	orderbook	R1	strong	passes the type name Half	outside		orderbook	raw-equal	node115-fp-w4-2323ca0
 0x2323d60	0x2323e5d	253	orderbook	R1	strong	holds the names of Relationships: children parent sibling	inside		orderbook	raw-equal	node115-fp-w4-2323d60
-0x23242e0	0x2324324	68	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-booktext-23242e0
-0x2324330	0x2324374	68	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-booktext-2324330
+0x23242e0	0x2324324	68	other:assets	R1	probable	Debug body of SideMap: writes SideMap(Bid =>	inside		orderbook	raw-equal	node115-re006-booktext-23242e0
+0x2324330	0x2324374	68	other:assets	R1	probable	Debug body of SideMap: writes SideMap(Bid =>	inside		orderbook	raw-equal	node115-re006-booktext-2324330
 0x2329c50	0x2329e96	582	orderbook	R1	probable	holds the names of OrderDescription: TakeProfitLimit TakeProfitMarket CloseForVaultWithdrawal	inside		orderbook	raw-equal	node115-fp-w4-2329c50
-0x2329ea0	0x232a155	693	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	inside		orderbook	raw-equal	node115-fp-w4-2329ea0
-0x232a160	0x232a415	693	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	inside		orderbook	raw-equal	node115-fp-w4-232a160
+0x2329ea0	0x232a155	693	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	outside		orderbook	raw-equal	node115-fp-w4-2329ea0
+0x232a160	0x232a415	693	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	outside		orderbook	raw-equal	node115-fp-w4-232a160
 0x232a420	0x232a69c	636	orderbook	R1	strong	passes the type name OrderCore	inside		orderbook	raw-equal	node115-fp-w4-232a420
 0x232a6a0	0x232a91c	636	orderbook	R1	strong	passes the type name OrderCore	inside		orderbook	raw-equal	node115-fp-w4-232a6a0
 0x233c1b0	0x233c2c9	281	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-urows-233c1b0
@@ -254,7 +254,6 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x233c970	0x233ca5d	237	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-evext-233c970
 0x233ca60	0x233cbfb	411	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-xcopy-233ca60
 0x2343820	0x2343b06	742	library	R2	weak	orderbook/rust-alloc on main; no sign in the body	inside		orderbook/rust-alloc	raw-equal	node115-re006-level-conversion-2343820
-0x2346ea0	0x2347326	1158	lead	R6	weak	piece of the inlined perpetual matching loop 0x23ebea0; no other caller	inside			none	
 0x2347e70	0x234827b	1035	library	R2	weak	orderbook/rust-alloc on main; no sign in the body	inside		orderbook/rust-alloc	raw-equal	node115-re006-level-collect-2347e70
 0x234e5f0	0x234e7fb	523	library	R2	weak	orderbook/rust-alloc on main; no sign in the body	mixed		orderbook/rust-alloc	relocation-qualified	node115-info-child-orders-234e5f0
 0x234f350	0x234f6c0	880	library	R2	weak	orderbook/rust-alloc on main; no sign in the body	mixed		orderbook/rust-alloc	raw-equal	node115-re006-user-remove-234f350
@@ -387,6 +386,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x23fc1a0	0x23fc5d1	1073	orderbook	R1	strong	passes the type name TrailingStopOrder TriggerOrder	outside		orderbook	raw-equal	node115-dcopy-23fc1a0
 0x23fc6e0	0x23fcb11	1073	orderbook	R1	strong	passes the type name TrailingStopOrder TriggerOrder	outside		orderbook	raw-equal	node115-dcopy-23fc6e0
 0x23fcb20	0x23fcd41	545	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	mixed		orderbook	raw-equal	node115-ob-largeengine-23fcb20
+0x23fdb60	0x23fea14	3764	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-i3906-dec24-w32-23fdb60
 0x23fea20	0x23ff508	2792	orderbook	P	probable	effects.tsv of the ownership rules: RE-001-node115-open-lead-rulings (strong, reviewed): removal of a finished order from the owner maps; all four callers (0x23ce3e0, 0x23d0600, 0x23ebea0, 0x23f0a80) are order-book functions; address order: both nearest re	inside		foundation	raw-equal	node115-i3906-dec24-w29-23fea20
 0x23ff510	0x23ff709	505	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-xcopy-23ff510
 0x23ff710	0x23ff8de	462	orderbook	R1	probable	one-letter names of PriorityKey: o r; every named user is orderbook	inside		orderbook	raw-equal	node115-trading-state-encode-23ff710
@@ -482,7 +482,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x242cd80	0x242ce68	232	other:foundation/rust-core	R2	strong	effects.tsv of the ownership rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type	inside		orderbook	raw-equal	node115-fp-orderbook-decision-drop-242cd80
 0x242d670	0x242d81c	428	library	R2	weak	orderbook/rust-core on main; no sign in the body	outside		orderbook/rust-core	relocation-qualified	node115-xcopy-242d670
 0x242e2e0	0x242e6c1	993	library	R2	weak	orderbook/rust-core on main; no sign in the body	inside		orderbook/rust-core	relocation-qualified	node115-state-value-drops-242e2e0
-0x243c2e0	0x243c30a	42	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-243c2e0
+0x243c2e0	0x243c30a	42	other:assets	R1	probable	Debug body of Side: writes Bid Ask	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-243c2e0
 0x2454280	0x245437d	253	orderbook	R1	strong	holds the names of Relationships: children parent sibling	inside		orderbook	raw-equal	node115-fp-w4-2454280
 0x2454380	0x24545c6	582	orderbook	R1	probable	holds the names of OrderDescription: TakeProfitLimit TakeProfitMarket CloseForVaultWithdrawal	inside		orderbook	raw-equal	node115-fp-w4-2454380
 0x24546f0	0x245496c	636	orderbook	R1	strong	passes the type name OrderCore	inside		orderbook	raw-equal	node115-fp-w4-24546f0
@@ -555,7 +555,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x25eb8e0	0x25eb8f9	25	orderbook	R1	strong	derive text names BookOrder	inside		orderbook	raw-equal	node115-fp-w3-exp-027-struct-bookorder-25eb8e0
 0x25ebb10	0x25ebb29	25	orderbook	R1	probable	derive text names OrderDescription	inside		orderbook	raw-equal	node115-fp-w3-exp-008-enum-orderdescription-25ebb10
 0x25ebb30	0x25ebb49	25	orderbook	R1	probable	derive text names Cancel	inside		orderbook	raw-equal	node115-fp-w3-exp-030-struct-cancel-25ebb30
-0x25fe530	0x25fe55a	42	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-25fe530
+0x25fe530	0x25fe55a	42	other:assets	R1	probable	Debug body of Side: writes Bid Ask	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-25fe530
 0x25ff050	0x25ff14d	253	orderbook	R1	strong	holds the names of Relationships: children parent sibling	inside		orderbook	raw-equal	node115-fp-w4-25ff050
 0x25ff150	0x25ff396	582	orderbook	R1	probable	holds the names of OrderDescription: TakeProfitLimit TakeProfitMarket CloseForVaultWithdrawal	inside		orderbook	raw-equal	node115-fp-w4-25ff150
 0x25ff3a0	0x25ff61c	636	orderbook	R1	strong	passes the type name OrderCore	inside		orderbook	raw-equal	node115-fp-w4-25ff3a0
@@ -578,7 +578,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x2686030	0x26862dd	685	orderbook	R1	probable	passes the type name Entry	inside		orderbook/vendored-crates	relocation-qualified	node115-book-entry-visitor-2686030
 0x2688060	0x26882ca	618	orderbook	R1	probable	passes the type name SubBuilder	outside		orderbook	raw-equal	node115-deps-wave-operations-2688060
 0x268a220	0x268a4c6	678	library	R2	weak	orderbook/vendored-crates on main; no sign in the body	inside		orderbook/vendored-crates	relocation-qualified	node115-book-entry-visitor-268a220
-0x269f210	0x269f221	17	orderbook	R1	strong	answers-round-3.tsv of the ownership rules: Equal body of the answered 0x421acd0: same masked code, callees, keys, types, texts and lines, direct callees equal; one deeper callee differs, 0x189f500 in place of 0x30273d0. The body passes the type name "Cloid" (5) to deserialize_newtype_struct 0x17cdfd0 and does nothing else; T4 reviewed: orderbook. The label on main speaks of a nonce, the body does not	outside		consensus	raw-equal	node115-dcopy-269f210
+0x269f210	0x269f221	17	orderbook	R1	strong	answers-round-3.tsv of the ownership rules: Equal body of the answered 0x421acd0: same masked code, callees, keys, types, texts and lines, direct callees equal; one deeper callee differs, 0x189f500 in place of 0x30273d0. The body passes the type name "Cloid" (5) to deserialize_newtype_struct 0x17cdfd0 and does nothing else; T4 reviewed: orderbook. The label on main speaks of a nonce, the body does not	outside	consensus	consensus	raw-equal	node115-dcopy-269f210
 0x269f230	0x269f3a3	371	orderbook	R1	strong	passes the type name Cloid	mixed	action-wire	action-wire	raw-equal	node115-alt-action-deserialize-269f230
 0x26a0640	0x26a076b	299	orderbook	R1	strong	passes the type name Cloid	inside		orderbook	raw-equal	node115-fp-w4-26a0640
 0x26a0770	0x26a0898	296	orderbook	R1	strong	passes the type name Cloid	inside		orderbook	raw-equal	node115-fp-w4-26a0770
@@ -630,7 +630,6 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x2890c40	0x2890cca	138	other:action-wire	R1	probable	answers-round-3.tsv of the ownership rules: One-field visitor, JSON: compares the key with the whole field set {a} and passes its array 0x643ee28 to unknown_field. In #115 only the readers of SetUsdcEvmContract::Link use that array, in all three units; no order or cancel type does, the label is a guess. T3: only VoteGlobalAction holds the type. Same answer as for its visit_byte_buf 0x28420d0	outside		orderbook	raw-equal	node115-fp-dbg-w2-orderbook-2890c40
 0x28926d0	0x2892b7d	1197	orderbook	R1	probable	passes the type name OrderWireSerde	outside	action-wire	action-wire	raw-equal	node115-alt-action-serialize-28926d0
 0x2893090	0x2893472	994	orderbook	R1	probable	passes the type name OrderWireSerde	outside	action-wire	action-wire	raw-equal	node115-alt-action-serialize-2893090
-0x2893980	0x2893c79	761	other:action-wire	R1	probable	answers-round-3.tsv of the ownership rules: writes the order as a map with the keys a b p s r and hands t to the OrderTypeWire writer 0x2598f40: the field set of OrderWireSerde; called by the writers of OrderAction, ModifyAction and BatchModifyAction. T3: see types.tsv. No window on main, so this is a claim, not a move	outside			none	
 0x2893c80	0x2893d86	262	orderbook	R1	probable	holds the names of OrderWireSerde: isBuy limitPx reduceOnly orderType	mixed		orderbook	raw-equal	node115-re006-owtry-2893c80
 0x2893d90	0x2893ea5	277	orderbook	R1	probable	holds the names of OrderWireSerde: isBuy limitPx reduceOnly orderType	mixed		orderbook	raw-equal	node115-re006-owtry-2893d90
 0x28940f0	0x2894395	677	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-fp-ser3-orderbook-28940f0
@@ -653,7 +652,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x292cf10	0x292cf29	25	orderbook	R1	probable	derive text names ModifyWire	inside		orderbook	raw-equal	node115-fp-w3-exp-081-struct-modifywire-292cf10
 0x292d450	0x292d469	25	orderbook	R1	probable	derive text names TwapWireSerde	inside		orderbook	raw-equal	node115-fp-w3-exp-143-struct-twapwireserde-292d450
 0x292d4f0	0x292d509	25	orderbook	R1	probable	derive text names OrderWireSerde	inside		orderbook	raw-equal	node115-fp-w3-exp-091-struct-orderwireserde-292d4f0
-0x292d930	0x292d949	25	other:exchange	R1	probable	derive text names GossipPriorityGasAuction	outside		orderbook	raw-equal	node115-fp-w3-exp-054-struct-gossipprioritygasauction-292d930
+0x292d930	0x292d949	25	other:exchange	R1	probable	derive text names GossipPriorityGasAuction	outside	exchange	orderbook	raw-equal	node115-fp-w3-exp-054-struct-gossipprioritygasauction-292d930
 0x294d730	0x294d8ac	380	library	R2	weak	orderbook/rust-core on main; no sign in the body	outside		orderbook/rust-core	relocation-qualified	node115-w20-fp-l1-orderbook-294d730
 0x29ae560	0x29ae8b6	854	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-fp-orderbook-fill-mirror-29ae560
 0x29f5860	0x29f5d26	1222	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-i11390-r11-29f5860
@@ -665,12 +664,12 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x2bc0050	0x2bc03bd	877	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	mixed		orderbook	raw-equal	node115-ob-inlinedmaker-priority-2bc0050
 0x2bc5140	0x2bc540f	719	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-harness-rematch-map-writers-2bc5140
 0x2bde720	0x2bdf20a	2794	other:dex-registry	R6	weak	account action on one perpetual DEX that commits book events	outside			none	
-0x2bdf8f0	0x2beafa1	46769	undecided	R7	weak	no window; uses 0x22f6860 0x2bedf20 0x2d301b0; lines l1/src/books.rs:14 l1/src/books.rs:19 l1/src/clearinghouse/oracle/oracle.rs:438	outside			none	
+0x2bdf8f0	0x2beafa1	46769	undecided	R7	weak	no window; uses 0x22f6860 0x2bedf20 0x2d301b0; lines l1/src/books.rs:14 l1/src/books.rs:19 l1/src/clearinghouse/oracle/oracle.rs:438	outside	exchange		none	
 0x2bec9d0	0x2becfc8	1528	other:assets	R6	weak	spot prices per token	outside			none	
 0x2bed270	0x2bedca2	2610	other:fees	R6	weak	fee tier reassessment from rolling volumes	outside	action-dispatch		none	
 0x2bedf20	0x2bee524	1540	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obsysord-2bedf20
-0x2bf2ed0	0x2bf8ad4	23556	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:662; the file also appears in code of other components	outside			none	
-0x2bf8d70	0x2bf965b	2283	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:736; the file also appears in code of other components	outside			none	
+0x2bf2ed0	0x2bf8ad4	23556	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:662; the file also appears in code of other components	outside	exchange		none	
+0x2bf8d70	0x2bf965b	2283	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:736; the file also appears in code of other components	outside	exchange		none	
 0x2c01920	0x2c02dc9	5289	other:assets	R6	weak	spot balance close-out with a system order	outside			none	
 0x2c20a90	0x2c219c2	3890	undecided	R7	weak	no window; uses 0x23e6570 0x2d324a0; lines l1/src/books.rs:19 l1/src/spot_meta.rs:119	outside			none	
 0x2c22790	0x2c25154	10692	other:exchange	R6	weak	outcome settlement path	outside			none	
@@ -683,13 +682,13 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x2c2e7e0	0x2c2ebbc	988	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-node115-order-cost-in-token-2c2e7e0
 0x2c2ebc0	0x2c2f012	1106	other:exchange	R6	weak	leg check of the order batch handlers	outside			none	
 0x2c2f020	0x2c2f7c2	1954	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-agy-cancel-twap-2c2f020
-0x2c300a0	0x2c3190e	6254	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components	outside			none	
+0x2c300a0	0x2c3190e	6254	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components	outside	exchange		none	
 0x2c31910	0x2c31ad6	454	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-2c31910
 0x2c31ae0	0x2c31c68	392	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obws-2c31ae0
 0x2c3cb80	0x2c3cf30	944	lead	R6	weak	perp_op bodies that place one order; their registered siblings 0x2c3f390, 0x5593ec0 and 0x559cb10 are orderbook	outside			none	
 0x2c3cf30	0x2c3d2d8	936	lead	R6	weak	perp_op bodies that place one order; their registered siblings 0x2c3f390, 0x5593ec0 and 0x559cb10 are orderbook	outside			none	
 0x2c3f390	0x2c3f5d9	585	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-2c3f390
-0x2c3f5e0	0x2c41707	8487	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source lines l1/src/exchange/impl_vault.rs:314 l1/src/exchange/impl_vault.rs:349; the file also appears in code of other components	outside			none	
+0x2c3f5e0	0x2c41707	8487	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source lines l1/src/exchange/impl_vault.rs:314 l1/src/exchange/impl_vault.rs:349; the file also appears in code of other components	outside	exchange		none	
 0x2c509b0	0x2c51aa8	4344	other:assets	R6	weak	price updates of a perpetual DEX	outside			none	
 0x2c51f20	0x2c52474	1364	other:action-dispatch	R6	weak	spot deployment	outside			none	
 0x2c52480	0x2c52d24	2212	other:action-dispatch	R6	weak	spot deployment	outside			none	
@@ -698,14 +697,14 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x2c53850	0x2c5418b	2363	other:action-dispatch	R6	weak	spot deployment	outside			none	
 0x2c55040	0x2c552e8	680	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-2c55040
 0x2c55a20	0x2c56806	3558	other:exchange	R6	weak	spot token deployment checks: loads deploy error texts (components.json: exchange holds deployment)	outside			none	
-0x2c57090	0x2c579ef	2399	undecided	R7	weak	no window; uses ; lines l1/src/books.rs:19 l1/src/dex_registry/clearinghouses.rs:11 l1/src/exchange/impl_spot_deploy.rs:471	outside			none	
-0x2c5d4b0	0x2c5eca6	6134	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components	outside			none	
+0x2c57090	0x2c579ef	2399	undecided	R7	weak	no window; uses ; lines l1/src/books.rs:19 l1/src/dex_registry/clearinghouses.rs:11 l1/src/exchange/impl_spot_deploy.rs:471	outside	exchange		none	
+0x2c5d4b0	0x2c5eca6	6134	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components	outside	exchange		none	
 0x2c68a80	0x2c68ba3	291	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-2c68a80
 0x2c6ad70	0x2c6b3a5	1589	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obcancel-2c6ad70
 0x2c6ecb0	0x2c6edb5	261	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-w20-fp-l1-orderbook-2c6ecb0
 0x2c6edc0	0x2c6eec5	261	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-w20-fp-l1-orderbook-2c6edc0
 0x2c6f290	0x2c6f2f4	100	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-xcopy-2c6f290
-0x2ce6710	0x2ce67a1	145	orderbook	R1	probable	equal body of 0x260e510: same masked code, callees, names, texts and lines	outside		exchange	raw-equal	node115-dcopy-2ce6710
+0x2ce6710	0x2ce67a1	145	orderbook	R1	probable	equal body of 0x260e510: same masked code, callees, names, texts and lines	outside	exchange	exchange	raw-equal	node115-dcopy-2ce6710
 0x2ce87b0	0x2ce8890	224	orderbook	R1	probable	equal body of 0x260e390: same masked code, callees, names, texts and lines	outside		exchange/vendored-crates	relocation-qualified	node115-i11389-bookorder-field-2ce87b0
 0x2cfbc70	0x2cfbdca	346	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-dcopy-2cfbc70
 0x2cfcda0	0x2cfcefa	346	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-dcopy-2cfcda0
@@ -757,14 +756,15 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x2d2b240	0x2d2b4d0	656	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-residual-twap-json-2d2b240
 0x2d2b7f0	0x2d2ba55	613	orderbook	R1	probable	one-letter names of TwapSchedule: R a d r s z; every named user is orderbook	inside		orderbook	raw-equal	node115-re006-pretty-spec-2d2b7f0
 0x2d2ba60	0x2d2bcc5	613	orderbook	R1	probable	one-letter names of TwapSchedule: R a d r s z; every named user is orderbook	inside		orderbook	raw-equal	node115-re006-pretty-spec-2d2ba60
-0x2d2be50	0x2d2be61	17	orderbook	R1	strong	passes the type name TwapId	inside		exchange	raw-equal	node115-exchange-twapid-deserialize-2d2be50
+0x2d2be50	0x2d2be61	17	orderbook	R1	strong	passes the type name TwapId	inside	exchange	exchange	raw-equal	node115-exchange-twapid-deserialize-2d2be50
 0x2d2be70	0x2d2c01f	431	orderbook	R1	probable	holds the names of TwapHeapKey: next_slice_time twap_id user	inside		orderbook	raw-equal	node115-orderbook-state-ser-2d2be70
 0x2d2c020	0x2d2c344	804	orderbook	R1	probable	holds the names of TwapHeapKey: next_slice_time twap_id user	inside		exchange	raw-equal	node115-p14-state-encode-2d2c020
 0x2d2c350	0x2d2c655	773	orderbook	R1	probable	holds the names of TwapHeapKey: next_slice_time twap_id user	inside		orderbook	raw-equal	node115-orderbook-state-ser-2d2c350
 0x2d2c6e0	0x2d2d019	2361	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-xcopy-2d2c6e0
 0x2d2d960	0x2d2e169	2057	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	mixed		orderbook	raw-equal	node115-i3906-dec24-w5-2d2d960
 0x2d2e170	0x2d2e979	2057	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	mixed		orderbook	raw-equal	node115-i3906-dec24-w5-2d2e170
-0x2d301b0	0x2d3082e	1662	orderbook	R1	probable	effects.tsv of the ownership rules: RE-001-node115-open-lead-rulings: strong, type-bracket; TWAP tracker run: registered orderbook functions on both sides (0x2d2d960-0x2d324a0; 0x5a11970-0x5a164d0). 0x5a13f70/0x5a14c30 were matched meanwhile and registered	outside		foundation	raw-equal	node115-i3906-dec24-w25-2d301b0
+0x2d2fa80	0x2d301ac	1836	other:dex-registry	R1	probable	effects.tsv of the ownership rules: Locations l1/src/dex_registry/clearinghouses.rs	outside		orderbook	raw-equal	node115-i3906-dec24-w25-2d2fa80
+0x2d301b0	0x2d3082e	1662	orderbook	R1	probable	effects.tsv of the ownership rules: RE-001-node115-open-lead-rulings: strong, type-bracket; TWAP tracker run: registered orderbook functions on both sides (0x2d2d960-0x2d324a0; 0x5a11970-0x5a164d0). 0x5a13f70/0x5a14c30 were matched meanwhile and registered	outside		orderbook	raw-equal	node115-i3906-dec24-w25-2d301b0
 0x2d30830	0x2d30eae	1662	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-i3906-dec24-w6-2d30830
 0x2d30eb0	0x2d3152e	1662	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	mixed		orderbook	raw-equal	node115-i3906-dec24-w6-2d30eb0
 0x2d31530	0x2d319bd	1165	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-dcopy-2d31530
@@ -773,6 +773,8 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x2d324a0	0x2d32ae8	1608	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-i3906-dec24-w3-2d324a0
 0x2d32af0	0x2d32dde	750	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	mixed		orderbook	raw-equal	node115-node115-twap-removal-event-2d32af0
 0x2d32de0	0x2d3319b	955	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-node115-twap-removal-event-2d32de0
+0x2d331a0	0x2d33e4c	3244	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-i3906-dec24-w26-2d331a0
+0x2d33e50	0x2d34a56	3078	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-i3906-dec24-w26-2d33e50
 0x2d34a60	0x2d34fba	1370	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-l1-cancel-routes-2d34a60
 0x2d34fc0	0x2d3551a	1370	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-l1-cancel-routes-2d34fc0
 0x2d35520	0x2d357c4	676	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	mixed		orderbook	raw-equal	node115-i3906-dec24-w1-2d35520
@@ -830,7 +832,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x2dd4530	0x2dd4f02	2514	lead	R6	weak	TWAP slice size and price from the book, then the tracker step; copies of the read-text rows 0x5a305e0 and 0x5a33760	outside			none	
 0x2ddc1d0	0x2ddc26f	159	other:foundation/rust-core	R2	strong	effects.tsv of the ownership rules: drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type	outside		orderbook	raw-equal	node115-i3915-w5-orderbook-2ddc1d0
 0x2ddd410	0x2ddd513	259	library	R2	weak	orderbook/rust-core on main; no sign in the body	inside		orderbook/rust-core	raw-equal	node115-re006-level-option-2ddd410
-0x2e21f80	0x2e21faa	42	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-2e21f80
+0x2e21f80	0x2e21faa	42	other:assets	R1	probable	Debug body of Side: writes Bid Ask	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-2e21f80
 0x2e32d60	0x2e32e5d	253	orderbook	R1	strong	holds the names of Relationships: children parent sibling	inside		orderbook	raw-equal	node115-fp-w4-2e32d60
 0x2e332d0	0x2e332dd	13	library	R2	weak	orderbook/vendored-crates on main; no sign in the body	outside		orderbook/vendored-crates	relocation-qualified	node115-re006-service-bracket-2e332d0
 0x2e33350	0x2e3335d	13	library	R2	weak	orderbook/vendored-crates on main; no sign in the body	outside		orderbook/vendored-crates	relocation-qualified	node115-re006-service-bracket-2e33350
@@ -977,7 +979,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x36ad2b0	0x36ad453	419	orderbook	R1	probable	passes the type name SubBuilder	outside		orderbook	raw-equal	node115-xcopy-36ad2b0
 0x36cd090	0x36cd0a9	25	other:action-wire	R1	probable	answers-round-3.tsv of the ownership rules: writes only the derive text of OrderBuilderInfo (Visitor::expecting); T2	outside		orderbook	raw-equal	node115-fp-w3-exp-089-struct-orderbuilderinfo-36cd090
 0x36cd2b0	0x36cd2c9	25	orderbook	R1	probable	derive text names SubBuilder	mixed		orderbook	raw-equal	node115-fp-dbg-w1-fees-36cd2b0
-0x37bcbb0	0x37bcc41	145	orderbook	R1	probable	equal body of 0x44fa620: same masked code, callees, names, texts and lines	outside		exchange	raw-equal	node115-dcopy-37bcbb0
+0x37bcbb0	0x37bcc41	145	orderbook	R1	probable	equal body of 0x44fa620: same masked code, callees, names, texts and lines	outside	exchange	exchange	raw-equal	node115-dcopy-37bcbb0
 0x37bcc50	0x37bcd30	224	orderbook	R1	probable	equal body of 0x260e390: same masked code, callees, names, texts and lines	outside		exchange/vendored-crates	relocation-qualified	node115-i11389-bookorder-field-37bcc50
 0x3877250	0x387738d	317	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-residual-book-return-3877250
 0x3877390	0x38774cd	317	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-residual-book-return-3877390
@@ -1027,7 +1029,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x38c9dd0	0x38ca060	656	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-residual-twap-json-38c9dd0
 0x38ca280	0x38ca538	696	orderbook	R1	probable	one-letter names of TwapSchedule: R a d r s z; every named user is orderbook	inside		orderbook	raw-equal	node115-re006-pretty-spec-38ca280
 0x38ca540	0x38ca7f8	696	orderbook	R1	probable	one-letter names of TwapSchedule: R a d r s z; every named user is orderbook	inside		orderbook	raw-equal	node115-re006-pretty-spec-38ca540
-0x38ca900	0x38ca911	17	orderbook	R1	strong	passes the type name TwapId	inside		exchange	raw-equal	node115-exchange-twapid-deserialize-38ca900
+0x38ca900	0x38ca911	17	orderbook	R1	strong	passes the type name TwapId	inside	exchange	exchange	raw-equal	node115-exchange-twapid-deserialize-38ca900
 0x38ca9a0	0x38cac78	728	orderbook	R1	probable	holds the names of TwapHeapKey: next_slice_time twap_id user	inside		orderbook	raw-equal	node115-re006-twap-heap-38ca9a0
 0x38cac80	0x38cafff	895	orderbook	R1	probable	holds the names of TwapHeapKey: next_slice_time twap_id user	inside		orderbook	raw-equal	node115-state-sequence-writers-38cac80
 0x38cb000	0x38cb1a1	417	orderbook	R1	probable	holds the names of TwapHeapKey: next_slice_time twap_id user	inside		orderbook	raw-equal	node115-re006-twap-heap-38cb000
@@ -1183,7 +1185,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x3dd6950	0x3dd6f59	1545	lead	R6	weak	set C of RE-006-i3915-orderbook-function-inventory	many			none	
 0x3eeb9b0	0x3eebaf7	327	orderbook	R1	strong	holds the names of TwapTracker: running_heap user_to_id_to_state user_to_id_to_waiting	inside		foundation/vendored-crates	relocation-qualified	alt-trading-json-3eeb9b0
 0x3eebef0	0x3eec023	307	orderbook	R1	strong	holds the names of Trigger: isMarket triggerPx tpsl	inside		foundation/vendored-crates	relocation-qualified	node115-p05-json-3eebef0
-0x3efb050	0x3f0dfaf	77663	other:library	R6	weak	state decoder with many field types, one of them an order book type	outside			none	
+0x3efb050	0x3f0dfaf	77663	other:library	R6	weak	state decoder with many field types, one of them an order book type	outside	exchange		none	
 0x3f14690	0x3f146a9	25	orderbook	R1	strong	derive text names Books	outside		orderbook	raw-equal	node115-fp-w3-exp-227-tuple-struct-books-3f14690
 0x3f7e8c0	0x3f7ea5d	413	orderbook	R1	probable	answers-round-3.tsv of the ownership rules: same array 0x6483bd8 and set (v o) as other bodies of the type. T3: only Slab (orderbook, l1/src/slab/slab.rs) holds it	inside		foundation/vendored-crates	raw-equal	node115-serde-mono2-vendored-crates-3f7e8c0
 0x3f7ec50	0x3f7eded	413	orderbook	R1	probable	answers-round-3.tsv of the ownership rules: same array 0x646e2d0 and set (s t) as other bodies of the type. T3: only Book (orderbook, l1/src/book/book/mod.rs) holds it	inside		foundation/vendored-crates	raw-equal	node115-serde-mono2-vendored-crates-3f7ec50
@@ -1276,7 +1278,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x42190e0	0x4219308	552	orderbook	R1	probable	one-letter names of Slab entry: o v; every named user is orderbook	inside		orderbook	raw-equal	node115-re006-obserde-42190e0
 0x4219310	0x4219687	887	orderbook	R1	probable	one-letter names of Slab entry: o; every named user is orderbook	inside		orderbook	raw-equal	node115-re006-obserde-4219310
 0x4219690	0x4219a07	887	orderbook	R1	probable	one-letter names of Slab entry: o; every named user is orderbook	inside		orderbook	raw-equal	node115-re006-obserde-4219690
-0x4219a10	0x4219d8d	893	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	inside			none	
+0x4219a10	0x4219d8d	893	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	inside		foundation/vendored-crates	raw-equal	node115-spot-slab-entry-4219a10
 0x4219d90	0x421a13b	939	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	inside			none	
 0x421acd0	0x421ace1	17	orderbook	R1	strong	answers.tsv of the ownership rules: passes the type name Cloid with its length to deserialize_newtype_struct 0x2f77650 and does nothing else; owner of the type by T4 reviewed; UserCloidTracker (orderbook) and action types hold it; the equal bodies 0x269f210 and 0x5380120 pass the same name and must move with it	outside		foundation	raw-equal	node115-dcopy-421acd0
 0x421ad40	0x421af4f	527	lead	R6	weak	decoder of the untagged Cloid record; type owner orderbook	mixed			none	
@@ -1289,7 +1291,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x4221100	0x42211a4	164	orderbook	R1	probable	holds the names of Grouping: normalTpsl positionTpsl	outside		orderbook	raw-equal	node115-re006-owtry-4221100
 0x42211b0	0x4221258	168	orderbook	R1	probable	holds the names of Grouping: normalTpsl positionTpsl	outside		orderbook	raw-equal	node115-fp-w9-orderbook-42211b0
 0x4228670	0x4228798	296	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-dcopy-4228670
-0x4229200	0x4229219	25	other:exchange	R1	probable	derive text names GossipPriorityGasAuction	outside		orderbook	raw-equal	node115-fp-w3-exp-054-struct-gossipprioritygasauction-4229200
+0x4229200	0x4229219	25	other:exchange	R1	probable	derive text names GossipPriorityGasAuction	outside	exchange	orderbook	raw-equal	node115-fp-w3-exp-054-struct-gossipprioritygasauction-4229200
 0x42296b0	0x42296c9	25	orderbook	R1	strong	derive text names Slab	inside		orderbook	raw-equal	node115-fp-w3-exp-114-struct-slab-42296b0
 0x42296f0	0x4229709	25	orderbook	R1	probable	derive text names Entry	inside		orderbook	raw-equal	node115-upper-twin-42296f0
 0x4229790	0x42297a9	25	orderbook	R1	strong	derive text names Cloid	outside		orderbook	raw-equal	node115-fp-w3-exp-230-tuple-struct-cloid-4229790
@@ -1607,8 +1609,8 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x50d8490	0x50d87f2	866	orderbook	R1	probable	holds the names of Grouping: normalTpsl positionTpsl	outside	action-wire	action-wire	raw-equal	node115-aw-grouping-50d8800-50d8490
 0x50d8800	0x50d88eb	235	orderbook	R1	probable	holds the names of Grouping: normalTpsl positionTpsl	outside	action-wire	action-wire	raw-equal	node115-aw-grouping-50d8800-50d8800
 0x50d88f0	0x50d8998	168	orderbook	R1	probable	holds the names of Grouping: normalTpsl positionTpsl	outside		orderbook	raw-equal	node115-fp-w9-orderbook-50d88f0
-0x50d8b50	0x50d8b94	68	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-xcopy-50d8b50
-0x50d8c90	0x50d8cd4	68	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-xcopy-50d8c90
+0x50d8b50	0x50d8b94	68	other:assets	R1	probable	Debug body of SideMap: writes SideMap(Bid =>	inside		orderbook	raw-equal	node115-xcopy-50d8b50
+0x50d8c90	0x50d8cd4	68	other:assets	R1	probable	Debug body of SideMap: writes SideMap(Bid =>	inside		orderbook	raw-equal	node115-xcopy-50d8c90
 0x50ea570	0x50ea830	704	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obws-50ea570
 0x50eab10	0x50eadd0	704	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obws-50eab10
 0x50eadd0	0x50eae69	153	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-obws-50eadd0
@@ -1618,15 +1620,15 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x50eb430	0x50eb688	600	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	mixed		orderbook	raw-equal	node115-re006-obbest-50eb430
 0x50eb690	0x50eb8e8	600	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	mixed		orderbook	raw-equal	node115-re006-obbest-50eb690
 0x50eb8f0	0x50ebc18	808	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obws-50eb8f0
-0x50ffad0	0x50ffafa	42	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-50ffad0
-0x5100860	0x5100911	177	orderbook	R1	strong	passes the type name Half	inside		orderbook	raw-equal	node115-fp-w4-5100860
-0x5100920	0x51009d1	177	orderbook	R1	strong	passes the type name Half	inside		orderbook	raw-equal	node115-fp-w4-5100920
+0x50ffad0	0x50ffafa	42	other:assets	R1	probable	Debug body of Side: writes Bid Ask	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-50ffad0
+0x5100860	0x5100911	177	orderbook	R1	strong	passes the type name Half	outside		orderbook	raw-equal	node115-fp-w4-5100860
+0x5100920	0x51009d1	177	orderbook	R1	strong	passes the type name Half	outside		orderbook	raw-equal	node115-fp-w4-5100920
 0x51009e0	0x5100add	253	orderbook	R1	strong	holds the names of Relationships: children parent sibling	inside		orderbook	raw-equal	node115-fp-w4-51009e0
-0x5100ae0	0x5100b24	68	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-booktext-5100ae0
-0x5100b30	0x5100b74	68	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-booktext-5100b30
+0x5100ae0	0x5100b24	68	other:assets	R1	probable	Debug body of SideMap: writes SideMap(Bid =>	inside		orderbook	raw-equal	node115-re006-booktext-5100ae0
+0x5100b30	0x5100b74	68	other:assets	R1	probable	Debug body of SideMap: writes SideMap(Bid =>	inside		orderbook	raw-equal	node115-re006-booktext-5100b30
 0x51010b0	0x51012f6	582	orderbook	R1	probable	holds the names of OrderDescription: TakeProfitLimit TakeProfitMarket CloseForVaultWithdrawal	inside		orderbook	raw-equal	node115-fp-w4-51010b0
-0x5101b80	0x5101e35	693	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	inside		orderbook	raw-equal	node115-fp-w4-5101b80
-0x5101e40	0x51020f5	693	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	inside		orderbook	raw-equal	node115-fp-w4-5101e40
+0x5101b80	0x5101e35	693	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	outside		orderbook	raw-equal	node115-fp-w4-5101b80
+0x5101e40	0x51020f5	693	orderbook	R1	strong	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz	outside		orderbook	raw-equal	node115-fp-w4-5101e40
 0x5102100	0x510237c	636	orderbook	R1	strong	passes the type name OrderCore	inside		orderbook	raw-equal	node115-fp-w4-5102100
 0x5102380	0x51025fc	636	orderbook	R1	strong	passes the type name OrderCore	inside		orderbook	raw-equal	node115-fp-w4-5102380
 0x5142ab0	0x5142b7c	204	orderbook	R1	strong	holds the names of Trigger: isMarket triggerPx tpsl	inside		foundation/vendored-crates	relocation-qualified	node115-deps-wave-operations-5142ab0
@@ -1764,12 +1766,12 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x51ccb60	0x51cccb5	341	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-fp-ser3-orderbook-51ccb60
 0x51ccfc0	0x51cd151	401	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-fp-ser4-orderbook-51ccfc0
 0x51cd160	0x51cd2dd	381	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-fp-ser3-orderbook-51cd160
-0x51d10a0	0x51d10ca	42	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-51d10a0
+0x51d10a0	0x51d10ca	42	other:assets	R1	probable	Debug body of Side: writes Bid Ask	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-51d10a0
 0x51d7d80	0x51d7f45	453	library	R2	weak	orderbook/rust-alloc on main; no sign in the body	mixed		orderbook/rust-alloc	raw-equal	node115-re006-tree-row-51d7d80
 0x51d9190	0x51d9355	453	library	R2	weak	orderbook/rust-alloc on main; no sign in the body	mixed		orderbook/rust-alloc	raw-equal	node115-re006-tree-row-51d9190
 0x51f7a30	0x51f7b2d	253	orderbook	R1	strong	holds the names of Relationships: children parent sibling	inside		orderbook	raw-equal	node115-fp-w4-51f7a30
 0x51f7f40	0x51f8186	582	orderbook	R1	probable	holds the names of OrderDescription: TakeProfitLimit TakeProfitMarket CloseForVaultWithdrawal	inside		orderbook	raw-equal	node115-fp-w4-51f7f40
-0x51f8a10	0x51f8b5e	334	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	unmatched	node115-re006-l1hc-51f8a10
+0x51f8a10	0x51f8b5e	334	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	relocation-qualified	node115-re006-l1hc-51f8a10
 0x51f8b60	0x51f8ddc	636	orderbook	R1	strong	passes the type name OrderCore	inside		orderbook	raw-equal	node115-fp-w4-51f8b60
 0x51f8de0	0x51f905c	636	orderbook	R1	strong	passes the type name OrderCore	inside		orderbook	raw-equal	node115-fp-w4-51f8de0
 0x51f9060	0x51f91d3	371	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-dcopy-51f9060
@@ -1806,14 +1808,14 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x537c680	0x537ca60	992	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-transport-p01-enc-537c680
 0x537ca60	0x537cd00	672	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-fp-ser3-transport-537ca60
 0x537cd00	0x537d01b	795	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-transport-p01-enc-537cd00
-0x5380120	0x5380131	17	orderbook	R1	strong	answers-round-3.tsv of the ownership rules: Equal body of the answered 0x421acd0: same masked code, callees, keys, types, texts and lines, direct callees equal; one deeper callee differs, 0x48736b0 in place of 0x30273d0. The body passes the type name "Cloid" (5) to deserialize_newtype_struct 0x47a4290 and does nothing else; T4 reviewed: orderbook. The label on main speaks of a nonce, the body does not	outside		consensus	raw-equal	node115-dcopy-5380120
+0x5380120	0x5380131	17	orderbook	R1	strong	answers-round-3.tsv of the ownership rules: Equal body of the answered 0x421acd0: same masked code, callees, keys, types, texts and lines, direct callees equal; one deeper callee differs, 0x48736b0 in place of 0x30273d0. The body passes the type name "Cloid" (5) to deserialize_newtype_struct 0x47a4290 and does nothing else; T4 reviewed: orderbook. The label on main speaks of a nonce, the body does not	outside	consensus	consensus	raw-equal	node115-dcopy-5380120
 0x5380140	0x53802b3	371	orderbook	R1	strong	passes the type name Cloid	mixed	action-wire	action-wire	raw-equal	node115-alt-action-deserialize-5380140
 0x538cd30	0x5397b4d	44573	other:action-wire	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/action/vote_global.rs:1504; the file also appears in code of other components	outside	action-wire		none	
 0x5397b50	0x53a296d	44573	other:action-wire	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/action/vote_global.rs:1504; the file also appears in code of other components	outside	action-wire		none	
 0x53d4bb0	0x53d4cd8	296	orderbook	R1	strong	passes the type name Cloid	inside		orderbook	raw-equal	node115-fp-w4-53d4bb0
 0x53d5360	0x53d548b	299	orderbook	R1	strong	passes the type name Cloid	inside		orderbook	raw-equal	node115-fp-w4-53d5360
 0x53d5ad0	0x53d5ae9	25	orderbook	R1	strong	derive text names Cloid	outside		orderbook	raw-equal	node115-fp-w3-exp-230-tuple-struct-cloid-53d5ad0
-0x53d5b70	0x53d5b89	25	other:exchange	R1	probable	derive text names GossipPriorityGasAuction	outside		orderbook	raw-equal	node115-fp-w3-exp-054-struct-gossipprioritygasauction-53d5b70
+0x53d5b70	0x53d5b89	25	other:exchange	R1	probable	derive text names GossipPriorityGasAuction	outside	exchange	orderbook	raw-equal	node115-fp-w3-exp-054-struct-gossipprioritygasauction-53d5b70
 0x543fb50	0x543fccc	380	library	R2	weak	orderbook/rust-core on main; no sign in the body	outside		orderbook/rust-core	relocation-qualified	node115-w20-fp-l1-orderbook-543fb50
 0x5440250	0x54403cc	380	library	R2	weak	orderbook/rust-core on main; no sign in the body	outside		orderbook/rust-core	relocation-qualified	node115-w20-fp-l1-orderbook-5440250
 0x547a100	0x547a365	613	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-node115-pretty-rate-records-547a100
@@ -1821,16 +1823,16 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x549fe10	0x54a00df	719	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-harness-rematch-map-writers-549fe10
 0x54a7160	0x54a7c6a	2826	other:dex-registry	R6	weak	account action on one perpetual DEX that commits book events	outside			none	
 0x54a7c70	0x54a877a	2826	other:dex-registry	R6	weak	account action on one perpetual DEX that commits book events	outside			none	
-0x54a9c70	0x54b66a2	51762	undecided	R7	weak	no window; uses 0x50eb1a0 0x54c9200 0x58f73d0; lines l1/src/books.rs:14 l1/src/books.rs:19 l1/src/clearinghouse/oracle/oracle.rs:438	outside			none	
-0x54b66b0	0x54c2ae8	50232	undecided	R7	weak	no window; uses 0x50eb1a0 0x54c8bf0 0x58f6d70; lines l1/src/books.rs:14 l1/src/books.rs:19 l1/src/clearinghouse/oracle/oracle.rs:438	outside			none	
+0x54a9c70	0x54b66a2	51762	undecided	R7	weak	no window; uses 0x50eb1a0 0x54c9200 0x58f73d0; lines l1/src/books.rs:14 l1/src/books.rs:19 l1/src/clearinghouse/oracle/oracle.rs:438	outside	exchange		none	
+0x54b66b0	0x54c2ae8	50232	undecided	R7	weak	no window; uses 0x50eb1a0 0x54c8bf0 0x58f6d70; lines l1/src/books.rs:14 l1/src/books.rs:19 l1/src/clearinghouse/oracle/oracle.rs:438	outside	exchange		none	
 0x54c8bf0	0x54c91f4	1540	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obsysord-54c8bf0
 0x54c9200	0x54c9804	1540	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obsysord-54c9200
 0x54c9c70	0x54ca181	1297	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obhalt-54c9c70
 0x54ca190	0x54ca6a1	1297	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obhalt-54ca190
-0x54cfa90	0x54d57a4	23828	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:662; the file also appears in code of other components	outside			none	
-0x54d57b0	0x54db474	23748	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:662; the file also appears in code of other components	outside			none	
-0x54db9a0	0x54dc208	2152	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:736; the file also appears in code of other components	outside			none	
-0x54dc210	0x54dca78	2152	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:736; the file also appears in code of other components	outside			none	
+0x54cfa90	0x54d57a4	23828	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:662; the file also appears in code of other components	outside	exchange		none	
+0x54d57b0	0x54db474	23748	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:662; the file also appears in code of other components	outside	exchange		none	
+0x54db9a0	0x54dc208	2152	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:736; the file also appears in code of other components	outside	exchange		none	
+0x54dc210	0x54dca78	2152	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_global.rs:736; the file also appears in code of other components	outside	exchange		none	
 0x54efca0	0x54f126d	5581	other:assets	R6	weak	spot balance close-out with a system order	outside			none	
 0x54f1270	0x54f283d	5581	other:assets	R6	weak	spot balance close-out with a system order	outside			none	
 0x5551d00	0x5552cb4	4020	undecided	R7	weak	no window; uses 0x58f8450 0x5a17790; lines l1/src/books.rs:19 l1/src/spot_meta.rs:119	outside			none	
@@ -1854,8 +1856,8 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x556df00	0x556e352	1106	other:exchange	R6	weak	leg check of the order batch handlers	outside			none	
 0x556e360	0x556eb02	1954	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-agy-cancel-twap-556e360
 0x556eb10	0x556f2b2	1954	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-agy-cancel-twap-556eb10
-0x5570660	0x5571e6f	6159	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components	outside			none	
-0x5571e70	0x557367a	6154	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components	outside			none	
+0x5570660	0x5571e6f	6159	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components	outside	exchange		none	
+0x5571e70	0x557367a	6154	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components	outside	exchange		none	
 0x5573680	0x5573808	392	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obws-5573680
 0x5573810	0x55739d6	454	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-5573810
 0x55739e0	0x5573ba6	454	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-55739e0
@@ -1866,9 +1868,9 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x558b730	0x558bb80	1104	other:exchange	R6	weak	cancels the orders of an account and moves its balances	outside			none	
 0x5593ec0	0x5594109	585	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-5593ec0
 0x5594110	0x5594f5f	3663	other:dex-registry	R6	weak	HIP-3 liquidator transfer	outside			none	
-0x5594f60	0x5597261	8961	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source lines l1/src/exchange/impl_vault.rs:314 l1/src/exchange/impl_vault.rs:349; the file also appears in code of other components	outside			none	
+0x5594f60	0x5597261	8961	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source lines l1/src/exchange/impl_vault.rs:314 l1/src/exchange/impl_vault.rs:349; the file also appears in code of other components	outside	exchange		none	
 0x5598040	0x55983e8	936	lead	R6	weak	perp_op bodies that place one order; their registered siblings 0x2c3f390, 0x5593ec0 and 0x559cb10 are orderbook	outside			none	
-0x55988f0	0x559ac09	8985	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source lines l1/src/exchange/impl_vault.rs:314 l1/src/exchange/impl_vault.rs:349; the file also appears in code of other components	outside			none	
+0x55988f0	0x559ac09	8985	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source lines l1/src/exchange/impl_vault.rs:314 l1/src/exchange/impl_vault.rs:349; the file also appears in code of other components	outside	exchange		none	
 0x559c760	0x559cb10	944	lead	R6	weak	perp_op bodies that place one order; their registered siblings 0x2c3f390, 0x5593ec0 and 0x559cb10 are orderbook	outside			none	
 0x559cb10	0x559cd59	585	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-559cb10
 0x559cd60	0x559d108	936	lead	R6	weak	perp_op bodies that place one order; their registered siblings 0x2c3f390, 0x5593ec0 and 0x559cb10 are orderbook	outside			none	
@@ -1885,10 +1887,10 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x55c7b00	0x55c7e05	773	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-55c7b00
 0x55c7e10	0x55c8115	773	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-55c7e10
 0x55c8fe0	0x55c9dc6	3558	other:exchange	R6	weak	copy of 0x2c55a20 (3,558 B each), same deploy error texts	outside			none	
-0x55cbcc0	0x55cc60f	2383	undecided	R7	weak	no window; uses ; lines l1/src/books.rs:19 l1/src/dex_registry/clearinghouses.rs:11 l1/src/exchange/impl_spot_deploy.rs:471	outside			none	
-0x55cc610	0x55ccf5f	2383	undecided	R7	weak	no window; uses ; lines l1/src/books.rs:19 l1/src/dex_registry/clearinghouses.rs:11 l1/src/exchange/impl_spot_deploy.rs:471	outside			none	
-0x55d7010	0x55d8806	6134	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components	outside			none	
-0x55d8810	0x55da006	6134	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components	outside			none	
+0x55cbcc0	0x55cc60f	2383	undecided	R7	weak	no window; uses ; lines l1/src/books.rs:19 l1/src/dex_registry/clearinghouses.rs:11 l1/src/exchange/impl_spot_deploy.rs:471	outside	exchange		none	
+0x55cc610	0x55ccf5f	2383	undecided	R7	weak	no window; uses ; lines l1/src/books.rs:19 l1/src/dex_registry/clearinghouses.rs:11 l1/src/exchange/impl_spot_deploy.rs:471	outside	exchange		none	
+0x55d7010	0x55d8806	6134	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components	outside	exchange		none	
+0x55d8810	0x55da006	6134	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components	outside	exchange		none	
 0x55e9dd0	0x55e9ef3	291	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-55e9dd0
 0x55e9f00	0x55ea023	291	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obfde-55e9f00
 0x55f77c0	0x55f7df5	1589	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-re006-obcancel-55f77c0
@@ -2115,11 +2117,11 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x59404e0	0x59406ca	490	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-crossed-book-fmt-59404e0
 0x5940be0	0x5940cdd	253	other:action-wire	R1	probable	answers-round-3.tsv of the ownership rules: Debug writer: type name OrderBuilderInfo and its field names builder, fee_rate, sub_builders; T2	inside		orderbook	raw-equal	node115-fp-w5-l1-shared-5940be0
 0x5940ce0	0x5940e0b	299	orderbook	R1	strong	passes the type name BookOrderKey	inside		orderbook	raw-equal	node115-fp-dbg-w1-orderbook-5940ce0
-0x5941020	0x594111d	253	orderbook	R1	probable	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids	inside		exchange	raw-equal	node115-fp-w5-exchange-5941020
+0x5941020	0x594111d	253	orderbook	R1	probable	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids	inside	exchange	exchange	raw-equal	node115-fp-w5-exchange-5941020
 0x5941120	0x5941248	296	orderbook	R1	strong	passes the type name BookOrderKey	inside		foundation/rust-core	raw-equal	node115-w4-thinlto-rust-core-5941120
 0x5941250	0x594143a	490	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-crossed-book-fmt-5941250
 0x5941770	0x594184d	221	orderbook	R1	probable	passes the type name SubBuilder	outside		orderbook	raw-equal	node115-fp-w5-l1-shared-5941770
-0x5941850	0x594194d	253	orderbook	R1	probable	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids	inside		exchange	raw-equal	node115-fp-w5-exchange-5941850
+0x5941850	0x594194d	253	orderbook	R1	probable	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids	inside	exchange	exchange	raw-equal	node115-fp-w5-exchange-5941850
 0x5941950	0x5941a7b	299	orderbook	R1	strong	passes the type name Oid	inside		orderbook	raw-equal	node115-fp-dbg-w1-orderbook-5941950
 0x5941a80	0x5941ba8	296	orderbook	R1	strong	passes the type name Oid	inside		orderbook	raw-equal	node115-fp-w5-action-wire-5941a80
 0x5941d50	0x5941d69	25	orderbook	R1	probable	derive text names UntriggeredOrder	outside		orderbook	raw-equal	node115-fp-w3-exp-016-enum-untriggeredorder-5941d50
@@ -2206,10 +2208,10 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x5a11680	0x5a1196e	750	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-i3915-twap-cancel-all-5a11680
 0x5a11970	0x5a11b7a	522	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-i3915-twap-secondary-5a11970
 0x5a11b80	0x5a11d8a	522	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-i3915-twap-secondary-5a11b80
-0x5a11d90	0x5a124cc	1852	lead	R6	weak	TWAP slice result: updates the running record and steps the tracker	outside			none	
+0x5a11d90	0x5a124cc	1852	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	relocation-qualified	s1226-dex-registry-01-twap-slice-reply-5a11d90
 0x5a124d0	0x5a12b49	1657	lead	R6	weak	TWAP slice result: updates the running record and steps the tracker	outside			none	
 0x5a12b50	0x5a131c9	1657	lead	R6	weak	TWAP slice result: updates the running record and steps the tracker	outside			none	
-0x5a131d0	0x5a1390c	1852	lead	R6	weak	TWAP slice result: updates the running record and steps the tracker	outside			none	
+0x5a131d0	0x5a1390c	1852	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	relocation-qualified	s1226-dex-registry-01-twap-slice-reply-5a131d0
 0x5a13910	0x5a13f69	1625	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-alt-twap-step-bodies-5a13910
 0x5a13f70	0x5a145c9	1625	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-alt-twap-step-bodies-5a13f70
 0x5a145d0	0x5a14c29	1625	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-alt-twap-step-bodies-5a145d0
@@ -2286,9 +2288,9 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x5a31640	0x5a321b9	2937	lead	R6	weak	TWAP slice size and price from the book, then the tracker step; copies of the read-text rows 0x5a305e0 and 0x5a33760	outside			none	
 0x5a32be0	0x5a33759	2937	lead	R6	weak	TWAP slice size and price from the book, then the tracker step; copies of the read-text rows 0x5a305e0 and 0x5a33760	outside			none	
 0x5a33760	0x5a343e2	3202	lead	R6	weak	copy of 0x5a305e0: sole caller the orderbook TWAP slice collect 0x5b315b0, same best-price callee	outside			none	
-0x5a3e1d0	0x5a3e6e3	1299	lead	R6	weak	TWAP tracker store used by the registered tracker removal and by the TWAP start	outside			none	
-0x5a40ae0	0x5a40ff3	1299	lead	R6	weak	TWAP tracker store used by the registered tracker removal and by the TWAP start	outside			none	
-0x5a8a5e0	0x5a8a60a	42	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-5a8a5e0
+0x5a3e1d0	0x5a3e6e3	1299	other:foundation/rust-core	R2	strong	drop glue by the body	outside		orderbook/rust-core	relocation-qualified	s1226-dex-registry-01-event-record-drop-5a3e1d0
+0x5a40ae0	0x5a40ff3	1299	other:foundation/rust-core	R2	strong	drop glue by the body	outside			none	
+0x5a8a5e0	0x5a8a60a	42	other:assets	R1	probable	Debug body of Side: writes Bid Ask	inside		orderbook	raw-equal	node115-fp-wst-w1-orderbook-5a8a5e0
 0x5aa8480	0x5aa857d	253	orderbook	R1	strong	answers-round-3.tsv of the ownership rules: Debug writer: type name Relationships and the fields children, parent, sibling; T2 and T3 orderbook; reached from OrderCore::fmt 0x5aa99e0 and 0x5aa9c60	inside	action-wire	action-wire	raw-equal	node115-fp-w5-action-wire-5aa8480
 0x5aa9090	0x5aa92d6	582	orderbook	R1	probable	holds the names of OrderDescription: TakeProfitLimit TakeProfitMarket CloseForVaultWithdrawal	inside		orderbook	raw-equal	node115-fp-w4-5aa9090
 0x5aa99e0	0x5aa9c5c	636	orderbook	R1	strong	passes the type name OrderCore	inside		orderbook	raw-equal	node115-fp-w5-orderbook-5aa99e0
@@ -2296,7 +2298,7 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x5aad830	0x5aad999	361	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-obtwap-5aad830
 0x5aadc20	0x5aae161	1345	orderbook	R1	probable	one-letter names of TwapSchedule: R a r s z; every named user is orderbook	inside		orderbook	raw-equal	node115-re006-obtwap-5aadc20
 0x5aae170	0x5aae2b2	322	other:foundation/vendored-crates	R2	strong	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line	inside		orderbook	raw-equal	node115-re006-obw4-5aae170
-0x5aae630	0x5aae6c1	145	orderbook	R1	probable	equal body of 0x520ca90: same masked code, callees, names, texts and lines	outside		exchange	raw-equal	node115-dcopy-5aae630
+0x5aae630	0x5aae6c1	145	orderbook	R1	probable	equal body of 0x520ca90: same masked code, callees, names, texts and lines	outside	exchange	exchange	raw-equal	node115-dcopy-5aae630
 0x5aaea80	0x5aaeecd	1101	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	inside		orderbook	raw-equal	node115-re006-obtwap-5aaea80
 0x5aaf290	0x5aaf370	224	other:foundation/vendored-crates	R2	strong	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line	inside		orderbook	raw-equal	node115-re006-obw4-5aaf290
 0x5aaf910	0x5aaf9a1	145	other:foundation/vendored-crates	R2	strong	effects.tsv of the ownership rules: one-key field writer: one key, no value field, no type, no first-party line	inside		orderbook	raw-equal	node115-re006-obw4-5aaf910
@@ -2313,8 +2315,8 @@ start	end	bytes	decision	rule	strength	evidence	near	counted_by	owner_on_main	co
 0x5af06d0	0x5af075a	138	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-w20-fp-l1-orderbook-5af06d0
 0x5af1de0	0x5af1fa4	452	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-fp-orderbook-event-wrapper-st-5af1de0
 0x5af1fb0	0x5af2174	452	held	R7	weak	registered under orderbook; no type, name set, own line or ruling in the body	outside		orderbook	raw-equal	node115-fp-orderbook-event-wrapper-st2-5af1fb0
-0x5af2180	0x5af3981	6145	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components	outside			none	
-0x5af3990	0x5af5191	6145	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components	outside			none	
+0x5af2180	0x5af3981	6145	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components	outside	exchange		none	
+0x5af3990	0x5af5191	6145	other:exchange	R5a	probable	effects.tsv of the ownership rules: own source line l1/src/exchange/impl_outcome.rs:355; the file also appears in code of other components	outside	exchange		none	
 0x5b018a0	0x5b02261	2497	lead	R6	weak	turns the 0x2c8-byte spot book journal into event records	outside			none	
 0x5b02270	0x5b0303c	3532	lead	R6	weak	turns the 0x2b8-byte perpetual book journal into event records (RE-006-i3915-event-record-unwritten)	outside			none	
 0x5b03040	0x5b03a01	2497	lead	R6	weak	turns the 0x2c8-byte spot book journal into event records	outside			none	

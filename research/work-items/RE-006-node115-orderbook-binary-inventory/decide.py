@@ -137,6 +137,11 @@ class Decider:
         """(owner, rule, strength, evidence) shown by the body itself, or None"""
         if self.types[a]:
             return self.of_type(self.types[a], 'derive text names')
+        if a in spec.GLUE:
+            return 'foundation/rust-core', 'R2', 'strong', spec.GLUE[a]
+        for t, texts, most in spec.SHOWN:
+            if self.b.size[a] <= most and all(any(self.b.image.read('.rodata', x, len(k)) == k for x in self.lea[a]) for k in texts):
+                return self.type_owner[t][0], 'R1', 'probable', 'Debug body of %s: writes %s' % (t, ' '.join(k.decode().strip('\x0f') for k in texts))
         for t, keys in spec.LONG:
             if all(self.key(a, k) for k in keys.split()):
                 owner, strength, _ = self.type_owner.get(t, (ME, 'probable', ''))
@@ -289,7 +294,8 @@ def summarize(rows):
     return {'target_sha256': features.scan.SHA, 'issue': 3915, 'examined': len(rows), 'list': size(mine), 'by_decision': by(mine, 'decision'), 'by_strength': by(mine, 'strength'), 'by_rule': by(mine, 'rule'),
             'by_state': by(mine, 'compare_state'), 'held_by_near': by([r for r in mine if r['decision'] == 'held'], 'near'), 'registered_under_orderbook': size([r for r in rows if r['owner_on_main'] == ME]),
             'signed_but_counted_by_another_list': by([r for r in rows if r['decision'] in (ME, 'held') and r['counted_by']], 'counted_by'),
-            'undecided_without_a_window': size([r for r in rows if r['decision'] == 'undecided']), 'proposals': by(moved, 'pair')}
+            'undecided_without_a_window': size([r for r in rows if r['decision'] == 'undecided' and not r['counted_by']]),
+            'undecided_but_counted_by_another_list': by([r for r in rows if r['decision'] == 'undecided' and r['counted_by']], 'counted_by'), 'proposals': by(moved, 'pair')}
 
 
 def write(reg=None):

@@ -10,8 +10,31 @@ def need(ok, what):
         raise SystemExit(1)
 
 
+def glue(b, a, md, rules, depth=0):
+    """'' if the body is drop glue: one argument, no stores beyond a few, no line, name or text, and every callee releases memory, raises or is glue too."""
+    # sdallocx, panic_in_cleanup, unwrap_failed (inside the BTree iterator of the standard library), _Unwind_Resume
+    if a in (0x635de30, 0x1680cab, 0x1680c10, 0x63f0a50):
+        return ''
+    if a not in b.size or depth > 9:
+        return 'calls %#x' % a
+    if b.names[a] or b.types[a] or b.texts[a] or b.first_party(a):
+        return '%#x holds a name, text or line' % a
+    if not depth and (why := rules.glue_error(md, b.image.read('.text', a, b.size[a]), a)):
+        return why
+    to = [b.image.relative.get(x[2]) if b.image.inside('.got', x[2], 8) else x[2] for x in b.row[a].calls]
+    return next((why for t in to if t != a and (why := glue(b, t, md, rules, depth + 1) if t else 'import')), '')
+
+
 def decisions():
     b = I.features.Binary()
+    import capstone, importlib.util
+    at = importlib.util.spec_from_file_location('ownership_rules_check', I.RULES / 'check.py')
+    rules = importlib.util.module_from_spec(at)
+    at.loader.exec_module(rules)
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    need(not any(glue(b, a, md, rules) for a in I.spec.GLUE), '%d leads are drop glue by the body' % len(I.spec.GLUE))
+    need(glue(b, 0x5a10870, md, rules), 'control: the TWAP start 0x5a10870, which calls one of them, is not drop glue')
     sys.path.insert(0, str(I.W / 'RE-004-node115-fees-independent-review/scripts'))
     from elfown import Elf
     other = Elf(str(I.features.scan.TARGET))
@@ -28,7 +51,12 @@ def decisions():
     rows = {int(r['start'], 16): r for r in saved}
     d = I.Decider(b, Known(owners))
     now, keep = d.table(), [[r[k] for k in I.KEY] for r in saved]
-    need(now == keep, '%d decisions are reproduced from the binary, the published tables and the recorded owners' % len(now))
+    # `counted_by` follows the lists of other components, and those change: a difference there is reported, not refused.
+    lists = I.KEY.index('counted_by')
+    drop = lambda t: [r[:lists] + r[lists + 1:] for r in t]  # noqa: E731
+    need(drop(now) == drop(keep), '%d decisions are reproduced from the binary, the published tables and the recorded owners' % len(now))
+    moved = [r[0] for r, k in zip(now, keep) if r[lists] != k[lists]]
+    print('note  other landed lists count %d functions differently than when the tables were made: %s' % (len(moved), ' '.join(moved[:12]) or 'none'))
     summary = json.loads((I.HERE / 'summary.json').read_text())
     summary.pop('registry_commit')
     need(I.summarize(saved) == summary, 'summary.json follows from inventory.tsv')
@@ -54,7 +82,7 @@ def decisions():
     one = [dict(r) for r in saved]
     next(r for r in one if I.counted(r))['decision'] = 'library'
     need(I.summarize(one) != summary, 'control: one changed decision changes the count')
-    need(now[1:] != keep, 'control: a dropped row is noticed')
+    need(drop(now[1:]) != drop(keep), 'control: a dropped row is noticed')
 
 
 def measured():

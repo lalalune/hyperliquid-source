@@ -76,8 +76,8 @@ start	end	bytes	decision	strength	compare_state	window	near	evidence
 0x4887a80	0x4888253	2003	orderbook	strong	relocation-qualified	node115-p02-decode-4887a80	inside	holds the names of Trigger: isMarket triggerPx tpsl
 0x4481380	0x4481b3a	1978	orderbook	strong	none		outside	holds the names of OpenOrderTracker: user_to_data
 0x58eeb20	0x58ef281	1889	held	weak	unmatched	node115-fp-orderbook-p03-trailing-row-58eeb20	mixed	registered under orderbook; no type, name set, own line or ruling in the body
-0x5a11d90	0x5a124cc	1852	lead	weak	none		outside	TWAP slice result: updates the running record and steps the tracker
-0x5a131d0	0x5a1390c	1852	lead	weak	none		outside	TWAP slice result: updates the running record and steps the tracker
+0x5a11d90	0x5a124cc	1852	held	weak	relocation-qualified	s1226-dex-registry-01-twap-slice-reply-5a11d90	outside	registered under orderbook; no type, name set, own line or ruling in the body
+0x5a131d0	0x5a1390c	1852	held	weak	relocation-qualified	s1226-dex-registry-01-twap-slice-reply-5a131d0	outside	registered under orderbook; no type, name set, own line or ruling in the body
 0x2599c00	0x259a33a	1850	lead	weak	none		mixed	writer of an order record; writes the registered order Side
 0x25dbb90	0x25dc2ad	1821	lead	weak	none		inside	MessagePack writer of a book order, called by the slab entry writers
 0x5194630	0x5194ce2	1714	lead	weak	none		inside	MessagePack writer of a book order, called by the slab entry writers
@@ -95,13 +95,10 @@ start	end	bytes	decision	strength	compare_state	window	near	evidence
 0x25cf370	0x25cf8bf	1359	orderbook	strong	relocation-qualified	node115-alt-decode8-25cf370	inside	passes the type name TwapId
 0x444c840	0x444cd8f	1359	orderbook	strong	relocation-qualified	node115-alt-decode8-444c840	inside	passes the type name TwapId
 0x5171540	0x5171a8f	1359	orderbook	strong	relocation-qualified	node115-alt-decode8-5171540	inside	passes the type name TwapId
-0x5a3e1d0	0x5a3e6e3	1299	lead	weak	none		outside	TWAP tracker store used by the registered tracker removal and by the TWAP start
-0x5a40ae0	0x5a40ff3	1299	lead	weak	none		outside	TWAP tracker store used by the registered tracker removal and by the TWAP start
 0x46a6370	0x46a685c	1260	lead	weak	none		outside	walks the levels of a book half and accumulates notional (impact price); 136-byte level rows
 0x5b70590	0x5b70a6f	1247	lead	weak	none		inside	maker balance collection of the spot matching loops; no other caller
 0x5b96cd0	0x5b971af	1247	lead	weak	none		inside	maker balance collection of the spot matching loops; no other caller
 0x2598f40	0x259941c	1244	orderbook	probable	relocation-qualified	node115-order-json-writer-2598f40	outside	answers-round-3.tsv of the ownership rules: writes the key it is given and then the whole variant set limit (with tif) and trigger; reached only from the order writer 0x2893980. T2 ranks before T3: its writers stand between orderbook writers in two units; the only holder OrderWireSerde (action-wire) does not count against that. Probable
-0x2346ea0	0x2347326	1158	lead	weak	none		inside	piece of the inlined perpetual matching loop 0x23ebea0; no other caller
 0x22f6d50	0x22f71d2	1154	lead	weak	none		inside	piece of the inlined perpetual matching loop 0x23ebea0; no other caller
 0x5187640	0x5187ab8	1144	held	weak	unmatched	node115-re006-placed-insert-5187640	outside	registered under orderbook; no type, name set, own line or ruling in the body
 0x5187ac0	0x5187f38	1144	held	weak	unmatched	node115-re006-placed-insert-5187ac0	outside	registered under orderbook; no type, name set, own line or ruling in the body
@@ -120,7 +117,6 @@ start	end	bytes	decision	strength	compare_state	window	near	evidence
 0x5598040	0x55983e8	936	lead	weak	none		outside	perp_op bodies that place one order; their registered siblings 0x2c3f390, 0x5593ec0 and 0x559cb10 are orderbook
 0x559cd60	0x559d108	936	lead	weak	none		outside	perp_op bodies that place one order; their registered siblings 0x2c3f390, 0x5593ec0 and 0x559cb10 are orderbook
 0x25d09f0	0x25d0d6d	893	orderbook	strong	relocation-qualified	node115-alt-decode8-25d09f0	inside	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz
-0x4219a10	0x4219d8d	893	orderbook	strong	none		inside	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz
 0x4450d80	0x44510fd	893	orderbook	strong	relocation-qualified	node115-alt-decode8-4450d80	inside	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz
 0x5172a00	0x5172d7d	893	orderbook	strong	relocation-qualified	node115-alt-decode8-5172a00	inside	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz
 0x23211e0	0x232155c	892	lead	weak	none		outside	payload rewrite inside the registered retain closure over book events
@@ -148,6 +144,7 @@ start	end	bytes	decision	strength	compare_state	window	near	evidence
 0x389de90	0x389e0e1	593	orderbook	strong	relocation-qualified	alt-trading-json-389de90	outside	holds the names of Book: halfs oid_to_key cloid_tracker
 0x4fee0b0	0x4fee2c5	533	orderbook	probable	relocation-qualified	node115-alt-action-serialize-4fee0b0	outside	holds the names of Grouping: normalTpsl positionTpsl
 0x182aa20	0x182ac2f	527	orderbook	probable	relocation-qualified	node115-alt-decode8-182aa20	outside	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids
+0x22e6180	0x22e638f	527	held	weak	relocation-qualified	node115-s1226-orderbook-01-22e6180	outside	registered under orderbook; no type, name set, own line or ruling in the body
 0x2fb07f0	0x2fb09ff	527	orderbook	probable	relocation-qualified	node115-alt-decode8-2fb07f0	outside	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids
 0x421ad40	0x421af4f	527	lead	weak	none		mixed	decoder of the untagged Cloid record; type owner orderbook
 0x48043a0	0x48045af	527	orderbook	probable	relocation-qualified	node115-alt-decode8-48043a0	outside	holds the names of book user state: book_order_keys untriggered_orders reduce_only_oids
@@ -183,7 +180,7 @@ start	end	bytes	decision	strength	compare_state	window	near	evidence
 0x4451100	0x445126b	363	orderbook	strong	relocation-qualified	node115-alt-decode8-4451100	inside	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz
 0x4451270	0x44513db	363	orderbook	strong	relocation-qualified	alt-trading-json-4451270	inside	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz
 0x5172d80	0x5172eeb	363	orderbook	strong	relocation-qualified	node115-alt-decode8-5172d80	inside	holds the names of BookOrder: next_key is_position_tpsl resting_sz orig_sz
-0x51f8a10	0x51f8b5e	334	held	weak	unmatched	node115-re006-l1hc-51f8a10	outside	registered under orderbook; no type, name set, own line or ruling in the body
+0x51f8a10	0x51f8b5e	334	held	weak	relocation-qualified	node115-re006-l1hc-51f8a10	outside	registered under orderbook; no type, name set, own line or ruling in the body
 0x1e21850	0x1e2199a	330	orderbook	strong	relocation-qualified	node115-serde-mono2-vendored-crates-1e21850	inside	holds the names of Retracement: Pct Px
 0x3fb7340	0x3fb748a	330	orderbook	strong	relocation-qualified	node115-serde-mono2-vendored-crates-3fb7340	inside	holds the names of Retracement: Pct Px
 0x1d6d1e0	0x1d6d327	327	orderbook	strong	relocation-qualified	alt-trading-json-1d6d1e0	inside	holds the names of TwapTracker: running_heap user_to_id_to_state user_to_id_to_waiting

@@ -1,54 +1,54 @@
 {
- "functions": 1871,
+ "functions": 1848,
  "compare_state": {
   "none": {
-   "functions": 93,
-   "bytes": 337611
+   "functions": 87,
+   "bytes": 329258
   },
   "other-extent": {
    "functions": 8,
    "bytes": 60724
   },
   "raw-equal": {
-   "functions": 1643,
-   "bytes": 2236321
+   "functions": 1623,
+   "bytes": 2245453
   },
   "relocation-qualified": {
-   "functions": 123,
-   "bytes": 114150
+   "functions": 127,
+   "bytes": 118715
   },
   "unmatched": {
-   "functions": 4,
-   "bytes": 4511
+   "functions": 3,
+   "bytes": 4177
   }
  },
  "unwind": {
-  "equal": 1721,
-  "no verdict": 145,
+  "equal": 1699,
+  "no verdict": 144,
   "padding": 5
  },
  "open_fields": {
-  "fields": 1861,
-  "windows": 126,
+  "fields": 1940,
+  "windows": 129,
   "destination_in": {
-   ".data.rel.ro": 282,
-   ".rodata": 358,
-   "function": 1181,
-   "import": 40
+   ".data.rel.ro": 300,
+   ".rodata": 362,
+   "function": 1229,
+   "import": 49
   },
   "destination_not_in_a_window": 6
  },
  ".rodata": {
-  "referenced_addresses": 2082,
-  "in_a_data_window": 2016,
-  "without": 66,
-  "functions_with_one_without": 97
+  "referenced_addresses": 2059,
+  "in_a_data_window": 1995,
+  "without": 64,
+  "functions_with_one_without": 95
  },
  ".data.rel.ro": {
-  "referenced_addresses": 829,
-  "in_a_data_window": 806,
-  "without": 23,
-  "functions_with_one_without": 61
+  "referenced_addresses": 828,
+  "in_a_data_window": 807,
+  "without": 21,
+  "functions_with_one_without": 59
  },
  ".data": {
   "referenced_addresses": 6,
@@ -57,23 +57,24 @@
   "functions_with_one_without": 0
  },
  "call_and_jump_targets": {
-  "functions": 4287,
+  "functions": 4291,
   "states": {
-   "none": 81,
+   "none": 76,
    "other-extent": 8,
-   "raw-equal": 2701,
+   "raw-equal": 2711,
    "relocation-qualified": 1495,
-   "unmatched": 2
+   "unmatched": 1
   }
  },
  "only_taken_by_address": {
-  "functions": 61,
+  "functions": 53,
   "states": {
-   "raw-equal": 53,
+   "raw-equal": 45,
    "relocation-qualified": 8
   }
  },
  "imported_symbols": 5,
- "calls_through_a_pointer": 2428,
+ "calls_through_a_pointer": 1314,
+ "jumps_through_a_pointer": 1089,
  "other_places": {}
 }
