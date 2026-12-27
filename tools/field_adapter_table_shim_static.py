@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
 """RE-014: digest-bound node115 field-adapter table shim 0x168aa10."""
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -164,7 +175,7 @@ def analyze(data):
     # The corruption controls edit one mutable image; read() takes exact bytes.
     if type(data) is bytearray:
         data=bytes(data)
-    _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
+    _,fs,_=fde_extents(data);fdes=strict_dict_comp((((f['start'],f['end'])), (f)) for f in (fs))
     if (OWNER[0],OWNER[1]) not in fdes:
         raise ValueError('shim FDE changed')
     offset,body=read(data,OWNER[0],OWNER[1]-OWNER[0])
