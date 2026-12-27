@@ -18,6 +18,7 @@ class AlloySignedClone(unittest.TestCase):
         self.assertIn('PASS 4 windows, 3072 B', out.stdout)
 
     def test_manifest(self):
+        self.assertEqual(sorted(line.split(None, 1)[1].strip().lstrip("*") for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()), ['README.md', 'bodies.bin', 'harness/Cargo.lock', 'harness/Cargo.toml', 'harness/src/main.rs', 'offline.log', 'records.json', 'targets.json', 'verify.py'])
         import hashlib
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split(None, 1)
