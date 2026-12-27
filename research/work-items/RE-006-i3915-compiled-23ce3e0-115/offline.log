@@ -1,0 +1,182 @@
+python 3.12.14 capstone 5.0.7 elftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+RE-006 #3915 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target 8730 f368a91f2695393be27d5e8c118f054a5bfeb35385651a5b69e329909d83c0db ins 1730 calls 90
+23cf564 0fb6b9d2000000 movzx edi, byte ptr [rcx + 0xd2]
+23cf56b 4889f0 mov rax, rsi
+23cf56e 48f7d8 neg rax
+23cf571 4084ff test dil, dil
+23cf574 480f45c6 cmovne rax, rsi
+23cf578 488b4968 mov rcx, qword ptr [rcx + 0x68]
+23cf57c 48894c2458 mov qword ptr [rsp + 0x58], rcx
+23cf581 4889842488000000 mov qword ptr [rsp + 0x88], rax
+23cf589 400fb6cf movzx ecx, dil
+23cf58d 894c2440 mov dword ptr [rsp + 0x40], ecx
+23cf591 c1e105 shl ecx, 5
+23cf9d6 488d7308 lea rsi, [rbx + 8]
+23cf9da 488dbc2498000000 lea rdi, [rsp + 0x98]
+23cf9e2 ba08010000 mov edx, 0x108
+23cf9e7 ff151bfb1004 call qword ptr [rip + 0x410fb1b]
+23cf9ed 48c70302000000 mov qword ptr [rbx], 2
+23cfa52 0fb6842462010000 movzx eax, byte ptr [rsp + 0x162]
+23cfa5a 488b9c2440010000 mov rbx, qword ptr [rsp + 0x140]
+23cfa62 48c784242802000003000000 mov qword ptr [rsp + 0x228], 3
+23cfa6e 48899c2440020000 mov qword ptr [rsp + 0x240], rbx
+23cfa76 488b542450 mov rdx, qword ptr [rsp + 0x50]
+23cfa7b 4889942448020000 mov qword ptr [rsp + 0x248], rdx
+23cfa83 48894c2450 mov qword ptr [rsp + 0x50], rcx
+23cfa88 48898c2450020000 mov qword ptr [rsp + 0x250], rcx
+23cfa90 8884246c020000 mov byte ptr [rsp + 0x26c], al
+23d0274 e8f7b06b00 call 0x2a8b370
+23d0279 488b4c2408 mov rcx, qword ptr [rsp + 8]
+23d027e 488bb110010000 mov rsi, qword ptr [rcx + 0x110]
+23d0285 4c8b8424b0020000 mov r8, qword ptr [rsp + 0x2b0]
+23d028d 4889c7 mov rdi, rax
+23d0290 488b542438 mov rdx, qword ptr [rsp + 0x38]
+23d0295 8b4c2440 mov ecx, dword ptr [rsp + 0x40]
+23d0299 4d89f1 mov r9, r14
+23d029c ff15a6571104 call qword ptr [rip + 0x41157a6]
+0x64e5a48 RELATIVE 0x4487db0 490 e868d36c074312b8d965d5d615b4341bf24dd811e0342542f011daebd2dc2988
+mandatory before release 0x23cf564 0x23cf58d 0x23cf9e7 0x23cfa52 0x23cfa90 0x23d0274 0x23d0295
+_ZN11book_unlink11detach_core17h2dd706df9f023091E 1604 d6fe048a2b1dc08ae23f03ee8f1597742733ddf57bce1a455362fc127e29fdda
+cancel_perp 8485 65caf6f2dee50c31d2d305593832b1fd91c132617e32fb7b090f0037ad34a2cf
+cancel_spot 8500 7e068e75b023c863e7976a5746a84d5c9bd6918e9281eb9fd25f8e5cc84c2db9
+rustc +1.95.0 --target x86_64-unknown-linux-gnu research/work-items/RE-006-i3915-unlinks/lib.rs --edition=2024 --crate-type=lib -O -Coverflow-checks=yes -Crelocation-model=pie -Ccodegen-units=8 -Cllvm-args=-inline-cold-callsite-threshold=900 -Cllvm-args=-import-instr-limit=1500 -Cllvm-args=-inline-threshold=400 --emit=obj --crate-name book_unlink -Awarnings -L dependency=DEPS --extern indexmap=DEPS/libindexmap.rlib --out-dir OUT
+house_mut 139 b32a9e205fba4ff42ccbd65e9dbe5d14a21b0bc6d59a2b21b1eb3d69d2568b35 RELA 8 caller RELA 105
+{'offset': 7446, 'kind': 4, 'addend': -4, 'name': '_ZN11book_unlink14clearinghouses38_$LT$impl$u20$book_unlink..Context$GT$9house_mut17hbda2166196cf5404E'} {'offset': 7499, 'kind': 4, 'addend': -4, 'name': '.text._ZN11book_unlink7release17h221e2a20d0bde6dfE'}
+baseline 8495 5fd95a390d20f396df755d3730b16b272fe7cbeba02c7b954516d064ddc7d824 ins 1743 calls 91
+1cec 4889442420 mov qword ptr [rsp + 0x20], rax
+1cf1 488bac2470010000 mov rbp, qword ptr [rsp + 0x170]
+1cf9 4c8ba42488010000 mov r12, qword ptr [rsp + 0x188]
+1d01 4c8b6c2408 mov r13, qword ptr [rsp + 8]
+1d06 498bb510010000 mov rsi, qword ptr [r13 + 0x110]
+1d0d 4c8b742428 mov r14, qword ptr [rsp + 0x28]
+1d12 4c89f7 mov rdi, r14
+1d15 e800000000 call 0x1d1a
+1d1a 498b8d10010000 mov rcx, qword ptr [r13 + 0x110]
+1d21 c1ed10 shr ebp, 0x10
+1d24 83e501 and ebp, 1
+1d27 498bbe600a0000 mov rdi, qword ptr [r14 + 0xa60]
+1d2e 498b86680a0000 mov rax, qword ptr [r14 + 0xa68]
+1d35 488b7020 mov rsi, qword ptr [rax + 0x20]
+1d39 4c892424 mov qword ptr [rsp], r12
+1d3d 488d542440 lea rdx, [rsp + 0x40]
+1d42 4189e8 mov r8d, ebp
+1d45 4c8b4c2420 mov r9, qword ptr [rsp + 0x20]
+1d4a e800000000 call 0x1d4f
+baseline PLT32 wrapper, no release GOT operand
+house_mut 139 b32a9e205fba4ff42ccbd65e9dbe5d14a21b0bc6d59a2b21b1eb3d69d2568b35 RELA 8 caller RELA 105
+{'offset': 7390, 'kind': 4, 'addend': -4, 'name': '_ZN11book_unlink14clearinghouses38_$LT$impl$u20$book_unlink..Context$GT$9house_mut17hbda2166196cf5404E'} {'offset': 7427, 'kind': 9, 'addend': -4, 'name': 'perp_release'}
+late 8417 002bd08dc8461928f959fa82f4f1c3ca55e98da3ec98e2f54fbb40a4805e5c00 ins 1745 calls 91
+11 48894c2418 mov qword ptr [rsp + 0x18], rcx
+16 4889542428 mov qword ptr [rsp + 0x28], rdx
+65 48893c24 mov qword ptr [rsp], rdi
+1131 0fb6b1d2000000 movzx esi, byte ptr [rcx + 0xd2]
+1138 4889d0 mov rax, rdx
+113b 48f7d8 neg rax
+113e 85f6 test esi, esi
+1140 480f45c2 cmovne rax, rdx
+1144 4889442478 mov qword ptr [rsp + 0x78], rax
+1149 488b4968 mov rcx, qword ptr [rcx + 0x68]
+114d 48894c2440 mov qword ptr [rsp + 0x40], rcx
+1152 c1e605 shl esi, 5
+1155 488b0c24 mov rcx, qword ptr [rsp]
+1159 488d3c31 lea rdi, [rcx + rsi]
+115d 4881c7a8000000 add rdi, 0xa8
+1164 488bac31a8000000 mov rbp, qword ptr [rcx + rsi + 0xa8]
+15d4 498d7508 lea rsi, [r13 + 8]
+15d8 488dbc24f0010000 lea rdi, [rsp + 0x1f0]
+15e0 ba08010000 mov edx, 0x108
+15e5 ff1500000000 call qword ptr [rip]
+15eb 49c7450002000000 mov qword ptr [r13], 2
+15f3 4d897d08 mov qword ptr [r13 + 8], r15
+15f7 4c89742438 mov qword ptr [rsp + 0x38], r14
+15fc 4c89b42480000000 mov qword ptr [rsp + 0x80], r14
+1604 488dbc2488000000 lea rdi, [rsp + 0x88]
+160c ba08010000 mov edx, 0x108
+1611 488db424f0010000 lea rsi, [rsp + 0x1f0]
+1619 ff1500000000 call qword ptr [rip]
+1678 0fb6842452010000 movzx eax, byte ptr [rsp + 0x152]
+1680 88442458 mov byte ptr [rsp + 0x58], al
+16e0 89540848 mov dword ptr [rax + rcx + 0x48], edx
+16e4 0fb6542458 movzx edx, byte ptr [rsp + 0x58]
+16e9 8854084c mov byte ptr [rax + rcx + 0x4c], dl
+1cb8 4889442410 mov qword ptr [rsp + 0x10], rax
+1cbd 488bac2450010000 mov rbp, qword ptr [rsp + 0x150]
+1cc5 4c8bac2468010000 mov r13, qword ptr [rsp + 0x168]
+1ccd 488b1c24 mov rbx, qword ptr [rsp]
+1cd1 488bb310010000 mov rsi, qword ptr [rbx + 0x110]
+1cd8 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+1cdd e800000000 call 0x1ce2
+1ce2 488bb310010000 mov rsi, qword ptr [rbx + 0x110]
+1ce9 c1ed10 shr ebp, 0x10
+1cec 83e501 and ebp, 1
+1cef 4889c7 mov rdi, rax
+1cf2 488b542428 mov rdx, qword ptr [rsp + 0x28]
+1cf7 89e9 mov ecx, ebp
+1cf9 4c8b442410 mov r8, qword ptr [rsp + 0x10]
+1cfe 4d89e9 mov r9, r13
+1d01 ff1500000000 call qword ptr [rip]
+site only ff15a6571104 neighbor rejected ff15ae571104 lookup-to-release delta 36 target 40
+negative control: side from +0x152 despite identical placed call
+house_mut 139 b32a9e205fba4ff42ccbd65e9dbe5d14a21b0bc6d59a2b21b1eb3d69d2568b35 RELA 8 caller RELA 105
+{'offset': 7382, 'kind': 4, 'addend': -4, 'name': '_ZN11book_unlink14clearinghouses38_$LT$impl$u20$book_unlink..Context$GT$9house_mut17hbda2166196cf5404E'} {'offset': 7414, 'kind': 9, 'addend': -4, 'name': 'perp_release'}
+saved 8404 1d9aa9f554c846dfa7be7ebbadea6e580072e45349a9b82e35f3627ad1a2107d ins 1740 calls 91
+11 48894c2418 mov qword ptr [rsp + 0x18], rcx
+16 4889542428 mov qword ptr [rsp + 0x28], rdx
+65 48893c24 mov qword ptr [rsp], rdi
+1133 0f88180c0000 js 0x1d51
+1139 0fb6b1d2000000 movzx esi, byte ptr [rcx + 0xd2]
+1140 4889d0 mov rax, rdx
+1143 48f7d8 neg rax
+1146 4885f6 test rsi, rsi
+1149 480f45c2 cmovne rax, rdx
+114d 4889442478 mov qword ptr [rsp + 0x78], rax
+1152 488b4968 mov rcx, qword ptr [rcx + 0x68]
+1156 48894c2448 mov qword ptr [rsp + 0x48], rcx
+115b 4889742438 mov qword ptr [rsp + 0x38], rsi
+1160 89f1 mov ecx, esi
+1162 c1e105 shl ecx, 5
+1165 488b1424 mov rdx, qword ptr [rsp]
+15ce 498d7508 lea rsi, [r13 + 8]
+15d2 488dbc2400020000 lea rdi, [rsp + 0x200]
+15da ba08010000 mov edx, 0x108
+15df ff1500000000 call qword ptr [rip]
+15e5 49c7450002000000 mov qword ptr [r13], 2
+15ed 4d897d08 mov qword ptr [r13 + 8], r15
+15f1 4c89742410 mov qword ptr [rsp + 0x10], r14
+15f6 4c89b42480000000 mov qword ptr [rsp + 0x80], r14
+15fe 488dbc2488000000 lea rdi, [rsp + 0x88]
+1606 ba08010000 mov edx, 0x108
+160b 488db42400020000 lea rsi, [rsp + 0x200]
+1613 ff1500000000 call qword ptr [rip]
+1619 488b8598000000 mov rax, qword ptr [rbp + 0x98]
+1672 0fb6842452010000 movzx eax, byte ptr [rsp + 0x152]
+167a 88442458 mov byte ptr [rsp + 0x58], al
+167e 4c8b7c2468 mov r15, qword ptr [rsp + 0x68]
+16de 0fb6542458 movzx edx, byte ptr [rsp + 0x58]
+16e3 8854084c mov byte ptr [rax + rcx + 0x4c], dl
+16e7 49ffc6 inc r14
+1cad 4c8ba42400010000 mov r12, qword ptr [rsp + 0x100]
+1cb5 488b9c2430010000 mov rbx, qword ptr [rsp + 0x130]
+1cbd 488bac2468010000 mov rbp, qword ptr [rsp + 0x168]
+1cc5 4c8b2c24 mov r13, qword ptr [rsp]
+1cc9 498bb510010000 mov rsi, qword ptr [r13 + 0x110]
+1cd0 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+1cd5 e800000000 call 0x1cda
+1cda 498bb510010000 mov rsi, qword ptr [r13 + 0x110]
+1ce1 4889c7 mov rdi, rax
+1ce4 488b542428 mov rdx, qword ptr [rsp + 0x28]
+1ce9 488b4c2438 mov rcx, qword ptr [rsp + 0x38]
+1cee 4989d8 mov r8, rbx
+1cf1 4989e9 mov r9, rbp
+1cf4 ff1500000000 call qword ptr [rip]
+site only ff15a6571104 neighbor rejected ff15ae571104 lookup-to-release delta 31 target 40
+mandatory before release 0x1139 0x115b 0x15df 0x1613 0x1672 0x167a 0x16de 0x16e3 0x1cd5 0x1ce1 0x1ce9
+saved release +0x38, removed event +0x152 -> +0x58 -> event+0x4c
