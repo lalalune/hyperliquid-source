@@ -53,7 +53,12 @@ replays and seven test files call it, and the record of `0x41ca680` in RE-001-no
 | Weak rows looked like proof | no strength column | columns rule and strength; weak.tsv |
 | Clones of the Vault record `0x51d10d0`, `0x561de40`, `0x50f8a80` (found after the second version) | a clone holds no text, key or Location | read by hand; [the packet that shows it](../RE-001-i3925-vaults-clone-receivers/README.md) |
 
-[differences.tsv](differences.tsv) lists the 10 functions on which this table does not follow `effects.tsv` of the rules (third round), with the reason. The second round
+[differences.tsv](differences.tsv) lists the 16 differences between this fourth inventory and the December 27 `effects.tsv`.
+The two now agree on `0x4e13b30`. The [boundary replay](../RE-001-i3925-vaults-library-boundaries/) supports the revised R2
+readings of seven more functions still counted here (14,496 bytes). The 269 rows above describe the registered inventory
+pending those moves. The nine earlier differences for three clones and six writers remain.
+
+The second round
 differed on 54 more; the third agrees with this table on all of them. Among them were 21 of the 24 functions once called equal to `0x2861470` (a visit_enum of VaultSpotMode): the bodies and their
 callees are equal, but one call deeper the variant names differ. Only `0x2861470`, `0x44403d0` and `0x4d61060` reach `D` and `U`.
 
