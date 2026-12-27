@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import sys
 import unittest
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3917-std-fxhash-reserve-rehash"
@@ -25,7 +27,7 @@ class StdFxhashReserveRehash(unittest.TestCase):
                 sys.modules.pop(name, None)
                 if old is not None:
                     sys.modules[name] = old
-        listed = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]}
+        listed = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]}
         self.assertEqual(len(rows), 6)
         for row in rows:
             self.assertEqual(listed[row["id"]], row)

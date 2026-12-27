@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-001-node115-l1map-demote-collect-ssov2"
 sys.path.insert(0, str(ROOT / "tools"))
 import x86_115 as X  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 
 class L1MapDemoteCollectTest(unittest.TestCase):
@@ -57,7 +59,7 @@ class L1MapDemoteCollectTest(unittest.TestCase):
 
     def test_registered_once(self):
         shard = json.loads((ROOT / "research" / "byte-windows" / "dep-rust-alloc-l1map-demote-collect.json").read_text())["windows"]
-        ids = {w["id"]: w for w in shard}
+        ids = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in shard}
         for rec in self.recs:
             w = ids[rec["id"]]
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (rec["start"], rec["end"], rec["component"], rec.get("dependency")))

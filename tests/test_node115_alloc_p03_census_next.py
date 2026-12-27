@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/"research/work-items/RE-002-node115-alloc-p03-census-next"
 sys.path.insert(0, str(ROOT/"tools"))
 from byte_progress import load_registry  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 
 def load(name):
@@ -59,7 +61,7 @@ class AllocP03CensusNext(unittest.TestCase):
         self.assertTrue(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])))
 
     def test_the_shard_is_current(self):
-        rows = {w["id"]: w for w in load_registry(ROOT)["windows"]}
+        rows = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in load_registry(ROOT)["windows"]}
         for row in register.windows(ROOT):
             self.assertEqual(rows[row["id"]], row)
 

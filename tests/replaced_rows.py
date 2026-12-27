@@ -141,13 +141,17 @@ class ReplacedRows:
         raise AssertionError(row["id"] + ": the pinned row is neither registered nor kept as a prior candidate")
 
 
-def unfilled(row):
+DEPENDENCY_WAVES = r"RE-002-i1139\d-[a-z-]+-relocations-wave\d+/comparison\.json$"
+
+
+def unfilled(row, pattern=None):
     """The row as it was before relocation packets filled its fields from node #115, or the row itself.
 
     A `-relocations-final` or `-relocations-waveN` packet changes nothing but the relocation fields of the registered body and keeps
     the row it replaced, over the same window, target body and owner. The packet's own test recomputes the filled body.
     """
-    while re.search(r"(-relocations-(final|wave\d+)/comparison\.json|-relocation-fields/records\.json)$", row.get("evidence", "")) and "prior_candidate" in row:
+    pattern = pattern or r"(-relocations-(final|wave\d+)/comparison\.json|-relocation-fields/records\.json)$"
+    while re.search(pattern, row.get("evidence", "")) and "prior_candidate" in row:
         prior = row["prior_candidate"]
         if set(prior) == {"path", "pointer"}:
             raise AssertionError(row["id"] + ": prior candidate is a pointer unfilled cannot resolve")

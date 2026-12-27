@@ -104,24 +104,44 @@
       "end": 37206318,
       "target_body_sha256": "d1a6980118263c73695c2700c17f929120b68c053901931bc6dd97db481f2e24",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-infoapi-batch2/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/placed.bin",
         "encoding": "binary",
-        "offset": 3508,
+        "offset": 797686,
         "length": 318,
-        "body_sha256": "130d4ff32d432704008f19ca2b38db0fb7875ec7e2007b6c37c646fb012e332a"
+        "body_sha256": "d1a6980118263c73695c2700c17f929120b68c053901931bc6dd97db481f2e24"
       },
       "source_kind": "Rust alloc SpecFromIterNested::from_iter for info-api (rustc 1.95.0 ThinLTO)",
       "boundary_basis": "Complete .eh_frame FDE matched outside relocation fields with exact CFI unwind program, byte-identical LSDA, constant content and symbol target bindings.",
-      "evidence": "research/work-items/RE-012-node115-agy-infoapi-batch2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-infoapi-batch2/records.json",
-        "pointer": [
-          "models",
-          2,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-alloc"
+      "evidence": "research/work-items/RE-002-i11390-rust-alloc-relocations-wave1/comparison.json",
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-agy-infoapi-b2-237b7f0",
+        "label": "alloc Vec::from_iter mapping &[Dex510] to Vec<Out40> with &chain.f90",
+        "component": "info-api",
+        "target": "node115",
+        "start": 37206000,
+        "end": 37206318,
+        "target_body_sha256": "d1a6980118263c73695c2700c17f929120b68c053901931bc6dd97db481f2e24",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-infoapi-batch2/bodies.bin",
+          "encoding": "binary",
+          "offset": 3508,
+          "length": 318,
+          "body_sha256": "130d4ff32d432704008f19ca2b38db0fb7875ec7e2007b6c37c646fb012e332a"
+        },
+        "source_kind": "Rust alloc SpecFromIterNested::from_iter for info-api (rustc 1.95.0 ThinLTO)",
+        "boundary_basis": "Complete .eh_frame FDE matched outside relocation fields with exact CFI unwind program, byte-identical LSDA, constant content and symbol target bindings.",
+        "evidence": "research/work-items/RE-012-node115-agy-infoapi-batch2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-infoapi-batch2/records.json",
+          "pointer": [
+            "models",
+            2,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     }
   ]
 }

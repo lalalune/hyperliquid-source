@@ -3,7 +3,10 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/, for replaced_rows
+from replaced_rows import DEPENDENCY_WAVES, unfilled  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-vote-tracker-clone-subtree"
@@ -24,6 +27,7 @@ class VoteTrackerCloneSubtree(unittest.TestCase):
     def test_window_follows_from_the_record(self):
         m = json.loads((PACKET / "records.json").read_text())["models"][0]
         (w,) = json.loads(SHARD.read_text())["windows"]
+        w = unfilled(w, DEPENDENCY_WAVES)  # the row this packet registered, before a dependency relocation fill
         self.assertEqual((w["start"], w["end"]), (int(m["address"], 16), int(m["end"], 16)))
         self.assertEqual(w["source"]["body_sha256"], hashlib.sha256((PACKET / "bodies.bin").read_bytes()).hexdigest())
         self.assertEqual(w["target_body_sha256"], m["target_body_sha256"])

@@ -58,22 +58,42 @@
       "end": 48187777,
       "target_body_sha256": "189bd1c9cce3a5bbc9c649d83ab4eb07ef2773bd5a7bc0f26067116925d8f711",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-dec24-wave1/bodies.bin",
+        "path": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 574,
+        "offset": 179985,
         "length": 305,
-        "body_sha256": "16e25198eda2d6b29750d8024d35ea7ea53addf1cc2c6c9c4c5d4103143fb1dc"
+        "body_sha256": "189bd1c9cce3a5bbc9c649d83ab4eb07ef2773bd5a7bc0f26067116925d8f711"
       },
       "source_kind": "Rust 1.95.0 ThinLTO rebuild",
       "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-      "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-dec24-wave1/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-002-i11390-rust-core-relocations-wave2/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w1-2df4850",
+        "component": "foundation",
+        "target": "node115",
+        "dependency": "rust-core",
+        "label": "drop_in_place::<Poll<Result<Result<Vec<(Box<[u8]>, Box<[u8]>)>, NodeError>, JoinError>>> (0x2df4850)",
+        "start": 48187472,
+        "end": 48187777,
+        "target_body_sha256": "189bd1c9cce3a5bbc9c649d83ab4eb07ef2773bd5a7bc0f26067116925d8f711",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 574,
+          "length": 305,
+          "body_sha256": "16e25198eda2d6b29750d8024d35ea7ea53addf1cc2c6c9c4c5d4103143fb1dc"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave1/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
