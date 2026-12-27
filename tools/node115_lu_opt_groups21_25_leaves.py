@@ -143,7 +143,7 @@ def parse_rela_dyn():
     return rel
 
 
-SKIP_KEYS = ("census", "cited", "survey", "callers", "largest_caller_fde", "fde")
+SKIP_KEYS = ("census", "cited", "cited_only_not_claimed", "cited_not_claimed", "survey", "callers", "largest_caller_fde", "fde")
 
 
 def _range_num(x):
@@ -167,29 +167,41 @@ def parse_range_value(v):
     return None
 
 
-def collect_ranges(obj, out):
+def collect_ranges(obj, out, _in_exhibits=False, _top=True):
+    """Claimed exhibit/window ranges in one neighbour records object.
+
+    Exhibit context propagates into nested exhibits/windows and nested
+    dicts inside an exhibit item, a top-level list record is an exhibit
+    list, and a named range outside exhibits/windows is a claim (the
+    shapes the sibling lu_opt_groups61_64 collector handles).  The old
+    collector only read direct exhibits/windows items, so those claimed
+    ranges never reached the disjointness check and an overlap with
+    them passed silently; cited-only metadata is skipped via SKIP_KEYS.
+    """
     if isinstance(obj, dict):
+        if _in_exhibits and "range" not in obj \
+                and "start" in obj and "end" in obj:
+            out.append((_range_num(obj["start"]), _range_num(obj["end"])))
         for k, v in obj.items():
-            if k in SKIP_KEYS:
+            if k in SKIP_KEYS or k == "fde":
                 continue
             if k in ("exhibits", "windows"):
-                items = v if isinstance(v, list) else (v.values() if isinstance(v, dict) else [])
+                items = v if isinstance(v, list) else (
+                    v.values() if isinstance(v, dict) else [])
                 for e in items:
-                    if not isinstance(e, dict):
-                        continue
-                    if "range" in e:
-                        r = parse_range_value(e["range"])
-                        if r:
-                            out.append(r)
-                    elif "start" in e and "end" in e:
-                        s = _range_num(e["start"])
-                        en = _range_num(e["end"])
-                        out.append((s, en))
+                    collect_ranges(e, out, _in_exhibits=True, _top=False)
+            elif k == "range" and (_in_exhibits or "name" in obj):
+                r = parse_range_value(v)
+                if r is None:
+                    raise ValueError("claimed range is not exact: %r" % (v,))
+                out.append(r)
             else:
-                collect_ranges(v, out)
+                collect_ranges(v, out, _in_exhibits=_in_exhibits,
+                               _top=False)
     elif isinstance(obj, list):
         for v in obj:
-            collect_ranges(v, out)
+            collect_ranges(v, out, _in_exhibits=_in_exhibits or _top,
+                           _top=False)
 
 
 def main():
