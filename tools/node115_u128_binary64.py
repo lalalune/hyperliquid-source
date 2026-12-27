@@ -129,7 +129,7 @@ def build(output):
     report = {'target_sha256': SHA, 'target_body_sha256': record['body_sha256'],
               'compiler': version, 'runs': runs, 'compiled_controls': controls, 'captured_node_executed': False,
               'rust_source_sha256': digest((SOURCE / 'lib.rs').read_bytes())}
-    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'results.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
     return report
 
 
@@ -139,7 +139,7 @@ def main():
     parser.add_argument('--build-dir', type=Path)
     args = parser.parse_args()
     result = build(args.build_dir) if args.build_dir else verify()
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == '__main__':
