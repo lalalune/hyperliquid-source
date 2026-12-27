@@ -104,6 +104,10 @@ class Panic(Exception):
 def parse_back(path, front, root, mut=frozenset()):
     if type(path) not in (bytes, bytearray) or type(front) is not int or type(root) is not int or type(mut) is not frozenset:
         raise ValueError('parse_back requires exact bytes/bytearray path, exact int front/root and exact frozenset mut')
+    if not 0 <= front <= 3 or root not in (0, 1):
+        # State bytes are 0..3 and root a flag: 99/2 modelled
+        # a corrupt Components value as a real parse state.
+        raise ValueError('parse_back state byte outside 0..3 or root not 0/1')
     """-> (consumed, kind, piece_offset, piece_len) for the slice path; raises Panic(slice start past end)."""
     start = len_before_body(path, front, root)
     if "parse_no_start" in mut:
@@ -145,6 +149,8 @@ def trim_left(path, mut=frozenset()):
 def as_path(path, front, back, root, mut=frozenset()):
     if type(path) not in (bytes, bytearray) or type(front) is not int or type(back) is not int or type(root) is not int or type(mut) is not frozenset:
         raise ValueError('as_path requires exact bytes/bytearray path, exact int front/back/root and exact frozenset mut')
+    if not 0 <= front <= 3 or not 0 <= back <= 3 or root not in (0, 1):
+        raise ValueError('as_path state byte outside 0..3 or root not 0/1')
     """-> (offset, length) of the trimmed slice; raises Panic only on the unreachable arithmetic guards."""
     off = 0
     if front == 2:
@@ -174,6 +180,8 @@ def as_path(path, front, back, root, mut=frozenset()):
 def next_back(path, front, back, root, mut=frozenset()):
     if type(path) not in (bytes, bytearray) or type(front) is not int or type(back) is not int or type(root) is not int or type(mut) is not frozenset:
         raise ValueError('next_back requires exact bytes/bytearray path, exact int front/back/root and exact frozenset mut')
+    if not 0 <= front <= 3 or not 0 <= back <= 3 or root not in (0, 1):
+        raise ValueError('next_back state byte outside 0..3 or root not 0/1')
     """-> (result, path_len, front, back) where result is (kind, piece_off, piece_len) or None."""
     n = len(path)
     state_back = back
