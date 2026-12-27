@@ -125,7 +125,18 @@ def replay(bodies):
     return compare(data, fdes, bodies)
 
 
+EXPECTED_OFFLINE_LOG_EXACT = ['rustc 1.95.0 (59807616e 2026-04-14) release ThinLTO overflow checks, tikv-jemallocator 0.6.0', '0x4552940 596 raw-equal bytes, 193 instructions', '0x45580d0 482 raw-equal bytes, 151 instructions', '0x45582c0 482 raw-equal bytes, 151 instructions', '0x455a070 482 raw-equal bytes, 151 instructions', 'No relocations, calls or external data references. Foundation identity open.', 'test_digest_extents_and_registry (tests.test_foundation_b_ring_search_115.RingSearch.test_digest_extents_and_registry) ... ok', 'test_external_reference_controls (tests.test_foundation_b_ring_search_115.RingSearch.test_external_reference_controls) ... ok', 'test_wrong_extent_and_corrupt_symbol (tests.test_foundation_b_ring_search_115.RingSearch.test_wrong_extent_and_corrupt_symbol) ... ok', '', '----------------------------------------------------------------------', 'Ran 3 tests', '', 'OK', 'test ring_search::tests::flag_breaks_ties_after_unsigned_word ... ok', 'test ring_search::tests::signed_first_field_then_unsigned_tiebreaks ... ok']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+
 def main():
+    from pathlib import Path as _ExactPath
+    import json as _exact_json
+    _exact_dir = _ExactPath(__file__).resolve().parent
+    if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+        raise AssertionError('offline.log exact mismatch')
     parser = argparse.ArgumentParser()
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
