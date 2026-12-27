@@ -4,6 +4,17 @@
 Static parsing only: this does not execute or emulate captured instructions.
 The two caller FDEs are context exports, not whole-function reconstructions.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -80,7 +91,7 @@ class Image:
     def __init__(self, data):
         self.data = data
         self.secs = sections(data)
-        by = {s['name']: s for s in self.secs if s['type'] != 8}
+        by = strict_dict_comp(((s['name']), (s)) for s in (self.secs) if (s['type'] != 8))
         for name in ('.text', '.rela.dyn', '.dynsym', '.dynstr'):
             need(name in by, f'no file-backed {name}')
         self.text = by['.text']
@@ -155,7 +166,7 @@ def frame_bytes(im, va):
 
 
 def direct_calls(im, targets):
-    base, text = im.text_bytes(); hits = {t: [] for t in targets}
+    base, text = im.text_bytes(); hits = strict_dict_comp(((t), ([])) for t in (targets))
     cache = {}
     for m in re.finditer(b'\xe8', text):
         off = m.start()
@@ -166,7 +177,7 @@ def direct_calls(im, targets):
             continue
         va = base + off; start, end = im.fde_of(va)
         if start not in cache:
-            cache[start] = {i.address: i for i in decoded(im, start, end)}
+            cache[start] = strict_dict_comp(((i.address), (i)) for i in (decoded(im, start, end)))
         ins = cache[start].get(va)
         need(ins is not None and ins.mnemonic == 'call' and ins.size == 5, 'call census byte is not instruction')
         hits[target].append(va)
@@ -230,7 +241,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
         raw = im.read(start, end - start)
         if check_body_hashes:
             need(sha(raw) == digest, 'complete body digest')
-        rows = decoded(im, start, end); all_rows.update({i.address: i for i in rows})
+        rows = decoded(im, start, end); all_rows.update(strict_dict_comp(((i.address), (i)) for i in (rows)))
         frame = [f for f in frames if f['start'] == start and f['end'] == end]
         need(len(frame) == 1, 'unique FDE'); frame = frame[0]
         fraw, craw = frame_bytes(im, frame['fde']), frame_bytes(im, frame['cie'])
@@ -287,8 +298,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
         raw = im.read(path, length)
         metadata.append({'initial_slot': hex(slot), 'record_va': hex(record), 'path_va': hex(path),
                          'path': raw.decode(), 'line': line, 'record_raw_hex': im.read(record, 0x78).hex(),
-                         'initial_relocations': {hex(record + k): hex(im.relative[record + k])
-                                                 for k in range(0, 0x78, 8) if record + k in im.relative}})
+                         'initial_relocations': strict_dict_comp(((hex(record + k)), (hex(im.relative[record + k]))) for k in (range(0, 0x78, 8)) if (record + k in im.relative))})
     stages = bound_semantics(im, all_rows)
     references = []
     for va, i in all_rows.items():
@@ -311,7 +321,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
     return {'target_sha256': TARGET_SHA, 'stages':stages,'calls_and_jumps':references,
             'initial_level':{'slot':hex(level_slot),'target':hex(level_word),'raw_hex':im.read(level_word,8).hex(),'binding':im.relocations[level_slot],'runtime_constant_claimed':False},
             'bodies': body_records, 'helper_calls': helper_calls,
-            'direct_calls': {hex(k): list(map(hex, v)) for k, v in calls.items()},
+            'direct_calls': strict_dict_comp(((hex(k)), (list(map(hex, v)))) for k, v in (calls.items())),
             'imports': {n: hex(s) for n, s in IMPORTS.items()}, 'relocations': relocation_rows, 'locations': locations, 'tracing_metadata': metadata,
             'scope': '454 complete helper bytes, 6106 caller-context bytes and 412 drop-context bytes; only keepalive continuation and reached lowtag2 drop path',
             'captured_execution': False, 'instruction_emulation': False}
