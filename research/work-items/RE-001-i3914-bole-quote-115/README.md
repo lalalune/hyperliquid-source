@@ -88,3 +88,43 @@ and transfers for diagnostics. It leaves 72 rebuilt call relocations versus
 byte identity. Borrow, withdrawal, elapsed-time accrual, other container
 layouts, diagnostic side effects, helper identity, unwind and whole-ELF
 closure remain outside this result. No window, ownership or gate change.
+
+## Second quote at 0x55e16d0
+
+The second FDE is [0x55e16d0, 0x55e3762) in the same image. Run
+`python3 -B "$q/paired.py"` to compare the two frames. For all 384
+deposit requests under both mode bytes, the traces, outputs and visit
+order agree after pairing seven helper roles. On success this includes
+all 248 result bytes and the cloned 40-byte position row in the same
+synthetic address space. Unused bytes start with the interpreter's
+fill pattern. Byte equality on these fixtures cannot identify padding.
+The helper pairs and counts in paired.log are specific to this path.
+In particular 0x2517c30 and 0x4fd5510 occur inside the two one-row
+clones. Other clone branches are outside this comparison.
+
+At 0x2c64039 R8 is zero. At 0x55e2f2e it points to the record built
+at 0x55e2aa1. The record holds the metadata pointer and three bytes,
+(3, 2, 0) or (2, 0, 0) in input mode order. The last byte reaches
+the user-cap check via 0x5a0b48a. The paired interpreter checks this
+argument, the amount, shares and operation flags on all 782 updates
+per side. Two mutations change the policy record and two change the
+returned projection via retry scaling.
+
+For the second diagnostic build, start from the first patched copy
+above. The extra patch supplies the policy record to the opaque callee.
+Point the existing comparator at the second FDE in a scratch copy.
+
+```sh
+patch -d "$d/try1/harness" -p1 < "$q/policy.patch"
+CARGO_TARGET_DIR="$PWD/$d/build" CARGO_INCREMENTAL=0 RUSTFLAGS='-C save-temps' \
+  cargo +1.95.0 build -j 4 --manifest-path "$d/try1/harness/Cargo.toml" \
+  --release --target x86_64-unknown-linux-gnu --offline --locked
+sed 's/0x2c62820/0x55e16d0/g;s/0x2c64862/0x55e3762/g;s/^ROOT = .*/ROOT = Path.cwd()/' \
+  "$base/compare.py" > "$d/second.py"
+python3 -B "$d/second.py" --deps "$d/build/x86_64-unknown-linux-gnu/release/deps"
+```
+
+The second probe in second.log spans 8570 bytes against 8338, frame
+0x608 against 0x9d8. Both probe builds use the earlier harness's opaque
+helpers. The paired replay compares the two target functions directly.
+It does not establish either full Rust probe's identity.

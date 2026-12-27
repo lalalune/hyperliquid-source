@@ -1,0 +1,44 @@
+--- a/l1/src/bole/health.rs
++++ b/l1/src/bole/health.rs
+@@ -13 +13 @@
+-/// Direct callee 0x2bbd0b0, body not modelled.
++/// Direct callee 0x5493c30, body not modelled.
+@@ -20 +20,9 @@
+-/// Direct callee 0x2bbf970, body not modelled.
++#[repr(C)]
++pub(crate) struct Policy<'a> {
++    pub meta: &'a Meta,
++    pub required: super::user_state::Level,
++    pub selector: u8,
++    pub skip_user_cap: bool,
++}
++
++/// Direct callee 0x5a0b300, body not modelled.
+@@ -26 +34 @@
+-    exact: bool,
++    policy: &Policy<'_>,
+@@ -30 +38 @@
+-    black_box((&reserve, is_borrow, decrease, exact, &amount, &shares));
++    black_box((&reserve, is_borrow, decrease, policy, &amount, &shares));
+@@ -35 +43,2 @@
+-    black_box(apply(r, true, true, true, a, s).is_ok());
++    let policy = Policy { meta: m, required: super::user_state::Level::Healthy, selector: 2, skip_user_cap: true };
++    black_box(apply(r, true, true, &policy, a, s).is_ok());
+--- a/l1/src/bole/user_state.rs
++++ b/l1/src/bole/user_state.rs
+@@ -1 +1 @@
+-//! Borrow-lend quote for one user leg, node #115 0x2c62820 (l1/src/bole/user_state.rs).
++//! Borrow-lend quote for one user leg, node #115 0x55e16d0 (l1/src/bole/user_state.rs).
+@@ -3 +3 @@
+-use crate::bole::health::{apply, health, Health};
++use crate::bole::health::{apply, health, Health, Policy};
+@@ -243,0 +244,6 @@
++        let policy = Policy {
++            meta,
++            required,
++            selector: if req.flag { 0 } else { 2 },
++            skip_user_cap: false,
++        };
+@@ -253 +259 @@
+-        let reserve_after = apply(*r, is_borrow, decrease, false, &mut amount, &mut leg.shares)?;
++        let reserve_after = apply(*r, is_borrow, decrease, &policy, &mut amount, &mut leg.shares)?;
