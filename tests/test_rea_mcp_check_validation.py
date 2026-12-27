@@ -149,7 +149,19 @@ class ValidateBinarySessionTests(unittest.TestCase):
                     'availability': {'status': ''}}]),
                state(analysis_provider_candidates=[
                    {'provider': {'id': 'ghidra'},
-                    'availability': {'status': 7}}])]
+                    'availability': {'status': 7}}]),
+               # Duplicate ghidra candidates: the later availability
+               # must not silently override the earlier one.
+               state(analysis_provider_candidates=[
+                   {'provider': {'id': 'ghidra'},
+                    'availability': {'status': 'available'}},
+                   {'provider': {'id': 'ghidra'},
+                    'availability': {'status': 'unavailable'}}]),
+               state(analysis_provider_candidates=[
+                   {'provider': {'id': 'ghidra'},
+                    'availability': {'status': 'unavailable'}},
+                   {'provider': {'id': 'ghidra'},
+                    'availability': {'status': 'available'}}])]
         for value in bad:
             with self.assertRaises(RuntimeError):
                 validate_binary_session(value, VERSION)
