@@ -17,6 +17,23 @@ def load_verifier():
     return mod
 
 
+
+
+def other_overlapping_ids(windows, start, end):
+    """Ids of node115 windows overlapping [start, end), sparing only the
+    first window registered with exactly that extent (this packet's own).
+    A second window with the same extent is another window and is named."""
+    ids, spared = [], False
+    for w in windows:
+        if w.get("target") != "node115":
+            continue
+        if (w["start"], w["end"]) == (start, end) and not spared:
+            spared = True
+            continue
+        if w["start"] < end and start < w["end"]:
+            ids.append(w["id"])
+    return ids
+
 class ReferenceOracleConfigChangeRmp4208d00Test(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -66,13 +83,7 @@ class ReferenceOracleConfigChangeRmp4208d00Test(unittest.TestCase):
 
     def test_no_other_window_overlaps(self):
         cov = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_bytes())
-        overlaps = [
-            w["id"] for w in cov.get("windows", [])
-            if w.get("target") == "node115"
-            and (w["start"], w["end"]) != (0x4208D00, 0x4209201)
-            and w["start"] < 0x4209201
-            and 0x4208D00 < w["end"]
-        ]
+        overlaps = other_overlapping_ids(cov.get("windows", []), 0x4208D00, 0x4209201)
         self.assertEqual(overlaps, [])
 
     def test_manifest_hashes_and_completeness(self):
