@@ -11,6 +11,25 @@ import re
 from artifacts import canonical_manifest_path, manifest_path_key
 
 
+def _evidence_lines(text, keepends=False):
+    """Split evidence text on newline only.
+
+    str.splitlines() also breaks on form feed, NEL, LS/PS and other
+    Unicode line boundaries, so one embedded control character can
+    forge an extra evidence row or shift every later row match.
+    Ordinary LF/CRLF text (including a trailing newline) is unchanged.
+    """
+    parts = text.split("\n")
+    if keepends:
+        lines = [part + "\n" for part in parts[:-1]]
+        if parts[-1]:
+            lines.append(parts[-1])
+        return lines
+    if parts and parts[-1] == "":
+        parts.pop()
+    return [part[:-1] if part.endswith("\r") else part for part in parts]
+
+
 def comparable_export(path):
     path = Path(path)
     raw = path.read_bytes()
@@ -19,7 +38,7 @@ def comparable_export(path):
             text = raw.decode()
         except UnicodeDecodeError:
             raise ValueError('export manifest is not valid UTF-8') from None
-        lines = text.splitlines()
+        lines = _evidence_lines(text)
         # An empty manifest authenticates nothing: two empty exports
         # would compare as the same evidence.
         if not lines:
