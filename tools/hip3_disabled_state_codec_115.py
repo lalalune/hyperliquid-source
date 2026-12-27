@@ -32,6 +32,17 @@ reconstructions run through the same comparison and must be caught.
 Only the standard library and the repository's shared ELF/unwind parsers are
 used.  The capture is never executed; no external program is invoked.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -1248,7 +1259,7 @@ def build(data):
         raise Reject('input is not node #115')
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    by_start = strict_dict_comp(((r['start']), (r)) for r in (recs))
     functions, insn_rows = [], []
     bodies = {}
     for role, va in FUNCTIONS:
@@ -1312,7 +1323,7 @@ def build(data):
     writer_roles, jt_rows, writer_name_rows = {}, [], []
     for va, fam in WRITERS:
         rows = bodies[va]
-        idx = {r.va: k for k, r in enumerate(rows)}
+        idx = strict_dict_comp(((r.va), (k)) for k, r in (enumerate(rows)))
         rr = {}
         for k, r in enumerate(rows):
             if r.op != 'call':
@@ -1354,7 +1365,7 @@ def build(data):
     # Visitor length jump tables (17 entries: input lengths 1..17).
     for va, fam, kind, form, codec in VISITORS:
         rows = bodies[va]
-        idx = {r.va: k for k, r in enumerate(rows)}
+        idx = strict_dict_comp(((r.va), (k)) for k, r in (enumerate(rows)))
         tabs = [r for r in rows if r.op == 'lea' and r.rm[5] and image.section_of(r.rm[4])['name'] == '.rodata'
                 and idx[r.va] + 1 < len(rows) and rows[idx[r.va] + 1].op == 'movsxd']
         gate = [r for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'reg']
@@ -1375,7 +1386,7 @@ def build(data):
         if (('hip3_state_rmp_record_writer', va)) not in FUNCTIONS:
             raise Reject('record writer 0x%x is not listed' % va)
         rows = bodies[va]
-        idx = {r.va: k for k, r in enumerate(rows)}
+        idx = strict_dict_comp(((r.va), (k)) for k, r in (enumerate(rows)))
         rr = bind_record_roles(image, rows, va)
         record_roles[va] = rr
         keys = []
@@ -1466,7 +1477,7 @@ def build(data):
     # Writer comparison: one row per (writer, input).
     winputs = writer_inputs()
     wr_rows, wr_ok, wr_total = [], 0, 0
-    neg_wr = {k: 0 for k in WRITER_NEGATIVES}
+    neg_wr = strict_dict_comp(((k), (0)) for k in (WRITER_NEGATIVES))
     reserves = 0
     for va, fam in WRITERS:
         for tag, cap, prefix in winputs:
@@ -1487,7 +1498,7 @@ def build(data):
     # Record comparison: one row per (record writer, input).
     rinputs = record_inputs()
     rec_rows, rec_ok, rec_total = [], 0, 0
-    neg_rec = {k: 0 for k in RECORD_NEGATIVES}
+    neg_rec = strict_dict_comp(((k), (0)) for k in (RECORD_NEGATIVES))
     rec_errs = 0
     for va, fam in RECORDS:
         for flag, tag, n_reserve, m_byte, fail_at in rinputs:
@@ -1512,7 +1523,7 @@ def build(data):
     neg_vis = {'prefix_match': wrong_prefix, 'case_fold': wrong_casefold, 'swap_first_two': wrong_swap,
                'first4_only': wrong_first4, 'length_only': wrong_length_only,
                'first_byte_only': wrong_first_byte}
-    neg_counts = {k: 0 for k in neg_vis}
+    neg_counts = strict_dict_comp(((k), (0)) for k in (neg_vis))
     neg_counts['raw_error_text'] = 0
     lossy_inputs = owned_frees = 0
     for text in inputs:
@@ -1558,9 +1569,9 @@ def build(data):
         record_error_cases=rec_errs, record_keys=[k.decode() for k in REC_KEYS],
         visitor_inputs=len(inputs), accepted_inputs=accepted, invalid_utf8_inputs=lossy_inputs,
         visitor_cases=vis_total, visitor_matches=vis_ok, owned_copy_frees=owned_frees,
-        callees={a: b for a, b in callee_rows},
+        callees=strict_dict_comp(((a), (b)) for a, b in (callee_rows)),
         distinct_paths=len(paths),
-        negative_controls={'%s/%s' % (a, b): n for a, b, n, _ in negatives},
+        negative_controls=strict_dict_comp((('%s/%s' % (a, b)), (n)) for a, b, n, _ in (negatives)),
         all_negative_controls_caught=all(n > 0 for _, _, n, _ in negatives),
         reconstruction_matches_all=(wr_ok == wr_total and vis_ok == vis_total and rec_ok == rec_total),
     )
