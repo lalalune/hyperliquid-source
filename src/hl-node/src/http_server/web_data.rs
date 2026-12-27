@@ -3,8 +3,8 @@
 //! `0x2b807f0` reads the user fields of both. `0x2b7d0a0` adds the first DEX to
 //! `webData2`, and `0x2a391b0` one row per DEX to `webData3`:
 //! `research/work-items/RE-015-i3921-web-data-state-115`. That packet has no
-//! TWAP, so `webData2` has no reply with one. A deposit in a vault that has a
-//! position, child vaults or loans has no value here, and then both refuse.
+//! TWAP, so `webData2` has no reply with one. Both refuse deposits in a vault
+//! with child vaults, loans or incomplete position data.
 
 use std::collections::BTreeMap;
 use std::hash::{BuildHasher, RandomState};

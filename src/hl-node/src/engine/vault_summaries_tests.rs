@@ -199,7 +199,7 @@ fn restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed() {
     engine.write().unwrap().ledgers.vaults.set_created_for_test(&[0x20; 20], moment(old_ms));
     assert_eq!(fresh(&query_a).status_code, 200);
 
-    // 4d. Open perp position on any vault fails closed.
+    // 4d. A position without leverage terms fails closed.
     engine
         .write()
         .unwrap()
