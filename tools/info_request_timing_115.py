@@ -22,6 +22,14 @@ clock calls to the wrapper 0x15494d0. This tool binds:
 The captured binary is not executed. objdump and readelf are not started.
 Addresses are ELF virtual addresses; ends are exclusive.
 """
+
+
+def strict_fromhex(value, _factory=bytes):
+    if not isinstance(value, str) or len(value) % 2 or \
+            any(c not in "0123456789abcdefABCDEF" for c in value):
+        raise ValueError(f"malformed packet hex: {value!r}")
+    return _factory.fromhex(value)
+
 import argparse
 import hashlib
 import json
@@ -137,7 +145,7 @@ def fixed(data, va, expect):
     _require_fields('read_va')
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed requires exact bytes data, int va and str expect')
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    if read_va(data, va, len(expect) // 2) != strict_fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
@@ -244,7 +252,7 @@ def bind(data):
     inf, billion = (struct.unpack('<d', read_va(data, va, 8))[0] for va in (INF, BILLION))
     if inf != float('inf') or billion != 1e9:
         raise ValueError('constants changed')
-    initial = struct.unpack('<d', bytes.fromhex(FIXED[0x2e3fd6f][4:]))[0]
+    initial = struct.unpack('<d', strict_fromhex(FIXED[0x2e3fd6f][4:]))[0]
 
     done = read_va(data, 0x46f2ed, 35)
     panicked = read_va(data, 0x46f310, 34)
