@@ -15,6 +15,17 @@ import struct
 
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
+def _sorted_paths(paths):
+    """Return filesystem enumeration results in deterministic order.
+
+    glob/rglob/iterdir/listdir order is filesystem-dependent, so an
+    unsorted scan can visit evidence in a different order on another
+    machine and produce differently ordered reports or manifests.
+    Sorting keeps the scan reproducible; the set of paths is unchanged.
+    """
+    return sorted(paths)
+
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / 'artifacts/node/115/hl-node'
@@ -1383,7 +1394,7 @@ def read_packet(directory):
     directory = Path(directory)
     require(directory.is_dir() and not directory.is_symlink(),
             'packet directory does not exist')
-    entries = {entry.name: entry for entry in directory.iterdir()}
+    entries = {entry.name: entry for entry in _sorted_paths(directory.iterdir())}
     declared = set(_PACKET_HEADERS) | {'summary.json'}
     # A committed packet also carries README.md + MANIFEST.sha256; the
     # pair is either both present (and the manifest digests are checked)
