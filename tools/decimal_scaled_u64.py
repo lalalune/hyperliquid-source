@@ -579,8 +579,10 @@ class Machine:
             reg = (key & 7) | ((rex & 1) << 3)
             size = 2 if insn.wide16 and not rex & 8 else 8
             sp = self.get(RSP, 64) - size
-            self.set_reg(RSP, sp)
+            # Spill before RSP moves: push rsp/sp stores the
+            # pre-decrement value, not the decremented one.
             self.spill(sp, reg, size)
+            self.set_reg(RSP, sp)
             return
         if 0x58 <= key <= 0x5f:
             reg = (key & 7) | ((rex & 1) << 3)
@@ -595,7 +597,10 @@ class Machine:
                     self.known[reg] |= 0xFFFF
             else:
                 self.reload(reg, sp, 8)
-            self.set_reg(RSP, sp + size)
+            # pop rsp/sp: the loaded value wins over the
+            # incremented stack pointer.
+            if reg != RSP:
+                self.set_reg(RSP, sp + size)
             return
         if key in (0x89, 0x8b, 0x88, 0x8a):
             width = bits if key in (0x89, 0x8b) else 8
