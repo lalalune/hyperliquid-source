@@ -24,6 +24,17 @@ This tool:
    two depth-restore overflow panics no stub can reach) and that wrong
    reconstructions and corrupted images are rejected.
 """
+
+
+def strict_dict_comp(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(
+                f"duplicate key in dict comprehension: {key!r}")
+        result[key] = value
+    return result
+
 import argparse
 import hashlib
 import json
@@ -100,7 +111,7 @@ class Image:
         self.data = data
         # NOBITS sections carry no file bytes and are excluded from VA reads.
         self.secs = [s for s in sections(data) if s['type'] != 8 and s['address'] and s['size']]
-        self.by_name = {s['name']: s for s in self.secs}
+        self.by_name = strict_dict_comp(((s['name']), (s)) for s in (self.secs))
         self.relative = {}
         rd = self.by_name['.rela.dyn']
         for i in range(rd['size'] // 24):
@@ -487,7 +498,7 @@ class Copy:
 class Machine:
     def __init__(self, img, copy):
         self.img, self.c = img, copy
-        self.cache = {i.va: i for i in copy.insns}
+        self.cache = strict_dict_comp(((i.va), (i)) for i in (copy.insns))
 
     def run(self, case):
         inp, peek, depth, flag, knob = case
@@ -1040,7 +1051,7 @@ def fmt(v):
 
 def compare(img, copies, cases, variant=None):
     """Run every case on every copy; return (rows, mismatches, coverage sets)."""
-    rows, bad, cover = [], [], {c.label: set() for c in copies}
+    rows, bad, cover = [], [], strict_dict_comp(((c.label), (set())) for c in (copies))
     machines = [(c, Machine(img, c)) for c in copies]
     for i, case in enumerate(cases):
         want = reconstructed_decode(*case, consts=copies[0].consts, variant=variant)
@@ -1158,7 +1169,7 @@ def generate(out_dir, data=None):
             residue[why] = residue.get(why, 0) + (c.label == 'C1')
             lines.append(f'{c.label}\t{ins.va - c.start:#05x}\t{ins.op}\t{why}')
     (out / 'coverage.tsv').write_text('\n'.join(lines) + '\n')
-    covered = {c.label: len([i for i in c.insns if i.va in cover[c.label]]) for c in copies}
+    covered = strict_dict_comp(((c.label), (len([i for i in c.insns if i.va in cover[c.label]]))) for c in (copies))
 
     # negative controls --------------------------------------------------------------
     lines = ['kind\tmutant\tkilled\tfirst_case']
