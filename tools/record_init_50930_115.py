@@ -26,7 +26,6 @@ as a model safety property, not a binary claim (the binary's behaviour for a nul
 or short destination is not claimed).
 """
 
-import struct
 
 RECORD_SIZE = 0x100
 
@@ -74,14 +73,19 @@ def initialize_record(record):
     """
     if type(record) is not bytearray:
         raise TypeError("record must be an exact bytearray")
-    # The write table, record size and rax value are the
-    # routine's pinned constants: a rebound WRITES issued
-    # writes the routine never makes, a shrunken RECORD_SIZE
-    # let a short buffer take partial writes before crashing
-    # raw, and a rebound RETURN_RAX reported a rax the routine
-    # never leaves. Refused before any byte is written; bool
-    # entries cannot alias the exact integer table.
+    # The write table, record size, untouched ranges and rax
+    # value are the routine's pinned constants: a rebound
+    # WRITES issued writes the routine never makes, a shrunken
+    # RECORD_SIZE let a short buffer take partial writes
+    # before crashing raw, and a rebound RETURN_RAX reported
+    # a rax the routine never leaves. Refused before any byte
+    # is written; bool entries cannot alias the exact integer
+    # table. The writes themselves go through int.to_bytes on
+    # the pinned exact ints, not the module-global struct:
+    # a rebound struct.pack_into wrote wrong bytes and could
+    # raise mid-table, leaving a partial record.
     writes = globals().get("WRITES")
+    untouched = globals().get("UNTOUCHED")
     if type(globals().get("RECORD_SIZE")) is not int or \
             globals().get("RECORD_SIZE") != 0x100 or \
             type(globals().get("RETURN_RAX")) is not int or \
@@ -90,6 +94,13 @@ def initialize_record(record):
             any(type(entry) is not tuple or len(entry) != 3 or
                 any(type(part) is not int for part in entry)
                 for entry in writes) or \
+            type(untouched) is not tuple or \
+            any(type(entry) is not tuple or len(entry) != 2 or
+                any(type(part) is not int for part in entry)
+                for entry in untouched) or \
+            untouched != ((0x0B, 0x0C), (0x11, 0x18),
+                          (0x52, 0x58), (0x6E, 0x70),
+                          (0x7E, 0x80), (0x88, 0xF0)) or \
             writes != (
                 (0x00, 8, 0), (0x08, 2, 0), (0x0A, 1, 0),
                 (0x0C, 4, 4), (0x10, 1, 0), (0x18, 16, 0),
@@ -99,12 +110,12 @@ def initialize_record(record):
                 (0x6C, 2, 0), (0x70, 8, 0), (0x78, 4, 0),
                 (0x7C, 2, 0), (0x80, 8, 0), (0xF0, 16, 0)):
         raise ValueError("record constants are not the pinned writes")
-    if len(record) < RECORD_SIZE:
+    if len(record) < 0x100:
         raise ValueError("record must be at least 0x100 bytes")
-    for offset, width, value in WRITES:
-        if width == 16:
-            record[offset:offset + 16] = b"\x00" * 16
-        else:
-            fmt = {1: "<B", 2: "<H", 4: "<I", 8: "<Q"}[width]
-            struct.pack_into(fmt, record, offset, value)
-    return RETURN_RAX
+    # Use the validated local table and literal size/rax, not
+    # the module globals again: a rebind landing after the
+    # pin check (another thread, or a callback during the
+    # writes) must not change what is written or returned.
+    for offset, width, value in writes:
+        record[offset:offset + width] = value.to_bytes(width, "little")
+    return 0x00FFFFFFFFFFFFFF
