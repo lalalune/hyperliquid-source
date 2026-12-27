@@ -374,6 +374,34 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if byte == 0x62 and not opsize and not rep and not repne and not rex and window[pos] & 0x0F == 2 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] == 0x08 and window[pos + 3] == 0x11:
+        # AVX512BW variable arithmetic word shift,
+        # 128-bit unmasked (EVEX.128.66.0F38.W1 11 /r
+        # vpsravw).  Dest xmm is ModRM reg, src1 (words
+        # to shift) is EVEX.vvvv (row.cc), src2 (per-word
+        # counts) is r/m xmm/m128.  P1 mask requires
+        # W=1, pp=66 and the reserved bit set.  Only
+        # aaa=0 is modelled: P2 exactly 0x08 (aaa=0, z=0,
+        # b=0, L'L=00, V'=1); masked, zeroing, broadcast,
+        # 256/512-bit, V'=0 (src1 xmm16+), W=0, wrong
+        # pp/mm/opcode and dest xmm16+ (R'=0) raise
+        # EvidenceError (no k registers modelled).
+        # Disp8 scaled by 16 for the m128 src2.
+        if not window[pos] & 0x10:
+            raise EvidenceError("EVEX xmm16+ destination at %#x" % va)
+        vex_v = (~(window[pos + 1] >> 3)) & 15
+        op = "vpsravw"
+        rex = ((4 if not window[pos] & 0x80 else 0)
+               | (2 if not window[pos] & 0x40 else 0)
+               | (1 if not window[pos] & 0x20 else 0))
+        mod = window[pos + 4] >> 6
+        pos += 4
+        reg, rm = modrm(True)
+        if mod == 1 and rm[0] == "m":
+            # EVEX disp8 is scaled by the 16-byte operand;
+            # modrm() returns it unscaled.
+            rm = rm[:4] + (rm[4] * 16,) + rm[5:]
+        return finish(op, ("x", reg), rm, 16, cc=vex_v)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -1489,6 +1517,29 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("vpsravw"):
+            # AVX512BW variable arithmetic word shift,
+            # 128-bit unmasked (EVEX.128.66.0F38.W1 11
+            # vpsravw, aaa=0): dest word i is the signed
+            # src1 word i (EVEX.vvvv, row.cc) arithmetic
+            # shifted right by the src2 count word i
+            # (r/m, row.b).  Counts are not masked to
+            # 4 bits: a count of 16 or more gives the
+            # sign fill (0 for positive, 0xFFFF for
+            # negative), native-verified (32767>>16=0,
+            # -1>>31=0xFFFF, 16384>>255=0, -1000>>1=-500).
+            # Sources are read before dest is written,
+            # so dest may alias src1 or src2.
+            source = self.xmm[row.cc]
+            counts = self.vector(row.b)
+            value = 0
+            for lane in range(8):
+                word = (source >> (16 * lane)) & 0xFFFF
+                if word >= 0x8000:
+                    word -= 0x10000
+                count = (counts >> (16 * lane)) & 0xFFFF
+                value |= ((word >> count) & 0xFFFF) << (16 * lane)
+            self.xmm[row.a[1]] = value
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
