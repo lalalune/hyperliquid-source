@@ -285,6 +285,10 @@ def decode(image, va):
             byte_reg_ok(rm)
         kw.update(mn='movzx', a=('r', reg), b=rm, imm=1 if op == 0x0fb6 else 2)
     elif two and op in (0x0f10, 0x0f11, 0x0f28, 0x0f29):
+        if rep:
+            # F3 0F 10/11 is MOVSS (4-byte scalar), not the 16-byte
+            # MOVUPS modelled here; F3 0F 28/29 is not MOVAPS.
+            raise Reject('f3 movss/movaps form not modelled at 0x%x' % va)
         reg, rm, _ = modrm()
         kw.update(mn='movaps' if op in (0x0f28, 0x0f29) else 'movups', size=16,
                   a=('x', reg) if op in (0x0f10, 0x0f28) else rm, b=rm if op in (0x0f10, 0x0f28) else ('x', reg))
@@ -295,6 +299,8 @@ def decode(image, va):
         kw.update(mn='paddd', size=16, a=('x', reg),
                   b=('x', rm[1]) if rm[0] == 'r' else rm)
     elif two and op == 0x0f57:
+        if rep:
+            raise Reject('f3 xorps form not modelled at 0x%x' % va)
         reg, rm, _ = modrm()
         if rm != ('r', reg):
             raise Reject('unsupported xorps form at 0x%x' % va)
