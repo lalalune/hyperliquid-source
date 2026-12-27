@@ -179,7 +179,7 @@ def group_sum(obj, callee):
                 (_exact_qword(_field(obj, "addr"), "addr") + 0x1040) & MASK64,
                 (_exact_qword(_field(field10, "addr"), "field10 addr")
                  + 0x40) & MASK64,
-                _field(items[j], "field28"),
+                _exact_qword(_field(items[j], "field28"), "field28"),
                 (_exact_qword(_field(obj, "addr"), "addr") + 0x1118) & MASK64,
             ), "callee result")) & MASK64
     return result
